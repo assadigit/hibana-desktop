@@ -16,7 +16,7 @@ name: desktop
 
 on:
   push:
-    branches: [main]
+    branches: [main, full-port]
     tags: ['v*-desktop']   # the release lane below is tag-driven — without this filter a tag push never triggers the workflow
   workflow_dispatch: {}
 
@@ -247,6 +247,6 @@ jobs:
             NOTES="Desktop $VER — embedded web island pinned at hibana-source $WEB_REF (v$WEB_VERSION). Sign in with your hibana.ir account; once you sign in, the kanban loads, and a live session boots straight to the board. See checksums.txt."
           fi
           printf '%s' "$NOTES" > RELEASE-NOTES.md
-          gh release create "$TAG" --title "Hibana Kanban $VER (island @ $WEB_REF)" \
+          gh release create "$TAG" --title "Hibana $VER (island @ $WEB_REF)" \
             --notes-file RELEASE-NOTES.md \
             "$INSTALLER" "$PORTABLE" "$CKSUM"
