@@ -1,6 +1,6 @@
 # Hibana desktop port — RECON (Phase 0)
 
-Verified in session **S02** (2026-12-05) against `hibana-desktop` full-port `ed115f7` (island pin `53315f85` @ web v0.4.1.65) and `hibana-source` main `e3117752`. Every fact below was read in the code with a byte-preserving reader; `file:line` references use those exact heads. Sections §1–6 resolve the S02 `[verify in Phase 0]` items (spec §15A row S02). Per-table delta classification, the Lane B endpoint list with captured samples, and `PARITY.md` are S03's rows — not yet here.
+Verified in sessions **S02** (2026-12-05) + **S03** (2026-12-06) against `hibana-desktop` full-port (`ed115f7` → `acaa072`; island pin `53315f85` @ web v0.4.1.65) and `hibana-source` main `e3117752`. Every fact below was read in the code with a byte-preserving reader; `file:line` references use those exact heads. Sections §1–6 resolve the S02 `[verify in Phase 0]` items (spec §15A row S02); §7–8 resolve the S03 rows (per-table delta classification + Lane B coverage with captured samples).
 
 Disagreement rule applied (spec §0 item 2): where the repo and the spec disagree on facts, the repo wins and the disagreement is recorded.
 
@@ -224,6 +224,71 @@ Stamping coverage already correct (no fix needed): every soft delete/restore (§
 
 ---
 
-## Next sections (S03, not yet written)
+## §7. Per-table delta classification — delta-able vs whole-table return (S03)
 
-§7 per-table delta classification (delta-able vs whole-table), §8 Lane B endpoint list with captured samples, §9 probe/sample index. `PARITY.md` is likewise S03's deliverable.
+The design input for `GET /api/sync/changes` (spec §8.2.4). Starting point: the §6.8 column facts (which tables carry a trustworthy `updated_at`) plus the delete-path inventory (§6.1–6.6). The rule: a table is **delta-able** only when every visible mutation moves its `updated_at` (after the S05 stamping fixes) AND its delete paths can write a tombstone; everything else returns **whole** on every delta call — correctness over cleverness. The whole-table families are all small per-user sets (labels, categories, link tables, journal text, quadrant names), so the whole-return cost stays trivial at Ali's scale; scenario 12 (5,000 notes + 2,000 to-dos + 500 tasks) exercises exactly this and the budgets land in S29.
+
+### 7.1 Delta-able (upserts keyed on `updated_at`; deletes via `sync_tombstones`, S04–S05)
+
+| Table | `updated_at` | `deleted_at` | Delete paths → tombstone | Notes
+|---|---|---|---|---|
+| `projects` | yes | yes (soft, 7-day) | soft delete + trash purge (cron `admin.ts:704-725`), admin purge | tags ride the row (`GET /api/projects` returns `tags: [...]` inline — verified in `docs/desktop/samples/kanban.json` "project switcher list"); tag attach/detach stamps the project (§6.7 stamping coverage) so the delta never needs `project_tags` as a separate feed. `archived_state`/`pinned_at`/`cover_shot_id` flips are stamped columns. |
+| `dev_tasks` | yes (`0061`) | — (hard) | task delete, `archive-done` MOVE (not a tombstone — §8.4 reconciles), `clear-done`, MCP `harddelete.ts:51`, MCP `undo.ts:281`, category-delete nulls (gap 5 → S05 stamps) | labels/deps gaps 1–3 + tag-merge rewrites 11 are S05 stamp fixes; after S05 the task row's `updated_at` is the single delta signal. |
+| `sprints` | yes (rebuild) | — (hard) | sprint delete (planned/paused only), MCP paths | sprint-delete unassignment stamps tasks after S05 (gap 4). |
+| `strategies` | yes | — (hard) | strategy delete | |
+| `quick_notes` | yes | yes (soft, 7-day) | soft delete + cron trash purge, `move` conversion soft-delete | checklist items live in `content` JSON (stamped by the list ops, `quicknotes.ts:320-322,421`). |
+| `vault_notes` | yes | yes (soft) | soft delete + `purge` (trash), MCP | reorder gap 8 fixed by S05. |
+| `note_folders` | yes | — (hard) | folder delete (cascade into `vault_notes` soft/DELETE — folder row tombstoned; notes tombstoned separately) | folder ops stamp (`folders.ts:147-149,169`). |
+| `sadhana_tasks` | yes | yes (+ `cleared_at` archive state in-row) | soft delete, hard delete, archive purge, MCP | tags ride `sadhana_tags` (whole-table below); journal/notes stamp after S05 (gap 6). |
+
+### 7.2 Whole-table return (no trustworthy `updated_at` — the full user-scoped set rides every delta call)
+
+| Table | Why whole | Notes |
+|---|---|---|
+| `tags` | `usage_count` moves without stamps; merge rewrites rows | the spec §8.2.4's named example. Small (tens). |
+| `categories` | `is_archived` flips un-stamped; global library | per-project links via `project_categories` (below). |
+| `project_categories` | link set, no stamps | tiny. |
+| `dev_task_tags` | link set, no stamps | the task stamps (post-S05) cover visibility; this set supplies the actual tag ids. |
+| `dev_task_deps` | link set, no stamps | mirror v4 already carries it; whole-return is the v4 pull behavior too. |
+| `project_archives` | no `updated_at` (§6.8) | archive restore deletes the row — visible as absence; rows carry task-shaped columns (§6.2 MOVE). |
+| `screenshots` | no `updated_at` | metadata only; file bytes go through media (Lane C / S25 cache). |
+| `spark_folders` | no `updated_at`; `banner_path` swaps | ideas shelf data; folder delete sweeps member sparks to unfiled (gap 9 — the projects rows themselves are stamped, so the delta sees the move through `projects`). |
+| `sadhana_tags` | char tags per task, no stamps | small. |
+| `sadhana_updates` | journal rows carry no `updated_at` (create/delete only; the `updates/:id` PATCH at `notes.ts:121` edits text in place) | whole-return is trivially correct; the task's own stamp (after S05 closes gap 6) is the delta's signal to re-pull this set. |
+| `sadhana_recur_history` | tiny, no stamps | recur-history delete (gap 7) stamps the task post-S05. |
+| `sadhana_quadrant_names` | tiny; no `updated_at` | quadrant order lives on the users row (`users.sadhana_quadrant_order`) — both become delta-readable through the S05 per-user marker (spec §8.2.3 item 3; gap 10). Until S05, quadrant state is whole-pull-only. |
+| `users` (own row: quadrant order) | the per-user marker (S05) | not a mirrored table per se — the marker makes `sadhana_quadrant_order` + quadrant names a pseudo-collection in the delta; chrome reads (language/theme) stay on `/api/auth/me`. |
+
+### 7.3 Out of delta scope (never mirrored)
+
+- `hurdles`, `links`, `tasks` (client-work), `payments`, `backlog_docs` (+`backlog_doc_revisions`), `project_history_log`, `project_progress_log`, `changelog` — ONLINE-only areas (spec §7 rows 8/22) or history feeds; they live behind the gateway, not the mirror.
+- `canvas_elements` — ONLINE with its own web queue (spec §7 row 16).
+- `sadhana_reminder_logs` — server-only, explicitly excluded by spec §8.1.
+- `mcp_*`, `sessions`, `rate_limits`, `invites`, `email_verifications`, `password_resets`, `error_log`, `ai_models_cache`, `telegram_*`, `planb_backups`, `cat_*`/`*_mig` (migration scratch) — auth/machinery surfaces; the desktop reads their user-visible edges through the gateway (Settings), not the delta.
+- Local-only tables (`outbox` v2, `conflicts`, `media_cache`, `sync_state`, `desktop_meta_migrations`, `meta`, `local_grace_tasks`) never appear in a server response.
+
+### 7.4 The delta contract that follows (feeds S06)
+
+- `scope=<csv>` collections: `projects`, `kanban` (dev_tasks + sprints + strategies + tags + categories + link tables + archives + screenshots), `todo` (sadhana_* + the quadrant marker), `notes` (quick_notes + note_folders + vault_notes), `ideas` (spark_folders + the projects rows' spark status rides `projects`).
+- Each page carries the delta-able upserts (keyed `updated_at`, 5-second overlap per spec §8.2.4), the whole-table sets for that scope, and the tombstones. Tombstones for a whole-table row = the same `sync_tombstones` rows (entity = table name); the client rebuilds the set from the whole return, so tombstones for them are belt-and-braces (S04 still writes them — one mechanism).
+- Back-compat (spec §8.2.5): desktop falls back to today's full pulls on 404.
+
+---
+
+## §8. Lane B coverage — the endpoint list and captured samples (S03)
+
+The exact endpoint list with request/response samples lives in **`docs/desktop/samples/`** (135 samples, all 2xx, captured against `hibana-source` `e3117752` by `scripts/localnode/capture-samples.mjs` riding the `scripts/localnode/` harness). Every family of spec §9.2 plus the RECON §1.2 read sites is covered:
+
+- **`samples/kanban.json`** (55): board read + `?lean=1`, switcher list, project create/patch/halt/revive/archive/unarchive/note/soft-delete/restore, dev task create/patch/reorder/delete/labels/deps/archive-done/clear-done, label create/rename/recolor/merge/delete, sprints (doc, patch, start/pause/resume/finish/reopen, create, delete), strategies, categories (global + per-project attach), archives (list/restore/hard delete), screenshots (list/upload/file/mass delete).
+- **`samples/todo.json`** (28): board read (JSON + htmx fragment), task create/patch/complete/uncomplete/move/reorder/edit-form, quadrant quick-add/rename (+rename form)/reorder, focus, journal notes + updates (both delete paths), archive list/purge, soft/hard delete + restore, recur-history delete.
+- **`samples/notes.json`** (32): quick notes (widget JSON + htmx, create/patch, checklist add/toggle/delete, reorder, move-to-idea, soft delete + restore, archive, attach + attach-picker), vault (bootstrap, folders create/rename/delete, notes list all+trash/get/patch/duplicate/reorder/`export.md`/soft-delete/restore/purge, imports sparks + quicknotes).
+- **`samples/ideas.json`** (15): project list, spark create-into-folder/patch/promote/soft-delete, duplicate-check hit+miss, spark folders create/rename/banner-set/banner-file/banner-delete/delete, spark screenshots list.
+- **`samples/chrome.json`** (5): `/api/nav`, `/api/auth/me`, `/api/notifications`, login + logout.
+
+The full 266-route endpoint walk (every route registered under `src/routes/` + app.ts's own page routes) with per-row mode/owner/test lives in **`docs/desktop/PARITY.md`** (generated by `scripts/parity-walk.mjs`, validated 266/266 against the runtime Hono route table). The samples' `note` fields carry the response-shape quirks the capture surfaced (sprint draft-gate, revive precondition, reorder shapes, purge-on-trash-only, the always-HTML updates list).
+
+---
+
+## Next sections
+
+§9 (probe/sample index) is not yet needed — the samples are self-indexing (`samples/README.md`), and probes stay where they are (`scripts/probe-*.mjs`). S04's server work starts from §6.7's stamping-gap list + §7.1's tombstone columns.
