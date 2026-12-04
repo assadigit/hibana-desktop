@@ -12,6 +12,72 @@
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
 
+## Session S02 — Recon A: RECON.md §1–6 (2026-12-05)
+
+Session S02 of the 30-session plan (§15A): the Phase 0 recon landing.
+Deliverable: `docs/desktop/RECON.md` §1–6, committed on `full-port` as
+`bbf4253` — every S02 **[verify in Phase 0]** item resolved with
+file:line references, verified against hibana-desktop `ed115f7` (island
+pin `53315f85` @ v0.4.1.65) and hibana-source main `e3117752`.
+
+**Health check first (16A A):** `git status` clean; CI green on both
+full-port heads (`ed115f7`, `d1b1235`); `go mod verify` + `go vet
+./internal/...` PASS; `go test ./internal/...` 8/8 packages ok; island
+checksum gate OK (58 files); island pinned-ref gate OK (fresh sync from
+the session's local clone reproduces the checksums byte-identical);
+probes login + settings + uiredesign ALL PASS (chromium headless shell
+1248 under PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers).
+
+**§1 — mirror vs live:** nothing reads the mirror. Every island read and
+write goes live through the one bridge binding (`ui.Request` →
+`client.RequestFresh`, interactive GETs unconditional by design); the
+mirror is a write-only pull cache read only by the engine's own
+bookkeeping, and its only visible effect is the sync modal's
+pulled-boards `location.reload()`. The outbox is fully built (Enqueue,
+Drain, pathFor) with ZERO production enqueuers — the offline-write UI
+was never wired, exactly as the spec said.
+
+**§2 — DPAPI:** none exists. `session.bin` (auth.go:75) and
+`github-token` (token.go:84) are 0600 plaintext; the M5 TODO comments
+say so in the code. Recorded the %LOCALAPPDATA% vs %APPDATA%
+disagreement with spec §13 (repo wins).
+
+**§3 — Wails v2.17.0 (from the pinned module source):** file drop exists
+(`DragAndDrop.EnableFileDrop`, `runtime.OnFileDrop` on `wails:file-drop`,
+WebView2 `postMessageWithAdditionalObjects` ≥ 1.0.1774.30, absolute
+paths Go-side); downloads have NO built-in manager — but
+`runtime.SaveFileDialog` exists, which is the Save-as half the gateway
+needs; assetserver `Handler`/`Middleware` mount facts recorded for the
+router design.
+
+**§4 — settings selectors:** `#owner-tools` (hidden, revealed by
+hib-init.js:459 on role=owner — so the injected CSS needs
+`display:none !important`) and `#settings-clipper`, plus the
+`[data-admin-link]` belt.
+
+**§5 — tasks.html:** the All-tasks view — a static htmx shell loading
+`GET /api/ov-tasks?status=` (every open dev-task of one status across
+all active projects, most-recently-updated first). ONLINE via gateway;
+not part of the island.
+
+**§6.1–§8 — the inventory:** all 97 non-test `DELETE FROM` sites in
+routes/services classified [T]/[MOVE]/[STAMPED]/[GAP]/[OUT]; all
+soft-delete sites stamp `updated_at` in the same statement; the
+stamping-gap list for §8.2.3 grows to 11 items (8 new Phase-0 finds,
+including the vault-reorder gap that would be invisible to an
+updated_at-based delta); per-table column facts for the delta design;
+`sync_tombstones` confirmed absent (S04 creates it); the quadrant-order
+[verify] answered (`users.sadhana_quadrant_order`, migration 0026:3);
+the maintenance cron identified as the tombstone-purge home
+(admin.ts:704-725); the MCP delete surfaces recorded as tombstone
+scope.
+
+Bookkeeping: PROGRESS.md S02 row set Done with the full verification
+record, decisions 9–12, three new risks, NEXT-SESSION-PROMPT.md for
+S03. Nothing else touched; no code changed on either side (docs-only
+session — the island checksum gate and the Go suites re-ran green
+after the push, unchanged inputs).
+
 ## Session S01 — baseline + the repo split (2026-12-04)
 
 The split procedure is `HIBANA-DESKTOP-SPEC.md` §12, executed end to end.
