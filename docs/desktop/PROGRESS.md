@@ -1,6 +1,6 @@
 # Hibana desktop port — progress
 
-Last updated: 2026-12-04 · Session: S01 · Branch heads: desktop full-port (see Last handoff below) / source main 8dabca06
+Last updated: 2026-12-04 · Session: S01 · Branch heads: desktop full-port d1b1235 + end-of-session docs head / source main e3117752
 
 The plan: `HIBANA-DESKTOP-SPEC.md` §15A (30 sessions, gates R1–R4). The protocol: §16A.
 This file is the single ledger — the first row that is not Done is the next session's package.
@@ -97,4 +97,13 @@ This file is the single ledger — the first row that is not Done is the next se
 
 ## Last handoff
 
-(copied from docs/desktop/NEXT-SESSION-PROMPT.md — see that file)
+~~~
+Continue the Hibana desktop port as session S02: Recon A → RECON.md §1–6.
+Repos: assadigit/hibana-desktop (branch full-port, head d1b1235 at the time of writing — verify with `git ls-remote`) and assadigit/hibana-source (branch main, head e3117752 at the time of writing).
+First read HIBANA-DESKTOP-SPEC.md Section 15A row S02 and Section 16A, then docs/desktop/PROGRESS.md.
+State of the work: the repo split (S01) is done and green — hibana-kanban (the Kanban-only maintenance line) published its final releases v0.1.64-desktop and v0.1.66-desktop; this repo (hibana-desktop) was seeded from hibana-kanban@95b66d6 with the identity repointed here, carries the seed release v0.1.66-desktop, the full-port branch is CI-green, the 30-row ledger is open in docs/desktop/PROGRESS.md with S01 Done, and the spec also lives in hibana-source/docs/desktop/. Nothing of the port itself has been designed or built yet — the mirror is still schema v4, sync is still the Kanban pull engine, and no router/gateway/localapi code exists.
+Start with: the health check (Section 16A part A: git status clean, CI green on the full-port head, fast tests) — the fast subset that ran green in S01: `go vet ./internal/... && go test ./internal/...`, `node scripts/sync-island.mjs --ref 53315f85 --src ../hibana-source --check`, and any probe. Then the first three concrete tasks of Recon A: (1) verify exactly which Kanban island reads go through the mirror vs live today — trace internal/api usage through internal/sync engine.go + internal/ui bindings.go against frontend/dist/js (board-page.js, devboard.js) call sites; (2) settle the DPAPI status — internal/auth/auth.go (the spec says FileStore with "DPAPI at rest is M5" in the README; confirm and record what exists, including the GitHub token file in internal/update/token.go); (3) inventory every hard delete + soft delete and every `updated_at` stamping gap in hibana-source — grep `DELETE FROM` and `deleted_at` across src/routes/ and src/services/ and classify each per spec §5.3. Write every finding into docs/desktop/RECON.md §1–6 with file:line references.
+Watch out for: (a) the sandbox terminal eats the two characters `[m` when PRINTING bracketed text — verify file contents with a byte-preserving reader, never by eyeballing bash output; (b) scripts/sync-island.mjs must never be edited casually — one of its "comments" is inside the emitted DESKTOP_UPDATE_JS template literal (the S01 CI failure; see PROGRESS.md decision 2); (c) background processes die between tool calls in this sandbox — run long jobs in the foreground; /home/z is slow for many-small-file writes, /tmp is fast (the Go SDK for this session was installed at /tmp/go-sdk, GOMODCACHE=/tmp/gomodcache — /tmp may be wiped between sessions, re-extract from /tmp/go.tgz or re-download); (d) the island probes need hibana-source's node_modules (bun install --frozen-lockfile) and PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers (chromium headless shell); (e) hibana-source CI ignores `**.md` pushes — docs-only commits there trigger no CI/CD; (f) never push to hibana-desktop main (auto-releases; main moves only at R1–R4) — all work goes to full-port.
+Exit checks for this session (spec §15A S02): every [verify in Phase 0] item resolved with file references — today's exact Kanban read/write path (mirror vs live); DPAPI status; Wails file-drop and download options at the pinned version (v2.17.0); settings-page selectors for hiding Owner tools and Web clipper; what tasks.html is; the full hard-delete and updated_at inventory (every DELETE FROM and deleted_at).
+Checkpoints: C1, C2. Do the end-of-session protocol when the package is done or the budget is about 80% used.
+~~~
