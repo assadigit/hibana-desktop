@@ -1,0 +1,741 @@
+{
+  "area": "todo",
+  "generated": "2026-12-04T14:45:01.877Z",
+  "source": {
+    "repo": "assadigit/hibana-source",
+    "ref": "e3117752",
+    "note": "samples captured by scripts/localnode/capture-samples.mjs against a seeded localnode boot"
+  },
+  "fixtureUser": {
+    "email": "bench@local.test",
+    "password": "localnode-fixture-password",
+    "note": "fixture-only credentials (docs/desktop/samples/README.md)"
+  },
+  "count": 28,
+  "samples": [
+    {
+      "name": "board read (JSON branch)",
+      "endpoint": "GET /api/sadhana",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache",
+          "etag": "W/\"12zfjjt\""
+        },
+        "body": {
+          "ok": true,
+          "today": "2026-12-04",
+          "lang": "en",
+          "cal": "gregorian",
+          "tz": "UTC",
+          "names": {
+            "1": "LN Q1 custom"
+          },
+          "subtitles": {
+            "1": "LN subtitle",
+            "2": "High value, open horizon",
+            "3": "Strategic with tight deadlines",
+            "4": "Personal, heart matters"
+          },
+          "order": [
+            1,
+            3,
+            2,
+            4
+          ],
+          "quadrants": [
+            {
+              "id": 1,
+              "icon": "⚙️",
+              "name": "LN Q1 custom"
+            },
+            {
+              "id": 3,
+              "icon": "🚨",
+              "name": "Urgent & High Value"
+            },
+            {
+              "id": 2,
+              "icon": "🏔️",
+              "name": "Strategic"
+            },
+            {
+              "id": 4,
+              "icon": "🍃",
+              "name": "Personal & Sentimental"
+            }
+          ],
+          "quads": [
+            {
+              "id": 1,
+              "icon": "⚙️",
+              "icon_id": null,
+              "accent": null,
+              "name_en": "LN Q1 custom",
+              "name_fa": "LN Q1 custom",
+              "sub_en": "LN subtitle",
+              "sub_fa": "LN subtitle"
+            },
+            {
+              "id": 3,
+              "icon": "🚨",
+              "icon_id": null,
+              "accent": null,
+              "name_en": "Urgent & High Value",
+              "name_fa": "فوری و باارزش",
+              "sub_en": "Strategic with tight deadlines",
+              "sub_fa": "استراتژیک با مهلت نزدیک"
+            },
+            {
+              "id": 2,
+              "icon": "🏔️",
+              "icon_id": null,
+              "accent": null,
+              "name_en": "Strategic",
+              "name_fa": "استراتژیک",
+              "sub_en": "High value, open horizon",
+              "sub_fa": "باارزش، افق باز"
+            },
+            {
+              "id": 4,
+              "icon": "🍃",
+              "icon_id": null,
+              "accent": null,
+              "name_en": "Personal & Sentimental",
+              "name_fa": "شخصی و احساسی",
+              "sub_en": "Personal, heart matters",
+              "sub_fa": "شخصی، دغدغهٔ دل"
+            }
+          ],
+          "tags": [
+            {
+              "id": "w",
+              "icon": "💼",
+              "text": "Work"
+            },
+            {
+              "id": "p",
+              "icon": "🏠",
+              "text": "Personal"
+            },
+            {
+              "id": "sg",
+              "icon": "📈",
+              "text": "Self-Growth"
+            },
+            {
+              "id": "so",
+              "icon": "🤝",
+              "text": "Social"
+            },
+            {
+              "id": "h",
+              "icon": "💪",
+              "text": "Health"
+            }
+          ],
+          "tasks": {
+            "1": [
+              {
+                "id": "61d38fbd-61bf-41bb-80e3-798cfead9c35",
+                "emoji": "",
+                "title": "LN to-do quadrant 1",
+                "fuzzy": "",
+                "date": "",
+                "time": "",
+                "tags": [
+                  "w"
+                ],
+                "done": false,
+                "pinned": false,
+                "pos": 0,
+                "progress": "untouched",
+                "note": "",
+                "recur": false,
+                "recur_type": "",
+                "recur_config": "",
+                "updates": [
+                  {
+                    "id": "b11df80b-c875-4b8f-9966-4072042da2fc",
+                    "text": "LN journal note on to-do A.",
+                    "ts": "2026-12-04T14:45:01.341Z"
+                  }
+                ],
+                "updates_total": 1
+              }
+            ],
+            "2": [
+              {
+                "id": "5cb192f0-00e5-4ad8-97fe-781fb72bb743",
+                "emoji": "",
+                "title": "LN to-do quadrant 2",
+                "fuzzy": "",
+                "date": "",
+                "time": "",
+                "tags": [
+                  "p"
+                ],
+                "done": false,
+                "pinned": false,
+                "pos": 0,
+                "progress": "untouched",
+                "note": "",
+                "recur": false,
+                "recur_type": "",
+                "recur_config": "",
+                "updates": [],
+                "updates_total": 0
+              }
+            ],
+            "3": [
+              {
+                "id": "7b1470b8-23eb-42e1-bece-9df867fb8b51",
+                "emoji": "",
+                "title": "LN recurring to-do",
+                "fuzzy": "",
+                "date": "",
+                "time": "",
+                "tags": [],
+                "done": false,
+                "pinned": false,
+                "pos": 0,
+                "progress": "untouched",
+                "note": "",
+                "recur": true,
+                "recur_type": "daily",
+                "recur_config": "",
+                "updates": [],
+                "updates_total": 0
+              }
+            ],
+            "4": []
+          }
+        }
+      }
+    },
+    {
+      "name": "board read (htmx zone fragment)",
+      "endpoint": "GET /api/sadhana",
+      "variant": "htmx",
+      "note": "the bundled page fragment flow",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/html; charset=UTF-8",
+          "cache-control": "private, no-cache",
+          "etag": "W/\"140p53m\""
+        },
+        "body": {
+          "__truncated": true,
+          "bytes": 60414,
+          "text": "<div class=\"sadhana-zone\" id=\"sadhana-zone\"><div class=\"sadhana-head\">\n      <div class=\"row spread wrap\">\n        <div class=\"row wrap\">\n          <h1>To-do list</h1>\n          <span class=\"date-pill\">Friday, 4 December 2026</span>\n        </div>\n        <div class=\"row\">\n          <button type=\"button\" data-sadhana-add aria-label=\"Add task\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg> <span>Add task</span></button>\n          <button type=\"button\" class=\"ghost\" data-view-archive aria-pressed=\"false\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"1.5\"/><path d=\"M3.5 9.5h17M10 9.5v3h4v-3\"/></svg> <span>Archive</span></button>\n        </div>\n      </div>\n      <!-- a11y (S51-A): role=group, not tablist — the filter chips are plain toggle\n           buttons (the JS toggles .active), and a tablist REQUIRES role=\"tab\"\n           children (axe aria-required-children). A labelled group is correct. -->\n      <div class=\"chip-row\" role=\"group\" aria-label=\"Filter\">\n        <button type=\"button\" class=\"chip filter-chip active\" data-filter=\"all\">All tasks</button>\n        <button type=\"button\" class=\"chip filter-chip\" data-filter=\"w\">💼 Work</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"p\">🏠 Personal</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"sg\">📈 Self-Growth</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"so\">🤝 Social</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"h\">💪 Health</button>\n      </div>\n      <p class=\"muted small filter-count\" hidden></p>\n    </div>\n    <div class=\"sadhana-grid\"><section class=\"sadhana-quadrant\" data-quadrant=\"1\" data-sadhana-name=\"LN Q1 custom\">\n      \n      <header class=\"sadhana-qhead\">\n        <div class=\"sadhana-qtitle\">\n          <button type=\"button\" class=\"sadhana-qicon sadhana-style-trigger\" data-sadhana-style=\"1\" aria-label=\"Customize quadrant\" title=\"Customize quadrant\"><span class=\"quadrant-emoji\">⚙️</span></button>\n          <div>\n            <strong>LN Q1 custom</strong>\n            <span class=\"muted small\">LN subtitle</span>\n          </div>\n          <div class=\"sadhana-style-pop\" data-sadhana-style-pop=\"1\" hidden>\n            <form class=\"sadhana-rename-form\" data-sadhana-rename=\"1\">\n              <label>Name<span class=\"row\"><input name=\"name\" value=\"LN Q1 custom\" maxlength=\"60\" required aria-label=\"Quadrant name\"><button type=\"submit\" aria-label=\"Save name\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/><path d=\"M7.4 12.4l3 3 6.2-6.2\"/></svg></button></span></label>\n            </form>\n            <div class=\"dash-style-icons\" role=\"grid\" aria-label=\"Choose icon\"><button type=\"button\" class=\"dash-style-icon is-selected\" data-sadhana-icon=\"gear\" aria-label=\"gear\" title=\"gear\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v2.8M12 18.7v2.8M2.5 12h2.8M18.7 12h2.8M5.3 5.3l2 2M16.7 16.7l2 2M18.7 5.3l-2 2M7.3 16.7l-2 2\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"target\" aria-label=\"target\" title=\"target\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"star\" aria-label=\"star\" title=\"star\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"heart\" aria-label=\"heart\" title=\"heart\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 8.5 2.8Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"flag\" aria-label=\"flag\" title=\"flag\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 21V4\"/><path d=\"M6 4h12l-2.6 4 2.6 4H6\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"folder-plus\" aria-label=\"folder-plus\" title=\"folder-plus\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7Z\"/><path d=\"M12 11v4M10 13h4\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"calendar\" aria-label=\"calendar\" title=\"calendar\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"16\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"book\" aria-label=\"book\" title=\"book\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z\"/><path d=\"M4 5.5v16M8 7h8M8 11h8\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"idea\" aria-label=\"idea\" title=\"idea\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 18h6M10 22h4\"/><path d=\"M12 2a7 7 0 0 0-4.2 12.6c.9.7 1.2 1.6 1.2 2.4h6c0-.8.3-1.7 1.2-2.4A7 7 0 0 0 12 2Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"bell\" aria-label=\"bell\" title=\"bell\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 8.5a6 6 0 0 0-12 0c0 6.5-2.5 7.8-2.5 9h17c0-1.2-2.5-2.5-2.5-9\"/><path d=\"M10 21a2 2 0 0 0 4 0\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"mountain\" aria-label=\"mountain\" title=\"mountain\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.5 20h17L14 5.5l-3.5 6L8.2 8.3 3.5 20Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"leaf\" aria-label=\"leaf\" title=\"leaf\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 19.5C4.5 10 10 4.5 19.5 4.5c0 9.5-5.5 15-15 15Z\"/><path d=\"M4.5 19.5c4.5-7.5 9-12 13.5-13.5\"/></svg></button><button type=\"button\" class=\"dash-style-icon dash-style-empty\" data-sadhana-icon=\"none\" aria-label=\"No icon — minimalist\" title=\"No icon — minimalist\">∅</button></div>\n            <div class=\"dash-style-swatches\" role=\"group\" aria-label=\"Pastel color\"><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-1\" style=\"--sw: var(--accent-1)\" aria-label=\"accent-1\" title=\"accent-1\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-2\" style=\"--sw: var(--accent-2)\" aria-label=\"accent-2\" title=\"accent-2\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-3\" style=\"--sw: var(--accent-3)\" aria-label=\"accent-3\" title=\"accent-3\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-4\" style=\"--sw: var(--accent-4)\" aria-label=\"accent-4\" title=\"accent-4\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-green\" style=\"--sw: var(--accent-green)\" aria-label=\"accent-green\" title=\"accent-green\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-purple\" style=\"--sw: var(--accent-purple)\" aria-label=\"accent-purple\" title=\"accent-purple\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-pink\" style=\"--sw: var(--accent-pink)\" aria-label=\"accent-pink\" title=\"accent-pink\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-teal\" style=\"--sw: var(--accent-teal)\" aria-label=\"accent-teal\" title=\"accent-teal\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sky\" style=\"--sw: var(--accent-sky)\" aria-label=\"accent-sky\" title=\"accent-sky\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-mint\" style=\"--sw: var(--accent-mint)\" aria-label=\"accent-mint\" title=\"accent-mint\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-lilac\" style=\"--sw: var(--accent-lilac)\" aria-label=\"accent-lilac\" title=\"accent-lilac\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-coral\" style=\"--sw: var(--accent-coral)\" aria-label=\"accent-coral\" title=\"accent-coral\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sand\" style=\"--sw: var(--accent-sand)\" aria-label=\"accent-sand\" title=\"accent-sand\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sage\" style=\"--sw: var(--accent-sage)\" aria-label=\"accent-sage\" title=\"accent-sage\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-plum\" style=\"--sw: var(--accent-plum)\" aria-label=\"accent-plum\" title=\"accent-plum\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-slate\" style=\"--sw: var(--accent-slate)\" aria-label=\"accent-slate\" title=\"accent-slate\"></button><button type=\"button\" class=\"dash-style-swatch dash-style-swatch-none is-selected\" data-sadhana-accent=\"none\" aria-label=\"No color — neutral\" title=\"No color — neutral\">∅</button></div>\n            <a class=\"q-style-focus\" href=\"/api/sadhana/focus/1\" hx-get=\"/api/sadhana/focus/1\" hx-target=\"#sadhana-focus\" hx-swap=\"innerHTML\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg> Focus</a>\n          </div>\n        </div>\n        <div class=\"row sadhana-qmeta\">\n          <span class=\"q-counter\" data-counter=\"1\" title=\"Open / total\">1 / 1</span>\n        </div>\n      </header>\n      <ul class=\"sadhana-list\" data-list=\"1\">\n        <li class=\"sadhana-card   p-untouched\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-done=\"0\" data-tags=\"w\" draggable=\"true\">\n    <div class=\"sadhana-card-row\" data-sadhana-toggle=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\">\n    <span class=\"sadhana-drag-handle\" aria-hidden=\"true\" title=\"Drag to reorder\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg></span>\n    <div class=\"sadhana-card-main\">\n      <div class=\"sadhana-title-wrap\">\n        <div class=\"sadhana-title\"><span class=\"sadhana-emoji is-none\" aria-hidden=\"true\"></span><span data-task-title=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\">LN to-do quadrant 1</span></div>\n        <form class=\"task-inline-edit\" id=\"task-edit-61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-task-edit-form=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" hidden>\n          <input type=\"text\" name=\"title\" value=\"LN to-do quadrant 1\" maxlength=\"255\" required aria-label=\"Task title\">\n          <button type=\"submit\" aria-label=\"Save task\" title=\"Save task\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/><path d=\"M7.4 12.4l3 3 6.2-6.2\"/></svg></button>\n          <button type=\"button\" class=\"ghost\" data-task-edit-cancel=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Cancel editing\" title=\"Cancel editing\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>\n          <span class=\"task-edit-error\" role=\"alert\" hidden>Title cannot be empty</span>\n        </form>\n        <div class=\"sadhana-meta-line\"><span class=\"chip sadhana-tag\" data-tag=\"w\">💼 Work</span></div>\n      </div>\n    </div>\n    <div class=\"sadhana-card-side\">\n      <span class=\"sadhana-progress-dots task-status-track\" role=\"group\" aria-label=\"Progress status\"><button type=\"button\" class=\"task-status-dot status-info is-current\" data-task-progress=\"untouched\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"true\" aria-label=\"Not started\" title=\"Not started\"><span aria-hidden=\"true\"></span></button><button type=\"button\" class=\"task-status-dot status-success \" data-task-progress=\"in_progress\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"false\" aria-label=\"In progress\" title=\"In progress\"><span aria-hidden=\"true\"></span></button><button type=\"button\" class=\"task-status-dot status-warning \" data-task-progress=\"on_hold\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"false\" aria-label=\"On hold\" title=\"On hold\"><span aria-hidden=\"true\"></span></button></span>\n      <button type=\"button\" class=\"sadhana-state-label\" data-state-selector-open=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-expanded=\"false\" aria-controls=\"task-state-61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Change state\" title=\"Change state\"><span class=\"task-status-label\">Not started</span><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg></button>\n      <button type=\"button\" class=\"toggle\" data-task-complete=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-task-done=\"0\" aria-label=\"Complete\" title=\"Complete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/></svg></button>\n    </div>\n    <div class=\"sadhana-state-selector\" id=\"task-state-61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-state-selector=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" hidden><button type=\"button\" class=\"sadhana-state-option is-current status-info\" data-task-progress=\"untouched\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"true\" title=\"Not started\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>Not started</span></button><button type=\"button\" class=\"sadhana-state-option  status-success\" data-task-progress=\"in_progress\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"false\" title=\"In progress\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>In progress</span></button><button type=\"button\" class=\"sadhana-state-option  status-warning\" data-task-progress=\"on_hold\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"false\" title=\"On hold\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>On hold</span></button></div>\n  </div>\n  <div class=\"sadhana-card-expand\" data-sadhana-expand=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" hidden>\n    <div class=\"sadhana-actions-panel\">\n      <button type=\"button\" class=\"sadhana-action\" data-task-edit-open=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-expanded=\"false\" aria-controls=\"task-edit-61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Edit\" title=\"Edit\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l4.5-1L19.5 8a2 2 0 0 0-2.8-2.8L6.5 15.5 4 20Z\"/><path d=\"M13.5 6.5l3.5 3.5\"/></svg><span>Edit</span></button>\n      <button type=\"button\" class=\"sadhana-action\" data-task-note-focus=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-controls=\"task-notes-61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Add note\" title=\"Add note\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg><span>Add note</span></button>\n      <button type=\"button\" class=\"sadhana-action\" data-state-selector-open=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-expanded=\"false\" aria-controls=\"task-state-61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Change state\" title=\"Change state\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 21V4\"/><path d=\"M6 4h12l-2.6 4 2.6 4H6\"/></svg><span>Change state</span></button>\n      <button type=\"button\" class=\"sadhana-action danger\" data-sadhana-delete=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Delete\" title=\"Delete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h16M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M6.5 7l1 12.5A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7\"/><path d=\"M10 11v6M14 11v6\"/></svg><span>Delete</span></button>\n    </div>\n    <section class=\"sadhana-notes-panel task-notes-panel\" id=\"task-notes-61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-task-notes-panel=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\">\n      <header class=\"sadhana-notes-head\">\n        <span class=\"sadhana-notes-title\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3.5A.5.5 0 0 1 9.5 3h5a.5.5 0 0 1 .5.5V4M9 9."
+        }
+      }
+    },
+    {
+      "name": "task create",
+      "endpoint": "POST /api/sadhana/tasks",
+      "variant": "json",
+      "request": {
+        "body": {
+          "title": "LN capture to-do (sacrificial)",
+          "quadrant": 2
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "3657e730-2fcd-4622-a44e-52143df6758e"
+        }
+      }
+    },
+    {
+      "name": "quadrant quick-add",
+      "endpoint": "POST /api/sadhana/quadrants/2",
+      "variant": "json",
+      "request": {
+        "body": {
+          "title": "LN capture quick-add (sacrificial)"
+        }
+      },
+      "note": "JSON branch answers {ok,id}; the fragment flow is the htmx variant",
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "c6c921c5-68f6-433b-8860-978b0d9f34b9"
+        }
+      }
+    },
+    {
+      "name": "task edit form fragment",
+      "endpoint": "GET /api/sadhana/tasks/61d38fbd-61bf-41bb-80e3-798cfead9c35/edit",
+      "variant": "htmx",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/html; charset=UTF-8",
+          "cache-control": "private, no-cache"
+        },
+        "body": "<div class=\"sadhana-zone\" id=\"sadhana-zone\"><section class=\"card sadhana-edit\">\n    <h3>Edit task</h3>\n    <form hx-patch=\"/api/sadhana/tasks/61d38fbd-61bf-41bb-80e3-798cfead9c35\" hx-target=\"closest .sadhana-zone\" hx-swap=\"outerHTML\" class=\"column\">\n      <label>Title<input name=\"title\" value=\"LN to-do quadrant 1\" required maxlength=\"255\"></label>\n      <label>Emoji<input name=\"emoji\" value=\"\" maxlength=\"4\" data-emoji></label>\n      <label>Note<textarea name=\"note\" rows=\"3\"></textarea></label>\n      <div class=\"deadline-fields\">\n        <span class=\"field-label\">Deadline</span>\n        <div class=\"dp\" data-dp data-cal=\"gregorian\" data-lang=\"en\">\n    <input type=\"hidden\" name=\"fuzzy\" data-dp-fuzzy value=\"\">\n    <input type=\"hidden\" name=\"due_date\" data-dp-date value=\"\">\n    <input type=\"hidden\" name=\"due_time\" data-dp-time value=\"\">\n    <button type=\"button\" class=\"ghost dp-trigger\" data-dp-open><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"16\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4\"/></svg> <span data-dp-label>Set deadline…</span></button>\n    <div class=\"dp-pop\" data-dp-pop hidden>\n      <div class=\"row wrap dp-tabs\">\n        <button type=\"button\" class=\"chip dp-tab active\" data-dp-tab=\"presets\">Quick pick</button>\n        <button type=\"button\" class=\"chip dp-tab\" data-dp-tab=\"exact\">Pick date</button>\n      </div>\n      <div class=\"dp-presets row wrap\" data-dp-panel=\"presets\"><label class=\"chip dp-preset \"><input type=\"radio\" name=\"dp-preset\" value=\"tom\"  hidden>Until tomorrow</label><label class=\"chip dp-preset \"><input type=\"radio\" name=\"dp-preset\" value=\"48h\"  hidden>Within 48 hours</label><label class=\"chip dp-preset \"><input type=\"radio\" name=\"dp-preset\" value=\"week\"  hidden>This week</label><label class=\"chip dp-preset \"><input type=\"radio\" name=\"dp-preset\" value=\"mon\"  hidden>This month</label><label class=\"chip dp-preset \"><input type=\"radio\" name=\"dp-preset\" value=\"3mo\"  hidden>Next 3 months</label><label class=\"chip dp-preset \"><input type=\"radio\" name=\"dp-preset\" value=\"6mo\"  hidden>Next 6 months</label><label class=\"chip dp-preset \"><input type=\"radio\" name=\"dp-preset\" value=\"ny\"  hidden>By the new year</label></div>\n      <div class=\"dp-exact column\" data-dp-panel=\"exact\" hidden>\n        <div class=\"row wrap\">\n          <select data-dp-year aria-label=\"Year\"></select>\n          <select data-dp-month aria-label=\"Month\"></select>\n          <select data-dp-day aria-label=\"Day\"></select>\n        </div>\n        <div class=\"row wrap\">\n          <input type=\"time\" data-dp-time-input aria-label=\"Time (optional)\">\n          <button type=\"button\" class=\"ghost\" data-dp-clear>✕ Clear</button>\n          <button type=\"button\" class=\"btn\" data-dp-ok>Confirm</button>\n        </div>\n      </div>\n    </div>\n  </div>\n      </div>\n      <fieldset class=\"recur-fields\" data-recur-config>\n        <legend>Recurring</legend>\n        <label class=\"row\"><input type=\"checkbox\" data-recur-check > Reopen automatically</label>\n        <input type=\"hidden\" name=\"recurring\" data-recur-hidden value=\"false\">\n        <label>Type\n          <select name=\"recur_type\" data-recur-type>\n            <option value=\"daily\" selected>Daily</option>\n            <option value=\"weekly\" >Weekly (days 0–6, Mon=0)</option><option value=\"ndays\" >Every N days</option><option value=\"monthly\" >Monthly</option>\n          </select>\n        </label>\n        <p class=\"muted small\" data-recur-panel=\"daily\" hidden>Resets every day at midnight.</p>\n        <div class=\"recur-days row wrap\" data-recur-panel=\"weekly\" hidden><button type=\"button\" class=\"chip active\" data-day=\"0\">Mon</button><button type=\"button\" class=\"chip \" data-day=\"1\">Tue</button><button type=\"button\" class=\"chip \" data-day=\"2\">Wed</button><button type=\"button\" class=\"chip \" data-day=\"3\">Thu</button><button type=\"button\" class=\"chip \" data-day=\"4\">Fri</button><button type=\"button\" class=\"chip \" data-day=\"5\">Sat</button><button type=\"button\" class=\"chip \" data-day=\"6\">Sun</button></div>\n        <label data-recur-panel=\"ndays\" hidden>Every <input type=\"number\" data-recur-n min=\"1\" max=\"365\" value=\"7\"> days</label>\n        <label data-recur-panel=\"monthly\" hidden>On the <input type=\"number\" data-recur-m min=\"1\" max=\"31\" value=\"1\"> of each month</label>\n        <input type=\"hidden\" name=\"recur_config\" data-recur-value value=\"\">\n      </fieldset>\n      <div class=\"row\">\n        <button type=\"button\" class=\"ghost\" hx-get=\"/api/sadhana\" hx-target=\"closest .sadhana-zone\" hx-swap=\"outerHTML\">Cancel</button>\n        <button type=\"submit\">Save</button>\n      </div>\n    </form>\n  </section></div>"
+      }
+    },
+    {
+      "name": "task patch",
+      "endpoint": "PATCH /api/sadhana/tasks/61d38fbd-61bf-41bb-80e3-798cfead9c35",
+      "variant": "json",
+      "request": {
+        "body": {
+          "title": "LN to-do quadrant 1 (patched)",
+          "emoji": "LN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "task complete",
+      "endpoint": "POST /api/sadhana/tasks/5cb192f0-00e5-4ad8-97fe-781fb72bb743/complete",
+      "variant": "htmx",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/html; charset=UTF-8"
+        },
+        "body": {
+          "__truncated": true,
+          "bytes": 67529,
+          "text": "<div class=\"sadhana-zone\" id=\"sadhana-zone\"><div class=\"sadhana-head\">\n      <div class=\"row spread wrap\">\n        <div class=\"row wrap\">\n          <h1>To-do list</h1>\n          <span class=\"date-pill\">Friday, 4 December 2026</span>\n        </div>\n        <div class=\"row\">\n          <button type=\"button\" data-sadhana-add aria-label=\"Add task\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg> <span>Add task</span></button>\n          <button type=\"button\" class=\"ghost\" data-view-archive aria-pressed=\"false\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"1.5\"/><path d=\"M3.5 9.5h17M10 9.5v3h4v-3\"/></svg> <span>Archive</span></button>\n        </div>\n      </div>\n      <!-- a11y (S51-A): role=group, not tablist — the filter chips are plain toggle\n           buttons (the JS toggles .active), and a tablist REQUIRES role=\"tab\"\n           children (axe aria-required-children). A labelled group is correct. -->\n      <div class=\"chip-row\" role=\"group\" aria-label=\"Filter\">\n        <button type=\"button\" class=\"chip filter-chip active\" data-filter=\"all\">All tasks</button>\n        <button type=\"button\" class=\"chip filter-chip\" data-filter=\"w\">💼 Work</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"p\">🏠 Personal</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"sg\">📈 Self-Growth</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"so\">🤝 Social</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"h\">💪 Health</button>\n      </div>\n      <p class=\"muted small filter-count\" hidden></p>\n    </div>\n    <div class=\"sadhana-grid\"><section class=\"sadhana-quadrant\" data-quadrant=\"1\" data-sadhana-name=\"LN Q1 custom\">\n      \n      <header class=\"sadhana-qhead\">\n        <div class=\"sadhana-qtitle\">\n          <button type=\"button\" class=\"sadhana-qicon sadhana-style-trigger\" data-sadhana-style=\"1\" aria-label=\"Customize quadrant\" title=\"Customize quadrant\"><span class=\"quadrant-emoji\">⚙️</span></button>\n          <div>\n            <strong>LN Q1 custom</strong>\n            <span class=\"muted small\">LN subtitle</span>\n          </div>\n          <div class=\"sadhana-style-pop\" data-sadhana-style-pop=\"1\" hidden>\n            <form class=\"sadhana-rename-form\" data-sadhana-rename=\"1\">\n              <label>Name<span class=\"row\"><input name=\"name\" value=\"LN Q1 custom\" maxlength=\"60\" required aria-label=\"Quadrant name\"><button type=\"submit\" aria-label=\"Save name\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/><path d=\"M7.4 12.4l3 3 6.2-6.2\"/></svg></button></span></label>\n            </form>\n            <div class=\"dash-style-icons\" role=\"grid\" aria-label=\"Choose icon\"><button type=\"button\" class=\"dash-style-icon is-selected\" data-sadhana-icon=\"gear\" aria-label=\"gear\" title=\"gear\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v2.8M12 18.7v2.8M2.5 12h2.8M18.7 12h2.8M5.3 5.3l2 2M16.7 16.7l2 2M18.7 5.3l-2 2M7.3 16.7l-2 2\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"target\" aria-label=\"target\" title=\"target\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"star\" aria-label=\"star\" title=\"star\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"heart\" aria-label=\"heart\" title=\"heart\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 8.5 2.8Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"flag\" aria-label=\"flag\" title=\"flag\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 21V4\"/><path d=\"M6 4h12l-2.6 4 2.6 4H6\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"folder-plus\" aria-label=\"folder-plus\" title=\"folder-plus\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7Z\"/><path d=\"M12 11v4M10 13h4\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"calendar\" aria-label=\"calendar\" title=\"calendar\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"16\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"book\" aria-label=\"book\" title=\"book\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z\"/><path d=\"M4 5.5v16M8 7h8M8 11h8\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"idea\" aria-label=\"idea\" title=\"idea\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 18h6M10 22h4\"/><path d=\"M12 2a7 7 0 0 0-4.2 12.6c.9.7 1.2 1.6 1.2 2.4h6c0-.8.3-1.7 1.2-2.4A7 7 0 0 0 12 2Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"bell\" aria-label=\"bell\" title=\"bell\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 8.5a6 6 0 0 0-12 0c0 6.5-2.5 7.8-2.5 9h17c0-1.2-2.5-2.5-2.5-9\"/><path d=\"M10 21a2 2 0 0 0 4 0\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"mountain\" aria-label=\"mountain\" title=\"mountain\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.5 20h17L14 5.5l-3.5 6L8.2 8.3 3.5 20Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"leaf\" aria-label=\"leaf\" title=\"leaf\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 19.5C4.5 10 10 4.5 19.5 4.5c0 9.5-5.5 15-15 15Z\"/><path d=\"M4.5 19.5c4.5-7.5 9-12 13.5-13.5\"/></svg></button><button type=\"button\" class=\"dash-style-icon dash-style-empty\" data-sadhana-icon=\"none\" aria-label=\"No icon — minimalist\" title=\"No icon — minimalist\">∅</button></div>\n            <div class=\"dash-style-swatches\" role=\"group\" aria-label=\"Pastel color\"><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-1\" style=\"--sw: var(--accent-1)\" aria-label=\"accent-1\" title=\"accent-1\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-2\" style=\"--sw: var(--accent-2)\" aria-label=\"accent-2\" title=\"accent-2\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-3\" style=\"--sw: var(--accent-3)\" aria-label=\"accent-3\" title=\"accent-3\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-4\" style=\"--sw: var(--accent-4)\" aria-label=\"accent-4\" title=\"accent-4\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-green\" style=\"--sw: var(--accent-green)\" aria-label=\"accent-green\" title=\"accent-green\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-purple\" style=\"--sw: var(--accent-purple)\" aria-label=\"accent-purple\" title=\"accent-purple\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-pink\" style=\"--sw: var(--accent-pink)\" aria-label=\"accent-pink\" title=\"accent-pink\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-teal\" style=\"--sw: var(--accent-teal)\" aria-label=\"accent-teal\" title=\"accent-teal\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sky\" style=\"--sw: var(--accent-sky)\" aria-label=\"accent-sky\" title=\"accent-sky\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-mint\" style=\"--sw: var(--accent-mint)\" aria-label=\"accent-mint\" title=\"accent-mint\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-lilac\" style=\"--sw: var(--accent-lilac)\" aria-label=\"accent-lilac\" title=\"accent-lilac\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-coral\" style=\"--sw: var(--accent-coral)\" aria-label=\"accent-coral\" title=\"accent-coral\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sand\" style=\"--sw: var(--accent-sand)\" aria-label=\"accent-sand\" title=\"accent-sand\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sage\" style=\"--sw: var(--accent-sage)\" aria-label=\"accent-sage\" title=\"accent-sage\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-plum\" style=\"--sw: var(--accent-plum)\" aria-label=\"accent-plum\" title=\"accent-plum\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-slate\" style=\"--sw: var(--accent-slate)\" aria-label=\"accent-slate\" title=\"accent-slate\"></button><button type=\"button\" class=\"dash-style-swatch dash-style-swatch-none is-selected\" data-sadhana-accent=\"none\" aria-label=\"No color — neutral\" title=\"No color — neutral\">∅</button></div>\n            <a class=\"q-style-focus\" href=\"/api/sadhana/focus/1\" hx-get=\"/api/sadhana/focus/1\" hx-target=\"#sadhana-focus\" hx-swap=\"innerHTML\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg> Focus</a>\n          </div>\n        </div>\n        <div class=\"row sadhana-qmeta\">\n          <span class=\"q-counter\" data-counter=\"1\" title=\"Open / total\">1 / 1</span>\n        </div>\n      </header>\n      <ul class=\"sadhana-list\" data-list=\"1\">\n        <li class=\"sadhana-card   p-untouched\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-done=\"0\" data-tags=\"w\" draggable=\"true\">\n    <div class=\"sadhana-card-row\" data-sadhana-toggle=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\">\n    <span class=\"sadhana-drag-handle\" aria-hidden=\"true\" title=\"Drag to reorder\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg></span>\n    <div class=\"sadhana-card-main\">\n      <div class=\"sadhana-title-wrap\">\n        <div class=\"sadhana-title\"><span class=\"sadhana-emoji\">LN</span><span data-task-title=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\">LN to-do quadrant 1 (patched)</span></div>\n        <form class=\"task-inline-edit\" id=\"task-edit-61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-task-edit-form=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" hidden>\n          <input type=\"text\" name=\"title\" value=\"LN to-do quadrant 1 (patched)\" maxlength=\"255\" required aria-label=\"Task title\">\n          <button type=\"submit\" aria-label=\"Save task\" title=\"Save task\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/><path d=\"M7.4 12.4l3 3 6.2-6.2\"/></svg></button>\n          <button type=\"button\" class=\"ghost\" data-task-edit-cancel=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Cancel editing\" title=\"Cancel editing\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>\n          <span class=\"task-edit-error\" role=\"alert\" hidden>Title cannot be empty</span>\n        </form>\n        <div class=\"sadhana-meta-line\"><span class=\"chip sadhana-tag\" data-tag=\"w\">💼 Work</span></div>\n      </div>\n    </div>\n    <div class=\"sadhana-card-side\">\n      <span class=\"sadhana-progress-dots task-status-track\" role=\"group\" aria-label=\"Progress status\"><button type=\"button\" class=\"task-status-dot status-info is-current\" data-task-progress=\"untouched\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"true\" aria-label=\"Not started\" title=\"Not started\"><span aria-hidden=\"true\"></span></button><button type=\"button\" class=\"task-status-dot status-success \" data-task-progress=\"in_progress\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"false\" aria-label=\"In progress\" title=\"In progress\"><span aria-hidden=\"true\"></span></button><button type=\"button\" class=\"task-status-dot status-warning \" data-task-progress=\"on_hold\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"false\" aria-label=\"On hold\" title=\"On hold\"><span aria-hidden=\"true\"></span></button></span>\n      <button type=\"button\" class=\"sadhana-state-label\" data-state-selector-open=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-expanded=\"false\" aria-controls=\"task-state-61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Change state\" title=\"Change state\"><span class=\"task-status-label\">Not started</span><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg></button>\n      <button type=\"button\" class=\"toggle\" data-task-complete=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-task-done=\"0\" aria-label=\"Complete\" title=\"Complete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/></svg></button>\n    </div>\n    <div class=\"sadhana-state-selector\" id=\"task-state-61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-state-selector=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" hidden><button type=\"button\" class=\"sadhana-state-option is-current status-info\" data-task-progress=\"untouched\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"true\" title=\"Not started\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>Not started</span></button><button type=\"button\" class=\"sadhana-state-option  status-success\" data-task-progress=\"in_progress\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"false\" title=\"In progress\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>In progress</span></button><button type=\"button\" class=\"sadhana-state-option  status-warning\" data-task-progress=\"on_hold\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"false\" title=\"On hold\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>On hold</span></button></div>\n  </div>\n  <div class=\"sadhana-card-expand\" data-sadhana-expand=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" hidden>\n    <div class=\"sadhana-actions-panel\">\n      <button type=\"button\" class=\"sadhana-action\" data-task-edit-open=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-expanded=\"false\" aria-controls=\"task-edit-61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Edit\" title=\"Edit\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l4.5-1L19.5 8a2 2 0 0 0-2.8-2.8L6.5 15.5 4 20Z\"/><path d=\"M13.5 6.5l3.5 3.5\"/></svg><span>Edit</span></button>\n      <button type=\"button\" class=\"sadhana-action\" data-task-note-focus=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-controls=\"task-notes-61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Add note\" title=\"Add note\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg><span>Add note</span></button>\n      <button type=\"button\" class=\"sadhana-action\" data-state-selector-open=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-expanded=\"false\" aria-controls=\"task-state-61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Change state\" title=\"Change state\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 21V4\"/><path d=\"M6 4h12l-2.6 4 2.6 4H6\"/></svg><span>Change state</span></button>\n      <button type=\"button\" class=\"sadhana-action danger\" data-sadhana-delete=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Delete\" title=\"Delete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h16M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M6.5 7l1 12.5A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7\"/><path d=\"M10 11v6M14 11v6\"/></svg><span>Delete</span></button>\n    </div>\n    <section class=\"sadhana-notes-panel task-notes-panel\" id=\"task-notes-61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-task-notes-panel=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\">\n      <header class=\"sadhana-notes-head\">\n        <span class=\"sadhana-notes-title\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3.5A.5.5 0 0 1 9.5 3h5a.5.5 0 0 1 .5.5V4M9 9.5h6M9"
+        }
+      }
+    },
+    {
+      "name": "task uncomplete",
+      "endpoint": "POST /api/sadhana/tasks/5cb192f0-00e5-4ad8-97fe-781fb72bb743/uncomplete",
+      "variant": "htmx",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/html; charset=UTF-8"
+        },
+        "body": {
+          "__truncated": true,
+          "bytes": 74797,
+          "text": "<div class=\"sadhana-zone\" id=\"sadhana-zone\"><div class=\"sadhana-head\">\n      <div class=\"row spread wrap\">\n        <div class=\"row wrap\">\n          <h1>To-do list</h1>\n          <span class=\"date-pill\">Friday, 4 December 2026</span>\n        </div>\n        <div class=\"row\">\n          <button type=\"button\" data-sadhana-add aria-label=\"Add task\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg> <span>Add task</span></button>\n          <button type=\"button\" class=\"ghost\" data-view-archive aria-pressed=\"false\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"1.5\"/><path d=\"M3.5 9.5h17M10 9.5v3h4v-3\"/></svg> <span>Archive</span></button>\n        </div>\n      </div>\n      <!-- a11y (S51-A): role=group, not tablist — the filter chips are plain toggle\n           buttons (the JS toggles .active), and a tablist REQUIRES role=\"tab\"\n           children (axe aria-required-children). A labelled group is correct. -->\n      <div class=\"chip-row\" role=\"group\" aria-label=\"Filter\">\n        <button type=\"button\" class=\"chip filter-chip active\" data-filter=\"all\">All tasks</button>\n        <button type=\"button\" class=\"chip filter-chip\" data-filter=\"w\">💼 Work</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"p\">🏠 Personal</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"sg\">📈 Self-Growth</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"so\">🤝 Social</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"h\">💪 Health</button>\n      </div>\n      <p class=\"muted small filter-count\" hidden></p>\n    </div>\n    <div class=\"sadhana-grid\"><section class=\"sadhana-quadrant\" data-quadrant=\"1\" data-sadhana-name=\"LN Q1 custom\">\n      \n      <header class=\"sadhana-qhead\">\n        <div class=\"sadhana-qtitle\">\n          <button type=\"button\" class=\"sadhana-qicon sadhana-style-trigger\" data-sadhana-style=\"1\" aria-label=\"Customize quadrant\" title=\"Customize quadrant\"><span class=\"quadrant-emoji\">⚙️</span></button>\n          <div>\n            <strong>LN Q1 custom</strong>\n            <span class=\"muted small\">LN subtitle</span>\n          </div>\n          <div class=\"sadhana-style-pop\" data-sadhana-style-pop=\"1\" hidden>\n            <form class=\"sadhana-rename-form\" data-sadhana-rename=\"1\">\n              <label>Name<span class=\"row\"><input name=\"name\" value=\"LN Q1 custom\" maxlength=\"60\" required aria-label=\"Quadrant name\"><button type=\"submit\" aria-label=\"Save name\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/><path d=\"M7.4 12.4l3 3 6.2-6.2\"/></svg></button></span></label>\n            </form>\n            <div class=\"dash-style-icons\" role=\"grid\" aria-label=\"Choose icon\"><button type=\"button\" class=\"dash-style-icon is-selected\" data-sadhana-icon=\"gear\" aria-label=\"gear\" title=\"gear\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v2.8M12 18.7v2.8M2.5 12h2.8M18.7 12h2.8M5.3 5.3l2 2M16.7 16.7l2 2M18.7 5.3l-2 2M7.3 16.7l-2 2\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"target\" aria-label=\"target\" title=\"target\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"star\" aria-label=\"star\" title=\"star\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"heart\" aria-label=\"heart\" title=\"heart\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 8.5 2.8Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"flag\" aria-label=\"flag\" title=\"flag\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 21V4\"/><path d=\"M6 4h12l-2.6 4 2.6 4H6\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"folder-plus\" aria-label=\"folder-plus\" title=\"folder-plus\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7Z\"/><path d=\"M12 11v4M10 13h4\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"calendar\" aria-label=\"calendar\" title=\"calendar\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"16\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"book\" aria-label=\"book\" title=\"book\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z\"/><path d=\"M4 5.5v16M8 7h8M8 11h8\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"idea\" aria-label=\"idea\" title=\"idea\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 18h6M10 22h4\"/><path d=\"M12 2a7 7 0 0 0-4.2 12.6c.9.7 1.2 1.6 1.2 2.4h6c0-.8.3-1.7 1.2-2.4A7 7 0 0 0 12 2Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"bell\" aria-label=\"bell\" title=\"bell\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 8.5a6 6 0 0 0-12 0c0 6.5-2.5 7.8-2.5 9h17c0-1.2-2.5-2.5-2.5-9\"/><path d=\"M10 21a2 2 0 0 0 4 0\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"mountain\" aria-label=\"mountain\" title=\"mountain\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.5 20h17L14 5.5l-3.5 6L8.2 8.3 3.5 20Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"leaf\" aria-label=\"leaf\" title=\"leaf\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 19.5C4.5 10 10 4.5 19.5 4.5c0 9.5-5.5 15-15 15Z\"/><path d=\"M4.5 19.5c4.5-7.5 9-12 13.5-13.5\"/></svg></button><button type=\"button\" class=\"dash-style-icon dash-style-empty\" data-sadhana-icon=\"none\" aria-label=\"No icon — minimalist\" title=\"No icon — minimalist\">∅</button></div>\n            <div class=\"dash-style-swatches\" role=\"group\" aria-label=\"Pastel color\"><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-1\" style=\"--sw: var(--accent-1)\" aria-label=\"accent-1\" title=\"accent-1\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-2\" style=\"--sw: var(--accent-2)\" aria-label=\"accent-2\" title=\"accent-2\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-3\" style=\"--sw: var(--accent-3)\" aria-label=\"accent-3\" title=\"accent-3\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-4\" style=\"--sw: var(--accent-4)\" aria-label=\"accent-4\" title=\"accent-4\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-green\" style=\"--sw: var(--accent-green)\" aria-label=\"accent-green\" title=\"accent-green\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-purple\" style=\"--sw: var(--accent-purple)\" aria-label=\"accent-purple\" title=\"accent-purple\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-pink\" style=\"--sw: var(--accent-pink)\" aria-label=\"accent-pink\" title=\"accent-pink\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-teal\" style=\"--sw: var(--accent-teal)\" aria-label=\"accent-teal\" title=\"accent-teal\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sky\" style=\"--sw: var(--accent-sky)\" aria-label=\"accent-sky\" title=\"accent-sky\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-mint\" style=\"--sw: var(--accent-mint)\" aria-label=\"accent-mint\" title=\"accent-mint\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-lilac\" style=\"--sw: var(--accent-lilac)\" aria-label=\"accent-lilac\" title=\"accent-lilac\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-coral\" style=\"--sw: var(--accent-coral)\" aria-label=\"accent-coral\" title=\"accent-coral\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sand\" style=\"--sw: var(--accent-sand)\" aria-label=\"accent-sand\" title=\"accent-sand\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sage\" style=\"--sw: var(--accent-sage)\" aria-label=\"accent-sage\" title=\"accent-sage\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-plum\" style=\"--sw: var(--accent-plum)\" aria-label=\"accent-plum\" title=\"accent-plum\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-slate\" style=\"--sw: var(--accent-slate)\" aria-label=\"accent-slate\" title=\"accent-slate\"></button><button type=\"button\" class=\"dash-style-swatch dash-style-swatch-none is-selected\" data-sadhana-accent=\"none\" aria-label=\"No color — neutral\" title=\"No color — neutral\">∅</button></div>\n            <a class=\"q-style-focus\" href=\"/api/sadhana/focus/1\" hx-get=\"/api/sadhana/focus/1\" hx-target=\"#sadhana-focus\" hx-swap=\"innerHTML\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg> Focus</a>\n          </div>\n        </div>\n        <div class=\"row sadhana-qmeta\">\n          <span class=\"q-counter\" data-counter=\"1\" title=\"Open / total\">1 / 1</span>\n        </div>\n      </header>\n      <ul class=\"sadhana-list\" data-list=\"1\">\n        <li class=\"sadhana-card   p-untouched\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-done=\"0\" data-tags=\"w\" draggable=\"true\">\n    <div class=\"sadhana-card-row\" data-sadhana-toggle=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\">\n    <span class=\"sadhana-drag-handle\" aria-hidden=\"true\" title=\"Drag to reorder\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg></span>\n    <div class=\"sadhana-card-main\">\n      <div class=\"sadhana-title-wrap\">\n        <div class=\"sadhana-title\"><span class=\"sadhana-emoji\">LN</span><span data-task-title=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\">LN to-do quadrant 1 (patched)</span></div>\n        <form class=\"task-inline-edit\" id=\"task-edit-61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-task-edit-form=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" hidden>\n          <input type=\"text\" name=\"title\" value=\"LN to-do quadrant 1 (patched)\" maxlength=\"255\" required aria-label=\"Task title\">\n          <button type=\"submit\" aria-label=\"Save task\" title=\"Save task\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/><path d=\"M7.4 12.4l3 3 6.2-6.2\"/></svg></button>\n          <button type=\"button\" class=\"ghost\" data-task-edit-cancel=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Cancel editing\" title=\"Cancel editing\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>\n          <span class=\"task-edit-error\" role=\"alert\" hidden>Title cannot be empty</span>\n        </form>\n        <div class=\"sadhana-meta-line\"><span class=\"chip sadhana-tag\" data-tag=\"w\">💼 Work</span></div>\n      </div>\n    </div>\n    <div class=\"sadhana-card-side\">\n      <span class=\"sadhana-progress-dots task-status-track\" role=\"group\" aria-label=\"Progress status\"><button type=\"button\" class=\"task-status-dot status-info is-current\" data-task-progress=\"untouched\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"true\" aria-label=\"Not started\" title=\"Not started\"><span aria-hidden=\"true\"></span></button><button type=\"button\" class=\"task-status-dot status-success \" data-task-progress=\"in_progress\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"false\" aria-label=\"In progress\" title=\"In progress\"><span aria-hidden=\"true\"></span></button><button type=\"button\" class=\"task-status-dot status-warning \" data-task-progress=\"on_hold\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"false\" aria-label=\"On hold\" title=\"On hold\"><span aria-hidden=\"true\"></span></button></span>\n      <button type=\"button\" class=\"sadhana-state-label\" data-state-selector-open=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-expanded=\"false\" aria-controls=\"task-state-61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Change state\" title=\"Change state\"><span class=\"task-status-label\">Not started</span><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg></button>\n      <button type=\"button\" class=\"toggle\" data-task-complete=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-task-done=\"0\" aria-label=\"Complete\" title=\"Complete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/></svg></button>\n    </div>\n    <div class=\"sadhana-state-selector\" id=\"task-state-61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-state-selector=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" hidden><button type=\"button\" class=\"sadhana-state-option is-current status-info\" data-task-progress=\"untouched\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"true\" title=\"Not started\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>Not started</span></button><button type=\"button\" class=\"sadhana-state-option  status-success\" data-task-progress=\"in_progress\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"false\" title=\"In progress\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>In progress</span></button><button type=\"button\" class=\"sadhana-state-option  status-warning\" data-task-progress=\"on_hold\" data-task-id=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-pressed=\"false\" title=\"On hold\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>On hold</span></button></div>\n  </div>\n  <div class=\"sadhana-card-expand\" data-sadhana-expand=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" hidden>\n    <div class=\"sadhana-actions-panel\">\n      <button type=\"button\" class=\"sadhana-action\" data-task-edit-open=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-expanded=\"false\" aria-controls=\"task-edit-61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Edit\" title=\"Edit\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l4.5-1L19.5 8a2 2 0 0 0-2.8-2.8L6.5 15.5 4 20Z\"/><path d=\"M13.5 6.5l3.5 3.5\"/></svg><span>Edit</span></button>\n      <button type=\"button\" class=\"sadhana-action\" data-task-note-focus=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-controls=\"task-notes-61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Add note\" title=\"Add note\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg><span>Add note</span></button>\n      <button type=\"button\" class=\"sadhana-action\" data-state-selector-open=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-expanded=\"false\" aria-controls=\"task-state-61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Change state\" title=\"Change state\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 21V4\"/><path d=\"M6 4h12l-2.6 4 2.6 4H6\"/></svg><span>Change state</span></button>\n      <button type=\"button\" class=\"sadhana-action danger\" data-sadhana-delete=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\" aria-label=\"Delete\" title=\"Delete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h16M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M6.5 7l1 12.5A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7\"/><path d=\"M10 11v6M14 11v6\"/></svg><span>Delete</span></button>\n    </div>\n    <section class=\"sadhana-notes-panel task-notes-panel\" id=\"task-notes-61d38fbd-61bf-41bb-80e3-798cfead9c35\" data-task-notes-panel=\"61d38fbd-61bf-41bb-80e3-798cfead9c35\">\n      <header class=\"sadhana-notes-head\">\n        <span class=\"sadhana-notes-title\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3.5A.5.5 0 0 1 9.5 3h5a.5.5 0 0 1 .5.5V4M9 9.5h6M9"
+        }
+      }
+    },
+    {
+      "name": "task move (quadrant change)",
+      "endpoint": "POST /api/sadhana/tasks/5cb192f0-00e5-4ad8-97fe-781fb72bb743/move",
+      "variant": "htmx",
+      "request": {
+        "body": {
+          "quadrant": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/html; charset=UTF-8"
+        },
+        "body": {
+          "__truncated": true,
+          "bytes": 74797,
+          "text": "<div class=\"sadhana-zone\" id=\"sadhana-zone\"><div class=\"sadhana-head\">\n      <div class=\"row spread wrap\">\n        <div class=\"row wrap\">\n          <h1>To-do list</h1>\n          <span class=\"date-pill\">Friday, 4 December 2026</span>\n        </div>\n        <div class=\"row\">\n          <button type=\"button\" data-sadhana-add aria-label=\"Add task\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg> <span>Add task</span></button>\n          <button type=\"button\" class=\"ghost\" data-view-archive aria-pressed=\"false\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"1.5\"/><path d=\"M3.5 9.5h17M10 9.5v3h4v-3\"/></svg> <span>Archive</span></button>\n        </div>\n      </div>\n      <!-- a11y (S51-A): role=group, not tablist — the filter chips are plain toggle\n           buttons (the JS toggles .active), and a tablist REQUIRES role=\"tab\"\n           children (axe aria-required-children). A labelled group is correct. -->\n      <div class=\"chip-row\" role=\"group\" aria-label=\"Filter\">\n        <button type=\"button\" class=\"chip filter-chip active\" data-filter=\"all\">All tasks</button>\n        <button type=\"button\" class=\"chip filter-chip\" data-filter=\"w\">💼 Work</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"p\">🏠 Personal</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"sg\">📈 Self-Growth</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"so\">🤝 Social</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"h\">💪 Health</button>\n      </div>\n      <p class=\"muted small filter-count\" hidden></p>\n    </div>\n    <div class=\"sadhana-grid\"><section class=\"sadhana-quadrant\" data-quadrant=\"1\" data-sadhana-name=\"LN Q1 custom\">\n      \n      <header class=\"sadhana-qhead\">\n        <div class=\"sadhana-qtitle\">\n          <button type=\"button\" class=\"sadhana-qicon sadhana-style-trigger\" data-sadhana-style=\"1\" aria-label=\"Customize quadrant\" title=\"Customize quadrant\"><span class=\"quadrant-emoji\">⚙️</span></button>\n          <div>\n            <strong>LN Q1 custom</strong>\n            <span class=\"muted small\">LN subtitle</span>\n          </div>\n          <div class=\"sadhana-style-pop\" data-sadhana-style-pop=\"1\" hidden>\n            <form class=\"sadhana-rename-form\" data-sadhana-rename=\"1\">\n              <label>Name<span class=\"row\"><input name=\"name\" value=\"LN Q1 custom\" maxlength=\"60\" required aria-label=\"Quadrant name\"><button type=\"submit\" aria-label=\"Save name\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/><path d=\"M7.4 12.4l3 3 6.2-6.2\"/></svg></button></span></label>\n            </form>\n            <div class=\"dash-style-icons\" role=\"grid\" aria-label=\"Choose icon\"><button type=\"button\" class=\"dash-style-icon is-selected\" data-sadhana-icon=\"gear\" aria-label=\"gear\" title=\"gear\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v2.8M12 18.7v2.8M2.5 12h2.8M18.7 12h2.8M5.3 5.3l2 2M16.7 16.7l2 2M18.7 5.3l-2 2M7.3 16.7l-2 2\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"target\" aria-label=\"target\" title=\"target\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"star\" aria-label=\"star\" title=\"star\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"heart\" aria-label=\"heart\" title=\"heart\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 8.5 2.8Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"flag\" aria-label=\"flag\" title=\"flag\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 21V4\"/><path d=\"M6 4h12l-2.6 4 2.6 4H6\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"folder-plus\" aria-label=\"folder-plus\" title=\"folder-plus\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7Z\"/><path d=\"M12 11v4M10 13h4\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"calendar\" aria-label=\"calendar\" title=\"calendar\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"16\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"book\" aria-label=\"book\" title=\"book\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z\"/><path d=\"M4 5.5v16M8 7h8M8 11h8\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"idea\" aria-label=\"idea\" title=\"idea\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 18h6M10 22h4\"/><path d=\"M12 2a7 7 0 0 0-4.2 12.6c.9.7 1.2 1.6 1.2 2.4h6c0-.8.3-1.7 1.2-2.4A7 7 0 0 0 12 2Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"bell\" aria-label=\"bell\" title=\"bell\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 8.5a6 6 0 0 0-12 0c0 6.5-2.5 7.8-2.5 9h17c0-1.2-2.5-2.5-2.5-9\"/><path d=\"M10 21a2 2 0 0 0 4 0\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"mountain\" aria-label=\"mountain\" title=\"mountain\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.5 20h17L14 5.5l-3.5 6L8.2 8.3 3.5 20Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"leaf\" aria-label=\"leaf\" title=\"leaf\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 19.5C4.5 10 10 4.5 19.5 4.5c0 9.5-5.5 15-15 15Z\"/><path d=\"M4.5 19.5c4.5-7.5 9-12 13.5-13.5\"/></svg></button><button type=\"button\" class=\"dash-style-icon dash-style-empty\" data-sadhana-icon=\"none\" aria-label=\"No icon — minimalist\" title=\"No icon — minimalist\">∅</button></div>\n            <div class=\"dash-style-swatches\" role=\"group\" aria-label=\"Pastel color\"><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-1\" style=\"--sw: var(--accent-1)\" aria-label=\"accent-1\" title=\"accent-1\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-2\" style=\"--sw: var(--accent-2)\" aria-label=\"accent-2\" title=\"accent-2\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-3\" style=\"--sw: var(--accent-3)\" aria-label=\"accent-3\" title=\"accent-3\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-4\" style=\"--sw: var(--accent-4)\" aria-label=\"accent-4\" title=\"accent-4\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-green\" style=\"--sw: var(--accent-green)\" aria-label=\"accent-green\" title=\"accent-green\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-purple\" style=\"--sw: var(--accent-purple)\" aria-label=\"accent-purple\" title=\"accent-purple\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-pink\" style=\"--sw: var(--accent-pink)\" aria-label=\"accent-pink\" title=\"accent-pink\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-teal\" style=\"--sw: var(--accent-teal)\" aria-label=\"accent-teal\" title=\"accent-teal\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sky\" style=\"--sw: var(--accent-sky)\" aria-label=\"accent-sky\" title=\"accent-sky\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-mint\" style=\"--sw: var(--accent-mint)\" aria-label=\"accent-mint\" title=\"accent-mint\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-lilac\" style=\"--sw: var(--accent-lilac)\" aria-label=\"accent-lilac\" title=\"accent-lilac\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-coral\" style=\"--sw: var(--accent-coral)\" aria-label=\"accent-coral\" title=\"accent-coral\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sand\" style=\"--sw: var(--accent-sand)\" aria-label=\"accent-sand\" title=\"accent-sand\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sage\" style=\"--sw: var(--accent-sage)\" aria-label=\"accent-sage\" title=\"accent-sage\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-plum\" style=\"--sw: var(--accent-plum)\" aria-label=\"accent-plum\" title=\"accent-plum\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-slate\" style=\"--sw: var(--accent-slate)\" aria-label=\"accent-slate\" title=\"accent-slate\"></button><button type=\"button\" class=\"dash-style-swatch dash-style-swatch-none is-selected\" data-sadhana-accent=\"none\" aria-label=\"No color — neutral\" title=\"No color — neutral\">∅</button></div>\n            <a class=\"q-style-focus\" href=\"/api/sadhana/focus/1\" hx-get=\"/api/sadhana/focus/1\" hx-target=\"#sadhana-focus\" hx-swap=\"innerHTML\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg> Focus</a>\n          </div>\n        </div>\n        <div class=\"row sadhana-qmeta\">\n          <span class=\"q-counter\" data-counter=\"1\" title=\"Open / total\">2 / 2</span>\n        </div>\n      </header>\n      <ul class=\"sadhana-list\" data-list=\"1\">\n        <li class=\"sadhana-card   p-untouched\" data-task-id=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" data-done=\"0\" data-tags=\"p\" draggable=\"true\">\n    <div class=\"sadhana-card-row\" data-sadhana-toggle=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\">\n    <span class=\"sadhana-drag-handle\" aria-hidden=\"true\" title=\"Drag to reorder\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg></span>\n    <div class=\"sadhana-card-main\">\n      <div class=\"sadhana-title-wrap\">\n        <div class=\"sadhana-title\"><span class=\"sadhana-emoji is-none\" aria-hidden=\"true\"></span><span data-task-title=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\">LN to-do quadrant 2</span></div>\n        <form class=\"task-inline-edit\" id=\"task-edit-5cb192f0-00e5-4ad8-97fe-781fb72bb743\" data-task-edit-form=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" hidden>\n          <input type=\"text\" name=\"title\" value=\"LN to-do quadrant 2\" maxlength=\"255\" required aria-label=\"Task title\">\n          <button type=\"submit\" aria-label=\"Save task\" title=\"Save task\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/><path d=\"M7.4 12.4l3 3 6.2-6.2\"/></svg></button>\n          <button type=\"button\" class=\"ghost\" data-task-edit-cancel=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-label=\"Cancel editing\" title=\"Cancel editing\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>\n          <span class=\"task-edit-error\" role=\"alert\" hidden>Title cannot be empty</span>\n        </form>\n        <div class=\"sadhana-meta-line\"><span class=\"chip sadhana-tag\" data-tag=\"p\">🏠 Personal</span></div>\n      </div>\n    </div>\n    <div class=\"sadhana-card-side\">\n      <span class=\"sadhana-progress-dots task-status-track\" role=\"group\" aria-label=\"Progress status\"><button type=\"button\" class=\"task-status-dot status-info is-current\" data-task-progress=\"untouched\" data-task-id=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-pressed=\"true\" aria-label=\"Not started\" title=\"Not started\"><span aria-hidden=\"true\"></span></button><button type=\"button\" class=\"task-status-dot status-success \" data-task-progress=\"in_progress\" data-task-id=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-pressed=\"false\" aria-label=\"In progress\" title=\"In progress\"><span aria-hidden=\"true\"></span></button><button type=\"button\" class=\"task-status-dot status-warning \" data-task-progress=\"on_hold\" data-task-id=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-pressed=\"false\" aria-label=\"On hold\" title=\"On hold\"><span aria-hidden=\"true\"></span></button></span>\n      <button type=\"button\" class=\"sadhana-state-label\" data-state-selector-open=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-expanded=\"false\" aria-controls=\"task-state-5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-label=\"Change state\" title=\"Change state\"><span class=\"task-status-label\">Not started</span><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg></button>\n      <button type=\"button\" class=\"toggle\" data-task-complete=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" data-task-done=\"0\" aria-label=\"Complete\" title=\"Complete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/></svg></button>\n    </div>\n    <div class=\"sadhana-state-selector\" id=\"task-state-5cb192f0-00e5-4ad8-97fe-781fb72bb743\" data-state-selector=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" hidden><button type=\"button\" class=\"sadhana-state-option is-current status-info\" data-task-progress=\"untouched\" data-task-id=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-pressed=\"true\" title=\"Not started\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>Not started</span></button><button type=\"button\" class=\"sadhana-state-option  status-success\" data-task-progress=\"in_progress\" data-task-id=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-pressed=\"false\" title=\"In progress\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>In progress</span></button><button type=\"button\" class=\"sadhana-state-option  status-warning\" data-task-progress=\"on_hold\" data-task-id=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-pressed=\"false\" title=\"On hold\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>On hold</span></button></div>\n  </div>\n  <div class=\"sadhana-card-expand\" data-sadhana-expand=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" hidden>\n    <div class=\"sadhana-actions-panel\">\n      <button type=\"button\" class=\"sadhana-action\" data-task-edit-open=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-expanded=\"false\" aria-controls=\"task-edit-5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-label=\"Edit\" title=\"Edit\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l4.5-1L19.5 8a2 2 0 0 0-2.8-2.8L6.5 15.5 4 20Z\"/><path d=\"M13.5 6.5l3.5 3.5\"/></svg><span>Edit</span></button>\n      <button type=\"button\" class=\"sadhana-action\" data-task-note-focus=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-controls=\"task-notes-5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-label=\"Add note\" title=\"Add note\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg><span>Add note</span></button>\n      <button type=\"button\" class=\"sadhana-action\" data-state-selector-open=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-expanded=\"false\" aria-controls=\"task-state-5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-label=\"Change state\" title=\"Change state\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 21V4\"/><path d=\"M6 4h12l-2.6 4 2.6 4H6\"/></svg><span>Change state</span></button>\n      <button type=\"button\" class=\"sadhana-action danger\" data-sadhana-delete=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\" aria-label=\"Delete\" title=\"Delete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h16M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M6.5 7l1 12.5A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7\"/><path d=\"M10 11v6M14 11v6\"/></svg><span>Delete</span></button>\n    </div>\n    <section class=\"sadhana-notes-panel task-notes-panel\" id=\"task-notes-5cb192f0-00e5-4ad8-97fe-781fb72bb743\" data-task-notes-panel=\"5cb192f0-00e5-4ad8-97fe-781fb72bb743\">\n      <header class=\"sadhana-notes-head\">\n        <span class=\"sadhana-notes-title\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3.5A.5.5 0 0 1 9.5 3h5a.5.5 0 0 1 .5.5V4M"
+        }
+      }
+    },
+    {
+      "name": "task reorder",
+      "endpoint": "POST /api/sadhana/tasks/reorder",
+      "variant": "json",
+      "request": {
+        "body": {
+          "quadrant": 2,
+          "ids": [
+            "3657e730-2fcd-4622-a44e-52143df6758e"
+          ]
+        }
+      },
+      "note": "sadhana reorder = {quadrant, ids}",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "focus view",
+      "endpoint": "GET /api/sadhana/focus/3",
+      "variant": "htmx",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/html; charset=UTF-8",
+          "cache-control": "private, no-cache"
+        },
+        "body": "<div class=\"sadhana-zone\" id=\"sadhana-zone\"><section class=\"sadhana-focus\" data-quadrant=\"3\">\n    <header class=\"sadhana-qhead row spread\">\n      <div class=\"sadhana-qtitle\"><span class=\"sadhana-qicon\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 8.5a6 6 0 0 0-12 0c0 6.5-2.5 7.8-2.5 9h17c0-1.2-2.5-2.5-2.5-9\"/><path d=\"M10 21a2 2 0 0 0 4 0\"/></svg></span><div><strong>Urgent &amp; High Value</strong><span class=\"muted small\"> Strategic with tight deadlines</span></div></div>\n      <button type=\"button\" class=\"ghost\" data-focus-close aria-label=\"Close\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>\n    </header>\n    <form class=\"sadhana-focusadd card\" hx-post=\"/api/sadhana/tasks\" hx-target=\"closest .sadhana-zone\" hx-swap=\"outerHTML\">\n      <input type=\"hidden\" name=\"quadrant\" value=\"3\">\n      <input type=\"hidden\" name=\"focus\" value=\"true\">\n      <div class=\"row wrap\">\n        <input name=\"emoji\" value=\"📌\" maxlength=\"4\" data-emoji aria-label=\"Emoji\">\n        <input name=\"title\" required maxlength=\"255\" placeholder=\"Add task…\" autocomplete=\"off\">\n        <button class=\"qa-btn\" aria-label=\"Add\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button>\n      </div>\n      <div class=\"focus-tags row wrap\"><label class=\"chip sadhana-tag focus-tag\"><input type=\"checkbox\" name=\"tags\" value=\"w\" hidden>💼 Work</label><label class=\"chip sadhana-tag focus-tag\"><input type=\"checkbox\" name=\"tags\" value=\"p\" hidden>🏠 Personal</label><label class=\"chip sadhana-tag focus-tag\"><input type=\"checkbox\" name=\"tags\" value=\"sg\" hidden>📈 Self-Growth</label><label class=\"chip sadhana-tag focus-tag\"><input type=\"checkbox\" name=\"tags\" value=\"so\" hidden>🤝 Social</label><label class=\"chip sadhana-tag focus-tag\"><input type=\"checkbox\" name=\"tags\" value=\"h\" hidden>💪 Health</label></div>\n      <div class=\"dp\" data-dp data-cal=\"gregorian\" data-lang=\"en\">\n    <input type=\"hidden\" name=\"fuzzy\" data-dp-fuzzy value=\"\">\n    <input type=\"hidden\" name=\"due_date\" data-dp-date value=\"\">\n    <input type=\"hidden\" name=\"due_time\" data-dp-time value=\"\">\n    <button type=\"button\" class=\"ghost dp-trigger\" data-dp-open><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"16\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4\"/></svg> <span data-dp-label>Set deadline…</span></button>\n    <div class=\"dp-pop\" data-dp-pop hidden>\n      <div class=\"row wrap dp-tabs\">\n        <button type=\"button\" class=\"chip dp-tab active\" data-dp-tab=\"presets\">Quick pick</button>\n        <button type=\"button\" class=\"chip dp-tab\" data-dp-tab=\"exact\">Pick date</button>\n      </div>\n      <div class=\"dp-presets row wrap\" data-dp-panel=\"presets\"><label class=\"chip dp-preset \"><input type=\"radio\" name=\"dp-preset\" value=\"tom\"  hidden>Until tomorrow</label><label class=\"chip dp-preset \"><input type=\"radio\" name=\"dp-preset\" value=\"48h\"  hidden>Within 48 hours</label><label class=\"chip dp-preset \"><input type=\"radio\" name=\"dp-preset\" value=\"week\"  hidden>This week</label><label class=\"chip dp-preset \"><input type=\"radio\" name=\"dp-preset\" value=\"mon\"  hidden>This month</label><label class=\"chip dp-preset \"><input type=\"radio\" name=\"dp-preset\" value=\"3mo\"  hidden>Next 3 months</label><label class=\"chip dp-preset \"><input type=\"radio\" name=\"dp-preset\" value=\"6mo\"  hidden>Next 6 months</label><label class=\"chip dp-preset \"><input type=\"radio\" name=\"dp-preset\" value=\"ny\"  hidden>By the new year</label></div>\n      <div class=\"dp-exact column\" data-dp-panel=\"exact\" hidden>\n        <div class=\"row wrap\">\n          <select data-dp-year aria-label=\"Year\"></select>\n          <select data-dp-month aria-label=\"Month\"></select>\n          <select data-dp-day aria-label=\"Day\"></select>\n        </div>\n        <div class=\"row wrap\">\n          <input type=\"time\" data-dp-time-input aria-label=\"Time (optional)\">\n          <button type=\"button\" class=\"ghost\" data-dp-clear>✕ Clear</button>\n          <button type=\"button\" class=\"btn\" data-dp-ok>Confirm</button>\n        </div>\n      </div>\n    </div>\n  </div>\n    </form>\n    <ul class=\"sadhana-list\">\n      <li class=\"sadhana-card   p-untouched\" data-task-id=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" data-done=\"0\" data-tags=\"\" draggable=\"true\">\n    <div class=\"sadhana-card-row\" data-sadhana-toggle=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\">\n    <span class=\"sadhana-drag-handle\" aria-hidden=\"true\" title=\"Drag to reorder\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg></span>\n    <div class=\"sadhana-card-main\">\n      <div class=\"sadhana-title-wrap\">\n        <div class=\"sadhana-title\"><span class=\"sadhana-emoji is-none\" aria-hidden=\"true\"></span><span data-task-title=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\">LN recurring to-do</span> <span class=\"recur-badge\" title=\"Recurring\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2.5 21 6.5l-4 4M3.5 11V9a4 4 0 0 1 4-4h13.5M7 21.5 3 17.5l4-4M20.5 13v2a4 4 0 0 1-4 4H3\"/></svg> Daily</span></div>\n        <form class=\"task-inline-edit\" id=\"task-edit-7b1470b8-23eb-42e1-bece-9df867fb8b51\" data-task-edit-form=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" hidden>\n          <input type=\"text\" name=\"title\" value=\"LN recurring to-do\" maxlength=\"255\" required aria-label=\"Task title\">\n          <button type=\"submit\" aria-label=\"Save task\" title=\"Save task\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/><path d=\"M7.4 12.4l3 3 6.2-6.2\"/></svg></button>\n          <button type=\"button\" class=\"ghost\" data-task-edit-cancel=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-label=\"Cancel editing\" title=\"Cancel editing\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>\n          <span class=\"task-edit-error\" role=\"alert\" hidden>Title cannot be empty</span>\n        </form>\n        \n      </div>\n    </div>\n    <div class=\"sadhana-card-side\">\n      <span class=\"sadhana-progress-dots task-status-track\" role=\"group\" aria-label=\"Progress status\"><button type=\"button\" class=\"task-status-dot status-info is-current\" data-task-progress=\"untouched\" data-task-id=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-pressed=\"true\" aria-label=\"Not started\" title=\"Not started\"><span aria-hidden=\"true\"></span></button><button type=\"button\" class=\"task-status-dot status-success \" data-task-progress=\"in_progress\" data-task-id=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-pressed=\"false\" aria-label=\"In progress\" title=\"In progress\"><span aria-hidden=\"true\"></span></button><button type=\"button\" class=\"task-status-dot status-warning \" data-task-progress=\"on_hold\" data-task-id=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-pressed=\"false\" aria-label=\"On hold\" title=\"On hold\"><span aria-hidden=\"true\"></span></button></span>\n      <button type=\"button\" class=\"sadhana-state-label\" data-state-selector-open=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-expanded=\"false\" aria-controls=\"task-state-7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-label=\"Change state\" title=\"Change state\"><span class=\"task-status-label\">Not started</span><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg></button>\n      <button type=\"button\" class=\"toggle\" data-task-complete=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" data-task-done=\"0\" aria-label=\"Complete\" title=\"Complete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/></svg></button>\n    </div>\n    <div class=\"sadhana-state-selector\" id=\"task-state-7b1470b8-23eb-42e1-bece-9df867fb8b51\" data-state-selector=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" hidden><button type=\"button\" class=\"sadhana-state-option is-current status-info\" data-task-progress=\"untouched\" data-task-id=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-pressed=\"true\" title=\"Not started\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>Not started</span></button><button type=\"button\" class=\"sadhana-state-option  status-success\" data-task-progress=\"in_progress\" data-task-id=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-pressed=\"false\" title=\"In progress\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>In progress</span></button><button type=\"button\" class=\"sadhana-state-option  status-warning\" data-task-progress=\"on_hold\" data-task-id=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-pressed=\"false\" title=\"On hold\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>On hold</span></button></div>\n  </div>\n  <div class=\"sadhana-card-expand\" data-sadhana-expand=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" hidden>\n    <div class=\"sadhana-actions-panel\">\n      <button type=\"button\" class=\"sadhana-action\" data-task-edit-open=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-expanded=\"false\" aria-controls=\"task-edit-7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-label=\"Edit\" title=\"Edit\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l4.5-1L19.5 8a2 2 0 0 0-2.8-2.8L6.5 15.5 4 20Z\"/><path d=\"M13.5 6.5l3.5 3.5\"/></svg><span>Edit</span></button>\n      <button type=\"button\" class=\"sadhana-action\" data-task-note-focus=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-controls=\"task-notes-7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-label=\"Add note\" title=\"Add note\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg><span>Add note</span></button>\n      <button type=\"button\" class=\"sadhana-action\" data-state-selector-open=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-expanded=\"false\" aria-controls=\"task-state-7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-label=\"Change state\" title=\"Change state\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 21V4\"/><path d=\"M6 4h12l-2.6 4 2.6 4H6\"/></svg><span>Change state</span></button>\n      <button type=\"button\" class=\"sadhana-action danger\" data-sadhana-delete=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\" aria-label=\"Delete\" title=\"Delete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h16M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M6.5 7l1 12.5A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7\"/><path d=\"M10 11v6M14 11v6\"/></svg><span>Delete</span></button>\n    </div>\n    <section class=\"sadhana-notes-panel task-notes-panel\" id=\"task-notes-7b1470b8-23eb-42e1-bece-9df867fb8b51\" data-task-notes-panel=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\">\n      <header class=\"sadhana-notes-head\">\n        <span class=\"sadhana-notes-title\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3.5A.5.5 0 0 1 9.5 3h5a.5.5 0 0 1 .5.5V4M9 9.5h6M9 13.5h6M9 17.5h4\"/></svg><span>Notes</span></span>\n        <span class=\"task-note-badge\" data-task-note-badge aria-hidden=\"true\">0</span>\n      </header>\n      \n      <ol class=\"task-notes-list\"><li class=\"task-notes-empty muted\">No notes yet</li></ol>\n      <form class=\"task-note-add-form\" data-task-note-form=\"7b1470b8-23eb-42e1-bece-9df867fb8b51\">\n        <textarea name=\"text\" maxlength=\"500\" rows=\"2\" required placeholder=\"Add a note…\" aria-label=\"New note\"></textarea>\n        <button type=\"submit\" aria-label=\"Add note\" title=\"Add note\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button>\n      </form>\n    </section>\n  </div>\n  </li>\n    </ul>\n    \n  </section></div>"
+      }
+    },
+    {
+      "name": "journal notes list",
+      "endpoint": "GET /api/sadhana/tasks/61d38fbd-61bf-41bb-80e3-798cfead9c35/notes",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "notes": [
+            {
+              "id": "b11df80b-c875-4b8f-9966-4072042da2fc",
+              "task_id": "61d38fbd-61bf-41bb-80e3-798cfead9c35",
+              "text": "LN journal note on to-do A.",
+              "created_at": "2026-12-04T14:45:01.341Z",
+              "cnt": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "journal note add",
+      "endpoint": "POST /api/sadhana/tasks/61d38fbd-61bf-41bb-80e3-798cfead9c35/notes",
+      "variant": "json",
+      "request": {
+        "body": {
+          "text": "LN capture journal note."
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "f5cfe568-02ba-42e4-aa29-e26090153814",
+          "text": "LN capture journal note.",
+          "ts": "2026-12-04T14:45:01.621Z"
+        }
+      }
+    },
+    {
+      "name": "updates list (always HTML)",
+      "endpoint": "GET /api/sadhana/tasks/61d38fbd-61bf-41bb-80e3-798cfead9c35/updates",
+      "variant": "json",
+      "note": "this route answers a zone fragment unconditionally — no JSON branch exists; the update id is parsed from the hx-delete target",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/html; charset=UTF-8",
+          "cache-control": "private, no-cache"
+        },
+        "body": "<div class=\"sadhana-zone\" id=\"sadhana-zone\"><section class=\"card sadhana-updates\">\n      <h3>Updates — LN to-do quadrant 1 (patched)</h3>\n      <ul class=\"sadhana-updatelist\"><li class=\"row spread\"><div class=\"column\"><span class=\"muted small\">2026-12-04 14:45</span>LN journal note on to-do A.</div><button type=\"button\" class=\"ghost danger\" hx-delete=\"/api/sadhana/updates/b11df80b-c875-4b8f-9966-4072042da2fc\" hx-target=\"closest .sadhana-zone\" hx-swap=\"outerHTML\" aria-label=\"Delete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></li><li class=\"row spread\"><div class=\"column\"><span class=\"muted small\">2026-12-04 14:45</span>LN capture journal note.</div><button type=\"button\" class=\"ghost danger\" hx-delete=\"/api/sadhana/updates/f5cfe568-02ba-42e4-aa29-e26090153814\" hx-target=\"closest .sadhana-zone\" hx-swap=\"outerHTML\" aria-label=\"Delete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></li></ul>\n      <form class=\"row\" hx-post=\"/api/sadhana/tasks/61d38fbd-61bf-41bb-80e3-798cfead9c35/updates\" hx-target=\"closest .sadhana-zone\" hx-swap=\"outerHTML\">\n        <input name=\"text\" maxlength=\"500\" required placeholder=\"Log an update…\" autocomplete=\"off\">\n        <button class=\"qa-btn\" aria-label=\"Add\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button>\n      </form>\n      <button type=\"button\" class=\"ghost\" hx-get=\"/api/sadhana\" hx-target=\"closest .sadhana-zone\" hx-swap=\"outerHTML\"><svg class=\"icon arrow\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 12h15M13.5 6l6 6-6 6\"/></svg> Back</button>\n    </section></div>"
+      }
+    },
+    {
+      "name": "update add",
+      "endpoint": "POST /api/sadhana/tasks/61d38fbd-61bf-41bb-80e3-798cfead9c35/updates",
+      "variant": "json",
+      "request": {
+        "body": {
+          "text": "LN capture update."
+        }
+      },
+      "note": "JSON branch answers {ok} only — no id in the response",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "update edit",
+      "endpoint": "PATCH /api/sadhana/updates/b11df80b-c875-4b8f-9966-4072042da2fc",
+      "variant": "json",
+      "request": {
+        "body": {
+          "text": "LN capture update (edited)."
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "update delete",
+      "endpoint": "DELETE /api/sadhana/updates/b11df80b-c875-4b8f-9966-4072042da2fc",
+      "variant": "json",
+      "note": "destructive — sacrificial update",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "journal delete (by id)",
+      "endpoint": "DELETE /api/sadhana/notes/f5cfe568-02ba-42e4-aa29-e26090153814",
+      "variant": "json",
+      "note": "destructive — sacrificial journal note",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "journal delete (legacy, task-scoped)",
+      "endpoint": "DELETE /api/sadhana/tasks/61d38fbd-61bf-41bb-80e3-798cfead9c35/notes/legacy",
+      "variant": "json",
+      "note": "idempotent 200 — the sacrificial note is already gone",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "quadrant rename form fragment",
+      "endpoint": "GET /api/sadhana/rename/1",
+      "variant": "htmx",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/html; charset=UTF-8",
+          "cache-control": "private, no-cache"
+        },
+        "body": "<div class=\"sadhana-zone\" id=\"sadhana-zone\"><section class=\"sadhana-rename card\" data-quadrant=\"1\">\n      <h3 class=\"row\"><span class=\"sadhana-qicon\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v2.8M12 18.7v2.8M2.5 12h2.8M18.7 12h2.8M5.3 5.3l2 2M16.7 16.7l2 2M18.7 5.3l-2 2M7.3 16.7l-2 2\"/></svg></span> Rename this quadrant</h3>\n      <form class=\"column\" hx-patch=\"/api/sadhana/quadrants/1\" hx-target=\"closest .sadhana-zone\" hx-swap=\"outerHTML\">\n        <input name=\"name\" value=\"LN Q1 custom\" maxlength=\"60\" required placeholder=\"Today\" aria-label=\"New name\">\n        <input name=\"subtitle\" value=\"LN subtitle\" maxlength=\"120\" placeholder=\"Subtitle (optional)\" aria-label=\"Subtitle (optional)\">\n        <div class=\"row\">\n          <button type=\"button\" class=\"ghost\" hx-patch=\"/api/sadhana/quadrants/1\" hx-vals='{\"name\":null,\"subtitle\":null}' hx-target=\"closest .sadhana-zone\" hx-swap=\"outerHTML\">Restore default</button>\n          <button type=\"button\" class=\"ghost\" hx-get=\"/api/sadhana\" hx-target=\"closest .sadhana-zone\" hx-swap=\"outerHTML\">Cancel</button>\n          <button>Save</button>\n        </div>\n      </form>\n    </section></div>"
+      }
+    },
+    {
+      "name": "quadrant rename",
+      "endpoint": "PATCH /api/sadhana/quadrants/2",
+      "variant": "json",
+      "request": {
+        "body": {
+          "name": "LN Q2 custom",
+          "subtitle": "LN capture subtitle"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "quadrant reorder",
+      "endpoint": "POST /api/sadhana/quadrants/reorder",
+      "variant": "json",
+      "request": {
+        "body": {
+          "ids": [
+            2,
+            1,
+            3,
+            4
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "order": [
+            2,
+            1,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "archive list",
+      "endpoint": "GET /api/sadhana/archive",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "ok": true,
+          "total": 1,
+          "byQuadrant": [
+            {
+              "id": 2,
+              "name": "LN Q2 custom",
+              "count": 0
+            },
+            {
+              "id": 1,
+              "name": "LN Q1 custom",
+              "count": 0
+            },
+            {
+              "id": 3,
+              "name": "Urgent & High Value",
+              "count": 0
+            },
+            {
+              "id": 4,
+              "name": "Personal & Sentimental",
+              "count": 1
+            }
+          ],
+          "tasks": [
+            {
+              "id": "44ab9ef9-206d-4487-87e6-403f6d54c145",
+              "quadrant": 4,
+              "emoji": "",
+              "title": "LN to-do (completed → archive)",
+              "tags": [],
+              "recurring": false,
+              "note": "",
+              "cleared_at": "2026-12-04"
+            }
+          ],
+          "recurring": []
+        }
+      }
+    },
+    {
+      "name": "task soft delete",
+      "endpoint": "DELETE /api/sadhana/tasks/3657e730-2fcd-4622-a44e-52143df6758e",
+      "variant": "json",
+      "note": "destructive — sacrificial (soft to trash, restorable)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "3657e730-2fcd-4622-a44e-52143df6758e",
+          "soft": true
+        }
+      }
+    },
+    {
+      "name": "task restore",
+      "endpoint": "POST /api/sadhana/tasks/3657e730-2fcd-4622-a44e-52143df6758e/restore",
+      "variant": "htmx",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/html; charset=UTF-8"
+        },
+        "body": {
+          "__truncated": true,
+          "bytes": 74792,
+          "text": "<div class=\"sadhana-zone\" id=\"sadhana-zone\"><div class=\"sadhana-head\">\n      <div class=\"row spread wrap\">\n        <div class=\"row wrap\">\n          <h1>To-do list</h1>\n          <span class=\"date-pill\">Friday, 4 December 2026</span>\n        </div>\n        <div class=\"row\">\n          <button type=\"button\" data-sadhana-add aria-label=\"Add task\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg> <span>Add task</span></button>\n          <button type=\"button\" class=\"ghost\" data-view-archive aria-pressed=\"false\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"1.5\"/><path d=\"M3.5 9.5h17M10 9.5v3h4v-3\"/></svg> <span>Archive</span></button>\n        </div>\n      </div>\n      <!-- a11y (S51-A): role=group, not tablist — the filter chips are plain toggle\n           buttons (the JS toggles .active), and a tablist REQUIRES role=\"tab\"\n           children (axe aria-required-children). A labelled group is correct. -->\n      <div class=\"chip-row\" role=\"group\" aria-label=\"Filter\">\n        <button type=\"button\" class=\"chip filter-chip active\" data-filter=\"all\">All tasks</button>\n        <button type=\"button\" class=\"chip filter-chip\" data-filter=\"w\">💼 Work</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"p\">🏠 Personal</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"sg\">📈 Self-Growth</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"so\">🤝 Social</button><button type=\"button\" class=\"chip filter-chip\" data-filter=\"h\">💪 Health</button>\n      </div>\n      <p class=\"muted small filter-count\" hidden></p>\n    </div>\n    <div class=\"sadhana-grid\"><section class=\"sadhana-quadrant\" data-quadrant=\"2\" data-sadhana-name=\"LN Q2 custom\">\n      \n      <header class=\"sadhana-qhead\">\n        <div class=\"sadhana-qtitle\">\n          <button type=\"button\" class=\"sadhana-qicon sadhana-style-trigger\" data-sadhana-style=\"2\" aria-label=\"Customize quadrant\" title=\"Customize quadrant\"><span class=\"quadrant-emoji\">🏔️</span></button>\n          <div>\n            <strong>LN Q2 custom</strong>\n            <span class=\"muted small\">LN capture subtitle</span>\n          </div>\n          <div class=\"sadhana-style-pop\" data-sadhana-style-pop=\"2\" hidden>\n            <form class=\"sadhana-rename-form\" data-sadhana-rename=\"2\">\n              <label>Name<span class=\"row\"><input name=\"name\" value=\"LN Q2 custom\" maxlength=\"60\" required aria-label=\"Quadrant name\"><button type=\"submit\" aria-label=\"Save name\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/><path d=\"M7.4 12.4l3 3 6.2-6.2\"/></svg></button></span></label>\n            </form>\n            <div class=\"dash-style-icons\" role=\"grid\" aria-label=\"Choose icon\"><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"gear\" aria-label=\"gear\" title=\"gear\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v2.8M12 18.7v2.8M2.5 12h2.8M18.7 12h2.8M5.3 5.3l2 2M16.7 16.7l2 2M18.7 5.3l-2 2M7.3 16.7l-2 2\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"target\" aria-label=\"target\" title=\"target\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"star\" aria-label=\"star\" title=\"star\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"heart\" aria-label=\"heart\" title=\"heart\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 8.5 2.8Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"flag\" aria-label=\"flag\" title=\"flag\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 21V4\"/><path d=\"M6 4h12l-2.6 4 2.6 4H6\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"folder-plus\" aria-label=\"folder-plus\" title=\"folder-plus\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7Z\"/><path d=\"M12 11v4M10 13h4\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"calendar\" aria-label=\"calendar\" title=\"calendar\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"16\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"book\" aria-label=\"book\" title=\"book\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z\"/><path d=\"M4 5.5v16M8 7h8M8 11h8\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"idea\" aria-label=\"idea\" title=\"idea\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 18h6M10 22h4\"/><path d=\"M12 2a7 7 0 0 0-4.2 12.6c.9.7 1.2 1.6 1.2 2.4h6c0-.8.3-1.7 1.2-2.4A7 7 0 0 0 12 2Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"bell\" aria-label=\"bell\" title=\"bell\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 8.5a6 6 0 0 0-12 0c0 6.5-2.5 7.8-2.5 9h17c0-1.2-2.5-2.5-2.5-9\"/><path d=\"M10 21a2 2 0 0 0 4 0\"/></svg></button><button type=\"button\" class=\"dash-style-icon is-selected\" data-sadhana-icon=\"mountain\" aria-label=\"mountain\" title=\"mountain\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.5 20h17L14 5.5l-3.5 6L8.2 8.3 3.5 20Z\"/></svg></button><button type=\"button\" class=\"dash-style-icon \" data-sadhana-icon=\"leaf\" aria-label=\"leaf\" title=\"leaf\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 19.5C4.5 10 10 4.5 19.5 4.5c0 9.5-5.5 15-15 15Z\"/><path d=\"M4.5 19.5c4.5-7.5 9-12 13.5-13.5\"/></svg></button><button type=\"button\" class=\"dash-style-icon dash-style-empty\" data-sadhana-icon=\"none\" aria-label=\"No icon — minimalist\" title=\"No icon — minimalist\">∅</button></div>\n            <div class=\"dash-style-swatches\" role=\"group\" aria-label=\"Pastel color\"><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-1\" style=\"--sw: var(--accent-1)\" aria-label=\"accent-1\" title=\"accent-1\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-2\" style=\"--sw: var(--accent-2)\" aria-label=\"accent-2\" title=\"accent-2\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-3\" style=\"--sw: var(--accent-3)\" aria-label=\"accent-3\" title=\"accent-3\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-4\" style=\"--sw: var(--accent-4)\" aria-label=\"accent-4\" title=\"accent-4\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-green\" style=\"--sw: var(--accent-green)\" aria-label=\"accent-green\" title=\"accent-green\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-purple\" style=\"--sw: var(--accent-purple)\" aria-label=\"accent-purple\" title=\"accent-purple\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-pink\" style=\"--sw: var(--accent-pink)\" aria-label=\"accent-pink\" title=\"accent-pink\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-teal\" style=\"--sw: var(--accent-teal)\" aria-label=\"accent-teal\" title=\"accent-teal\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sky\" style=\"--sw: var(--accent-sky)\" aria-label=\"accent-sky\" title=\"accent-sky\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-mint\" style=\"--sw: var(--accent-mint)\" aria-label=\"accent-mint\" title=\"accent-mint\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-lilac\" style=\"--sw: var(--accent-lilac)\" aria-label=\"accent-lilac\" title=\"accent-lilac\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-coral\" style=\"--sw: var(--accent-coral)\" aria-label=\"accent-coral\" title=\"accent-coral\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sand\" style=\"--sw: var(--accent-sand)\" aria-label=\"accent-sand\" title=\"accent-sand\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-sage\" style=\"--sw: var(--accent-sage)\" aria-label=\"accent-sage\" title=\"accent-sage\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-plum\" style=\"--sw: var(--accent-plum)\" aria-label=\"accent-plum\" title=\"accent-plum\"></button><button type=\"button\" class=\"dash-style-swatch\" data-sadhana-accent=\"accent-slate\" style=\"--sw: var(--accent-slate)\" aria-label=\"accent-slate\" title=\"accent-slate\"></button><button type=\"button\" class=\"dash-style-swatch dash-style-swatch-none is-selected\" data-sadhana-accent=\"none\" aria-label=\"No color — neutral\" title=\"No color — neutral\">∅</button></div>\n            <a class=\"q-style-focus\" href=\"/api/sadhana/focus/2\" hx-get=\"/api/sadhana/focus/2\" hx-target=\"#sadhana-focus\" hx-swap=\"innerHTML\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg> Focus</a>\n          </div>\n        </div>\n        <div class=\"row sadhana-qmeta\">\n          <span class=\"q-counter\" data-counter=\"2\" title=\"Open / total\">2 / 2</span>\n        </div>\n      </header>\n      <ul class=\"sadhana-list\" data-list=\"2\">\n        <li class=\"sadhana-card   p-untouched\" data-task-id=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" data-done=\"0\" data-tags=\"\" draggable=\"true\">\n    <div class=\"sadhana-card-row\" data-sadhana-toggle=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\">\n    <span class=\"sadhana-drag-handle\" aria-hidden=\"true\" title=\"Drag to reorder\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg></span>\n    <div class=\"sadhana-card-main\">\n      <div class=\"sadhana-title-wrap\">\n        <div class=\"sadhana-title\"><span class=\"sadhana-emoji is-none\" aria-hidden=\"true\"></span><span data-task-title=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\">LN capture quick-add (sacrificial)</span></div>\n        <form class=\"task-inline-edit\" id=\"task-edit-c6c921c5-68f6-433b-8860-978b0d9f34b9\" data-task-edit-form=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" hidden>\n          <input type=\"text\" name=\"title\" value=\"LN capture quick-add (sacrificial)\" maxlength=\"255\" required aria-label=\"Task title\">\n          <button type=\"submit\" aria-label=\"Save task\" title=\"Save task\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/><path d=\"M7.4 12.4l3 3 6.2-6.2\"/></svg></button>\n          <button type=\"button\" class=\"ghost\" data-task-edit-cancel=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-label=\"Cancel editing\" title=\"Cancel editing\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>\n          <span class=\"task-edit-error\" role=\"alert\" hidden>Title cannot be empty</span>\n        </form>\n        \n      </div>\n    </div>\n    <div class=\"sadhana-card-side\">\n      <span class=\"sadhana-progress-dots task-status-track\" role=\"group\" aria-label=\"Progress status\"><button type=\"button\" class=\"task-status-dot status-info is-current\" data-task-progress=\"untouched\" data-task-id=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-pressed=\"true\" aria-label=\"Not started\" title=\"Not started\"><span aria-hidden=\"true\"></span></button><button type=\"button\" class=\"task-status-dot status-success \" data-task-progress=\"in_progress\" data-task-id=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-pressed=\"false\" aria-label=\"In progress\" title=\"In progress\"><span aria-hidden=\"true\"></span></button><button type=\"button\" class=\"task-status-dot status-warning \" data-task-progress=\"on_hold\" data-task-id=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-pressed=\"false\" aria-label=\"On hold\" title=\"On hold\"><span aria-hidden=\"true\"></span></button></span>\n      <button type=\"button\" class=\"sadhana-state-label\" data-state-selector-open=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-expanded=\"false\" aria-controls=\"task-state-c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-label=\"Change state\" title=\"Change state\"><span class=\"task-status-label\">Not started</span><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/></svg></button>\n      <button type=\"button\" class=\"toggle\" data-task-complete=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" data-task-done=\"0\" aria-label=\"Complete\" title=\"Complete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/></svg></button>\n    </div>\n    <div class=\"sadhana-state-selector\" id=\"task-state-c6c921c5-68f6-433b-8860-978b0d9f34b9\" data-state-selector=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" hidden><button type=\"button\" class=\"sadhana-state-option is-current status-info\" data-task-progress=\"untouched\" data-task-id=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-pressed=\"true\" title=\"Not started\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>Not started</span></button><button type=\"button\" class=\"sadhana-state-option  status-success\" data-task-progress=\"in_progress\" data-task-id=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-pressed=\"false\" title=\"In progress\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>In progress</span></button><button type=\"button\" class=\"sadhana-state-option  status-warning\" data-task-progress=\"on_hold\" data-task-id=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-pressed=\"false\" title=\"On hold\"><span class=\"sadhana-state-dot\" aria-hidden=\"true\"></span><span>On hold</span></button></div>\n  </div>\n  <div class=\"sadhana-card-expand\" data-sadhana-expand=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" hidden>\n    <div class=\"sadhana-actions-panel\">\n      <button type=\"button\" class=\"sadhana-action\" data-task-edit-open=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-expanded=\"false\" aria-controls=\"task-edit-c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-label=\"Edit\" title=\"Edit\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20l4.5-1L19.5 8a2 2 0 0 0-2.8-2.8L6.5 15.5 4 20Z\"/><path d=\"M13.5 6.5l3.5 3.5\"/></svg><span>Edit</span></button>\n      <button type=\"button\" class=\"sadhana-action\" data-task-note-focus=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-controls=\"task-notes-c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-label=\"Add note\" title=\"Add note\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg><span>Add note</span></button>\n      <button type=\"button\" class=\"sadhana-action\" data-state-selector-open=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-expanded=\"false\" aria-controls=\"task-state-c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-label=\"Change state\" title=\"Change state\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 21V4\"/><path d=\"M6 4h12l-2.6 4 2.6 4H6\"/></svg><span>Change state</span></button>\n      <button type=\"button\" class=\"sadhana-action danger\" data-sadhana-delete=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\" aria-label=\"Delete\" title=\"Delete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h16M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M6.5 7l1 12.5A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7\"/><path d=\"M10 11v6M14 11v6\"/></svg><span>Delete</span></button>\n    </div>\n    <section class=\"sadhana-notes-panel task-notes-panel\" id=\"task-notes-c6c921c5-68f6-433b-8860-978b0d9f34b9\" data-task-notes-panel=\"c6c921c5-68f6-433b-8860-978b0d9f34b9\">\n      <header class=\"sadhana-notes-head\">\n        <span class=\"sadhana-notes-title\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3.5A.5.5 0 0 1 9.5 3h5a.5.5 0 0 1 .5.5V4M9 9.5h6M9 13.5h6M9 17.5h4\"/></svg><span>Notes</span></span>\n "
+        }
+      }
+    },
+    {
+      "name": "task hard delete",
+      "endpoint": "DELETE /api/sadhana/tasks/3657e730-2fcd-4622-a44e-52143df6758e/hard",
+      "variant": "json",
+      "note": "destructive — sacrificial (hard, no tombstone)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "3657e730-2fcd-4622-a44e-52143df6758e"
+        }
+      }
+    },
+    {
+      "name": "recur-history delete",
+      "endpoint": "DELETE /api/sadhana/recur-history/7b1470b8-23eb-42e1-bece-9df867fb8b51",
+      "variant": "json",
+      "note": "destructive — clears the recurring task history (RECON §6.7 gap 7)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "7b1470b8-23eb-42e1-bece-9df867fb8b51",
+          "removed": 0
+        }
+      }
+    },
+    {
+      "name": "archive purge",
+      "endpoint": "DELETE /api/sadhana/archive",
+      "variant": "json",
+      "note": "destructive — LAST todo capture; purges the archived to-do (todoTaskIds[3])",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "purged": 1
+        }
+      }
+    }
+  ]
+}
