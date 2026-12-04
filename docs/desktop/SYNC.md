@@ -1,0 +1,181 @@
+# SYNC.md — the desktop sync contract (first draft, S06)
+
+**Status:** first draft, session S06 (spec §15A row S06). The server half is live (after
+the S06 deploy); the client half (the Go sync engine, mirror v5, outbox v2) is S12–S14.
+This document is the contract both halves build against — the S14 pull engine
+implements exactly what is written here; any divergence is a bug in one of the halves.
+
+> Agents: read AGENTS.md in the repo root first, and follow it for this whole task.
+
+---
+
+## 1. The one endpoint
+
+```
+GET /api/sync/changes?since=<server_time>&cursor=<opaque>&scope=<csv>
+```
+
+Session cookie auth (`__Host-hibana_session`, the Go-held session — Lane C rules).
+Read-only: the endpoint never writes, never purges (runPurge owns the 30-day
+tombstone retention). Answers, for the signed-in user ONLY:
+
+```json
+{
+  "server_time": "2026-12-05T12:00:00.000Z",
+  "upserts": { "projects": [ …rows… ], "tags": [ …rows… ] },
+  "tombstones": [ { "entity": "dev_task", "entity_id": "…", "deleted_at": "…" } ],
+  "next_cursor": "<opaque> | null"
+}
+```
+
+| Status | Meaning |
+|---|---|
+| 200 | a page (may be empty of changes — the whole-table sets still ride page 1) |
+| 304 | nothing changed since the client's `If-None-Match` (the ETag covers the DATA payload, not `server_time`) |
+| 400 | bad `since` (not ISO), bad `scope` (unknown name), malformed `cursor`, or a cursor that disagrees with this request's `since`/`scope` |
+| 401 | no/invalid session |
+| 429 | rate limit — 60 requests / 60 s per IP (the sync cadence + paging bursts both fit; back off and retry) |
+| 404 | the route does not exist on this deploy → **fall back to the full pulls** (spec §8.2.5) — the pre-S06 deploy shape |
+
+**`since`** — the `server_time` of the last fully-applied pull. Absent = the initial
+full pull. The server filters STRICTLY (`updated_at > since`, `deleted_at > since`).
+The spec's 5-second overlap is applied **by the client** (§8.2.4): send
+`since = stored_watermark − 5 s`. Rows land idempotently, so the re-fetched window
+is free. Never expect the server to widen the window — it does not.
+
+**`scope`** — csv of `projects,kanban,todo,notes,ideas`; absent = all five. Only the
+collections of the requested scopes ride the response.
+
+**`cursor`** — continuation pages. The pull protocol (§3): the first page carries no
+cursor; every later page repeats `next_cursor` FROM the previous page **plus the same
+`scope` and `since` the pull started with** (a cursor that disagrees with the
+request's `since`/`scope` is a 400 — the cursor belongs to ONE pull).
+
+## 2. Scopes and collections
+
+**Delta collections** (served only when the row moved after `since`; keyed on
+`updated_at`, which S05's stamp fixes made trustworthy — every visible mutation of
+these rows now moves it):
+
+| Scope | Collections |
+|---|---|
+| `projects` | `projects` |
+| `kanban` | `dev_tasks`, `sprints`, `strategies` |
+| `todo` | `sadhana_tasks` |
+| `notes` | `quick_notes`, `note_folders`, `vault_notes` |
+| (none — always in their scope's first page) | see whole-table below |
+
+**Whole-table collections** (no trustworthy `updated_at` — RECON §7.2; the FULL
+user-scoped set rides the FIRST page of EVERY pull, **present even when empty** —
+an empty set means "replace your whole local set with nothing"):
+
+| Scope | Collections |
+|---|---|
+| `kanban` | `tags`, `categories`, `project_categories`, `project_tags`, `dev_task_tags`, `dev_task_deps`, `project_archives`, `screenshots` |
+| `todo` | `sadhana_tags`, `sadhana_updates`, `sadhana_recur_history`, `sadhana_quadrant_names`, `sync_state_markers` (the pseudo-collection, §5) |
+| `ideas` | `spark_folders` |
+
+Row shapes: the explicit per-table column lists in
+`hibana-source/src/services/sync/delta-collections.ts` are the contract (never
+`SELECT *`; `users`, `invites`, `sessions`, `mcp_*`, `telegram_*` and every other
+machinery table can never appear). A delta collection with no changes since the
+watermark is OMITTED from `upserts` (absent = no change); a whole-table collection
+is NEVER omitted from its scope's first page (absent vs empty must not be
+confusable).
+
+Soft-deleted rows ARE served (with `deleted_at` set) — trash is visible state the
+client must mirror (restore, purge, the Notes trash UI).
+
+## 3. The pull protocol
+
+1. Request page 1: `GET /api/sync/changes?scope=<csv>[&since=<watermark−5s>]`.
+   Remember `server_time` — every page of THIS pull reports the same value (the
+   cursor carries it).
+2. Apply the page: whole-table sets REPLACE the local sets (all-or-nothing per
+   set); delta rows upsert idempotently; tombstones apply per §4.
+3. If `next_cursor` is non-null, request the next page with the SAME `scope` +
+   `since` plus `cursor=<next_cursor>` — apply it, repeat.
+4. When a page answers `next_cursor: null`, the pull is COMPLETE. Only then store
+   `server_time` as the new watermark (spec §8.4: only after the whole page set is
+   applied in one transaction).
+5. If any page fails: keep the old watermark. The next pull re-fetches from it.
+
+Paging mechanics the client may rely on: at most **500 rows** per page across the
+delta walk + tombstones (whole-table sets are uncapped, small by design); stable
+ordering (delta rows by `id`, tombstones by `(deleted_at, id)`); the union of all
+pages of one pull is exactly the change set — no duplicates, no gaps (pinned by the
+S06 battery).
+
+**`next_cursor` and mid-pull changes:** rows committed after page 1 was built but
+inside the pull are either included in a later page (harmless, idempotent) or caught
+by the next pull (the watermark is the pull's start time). Never re-base the
+watermark mid-pull.
+
+**ETag/304:** the weak ETag is computed over `(upserts, tombstones, next_cursor)` —
+identical pulls yield identical validators. Send `If-None-Match` on the cadence
+polls; a 304 means "nothing moved since your last identical request" — keep the
+existing watermark.
+
+## 4. Tombstone semantics (the client side)
+
+- A tombstone says "row `<entity_id>` left table `<entity>` at `<deleted_at>`".
+  Entities are singular table names (`dev_task`, `sprint`, `project`,
+  `sadhana_task`, `vault_note`, `spark_folder`, …, plus the belt-and-braces
+  whole-table rows and the composite `dev_task_tag` `"taskId:tagId"`).
+- **Sequencing rule:** apply a tombstone only when it is NEWER than what you hold.
+  Concretely: keep a mirrored row if a LATER upsert re-served it (restores stamp a
+  fresh `updated_at`, decision 20), and keep a SOFT-deleted row (it carries its own
+  `deleted_at` — it belongs in the trash view, not the void); a tombstone removes a
+  row only when no upsert of that row survived past the tombstone's moment.
+- **Whole-table rows:** the whole set already reflects the deletion (you replace
+  the set wholesale); their tombstones are belt-and-braces (one ledger, S04's
+  "single mechanism") — applying them changes nothing.
+- **The 7-day trash purge:** the server's cron hard-deletes trashed rows WITHOUT a
+  new tombstone (the soft-delete moment already wrote one — S04's no-double-write
+  verify). A client that keeps trash rows locally will therefore hold rows the
+  server purged. Design note for S14: age local trash rows out (7 days) or accept
+  the residue (a restore then 404s and drops + re-pulls); do NOT expect the server
+  to re-announce purges.
+- Tombstones are NOT scope-filtered (a kanban-scope pull sees note tombstones
+  too). Ignore entities you do not mirror.
+
+## 5. The quadrant marker (a pseudo-collection)
+
+`upserts.sync_state_markers` (todo scope, first page of every pull) carries ONE row:
+
+```json
+{ "marker": "sadhana_quadrants", "updated_at": "… | null", "quadrant_order": "1,3,2,4" }
+```
+
+`quadrant_order` is the LIVE value of the user's quadrant order (a users-row VALUE
+— the `users` table itself is never served). `updated_at` is the marker row's stamp
+or `null` when the user never stamped one (pre-migration-0075 users — their order
+still travels). The quadrant family (`sadhana_quadrant_names` + the order) is
+served WHOLE on every todo pull — apply both together whenever the marker's
+`updated_at` moves (or unconditionally; it is four rows and one string).
+Clock-skew backward moves of the stamp are absorbed by the client-side 5-second
+overlap; there is no max() guard on the server (deliberate, S05's risk note).
+
+## 6. Fallback (spec §8.2.5) and versioning
+
+- **404 → full pulls:** if the endpoint answers 404 (older deploy), the engine
+  falls back to today's whole-endpoint pulls (the v4 behavior) for that area.
+- The response shape above is v1. Any future additive field will ride the same
+  JSON — clients ignore unknown keys.
+
+## 7. What S13/S14 still own (out of this document's scope)
+
+The outbox drain rules (§8.3), LWW/conflict handling ("changed on server",
+"Needs your attention" — §8.4), the sync cadence (S7), and the per-item badges.
+The idempotent-create contract the drain relies on (same user + same id → 200 same
+body; foreign id → 409 `id_conflict`; absent id → byte-identical) is specified in
+spec §8.2.2 and pinned by the S05 battery — this endpoint is its read-side
+complement: the create the outbox replays is the create the delta serves.
+
+---
+
+*Server implementation: `hibana-source` `src/routes/sync.ts` +
+`src/services/sync/delta.ts` + `delta-collections.ts` (S06). Proof:
+`src/tests/sync-changes-s06.test.ts` (35 tests, both adapters). The deployed
+endpoint's behavior is byte-pinned by that battery — this document and the battery
+change together or not at all.*

@@ -250,6 +250,7 @@ The design input for `GET /api/sync/changes` (spec §8.2.4). Starting point: the
 | `tags` | `usage_count` moves without stamps; merge rewrites rows | the spec §8.2.4's named example. Small (tens). |
 | `categories` | `is_archived` flips un-stamped; global library | per-project links via `project_categories` (below). |
 | `project_categories` | link set, no stamps | tiny. |
+| `project_tags` | link set, no stamps | **the S06 addendum** — added to the families at build time (see the §7.4 addendum): §7.1's "never needs a separate feed" note held only while the switcher's tag chips were re-read live through the bridge; local-first Lane B must rebuild GET /api/projects' inline `tags: [...]` offline. |
 | `dev_task_tags` | link set, no stamps | the task stamps (post-S05) cover visibility; this set supplies the actual tag ids. |
 | `dev_task_deps` | link set, no stamps | mirror v4 already carries it; whole-return is the v4 pull behavior too. |
 | `project_archives` | no `updated_at` (§6.8) | archive restore deletes the row — visible as absence; rows carry task-shaped columns (§6.2 MOVE). |
@@ -274,6 +275,8 @@ The design input for `GET /api/sync/changes` (spec §8.2.4). Starting point: the
 - `scope=<csv>` collections: `projects`, `kanban` (dev_tasks + sprints + strategies + tags + categories + link tables + archives + screenshots), `todo` (sadhana_* + the quadrant marker), `notes` (quick_notes + note_folders + vault_notes), `ideas` (spark_folders + the projects rows' spark status rides `projects`).
 - Each page carries the delta-able upserts (keyed `updated_at`, 5-second overlap per spec §8.2.4), the whole-table sets for that scope, and the tombstones. Tombstones for a whole-table row = the same `sync_tombstones` rows (entity = table name); the client rebuilds the set from the whole return, so tombstones for them are belt-and-braces (S04 still writes them — one mechanism).
 - Back-compat (spec §8.2.5): desktop falls back to today's full pulls on 404.
+
+**S06 addendum (2026-12-05):** the delta endpoint landed with the families above EXCEPT one addition — `project_tags` joined the whole-table families (kanban scope). §7.1's note ("the delta never needs `project_tags` as a separate feed" — tags ride the /api/projects inline shape) held only while the desktop re-read the switcher through the live bridge; the port's local-first Lane B must rebuild that inline shape from the mirror OFFLINE, and the attach/detach stamp says only WHEN a project's tags moved, not WHAT they are. Same class as `project_categories`/`dev_task_tags` (link set, no stamps, tiny). Recorded in the endpoint registry (`src/services/sync/delta-collections.ts`) and in the desktop PROGRESS decisions.
 
 ---
 
