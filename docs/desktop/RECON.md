@@ -215,6 +215,8 @@ Quick notes reorder (`quicknotes.ts:407-424`) stamps `sort_order + updated_at` �
 
 Stamping coverage already correct (no fix needed): every soft delete/restore (§6.1); task PATCH + reorder (`devboard/tasks.ts:205-213,264`); sprint PATCH family (`sprints.ts:353,400`, PATCH arms stamp `updated_at`); strategy PATCH (`strategies.ts:85`); project tag attach/detach (`misc.ts:159,170`); screenshot delete (`media.ts:350`); backlog doc PATCH (`misc.ts:124`); To-do reorder + note-clear (`sadhana/tasks.ts:189`, `notes.ts:52`); quick notes reorder/list-item ops (`quicknotes.ts:320-322,421`); vault folder ops (`folders.ts:147-149,169`).
 
+**S04 addendum (2026-12-05):** the MCP task restore (`mcp/undo.ts` undoSoftDelete's task branch) re-inserted the archived task byte-exact from its snapshot — carrying the PRE-archive `updated_at`, which an `updated_at`-keyed delta would never see. S04 fixed it to stamp FRESH `updated_at` (the app restore's own semantics, `archives.ts`) and to record that stamp as the undo row's `after_version`. Not on the §6.7 gap list (a Phase-0 miss, found while wiring the branch's `project_archive` tombstone) — fixed in the same session, recorded here so the S05 stamp sweep knows it is closed.
+
 ### 6.8 Column facts for the delta design (per-table `updated_at`/`deleted_at` presence — from the migrations)
 
 - Have `updated_at`: `dev_tasks`, `sprints`, `strategies`, `projects`, `quick_notes`, `note_folders`, `vault_notes`, `sadhana_tasks`. (dev_tasks/sprints gained it via `0061_dev_task_updated_at` and the sprints rebuild.)

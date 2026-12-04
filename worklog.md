@@ -12,6 +12,73 @@
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
 
+## Session S04 — Server: tombstones, Kanban family (2026-12-05)
+
+The port's Phase 1 begins — in hibana-source, on the new branch
+`desktop/sync-tombstones` (off main `e3117752`; pushed, NOT merged, NOT
+deployed — C3 is S06's package). This session's desktop-repo work is
+documentation only: no Go byte changed, both suites stay green.
+
+**What shipped (source branch, commits `b138e3bf` + `57e02b3f` +
+`f5d998dd`):** migration **0074** `sync_tombstones` (id, user_id, entity,
+entity_id, deleted_at + the (user_id, deleted_at) delta-scan index); the
+helper `writeTombstone(tx, userId, entity, entityId, deletedAt?)` at
+`src/services/sync/tombstones.ts` — it takes the **Tx, never the Db**:
+D1's transaction is a queued batch and a db-shaped helper would run
+outside it (a separate transaction) while looking correct on Node; and
+the tombstone wired into EVERY Kanban-family delete path in the SAME
+transaction as the delete: dev task delete + clear-done + label unlink
+(composite `task:tag` id, pre-read gated so idempotent no-ops write no
+phantom), the three tag flows (rename-collision merge, explicit merge,
+force-delete), category delete, sprint delete, strategy delete,
+archive-row delete, backlog doc delete, project soft delete (the
+tombstone mirrors the row's own deleted_at — the spec's "single
+mechanism") + spark force-delete; plus the MCP surfaces (hard_delete_item
+task + idea, deleteProjectCore, and the undoSoftDelete task restore —
+which also now stamps the restored task a FRESH updated_at, the app
+restore's own semantics: a byte-exact re-insert would be invisible to an
+updated_at-keyed delta forever). runPurge owns the 30-day tombstone
+retention (the existing scheduler, per spec). The [MOVE] flows
+(archive-done, /finish, deleteTaskCore, the app restore) stay
+tombstone-free per decision 10 — now pinned by a test.
+
+**Verification (the exit check):** `src/tests/sync-tombstones-s04.test.ts`
+— 40 tests, one per path, ALL on BOTH adapters (Node/SQLite + the new
+`makeTestD1Db`: the real `createD1Db` code path over a node:sqlite fake
+whose batch() is BEGIN…COMMIT all-or-nothing). Each test has a positive
+phase (the tombstone row exists, user-owned, ISO-stamped) and a rollback
+phase (sync_tombstones dropped → the delete 500s → **the source row
+survives** — delete and tombstone commit or roll back together, the exit
+check's exact wording). The full ladder at the head: `bun run verify`
+exit 0 — 130 files / **1237 tests** (1197 inherited + 40 new), tsc,
+eslint, prod build, portability, fn-shape (4 FN-ALLOWLIST pins re-anchored
+— pure import-line shifts), import-boundaries. The localnode smoke: 15/15
+against the branch, response shapes unchanged (no sample re-capture, no
+PARITY regen — no routes moved). The backup drift guard forced the
+conscious exclusion of sync_tombstones from snapshots (sync machinery, not
+user content — replaying a stale ledger on restore would resurrect
+deletes).
+
+**Not verified:** the real Cloudflare D1 runtime (the D1-style adapter is
+a semantics-faithful fake — the first real-D1 exercise is S06's deploy
+verify); hibana-source CI on the branch head (ci.yml fires on main only —
+the branch's verification is the local ladder; CI runs at merge); the
+Windows runtime, as every session (CI lanes only). One sandbox-load flake
+at main head recorded honestly (`mcp-workers-durability` R14 timed out
+under the 2-core 129-file load, passes in isolation).
+
+**Found and recorded for later:** hibana-source's ci.yml/cd.yml carry a
+byte-level `branches: ain]` (a historical mangling of `[main]`) — main
+pushes still fire CI+CD empirically, but the PR/workflow_run matcher
+semantics are untested, so S04 pushed the branch only and the risk note
+says: no PRs against main until someone verifies the matcher with Ali.
+
+**Next (S05):** the remaining tombstone families (To-do/Notes/Ideas +
+screenshots + the MCP tails), the client-supplied-ID idempotent creates,
+and the 11 `updated_at` stamping fixes — full brief in
+`docs/desktop/NEXT-SESSION-PROMPT.md`.
+
+
 ## Session S03 — Recon B + test infrastructure (2026-12-06)
 
 Session S03 of the 30-session plan (§15A): the Phase 0 recon B landing +
