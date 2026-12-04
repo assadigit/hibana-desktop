@@ -175,6 +175,40 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # S03 (spec §15A): the localnode smoke lane — proves the differential-test
+  # harness (scripts/localnode) boots hibana-source on plain Node with a temp
+  # SQLite DB + a free port + the seeded fixture user, verifies the four-area
+  # reads and chrome endpoints, and tears down cleanly — on Linux CI. This is
+  # the base every later differential contract test (S15+) and UI probe rides.
+  localnode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          # node:sqlite + hibana-source engines >= 24 — localnode guards this too.
+          node-version: 24
+
+      # Same pin as hibana-source's ci.yml (S199 HLTH-12): setup-bun honors the
+      # packageManager field (bun@1.3.14) and bun.lock is the one lockfile.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      # Clone hibana-source at the ISLAND PIN (WEB_REF) — deterministic, mirrors
+      # the pinned-ref gate, and independent of hibana-source's moving main.
+      - name: Clone hibana-source at the island pin
+        run: |
+          git clone --quiet https://github.com/assadigit/hibana-source.git "$RUNNER_TEMP/hibana-source"
+          git -C "$RUNNER_TEMP/hibana-source" checkout --quiet "$WEB_REF"
+
+      - name: Frozen deps
+        run: bun install --frozen-lockfile
+        working-directory: ${{ runner.temp }}/hibana-source
+
+      - name: localnode smoke (boot + seed + verify + teardown)
+        run: node scripts/localnode/localnode.mjs smoke --src "$RUNNER_TEMP/hibana-source"
+
   # Tag-driven release (v0.x.y-desktop tags → both artifacts + checksums +
   # notes carrying BOTH versions — desktop semver + embedded web ref, WPP §7.5).
   release:
