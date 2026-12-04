@@ -1,0 +1,229 @@
+# Hibana desktop port — RECON (Phase 0)
+
+Verified in session **S02** (2026-12-05) against `hibana-desktop` full-port `ed115f7` (island pin `53315f85` @ web v0.4.1.65) and `hibana-source` main `e3117752`. Every fact below was read in the code with a byte-preserving reader; `file:line` references use those exact heads. Sections §1–6 resolve the S02 `[verify in Phase 0]` items (spec §15A row S02). Per-table delta classification, the Lane B endpoint list with captured samples, and `PARITY.md` are S03's rows — not yet here.
+
+Disagreement rule applied (spec §0 item 2): where the repo and the spec disagree on facts, the repo wins and the disagreement is recorded.
+
+---
+
+## §1. Today's exact Kanban island read/write path — mirror vs live
+
+**Answer: nothing reads from the mirror. Every island read AND every island write goes LIVE to hibana.ir through the Go bridge. The mirror is a write-only pull cache, read only by the sync engine's own bookkeeping (round counts, tombstone skip, ETag meta seeding), and its only user-visible effect is triggering a live re-fetch (the sync modal's pulled-boards reload). The outbox is fully built but has zero production enqueuers — the offline-write UI was never wired (spec §5.1's "M3 not started" is exactly right).**
+
+### 1.1 The island's only transport seam (all live)
+
+- `window.hibanaFetch` — `frontend/dist/js/desktop-shim.js:114` (the fetch-compatible transport seam); `window.hibanaXHR` — the upload proxy, `desktop-shim.js:145-252` (streams via the `Upload` binding, progress routed by callID).
+- Both resolve lazily to the ONE Go binding `ui.Request(method, path, body)` — `internal/ui/bindings.go:481-526` (allow-list: method set, `/api/` prefix, `..`/`://`/control-char path checks, 7 MB body cap `maxBridgeBody` bindings.go:52). Uploads: `ui.Upload` — `internal/ui/upload.go:67`.
+- `ui.Request` executes through `client.RequestFresh` — `bindings.go:502` → `internal/api/client.go:199`. **Interactive GETs are unconditional by design** (never `If-None-Match`; the S215 dogfood lesson, comment at `bindings.go:472-480`): the island's own GET of a switched-to project once 304'd against a renderer with no cached copy and stuck on "Couldn't load the board". The 304/ETag cheap-poll contract stays with the engine, where the mirror actually holds the body.
+- Writes are byte-identical to `Request` (Origin header stamped — `client.go:327,441`; cookie jar Go-side; no blind retry) — `client.go:186-198`.
+
+### 1.2 Island read call sites (all → bridge → live server)
+
+| Read | Call site |
+|---|---|
+| Board boot/load (`GET /api/projects/:id/devboard[?lean=1]`) | `frontend/dist/js/devboard.js:187` (the `api()` helper, `devboard.js:10-79`: AbortController + 8s deadline + one retry, `cache:'no-store'`) |
+| Project switcher list (`GET /api/projects?sort=recent`) | `board-page.js:936` (60-second JS-memory cache only, `board-page.js:932-941`; `localStorage hibana-kanban-last` remembers the last board, `board-page.js:944`) |
+| Labels manager (`GET /api/tags`) | `devboard.js:2996` |
+| Sprint doc (`GET /api/sprints/:id/doc`) | `devboard.js:236` |
+| Archive view (`GET /api/projects/:id/archives`) | `devboard.js:2492` |
+| Screenshots list (`GET /api/projects/:id/screenshots`) | `devboard.js:1025` |
+| Screenshot tiles (`<img src="/api/media/…">`) | asset-server middleware `MediaMiddleware` — `internal/ui/upload.go:129-163` (GET/HEAD `/api/media/*` proxied with the Go cookie jar; the ONLY API-adjacent path that does not go through `hibanaFetch`) |
+| Identity/language (`/api/auth/me` on the web) | intercepted Go-side: `window.__hibanaMe` — `frontend/dist/js/desktop-login.js:65-75` calls the `AuthState` binding (no network); the plain-`fetch` fallback in `i18n.js:73` never runs on the island because the hook is always defined |
+| Login round-trip | `ui.Login` → `auth.Login` (`POST /api/auth/login` + `GET /api/auth/me`) — `internal/auth/auth.go:28-36` |
+
+Island write call sites (all → bridge → live server): task create/patch/delete/move/reorder/complete (`devboard.js:677-703`), task deps (`devboard.js:692-695`), task label links (`devboard.js:707-710`), labels manager CRUD/merge (`devboard.js:2996-3162`), categories (`devboard.js:714-720,766`), sprints (`devboard.js:732-765`), strategies (`devboard.js:758-764`), screenshots upload/delete (`devboard.js:886,916` via `hibanaXHR`; `1020-1023`), archive-done (`board-page.js:1608`), task delete (`board-page.js:1268`), invites (settings page, `desktop-settings.js:667,689`), new project (`desktop-newproject.js:171` — `POST /api/projects`, which already accepts a client-supplied `body.id`).
+
+### 1.3 The mirror (write-only pull cache) and the engine
+
+- Pull engine writes it: `RefreshProjects` — `internal/sync/engine.go:52-71` (`GET /api/projects?sort=recent` with ETag; 304 → mirror stands; 200 → upsert FULL rows — this path owns the projects table); `Pull` per board — `engine.go:82-110` (board GET with `If-None-Match` seeded from mirror meta `engine.go:84-88`; 304 → nothing; 200 → `ReplaceBoard` + persist ETag + last-pull stamps); `PullArchives` — `engine.go:114-139`.
+- Cadence: post-login (`main.go:366-375` → `SyncOnce` in a goroutine), startup + every 5 minutes (`main.go:402` `syncLoop`; `pullEvery = 5 * time.Minute` `main.go:75`), manual Sync button (`internal/ui/sync.go:55` `SyncNow` → `engine.SyncRound`, `internal/sync/round.go`).
+- Mirror reads — engine only: round counts `round.go:165-177`, tombstone skip `engine.go:163-164`, ETag meta `engine.go:84-88`. Grep for mirror read consumers outside `internal/store`/`internal/sync`: none. No UI code reads the mirror.
+- The mirror's only user-visible effect: `desktop-sync.js:276-279,373-384` — after a manual round with `pulled > 0`, the modal's close triggers `location.reload()`; the island then re-fetches everything LIVE. Even the sync round's visible outcome is mediated by live re-fetches, never by mirror reads.
+- 404 board → `ErrProjectGone` → mirror tombstone (`store.MarkProjectGone`, `engine.go:168-174`) — the list pull owns resurrection (`engine.go:152-164`).
+
+### 1.4 The outbox — built, drained, never filled
+
+- Queue write API: `store.Enqueue` — `internal/store/dao.go:828-832` (op, entity, id, payload, idempotency key). **Production callers: zero** (grep `\.Enqueue(` across `internal/` + `main.go` outside tests: none). Test-only.
+- Drain engine: `internal/sync/outbox.go:87-223` (FIFO, one in-flight, 200ms pacing, §10 status handling: 401 re-auth-retry-once, 403 stop, 404 drop, 409 drop, 429 hold, 5xx retry ≤5 then dead-letter, transport-unknown hold).
+- Entity coverage: `pathFor` — `outbox.go:61-82`: `devtask.create/patch/delete/reorder/archive-done`, `project.create/patch/delete/archive/unarchive` only.
+- Consequence for the port (spec S4 "local-first"): Lane B must invert precisely this seam — the island's `hibanaFetch` call sites get answered by the router from the mirror; today nothing does that, and the island has no offline write path at all (offline = the request fails, the page's own error state shows).
+
+---
+
+## §2. DPAPI status — the repo wins: NO DPAPI exists today; both secrets are 0600 plaintext
+
+- **Session token** (`session.bin`): `auth.FileStore` — `internal/auth/auth.go:62-94`. `SaveSession` writes `os.WriteFile(f.Path, []byte(token), 0o600)` — `auth.go:75` — **plaintext, owner-only permissions, no encryption**. The file comments say it outright: `auth.go:9-14` ("DPAPI itself is M2/M5 wiring — FileStore below persists 0600 plaintext as the M1 stand-in and is clearly marked") and `auth.go:62-65` ("M5 TODO (WINDOWS-PACKAGING-PLAN §8): encrypt via DPAPI on Windows (CryptProtectData); portable mode carries the DPAPI-scope caveat").
+- **GitHub token** (`github-token`): `update.SaveToken` — `internal/update/token.go:75-92`. Write-temp-then-rename atomic write, `0o600` (`token.go:84`), shape-validated on load (`token.go:98-111`); only the masked hint (`ghp_…ABCD`, `token.go:60-65`) ever crosses to JS. **Plaintext, no DPAPI** — `token.go:42-44` calls it "the session.bin precedent".
+- Repo-wide grep for `CryptProtectData`/`CryptUnprotectData`: comments only (`auth.go`, `bindings.go:18`, `store/dao.go:982`). No code. Wails v2.17.0 ships no DPAPI helper either — the port's DPAPI wrap will be a direct Windows API call (e.g. `golang.org/x/sys/windows`), a dependency decision at implementation time.
+- Storage location (recorded disagreement, repo wins): the data dir is **`%LOCALAPPDATA%\hibana\`** (installed) or **`.\data\`** (portable) — `main.go:819-842` (`resolveDataDir`, the WPP §8 canonical path; `auth.go:10` agrees). Spec §13 says `%APPDATA%\hibana\` for the mirror — the actual location is LOCALAPPDATA (AppData\Local, not Roaming).
+- What the spec requires (behavior, stands): DPAPI-wrap both secrets, with a migration that re-wraps the existing plaintext files; the re-wrap verification is scheduled at S29 (§15A row S29). Nothing exists today — the port adds it.
+- Logs never contain tokens (verified in passing): session persistence failures log error values only (`bindings.go:287,541`); the update round reads the token file directly (`token.go:193-195` comment).
+
+---
+
+## §3. Wails v2.17.0 file-drop and download options (verified against the pinned module source in the module cache)
+
+### 3.1 File drop — EXISTS, fully wired in the pinned version
+
+- App options — `pkg/options/options.go:99-100` (`DragAndDrop *DragAndDrop`); struct `pkg/options/options.go:201-216`:
+  - `EnableFileDrop bool` (`:204`) — enables wails' drag-and-drop that delivers the dropped files' **absolute paths** to Go;
+  - `DisableWebViewDrop bool` (`:209`) — suppresses the webview's default drag-drop behavior (prevents accidental file opening when drop is not needed);
+  - `CSSDropProperty` (default `--wails-drop-target`, `:212` / default applied `:166`) and `CSSDropValue` (default `drop`, `:215` / `:169`) — the CSS custom property that marks valid drop targets.
+- Go runtime API — `pkg/runtime/draganddrop.go:9-14`: `runtime.OnFileDrop(ctx, func(x, y int, paths []string))` on the `wails:file-drop` event; `OnFileDropOff` at `:35-37`.
+- Windows implementation — `internal/frontend/desktop/windows/frontend.go:784` (the `file:drop:` web-message gate checks `EnableFileDrop`) and `:961` (start-up `ExecJS "window.wails.flags.enableWailsDragAndDrop = true;"`). The JS side (`internal/frontend/runtime/desktop/draganddrop.js`) resolves real paths via `chrome.webview.postMessageWithAdditionalObjects('file:drop:<x>:<y>', files)` — **requires WebView2 ≥ 1.0.1774.30** (per the file's own note). `dragover`/`dragleave`/`drop` listeners always `preventDefault()` for external file drops (no accidental navigation); internal HTML5 drags pass through untouched.
+- JS-side API for pages: `window.wails.OnFileDrop(callback, useDropTarget?)` — drop-target highlighting rides the `.wails-drop-target-active` class and the `--wails-drop-target` property.
+- Port read-out: drag-drop for the online pages (Obsidian import, canvas/whiteboard images, avatar, screenshots) is available at the pinned version with `EnableFileDrop: true` (+ `DisableWebViewDrop` where the page owns its own drop UI); dropped **absolute paths** arrive Go-side, which is exactly what Lane D's upload path needs. G1 (S07) proves the real WebView2 behavior on `windows-latest`.
+
+### 3.2 Downloads — NO built-in download support; the native Save-as dialog DOES exist
+
+- No download manager/options/runtime API exists in v2.17.0: grep for `downloaddir|download` across `pkg/options/` + `pkg/runtime/` finds nothing (WebView2's own download bar is browser chrome Wails does not surface). The gateway must therefore own downloads end-to-end (Go intercepts the download response, streams to disk, then hands the user the file).
+- The **native dialog runtime exists** — `pkg/runtime/dialog.go`:
+  - `runtime.SaveFileDialog(ctx, SaveDialogOptions)` — `dialog.go:66-74` (FileFilter, DefaultDirectory) — the "Save as" dialog the spec §6.4 asks about;
+  - `runtime.OpenFileDialog` (`:44-52`), `OpenMultipleFilesDialog` (`:55-63`), `OpenDirectoryDialog` (`:33-41`), `MessageDialog` (`:77-80`).
+  - So the download flow = gateway detects the download (Content-Disposition / the known export endpoints: data export, ICS calendar, note `.md`, backups) → Go streams the body → `SaveFileDialog` → write to the chosen path → visible confirmation. Which exact trigger set works is proven in S09 (gateway completeness) and G1 (S07); what is settled now is that the pinned version supports both halves (no download manager is coming from Wails; a native Save-as is available).
+- Related router-mount fact verified at the same version (spec §6.2 relies on it): `assetserver.Options{Assets fs.FS, Handler http.Handler, Middleware Middleware}` — `pkg/options/assetserver/options.go:10-36`. `Handler` is called for every non-GET request and every GET asset miss (`:18-19`) — the router's mount point; `Middleware` (`middleware.go:10-15`, chainable `:13`) can bypass the default chain. The current app already rides `Middleware` (`main.go:637-689`: MediaMiddleware + the three document lanes), so the router replaces an existing, working middleware chain — no new Wails capability is needed for Lane B/C/D mounting.
+
+---
+
+## §4. Settings-page selectors for hiding Owner tools and Web clipper (hibana-source `public/settings.html`)
+
+- **Owner tools**: `<section class="card" id="owner-tools" data-owner-tools hidden>` — `public/settings.html:417`. It ships `hidden`; `public/js/hib-init.js:459` reveals it client-side (`document.querySelectorAll('[data-admin-link], [data-owner-tools]').forEach(el => { el.hidden = false })`) when `/api/auth/me` reports `role === 'owner'` (the reveal is UX only — the API is the real gate, `hib-init.js:455-460`).
+- **Web clipper**: `<section class="card settings-section" id="settings-clipper">` — `public/settings.html:406-412` (contains the bookmarklet anchor `#clipper-bookmarklet` at `:410`). Always visible — not owner-gated.
+- The injected stylesheet the gateway ships (spec §6.4) can use two stable single-occurrence IDs; `!important` is required because the reveal path removes the `hidden` **attribute**, so only a `display` rule survives it:
+
+  ~~~css
+  #owner-tools, #settings-clipper { display: none !important; }
+  [data-admin-link] { display: none !important; }   /* belt: the admin rail link + the mobile sheet's admin row (mobile-nav.js:90,147) */
+  ~~~
+
+- Both IDs are unique section anchors in `settings.html` (grep across `public/` shows no other occurrence). Fallback if a section ever stops hiding reliably: its link targets the blocked page (spec §6.4's own fallback). No other settings section needs hiding — the remaining sections (Preferences, Views, Account, Appearance, Tags, Categories, Invites, Telegram, Obsidian import, Data/Export, Trash, MCP/AI access) are all in the desktop app per spec row 24.
+
+---
+
+## §5. What `tasks.html` is (hibana-source)
+
+**The "All tasks" view — a static htmx shell page that loads a server-drawn fragment. Not the Kanban board; not part of the island. Classify ONLINE (gateway), spec §7 row 23.**
+
+- `public/tasks.html` is a static shell: the body is `<div id="tasks-body" hx-get="/api/ov-tasks?status=planned" hx-trigger="load" hx-swap="innerHTML">` (`public/tasks.html:59`); a small inline script rewrites the `hx-get` from the URL's `?status=` before htmx boots (`:74`). Invalid statuses are rejected by the route's allowlist and the fragment says so (`:53-58` comment).
+- The fragment endpoint: **`GET /api/ov-tasks?status=<ov-status>`** — `src/routes/tasks.ts` (route registration `src/app.ts:429` `app.route('/api/ov-tasks', …)`). Returns **every OPEN dev-task of one status across ALL the user's active projects** (user-scoped; project not soft-deleted and not archived-offline — `tasks.ts:86`), **most recently updated first** (0061's `dev_tasks.updated_at`, with a born-order fallback belt for a D1 without the column — `tasks.ts` header + row rendering), with category chips; serves an htmx HTML fragment on `HX-Request` and the same payload as JSON on a plain GET.
+- Why it exists (S126, owner item 3): the dashboard's Plans / Problems / In-Progress overview cards (and the projects home's four) cap at 3–8 items (`src/routes/dashboard.ts:78`); "View all" needed a reachable destination. Reached from the dashboard's "Go to tasks" card link — `dashboard.ts:630` (`href="/tasks.html"`) — and the overview cards' own links.
+- Port notes: it is a server-drawn page (htmx fragment), so it goes through the gateway (Lane D), zero page rebuilding — consistent with spec row 23 ONLINE. Its query is a cross-project `dev_tasks` read (task status + category + project title); no local-API work needed at S15 unless the parity audit later says otherwise. Nothing about `tasks.html` appears in the island bundle (it is not one of the island's 58 files).
+
+---
+
+## §6. The full hard-delete / soft-delete / `updated_at` inventory (hibana-source)
+
+Scope: every `DELETE FROM` and every `SET deleted_at` in `src/routes/` + `src/services/` (the 97 non-test matches there: 92 routes + 5 services; of the 108 raw `DELETE FROM` hits repo-wide, the rest are 3 session-invalidation statements in `src/auth/sessions.ts:52,67,124` — auth machinery, out of scope — and 8 in test files; all classified below), plus every mutation that changes visible state without moving `updated_at` (the stamping gaps the §8.2.3 fixes must cover). Classification per spec §5.3/§8.2: **[T]** = tombstone required (user-data row leaves a mirrored table), **[MOVE]** = row moves between tables (archive/restore — no tombstone for the row itself, but the source-table disappearance must be reconcilable), **[STAMPED]** / **[GAP]** = parent `updated_at` behavior, **[OUT]** = not mirrored / out of tombstone scope (recorded, no action).
+
+### 6.1 Soft deletes (all stamp `updated_at` in the same statement — verified)
+
+| Site | What | Notes |
+|---|---|---|
+| `src/routes/projects/index.ts:831` | `projects` soft delete (default arm of `DELETE /api/projects/:id`, 7-day trash) | restore `:860` nulls + stamps |
+| `src/routes/quicknotes.ts:378` + `src/routes/quicknotes-cores.ts:114` | `quick_notes` soft delete (shared `deleteStickyCore`) | restore `quicknotes-cores.ts:121` |
+| `src/routes/sadhana/tasks.ts:207` | `sadhana_tasks` soft delete | restore `:249` |
+| `src/routes/vault/notes.ts:204` | `vault_notes` soft delete | restore `:218` |
+| `src/routes/mcp/writes.ts:287,310,320` | MCP deletes of project / sadhana task / vault note | the app's own soft paths |
+
+Per spec §8.2.1, soft deletes also write a `sync_tombstones` row (single mechanism for the client). No tombstone exists today for anything — `sync_tombstones` is not in any migration (verified: the table does not exist in `migrations/`).
+
+### 6.2 Kanban family — hard deletes and moves
+
+| Site | Path / table(s) | Class |
+|---|---|---|
+| `src/routes/devboard/tasks.ts:313` | `DELETE /api/devtasks/:id` — `dev_tasks` (links + deps cascade) | **[T]** `dev_task`; tags' usage recounted `:314` |
+| `src/routes/devboard/tasks.ts:365-380` | `archive-done` — `INSERT project_archives` then `DELETE dev_tasks WHERE id IN` (chunked) | **[MOVE]** task→archive; project stamped `:383` (`touchProject`); tag usage recounted `:382` |
+| `src/routes/devboard/tasks.ts:427-432` | `clear-done` — bulk `DELETE dev_tasks` (done lane), nothing snapshotted | **[T]** `dev_task` ×N; project stamped `:434` |
+| `src/routes/devboard/tasks.ts:475` | `DELETE /api/devtasks/:id/tags/:tagId` — `dev_task_tags` unlink | **[GAP]** — task's `updated_at` NOT stamped (spec §8.2.3 item 1's family) |
+| `src/routes/devboard/tasks.ts:544` | `DELETE /api/devtasks/:id/deps/:blockerId` — `dev_task_deps` edge | **[GAP]** same family (deps are informational but visible) |
+| `src/routes/tags.ts:119-121` | rename-collision MERGE — `dev_task_tags` + `project_tags` + `tags` (source) | **[T]** `tag`; affected tasks' search_tags rewritten `:123` — **[GAP]** tasks not stamped |
+| `src/routes/tags.ts:154-156` | `POST /api/tags/:id/merge` — same trio | **[T]** `tag` |
+| `src/routes/tags.ts:176-178` | `DELETE /api/tags/:id?force=1` — same trio (used tags need force) | **[T]** `tag`; 409 `tag_in_use` otherwise `:174` |
+| `src/routes/categories.ts:187-194` | `DELETE /api/categories/:id` — tx: `dev_tasks.category_id`→NULL, `project_archives.category_id`→NULL, `DELETE project_categories`, `DELETE categories` | **[T]** `category`; **[GAP]** affected tasks not stamped |
+| `src/routes/categories.ts:229-232` | `PUT /api/projects/:projectId/categories` — `DELETE project_categories` (project) + re-INSERT enabled set | replace pattern — the per-project enable set; tombstone decision (join-table, returned-whole family) → S03 per-table classification |
+| `src/routes/devboard/sprints.ts:352-363` | `/finish` — `INSERT project_archives` + `DELETE dev_tasks WHERE sprint_id AND status='done'` | **[MOVE]**; sprint UPDATE stamps `:353`; project stamped `:366` |
+| `src/routes/devboard/sprints.ts:415-425` | `DELETE /api/sprints/:id` — tx: `dev_tasks.sprint_id`→NULL (tasks stay), `project_archives` sprint label rewritten + sprint_id NULL, `DELETE sprints` | **[T]** `sprint`; **[GAP]** unassigned tasks not stamped |
+| `src/routes/devboard/strategies.ts:106` | `DELETE /api/strategies/:id` — `strategies` (assigned sprints fall to unassigned via FK SET NULL) | **[T]** `strategy` |
+| `src/routes/devboard/archives.ts:121-133` | `POST …/archives/:aid/restore` — `INSERT dev_tasks` + `DELETE project_archives` | **[MOVE]** back; project stamped `:134`; restored task gets fresh `updated_at` `:122-123` |
+| `src/routes/devboard/archives.ts:139-144` | `DELETE …/archives/:aid` — permanent archive-row delete | **[T]** `project_archive` |
+| `src/routes/devboard/misc.ts:134-142` | `DELETE /api/backlog/docs/:id` — `backlog_docs` (revisions cascade) | **[T]** `backlog_doc` (spec §5.3.2 names backlog docs) |
+| `src/routes/devboard/misc.ts:163-171` | `DELETE /api/projects/:projectId/tags/:tagId` — `project_tags` detach | project stamped `:170` — **[STAMPED]** |
+| `src/routes/devboard-helpers.ts:679-688` | `setTaskTags` link-sync — `DELETE dev_task_tags` (dropped) + `INSERT OR IGNORE` | **[GAP]** — task not stamped (used by restore + editor saves) |
+| `src/routes/core/media.ts:91-111` | `DELETE /api/media/screenshots` — purge ALL user's screenshots (bytes + rows) | **[T]** `screenshot` ×N |
+| `src/routes/core/media.ts:326-353` | `DELETE /api/screenshots/:id` — single (bytes + row + cover_shot_id clear) | **[T]** `screenshot`; project stamped `:350` — **[STAMPED]** |
+
+### 6.3 To-do family
+
+| Site | Path / table(s) | Class |
+|---|---|---|
+| `src/routes/sadhana/tasks.ts:222-231` | `DELETE /tasks/:id/hard` — tx: `sadhana_tags`, `sadhana_updates`, `sadhana_recur_history`, `sadhana_tasks` | **[T]** `sadhana_task` (+ satellites) |
+| `src/routes/sadhana/tasks.ts:265-280` | `DELETE /recur-history/:taskId` — `sadhana_recur_history` clear (task untouched) | **[GAP]** — the {n}× counter is visible state, nothing stamped |
+| `src/routes/sadhana/notes.ts:48-54` | legacy note clear — `UPDATE sadhana_tasks SET note=''` + `updated_at` | **[STAMPED]** |
+| `src/routes/sadhana/notes.ts:56-69` | `DELETE /notes/:id` — `sadhana_updates` (inline note) | **[GAP]** — parent task not stamped (spec §8.2.3 item 3's family) |
+| `src/routes/sadhana/notes.ts:105-115` | `DELETE /updates/:id` — `sadhana_updates` (journal entry) | **[GAP]** — same |
+| `src/routes/sadhana/notes.ts:32-46` | `POST /tasks/:id/notes` — INSERT `sadhana_updates` | **[GAP]** (create family) |
+| `src/routes/sadhana/notes.ts:92-103` | `POST /tasks/:id/updates` — INSERT | **[GAP]** |
+| `src/routes/sadhana/notes.ts:117-127` | `PATCH /updates/:id` — text edit | **[GAP]** (spec names adding/**editing**/deleting) |
+| `src/routes/sadhana/archive.ts:25-40` | `DELETE /archive` (purge all) — tx: `sadhana_tags`, `sadhana_updates`, `sadhana_recur_history`, `sadhana_tasks` (cleared only) | **[T]** `sadhana_task` ×N |
+| `src/routes/sadhana/quadrants.ts:142-170` | quadrant rename/restore-default — `DELETE sadhana_quadrant_names` `:150` or upsert `:168` | **[T]** `sadhana_quadrant_name` (small-table family; classification → S03); **[GAP]** — no per-user marker (see 6.6) |
+| `src/routes/sadhana/quadrants.ts:114-125` | `POST /quadrants/reorder` — `UPDATE users SET sadhana_quadrant_order` | **[GAP]** — the users row carries no delta-readable stamp (see 6.6) |
+
+To-do task reorder (`sadhana/tasks.ts:187-191`) stamps `position + updated_at` — **[STAMPED]**.
+
+### 6.4 Notes family (quick notes + vault)
+
+| Site | Path / table(s) | Class |
+|---|---|---|
+| `src/routes/vault/notes.ts:230-243` | `POST /notes/:id/purge` — `vault_notes` hard delete from trash | **[T]** `vault_note` |
+| `src/routes/vault/folders.ts:163-178` | `DELETE /folders/:id` — subtree: `vault_notes.folder_id`→NULL (stamped `:169`) + `DELETE note_folders` subtree | **[T]** `note_folder` ×N (subtree); unfiled notes stamped — **[STAMPED]** |
+| `src/routes/vault/notes.ts:186-189` | `POST /notes/reorder` — `UPDATE vault_notes SET sort_order` per note | **[GAP]** — reorder does NOT stamp `updated_at` (a delta pull would miss reorders entirely) |
+| `src/routes/quicknotes.ts:309-331` | `DELETE /notes/list/:itemId` — checklist item removal via `UPDATE quick_notes SET content` + `updated_at` `:320-322` | **[STAMPED]** |
+| `src/routes/settings.ts:271-294` | `POST /api/settings/trash/purge` — `projects` \| `quick_notes` \| `sadhana_tasks` (PURGE_TABLES `:271`) + `quick_notes.project_id`→NULL | **[T]** per kind |
+| `src/routes/settings.ts:298-332` | `POST /api/settings/trash/empty` — bulk purge: `project_archives` sweep, `projects`, `quick_notes`, `sadhana_tasks` (all `deleted_at IS NOT NULL`) | **[T]** ×N per kind |
+
+Quick notes reorder (`quicknotes.ts:407-424`) stamps `sort_order + updated_at` — **[STAMPED]**.
+
+### 6.5 Ideas family (sparks)
+
+| Site | Path / table(s) | Class |
+|---|---|---|
+| `src/routes/projects/index.ts:592-614` | `DELETE /sparks/folders/:id` — `projects.folder_id`→NULL (ideas sweep to unfiled) + `DELETE spark_folders` | **[T]** `spark_folder`; **[GAP]** — swept ideas not stamped (`:600` writes no `updated_at`) |
+| `src/routes/projects/index.ts:807-827` | `DELETE /api/projects/:id?force=1` (spark-only hard delete) — `DELETE project_archives` `:818` + `DELETE projects` `:819`, shot bytes purged `:812` | **[T]** `project` (+ children cascade) |
+| soft-delete default arm | `:828-842` | §6.1 |
+| `src/routes/projects/index.ts:849-874` | `POST /:id/restore` — un-trash | **[STAMPED]** |
+
+### 6.6 Chrome / cross-area / out-of-scope (recorded, classified)
+
+- **Quadrant order + names (the spec §8.1 [verify] answer)**: the user's quadrant order lives on the **users row** — `users.sadhana_quadrant_order TEXT NOT NULL DEFAULT '1,3,2,4'` (`migrations/0026_sadhana_quadrant_order.sql:3`), written by `quadrants.ts:119`. Quadrant names live in `sadhana_quadrant_names` (PK `(user_id, quadrant)`, `migrations/0018_sadhana.sql:62-67`), with later columns `subtitle` (`0025`), `icon_id` + `accent_color` (`0027`). Neither carries a delta-readable `updated_at` → the §8.2.3 "per-user marker" fix applies to both.
+- **Scheduled maintenance (the cron spec §8.2.1 says tombstone purging joins)**: `src/routes/admin.ts:704-725` — the cron tx purges trash older than 7 days: `project_archives`, `projects`, `quick_notes`, `sadhana_tasks` (`deleted_at < cutoff`) plus `password_resets`, `email_verifications`, `sessions`, `rate_limits`, `error_log`. Tombstones older than 30 days get purged HERE (add to this scheduler, do not create a new one). Note the cron hard-deletes rows whose soft-delete moment is when the tombstone must be written (§8.2.1 single mechanism) — the cron itself needs no new tombstones beyond trash rows it deletes directly.
+- **MCP surfaces (same user tables — must also write tombstones, spec §8.2.1 "every delete path")**: `src/routes/mcp/harddelete.ts:47-82` (task `:51`, todo `:60-63`, idea `:72-73`, note/sticky `:80` — each mirrors the app's own erase path); `src/routes/mcp/writes.ts:296-303` (`deleteTaskCore` — archive MOVE in one tx), `:305-311` (todo soft), `:314-320` (note soft), `:286-292` (project soft); `src/routes/mcp/undo.ts:227` (hurdles), `:239` (spark folder), `:246` (note folders), `:281` (`project_archives` row removal on restore); plus quick-notes soft via `quicknotes-cores.ts:114`.
+- **Out of tombstone scope (not mirrored)**: telegram links/sessions (`integrations/telegram.ts:44,45,63`, `telegram-webhook.ts:117`, `telegram-helpers.ts:82`); canvas 7-day sweep (`core/canvas.ts:148` — canvas has its own web queue, ONLINE-only); hurdles (`core/hurdles.ts:129`); links (`core/links.ts:90` — project stamped); client-work tasks/payments (`module.ts:152,200`); auth machinery (`auth.ts:210-211` password-change session revoke, `admin.ts:130,168,170`, `reset.ts:107`, `registration.ts:179` signup rollback); server-only tables (`services/mcp/grants.ts:127,240,241`, `services/mcp/journal.ts:212`, `services/backup-planb.ts:175`).
+
+### 6.7 The stamping-gap list (what §8.2.3 must fix — consolidated)
+
+1. Kanban task label add/remove — `devboard/tasks.ts:447-486` — no task stamp. (spec-named)
+2. Kanban label-set replace (`setTaskTags`) — `devboard-helpers.ts:679` — no task stamp. (new)
+3. Kanban task dependency add/remove — `devboard/tasks.ts:495-554` — no task stamp. (new)
+4. Kanban task unassignment on sprint delete — `devboard/sprints.ts:419` — no task stamp. (new)
+5. Category delete nulling `dev_tasks.category_id` — `categories.ts:188` — no task stamp. (new)
+6. To-do journal/note create/edit/delete — `sadhana/notes.ts:41,64-67,98,112,PATCH` — no task stamp. (spec-named family)
+7. To-do recur-history clear — `sadhana/tasks.ts:272` — no task stamp. (new)
+8. Vault note reorder — `vault/notes.ts:188` — no `updated_at` stamp on the moved rows. (new — reorders would be invisible to the delta)
+9. Spark-folder delete sweeping ideas to unfiled — `projects/index.ts:600` — no project stamp. (new)
+10. Quadrant names/style/order changes — `sadhana/quadrants.ts:119,142-170` — no delta-readable per-user marker. (spec-named; the marker mechanism is the fix)
+11. Tag merge/force-delete rewrites affected tasks' visible labels — `tags.ts:119-124,154-158,176-180` — no task stamps. (new)
+
+Stamping coverage already correct (no fix needed): every soft delete/restore (§6.1); task PATCH + reorder (`devboard/tasks.ts:205-213,264`); sprint PATCH family (`sprints.ts:353,400`, PATCH arms stamp `updated_at`); strategy PATCH (`strategies.ts:85`); project tag attach/detach (`misc.ts:159,170`); screenshot delete (`media.ts:350`); backlog doc PATCH (`misc.ts:124`); To-do reorder + note-clear (`sadhana/tasks.ts:189`, `notes.ts:52`); quick notes reorder/list-item ops (`quicknotes.ts:320-322,421`); vault folder ops (`folders.ts:147-149,169`).
+
+### 6.8 Column facts for the delta design (per-table `updated_at`/`deleted_at` presence — from the migrations)
+
+- Have `updated_at`: `dev_tasks`, `sprints`, `strategies`, `projects`, `quick_notes`, `note_folders`, `vault_notes`, `sadhana_tasks`. (dev_tasks/sprints gained it via `0061_dev_task_updated_at` and the sprints rebuild.)
+- Have `deleted_at` (soft-delete capable): `projects`, `quick_notes`, `vault_notes`, `sadhana_tasks` (+ `cleared_at` on sadhana for the archive state).
+- NO `updated_at` (whole-table return per spec §8.2.4, pending S03 classification): `tags`, `categories`, `project_archives`, `spark_folders`, `sadhana_tags`, `sadhana_updates`, `sadhana_recur_history`, `sadhana_quadrant_names`, `dev_task_tags`, `project_categories`, `screenshots`.
+- `sync_tombstones` does not exist yet (not in any migration) — S04 creates it.
+
+---
+
+## Next sections (S03, not yet written)
+
+§7 per-table delta classification (delta-able vs whole-table), §8 Lane B endpoint list with captured samples, §9 probe/sample index. `PARITY.md` is likewise S03's deliverable.
