@@ -12,6 +12,57 @@
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
 
+## Session S06 — Server: GET /api/sync/changes + the first server deploy (C3) (2026-12-05)
+
+Phase 1 (the server additions, S04–S06) is CLOSED: the delta endpoint is built,
+tested, MERGED to hibana-source main (`5f3e9f14`) and DEPLOYED to both workers
+(the first server deploy of the port, the C3 ritual). The desktop side of this
+session is docs + tooling only: **PARITY regenerated** against source `34fc7595`
+(the decision-15 ritual — parity-walk 267 routes, re-validated 267/267 against
+the runtime Hono route table like S03 did for 266; parity-gen's new rule
+classifies `GET /api/sync/changes` OFFLINE, owner `sync engine (Go) — the delta
+feed`, test `sync:delta (S14 scenarios 1/3/13 + the 404 full-pull fallback)`;
+the rest of the diff is the accumulated S04–S06 registration line-number
+re-anchors as the pin moved e3117752→34fc7595). NO sample recapture — the
+capture manifest walks ALL five areas per run (no additive-route support), so
+the /api/sync/changes sample lands at the next island re-pin (decision 26).
+**RECON** gains the §7.2 `project_tags` row + the §7.4 S06 addendum: the link
+set joined the whole-table families at build time, because §7.1's "never needs
+a separate feed" note held only while the switcher's tag chips were re-read live
+through the bridge — local-first Lane B must rebuild GET /api/projects' inline
+`tags: [...]` offline, and the attach/detach stamp says only WHEN a project's
+tags moved, not WHAT they are. **SYNC.md's first draft** (the S06 exit check):
+the endpoint contract for the S13/S14 engine implementer — params + statuses +
+the strict-since rule (the 5-second overlap is CLIENT-side), the scope/collection
+tables (delta vs whole + the empty-set semantic), the pull protocol (the
+500-row pages, the fixed server_time watermark, the cursor repeating
+scope+since, ETag/304 on cadence polls), the tombstone semantics (sequencing by
+timestamp, trash rows kept, the whole-table belt-and-braces, the 7-day purge
+residue note), the quadrant marker pseudo-collection, the §8.2.5 404 fallback,
+and the S13/S14 boundary. The deploy itself (migrations 0074+0075 to both D1s
+ahead of the code, the bookmarks, CI run 47428139155 green, CD green, dev +
+prod each verified with real calls — a delta call, an idempotent create, a
+tombstone — zero residue on both) is recorded in PROGRESS.md's C3 deploy
+record; hibana-source's worklog S284 + Changelogs row 283 carry the source-side
+record. Next: **S07 — Gate G1** (the router skeleton + the Windows CDP smoke
+that decides pass or Fallback F1; everything in Phase 2 builds on that
+verdict).
+
+## Session S05 — Server: tombstones for To-do/Notes/Ideas + client ids + stamps (2026-12-05)
+
+*(Backfilled by S06 — the S05 session updated PROGRESS.md's ledger + the handoff
+but missed this worklog's entry; the content is factual from the S05 row +
+hibana-source's worklog S283.)* All in hibana-source on `desktop/sync-tombstones`
+(NOT merged, NOT deployed at the time): migration **0075** `sync_state_markers`
+(the per-user quadrant state marker, keyed 'sadhana_quadrants') + tombstones
+same-tx on every remaining delete path (To-do/Notes/Ideas + the MCP surfaces +
+the decision-19 screenshots) + client-supplied create ids on every area create
+(same user + same id → 200 SAME body; foreign → 409 id_conflict; absent →
+byte-identical, checks BEFORE the gates) + all 11 RECON §6.7 stamp gaps closed.
+The two batteries (90 tests, both adapters, the S04 positive-then-rollback
+shape) prove it; verify EXIT 0 at 132 files / 1327 tests. The desktop side of
+S05 was the end-of-session docs commit only (`3347560`). C3 stayed S06's.
+
 ## Session S04 — Server: tombstones, Kanban family (2026-12-05)
 
 The port's Phase 1 begins — in hibana-source, on the new branch
