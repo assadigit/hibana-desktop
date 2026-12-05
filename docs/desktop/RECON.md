@@ -555,9 +555,117 @@ observability for every user's real Save-as round.
 
 ---
 
+## §12. The S10 online-page-probe live facts (the REAL web pages through the real gateway chain — and the five defects they exposed)
+
+The S10 package (spec §15A S10 + §14.4) drove EVERY online row of §7 with
+the real web pages (localnode at the island pin) through the real F1 chain
+(scripts/probe-online.mjs, 87 checks, three consecutive ALL-GREEN runs,
+driven by internal/loopback's TestS10OnlineProbes harness). The probes
+exist precisely because the fake-upstream suites cannot see what the real
+pages do — and they proved the point: FIVE real defects, all live-proven,
+all fixed the same session (decisions 39-42 in PROGRESS.md).
+
+### 12.1 THE SIGN-IN CARD NEVER WORKED IN A REAL BROWSER (decision 39)
+
+The card's fetch was built as `'/'+SignInPath` — SignInPath starts with a
+slash, so the URL was PROTOCOL-RELATIVE (`//__signin` = the HOST
+`__signin`): the card's sign-in request never fired in a real browser
+(net::ERR_NAME_NOT_RESOLVED was the probe's tell). Only Go-level tests
+ever drove /__signin, so nothing caught it. Second: the card served at the
+web's own /login.html?next=<path> bounce (the boot guard's client-side 401
+redirect — the primary unauth flow on the real pages) did a bare
+location.reload() on success — re-serving the card forever. Both fixed;
+pinned by TestS10SignInCardHonorsNext + the live round-trip.
+
+### 12.2 THE ISLAND-HANDOFF FS-HIT ARM CSP-BLOCKED THE REAL PAGES' ASSETS (decision 40)
+
+The real pages reference their shared unhashed assets (/js/app.js,
+/css/*.css, /vendor/*) ROOT-RELATIVE — at the loopback origin those
+resolve on THIS server, and the S08 FS-hit arm (any path the island FS
+answers → 302 to wails.localhost) hijacked them to the asset origin where
+the upstream's own CSP ('self') blocks the cross-origin load: the real
+pages' scripts and styles never ran. The fake-upstream pages carried no
+real asset references, so S08's shape passed its tests while the real
+pages broke. Gateway pages' assets now proxy from the upstream
+(same-origin, CSP-clean); the island handoff is the islandDocPaths
+document lanes only.
+
+### 12.3 A CONTROLLING SERVICE WORKER STRANDS PAGES AT TOKENLESS URLS (decision 41)
+
+The S08 sw.js stub (install → skipWaiting) took control of later
+navigations, and a SW-passthrough navigation carries `Accept: */*` — NOT
+the text/html a browser navigation carries — so the loopback's navigation
+normalization (and the sign-in gate's wantsHTML) missed it and the page
+landed at a TOKENLESS URL whose subresources then 404'd at the token gate.
+Flaky by nature (the race is the SW's background activation). The stub now
+unregisters itself: no SW ever controls app navigations; §6.4's goal (the
+web's cache layer stays out) is unchanged.
+
+### 12.4 THE WEB'S OWN SOFT NAVIGATION STRIPS THE LOOPBACK TOKEN (decision 42)
+
+nav.js intercepts same-app link clicks and performs a SOFT navigation —
+fetch the target, swap the body, pushState the link's ROOT-RELATIVE href.
+That pushState rewrites the address WITHOUT a server round trip, so the
+normalization never sees it: the path token is stripped CLIENT-SIDE and
+every subsequent same-origin fetch's Referer arm 404s (the rail breaks the
+app after one click on the real desktop). The injected script now wraps
+history.pushState/replaceState and re-prefixes the token for same-origin
+targets.
+
+### 12.5 THE BLOB-DOWNLOAD ANSWER (the S09 known limit, closed with evidence)
+
+The Windows smoke's S10 battery drove the exact createObjectURL + a.click()
+shape in the real WebView2 (CI run 47571184379, 45/45) and the runner-wide
+file search found the file: **WebView2's default download path LANDS blob
+downloads on this stack** (`C:\Users\runneradmin\Downloads\` on the
+runner; the user's Downloads folder in production). No page-side blob
+interceptor is needed — the S09 risk is retired. The modified-click edge
+(ctrl+click on target=_blank) never navigates the WebView and it stays
+alive; the REAL new-window outcome needs an OS-level gesture (the
+owner-acceptance round owns it).
+
+### 12.6 The harness facts (recorded so future sessions don't re-derive them)
+
+- **The origin gate is a NON-ISSUE through the gateway**: htmz/XHR
+  POSTs from the loopback origin carry `Origin: http://127.0.0.1:<lbport>`
+  (≠ the site origin) and the upstream's T6 gate 403s them — but the
+  gateway proxy STAMPS the trusted Origin on every write (proxy.go), so
+  writes pass. The Go-side Origin stamp (the T6 gate, S07) is what keeps
+  the whole web app writable through the chain.
+- **The project-page description's first-input debounce is a no-op by
+  design**: saveDescNow initializes descValue to the CURRENT value on the
+  first debounce, so a single input event never saves — a probe must let
+  the first debounce complete, then type a second change (app behavior,
+  not a bug).
+- **The web's Settings Tags create form is broken ON THE WEB** (the pin
+  AND main): the Alpine `@submit="name = ''"` clears the input
+  synchronously before htmx serializes → the empty-name POST → the 400
+  body swaps into #taglist and wipes the chips (proven by a direct
+  localnode mini-test; the desktop passes it through faithfully).
+  hibana-source business, untouched this session.
+- **The localnode static path serves some .css as text/plain** (the
+  strict MIME check refuses; e.g. /vendor/*/font-face.css,
+  /css/projects-bundle.css) — nav.js's soft-nav body swap aborts on the
+  harness (the real web serves text/css). Harness-only; the probe drives
+  the URL switch + the direct navigation for the render.
+- **The avatar upload pushes to the real GitHub assets repo**
+  (gh().pushFile) — localnode's dummy token 500s the storage push, so the
+  full round-trip needs the real repo; the file input + the PUT crossing
+  the gateway are what the probe asserts.
+- **Playwright's waitForFunction(fn, {timeout}) binds the object to the
+  ARG** (the signature is fn, arg, options) — the timeout silently stays
+  at the 30s default. Every such call must be
+  `waitForFunction(fn, undefined, {timeout})`.
+- **The terminal eats the `[h` sequence** in both directions (commands
+  AND output): `form[hx-post=...]` displays and arrives as
+  `formx-post=...`. Content-bearing patches go through files (the Write
+  tool) or base64, never through displayed terminal text.
+
+---
+
 ## Next sections
 
-§12 is whatever S10's online-page-probes package surfaces (every online row
-of §7, the gateway security list §14.6). §9 fed S08's F1 build; §10
-recorded the F1 facts; §11 recorded S09's.
+§13 is whatever S11's release-gate package surfaces (the PARITY walk, the
+lockstep, the update-path test, INSTALL.md, the R1 merge). §9 fed S08's F1
+build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded S10's.
 

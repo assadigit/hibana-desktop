@@ -12,6 +12,85 @@
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
 
+## Session S10 — ONLINE-PAGE PROBES: every online row proven against the real web pages (2026-12-06)
+
+The S10 package (spec §15A S10 + §14.4) built and ran the ONLINE-PAGE
+PROBES — every online row of §7 proven with the REAL web pages through the
+REAL gateway chain on Linux: **87/87 checks green, three consecutive
+runs** (scripts/probe-online.mjs — Playwright Chromium — driven by
+internal/loopback's TestS10OnlineProbes harness: the F1 stack + a
+test-only control route for the upstream kill/revive, against
+scripts/localnode booting the real hibana-source at the island pin), plus
+the desktop.yml probe lane that runs the same battery on ubuntu-latest
+(green on its first CI run). The probes did exactly what they exist for:
+**FIVE real defects the fake-upstream suites could never see, all
+live-proven, all fixed the same session** (decisions 39-42, RECON §12):
+
+- **THE SIGN-IN CARD's POST never worked in a real browser** — the fetch
+  was built `'/'+SignInPath` → PROTOCOL-RELATIVE (`//__signin` = the HOST
+  `__signin`; only Go tests ever drove /__signin). And the card at the
+  web's own /login.html?next bounce re-served itself forever after a
+  successful login (the bare reload). Both fixed + pinned
+  (TestS10SignInCardHonorsNext + the live round-trip).
+- **The island-handoff FS-hit arm CSP-blocked the real pages' own
+  assets** — the real pages' unhashed root-relative assets (/js/app.js,
+  /vendor/*) got hijacked to wails.localhost where the upstream's CSP
+  ('self') blocks them; gateway assets now proxy same-origin. The island
+  handoff is the islandDocPaths document lanes only.
+- **The SW stub's navigation control stranded pages at tokenless URLs** —
+  a SW-passthrough navigation carries Accept: */* (not text/html), so the
+  normalization missed it; the stub now unregisters itself.
+- **The web's own soft navigation stripped the loopback token** — nav.js
+  pushStates the link's root-relative href without a server round trip;
+  the injected script now re-prefixes the token on
+  pushState/replaceState (the rail was one click from breaking the app
+  on the real desktop).
+
+The battery itself: every online row loads + performs its primary action
+(the dashboard quick-note WRITE + the global search; the projects create;
+the project description PATCH; the calendar day detail + the .ics anchor;
+the canvas + whiteboard sticky drags with the queue flush + reload
+persistence; the gallery image bytes; the archive Restore; the reports
+granularity + the blob CSV; the notifications feed; the clients
+add-dialog; the tasks status switch; the 404 page; the i18n stamping; the
+rail); EVERY included Settings section (12/12) + the hidden D6 surfaces +
+the category create + the avatar crossing + the Save-as export family
+(json/md/csv/obsidian.zip/ics through the Save seam, the ics byte-exact vs
+the page-fetched copy — the composition rule on the real buttons); the
+LIVE sign-in round-trips (both S09 known limits owned: the unauth bounce
+and the mid-session 401 with the sessions table deleted on demand); the
+§14.6 security list re-run on real pages (the blocklist + the
+double-encoded variant + the token gate from a browser context + the
+/__extopen refusals + the interceptor's scope edges incl. the ctrl+click
+popup); the offline banner (the 503 desktop_offline contract) + every
+page's bundled offline page on server-kill + the revive.
+
+The Windows smoke gained the S10 battery (the probes' Windows halves): the
+**blob-download question ANSWERED WITH EVIDENCE — WebView2's default
+download path LANDS blob downloads** (the runner-wide search found
+hibana-s10-blob-probe.txt in Downloads on CI — the S09 known limit closed,
+NO interceptor needed) + the modified-click edge (the ctrl+click on
+target=_blank never navigates the WebView and it stays alive; the real
+new-window outcome needs a human hand — recorded in notVerified).
+
+The honest harness limits recorded: the avatar's full round-trip needs
+the real GitHub assets repo (the route's gh().pushFile 500s on the dummy
+token — the input + the PUT crossing proven); the tasks chip's soft-nav
+body swap aborts on the localnode static path's .css-as-text/plain MIME
+gap (harness-only; the URL switch + the direct-navigation render proven);
+the full signup account-creation needs the mail integration (the
+register route rolls back on the dummy send — the captcha + validation +
+the server branch proven; confirm's FULL seeded-code round-trip IS
+proven). Plus the WEB's own Tags-create form bug found + recorded (the
+Alpine @submit race wipes the taglist — present at the pin AND main;
+hibana-source business, untouched). go vet linux+windows + `go test -race
+./...` ALL GREEN at the final tree; the island checksum gate OK (58
+files @ 53315f85); the DRIVER_JS edit validated against the EVALUATED
+string (the S09 lesson). Next: **S11 — Release gate R1** (the PARITY
+walk, the version lockstep, the update-path test, INSTALL.md, the
+full-port → main merge; PARITY's online rows are ready to tick — the
+probe suite's check names map to them).
+
 ## Session S09 — GATEWAY COMPLETENESS: the user-facing edges of the F1 gateway (2026-12-06)
 
 The F1 gateway got its user-facing edges (spec §15A S09 + §6.4's
