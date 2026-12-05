@@ -255,6 +255,67 @@ jobs:
       - name: localnode smoke (boot + seed + verify + teardown)
         run: node scripts/localnode/localnode.mjs smoke --src "$RUNNER_TEMP/hibana-source"
 
+  # S10 (spec §15A S10 + §14.4): THE ONLINE-PAGE PROBE LANE — every online row
+  # of Section 7 proven with the REAL web pages through the REAL gateway chain:
+  # the internal/loopback F1 server + the shared router (driven by the Go
+  # harness, internal/loopback's TestS10OnlineProbes) against the LOCAL real
+  # web app (scripts/localnode boots hibana-source on Node at the island pin),
+  # with scripts/probe-online.mjs (Playwright Chromium) as the browser side:
+  # each row loads, shows the offline banner/offline page on server-kill, and
+  # performs its primary action; every included Settings section; the §14.6
+  # security list re-run on real pages; the Save-as export family on the real
+  # buttons; the live sign-in-card round-trips (incl. the mid-session 401).
+  # Linux-only by design: the Windows halves (the blob-download default path,
+  # the modified-click WebView2 default) ride the build lane's smoke below.
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod   # honors the toolchain pin
+          cache: true
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24          # localnode's node:sqlite + engines floor
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      # Same pin as the localnode lane: the probes drive the pages the island
+      # actually ships (the desktop serves exactly these bytes in production).
+      - name: Clone hibana-source at the island pin
+        run: |
+          git clone --quiet https://github.com/assadigit/hibana-source.git "$RUNNER_TEMP/hibana-source"
+          git -C "$RUNNER_TEMP/hibana-source" checkout --quiet "$WEB_REF"
+
+      - name: Frozen deps
+        run: bun install --frozen-lockfile
+        working-directory: ${{ runner.temp }}/hibana-source
+
+      - name: Playwright chromium
+        run: |
+          cd "$RUNNER_TEMP/hibana-source"
+          npx playwright install chromium
+
+      - name: The S10 online-page probes (Playwright through the real gateway chain)
+        run: go test -run '^TestS10OnlineProbes$' ./internal/loopback -v -count=1 -timeout 20m
+        env:
+          HIBANA_S10_PROBE: "1"
+          HIBANA_S10_SRC: ${{ runner.temp }}/hibana-source
+          HIBANA_S10_OUT: ${{ runner.temp }}/probe-online-out
+
+      - name: Probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s10-probe-evidence
+          path: ${{ runner.temp }}/probe-online-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
   # Tag-driven release (v0.x.y-desktop tags → both artifacts + checksums +
   # notes carrying BOTH versions — desktop semver + embedded web ref, WPP §7.5).
   release:

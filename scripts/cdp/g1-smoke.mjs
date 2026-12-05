@@ -60,6 +60,18 @@
 //   probes on both arms) and the chain's final navigation rides the real
 //   island handoff.
 //
+//   THE S10 BATTERY (spec §15A S10, the Windows halves of the online-page
+//   probes): the BLOB-DOWNLOAD probe — a client-side createObjectURL +
+//   a.click() (board-page.js's export family shape; the flow NEVER crosses
+//   the router) fired in the real WebView, and the runner-wide file search
+//   answers whether WebView2's default download path lands it (the S09
+//   known limit, now with evidence — the verdict's s10BlobDownload block
+//   carries the conclusion); the MODIFIED-CLICK EDGE — a ctrl+click on a
+//   cross-host target=_blank anchor (deliberately outside the injected
+//   interceptor's plain-left-click scope, RECON §11.2) leaves the WebView
+//   in place and alive (the new-window surface itself is unobservable from
+//   JS on the pinned stack — recorded in the verdict's notVerified list).
+//
 // The upstream is a LOCAL fake (the §16A rule: automated tests never touch
 // the live workers) reached through HIBANA_BASE_URL; the page chain is
 // started by the app's own HIBANA_SMOKE_NAV hook (main.go OnDomReady —
@@ -77,6 +89,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import net from 'node:net';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const ARTDIR = path.resolve('g1-artifacts');
@@ -281,6 +294,48 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
       ea.remove();
       await post({ phase: 'extLink', unchanged: location.href === before, extOpenRoute: extOk, interceptPresent: window.__hibanaExtLinks === true });
     } catch (e) { await post({ phase: 'extLink', err: String(e) }); }
+
+    // ---- THE S10 BATTERY (the online-page probes' Windows halves) ----
+
+    // S10-1: THE BLOB DOWNLOAD — the S09 known limit's WebView2 half: a
+    // client-side createObjectURL + a.click() (board-page.js's export
+    // family shape) never crosses the router — it rides the WebView's OWN
+    // default download path. The driver fires it; the harness searches the
+    // runner's Downloads + the working dirs for the file below (the
+    // observable answer to "does the default path handle them").
+    try {
+      var blobUrl = URL.createObjectURL(new Blob(['S10 blob probe - the WebView2 default download path'], { type: 'text/plain' }));
+      var ba = document.createElement('a');
+      ba.href = blobUrl;
+      ba.download = 'hibana-s10-blob-probe.txt';
+      document.body.appendChild(ba);
+      var blobBefore = location.href;
+      ba.click();
+      await new Promise((r) => setTimeout(r, 900));
+      ba.remove();
+      await post({ phase: 's10Blob', fired: true, stillHere: location.href === blobBefore });
+    } catch (e) { await post({ phase: 's10Blob', fired: false, err: String(e) }); }
+
+    // S10-2: THE MODIFIED-CLICK EDGE (RECON §11.2's scope note): a
+    // target=_blank cross-host anchor dispatched with ctrlKey — deliberately
+    // NOT intercepted (the interceptor's plain-left-click scope). The
+    // WebView's own new-window default runs — the observable: the location
+    // is unchanged + the WebView stays alive (a follow-up fetch answers);
+    // the new-window surface itself is not observable from JS (recorded as
+    // such in the verdict — a real OS-level ctrl+click needs a human hand).
+    try {
+      var mca = document.createElement('a');
+      mca.href = 'https://example.com/s10-modified-click';
+      mca.target = '_blank';
+      mca.textContent = 's10 mc';
+      document.body.appendChild(mca);
+      var mcBefore = location.href;
+      mca.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true, button: 0 }));
+      await new Promise((r) => setTimeout(r, 700));
+      mca.remove();
+      var aliveAfter = await fetch('/_smoke/state').then((r) => r.ok).catch(() => false);
+      await post({ phase: 's10ModifiedClick', unchanged: location.href === mcBefore, alive: aliveAfter });
+    } catch (e) { await post({ phase: 's10ModifiedClick', err: String(e) }); }
 
     // S09-3: THE FILE INPUT SURFACE — a real input[type=file] at the
     // loopback origin: assign files through DataTransfer (the exact shape
@@ -907,6 +962,42 @@ try {
     rh?.hop1 === true && rh?.hop2 === true,
     JSON.stringify(rh));
 
+  // ---- THE S10 BATTERY (the online-page probes' Windows halves) -----------
+
+  // S10-1: THE BLOB DOWNLOAD — does WebView2's default download path handle
+  // the createObjectURL flows (the S09 known limit, now answered with
+  // evidence)? The file search IS the evidence: the runner's Downloads
+  // folder is WebView2's default target; the exe's cwd + the artifact dir +
+  // the home dir are the belts. NOT found → the unmanaged path does not
+  // land the file on this stack → the fix (a page-side blob interceptor
+  // through the Save seam) is decision-recorded in RECON §12.
+  await sleep(4000); // the download pipeline's latency
+  const BLOB_NAME = 'hibana-s10-blob-probe.txt';
+  let blobFound = null;
+  for (const d of [path.join(os.homedir(), 'Downloads'), process.cwd(), ARTDIR, os.homedir()]) {
+    try {
+      const cand = path.join(d, BLOB_NAME);
+      if (fs.existsSync(cand)) { blobFound = cand; break; }
+    } catch { /* unreadable dir — the next belt */ }
+  }
+  const s10blob = phase('s10Blob')[0];
+  check('S10 blob download: the createObjectURL + click fired + the page stayed (the flow never crosses the router)',
+    !!s10blob && s10blob.fired === true && s10blob.stillHere === true,
+    JSON.stringify(s10blob));
+  check('S10 blob download: WebView2\'s default download path handled it (the file landed)',
+    !!blobFound,
+    blobFound ? 'landed at ' + blobFound : 'NOT found in Downloads/cwd/artifacts — the unmanaged path does not land the file (the blob interceptor through the Save seam is the decision-recorded fix)');
+
+  // S10-2: THE MODIFIED-CLICK EDGE — the ctrl+click on target=_blank sailed
+  // past the interceptor BY SCOPE: the WebView stayed put and alive. The
+  // new-window surface itself is unobservable from JS on the pinned stack
+  // (no CDP), and a real OS-level ctrl+click needs a human hand — both
+  // recorded in the verdict's notVerified list.
+  const s10mc = phase('s10ModifiedClick')[0];
+  check('S10 modified-click: the ctrl+click on target=_blank never navigated the WebView (the interceptor\'s scope note) + the WebView stayed alive',
+    !!s10mc && s10mc.unchanged === true && s10mc.alive === true,
+    JSON.stringify(s10mc));
+
   // ---- verdict -----------------------------------------------------------------
   const failed = checks.filter((c) => !c.ok);
   const verdict = {
@@ -927,6 +1018,7 @@ try {
       proof: 'the streamed download PASSES at the page through the real HTTP server (chunk 1 before chunk 2 exists) while the SAME endpoint through the wails.localhost chain is still buffered whole — the pinned-stack finding asserted live',
       cacheTranslation: 'decision 31 observable: an upstream ETag + no Cache-Control arrives at the page with NO ETag and an explicit Cache-Control (stripped + stamped Go-side)',
       s09: 'the Save-as download landed (a real <a download> click -> the Go-side interception -> HIBANA_SMOKE_SAVEAS, 128KiB byte-exact); external links never navigated the WebView (/__extopen -> HIBANA_SMOKE_EXTOPEN); the file input + its upload crossed byte-exact; the drop guard preventDefaults while the page-owned drop zone still received the File; the paste surface received its File; the sign-in card carries the signup/reset links; /settings.html carries the Desktop settings card; both rail handoff hops exist',
+      s10: 'the online-page probes\' Windows halves: the blob-download probe (createObjectURL + click — the flow never crosses the router) fired with the page staying put, and the runner-wide file search answered whether WebView2\'s default download path lands it; the modified-click edge (ctrl+click on target=_blank — deliberately outside the interceptor\'s scope) left the WebView in place and alive',
     },
     findings: [
       'STREAMING (G1, S07): the pinned wails v2.17.0 Windows responseWriter buffers every response body whole (webview/responsewriter_windows.go: body *bytes.Buffer, no Flusher, response built at Finish) — re-proved live at S08 through the cross-origin wails.localhost probe (firstLen === total)',
@@ -941,7 +1033,16 @@ try {
       'the Save-as DIALOG itself (a human clicking the native dialog — the CI hook HIBANA_SMOKE_SAVEAS bypasses it; the flow Go-side seam is proven by the landed file)',
       'the OS-level drag of a real file onto the window + the OS clipboard paste (synthetic events carry their own data — a real user gesture is needed; the event surfaces + the guard are proven)',
       'the real system browser opening (HIBANA_SMOKE_EXTOPEN records the open instead of spawning a browser; the route + the interceptor are proven by the sink file)',
+      'S10: the REAL-GESTURE modified-click (an OS-level ctrl+click on a cross-host target=_blank link) — the synthetic dispatch cannot drive the WebView\'s new-window surface (no CDP on the pinned stack); the click\'s scope behavior (never intercepted, the WebView stays) is proven, the new-window outcome needs a human hand (the owner-acceptance round)',
     ],
+    s10BlobDownload: {
+      probe: 'createObjectURL + a.click() (never crosses the router — the browser\'s own download pipeline)',
+      searched: [path.join(os.homedir(), 'Downloads'), process.cwd(), ARTDIR, os.homedir()],
+      landed: blobFound,
+      conclusion: blobFound
+        ? 'WebView2\'s default download path LANDS blob downloads on this stack'
+        : 'WebView2\'s default download path does NOT observably land blob downloads on this stack — the page-side blob interceptor through the Save seam is the decision-recorded fix (RECON §12)',
+    },
     checks,
     reports: state.reports,
   };
