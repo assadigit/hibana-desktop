@@ -376,7 +376,73 @@ cache must never be left to its own heuristics over the router.
 
 ---
 
+## §10. The F1 build's live facts (S08 — the loopback server, proven on windows-latest)
+
+The F1 package (spec §15A S08 reshaped by decision 30) shipped the loopback
+HTTP server + the gateway core riding it; the Windows G1+F1 smoke
+(`scripts/cdp/g1-smoke.mjs`, the desktop.yml "Windows G1+F1 smoke
+(page-driven)" step) proved the whole chain through the REAL exe + real
+WebView2 + the real loopback server — 29/29 checks green (CI run 47543463714
+at `ecac9d1`; the `g1-smoke-evidence` artifact carries verdict.json +
+smoke.log + app.log). THE F1 PROOF (the spec's S07 exit check "if F1, F1
+proven the same way") is discharged: the streamed download PASSES at the
+page through the real HTTP server (firstLen=65536 < total=131072, the
+page's first read BEFORE the upstream's second chunk exists) while the SAME
+endpoint fetched cross-origin through the wails.localhost chain is still
+buffered whole — both transports live-asserted in one run.
+
+### 10.1 WebView2 does not process Set-Cookie from WebResourceRequested responses
+
+Live-proven twice (CI runs 47539551717 and 47541125523): the F1 handoff's
+302 carries `Set-Cookie hibana_lb=<token>` (the wails Windows writer passes
+the header verbatim — `pkg/assetserver/webview/responsewriter_windows.go`
+`Finish()` iterates `rw.header` into the WebView2 response headers), but the
+cookie NEVER lands in the WebView's jar. The evidence: the root-relative
+navigation to the second page loaded (its NAVIGATION Referer still carried
+the token'd prior URL, so the referer arm authorized the document) while the
+page's OWN subresources — whose Referer was now the tokenless page URL —
+404'd: driver.js never loaded, the chain died exactly one hop past the
+first page. The fix is the design, not the plumbing: NAVIGATION
+NORMALIZATION (decision 33) — every authorized document request without the
+token in its path is 302'd to its token'd twin, so every document the
+WebView shows lives under the token and its subresources authorize through
+the Referer arm (Chromium sends the full same-origin URL). The chain is
+cookie-independent; the Set-Cookie stays as a belt. CONSEQUENCE for every
+future session: never design around a cookie crossing the wails
+WebResourceRequested chain (the ONLY Set-Cookie S07 ever proved was
+captured Go-side and stripped before the WebView).
+
+### 10.2 The windowsgui build's stdout is detached — the app log is the only observability
+
+The smoke harness (stdio pipes on the spawned exe) saw ZERO app output for
+a 300-second failure — and so had S07 (the evidence contract rode the
+pages, which never loaded). The wails Windows build runs windowed
+(windowsgui), and the process's stdout/stderr never cross the inherited
+pipes on the CI runner. HIBANA_LOGFILE (CI-only by contract, the
+HIBANA_SMOKE_NAV family — never set in a normal boot) now tees the boot log
+to a file the smoke reads; the loopback ADDRESS is parsed from it (the
+TOKEN is never logged). The diagnostics that root-caused §10.1 (the
+per-path upstream hit map + the app log) are permanent parts of the smoke.
+
+### 10.3 The F1 lane order, as shipped
+
+The asset chain (wails.localhost): Lane A (the island — untouched, §9.1,
+the 15 probes green) → Lane C at /api/* (the G1-proven proxy path — bodies
+byte-exact; no handoff) → Lane D (the 302 handoff carrying the token +
+setting the cookie). The loopback (127.0.0.1:<port>, token-gated): the
+token check (path prefix / cookie / referer) → navigation normalization →
+the island handoff (island paths redirect BACK to wails.localhost — the
+S249 bridge lesson; the runtime blobs are wails-internal, un-importable) →
+the router (Lane B registry → Lane C → the sign-in gate + Lane D with the
+S08 response rules: the Location rewrite, the 304/cache translation, the
+serve-time stamping). A failed loopback bind degrades to S07's asset-chain
+proxying (logged loudly) — the honest degraded mode.
+
+---
+
 ## Next sections
 
-§10 is whatever S08's F1 build surfaces. §6.7's stamping-gap list and §7 fed
-S04–S06 (done); §9 feeds S08's F1 build.
+§11 is whatever S09's gateway-completeness package surfaces (downloads,
+uploads, file drop, external links, the settings-card injection, the rail
+navigation between lanes). §6.7's stamping-gap list and §7 fed S04–S06
+(done); §9 fed S08's F1 build; §10 records the F1 build's own live facts.

@@ -12,6 +12,50 @@
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
 
+## Session S08 — THE F1 BUILD: the loopback HTTP server + the gateway core riding it (2026-12-06)
+
+G1's adopted fallback became the app's new primary data path. The package
+(spec §15A S08, reshaped by decision 30; the mount per D32), all green in
+CI at the final head (run 47543463714 — the Windows G1+F1 smoke 29/29):
+
+1. **internal/loopback — the F1 SERVER**: a REAL net/http server on
+   127.0.0.1:<random free port> serving the SAME router instance the asset
+   chain mounts, every request gated on the per-launch random path token
+   (32 crypto/rand bytes; 404 without it — the plain 404, no hints) via the
+   path prefix, the per-launch cookie, or the Referer arm; NAVIGATION
+   NORMALIZATION keeps every document the WebView shows under the token;
+   island paths redirect back to wails.localhost (the S249 bridge lesson —
+   the wails runtime blobs are internal-only).
+2. **THE MOUNT (D32)**: the window boots on the island untouched (§9.1 —
+   the 15 probes stayed green); the asset-chain Lane D hands the WebView
+   off with a 302 to the loopback; from that hop every gateway page rides
+   the real HTTP server. The spec's fetch/XHR shim: not needed at S08
+   (recorded — the island rides the bridge).
+3. **THE GATEWAY CORE**: the redirect rewrite (same-host Locations stay
+   inside the app), the 304/cache translation (decision 31: conditionals
+   stripped, validators stripped, explicit Cache-Control stamped), the
+   401/login-redirect→sign-in card (all three trigger shapes; /__signin
+   runs the bridge's FULL login ritual), the real offline page + the
+   injected offline banner, the blocklist (every encoded variant pinned),
+   and the serve-time lang/dir/theme stamping + boot seeds + the
+   settings-hiding stylesheet (RECON §4's selectors).
+4. **THE F1 PROOF** (the spec's "if F1, F1 proven the same way" —
+   discharged on windows-latest): the streamed download PASSES at the page
+   through the real HTTP server (chunk 1 before chunk 2 exists) while the
+   same endpoint through the wails.localhost chain is still buffered whole
+   — both transports live-asserted; the 304/cache translation observable;
+   the token gates probed from Node.
+
+The route to green took four CI runs, each root-caused with evidence (the
+per-path upstream hit map + the HIBANA_LOGFILE app-log tee are now
+permanent smoke diagnostics): the transitional old-smoke-meets-new-handoff
+run; the blind-failure run that produced the diagnostics; the
+Set-Cookie-never-lands discovery (RECON §10.1 — WebView2 does not process
+Set-Cookie from WebResourceRequested responses; the normalization fix made
+the chain cookie-independent); and the two harness state-pairing fixes.
+Decisions 32-34, the risks (the cookie gap, the fresh-per-launch loopback
+origin), and the four spec deviations are recorded in PROGRESS.md.
+
 ## Session S07 — Gate G1: the router skeleton + the Windows smoke — decided: Fallback F1 (2026-12-06)
 
 Gate G1 was the whole session's question, and it is ANSWERED: **F1 adopted**
