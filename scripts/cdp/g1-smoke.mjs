@@ -473,14 +473,22 @@ try {
       dl?.firstLen === dl?.total && dl?.firstAt >= state.icsSecondWriteAt,
     `firstLen=${dl?.firstLen} total=${dl?.total} firstAt=${dl?.firstAt} flush=${state.icsFirstFlushAt} second=${state.icsSecondWriteAt} (the Go half streams — proven by the gateway + loopback Linux tests; the wails Windows writer is the buffer)`);
 
-  // The 304 quirk: wails rewrites 304 -> 500 on Windows (the Finish() 304
-  // guard — "WebView2 is going to hang"), so a conditional page fetch
-  // through Lane C observes 500, never 304. THE FINDING for the S08
-  // design (the router must translate 304s for page fetches).
+  // The conditional-header finding (runs b203ed4/47530856662): Chromium
+  // STRIPS page-set conditional headers at the fetch API boundary — the
+  // request crossed (fresh URL, the upstream saw it) with NO If-None-Match
+  // and the page observed a plain 200. So page-constructed conditionals
+  // can never cross the chain; the pinned wails writer's 304->500 rewrite
+  // (responsewriter_windows.go — source-verified) is reachable only by
+  // BROWSER-generated revalidation conditionals, and the WebView2 cache
+  // was observed serving locally without honoring no-cache, so those
+  // don't cross either. The S08 design consequence: strip ETag/Last-Modified
+  // from Lane C/D page traffic Go-side (or translate 304s) and stamp
+  // explicit cache headers on proxied responses — the WebView's cache must
+  // never be left to its own heuristics over the router.
   const et = phase('etag')[0];
-  check('FINDING — a page-side 304 through Lane C is rewritten to 500 by the pinned wails writer',
-    et?.status === 500 && state.etagINM === '"g1-etag"',
-    `pageStatus=${et?.status} inmCrossed=${JSON.stringify(state.etagINM)} (the conditional DID cross — the upstream 304 was rewritten; an unmodified 304 would hang the WebView2, so wails trades it for a 500 — the router must translate)`);
+  check('FINDING — page-set conditional headers never cross (Chromium strips If-None-Match at the fetch boundary)',
+    et?.status === 200 && state.etagINM === '',
+    `pageStatus=${et?.status} inmCrossed=${JSON.stringify(state.etagINM)} (the request crossed the chain — fresh URL, upstream saw it — but the conditional was stripped; the wails 304->500 rewrite is source-verified yet unreachable by page JS: browser-managed revalidation conditionals are the only path, and the WebView2 cache serves locally without honoring no-cache)`);
 
   // ---- scenario 6: one redirect -----------------------------------------------
   const redir = phase('redirectFetch')[0];
@@ -505,10 +513,16 @@ try {
     passed: failed.length === 0,
     passCount: checks.length - failed.length,
     failCount: failed.length,
-    g1Decision: 'F1 ADOPTED — request bodies (JSON + multipart), redirects, and the Set-Cookie Go-jar capture all PASS byte-exact through the real asset-server handler; the STREAMING half FAILS (wails v2.17.0 Windows responseWriter buffers every response body — no Flusher; plus the 304->500 rewrite quirk) — per spec §6.5, Fallback F1 (loopback server + path token + fetch/XHR shim) is the adopted path; the F1 build is the S08 package',
+    g1Decision: 'F1 ADOPTED — request bodies (JSON + multipart), redirects, and the Set-Cookie Go-jar capture all PASS byte-exact through the real asset-server handler; the STREAMING half FAILS (wails v2.17.0 Windows responseWriter buffers every response body in a bytes.Buffer with no http.Flusher and hands it to WebView2 only at Finish) — per spec §6.5, Fallback F1 (loopback server + path token + fetch/XHR shim) is the adopted path; the F1 build is the S08 package',
+    findings: [
+      'STREAMING: the pinned wails v2.17.0 Windows responseWriter buffers every response body whole (webview/responsewriter_windows.go: body *bytes.Buffer, no Flusher, response built at Finish) — live-reproduced: firstLen === total, the page first read resolves only after the upstream completed the body',
+      'CONDITIONAL HEADERS: page-set If-None-Match never crosses — Chromium strips it at the fetch boundary (live-reproduced on a fresh URL: the request crossed with no conditional, the page saw a plain 200); the wails 304->500 rewrite (source-verified in the same file: Finish() rewrites StatusNotModified to 500 because a raw 304 hangs WebView2) is therefore unreachable by page JS, and the WebView2 HTTP cache was observed serving locally without honoring no-cache — S08 must strip ETag/Last-Modified from Lane C/D page traffic (or translate 304s Go-side) and stamp explicit cache headers on proxied responses',
+      'CDP: WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS is blanked by go-webview2 v1.0.22 webloader init (env_create.go:18 preventEnvAndRegistryOverrides) and wails v2.17.0 has no additional-browser-args option — remote debugging is impossible on the pinned stack (the smoke is page-driven instead)',
+    ],
     notVerified: [
       'screenshots — not capturable without CDP on this stack (the evidence is the byte-level reports + this log)',
       'webview-side session storage — not observable through the proxy: every upstream request carries the Go jar\'s cookie; the Set-Cookie strip is proven at the Go level (internal/gateway TestSetCookieCapturedAndRemoved + the router loopback test)',
+      'a live page-side 304 — unreachable: page-set conditionals are stripped by the browser, and browser-generated revalidation conditionals were never observed crossing the chain (the WebView2 cache served locally); the 304->500 rewrite is source-verified only',
     ],
     checks,
     reports: state.reports,
