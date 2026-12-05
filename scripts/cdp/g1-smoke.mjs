@@ -230,7 +230,11 @@ function startUpstream(port) {
       res.writeHead(304, { ETag: '"g1-etag"' });
       res.end();
     } else {
-      res.writeHead(200, { 'Content-Type': 'application/json', ETag: '"g1-etag"' });
+      // no-cache: the WebView2 HTTP cache must REVALIDATE with the origin on
+      // every fetch — without it the second fetch is served from local cache
+      // (heuristic freshness, no network request at all) and the conditional
+      // request never crosses the chain (run 47480915098's second=200).
+      res.writeHead(200, { 'Content-Type': 'application/json', ETag: '"g1-etag"', 'Cache-Control': 'no-cache' });
       res.end('{"etag":true}');
     }
     return;
