@@ -135,11 +135,11 @@ const DRIVER_JS = `
       firstAt, total, firstLen: first.value.length, firstByte, lastByte,
     });
 
-    const e1 = await fetch('/_smoke/etag');
-    const e1body = await e1.text();
-    const e1etag = e1.headers.get('etag');
-    const e2 = await fetch('/_smoke/etag', { headers: { 'If-None-Match': e1etag || '' } });
-    await post({ phase: 'etag', firstStatus: e1.status, secondStatus: e2.status, secondBody: await e2.text() });
+    // One hardcoded conditional on a FRESH URL (cache-proof: no cached
+    // entry exists for the unique query, so the request must cross the
+    // chain or fail — nothing local can answer it).
+    const e2 = await fetch('/_smoke/etag?probe=' + Date.now() + '-' + Math.random().toString(36).slice(2), { headers: { 'If-None-Match': '"g1-etag"' } });
+    await post({ phase: 'etag', status: e2.status, body: await e2.text() });
 
     const rr = await fetch('/timeline');
     await post({ phase: 'redirectFetch', status: rr.status, finalUrl: rr.url, body: await rr.text() });
@@ -169,6 +169,7 @@ const state = {
   icsFirstFlushAt: null,
   icsSecondWriteAt: null,
   reports: [],
+  etagINM: '',
 };
 
 function startUpstream(port) {
@@ -222,19 +223,17 @@ function startUpstream(port) {
     if (p === '/_smoke/etag') {
     // THE 304 QUIRK PROBE: wails v2.17.0's Windows responseWriter rewrites
     // 304 to 500 on purpose ("WebView2 is going to hang for other requests"
-    // — responsewriter_windows.go Finish()) — so a page-side ETag poll
-    // through Lane C can NEVER see a 304. The page fetches twice; the
-    // second observation IS the finding.
-    const inm = req.headers['if-none-match'];
-    if (inm === '"g1-etag"') {
+    // — responsewriter_windows.go Finish()). The page sends ONE conditional
+    // fetch with a hardcoded If-None-Match on a FRESH query (never cached —
+    // the browser's HTTP cache can neither serve it locally nor generate the
+    // conditional itself); the upstream records whether the header CROSSED,
+    // answers 304 when it did, and the page-side status IS the finding.
+    state.etagINM = req.headers['if-none-match'] || '';
+    if (state.etagINM === '"g1-etag"') {
       res.writeHead(304, { ETag: '"g1-etag"' });
       res.end();
     } else {
-      // no-cache: the WebView2 HTTP cache must REVALIDATE with the origin on
-      // every fetch — without it the second fetch is served from local cache
-      // (heuristic freshness, no network request at all) and the conditional
-      // request never crosses the chain (run 47480915098's second=200).
-      res.writeHead(200, { 'Content-Type': 'application/json', ETag: '"g1-etag"', 'Cache-Control': 'no-cache' });
+      res.writeHead(200, { 'Content-Type': 'application/json', ETag: '"g1-etag"' });
       res.end('{"etag":true}');
     }
     return;
@@ -475,13 +474,13 @@ try {
     `firstLen=${dl?.firstLen} total=${dl?.total} firstAt=${dl?.firstAt} flush=${state.icsFirstFlushAt} second=${state.icsSecondWriteAt} (the Go half streams — proven by the gateway + loopback Linux tests; the wails Windows writer is the buffer)`);
 
   // The 304 quirk: wails rewrites 304 -> 500 on Windows (the Finish() 304
-  // guard — "WebView2 is going to hang"), so page-side ETag polls through
-  // Lane C can never observe a real 304. THE FINDING for the S08 design
-  // (the router must translate 304s for page fetches).
+  // guard — "WebView2 is going to hang"), so a conditional page fetch
+  // through Lane C observes 500, never 304. THE FINDING for the S08
+  // design (the router must translate 304s for page fetches).
   const et = phase('etag')[0];
   check('FINDING — a page-side 304 through Lane C is rewritten to 500 by the pinned wails writer',
-    et?.firstStatus === 200 && et?.secondStatus === 500,
-    `first=${et?.firstStatus} second=${et?.secondStatus} (an unmodified 304 would make the WebView2 hang — wails trades it for a 500; the router must translate)`);
+    et?.status === 500 && state.etagINM === '"g1-etag"',
+    `pageStatus=${et?.status} inmCrossed=${JSON.stringify(state.etagINM)} (the conditional DID cross — the upstream 304 was rewritten; an unmodified 304 would hang the WebView2, so wails trades it for a 500 — the router must translate)`);
 
   // ---- scenario 6: one redirect -----------------------------------------------
   const redir = phase('redirectFetch')[0];
