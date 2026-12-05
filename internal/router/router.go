@@ -496,7 +496,17 @@ func (rt *Router) serveSignInPost(w http.ResponseWriter, r *http.Request) {
 
 // swStub is the harmless service worker (§6.4): no fetch handler, no cache —
 // registering it is a no-op that keeps the web app's own sw.js out.
+// S10 (the live-probe fix): the stub also UNREGISTERS itself. The S08 shape
+// (install -> skipWaiting) let the stub take control of later navigations,
+// and a SW-passthrough navigation carries Accept: */* — NOT the text/html a
+// browser navigation carries — so the loopback's navigation normalization
+// (and the sign-in gate's wantsHTML) missed it and stranded the page at a
+// TOKENLESS URL whose subresources then 404'd at the token gate
+// (live-proven by the online-page probes' rail-navigation step — flaky,
+// because the race is the SW's background activation). An unregistered SW
+// controls nothing; the real web's cache layer stays out either way.
 const swStub = `// Hibana desktop service-worker stub (spec §6.4): the router owns the
-// data path; this registration target intentionally does nothing.
-self.addEventListener('install', () => self.skipWaiting());
+// data path; this registration target intentionally does nothing — and
+// unregisters itself so no service worker ever controls app navigations.
+self.registration.unregister().catch(function () {});
 `
