@@ -226,8 +226,11 @@ jobs:
       # exe (build N, BUILD_VERSION-stamped) boots a SANDBOX COPY against a
       # LOCAL fake release server (HIBANA_UPDATE_API — the sixth CI-only
       # env hook, never set in a normal boot) whose /latest is a strictly
-      # newer build N+1 (built + zipped one step below); the page-driven
-      # driver signs in, CheckForUpdates, ApplyUpdate; the detached helper
+      # newer build N+1 (built + zipped one step below); the DRIVER rides
+      # THE ISLAND — injected by HIBANA_SMOKE_UPDATE_DRIVER (the seventh
+      # CI-only hook: the island is the one origin the Wails bridge exists
+      # on; gateway pages never carry the bindings) — and drives the real
+      # Login / CheckForUpdates / ApplyUpdate bindings; the detached helper
       # swaps the sandbox exe in place and relaunches it; the data dir +
       # the session survive (the me-read answers 200 with the restored
       # cookie; boot #2 logs "session restored"). The v0.1.64/v0.1.66

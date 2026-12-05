@@ -6,31 +6,38 @@
 // WHAT IT PROVES, with the REAL production exe in the REAL WebView2 on
 // windows-latest: the app's OWN update path end to end —
 //
-//   build N (the lane's own exe, -X stamped) boots against a LOCAL FAKE
-//   RELEASE SERVER (HIBANA_UPDATE_API — the sixth CI-only env hook, the
-//   same family as HIBANA_BASE_URL/HIBANA_SMOKE_NAV, RECON §11.5) whose
-//   "latest release" is a strictly-newer build N+1:
+//   build N (the lane's own exe, -X stamped) boots in a portable-mode
+//   SANDBOX against a LOCAL FAKE RELEASE SERVER (HIBANA_UPDATE_API — the
+//   sixth CI-only env hook; HIBANA_SMOKE_UPDATE_DRIVER — the seventh: the
+//   driver script injected INTO THE ISLAND, the one origin the Wails bridge
+//   exists on; gateway pages never carry the bindings — internal/loopback):
 //
-//     1. the driver (page-driven, the g1-smoke pattern — CDP is impossible
-//        on the pinned stack) signs in through the REAL Login binding →
-//        session.bin is written Go-side (the data dir's own file);
-//     2. CheckForUpdates (the REAL bridge binding) → the fake GitHub's
+//     1. the driver (on the island, through the real bridge) signs in via
+//        the real Login binding → session.bin is written Go-side;
+//     2. CheckForUpdates (the real bridge binding) → the fake GitHub's
 //        releases/latest JSON → available, latest = N+1;
-//     3. ApplyUpdate (the REAL bridge binding) → Prepare downloads the
+//     3. ApplyUpdate (the real bridge binding) → Prepare downloads the
 //        portable zip from the fake server, verifies it against the fake
-//        checksums.txt (sha256 of the zip AND of the hibana.exe INSIDE it),
-//        Apply spawns the detached PowerShell helper → the app quits
+//        checksums.txt (sha256 of the zip AND of the hibana.exe INSIDE
+//        it), Apply spawns the detached PowerShell helper → the app quits
 //        (quitRequested bypasses close-to-tray) → the helper waits for the
 //        parent PID, swaps the exe IN PLACE, relaunches it;
 //     4. the relaunched exe — now build N+1 — boots against the same fake
-//        upstream with the SAME env (the helper inherits it): the driver
-//        round 2 reports AppInfo().version = N+1 (THE SWAP) and
-//        GET /api/auth/me through the loopback answers 200 with the Go
-//        jar's RESTORED cookie (THE SESSION SURVIVED — no re-login);
+//        upstream with the SAME env (the helper's Start-Process inherits
+//        it): the driver hook re-fires (a fresh process = a fresh once),
+//        and the driver's ROUND 2 reports AppInfo().version = N+1 (THE
+//        SWAP) and GET /api/auth/me through the real chain answering 200
+//        with the Go jar's RESTORED cookie (THE SESSION SURVIVED — no
+//        re-login);
 //     5. the harness verifies the FILE swap (the sandbox exe's sha256 now
-//        equals the N+1 exe's), the DATA dir survived (session.bin present,
-//        the mode.lock + mirror untouched paths), and the app log carries
-//        boot #2 at version N+1 with "session restored".
+//        equals the N+1 exe's), the DATA dir survived (session.bin
+//        present), and the app log carries boot #2 at version N+1 with
+//        "session restored".
+//
+// THE DRIVER TRANSPORT: the driver is a <script src> injected into the
+// island (no CSP on the island's own page; the island's files untouched);
+// its reports ride IMAGE BEACONS to the fake server (GET /_smoke/r?d=… —
+// cross-origin image loads need no CORS, unlike a JSON POST).
 //
 // The v0.1.64/v0.1.66 Kanban installs are NOT this test's subject: they
 // watch hibana-kanban by design (§12 step 2 — the maintenance line); the
@@ -62,7 +69,7 @@ import os from 'node:os'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))) // the repo root
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..') // <repo>/scripts/cdp → the repo root
 const EXE = process.env.HIBANA_EXE || path.join('build', 'bin', 'hibana.exe')
 const NEXT_EXE = process.env.HIBANA_NEXT_EXE
 const NEXT_ZIP = process.env.HIBANA_NEXT_ZIP
@@ -91,14 +98,14 @@ function check(name, ok, detail) {
 
 // ------------------------------------------------------------ the fake server
 // One port carries everything: the fake GitHub API (/repos/.../latest +
-// /dl assets) AND the fake web upstream (the driver page + the login/me
-// fixture). The updater's own HTTP calls and the app's gateway traffic
-// both resolve against 127.0.0.1:<port>.
+// /dl assets — the updater's own traffic) AND the fake web upstream (the
+// login/me fixture + the driver script + the beacon sink).
 const UP_PORT = await freePort()
 const BASE = `http://127.0.0.1:${UP_PORT}`
 const REPO = 'assadigit/hibana-desktop'
 const ZIP_NAME = `hibana-portable-${NEXT}.zip`
 const TAG = `v${NEXT}-desktop`
+const DRIVER_URL = `${BASE}/_smoke/update-driver.js`
 
 const zipBytes = fs.readFileSync(NEXT_ZIP)
 const zipSha = createHash('sha256').update(zipBytes).digest('hex')
@@ -106,13 +113,14 @@ const exeSha = sha256(NEXT_EXE) // the zip's hibana.exe entry — same bytes by 
 const checksumsBody = `${zipSha}  ${ZIP_NAME}\n${exeSha}  hibana.exe\n`
 
 const state = {
-  reports: [],
+  reports: [], // the driver's beacons, decoded ({phase, …})
   beacons: [],
   logins: 0,
   sessions: {},
   apiHits: 0,
   assetDownloads: 0,
   checksumsDownloads: 0,
+  driverServed: 0,
 }
 
 const ghFixture = JSON.stringify({
@@ -128,92 +136,121 @@ const ghFixture = JSON.stringify({
   ],
 })
 
-// THE DRIVER — page-driven (the g1-smoke pattern; CDP is impossible on the
-// pinned stack — go-webview2 blanks WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS at
-// package init). Round 1 (build N): login → check → apply. Round 2 (build
-// N+1, relaunched by the helper): report AppInfo + the authed me-read.
-// The driver tells the rounds apart by AppInfo().version — the one fact
-// that only exists after the swap.
+// THE DRIVER — served as a classic <script> (injected into the island by
+// main.go's HIBANA_SMOKE_UPDATE_DRIVER hook; the island's page has no CSP).
+// Round 1 (build N): login → check → apply. Round 2 (build N+1, relaunched
+// by the helper): report AppInfo + the authed me-read. The rounds are told
+// apart by AppInfo().version — the one fact that only exists after the
+// swap. Reports ride image beacons (GET /_smoke/r?d=<encoded json> — a
+// cross-origin image load needs no CORS).
 const DRIVER_JS = `
-try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch (e) {}
-(async () => {
-  try { (new Image()).src = '/_smoke/beacon?b=iife-started&t=' + Date.now(); } catch (e) {}
-  const post = (obj) => fetch('/_smoke/report', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(obj),
-  }).catch(() => {});
+(function () {
+  'use strict'
+  var beaconed = {}
+  function report(obj) {
+    var key = obj.phase + ':' + (obj.version || '')
+    if (beaconed[key]) return // idempotent per round — a retry never double-posts
+    beaconed[key] = true
+    try { (new Image()).src = '${BASE}/_smoke/r' + '?d=' + encodeURIComponent(JSON.stringify(obj)) + '&t=' + Date.now() } catch (e) {}
+  }
   function pick(obj, trail) {
-    let cur = obj
-    for (const k of trail) { if (!cur || typeof cur !== 'object') return null; cur = cur[k] }
+    var cur = obj
+    for (var i = 0; i < trail.length; i++) { if (!cur || typeof cur !== 'object') return null; cur = cur[trail[i]] }
     return typeof cur === 'function' ? cur : null
   }
   function resolve(name) {
-    let fn = pick(window, ['go', 'desktop', 'API', name])
+    var fn = pick(window, ['go', 'desktop', 'API', name])
     if (fn) return fn
     fn = pick(window, ['gohibana', 'api', name])
     if (fn) return fn
     fn = pick(window, ['gohibana', 'API', name])
     if (fn) return fn
-    const go = window.go
+    var go = window.go
     if (go && typeof go === 'object') {
-      for (const pkg of Object.keys(go)) {
+      for (var pkg in go) {
+        if (!Object.prototype.hasOwnProperty.call(go, pkg)) continue
         fn = pick(go[pkg], ['API', name]) || pick(go[pkg], ['api', name])
         if (fn) return fn
       }
     }
     return null
   }
-  const appInfo = resolve('AppInfo')
-  if (!appInfo) { await post({ phase: 'driver', error: 'no AppInfo binding' }); return }
-  try {
-    const info = await appInfo()
-    const version = String((info && info.version) || '')
-    if (version === '${NEXT}') {
-      // ---- ROUND 2: the relaunched build N+1 ----------------------------
-      const me = await fetch('/api/auth/me')
-      await post({ phase: 'round2', version, webRef: String((info && info.webRef) || ''), meStatus: me.status, path: location.pathname })
-      return
-    }
-    // ---- ROUND 1: build N — login, check, apply -------------------------
-    const login = resolve('Login')
-    if (!login) { await post({ phase: 'driver', error: 'no Login binding', version }); return }
-    let loginOK = false
-    try { const r = await login('bench@local.test', 'localnode-fixture-password'); loginOK = !!(r && r.ok) } catch (e) { loginOK = false }
-    const me1 = await fetch('/api/auth/me')
-    await post({ phase: 'login', ok: loginOK, meStatus: me1.status, version })
-    const check = resolve('CheckForUpdates')
-    if (!check) { await post({ phase: 'driver', error: 'no CheckForUpdates binding' }); return }
-    const res = await check()
-    await post({ phase: 'checked', available: !!(res && res.available), latest: String((res && res.latest) || ''), current: String((res && res.current) || ''), kind: String((res && res.kind) || '') })
-    const apply = resolve('ApplyUpdate')
-    if (!apply) { await post({ phase: 'driver', error: 'no ApplyUpdate binding' }); return }
-    let applied = null
-    try { applied = await apply() } catch (e) { applied = { error: String(e) } }
-    await post({ phase: 'applied', ok: !!(applied && applied.ok), message: String((applied && applied.message) || (applied && applied.error) || '') })
-  } catch (e) {
-    try { (new Image()).src = '/_smoke/beacon?b=round-err&m=' + encodeURIComponent(String(e && e.message || e)) + '&t=' + Date.now(); } catch (e2) {}
-    await post({ phase: 'driver', error: String(e && e.message || e) })
+  function waitForBridge(deadline) {
+    return new Promise(function (res) {
+      var t0 = Date.now()
+      ;(function poll() {
+        if (resolve('AppInfo')) return res(true)
+        if (Date.now() - t0 > (deadline || 8000)) return res(false)
+        setTimeout(poll, 200)
+      })()
+    })
   }
-})().catch(function (e) {
-  try { (new Image()).src = '/_smoke/beacon?b=iife-err&m=' + encodeURIComponent(String(e && e.message || e)) + '&t=' + Date.now(); } catch (e2) {}
-})
+  waitForBridge(8000).then(function (ok) {
+    if (!ok) { report({ phase: 'driver', error: 'the bridge never appeared on the island' }); return }
+    var appInfo = resolve('AppInfo')
+    appInfo().then(function (info) {
+      var version = String((info && info.version) || '')
+      if (version === '${NEXT}') {
+        // ---- ROUND 2: the relaunched build N+1 --------------------------
+        fetch('/api/auth/me').then(function (r) {
+          report({ phase: 'round2', version: version, webRef: String((info && info.webRef) || ''), meStatus: r.status, path: location.pathname })
+        }, function () {
+          report({ phase: 'round2', version: version, meStatus: 0, path: location.pathname })
+        })
+        return
+      }
+      // ---- ROUND 1: build N — login, check, apply ----------------------
+      var login = resolve('Login')
+      if (!login) { report({ phase: 'driver', error: 'no Login binding', version: version }); return }
+      login('bench@local.test', 'localnode-fixture-password').then(function (r) {
+        fetch('/api/auth/me').then(function (mr) {
+          report({ phase: 'login', ok: !!(r && r.ok), meStatus: mr.status, version: version })
+          var check = resolve('CheckForUpdates')
+          if (!check) { report({ phase: 'driver', error: 'no CheckForUpdates binding' }); return }
+          // THE BUSY-RETRY: the shell's own updateLoop checks at +10s on
+          // the SAME single-flight guard — a collision retries, never fails.
+          function tryCheck(attempt) {
+            return check().then(null, function (e) {
+              var msg = String(e && e.message || e)
+              if (/already running/.test(msg) && attempt < 4) {
+                return new Promise(function (r) { setTimeout(r, 2500) }).then(function () { return tryCheck(attempt + 1) })
+              }
+              throw e
+            })
+          }
+          tryCheck(0).then(function (res) {
+            report({ phase: 'checked', available: !!(res && res.available), latest: String((res && res.latest) || ''), current: String((res && res.current) || ''), kind: String((res && res.kind) || '') })
+            var apply = resolve('ApplyUpdate')
+            if (!apply) { report({ phase: 'driver', error: 'no ApplyUpdate binding' }); return }
+            apply().then(function (out) {
+              report({ phase: 'applied', ok: !!(out && out.ok), message: String((out && out.message) || '') })
+            }, function (e) {
+              report({ phase: 'applied', ok: false, message: String(e && e.message || e) })
+            })
+          }, function (e) { report({ phase: 'driver', error: 'check failed: ' + String(e && e.message || e) }) })
+        }, function () { report({ phase: 'login', ok: !!(r && r.ok), meStatus: 0, version: version }) })
+      }, function (e) {
+        report({ phase: 'login', ok: false, error: String(e && e.message || e), version: version })
+      })
+    }, function (e) {
+      report({ phase: 'driver', error: 'AppInfo failed: ' + String(e && e.message || e) })
+    })
+  })
+})()
 `
 
 // THE S09 LESSON (RECON §11.4a): validate the EVALUATED driver string —
-// what the browser parses — not the raw template text. The escape class
-// that burned four CI runs is impossible to see in the raw source.
+// what the browser parses — not the raw template text.
 const evaluated = eval('`' + DRIVER_JS + '`')
 new Function(evaluated) // throws on a parse error
 log('driver.js validated against the evaluated template string (parse OK)')
 
-const LOGIN_PAGE_TOKEN = () => `tok-${++state.logins}-${Date.now()}`
-const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>hibana update-path</title></head>
-<body data-marker="update-path-driver"><script src="/_smoke/driver.js"></script></body></html>`
+const PAGE_TOKEN = () => `tok-${++state.logins}-${Date.now()}`
 
 const server = createServer((req, res) => {
   const u = new URL(req.url, BASE)
   const p = u.pathname
-  // the fake GitHub API (the updater's own traffic — straight HTTP, no gateway)
+  // the fake GitHub API (the updater's own traffic — straight HTTP)
   if (req.method === 'GET' && p === `/repos/${REPO}/releases/latest`) {
     state.apiHits++
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
@@ -232,7 +269,25 @@ const server = createServer((req, res) => {
     res.end(checksumsBody)
     return
   }
-  // the fake web upstream (the app's gateway traffic + the driver surface)
+  // the driver script (the island-injected harness side)
+  if (req.method === 'GET' && p === '/_smoke/update-driver.js') {
+    state.driverServed++
+    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
+    res.end(DRIVER_JS)
+    return
+  }
+  // the driver's report beacon (an image GET — no CORS)
+  if (req.method === 'GET' && p === '/_smoke/r') {
+    const d = u.searchParams.get('d') || ''
+    try { state.reports.push(JSON.parse(decodeURIComponent(d))) } catch {}
+    state.beacons.push(d.slice(0, 200))
+    res.writeHead(204)
+    res.end()
+    return
+  }
+  // the fake web upstream: login + me (the real routes the Login binding
+  // and the round-2 me-read drive, exactly the shapes the g1-smoke's
+  // fixture and internal/api's own tests use)
   if (req.method === 'POST' && p === '/api/auth/login') {
     let body = ''
     req.on('data', (d) => { body += d })
@@ -240,7 +295,7 @@ const server = createServer((req, res) => {
       let login = ''
       try { login = JSON.parse(body).login } catch {}
       if (!login) { res.writeHead(400); res.end('{"error":"invalid_input"}'); return }
-      const tok = LOGIN_PAGE_TOKEN()
+      const tok = PAGE_TOKEN()
       state.sessions[tok] = true
       res.writeHead(200, {
         'Content-Type': 'application/json',
@@ -261,42 +316,13 @@ const server = createServer((req, res) => {
     }
     return
   }
-  if (req.method === 'GET' && p === '/dashboard.html') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
-    res.end(PAGE)
-    return
-  }
-  if (req.method === 'GET' && p === '/_smoke/driver.js') {
-    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
-    res.end(DRIVER_JS)
-    return
-  }
-  if (req.method === 'POST' && p === '/_smoke/report') {
-    let body = ''
-    req.on('data', (d) => { body += d })
-    req.on('end', () => {
-      try { state.reports.push(JSON.parse(body)) } catch {}
-      res.writeHead(204); res.end()
-    })
-    return
-  }
-  if (req.method === 'GET' && p === '/_smoke/state') {
-    res.writeHead(200, { 'Content-Type': 'application/json' })
-    res.end(JSON.stringify(state))
-    return
-  }
-  if (req.method === 'GET' && p === '/_smoke/beacon') {
-    state.beacons.push(u.searchParams.toString())
-    res.writeHead(204); res.end()
-    return
-  }
   // Everything else (the app's own boot traffic: sync pulls, nav, …) —
   // the same honest 404 the g1-smoke's upstream answers.
   res.writeHead(404, { 'Content-Type': 'application/json' })
   res.end('{"error":"not_found"}')
 })
 await new Promise((r) => server.listen(UP_PORT, '127.0.0.1', r))
-log(`fake release server + upstream listening on ${BASE} (fake latest = ${TAG})`)
+log(`fake release server + upstream listening on ${BASE} (fake latest = ${TAG}; the driver rides ${DRIVER_URL})`)
 
 // ------------------------------------------------------------- the sandbox
 const SANDBOX = path.join(ARTDIR, 'sandbox')
@@ -315,13 +341,13 @@ const child = spawn(SANDBOX_EXE, [], {
   env: {
     ...process.env,
     HIBANA_BASE_URL: BASE,
-    HIBANA_SMOKE_NAV: '/dashboard.html',
-    HIBANA_UPDATE_API: BASE, // THE S11 HOOK: the updater talks to the fake GitHub, never the real one
+    HIBANA_UPDATE_API: BASE, // THE SIXTH CI-ONLY HOOK: the updater talks to the fake GitHub, never the real one
+    HIBANA_SMOKE_UPDATE_DRIVER: DRIVER_URL, // THE SEVENTH: the driver injected into the island (the bridge's home origin)
     HIBANA_LOGFILE: APPLOG,
   },
   stdio: ['ignore', 'ignore', 'ignore'],
 })
-log(`launched build N (pid ${child.pid}) with HIBANA_UPDATE_API=${BASE}`)
+log(`launched build N (pid ${child.pid}) with HIBANA_UPDATE_API=${BASE} + the island driver hook`)
 function readAppLog() {
   try { return fs.readFileSync(APPLOG, 'utf8') } catch { return '' }
 }
@@ -348,8 +374,8 @@ async function finish(ok, reason) {
   const failed = checks.filter((c) => !c.ok)
   verdict = {
     gate: 'S11 update-path (R1)',
-    mechanism: 'page-driven through the real WebView2; the updater retargeted by the CI-only HIBANA_UPDATE_API env hook',
-    versions: { n: '(the lane build)', next: NEXT, tag: TAG },
+    mechanism: 'the real bridge bindings driven on the island (the driver injected by the CI-only HIBANA_SMOKE_UPDATE_DRIVER hook; CDP impossible on the pinned stack); the updater retargeted by the CI-only HIBANA_UPDATE_API env hook',
+    versions: { next: NEXT, tag: TAG },
     sandbox: SANDBOX,
     upstream: BASE,
     started: new Date(started).toISOString(),
@@ -359,7 +385,7 @@ async function finish(ok, reason) {
     failCount: failed.length,
     failReason: ok ? '' : (reason || ''),
     updateFlow: 'build N booted in the sandbox → the driver signed in through the real Login binding → CheckForUpdates against the fake releases/latest → ApplyUpdate (Prepare: the zip + checksums.txt verified against the fake release) → the detached helper swapped the sandbox exe in place → the relaunch booted build N+1 with the session restored',
-    kanbanInstalls: 'the v0.1.64/v0.1.66 Kanban installs watch hibana-kanban by design (§12 step 2) and are not this test\'s subject; installing the full app\'s installer at R1 supersedes such an install in place (same app identity, same data folder)',
+    kanbanInstalls: "the v0.1.64/v0.1.66 Kanban installs watch hibana-kanban by design (§12 step 2) and are not this test's subject; installing the full app's installer at R1 supersedes such an install in place (same app identity, same data folder)",
     checks,
     reports: state.reports,
     beacons: state.beacons,
@@ -379,8 +405,9 @@ child.on('exit', (code) => log(`build N exited code=${code} (the update restart 
 async function main() {
   const phase = (name) => state.reports.filter((r) => r.phase === name)
 
-  // 1. ROUND 1: the login + the check + the apply (poll the state; the
-  //    app quits ~1.5s after the apply resolves).
+  // 1. ROUND 1: the login + the check + the apply (poll the beacons; the
+  //    app quits ~1.5s after the apply resolves — the driver's page dies
+  //    with it; the helper owns everything after).
   const R1_DEADLINE = Date.now() + 90000
   while (Date.now() < R1_DEADLINE) {
     await sleep(1000)
@@ -414,9 +441,9 @@ async function main() {
     swapped,
     swapped ? `sha256 ${nextSha.slice(0, 12)}… (was ${nSha.slice(0, 12)}…)` : 'the exe never became the N+1 bytes — the helper did not finish the swap')
 
-  // 3. ROUND 2: the relaunched build N+1 — the driver reports AppInfo +
-  //    the authed me-read. The relaunch inherits the env (the smoke-nav
-  //    hook re-navigates; HIBANA_LOGFILE appends the second boot).
+  // 3. ROUND 2: the relaunched build N+1 — the driver hook re-fires on the
+  //    island (a fresh process = a fresh once) and the driver's round 2
+  //    reports AppInfo + the authed me-read through the real chain.
   const R2_DEADLINE = Date.now() + 120000
   let round2 = null
   while (Date.now() < R2_DEADLINE) {
@@ -427,7 +454,7 @@ async function main() {
   check('round 2: the relaunched exe booted as build N+1 (AppInfo().version through the bridge)',
     round2?.version === NEXT,
     JSON.stringify(round2 || 'no round2 report — the relaunched driver never ran'))
-  check('round 2: the session SURVIVED the update (the me-read through the loopback answered 200 with the Go jar\'s restored cookie — no re-login)',
+  check('round 2: the session SURVIVED the update (the me-read through the real chain answered 200 with the Go jar\'s restored cookie — no re-login)',
     round2?.meStatus === 200,
     `meStatus=${round2?.meStatus}`)
 
@@ -451,7 +478,7 @@ async function main() {
   //    fake GitHub + downloaded + verified both artifacts.
   check('the updater consulted the fake release server (the API fixture + the zip + the checksums)',
     state.apiHits >= 1 && state.assetDownloads >= 1 && state.checksumsDownloads >= 1,
-    `apiHits=${state.apiHits} assetDownloads=${state.assetDownloads} checksumsDownloads=${state.checksumsDownloads}`)
+    `apiHits=${state.apiHits} assetDownloads=${state.assetDownloads} checksumsDownloads=${state.checksumsDownloads} driverServed=${state.driverServed}`)
 
   await finish(true, '')
 }

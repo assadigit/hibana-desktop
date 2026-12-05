@@ -112,6 +112,12 @@ var (
 // HIBANA_SMOKE_NAV names a path. See the OnDomReady options hook.
 var smokeNavOnce stdsync.Once
 
+// smokeUpdateDriverOnce guards the update-path test's ONE driver injection
+// (S11): the first DOM-ready injects the harness's driver script into the
+// island when HIBANA_SMOKE_UPDATE_DRIVER names a URL. The relaunch after
+// the swap is a fresh process — its own once fires its own injection.
+var smokeUpdateDriverOnce stdsync.Once
+
 // THE QUICK-ACCESS ROUND (the owner's taskbar ask): the boot flag the
 // Startup shortcut passes (quickaccess.AutostartFlag). A boot with it starts
 // the window HIDDEN — the tray icon is the visible presence (one left-click
@@ -754,6 +760,26 @@ func main() {
                                 if v := os.Getenv("HIBANA_SMOKE_NAV"); v != "" {
                                         log.Printf("hibana: G1 smoke navigation → %s", v)
                                         wailsruntime.WindowExecJS(ctx, "location.assign("+strconv.Quote(v)+")")
+                                }
+                        })
+                        // THE S11 UPDATE-PATH DRIVER HOOK (the seventh CI-only env
+                        // hook, the HIBANA_SMOKE_NAV family): the Windows lane's
+                        // update-path test (spec §14.5 + §15A S11) injects a driver
+                        // script INTO THE ISLAND — the one origin the Wails bridge
+                        // (window.go.*) exists on; gateway pages never carry the
+                        // bindings (internal/loopback: "gateway pages never call
+                        // the bridge"). The driver drives the real Login /
+                        // CheckForUpdates / ApplyUpdate bindings against the fake
+                        // release server (HIBANA_UPDATE_API); the relaunched exe
+                        // inherits the env, the hook re-fires (a fresh process =
+                        // a fresh once), and the driver's round 2 reports the new
+                        // version + the surviving session. NEVER set in a normal
+                        // boot; the island is untouched (an injected <script> tag,
+                        // the island's own CSP-free page).
+                        smokeUpdateDriverOnce.Do(func() {
+                                if v := strings.TrimSpace(os.Getenv("HIBANA_SMOKE_UPDATE_DRIVER")); v != "" {
+                                        log.Printf("hibana: update-path driver → %s", v)
+                                        wailsruntime.WindowExecJS(ctx, "(function(){var s=document.createElement('script');s.src="+strconv.Quote(v)+";(document.head||document.documentElement).appendChild(s);})()")
                                 }
                         })
                 },
