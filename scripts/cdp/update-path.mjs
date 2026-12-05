@@ -367,6 +367,7 @@ async function killHibana() {
   try { child.kill(); } catch {}
 }
 
+let swapDiagnostics = null
 let verdict = null
 async function finish(ok, reason) {
   clearTimeout(watchdog)
@@ -387,6 +388,7 @@ async function finish(ok, reason) {
     updateFlow: 'build N booted in the sandbox → the driver signed in through the real Login binding → CheckForUpdates against the fake releases/latest → ApplyUpdate (Prepare: the zip + checksums.txt verified against the fake release) → the detached helper swapped the sandbox exe in place → the relaunch booted build N+1 with the session restored',
     kanbanInstalls: "the v0.1.64/v0.1.66 Kanban installs watch hibana-kanban by design (§12 step 2) and are not this test's subject; installing the full app's installer at R1 supersedes such an install in place (same app identity, same data folder)",
     checks,
+    swapDiagnostics,
     reports: state.reports,
     beacons: state.beacons,
     appLog: readAppLog().split('\n').slice(-80),
@@ -440,6 +442,46 @@ async function main() {
   check('the swap: the sandbox exe\'s bytes are now the N+1 build (sha256 replaced in place)',
     swapped,
     swapped ? `sha256 ${nextSha.slice(0, 12)}… (was ${nSha.slice(0, 12)}…)` : 'the exe never became the N+1 bytes — the helper did not finish the swap')
+  if (!swapped) {
+    // THE FORENSIC RERUN (S11): the helper died silently somewhere between
+    // spawn and Expand-Archive — no stage dir, no swap, no relaunch. Re-run
+    // the WRITTEN helper script manually (a different parent — this Node
+    // process) with stdio captured: if the manual rerun completes the swap,
+    // the script is sound and the spawn-context (the CI job object / the
+    // detached-process survival) is the fault; if it errors, the script is
+    // the fault and the output says so. Either way the evidence lands in
+    // the verdict for the record.
+    const helper = path.join(SANDBOX, 'data', 'updates', 'apply-update.ps1')
+    const zipStaged = path.join(SANDBOX, 'data', 'updates', ZIP_NAME)
+    let rerun = { helperExists: false, ran: false }
+    try { rerun.helperExists = fs.existsSync(helper); rerun.zipExists = fs.existsSync(zipStaged) } catch {}
+    if (rerun.helperExists && rerun.zipExists) {
+      rerun.ran = true
+      const out = execFileSync('powershell.exe', [
+        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', helper,
+        '-Mode', 'zip', '-Asset', zipStaged, '-Exe', SANDBOX_EXE, '-ParentPid', '0',
+      ], {
+        encoding: 'utf8', timeout: 60000, stdio: ['ignore', 'pipe', 'pipe'],
+        // carry the smoke env so the rerun's own relaunch ALSO runs the
+        // round-2 driver (the richer evidence: the swap + the boot + the
+        // session check in one rerun)
+        env: {
+          ...process.env,
+          HIBANA_BASE_URL: BASE,
+          HIBANA_UPDATE_API: BASE,
+          HIBANA_SMOKE_UPDATE_DRIVER: DRIVER_URL,
+          HIBANA_LOGFILE: APPLOG,
+        },
+      }).toString()
+      rerun.output = out
+      log('helper manual rerun output: ' + JSON.stringify(out.slice(0, 400)))
+      try { if (sha256(SANDBOX_EXE) === nextSha) { swapped = true } } catch {}
+    }
+    let procs = ''
+    try { procs = execFileSync('tasklist', ['/FI', 'IMAGENAME eq powershell.exe', '/FO', 'CSV'], { encoding: 'utf8', timeout: 15000 }).toString() } catch (e) { procs = 'tasklist failed: ' + String(e.message) }
+    log('the process table at the swap failure: ' + procs.replace(/\r?\n/g, ' | ').slice(0, 400))
+    swapDiagnostics = { rerun, procs: procs.slice(0, 800), swappedAfterRerun: swapped }
+  }
 
   // 3. ROUND 2: the relaunched build N+1 — the driver hook re-fires on the
   //    island (a fresh process = a fresh once) and the driver's round 2
