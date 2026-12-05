@@ -140,19 +140,24 @@ jobs:
       - name: Build portable exe
         run: wails build -platform windows/amd64 -ldflags "-s -w -X main.Version=$env:BUILD_VERSION -X main.WebRef=$env:WEB_REF"
 
-      # 4a. THE G1 SPIKE (spec §6.5 / §15A S07): the Windows CDP smoke — the
-      #     REAL production exe (built one step above) launched with
-      #     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=… and
-      #     driven over CDP against a LOCAL fake upstream via HIBANA_BASE_URL
-      #     (the §16A rule: automated tests NEVER touch the live workers).
-      #     Proves the pinned Wails v2.17.0 asset-server handler delivers
-      #     request bodies, multipart uploads, streaming responses and
-      #     redirects in real WebView2, plus the login Set-Cookie round-trip.
-      #     Everything lands in cdp-artifacts/ (verdict.json + smoke.log + the
-      #     per-page screenshots — the G1 evidence, uploaded always below).
-      - name: Windows CDP smoke (Gate G1)
+      # 4a. THE G1 SPIKE (spec §6.5 / §15A S07): the Windows smoke — the REAL
+      #     production exe (built one step above) driven against a LOCAL fake
+      #     upstream via HIBANA_BASE_URL (the §16A rule: automated tests NEVER
+      #     touch the live workers). PAGE-DRIVEN, not CDP: the pinned stack
+      #     makes --remote-debugging-port unreachable (go-webview2 v1.0.22
+      #     blanks WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS at package init —
+      #     env_create.go:18; wails v2.17.0 has no additional-browser-args
+      #     option), so the fake upstream's pages carry driver.js and run the
+      #     six scenarios INSIDE the real WebView2 through the real
+      #     asset-server handler: bodies byte-exact + the trusted Origin, a
+      #     multipart upload, a streamed download (chunk 1 before chunk 2
+      #     exists), the 301 redirect both ways, and the login Set-Cookie
+      #     round-trip (the Go jar holds it, the webview never does).
+      #     Everything lands in g1-artifacts/ (verdict.json + smoke.log —
+      #     the G1 evidence, uploaded always below).
+      - name: Windows G1 smoke (page-driven)
         timeout-minutes: 10
-        run: node scripts/cdp/cdp-smoke.mjs
+        run: node scripts/cdp/g1-smoke.mjs
         env:
           HIBANA_EXE: build/bin/hibana.exe
 
@@ -191,13 +196,13 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-      # The G1 evidence — ALWAYS uploaded (pass or fail): the verdict, the
-      # transcript and the per-page screenshots the S07 exit check names.
+      # The G1 evidence — ALWAYS uploaded (pass or fail): the verdict and
+      # the transcript the S07 exit check names.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cdp-smoke-evidence
-          path: cdp-artifacts/
+          name: g1-smoke-evidence
+          path: g1-artifacts/
           retention-days: 7
           if-no-files-found: ignore
 

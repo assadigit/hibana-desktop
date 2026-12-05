@@ -19,4 +19,4 @@ node_modules/
 build/windows/info.json
 build/windows/wails.exe.manifest
 frontend/wailsjs/
-cdp-artifacts/
+g1-artifacts/

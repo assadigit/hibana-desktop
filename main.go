@@ -29,7 +29,9 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
+	stdsync "sync"
 	"sync/atomic"
 	"time"
 
@@ -101,6 +103,11 @@ var (
 	hideOnClose   atomic.Bool
 	quitRequested atomic.Bool
 )
+
+// smokeNavOnce guards the G1 smoke's ONE navigation (S07): the first
+// DOM-ready hands the WebView to the fake upstream's page chain when
+// HIBANA_SMOKE_NAV names a path. See the OnDomReady options hook.
+var smokeNavOnce stdsync.Once
 
 // THE QUICK-ACCESS ROUND (the owner's taskbar ask): the boot flag the
 // Startup shortcut passes (quickaccess.AutostartFlag). A boot with it starts
@@ -624,6 +631,26 @@ func main() {
 		},
 		OnShutdown: func(context.Context) {
 			tray.Stop() // NIM_DELETE + quit the tray's message loop
+		},
+		// THE G1 SMOKE HOOK (S07, §6.5's CDP-replacement): when
+		// HIBANA_SMOKE_NAV names a path, the FIRST DOM-ready hands the
+		// WebView to the fake upstream's page chain — its driver.js runs
+		// the six scenarios through the REAL asset-server chain. CDP
+		// itself is impossible on the pinned stack: go-webview2 v1.0.22's
+		// webviewloader blanks WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS at
+		// package init (env_create.go:18 preventEnvAndRegistryOverrides —
+		// deliberate: external env/registry overrides must not beat the
+		// COM options), and wails v2.17 exposes no additional-browser-args
+		// option (Meld's workaround rides wails v3's
+		// WindowsOptions.AdditionalBrowserArgs — not ours). Never set in
+		// any normal boot.
+		OnDomReady: func(ctx context.Context) {
+			smokeNavOnce.Do(func() {
+				if v := os.Getenv("HIBANA_SMOKE_NAV"); v != "" {
+					log.Printf("hibana: G1 smoke navigation → %s", v)
+					wailsruntime.WindowExecJS(ctx, "location.assign("+strconv.Quote(v)+")")
+				}
+			})
 		},
 		// The close button contract (S214): with the preference ON
 		// (default) the X hides the window to the tray — the app keeps
