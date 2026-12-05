@@ -99,6 +99,12 @@ export async function bootLocalnode(opts = {}) {
 
   const port = opts.port || (await freePort())
   const dir = opts.dir || (await mkdtempSync(join(tmpdir(), 'hibana-localnode-')))
+  // S10: a passed --dir may not exist yet (the Go harness passes a fresh
+  // path under its workdir) — create it so the server's DB_PATH opens.
+  if (opts.dir && !existsSync(opts.dir)) {
+    const { mkdirSync } = await import('node:fs')
+    mkdirSync(opts.dir, { recursive: true })
+  }
   const dbPath = join(dir, 'hibana.db')
   const shotsDir = join(dir, 'shots')
   const base = 'http://127.0.0.1:' + port
@@ -153,14 +159,22 @@ export async function bootLocalnode(opts = {}) {
     if (!ready) throw new Error('[localnode] /api/health never answered within 90s — stdout:\n' + buffers.out + '\nstderr:\n' + buffers.err)
 
     // Fixture user: direct SQLite insert (login refuses unverified accounts).
+    // S10: idempotent — a revive on an existing --dir (the online-probe
+    // harness's kill/restart cycle) re-boots the same DB, where the fixture
+    // user already exists; the UNIQUE failure is swallowed and the login
+    // round-trip right below verifies the fixture credentials still match.
     const { DatabaseSync } = await import('node:sqlite')
     const db = new DatabaseSync(dbPath)
     const passwordHash = await pbkdf2Hash(FIXTURE_USER.password)
     const now = new Date().toISOString()
-    db.prepare(
-      `INSERT INTO users (id, username, email, password_hash, role, language_pref, calendar_pref, timezone, created_at, email_verified_at)
-       VALUES (?, ?, ?, ?, 'member', 'en', 'gregorian', 'UTC', ?, ?)`,
-    ).run(randomUUID(), FIXTURE_USER.username, FIXTURE_USER.email, passwordHash, now, now)
+    try {
+      db.prepare(
+        `INSERT INTO users (id, username, email, password_hash, role, language_pref, calendar_pref, timezone, created_at, email_verified_at)
+         VALUES (?, ?, ?, ?, 'member', 'en', 'gregorian', 'UTC', ?, ?)`,
+      ).run(randomUUID(), FIXTURE_USER.username, FIXTURE_USER.email, passwordHash, now, now)
+    } catch (e) {
+      if (!/UNIQUE/i.test(String((e && e.message) || e))) throw e
+    }
     db.close()
 
     // Login round-trip (also proves the insert's hash format): captures the session cookie.
@@ -232,7 +246,7 @@ async function cli() {
   const ln = await bootLocalnode({ ...args, verbose: args.verbose })
   const state = {
     base: ln.base, port: ln.port, dbPath: ln.dbPath, shotsDir: ln.shotsDir,
-    user: ln.user, password: ln.password, ids: ln.ids,
+    user: ln.user, password: ln.password, cookie: ln.cookie, ids: ln.ids,
   }
   const stateJson = JSON.stringify(state)
 
