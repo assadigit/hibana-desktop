@@ -215,11 +215,47 @@ func bootSeeds(theme, lang string) []byte {
 // (§6.4 + RECON §4): one <style> (the banner's look + the three stable
 // selectors) and one <script> (the banner's trigger: a wrapped fetch that
 // watches for the 503 desktop_offline contract, plus the browser's own
-// offline events — best-effort, navigator.onLine is a heuristic).
+// offline events — best-effort, navigator.onLine is a heuristic) — plus
+// the S10 soft-navigation token patch (s10TokenPathJS).
 func bannerAndHiding() []byte {
         return []byte(`<style id="hibana-desktop-inject">` + bannerCSS + hidingCSS + `</style>` +
-                `<script>` + bannerJS + `</script>`)
+                `<script>` + bannerJS + s10TokenPathJS + `</script>`)
 }
+
+// s10TokenPathJS is THE S10 SOFT-NAVIGATION TOKEN PATCH (live-proven by
+// the online-page probes' rail step): the web app's own nav.js intercepts
+// same-app link clicks and performs a SOFT navigation — it fetches the
+// target page, swaps the body, and pushState()s the link's ROOT-RELATIVE
+// href. That pushState rewrites the address WITHOUT a server round trip,
+// so the loopback's navigation normalization never sees it — the URL's
+// path token is stripped CLIENT-SIDE and every subsequent same-origin
+// fetch's Referer arm then 404s at the token gate (on the real desktop,
+// the rail breaks the app after one click). The patch wraps
+// history.pushState/replaceState: while the page lives under a path
+// token, a same-origin target that lacks the token gets it re-prefixed —
+// the soft-nav keeps working and the address keeps authorizing its own
+// subresources.
+const s10TokenPathJS = `
+(function(){
+  if (window.__hibanaTokenPath) return; window.__hibanaTokenPath = true;
+  var m = location.pathname.match(/^\/([A-Za-z0-9_-]{20,})(\/|$)/);
+  var tok = m ? m[1] : '';
+  if (!tok) return;
+  function fix(u){
+    try {
+      if (typeof u !== 'string' && !(u instanceof URL)) return u;
+      var x = new URL(u, location.href);
+      if (x.origin !== location.origin) return u;
+      if (x.pathname === '/' + tok || x.pathname.indexOf('/' + tok + '/') === 0) return u;
+      x.pathname = '/' + tok + x.pathname;
+      return x.pathname + (x.search || '') + (x.hash || '');
+    } catch (e) { return u; }
+  }
+  var ps = history.pushState, rs = history.replaceState;
+  history.pushState = function(st, ti, u){ return ps.call(history, st, ti, fix(u)); };
+  history.replaceState = function(st, ti, u){ return rs.call(history, st, ti, fix(u)); };
+})();
+`
 
 const bannerCSS = `
 #hibana-offline-banner{position:fixed;top:0;left:0;right:0;z-index:2147483647;
