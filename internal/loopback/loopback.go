@@ -49,7 +49,6 @@ import (
 	"net"
 	"net/http"
 	"net/url"
-	"path"
 	"strings"
 
 	"hibana/desktop/internal/router"
@@ -77,7 +76,14 @@ type Server struct {
 	ln    net.Listener
 	token string
 
-	assets fs.FS        // the island FS — island paths redirect back
+	// assets holds the island FS from Mount (the S08 shape). The S10
+	// real-page fix retired the FS-hit arm of the island handoff (see
+	// isIslandPath) — the island's own documents hand off via the
+	// islandDocPaths table, and gateway pages' assets proxy from the
+	// upstream — but the FS stays wired so a future island-lane need
+	// (e.g. serving island bytes at this origin for an offline fallback
+	// page) can adopt it without re-threading Mount's callers.
+	assets fs.FS        // reserved (the S08 shape; see isIslandPath's S10 note)
 	router http.Handler // the shared router (Lanes B/C/D + /__signin)
 	wails  string       // where island paths redirect back to
 }
@@ -229,24 +235,24 @@ func (s *Server) authorized(r *http.Request) bool {
 	return false
 }
 
-// isIslandPath: the Lane A document lanes, or a path the island FS answers
-// (an asset hit — a stale tab's subresources resolve back on the asset
-// server where they live).
+// isIslandPath: the Lane A document lanes — the island's own pages, which
+// carry the Wails runtime bridge and must render at wails.localhost.
+//
+// S10 (the real-page fix): the FS-hit arm ("any path the island FS
+// answers") is GONE. The real web pages reference their shared unhashed
+// assets (/js/app.js, /css/*.css, /vendor/*) with root-relative URLs that
+// resolve at the LOOPBACK origin when a gateway page loads them — the
+// FS-hit arm hijacked those to wails.localhost, where the upstream's own
+// CSP ('self') blocks the cross-origin load and the pages' scripts never
+// run (live-proven by the S10 online-page probes; the S08 fake-upstream
+// tests never carried real asset references, so nothing caught it). Gateway
+// pages' assets now proxy from the upstream like every other Lane D byte
+// — the page and its assets stay same-origin. The island's OWN tabs load
+// their subresources from wails.localhost (their own origin), so the
+// stale-tab rationale never actually crosses origins here.
 func (s *Server) isIslandPath(r *http.Request) bool {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		return false
 	}
-	p := r.URL.Path
-	if islandDocPaths[p] {
-		return true
-	}
-	if s.assets == nil {
-		return false
-	}
-	name := strings.TrimPrefix(path.Clean(p), "/")
-	if name == "" || name == "." {
-		return true // "/" and friends
-	}
-	_, err := fs.Stat(s.assets, name)
-	return err == nil
+	return islandDocPaths[r.URL.Path]
 }

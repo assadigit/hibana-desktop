@@ -281,15 +281,24 @@ func TestIslandPathsRedirectBack(t *testing.T) {
 			t.Fatalf("island doc %s → Location %q, want the wails.localhost handoff", p, loc)
 		}
 	}
-	// An island ASSET (the FS hit — a stale tab's subresource): also back.
+	// An island-FS ASSET path requested at the loopback now PROXIES FROM THE
+// UPSTREAM (the S10 real-page fix): the real web pages reference their
+// shared unhashed assets (/js/app.js, /css/…, /vendor/…) with
+// root-relative URLs that resolve at this origin when a gateway page
+// loads them — hijacking them to wails.localhost got the loads CSP-blocked
+// by the upstream's own 'self' policy (live-proven by the S10 probes; the
+// fake-upstream pages here never carried real asset references, so the
+// S08 shape passed its tests while the real pages broke). The upstream's
+// own 404 shape here is the positive marker that the request was proxied.
 	areq, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+"/css/board-bundle.css", nil)
 	resp, err := cl.Do(areq)
 	if err != nil {
 		t.Fatal(err)
 	}
+	abody, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if resp.StatusCode != http.StatusFound || resp.Header.Get("Location") != "http://wails.localhost/css/board-bundle.css" {
-		t.Fatalf("island asset → %d %q, want the 302 back", resp.StatusCode, resp.Header.Get("Location"))
+	if resp.StatusCode != http.StatusNotFound || resp.Header.Get("Location") != "" || !strings.Contains(string(abody), "not_found") {
+		t.Fatalf("island-FS asset → %d Location=%q body=%q, want the upstream's proxied 404 (no wails.localhost hijack)", resp.StatusCode, resp.Header.Get("Location"), abody)
 	}
 }
 
