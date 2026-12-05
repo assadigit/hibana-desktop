@@ -1,0 +1,52 @@
+package router
+
+// laneA.go — the island's document lanes + the media proxy, the §6.2 lanes
+// 0–2 that answer BEFORE the router. Extracted VERBATIM from main.go's
+// inline asset-server middleware (the S07 router wiring) so production and
+// the loopback test server build the IDENTICAL chain — no drift between
+// what ships and what the tests exercise. The Wails runtime paths are
+// answered by the asset server itself, above this middleware; the island
+// assets are answered by the default asset handler this middleware wraps.
+
+import (
+	"net/http"
+
+	"hibana/desktop/internal/ui"
+)
+
+// LaneA builds the document-lane middleware exactly as main.go wires it in
+// production (assetserver.Options.Middleware): the media proxy wraps the
+// default asset chain, the three document lanes (root, kanban alias,
+// sprint) wrap the media, and the dispatch follows the island's own entry
+// contract.
+//
+// The next handler is the Wails asset chain — in production
+// assetHandler{Assets, Handler: router}; in the loopback replica the same
+// shape over an fs.FS.
+func LaneA(bridge *ui.API, next http.Handler) http.Handler {
+	// THE MEDIA PROXY (the upload round's thumbnail half): the island loads
+	// shot tiles as /api/media/… <img> srcs — on the web those go to the
+	// Worker; in the desktop they land HERE on the embedded asset server.
+	// Route them through the Go cookie jar first (the media routes are
+	// authed), then the document lanes.
+	media := bridge.MediaMiddleware(next)
+	root := bridge.IndexMiddleware(media)
+	kanban := bridge.KanbanIndexMiddleware(media)
+	// THE S249 SPRINT LANE ("clicking Sprints sends me back to login"): the
+	// S235 sprint page is a SECOND island document; SprintMiddleware stamps
+	// the live auth state + the runtime tags onto the sprint document's own
+	// bytes — same recipe as /kanban, minus the rewrite.
+	sprint := bridge.SprintMiddleware(media)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
+			r.URL.Path = "/"
+			kanban.ServeHTTP(w, r)
+			return
+		}
+		if r.URL.Path == "/sprint.html" {
+			sprint.ServeHTTP(w, r)
+			return
+		}
+		root.ServeHTTP(w, r)
+	})
+}

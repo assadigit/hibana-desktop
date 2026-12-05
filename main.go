@@ -42,6 +42,7 @@ import (
 	"hibana/desktop/internal/api"
 	"hibana/desktop/internal/auth"
 	"hibana/desktop/internal/quickaccess"
+	"hibana/desktop/internal/router"
 	"hibana/desktop/internal/store"
 	"hibana/desktop/internal/sync"
 	"hibana/desktop/internal/tray"
@@ -239,7 +240,26 @@ func main() {
 	// The cloud client — cookie jar, Origin stamping on writes (the T6 gate),
 	// the ETag store; credentials NEVER cross the bridge except the §5.5
 	// login round-trip (the cookie itself always stays Go-side).
-	client, err := api.New(defaultBaseURL)
+	// HIBANA_BASE_URL overrides the base for the S07 CI smoke only (the CDP
+	// lane's local fake upstream — §16A: automated tests never touch the live
+	// workers); every normal boot leaves it unset and rides the constant.
+	baseURL := defaultBaseURL
+	if v := os.Getenv("HIBANA_BASE_URL"); v != "" {
+		baseURL = v
+	}
+	client, err := api.New(baseURL)
+	if err != nil {
+		log.Fatalf("hibana: %v", err)
+	}
+
+	// THE S07 ROUTER (spec §6.2, Gate G1): the one http.Handler every
+	// non-island request falls into — Lane B (the local API registry, empty
+	// until S15), Lane C (the online API passthrough) and Lane D (the
+	// gateway), all over the SHARED client (one session, two transports:
+	// the bridge and the HTTP path must agree). Mounted as the asset
+	// server's Handler below; the island's document lanes above it stay
+	// byte-identical through router.LaneA.
+	routerHandler, err := router.New(router.Options{Client: client})
 	if err != nil {
 		log.Fatalf("hibana: %v", err)
 	}
@@ -636,70 +656,26 @@ func main() {
 		},
 		AssetServer: &assetserver.Options{
 			Assets: assets,
-			// The canonical entry contract: the island IS /kanban (board-page.js
-			// resolves the entry state from location.pathname — isKanbanEntry()
-			// board-page.js:28 — so the asset server aliases the route exactly
-			// like the Worker does (app.ts:370-385). A bare "/" boot bounces
-			// once via the island's own guard (:29) — by design, so the deep
-			// link state matches the web app byte-for-byte.
+			// THE S07 MOUNT (spec §6.2, Gate G1): the document lanes
+			// and the media proxy are extracted VERBATIM into
+			// router.LaneA (internal/router/laneA.go — the kanban
+			// alias, the sprint lane, the media proxy, the auth
+			// stamping; the full rationale lives there and in the
+			// git history) so production and the loopback test
+			// server build the IDENTICAL chain — no drift between
+			// what ships and what the tests exercise.
 			//
-			// THREE document lanes (the v0.1.0/v0.1.1 dogfood lesson — ONE root
-			// cause, fixed in v0.1.2; the S249 sprint round grew the third):
-			// Wails injects its runtime scripts (ipc.js + runtime.js — the
-			// window.go bindings) ONLY into "/"-suffix documents
-			// (assetserver.isRuntimeInjectionMatch), but the island's guard
-			// lands the WebView on /kanban, where they are never injected —
-			// window.go was missing on the page the user actually sees and
-			// every bridge call died with "bridge not wired". The aliased
-			// document therefore carries the runtime tags itself
-			// (KanbanIndexMiddleware); the true "/" keeps Wails' own
-			// injection. The S235 sprint page (/sprint.html — a second
-			// island document, not a "/"-suffix path) gets the same recipe
-			// through SprintMiddleware. Every lane puts the live auth state
-			// on the <html> tag (the login card's visibility is a
-			// first-paint CSS decision, never a JS flash).
+			// The ROUTER is the Handler fallback: every non-GET
+			// request and every GET asset MISS (Lane B — the
+			// local API registry, empty until S15; Lane C — the
+			// online API passthrough; Lane D — the gateway) is
+			// dispatched by it. The island (lanes 0–A) keeps
+			// working untouched (§9.1) — the hibanaFetch seam
+			// retires at S17, not now.
 			Middleware: func(next http.Handler) http.Handler {
-				// THE MEDIA PROXY (the upload round's thumbnail
-				// half): the island loads shot tiles as
-				// /api/media/… <img> srcs — on the web those go
-				// to the Worker; in the desktop they land HERE
-				// on the embedded asset server. Route them
-				// through the Go cookie jar first (the media
-				// routes are authed), then the document lanes.
-				media := bridge.MediaMiddleware(next)
-				root := bridge.IndexMiddleware(media)
-				kanban := bridge.KanbanIndexMiddleware(media)
-				// THE S249 SPRINT LANE (the "clicking Sprints
-				// sends me back to login" dogfood fix): the
-				// S235 sprint page is a SECOND island document,
-				// and its link (board-page.js's db-sprint-link →
-				// /sprint.html?project=…) navigates the WebView
-				// to a path the two lanes above never matched —
-				// it fell to the raw file server and was served
-				// VERBATIM: no data-desktop-authed on <html>
-				// (the fail-visible gate painted over a LIVE
-				// session — the reported "back to login") and
-				// no Wails runtime tags (window.go missing —
-				// every sprint-page bridge call died with
-				// "bridge not wired"). Same recipe as /kanban,
-				// minus the rewrite: the path stays
-				// /sprint.html and SprintMiddleware stamps the
-				// live auth state + the runtime tags onto the
-				// sprint document's own bytes.
-				sprint := bridge.SprintMiddleware(media)
-				return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-					if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
-						r.URL.Path = "/"
-						kanban.ServeHTTP(w, r)
-						return
-					}
-					if r.URL.Path == "/sprint.html" {
-						sprint.ServeHTTP(w, r)
-						return
-					}
-					root.ServeHTTP(w, r)
-				})
+				return router.LaneA(bridge, next)
 			},
+			Handler: routerHandler,
 		},
 		Bind: []interface{}{bridge},
 		Windows: &windows.Options{

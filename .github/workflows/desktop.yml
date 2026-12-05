@@ -32,7 +32,7 @@ env:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30   # S07: the CDP smoke (below) rides this lane — the wails builds + the 8-min smoke watchdog fit
     steps:
       - uses: actions/checkout@v7
 
@@ -140,6 +140,22 @@ jobs:
       - name: Build portable exe
         run: wails build -platform windows/amd64 -ldflags "-s -w -X main.Version=$env:BUILD_VERSION -X main.WebRef=$env:WEB_REF"
 
+      # 4a. THE G1 SPIKE (spec §6.5 / §15A S07): the Windows CDP smoke — the
+      #     REAL production exe (built one step above) launched with
+      #     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=… and
+      #     driven over CDP against a LOCAL fake upstream via HIBANA_BASE_URL
+      #     (the §16A rule: automated tests NEVER touch the live workers).
+      #     Proves the pinned Wails v2.17.0 asset-server handler delivers
+      #     request bodies, multipart uploads, streaming responses and
+      #     redirects in real WebView2, plus the login Set-Cookie round-trip.
+      #     Everything lands in cdp-artifacts/ (verdict.json + smoke.log + the
+      #     per-page screenshots — the G1 evidence, uploaded always below).
+      - name: Windows CDP smoke (Gate G1)
+        timeout-minutes: 10
+        run: node scripts/cdp/cdp-smoke.mjs
+        env:
+          HIBANA_EXE: build/bin/hibana.exe
+
       - name: Build NSIS installer
         run: |
           wails build -platform windows/amd64 -nsis -ldflags "-s -w -X main.Version=$env:BUILD_VERSION -X main.WebRef=$env:WEB_REF"
@@ -174,6 +190,16 @@ jobs:
             checksums.txt
           retention-days: 7
           if-no-files-found: error
+
+      # The G1 evidence — ALWAYS uploaded (pass or fail): the verdict, the
+      # transcript and the per-page screenshots the S07 exit check names.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cdp-smoke-evidence
+          path: cdp-artifacts/
+          retention-days: 7
+          if-no-files-found: ignore
 
   # S03 (spec §15A): the localnode smoke lane — proves the differential-test
   # harness (scripts/localnode) boots hibana-source on plain Node with a temp
