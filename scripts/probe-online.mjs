@@ -122,6 +122,12 @@ async function saveManifest() {
 async function dbRun(fn) {
   const { DatabaseSync } = await import('node:sqlite')
   const db = new DatabaseSync(state.dbPath)
+  // S11: the busy_timeout belt — the stageDeadSession DELETE once bounced
+  // on the server's concurrent writer ("database is locked", the S11 first
+  // probe-lane red). The pragma is a per-connection setting (no lock
+  // needed to set it); every dbRun statement then waits up to 8s for the
+  // writer instead of failing fast.
+  db.exec('PRAGMA busy_timeout = 8000')
   try { return fn(db) } finally { db.close() }
 }
 
@@ -588,6 +594,12 @@ async function stageSettings(ctx) {
   // into #taglist and wipes the chips — proven by a direct localnode
   // mini-test; the desktop passes the flow through faithfully. Recorded in
   // the results' findings; hibana-source business, untouched this session.)
+  // S11: the tags list is htmx-swapped into #taglist after page load —
+  // wait for the chips before counting (the count once ran before the
+  // swap landed: chips=0, a render-timing flake, not the web bug).
+  try {
+    await p.waitForSelector('#taglist .chip', { timeout: 8000 })
+  } catch (e) { /* the count below reports the honest state */ }
   const tagsChips = await p.locator('#taglist .chip').count()
   check('probe-online:settings: the Tags card renders (the fixture chips + the create form)',
     tagsChips >= 2 && (await p.locator('form[hx-post="/api/tags"]').count()) === 1,

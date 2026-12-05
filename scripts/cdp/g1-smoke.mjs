@@ -221,7 +221,7 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
     await post({
       phase: 'download', status: dr.status, f1,
       ct: dr.headers.get('content-type'), cd: dr.headers.get('content-disposition'),
-      firstAt, total, firstLen: first.value.length, firstByte, lastByte,
+      firstAt, loopEndAt: Date.now(), total, firstLen: first.value.length, firstByte, lastByte,
       timingLog,
     });
 
@@ -854,11 +854,28 @@ try {
   // loopback request (the driver's first download probe).
   const dl = phase('download')[0];
   // THE INDEX-PAIRED TIMING (the S08 flake class retired): the driver's
-  // own ics request is ALWAYS entry 0 — its second write may postdate the
-  // driver's mid-stream snapshot, so the truth is the state's OWN entry 0
-  // (fresh at check time, long completed). The driver's snapshot is only
-  // a cross-check.
-  const icsLoopback = state.icsLog[0] || (dl && dl.timingLog && dl.timingLog[0]) || {};
+  // own ics request is ALWAYS entry 0. S11 closes the RESIDUAL class: the
+  // driver's timing snapshot was once served STALE (the state from BEFORE
+  // the 600ms write, fetched 650ms AFTER the read loop completed — run
+  // 47576207992, the only consistent mechanism a stale cached
+  // /_smoke/ics-timing at the WebView layer, the RECON §9.3 family) — so
+  // the primary horizon is now DERIVED from the immutable firstFlushAt
+  // (recorded by the flush callback, before any snapshot can carry it):
+  // chunk 2 is written by the same 600ms timer that would set
+  // secondWriteAt, so firstAt < firstFlushAt + 600 - margin is the
+  // complete first-read-before-chunk-2 proof. The polled secondWriteAt
+  // (fresh at check time) is used only when present — belt, never the
+  // critical path.
+  const icsLoopback = state.icsLog[0] || (dl && dl.timingLog && dl.timingLog[0]) || {}
+  let horizon = null
+  let horizonKind = 'none'
+  if (icsLoopback.secondWriteAt != null) {
+    horizon = icsLoopback.secondWriteAt
+    horizonKind = 'secondWriteAt'
+  } else if (icsLoopback.firstFlushAt != null) {
+    horizon = icsLoopback.firstFlushAt + 600
+    horizonKind = 'firstFlushAt+600 (derived — the polled secondWriteAt was missing/stale)'
+  }
   check('download: 200 with the export headers',
     dl?.status === 200 && (dl.ct || '').includes('text/calendar') && (dl.cd || '').includes('attachment'),
     JSON.stringify(dl));
@@ -866,8 +883,8 @@ try {
     dl?.total === 128 * 1024 && dl?.firstByte === 88 && dl?.lastByte === 89,
     `total=${dl?.total} firstLen=${dl?.firstLen} first=${dl?.firstByte} last=${dl?.lastByte}`);
   check('F1 PROOF — the streamed download PASSES at the page through the REAL HTTP server (chunk 1 before chunk 2 exists)',
-    dl?.firstLen < dl?.total && dl?.firstAt < icsLoopback.secondWriteAt,
-    `firstLen=${dl?.firstLen} total=${dl?.total} firstAt=${dl?.firstAt} secondWriteAt=${icsLoopback.secondWriteAt} (the Go HTTP server streams per-write; the wails writer buffered this exact endpoint whole at G1)`);
+    dl?.firstLen < dl?.total && horizon != null && dl?.firstAt < horizon - 10,
+    `firstLen=${dl?.firstLen} total=${dl?.total} firstAt=${dl?.firstAt} horizon=${horizon} (${horizonKind}; the Go HTTP server streams per-write; the wails writer buffered this exact endpoint whole at G1) — loopEndAt=${dl?.loopEndAt} (chunk 2 was read by the loop, causally after it existed)`);
 
   // Half 2 (the pinned-stack FINDING, still asserted live): the SAME
   // endpoint fetched cross-origin through the wails.localhost asset chain
