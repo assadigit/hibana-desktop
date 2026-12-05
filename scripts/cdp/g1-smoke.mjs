@@ -291,7 +291,7 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
       inp.type = 'file';
       document.body.appendChild(inp);
       var dt = new DataTransfer();
-      var s09f = new File(['# S09 input file\n\nwritten at the loopback origin'], 's09-input.md', { type: 'text/markdown' });
+      var s09f = new File(['# S09 input file\\n\\nwritten at the loopback origin'], 's09-input.md', { type: 'text/markdown' });
       dt.items.add(s09f);
       inp.files = dt.files;
       var readBack = inp.files && inp.files[0] ? { name: inp.files[0].name, size: inp.files[0].size } : null;
