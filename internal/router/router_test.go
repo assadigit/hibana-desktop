@@ -587,9 +587,16 @@ func TestLoopbackStreamedDownload(t *testing.T) {
 	if buf1[0] != 'X' {
 		t.Fatalf("chunk 1 starts %q", buf1[0])
 	}
-	firstAt := time.Now().UnixNano()
-	flushAt := fake.icsFirstFlush.Load()
-	if flushAt == 0 {
+	// THE deterministic gate: chunk 1 is in the CLIENT's hands while
+	// chunk 2 does NOT exist yet — the channel is still closed, and the
+	// only key that can produce chunk 2 is in THIS goroutine's pocket.
+	// (No clock comparison: the Windows runner's time.Now() collapses
+	// sub-millisecond events into identical nanoseconds — the d25571b
+	// CI failure.)
+	if second := fake.icsSecondWrite.Load(); second != 0 {
+		t.Fatalf("chunk 2 already existed at %d — the response was buffered whole", second)
+	}
+	if fake.icsFirstFlush.Load() == 0 {
 		t.Fatal("the upstream never flushed chunk 1")
 	}
 	close(fake.icsContinue) // let chunk 2 exist now
@@ -598,19 +605,11 @@ func TestLoopbackStreamedDownload(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reading chunk 2: %v", err)
 	}
-	secondAt := fake.icsSecondWrite.Load()
-	if secondAt == 0 {
-		t.Fatal("the upstream never wrote chunk 2")
-	}
 	if len(rest) != 64<<10 || rest[0] != 'Y' {
 		t.Fatalf("chunk 2 wrong: n=%d first=%q", len(rest), rest[0])
 	}
-	if firstAt < flushAt {
-		t.Fatalf("impossible ordering: client chunk1 @%d before upstream flush @%d", firstAt, flushAt)
-	}
-	// THE gate: the client had chunk 1 before chunk 2 existed.
-	if firstAt >= secondAt {
-		t.Fatalf("the response was buffered whole: client chunk1 @%d, upstream chunk2 @%d", firstAt, secondAt)
+	if fake.icsSecondWrite.Load() == 0 {
+		t.Fatal("the upstream never wrote chunk 2")
 	}
 }
 
