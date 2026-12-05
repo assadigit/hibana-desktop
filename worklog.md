@@ -11,3 +11,644 @@
 > session ledger and verification record live in
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
+
+## Session S11 — RELEASE GATE R1: the PARITY walk, the lockstep, the update-path test, INSTALL.md, the merge (2026-12-06)
+
+**The package (spec §15A S11):** every online row of PARITY.md ticked with
+the S10 evidence; the version lockstep verified; THE UPDATE-PATH TEST
+green on the Windows lane; `docs/desktop/INSTALL.md` written; the C4 merge
+full-port → main + the autorelease's Release confirmed.
+
+**The health check:** CI green at the pushed head (5cef84b); go vet
+linux+windows; `go test -race ./...` all green; the island checksum gate OK
+(58 files @ 53315f85); the Go SDK re-provisioned to /tmp (the recurring
+wipe).
+
+**The PARITY walk:** 16 page rows + the blocklist rows + 93 ONLINE
+endpoint rows + D7/D8 ticked with the probe family evidence (87/87 × three
+local runs + the CI probe lane); the S25-marker media rows and the Lane B
+families stay grey by design; the walk's convention is recorded in
+PARITY's header note.
+
+**The lockstep:** all six surfaces at 0.1.66 at the merge base; the
+autorelease lane owns the merge's bump — decision 3's v0.1.67-desktop.
+
+**THE UPDATE-PATH TEST — the hardest R1 check, and the session's real
+work.** Four red CI runs, every one root-caused, none re-run blind:
+
+1. The ics-timing F1 flake RECURRED with the prescribed fix in place →
+   the driver's timing snapshot can serve STALE (the §9.3 cache family) →
+   the check now derives its horizon from the immutable firstFlushAt
+   (decision 43, RECON §13.1).
+2. The probe lane's two flakes: the stageDeadSession SQLite lock
+   (busy_timeout) + the Tags chips render wait (decision-free harness
+   fixes, RECON §13.2).
+3. The update-path driver's first design pointed at a gateway page —
+   which never carries the Wails bindings (the first exercise proved it
+   exactly) → the driver rides THE ISLAND via the seventh CI-only env hook
+   (HIBANA_SMOKE_UPDATE_DRIVER), reports by image beacons, retries its
+   load, and guards its round-1 actions (decisions 44/46, RECON §13.3/13.5).
+4. The helper's SILENT DEATH → the transcript breadcrumb + the manual
+   foreground rerun caught it: **Expand-Archive hangs indefinitely before
+   creating the stage dir on windows-latest** → the raw .NET
+   ExtractToDirectory (decision 44, RECON §13.5).
+
+**GREEN: run 47580585031, the build lane — the smoke 45/45 + the
+update-path 10/10** (login → check → apply → the sha256 swap → the
+relaunch as N+1 → the me-read 200 with the restored cookie → both boots +
+"session restored" → the data dir intact). The Kanban-line question is
+decision 45: the full app's own next-patch path is R1's subject; a
+Kanban-line install moves by running the full app's installer at R1
+(superseding in place).
+
+**The C4 merge + the release:** performed once the gate rows were green —
+the merge's push to main triggered the autorelease (the bump in lockstep +
+the annotated tag + the Release with the installer, the portable zip, the
+checksums, notes carrying BOTH versions). The confirmation evidence and
+the R1 checklist's final two ticks live in the session's final commit in
+`docs/desktop/PROGRESS.md`.
+
+**Honest limits:** the real-gesture surfaces and the avatar's
+GitHub-assets round-trip remain the recorded harness limits (S09/S10);
+the owner's own machine's update is the owner-acceptance round;
+hibana-source untouched (no source worklog/Changelogs entry — desktop-side
+only, per the plan).
+
+**Next (S12):** mirror schema v5 (spec §15A S12) — the new tables, the
+migration runner additions, the DAOs, the v4→v5 upgrade test.
+
+## Session S10 — ONLINE-PAGE PROBES: every online row proven against the real web pages (2026-12-06)
+
+The S10 package (spec §15A S10 + §14.4) built and ran the ONLINE-PAGE
+PROBES — every online row of §7 proven with the REAL web pages through the
+REAL gateway chain on Linux: **87/87 checks green, three consecutive
+runs** (scripts/probe-online.mjs — Playwright Chromium — driven by
+internal/loopback's TestS10OnlineProbes harness: the F1 stack + a
+test-only control route for the upstream kill/revive, against
+scripts/localnode booting the real hibana-source at the island pin), plus
+the desktop.yml probe lane that runs the same battery on ubuntu-latest
+(green on its first CI run). The probes did exactly what they exist for:
+**FIVE real defects the fake-upstream suites could never see, all
+live-proven, all fixed the same session** (decisions 39-42, RECON §12):
+
+- **THE SIGN-IN CARD's POST never worked in a real browser** — the fetch
+  was built `'/'+SignInPath` → PROTOCOL-RELATIVE (`//__signin` = the HOST
+  `__signin`; only Go tests ever drove /__signin). And the card at the
+  web's own /login.html?next bounce re-served itself forever after a
+  successful login (the bare reload). Both fixed + pinned
+  (TestS10SignInCardHonorsNext + the live round-trip).
+- **The island-handoff FS-hit arm CSP-blocked the real pages' own
+  assets** — the real pages' unhashed root-relative assets (/js/app.js,
+  /vendor/*) got hijacked to wails.localhost where the upstream's CSP
+  ('self') blocks them; gateway assets now proxy same-origin. The island
+  handoff is the islandDocPaths document lanes only.
+- **The SW stub's navigation control stranded pages at tokenless URLs** —
+  a SW-passthrough navigation carries Accept: */* (not text/html), so the
+  normalization missed it; the stub now unregisters itself.
+- **The web's own soft navigation stripped the loopback token** — nav.js
+  pushStates the link's root-relative href without a server round trip;
+  the injected script now re-prefixes the token on
+  pushState/replaceState (the rail was one click from breaking the app
+  on the real desktop).
+
+The battery itself: every online row loads + performs its primary action
+(the dashboard quick-note WRITE + the global search; the projects create;
+the project description PATCH; the calendar day detail + the .ics anchor;
+the canvas + whiteboard sticky drags with the queue flush + reload
+persistence; the gallery image bytes; the archive Restore; the reports
+granularity + the blob CSV; the notifications feed; the clients
+add-dialog; the tasks status switch; the 404 page; the i18n stamping; the
+rail); EVERY included Settings section (12/12) + the hidden D6 surfaces +
+the category create + the avatar crossing + the Save-as export family
+(json/md/csv/obsidian.zip/ics through the Save seam, the ics byte-exact vs
+the page-fetched copy — the composition rule on the real buttons); the
+LIVE sign-in round-trips (both S09 known limits owned: the unauth bounce
+and the mid-session 401 with the sessions table deleted on demand); the
+§14.6 security list re-run on real pages (the blocklist + the
+double-encoded variant + the token gate from a browser context + the
+/__extopen refusals + the interceptor's scope edges incl. the ctrl+click
+popup); the offline banner (the 503 desktop_offline contract) + every
+page's bundled offline page on server-kill + the revive.
+
+The Windows smoke gained the S10 battery (the probes' Windows halves): the
+**blob-download question ANSWERED WITH EVIDENCE — WebView2's default
+download path LANDS blob downloads** (the runner-wide search found
+hibana-s10-blob-probe.txt in Downloads on CI — the S09 known limit closed,
+NO interceptor needed) + the modified-click edge (the ctrl+click on
+target=_blank never navigates the WebView and it stays alive; the real
+new-window outcome needs a human hand — recorded in notVerified).
+
+The honest harness limits recorded: the avatar's full round-trip needs
+the real GitHub assets repo (the route's gh().pushFile 500s on the dummy
+token — the input + the PUT crossing proven); the tasks chip's soft-nav
+body swap aborts on the localnode static path's .css-as-text/plain MIME
+gap (harness-only; the URL switch + the direct-navigation render proven);
+the full signup account-creation needs the mail integration (the
+register route rolls back on the dummy send — the captcha + validation +
+the server branch proven; confirm's FULL seeded-code round-trip IS
+proven). Plus the WEB's own Tags-create form bug found + recorded (the
+Alpine @submit race wipes the taglist — present at the pin AND main;
+hibana-source business, untouched). go vet linux+windows + `go test -race
+./...` ALL GREEN at the final tree; the island checksum gate OK (58
+files @ 53315f85); the DRIVER_JS edit validated against the EVALUATED
+string (the S09 lesson). Next: **S11 — Release gate R1** (the PARITY
+walk, the version lockstep, the update-path test, INSTALL.md, the
+full-port → main merge; PARITY's online rows are ready to tick — the
+probe suite's check names map to them).
+
+## Session S09 — GATEWAY COMPLETENESS: the user-facing edges of the F1 gateway (2026-12-06)
+
+The F1 gateway got its user-facing edges (spec §15A S09 + §6.4's
+downloads/file-inputs/external-links/offline-banner paragraphs; the
+banner + the hiding were S08's — this session is everything else), all
+green in CI at the final head (run 47554258283 — the Windows G1+F1+S09
+smoke **42/42**):
+
+- **DOWNLOADS — the Save-as flow (decision 35).** The proxy intercepts a
+  download-triggered attachment response BEFORE the WebView sees it
+  (internal/gateway/download.go): the wired Save (main.go: wails
+  `runtime.SaveFileDialog` with the Content-Disposition filename — RFC
+  5987 filename* parsing included, path-sanitized) streams the body
+  straight into the chosen file, and the WebView's request answers **204**
+  — its own unmanaged download pipeline (wails v2.17.0 has no download
+  manager, RECON §3.2) never starts, the page stays. The composition
+  rule: page fetches (Sec-Fetch-Mode: cors) keep STREAMING AT THE PAGE —
+  the smoke's F1 transport probe still passes (live-proven both ways in
+  one run: the clicked download lands at 128KiB while the fetched copy
+  streams). THE TRIGGER DISCOVERY (RECON §11.1): a `<a download>` request
+  carries **Sec-Fetch-Dest: EMPTY + Sec-Fetch-Mode: NAVIGATE + an empty
+  Accept** — not the document-dest shape the first cut assumed; the rule
+  shipped as Mode: navigate (the navigation class), caught by a local
+  end-to-end repro (the real loopback + router + Save seam + a
+  Playwright-driven anchor click) BEFORE the CI round.
+- **EXTERNAL LINKS — page-side interception + the router's /__extopen
+  (decision 36).** wails v2.17.0 registers no NewWindowRequested
+  (module-verified, RECON §11.2), so the interception happens at page JS:
+  the stamping injects a capture-phase click listener (cross-host
+  http/https anchors, target=_blank included) + a window.open override;
+  both post to `/__extopen` (both mounts, token-gated at the loopback)
+  which validates (absolute http/https; the base host and wails.localhost
+  refused — same-host rides the app) and calls wails
+  `runtime.BrowserOpenURL`. The blocked page's "Open in browser" button
+  rides the same route. CI-proven: the clicked URL lands in the sink
+  while the WebView's location never changes.
+- **FILE DROP + PASTE (decision 37 — the trust wall).** EnableFileDrop:
+  true + `runtime.OnFileDrop` wired Go-side (island pages deliver absolute
+  paths Go-side, logged for the future drop features); the loopback origin
+  is NOT added to BindingsAllowedOrigins (the wails file:drop gate
+  origin-checks the sender — widening would hand the server's page JS
+  bridge access; rejected). The injected drop guard mirrors wails'
+  draganddrop.js on loopback pages (external file drags always
+  preventDefaulted — no accidental file:// navigation) while the web
+  app's own drop zones read dataTransfer.files natively (CI-proven: the
+  page's drop zone received the File while the guard preventDefault'd).
+  The file-input picker is native WebView2 — CI-proven (assignment +
+  read-back + a byte-exact multipart upload). Paste is native Chromium
+  clipboard events — the surface CI-proven with synthetic events.
+- **THE SETTINGS CARD + the sign-in links + the rail (decision 38).**
+  /settings.html gains a Desktop settings card in the page's own
+  vocabulary pointing at the island's real settings surface (the toolbar
+  gear) + the /kanban rail link, EN/FA per the live language. The sign-in
+  card carries the signup + reset links (§6.4's rows 2-3). The rail's
+  two-hop chain (normalize → the island handoff) is pinned by the Go
+  tests with the exact Locations and exercised end-to-end in the smoke.
+
+**The route to green took 6 CI runs — each root-caused** (the honest
+record, RECON §11.4): 47548148653 (the S08-era timing-pairing ambiguity —
+28/29 with the streaming itself passed; fixed by the index-paired
+ics-timing), 47548536795/47550206207/47550242427/47551163923 (**four
+zero-report runs from ONE escape-class bug**: a `\n` where the DRIVER_JS
+template literal needs `\\n` — Node's evaluation turned it into real
+newlines inside the served driver's string literal, the driver.js never
+parsed in the WebView; the image-GET beacons discriminated it in one run:
+ZERO beacons = the script never ran), 47552589100 (the download-request
+shape — the escape fix had brought the battery back and exposed the real
+Save failure), then **47554258283 GREEN 42/42** at `ede3e27`. The
+permanent additions from the debugging: the beacons (zero-report
+diagnostics that cross even when the POST path is broken), the
+validate-the-EVALUATED-string rule for every driver edit, and the
+index-paired timing.
+
+**Also this session:** the health check (CI green at the pushed head, go
+vet linux+windows, `go test -race ./...`, the island checksum gate — all
+green before any new work); the 15 island probes re-run green at the final
+tree (§9.1 holds — the island's serving chain untouched); hibana-source
+untouched (desktop-side only). Credentials used, not stored.
+
+**Next (S10):** the online-page probes — every online row of §7 loads,
+shows the offline banner when the server is killed, performs its primary
+action; every included Settings section; the full gateway security list
+(§14.6).
+
+## Session S08 — THE F1 BUILD: the loopback HTTP server + the gateway core riding it (2026-12-06)
+
+G1's adopted fallback became the app's new primary data path. The package
+(spec §15A S08, reshaped by decision 30; the mount per D32), all green in
+CI at the final head (run 47543463714 — the Windows G1+F1 smoke 29/29):
+
+1. **internal/loopback — the F1 SERVER**: a REAL net/http server on
+   127.0.0.1:<random free port> serving the SAME router instance the asset
+   chain mounts, every request gated on the per-launch random path token
+   (32 crypto/rand bytes; 404 without it — the plain 404, no hints) via the
+   path prefix, the per-launch cookie, or the Referer arm; NAVIGATION
+   NORMALIZATION keeps every document the WebView shows under the token;
+   island paths redirect back to wails.localhost (the S249 bridge lesson —
+   the wails runtime blobs are internal-only).
+2. **THE MOUNT (D32)**: the window boots on the island untouched (§9.1 —
+   the 15 probes stayed green); the asset-chain Lane D hands the WebView
+   off with a 302 to the loopback; from that hop every gateway page rides
+   the real HTTP server. The spec's fetch/XHR shim: not needed at S08
+   (recorded — the island rides the bridge).
+3. **THE GATEWAY CORE**: the redirect rewrite (same-host Locations stay
+   inside the app), the 304/cache translation (decision 31: conditionals
+   stripped, validators stripped, explicit Cache-Control stamped), the
+   401/login-redirect→sign-in card (all three trigger shapes; /__signin
+   runs the bridge's FULL login ritual), the real offline page + the
+   injected offline banner, the blocklist (every encoded variant pinned),
+   and the serve-time lang/dir/theme stamping + boot seeds + the
+   settings-hiding stylesheet (RECON §4's selectors).
+4. **THE F1 PROOF** (the spec's "if F1, F1 proven the same way" —
+   discharged on windows-latest): the streamed download PASSES at the page
+   through the real HTTP server (chunk 1 before chunk 2 exists) while the
+   same endpoint through the wails.localhost chain is still buffered whole
+   — both transports live-asserted; the 304/cache translation observable;
+   the token gates probed from Node.
+
+The route to green took four CI runs, each root-caused with evidence (the
+per-path upstream hit map + the HIBANA_LOGFILE app-log tee are now
+permanent smoke diagnostics): the transitional old-smoke-meets-new-handoff
+run; the blind-failure run that produced the diagnostics; the
+Set-Cookie-never-lands discovery (RECON §10.1 — WebView2 does not process
+Set-Cookie from WebResourceRequested responses; the normalization fix made
+the chain cookie-independent); and the two harness state-pairing fixes.
+Decisions 32-34, the risks (the cookie gap, the fresh-per-launch loopback
+origin), and the four spec deviations are recorded in PROGRESS.md.
+
+## Session S07 — Gate G1: the router skeleton + the Windows smoke — decided: Fallback F1 (2026-12-06)
+
+Gate G1 was the whole session's question, and it is ANSWERED: **F1 adopted**
+(with the live + source evidence). The delivered package, all green in CI
+(47531424018):
+
+- **internal/router** — the one §6.2 handler: the lane order (runtime paths
+  never proxy, the sw.js stub answers GET/HEAD, Lane B's registry seam — nil
+  until S15, Lanes C/D ride one shared proxy), the offline contract (503 JSON
+  for /api/*, the EN/FA stand-in page otherwise), and LaneA.go — the island's
+  document lanes + media proxy extracted VERBATIM from main.go so production
+  and the tests build the identical chain. main.go mounts it as
+  `assetserver.Options.Handler` (the pinned module's documented dispatch).
+- **internal/gateway** — the shared Lane C/D proxy: the trusted Origin on
+  writes (T6), the jar SHARED with the api.Client (one session, two
+  transports — the login Set-Cookie lands in the jar the bridge reads),
+  Set-Cookie captured + never delivered, hop-by-hop hygiene both ways, bodies
+  byte-exact (JSON + multipart) under the 100MB cap, per-write flushes,
+  redirects passed through.
+- **The loopback replica** (headless Linux): the Wails v2.17.0 asset-server
+  dispatch reproduced — 13 router tests + 7 gateway tests incl. the
+  island-never-touches-upstream proof, the multipart upload, and the streamed
+  download (deterministic channel gate — clock-free after Windows' ns
+  collapse made the timestamp comparison flaky).
+- **The Windows G1 smoke** — page-driven (the spec's CDP mechanism proved
+  IMPOSSIBLE on the pinned stack: go-webview2 v1.0.22 blanks the env var at
+  package init, wails v2.17.0 has no args option — RECON §9.1), riding the
+  REAL exe + real WebView2 + real pinned handler: 23/23 checks.
+
+**The verdict's shape**: bodies, multipart, redirects, Set-Cookie round-trip —
+all PASS byte-exact. **Streaming FAILS** — wails v2.17.0's Windows
+responseWriter buffers every response body whole (bytes.Buffer, no Flusher,
+response built at Finish) — live-reproduced AND source-verified, asserted as
+checks in the smoke so a future wails upgrade that fixes it fails the check
+and forces re-evaluation. The conditional-header finding (page-set
+If-None-Match stripped by the browser; the wails 304→500 rewrite
+source-verified but unreachable; the WebView2 cache serving stale without
+honoring no-cache) is recorded with its S08 design consequence. F1 (the
+loopback server + path token + fetch/XHR shim) is the reshaped S08 package —
+NEXT-SESSION-PROMPT.md written for it.
+
+## Session S06 — Server: GET /api/sync/changes + the first server deploy (C3) (2026-12-05)
+
+Phase 1 (the server additions, S04–S06) is CLOSED: the delta endpoint is built,
+tested, MERGED to hibana-source main (`5f3e9f14`) and DEPLOYED to both workers
+(the first server deploy of the port, the C3 ritual). The desktop side of this
+session is docs + tooling only: **PARITY regenerated** against source `34fc7595`
+(the decision-15 ritual — parity-walk 267 routes, re-validated 267/267 against
+the runtime Hono route table like S03 did for 266; parity-gen's new rule
+classifies `GET /api/sync/changes` OFFLINE, owner `sync engine (Go) — the delta
+feed`, test `sync:delta (S14 scenarios 1/3/13 + the 404 full-pull fallback)`;
+the rest of the diff is the accumulated S04–S06 registration line-number
+re-anchors as the pin moved e3117752→34fc7595). NO sample recapture — the
+capture manifest walks ALL five areas per run (no additive-route support), so
+the /api/sync/changes sample lands at the next island re-pin (decision 26).
+**RECON** gains the §7.2 `project_tags` row + the §7.4 S06 addendum: the link
+set joined the whole-table families at build time, because §7.1's "never needs
+a separate feed" note held only while the switcher's tag chips were re-read live
+through the bridge — local-first Lane B must rebuild GET /api/projects' inline
+`tags: [...]` offline, and the attach/detach stamp says only WHEN a project's
+tags moved, not WHAT they are. **SYNC.md's first draft** (the S06 exit check):
+the endpoint contract for the S13/S14 engine implementer — params + statuses +
+the strict-since rule (the 5-second overlap is CLIENT-side), the scope/collection
+tables (delta vs whole + the empty-set semantic), the pull protocol (the
+500-row pages, the fixed server_time watermark, the cursor repeating
+scope+since, ETag/304 on cadence polls), the tombstone semantics (sequencing by
+timestamp, trash rows kept, the whole-table belt-and-braces, the 7-day purge
+residue note), the quadrant marker pseudo-collection, the §8.2.5 404 fallback,
+and the S13/S14 boundary. The deploy itself (migrations 0074+0075 to both D1s
+ahead of the code, the bookmarks, CI run 47428139155 green, CD green, dev +
+prod each verified with real calls — a delta call, an idempotent create, a
+tombstone — zero residue on both) is recorded in PROGRESS.md's C3 deploy
+record; hibana-source's worklog S284 + Changelogs row 283 carry the source-side
+record. Next: **S07 — Gate G1** (the router skeleton + the Windows CDP smoke
+that decides pass or Fallback F1; everything in Phase 2 builds on that
+verdict).
+
+## Session S05 — Server: tombstones for To-do/Notes/Ideas + client ids + stamps (2026-12-05)
+
+*(Backfilled by S06 — the S05 session updated PROGRESS.md's ledger + the handoff
+but missed this worklog's entry; the content is factual from the S05 row +
+hibana-source's worklog S283.)* All in hibana-source on `desktop/sync-tombstones`
+(NOT merged, NOT deployed at the time): migration **0075** `sync_state_markers`
+(the per-user quadrant state marker, keyed 'sadhana_quadrants') + tombstones
+same-tx on every remaining delete path (To-do/Notes/Ideas + the MCP surfaces +
+the decision-19 screenshots) + client-supplied create ids on every area create
+(same user + same id → 200 SAME body; foreign → 409 id_conflict; absent →
+byte-identical, checks BEFORE the gates) + all 11 RECON §6.7 stamp gaps closed.
+The two batteries (90 tests, both adapters, the S04 positive-then-rollback
+shape) prove it; verify EXIT 0 at 132 files / 1327 tests. The desktop side of
+S05 was the end-of-session docs commit only (`3347560`). C3 stayed S06's.
+
+## Session S04 — Server: tombstones, Kanban family (2026-12-05)
+
+The port's Phase 1 begins — in hibana-source, on the new branch
+`desktop/sync-tombstones` (off main `e3117752`; pushed, NOT merged, NOT
+deployed — C3 is S06's package). This session's desktop-repo work is
+documentation only: no Go byte changed, both suites stay green.
+
+**What shipped (source branch, commits `b138e3bf` + `57e02b3f` +
+`f5d998dd`):** migration **0074** `sync_tombstones` (id, user_id, entity,
+entity_id, deleted_at + the (user_id, deleted_at) delta-scan index); the
+helper `writeTombstone(tx, userId, entity, entityId, deletedAt?)` at
+`src/services/sync/tombstones.ts` — it takes the **Tx, never the Db**:
+D1's transaction is a queued batch and a db-shaped helper would run
+outside it (a separate transaction) while looking correct on Node; and
+the tombstone wired into EVERY Kanban-family delete path in the SAME
+transaction as the delete: dev task delete + clear-done + label unlink
+(composite `task:tag` id, pre-read gated so idempotent no-ops write no
+phantom), the three tag flows (rename-collision merge, explicit merge,
+force-delete), category delete, sprint delete, strategy delete,
+archive-row delete, backlog doc delete, project soft delete (the
+tombstone mirrors the row's own deleted_at — the spec's "single
+mechanism") + spark force-delete; plus the MCP surfaces (hard_delete_item
+task + idea, deleteProjectCore, and the undoSoftDelete task restore —
+which also now stamps the restored task a FRESH updated_at, the app
+restore's own semantics: a byte-exact re-insert would be invisible to an
+updated_at-keyed delta forever). runPurge owns the 30-day tombstone
+retention (the existing scheduler, per spec). The [MOVE] flows
+(archive-done, /finish, deleteTaskCore, the app restore) stay
+tombstone-free per decision 10 — now pinned by a test.
+
+**Verification (the exit check):** `src/tests/sync-tombstones-s04.test.ts`
+— 40 tests, one per path, ALL on BOTH adapters (Node/SQLite + the new
+`makeTestD1Db`: the real `createD1Db` code path over a node:sqlite fake
+whose batch() is BEGIN…COMMIT all-or-nothing). Each test has a positive
+phase (the tombstone row exists, user-owned, ISO-stamped) and a rollback
+phase (sync_tombstones dropped → the delete 500s → **the source row
+survives** — delete and tombstone commit or roll back together, the exit
+check's exact wording). The full ladder at the head: `bun run verify`
+exit 0 — 130 files / **1237 tests** (1197 inherited + 40 new), tsc,
+eslint, prod build, portability, fn-shape (4 FN-ALLOWLIST pins re-anchored
+— pure import-line shifts), import-boundaries. The localnode smoke: 15/15
+against the branch, response shapes unchanged (no sample re-capture, no
+PARITY regen — no routes moved). The backup drift guard forced the
+conscious exclusion of sync_tombstones from snapshots (sync machinery, not
+user content — replaying a stale ledger on restore would resurrect
+deletes).
+
+**Not verified:** the real Cloudflare D1 runtime (the D1-style adapter is
+a semantics-faithful fake — the first real-D1 exercise is S06's deploy
+verify); hibana-source CI on the branch head (ci.yml fires on main only —
+the branch's verification is the local ladder; CI runs at merge); the
+Windows runtime, as every session (CI lanes only). One sandbox-load flake
+at main head recorded honestly (`mcp-workers-durability` R14 timed out
+under the 2-core 129-file load, passes in isolation).
+
+**Found and recorded for later:** hibana-source's ci.yml/cd.yml carry a
+byte-level `branches: ain]` (a historical mangling of `[main]`) — main
+pushes still fire CI+CD empirically, but the PR/workflow_run matcher
+semantics are untested, so S04 pushed the branch only and the risk note
+says: no PRs against main until someone verifies the matcher with Ali.
+
+**Next (S05):** the remaining tombstone families (To-do/Notes/Ideas +
+screenshots + the MCP tails), the client-supplied-ID idempotent creates,
+and the 11 `updated_at` stamping fixes — full brief in
+`docs/desktop/NEXT-SESSION-PROMPT.md`.
+
+
+## Session S03 — Recon B + test infrastructure (2026-12-06)
+
+Session S03 of the 30-session plan (§15A): the Phase 0 recon B landing +
+the test infrastructure every later session rides. Four commits on
+`full-port`: `8b580bb` (scripts/localnode + fixtures + parity-walk + the
+desktop.yml localnode Linux lane), `acaa072` (docs/desktop/samples + the
+capture script), `f04c450` (RECON §7–8), `796d98b` (PARITY.md +
+parity-gen). All green in CI on every head (build + localnode jobs both
+success; run 47359174781 on `796d98b`).
+
+**Health check first (16A A):** `git status` clean; CI green on the
+inherited head `f2e3ac2`; `go vet ./internal/...` PASS; `go test
+./internal/...` 8/8 packages ok; island checksum gate OK (58 files @
+53315f85 / v0.4.1.65); probe-login ALL PASS. Sandbox Node v24.23.0
+(≥24 — node:sqlite, recorded per the handoff's ask).
+
+**scripts/localnode** — the harness (spec §14.2's wording is the
+contract): boots hibana-source on plain Node via the e2e pattern
+(`node --import tsx src/server.ts` with playwright.config.ts's exact env
+contract, migrations auto-run, a fresh temp SQLite file, a free port);
+inserts the FIXED fixture user directly (seed-admin.mjs's PBKDF2 shape
++ `email_verified_at` set — login refuses unverified accounts) with
+fixture-only credentials (bench@local.test /
+localnode-fixture-password); seeds the four-area fixtures THROUGH THE
+REAL API (so rows carry the server's own stamps + journal
+side-effects); tears down cleanly (SIGTERM → SIGKILL fallback → rm -rf
+the temp dir; every post-spawn failure path kills the child — the
+orphaned-`tsx` lesson the first failed runs taught). The `smoke` CLI
+verifies 15 endpoint families (chrome + one per area) and exits 0/1;
+the `up` CLI prints `LOCALNODE_READY {json}` + honors SIGTERM/SIGINT —
+the shape Go tests and probes will spawn. The matching desktop.yml
+`localnode` Linux CI lane (Node 24 + the setup-bun pin + hibana-source
+at the island pin) is green in CI on every pushed head.
+
+**docs/desktop/samples/** — 135 Lane B request/response samples (55
+kanban + 28 todo + 32 notes + 15 ideas + 5 chrome), every family of
+spec §9.2 + RECON §1.2, all 2xx against hibana-source `e3117752`,
+captured by `scripts/localnode/capture-samples.mjs` (pure-data manifests
++ a placeholder-interpolation engine; JSON branch canonical, htmx
+fragment variants where the bundled pages drive fragments; destructive
+captures ride sacrificial entities; session-cookie VALUES redacted;
+binary bodies as sha256 stubs; >16KB bodies truncated). Secret-scanned
+clean: no cookie values, no token-like strings, fixture credentials
+only.
+
+**RECON §7** — the per-table delta classification: 8 delta-able tables
+(projects, dev_tasks, sprints, strategies, quick_notes, vault_notes,
+note_folders, sadhana_tasks — keyed `updated_at`, deleted via the S04
+tombstones) + 13 whole-table-return families (tags, categories, the
+link tables, project_archives, screenshots, spark_folders, the
+sadhana_* small sets, the quadrant marker) + the out-of-scope list +
+the delta-contract sketch that feeds S06. **RECON §8** indexes the
+samples.
+
+**PARITY.md** — the full parity ledger: 252 API endpoint rows (every
+route registered under src/routes/), each with mode/owner/test/status
+(OFFLINE 121 · ONLINE 95 · EXCLUDED 18 · AUTH 3 · n/a 15), plus the
+32-row page/feature table, 8 desktop-only rows, and the 14 app.ts root
+page routes. Generated by `scripts/parity-gen.mjs` riding
+`scripts/parity-walk.mjs` (the static Hono-tree walk), which was
+**validated 266/266 against the runtime route table** (booted the app
+with a stub config and diffed — the runtime's extra rows are `use()`
+middleware + inline-middleware chain duplicates, all reconciled). The
+spec's "about 237" estimate reconciled: 266 routes = 252 under
+src/routes/ + 14 app.ts page routes.
+
+**Honest limits:** Windows-side runtime remains untestable in this
+sandbox (no Windows host). The localnode smoke covers boot/seed/reads —
+Lane B write paths get automated coverage first at S15+; until then the
+samples are reference material. The htmx fragment variants cover the
+sadhana board + quick-notes widget only. One web-side oddity noticed,
+not touched: magic-wand.js:551's no-chips fallback PATCHes
+`/api/dev/tasks/:id`, a route that does not exist (the real one is
+`/api/devtasks/:id`, used correctly by project-page.js:4333).
+
+**Next (S04):** the server work begins — the `sync_tombstones`
+migration (0074) + one same-transaction helper + the wiring of every
+Kanban-family delete path + a vitest per path, on a hibana-source
+branch, no deploy (see docs/desktop/NEXT-SESSION-PROMPT.md).
+
+## Session S02 — Recon A: RECON.md §1–6 (2026-12-05)
+
+Session S02 of the 30-session plan (§15A): the Phase 0 recon landing.
+Deliverable: `docs/desktop/RECON.md` §1–6, committed on `full-port` as
+`bbf4253` — every S02 **[verify in Phase 0]** item resolved with
+file:line references, verified against hibana-desktop `ed115f7` (island
+pin `53315f85` @ v0.4.1.65) and hibana-source main `e3117752`.
+
+**Health check first (16A A):** `git status` clean; CI green on both
+full-port heads (`ed115f7`, `d1b1235`); `go mod verify` + `go vet
+./internal/...` PASS; `go test ./internal/...` 8/8 packages ok; island
+checksum gate OK (58 files); island pinned-ref gate OK (fresh sync from
+the session's local clone reproduces the checksums byte-identical);
+probes login + settings + uiredesign ALL PASS (chromium headless shell
+1248 under PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers).
+
+**§1 — mirror vs live:** nothing reads the mirror. Every island read and
+write goes live through the one bridge binding (`ui.Request` →
+`client.RequestFresh`, interactive GETs unconditional by design); the
+mirror is a write-only pull cache read only by the engine's own
+bookkeeping, and its only visible effect is the sync modal's
+pulled-boards `location.reload()`. The outbox is fully built (Enqueue,
+Drain, pathFor) with ZERO production enqueuers — the offline-write UI
+was never wired, exactly as the spec said.
+
+**§2 — DPAPI:** none exists. `session.bin` (auth.go:75) and
+`github-token` (token.go:84) are 0600 plaintext; the M5 TODO comments
+say so in the code. Recorded the %LOCALAPPDATA% vs %APPDATA%
+disagreement with spec §13 (repo wins).
+
+**§3 — Wails v2.17.0 (from the pinned module source):** file drop exists
+(`DragAndDrop.EnableFileDrop`, `runtime.OnFileDrop` on `wails:file-drop`,
+WebView2 `postMessageWithAdditionalObjects` ≥ 1.0.1774.30, absolute
+paths Go-side); downloads have NO built-in manager — but
+`runtime.SaveFileDialog` exists, which is the Save-as half the gateway
+needs; assetserver `Handler`/`Middleware` mount facts recorded for the
+router design.
+
+**§4 — settings selectors:** `#owner-tools` (hidden, revealed by
+hib-init.js:459 on role=owner — so the injected CSS needs
+`display:none !important`) and `#settings-clipper`, plus the
+`[data-admin-link]` belt.
+
+**§5 — tasks.html:** the All-tasks view — a static htmx shell loading
+`GET /api/ov-tasks?status=` (every open dev-task of one status across
+all active projects, most-recently-updated first). ONLINE via gateway;
+not part of the island.
+
+**§6.1–§8 — the inventory:** all 97 non-test `DELETE FROM` sites in
+routes/services classified [T]/[MOVE]/[STAMPED]/[GAP]/[OUT]; all
+soft-delete sites stamp `updated_at` in the same statement; the
+stamping-gap list for §8.2.3 grows to 11 items (8 new Phase-0 finds,
+including the vault-reorder gap that would be invisible to an
+updated_at-based delta); per-table column facts for the delta design;
+`sync_tombstones` confirmed absent (S04 creates it); the quadrant-order
+[verify] answered (`users.sadhana_quadrant_order`, migration 0026:3);
+the maintenance cron identified as the tombstone-purge home
+(admin.ts:704-725); the MCP delete surfaces recorded as tombstone
+scope.
+
+Bookkeeping: PROGRESS.md S02 row set Done with the full verification
+record, decisions 9–12, three new risks, NEXT-SESSION-PROMPT.md for
+S03. Nothing else touched; no code changed on either side (docs-only
+session — the island checksum gate and the Go suites re-ran green
+after the push, unchanged inputs).
+
+## Session S01 — baseline + the repo split (2026-12-04)
+
+The split procedure is `HIBANA-DESKTOP-SPEC.md` §12, executed end to end.
+
+**The baseline (both repos, before any split step):** desktop (then still
+`assadigit/hibana-desktop`, main `453bbf9` = v0.1.63): `go vet ./internal/...`
++ `GOOS=windows go vet ./...` + `go test ./internal/...` all PASS; the island
+checksum gate OK (58 files @ pin 53315f85 / v0.4.1.65); the island pinned-ref
+gate OK (a fresh sync from hibana-source@53315f85 reproduces the committed
+checksums); all 15 island probes PASS (login, logout, newproject, refresh,
+soundfx, completefacts, update, settings, uiredesign, focus, view, sprint,
+sprintdeadline, labels, harddelete). Source (main `70ec552b`): `bun run verify`
+PASS (tsc + eslint + vitest + build + portability + fn-shapes +
+import-boundaries), the six CI fast gates (escape-lint, bundle-size,
+precache-size, cache-bust, css-bundles, i18n-parity) PASS, smoke PASS; the
+e2e + Lighthouse lanes green on CI at the last code head `de0cd367` (the
+delta to `70ec552b` is docs-only, verified by commit stat).
+
+**The split (§12 steps 1–8):**
+1. Freeze — kanban main green at `453bbf9` (v0.1.63).
+2. `f6306b3` points the updater + the GitHub-access token store at
+   `assadigit/hibana-kanban`; the autorelease lane published
+   **v0.1.64-desktop** (installer + portable zip + checksums).
+3. The repo was renamed to **`assadigit/hibana-kanban`** (GitHub API PATCH;
+   history, releases, tags, secrets carried over); `96a6d18` repointed
+   `GH_REPO`, the Go doc comments, the probe fixtures, added the README
+   archive banner, and removed the three HIBANA-DESKTOP-* root files.
+   That push red the CI pinned-ref gate — the `sync-island.mjs` comment
+   repoint sat inside the emitted `DESKTOP_UPDATE_JS` template literal, so
+   the fresh sync no longer reproduced the committed island bytes (the
+   v0.1.65-desktop tag was cut but its build failed → no release exists for
+   it). `0aedf8e` reverted that one file; the lane published
+   **v0.1.66-desktop** — the final Kanban release, all green.
+4. The new **`assadigit/hibana-desktop`** was created (public) and seeded
+   from `hibana-kanban@95b66d6` (single commit `b74e60d`, tagged
+   `v0.1.66-desktop`): the updater + GH_REPO + probe fixtures + doc comments
+   watch this repo; worklog.md resets with a header pointing at the origin;
+   the spec pack (SPEC + START-PROMPT + END-SESSION-PROMPT) sits at the root;
+   the spec also landed in `hibana-source/docs/desktop/` (`8dabca06`).
+5. `RELEASE_PAT` + `HIBANA_SOURCE_TOKEN` were set on the new repo via the
+   REST API (the session's classic PAT, repo+workflow scopes) — no owner
+   step was needed.
+6. Updater continuity verified by API: `releases/latest` on both repos
+   returns v0.1.66-desktop with all three assets (the exact URL pattern
+   internal/update polls; its logic is unit-tested against a fake server).
+   The full update-path test (a real exe self-update) is S11's Windows-lane
+   check — NOT VERIFIED here (no Windows host).
+7. CI green on every head that matters: kanban main (desktop + autorelease
+   workflows), the new repo's seed push (desktop build green, autorelease
+   guard-2 green, the tag lane published the seed release v0.1.66-desktop
+   after a delete + re-push of the identical tag object — the first
+   content push does not fire the tag event for a second ref).
+8. Branch **`full-port`** created from the seed; `desktop.yml` now triggers
+   the build+test lane on `full-port` pushes too (the release lane stays
+   tag-driven only).
+
+**Honest limits:** the Windows runtime itself (installer run, WebView2 boot,
+the auto-update swap) is proven only by the green Windows CI lanes building
+exe + installer + portable zip on both repos — no Windows host exists in
+this sandbox. The seed's release notes carry the annotated tag's message
+verbatim (the existing lane mechanism).
+
+**Next (S02):** Recon A → `docs/desktop/RECON.md` §1–6 per the spec row.

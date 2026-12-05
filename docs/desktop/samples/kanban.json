@@ -1,0 +1,1526 @@
+{
+  "area": "kanban",
+  "generated": "2026-12-04T14:45:01.876Z",
+  "source": {
+    "repo": "assadigit/hibana-source",
+    "ref": "e3117752",
+    "note": "samples captured by scripts/localnode/capture-samples.mjs against a seeded localnode boot"
+  },
+  "fixtureUser": {
+    "email": "bench@local.test",
+    "password": "localnode-fixture-password",
+    "note": "fixture-only credentials (docs/desktop/samples/README.md)"
+  },
+  "count": 55,
+  "samples": [
+    {
+      "name": "project switcher list",
+      "endpoint": "GET /api/projects?sort=recent",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache",
+          "etag": "W/\"s3wqw8\""
+        },
+        "body": {
+          "projects": [
+            {
+              "id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "title": "Localnode Kanban Project",
+              "description": "Fixture project seeded by scripts/localnode (S03).",
+              "type": "personal",
+              "status": "developing",
+              "sort_order": 0,
+              "latest_note": "",
+              "progress_percent": null,
+              "archived_state": null,
+              "client_name": null,
+              "due_date": null,
+              "reminders_enabled": 0,
+              "folder_id": null,
+              "logo_path": null,
+              "created_at": "2026-12-04T14:45:01.251Z",
+              "updated_at": "2026-12-04T14:45:01.304Z",
+              "deleted_at": null,
+              "pinned_at": null,
+              "cover_shot_id": null,
+              "tags": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "project detail",
+      "endpoint": "GET /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache",
+          "etag": "W/\"1ihr5is\""
+        },
+        "body": {
+          "project": {
+            "id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+            "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+            "title": "Localnode Kanban Project",
+            "description": "Fixture project seeded by scripts/localnode (S03).",
+            "type": "personal",
+            "status": "developing",
+            "sort_order": 0,
+            "latest_note": "",
+            "progress_percent": null,
+            "archived_state": null,
+            "client_name": null,
+            "due_date": null,
+            "reminders_enabled": 0,
+            "folder_id": null,
+            "logo_path": null,
+            "created_at": "2026-12-04T14:45:01.251Z",
+            "updated_at": "2026-12-04T14:45:01.304Z",
+            "deleted_at": null,
+            "pinned_at": null,
+            "cover_shot_id": null,
+            "hurdles": [],
+            "links": [],
+            "screenshots": [
+              {
+                "id": "f3e94ee1-c927-4379-8286-c2f64da7f0fd",
+                "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+                "github_path": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d/1b8edb65-abda-481c-a886-a576d9a885ee/screenshots/f3e94ee1-c927-4379-8286-c2f64da7f0fd-ln-fixture.png",
+                "mime_type": "image/png",
+                "caption": "Localnode fixture screenshot",
+                "created_at": "2026-12-04T14:45:01.304Z",
+                "resolved": 0,
+                "task_id": null,
+                "bytes": 70,
+                "filename": "ln-fixture.png"
+              }
+            ],
+            "history": [
+              {
+                "id": "232bae93-3502-450a-bcfa-db498b95bc19",
+                "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+                "note": "1 done tasks archived",
+                "created_at": "2026-12-04T14:45:01.297Z",
+                "actor": null
+              },
+              {
+                "id": "be966b71-3798-4b48-8383-0ce0124f3a3b",
+                "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+                "note": "Plan doc created: LN Backlog Doc",
+                "created_at": "2026-12-04T14:45:01.294Z",
+                "actor": null
+              },
+              {
+                "id": "1827a90e-95a4-4a1d-951b-f9487233bb90",
+                "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+                "note": "LN Strategy A strategy defined",
+                "created_at": "2026-12-04T14:45:01.287Z",
+                "actor": null
+              },
+              {
+                "id": "791aca33-259f-434c-bb9c-9d58ef0ed3b4",
+                "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+                "note": "LN Sprint 1 defined",
+                "created_at": "2026-12-04T14:45:01.284Z",
+                "actor": null
+              },
+              {
+                "id": "1e372fcf-3979-4f87-b474-0f9b937ea27d",
+                "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+                "note": "Task added: LN task C (done, will be archived)",
+                "created_at": "2026-12-04T14:45:01.268Z",
+                "actor": null
+              },
+              {
+                "id": "8fc39723-e9d3-41e1-b942-70e0661d46c5",
+                "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+                "note": "Task added: LN task B (in progress)",
+                "created_at": "2026-12-04T14:45:01.265Z",
+                "actor": null
+              },
+              {
+                "id": "d7a1337a-e1ac-468b-aa11-f6899b139484",
+                "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+                "note": "Task added: LN task A (planned lane)",
+                "created_at": "2026-12-04T14:45:01.260Z",
+                "actor": null
+              }
+            ],
+            "tags": [],
+            "notes": [],
+            "canvasPromos": [],
+            "devTasks": [
+              {
+                "id": "ff4420f9-61e9-46aa-92c8-e4261c99290b",
+                "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+                "title": "LN task B (in progress)",
+                "status": "in_progress",
+                "priority": "high",
+                "category_id": null,
+                "sprint_id": null,
+                "sort_order": 0,
+                "created_at": "2026-12-04T14:45:01.264Z",
+                "done_at": null,
+                "start_at": null,
+                "end_at": null,
+                "search_tags": "",
+                "updated_at": "2026-12-04T14:45:01.264Z",
+                "due_at": null,
+                "due_origin_at": null,
+                "effective_due_at": null,
+                "effective_due_source": null,
+                "effective_due_origin_at": null
+              },
+              {
+                "id": "e9b45ff4-83f1-40ac-af81-0bb11186ffab",
+                "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+                "title": "LN task A (planned lane)",
+                "status": "planned",
+                "priority": "medium",
+                "category_id": null,
+                "sprint_id": null,
+                "sort_order": 0,
+                "created_at": "2026-12-04T14:45:01.259Z",
+                "done_at": null,
+                "start_at": null,
+                "end_at": null,
+                "search_tags": "ln-label",
+                "updated_at": "2026-12-04T14:45:01.259Z",
+                "due_at": null,
+                "due_origin_at": null,
+                "effective_due_at": null,
+                "effective_due_source": null,
+                "effective_due_origin_at": null
+              }
+            ],
+            "devTaskTags": [
+              {
+                "task_id": "e9b45ff4-83f1-40ac-af81-0bb11186ffab",
+                "id": "9b4c393f-cf97-4de7-9244-8f5ad2d030c9",
+                "name": "ln-label",
+                "color": "#f6d365"
+              }
+            ],
+            "categories": [],
+            "sprints": [
+              {
+                "id": "5d355e4d-b951-4210-8321-33f0ae8a2141",
+                "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+                "name": "LN Sprint 1",
+                "started_at": "2026-12-04T14:45:01.283Z",
+                "ended_at": null,
+                "created_at": "2026-12-04T14:45:01.283Z",
+                "is_draft": 1,
+                "version": "v1",
+                "description": "Localnode fixture sprint.",
+                "status": "planned",
+                "emoji": null,
+                "due_at": null,
+                "due_origin_at": null,
+                "updated_at": "2026-12-04T14:45:01.283Z",
+                "strategy_id": null
+              }
+            ],
+            "backlog": {
+              "docs": [
+                {
+                  "id": "9fe36e85-c559-4eb1-8eaa-dbaf6f1619f3",
+                  "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+                  "title": "LN Backlog Doc",
+                  "content": "Localnode fixture backlog document.",
+                  "created_at": "2026-12-04T14:45:01.293Z",
+                  "updated_at": "2026-12-04T14:45:01.293Z"
+                }
+              ],
+              "history": [
+                {
+                  "at": "2026-12-04T14:45:01.293Z",
+                  "kind": "doc_created",
+                  "label": "LN Backlog Doc"
+                },
+                {
+                  "at": "2026-12-04T14:45:01.259Z",
+                  "kind": "item_added",
+                  "label": "LN task A (planned lane)"
+                }
+              ],
+              "latestAt": "2026-12-04T14:45:01.293Z",
+              "plans": [
+                {
+                  "id": "e9b45ff4-83f1-40ac-af81-0bb11186ffab",
+                  "title": "LN task A (planned lane)",
+                  "priority": "medium",
+                  "created_at": "2026-12-04T14:45:01.259Z"
+                }
+              ]
+            },
+            "taskDeps": []
+          }
+        }
+      }
+    },
+    {
+      "name": "project create (client id accepted)",
+      "endpoint": "POST /api/projects",
+      "variant": "json",
+      "request": {
+        "body": {
+          "title": "LN capture project (sacrificial)",
+          "status": "developing",
+          "description": "Capture-only project; deleted later in this area."
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "6e44039e-99f0-4e5b-9d11-4e4ccaff9cd2"
+        }
+      }
+    },
+    {
+      "name": "project patch",
+      "endpoint": "PATCH /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee",
+      "variant": "json",
+      "request": {
+        "body": {
+          "description": "LN fixture project (patched by capture)."
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "project halt (status to awaiting_dev)",
+      "endpoint": "PATCH /api/projects/6e44039e-99f0-4e5b-9d11-4e4ccaff9cd2",
+      "variant": "json",
+      "request": {
+        "body": {
+          "status": "awaiting_dev"
+        }
+      },
+      "note": "the precondition for revive (revive only answers awaiting_dev rows)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "board read",
+      "endpoint": "GET /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/devboard",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache",
+          "etag": "W/\"bgabqg\""
+        },
+        "body": {
+          "project": {
+            "id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+            "title": "Localnode Kanban Project",
+            "status": "developing",
+            "type": "personal"
+          },
+          "tasks": [
+            {
+              "id": "ff4420f9-61e9-46aa-92c8-e4261c99290b",
+              "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+              "title": "LN task B (in progress)",
+              "status": "in_progress",
+              "priority": "high",
+              "category_id": null,
+              "sprint_id": null,
+              "sort_order": 0,
+              "created_at": "2026-12-04T14:45:01.264Z",
+              "done_at": null,
+              "start_at": null,
+              "end_at": null,
+              "search_tags": "",
+              "updated_at": "2026-12-04T14:45:01.264Z",
+              "due_at": null,
+              "due_origin_at": null,
+              "tags": [],
+              "shot_count": 0,
+              "effective_due_at": null,
+              "effective_due_source": null,
+              "effective_due_origin_at": null
+            },
+            {
+              "id": "e9b45ff4-83f1-40ac-af81-0bb11186ffab",
+              "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+              "title": "LN task A (planned lane)",
+              "status": "planned",
+              "priority": "medium",
+              "category_id": null,
+              "sprint_id": null,
+              "sort_order": 0,
+              "created_at": "2026-12-04T14:45:01.259Z",
+              "done_at": null,
+              "start_at": null,
+              "end_at": null,
+              "search_tags": "ln-label",
+              "updated_at": "2026-12-04T14:45:01.259Z",
+              "due_at": null,
+              "due_origin_at": null,
+              "tags": [
+                "9b4c393f-cf97-4de7-9244-8f5ad2d030c9"
+              ],
+              "shot_count": 0,
+              "effective_due_at": null,
+              "effective_due_source": null,
+              "effective_due_origin_at": null
+            }
+          ],
+          "categories": [],
+          "sprints": [
+            {
+              "id": "5d355e4d-b951-4210-8321-33f0ae8a2141",
+              "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+              "name": "LN Sprint 1",
+              "started_at": "2026-12-04T14:45:01.283Z",
+              "ended_at": null,
+              "created_at": "2026-12-04T14:45:01.283Z",
+              "is_draft": 1,
+              "version": "v1",
+              "description": "Localnode fixture sprint.",
+              "status": "planned",
+              "emoji": null,
+              "due_at": null,
+              "due_origin_at": null,
+              "updated_at": "2026-12-04T14:45:01.283Z",
+              "strategy_id": null
+            }
+          ],
+          "tags": [
+            {
+              "id": "9b4c393f-cf97-4de7-9244-8f5ad2d030c9",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "name": "ln-label",
+              "color": "#f6d365",
+              "usage_count": 1,
+              "created_at": "2026-12-04T14:45:01.272Z"
+            },
+            {
+              "id": "93e91910-005c-46e1-a7c6-688bc0948315",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "name": "ln-label-2",
+              "color": "#84fab0",
+              "usage_count": 0,
+              "created_at": "2026-12-04T14:45:01.275Z"
+            }
+          ],
+          "strategies": [
+            {
+              "id": "b0e94b86-30c2-40d5-ab3a-5a1b8a41f1ff",
+              "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+              "name": "LN Strategy A",
+              "description": "Localnode fixture strategy.",
+              "priority": "medium",
+              "status": "active",
+              "emoji": null,
+              "sort_order": 0,
+              "created_at": "2026-12-04T14:45:01.287Z",
+              "updated_at": "2026-12-04T14:45:01.287Z"
+            }
+          ],
+          "task_tags": [
+            {
+              "task_id": "e9b45ff4-83f1-40ac-af81-0bb11186ffab",
+              "id": "9b4c393f-cf97-4de7-9244-8f5ad2d030c9",
+              "name": "ln-label",
+              "color": "#f6d365"
+            }
+          ],
+          "task_deps": []
+        }
+      }
+    },
+    {
+      "name": "board read (lean)",
+      "endpoint": "GET /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/devboard?lean=1",
+      "variant": "json",
+      "note": "the island boot read (RECON §1.2)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache",
+          "etag": "W/\"1xjp9bq\""
+        },
+        "body": {
+          "project": {
+            "id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+            "title": "Localnode Kanban Project",
+            "status": "developing",
+            "type": "personal"
+          },
+          "tasks": [
+            {
+              "id": "ff4420f9-61e9-46aa-92c8-e4261c99290b",
+              "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+              "title": "LN task B (in progress)",
+              "status": "in_progress",
+              "priority": "high",
+              "category_id": null,
+              "sprint_id": null,
+              "sort_order": 0,
+              "created_at": "2026-12-04T14:45:01.264Z",
+              "done_at": null,
+              "start_at": null,
+              "end_at": null,
+              "search_tags": "",
+              "updated_at": "2026-12-04T14:45:01.264Z",
+              "due_at": null,
+              "due_origin_at": null,
+              "tags": [],
+              "shot_count": 0,
+              "effective_due_at": null,
+              "effective_due_source": null,
+              "effective_due_origin_at": null
+            },
+            {
+              "id": "e9b45ff4-83f1-40ac-af81-0bb11186ffab",
+              "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+              "title": "LN task A (planned lane)",
+              "status": "planned",
+              "priority": "medium",
+              "category_id": null,
+              "sprint_id": null,
+              "sort_order": 0,
+              "created_at": "2026-12-04T14:45:01.259Z",
+              "done_at": null,
+              "start_at": null,
+              "end_at": null,
+              "search_tags": "ln-label",
+              "updated_at": "2026-12-04T14:45:01.259Z",
+              "due_at": null,
+              "due_origin_at": null,
+              "tags": [
+                "9b4c393f-cf97-4de7-9244-8f5ad2d030c9"
+              ],
+              "shot_count": 0,
+              "effective_due_at": null,
+              "effective_due_source": null,
+              "effective_due_origin_at": null
+            }
+          ],
+          "categories": [],
+          "sprints": [
+            {
+              "id": "5d355e4d-b951-4210-8321-33f0ae8a2141",
+              "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+              "name": "LN Sprint 1",
+              "started_at": "2026-12-04T14:45:01.283Z",
+              "ended_at": null,
+              "created_at": "2026-12-04T14:45:01.283Z",
+              "is_draft": 1,
+              "version": "v1",
+              "status": "planned",
+              "emoji": null,
+              "due_at": null,
+              "due_origin_at": null,
+              "updated_at": "2026-12-04T14:45:01.283Z",
+              "strategy_id": null,
+              "doc_checked": 0
+            }
+          ],
+          "tags": [
+            {
+              "id": "9b4c393f-cf97-4de7-9244-8f5ad2d030c9",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "name": "ln-label",
+              "color": "#f6d365",
+              "usage_count": 1,
+              "created_at": "2026-12-04T14:45:01.272Z"
+            },
+            {
+              "id": "93e91910-005c-46e1-a7c6-688bc0948315",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "name": "ln-label-2",
+              "color": "#84fab0",
+              "usage_count": 0,
+              "created_at": "2026-12-04T14:45:01.275Z"
+            }
+          ],
+          "strategies": [
+            {
+              "id": "b0e94b86-30c2-40d5-ab3a-5a1b8a41f1ff",
+              "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+              "name": "LN Strategy A",
+              "description": "Localnode fixture strategy.",
+              "priority": "medium",
+              "status": "active",
+              "emoji": null,
+              "sort_order": 0,
+              "created_at": "2026-12-04T14:45:01.287Z",
+              "updated_at": "2026-12-04T14:45:01.287Z"
+            }
+          ],
+          "task_tags": [
+            {
+              "task_id": "e9b45ff4-83f1-40ac-af81-0bb11186ffab",
+              "id": "9b4c393f-cf97-4de7-9244-8f5ad2d030c9",
+              "name": "ln-label",
+              "color": "#f6d365"
+            }
+          ],
+          "task_deps": []
+        }
+      }
+    },
+    {
+      "name": "task create",
+      "endpoint": "POST /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/devtasks",
+      "variant": "json",
+      "request": {
+        "body": {
+          "title": "LN capture task (sacrificial)",
+          "status": "planned",
+          "priority": "low"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "0c17649c-d813-4286-9f0e-b7e96c8f87cc",
+          "tags": []
+        }
+      }
+    },
+    {
+      "name": "task patch",
+      "endpoint": "PATCH /api/devtasks/e9b45ff4-83f1-40ac-af81-0bb11186ffab",
+      "variant": "json",
+      "request": {
+        "body": {
+          "title": "LN task A (patched by capture)",
+          "priority": "high"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "task delete",
+      "endpoint": "DELETE /api/devtasks/0c17649c-d813-4286-9f0e-b7e96c8f87cc",
+      "variant": "json",
+      "note": "destructive — sacrificial task",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "task reorder",
+      "endpoint": "POST /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/devtasks/reorder",
+      "variant": "json",
+      "request": {
+        "body": {
+          "ids": [
+            "e9b45ff4-83f1-40ac-af81-0bb11186ffab",
+            "ff4420f9-61e9-46aa-92c8-e4261c99290b"
+          ]
+        }
+      },
+      "note": "devtaskReorderSchema = {ids}",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "task label link",
+      "endpoint": "POST /api/devtasks/e9b45ff4-83f1-40ac-af81-0bb11186ffab/tags",
+      "variant": "json",
+      "request": {
+        "body": {
+          "name": "ln-label-2",
+          "color": "#84fab0"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "93e91910-005c-46e1-a7c6-688bc0948315"
+        }
+      }
+    },
+    {
+      "name": "task label unlink",
+      "endpoint": "DELETE /api/devtasks/e9b45ff4-83f1-40ac-af81-0bb11186ffab/tags/9b4c393f-cf97-4de7-9244-8f5ad2d030c9",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "task dependency add",
+      "endpoint": "POST /api/devtasks/ff4420f9-61e9-46aa-92c8-e4261c99290b/deps",
+      "variant": "json",
+      "request": {
+        "body": {
+          "blocker_id": "e9b45ff4-83f1-40ac-af81-0bb11186ffab"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "task dependency remove",
+      "endpoint": "DELETE /api/devtasks/ff4420f9-61e9-46aa-92c8-e4261c99290b/deps/e9b45ff4-83f1-40ac-af81-0bb11186ffab",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "labels list",
+      "endpoint": "GET /api/tags",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache",
+          "etag": "W/\"1o1vx3d\""
+        },
+        "body": {
+          "tags": [
+            {
+              "id": "93e91910-005c-46e1-a7c6-688bc0948315",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "name": "ln-label-2",
+              "color": "#84fab0",
+              "usage_count": 1,
+              "created_at": "2026-12-04T14:45:01.275Z"
+            },
+            {
+              "id": "9b4c393f-cf97-4de7-9244-8f5ad2d030c9",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "name": "ln-label",
+              "color": "#f6d365",
+              "usage_count": 0,
+              "created_at": "2026-12-04T14:45:01.272Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "label create",
+      "endpoint": "POST /api/tags",
+      "variant": "json",
+      "request": {
+        "body": {
+          "name": "ln-capture-label",
+          "color": "#a8edea"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "3ba2277f-a6d5-4d82-8b75-8a7ef2d25ab4"
+        }
+      }
+    },
+    {
+      "name": "label rename",
+      "endpoint": "PATCH /api/tags/9b4c393f-cf97-4de7-9244-8f5ad2d030c9",
+      "variant": "json",
+      "request": {
+        "body": {
+          "name": "ln-label-renamed"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "label recolor",
+      "endpoint": "PATCH /api/tags/9b4c393f-cf97-4de7-9244-8f5ad2d030c9",
+      "variant": "json",
+      "request": {
+        "body": {
+          "color": "#fbc2eb"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "label merge",
+      "endpoint": "POST /api/tags/3ba2277f-a6d5-4d82-8b75-8a7ef2d25ab4/merge",
+      "variant": "json",
+      "request": {
+        "body": {
+          "into": "9b4c393f-cf97-4de7-9244-8f5ad2d030c9"
+        }
+      },
+      "note": "destructive — sacrificial label merged away",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "label delete",
+      "endpoint": "DELETE /api/tags/0093b3d9-62c6-4492-afa0-3970ebbb140b",
+      "variant": "json",
+      "note": "destructive — its own sacrificial (the merged-away row answers 404, not 200)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "removed_from": 0
+        }
+      }
+    },
+    {
+      "name": "sprint doc read",
+      "endpoint": "GET /api/sprints/5d355e4d-b951-4210-8321-33f0ae8a2141/doc",
+      "variant": "json",
+      "note": "the island read (RECON §1.2)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "id": "5d355e4d-b951-4210-8321-33f0ae8a2141",
+          "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+          "name": "LN Sprint 1",
+          "started_at": "2026-12-04T14:45:01.283Z",
+          "ended_at": null,
+          "created_at": "2026-12-04T14:45:01.283Z",
+          "is_draft": 1,
+          "version": "v1",
+          "description": "Localnode fixture sprint.",
+          "status": "planned",
+          "emoji": null,
+          "due_at": null,
+          "due_origin_at": null,
+          "updated_at": "2026-12-04T14:45:01.283Z",
+          "strategy_id": null
+        }
+      }
+    },
+    {
+      "name": "sprint patch",
+      "endpoint": "PATCH /api/sprints/5d355e4d-b951-4210-8321-33f0ae8a2141",
+      "variant": "json",
+      "request": {
+        "body": {
+          "description": "LN fixture sprint (patched by capture)."
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "sprint start",
+      "endpoint": "POST /api/sprints/5d355e4d-b951-4210-8321-33f0ae8a2141/start",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "sprint pause",
+      "endpoint": "POST /api/sprints/5d355e4d-b951-4210-8321-33f0ae8a2141/pause",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "sprint resume",
+      "endpoint": "POST /api/sprints/5d355e4d-b951-4210-8321-33f0ae8a2141/resume",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "sprint finish",
+      "endpoint": "POST /api/sprints/5d355e4d-b951-4210-8321-33f0ae8a2141/finish",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "archived": 0
+        }
+      }
+    },
+    {
+      "name": "sprint reopen",
+      "endpoint": "POST /api/sprints/5d355e4d-b951-4210-8321-33f0ae8a2141/reopen",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "sprint create",
+      "endpoint": "POST /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/sprints",
+      "variant": "json",
+      "request": {
+        "body": {
+          "name": "LN capture sprint (sacrificial)",
+          "version": "v2"
+        }
+      },
+      "note": "the draft gate — only one draft per project at a time",
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "c455bac6-73e1-4c5c-a0e5-f4369a5c3e36",
+          "name": "LN capture sprint (sacrificial)",
+          "version": "v2",
+          "draft": true
+        }
+      }
+    },
+    {
+      "name": "sprint delete",
+      "endpoint": "DELETE /api/sprints/c455bac6-73e1-4c5c-a0e5-f4369a5c3e36",
+      "variant": "json",
+      "note": "destructive — the sacrificial draft sprint (deletable: planned/paused only; active sprints 409 sprint_active, completed never delete)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "strategy create",
+      "endpoint": "POST /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/strategies",
+      "variant": "json",
+      "request": {
+        "body": {
+          "name": "LN capture strategy (sacrificial)"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "9f3f21dd-958a-48e3-8b3a-1c6298bfe7b3"
+        }
+      }
+    },
+    {
+      "name": "strategy patch",
+      "endpoint": "PATCH /api/strategies/b0e94b86-30c2-40d5-ab3a-5a1b8a41f1ff",
+      "variant": "json",
+      "request": {
+        "body": {
+          "description": "LN fixture strategy (patched by capture)."
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "strategy delete",
+      "endpoint": "DELETE /api/strategies/9f3f21dd-958a-48e3-8b3a-1c6298bfe7b3",
+      "variant": "json",
+      "note": "destructive — sacrificial strategy",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "category list (global)",
+      "endpoint": "GET /api/categories",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "categories": [
+            {
+              "id": "86eeb871-534b-4b1a-97e7-f5b7b9712739",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "name": "LN Category",
+              "color_fill": "#F0CCCC",
+              "color_text": "#682727",
+              "is_archived": 0,
+              "created_at": "2026-12-04T14:45:01.290Z",
+              "projects": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "category create",
+      "endpoint": "POST /api/categories",
+      "variant": "json",
+      "request": {
+        "body": {
+          "name": "LN capture category",
+          "color_fill": "#F0CCCC",
+          "color_text": "#682727"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "9fde75fc-afb1-459d-bef5-b9d2b5038fdf"
+        }
+      }
+    },
+    {
+      "name": "category rename",
+      "endpoint": "PATCH /api/categories/86eeb871-534b-4b1a-97e7-f5b7b9712739",
+      "variant": "json",
+      "request": {
+        "body": {
+          "name": "LN Category (renamed)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "category archive",
+      "endpoint": "POST /api/categories/9fde75fc-afb1-459d-bef5-b9d2b5038fdf/archive",
+      "variant": "json",
+      "note": "destructive — sacrificial category archived",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "category delete",
+      "endpoint": "DELETE /api/categories/9fde75fc-afb1-459d-bef5-b9d2b5038fdf",
+      "variant": "json",
+      "note": "destructive — sacrificial category",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "per-project category list",
+      "endpoint": "GET /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/categories",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "enabled": [],
+          "categories": [
+            {
+              "id": "86eeb871-534b-4b1a-97e7-f5b7b9712739",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "name": "LN Category (renamed)",
+              "color_fill": "#F0CCCC",
+              "color_text": "#682727",
+              "is_archived": 0,
+              "created_at": "2026-12-04T14:45:01.290Z",
+              "enabled": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "per-project category attach",
+      "endpoint": "PUT /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/categories",
+      "variant": "json",
+      "request": {
+        "body": {
+          "ids": [
+            "86eeb871-534b-4b1a-97e7-f5b7b9712739"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "ids": [
+            "86eeb871-534b-4b1a-97e7-f5b7b9712739"
+          ]
+        }
+      }
+    },
+    {
+      "name": "archive list",
+      "endpoint": "GET /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/archives",
+      "variant": "json",
+      "note": "the island read (RECON §1.2)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "archives": [
+            {
+              "id": "6b6b11d6-b30b-4700-adbf-a2405a5da9a6",
+              "title": "LN capture archived task (sacrificial)",
+              "priority": "medium",
+              "done_at": "2026-12-04T14:45:01.506Z",
+              "original_created_at": "2026-12-04T14:45:01.506Z",
+              "archived_at": "2026-12-04T14:45:01.509Z",
+              "tags": [],
+              "sprint_id": "5d355e4d-b951-4210-8321-33f0ae8a2141",
+              "sprint_name_snapshot": null
+            },
+            {
+              "id": "ae972857-691f-4125-a9d3-34f3c20c9568",
+              "title": "LN task C (done, will be archived)",
+              "priority": "low",
+              "done_at": "2026-12-04T14:45:01.268Z",
+              "original_created_at": "2026-12-04T14:45:01.268Z",
+              "archived_at": "2026-12-04T14:45:01.296Z",
+              "tags": [],
+              "sprint_id": null,
+              "sprint_name_snapshot": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "archive-done (sweep done tasks)",
+      "endpoint": "POST /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/devtasks/archive-done",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "archived": 0
+        }
+      }
+    },
+    {
+      "name": "archive restore (task to board)",
+      "endpoint": "POST /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/archives/ae972857-691f-4125-a9d3-34f3c20c9568/restore",
+      "variant": "json",
+      "note": "destructive — the fixture archive row goes back to the board",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "tags": []
+        }
+      }
+    },
+    {
+      "name": "archive hard delete",
+      "endpoint": "DELETE /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/archives/6b6b11d6-b30b-4700-adbf-a2405a5da9a6",
+      "variant": "json",
+      "note": "destructive — sacrificial archive row",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "clear-done (hard delete of done board tasks)",
+      "endpoint": "POST /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/devtasks/clear-done",
+      "variant": "json",
+      "note": "destructive — sacrificial done-on-board task",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "deleted": 2
+        }
+      }
+    },
+    {
+      "name": "screenshots list",
+      "endpoint": "GET /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/screenshots",
+      "variant": "json",
+      "note": "the island read (RECON §1.2)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "screenshots": [
+            {
+              "id": "f3e94ee1-c927-4379-8286-c2f64da7f0fd",
+              "project_id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+              "github_path": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d/1b8edb65-abda-481c-a886-a576d9a885ee/screenshots/f3e94ee1-c927-4379-8286-c2f64da7f0fd-ln-fixture.png",
+              "mime_type": "image/png",
+              "caption": "Localnode fixture screenshot",
+              "created_at": "2026-12-04T14:45:01.304Z",
+              "resolved": 0,
+              "task_id": null,
+              "bytes": 70,
+              "filename": "ln-fixture.png"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "screenshot upload (base64 JSON)",
+      "endpoint": "POST /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/screenshots",
+      "variant": "json",
+      "request": {
+        "body": {
+          "fileName": "ln-capture.png",
+          "mimeType": "image/png",
+          "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+          "caption": "LN capture screenshot (sacrificial)"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "bfaba9d2-b81a-4c43-b6de-a4f017107f57",
+          "mimeType": "image/png"
+        }
+      }
+    },
+    {
+      "name": "screenshot file read",
+      "endpoint": "GET /api/media/screenshots/f3e94ee1-c927-4379-8286-c2f64da7f0fd/file",
+      "variant": "json",
+      "note": "the media tile route (RECON §1.2)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "image/png",
+          "cache-control": "private, max-age=3600"
+        },
+        "body": {
+          "__binary": true,
+          "contentType": "image/png",
+          "bytes": 70,
+          "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+        }
+      }
+    },
+    {
+      "name": "project archive",
+      "endpoint": "POST /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/archive",
+      "variant": "json",
+      "note": "archived_state parking (NOT trash)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "archived": true
+        }
+      }
+    },
+    {
+      "name": "project unarchive",
+      "endpoint": "POST /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/unarchive",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "archived": false
+        }
+      }
+    },
+    {
+      "name": "project note (latest_note)",
+      "endpoint": "POST /api/projects/1b8edb65-abda-481c-a886-a576d9a885ee/note",
+      "variant": "json",
+      "request": {
+        "body": {
+          "note": "LN capture note"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "project revive (from awaiting_dev)",
+      "endpoint": "POST /api/projects/6e44039e-99f0-4e5b-9d11-4e4ccaff9cd2/revive",
+      "variant": "json",
+      "request": {
+        "body": {
+          "status": "planning"
+        }
+      },
+      "note": "the sacrificial project was halted above",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "project soft delete",
+      "endpoint": "DELETE /api/projects/6e44039e-99f0-4e5b-9d11-4e4ccaff9cd2",
+      "variant": "json",
+      "note": "destructive — sacrificial project (soft delete to trash)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "soft": true
+        }
+      }
+    },
+    {
+      "name": "project restore (undo soft delete)",
+      "endpoint": "POST /api/projects/6e44039e-99f0-4e5b-9d11-4e4ccaff9cd2/restore",
+      "variant": "json",
+      "note": "brings the sacrificial project back",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "screenshot mass delete (user-wide)",
+      "endpoint": "DELETE /api/media/screenshots",
+      "variant": "json",
+      "note": "destructive — LAST kanban capture; deletes every user screenshot (the fixture screenshot dies here)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "deleted": 2,
+          "bytes": 140
+        }
+      }
+    }
+  ]
+}

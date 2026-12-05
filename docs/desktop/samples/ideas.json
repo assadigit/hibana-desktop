@@ -1,0 +1,345 @@
+{
+  "area": "ideas",
+  "generated": "2026-12-04T14:45:01.878Z",
+  "source": {
+    "repo": "assadigit/hibana-source",
+    "ref": "e3117752",
+    "note": "samples captured by scripts/localnode/capture-samples.mjs against a seeded localnode boot"
+  },
+  "fixtureUser": {
+    "email": "bench@local.test",
+    "password": "localnode-fixture-password",
+    "note": "fixture-only credentials (docs/desktop/samples/README.md)"
+  },
+  "count": 15,
+  "samples": [
+    {
+      "name": "project list (ideas filter client-side)",
+      "endpoint": "GET /api/projects",
+      "variant": "json",
+      "note": "the Ideas page reads the project list and filters sparks client-side",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache",
+          "etag": "W/\"nna0ez\""
+        },
+        "body": {
+          "projects": [
+            {
+              "id": "1b8edb65-abda-481c-a886-a576d9a885ee",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "title": "Localnode Kanban Project",
+              "description": "LN fixture project (patched by capture).",
+              "type": "personal",
+              "status": "developing",
+              "sort_order": 0,
+              "latest_note": "LN capture note",
+              "progress_percent": null,
+              "archived_state": "online",
+              "client_name": null,
+              "due_date": null,
+              "reminders_enabled": 0,
+              "folder_id": null,
+              "logo_path": null,
+              "created_at": "2026-12-04T14:45:01.251Z",
+              "updated_at": "2026-12-04T14:45:01.557Z",
+              "deleted_at": null,
+              "pinned_at": null,
+              "cover_shot_id": null,
+              "tags": []
+            },
+            {
+              "id": "6e44039e-99f0-4e5b-9d11-4e4ccaff9cd2",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "title": "LN capture project (sacrificial)",
+              "description": "Capture-only project; deleted later in this area.",
+              "type": "personal",
+              "status": "planning",
+              "sort_order": 0,
+              "latest_note": "",
+              "progress_percent": null,
+              "archived_state": null,
+              "client_name": null,
+              "due_date": null,
+              "reminders_enabled": 0,
+              "folder_id": null,
+              "logo_path": null,
+              "created_at": "2026-12-04T14:45:01.388Z",
+              "updated_at": "2026-12-04T14:45:01.564Z",
+              "deleted_at": null,
+              "pinned_at": null,
+              "cover_shot_id": null,
+              "tags": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "spark create (into folder)",
+      "endpoint": "POST /api/projects",
+      "variant": "json",
+      "request": {
+        "body": {
+          "title": "LN capture spark (sacrificial)",
+          "status": "spark",
+          "folder_id": "bfb8eda7-da41-4d6e-9b34-f8ebe5f3ede2"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "68b089ae-59da-42ce-b160-c205359be51c"
+        }
+      }
+    },
+    {
+      "name": "spark patch",
+      "endpoint": "PATCH /api/projects/d5d48e6a-21ee-4a4d-9a67-7fa5392dd52e",
+      "variant": "json",
+      "request": {
+        "body": {
+          "description": "LN fixture idea (patched by capture)."
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "spark promote (status change)",
+      "endpoint": "PATCH /api/projects/2642e799-ba10-443d-a7b9-80a57dbe05b9",
+      "variant": "json",
+      "request": {
+        "body": {
+          "status": "planning"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "duplicate check (hit)",
+      "endpoint": "GET /api/projects/duplicate-check?title=LN%20Spark%20A",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "duplicate": true,
+          "existing": {
+            "id": "d5d48e6a-21ee-4a4d-9a67-7fa5392dd52e",
+            "title": "LN Spark A"
+          }
+        }
+      }
+    },
+    {
+      "name": "duplicate check (miss)",
+      "endpoint": "GET /api/projects/duplicate-check?title=LN%20no%20such%20spark",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "duplicate": false,
+          "existing": null
+        }
+      }
+    },
+    {
+      "name": "spark folders list",
+      "endpoint": "GET /api/projects/sparks/folders",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "folders": [
+            {
+              "id": "bfb8eda7-da41-4d6e-9b34-f8ebe5f3ede2",
+              "name": "LN Spark Folder",
+              "icon": null,
+              "color_fill": null,
+              "color_text": null,
+              "sort_order": 0,
+              "created_at": "2026-12-04T14:45:01.369Z",
+              "n": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "spark folder create",
+      "endpoint": "POST /api/projects/sparks/folders",
+      "variant": "json",
+      "request": {
+        "body": {
+          "name": "LN capture spark folder (sacrificial)"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "folder": {
+            "id": "ddbea41f-51b0-42f6-bd6d-91393e29b00f",
+            "name": "LN capture spark folder (sacrificial)",
+            "icon": null,
+            "n": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "spark folder patch (rename)",
+      "endpoint": "PATCH /api/projects/sparks/folders/ddbea41f-51b0-42f6-bd6d-91393e29b00f",
+      "variant": "json",
+      "request": {
+        "body": {
+          "name": "LN capture spark folder (renamed)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "spark folder banner set (base64 JSON)",
+      "endpoint": "PUT /api/projects/sparks/folders/ddbea41f-51b0-42f6-bd6d-91393e29b00f/banner",
+      "variant": "json",
+      "request": {
+        "body": {
+          "mimeType": "image/png",
+          "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "path": "folder-banners/ddbea41f-51b0-42f6-bd6d-91393e29b00f/banner-1796395501820-865f6ed7.png"
+        }
+      }
+    },
+    {
+      "name": "spark folder banner file read",
+      "endpoint": "GET /api/projects/sparks/folders/ddbea41f-51b0-42f6-bd6d-91393e29b00f/banner/file",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "image/png",
+          "cache-control": "private, max-age=3600"
+        },
+        "body": {
+          "__binary": true,
+          "contentType": "image/png",
+          "bytes": 70,
+          "sha256": "c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77"
+        }
+      }
+    },
+    {
+      "name": "spark folder banner delete",
+      "endpoint": "DELETE /api/projects/sparks/folders/ddbea41f-51b0-42f6-bd6d-91393e29b00f/banner",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "spark screenshots list",
+      "endpoint": "GET /api/projects/d5d48e6a-21ee-4a4d-9a67-7fa5392dd52e/screenshots",
+      "variant": "json",
+      "note": "empty list — the fixture spark carries no screenshot",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "screenshots": []
+        }
+      }
+    },
+    {
+      "name": "spark soft delete",
+      "endpoint": "DELETE /api/projects/68b089ae-59da-42ce-b160-c205359be51c",
+      "variant": "json",
+      "note": "destructive — sacrificial spark (soft to trash)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "soft": true
+        }
+      }
+    },
+    {
+      "name": "spark folder delete",
+      "endpoint": "DELETE /api/projects/sparks/folders/ddbea41f-51b0-42f6-bd6d-91393e29b00f",
+      "variant": "json",
+      "note": "destructive — LAST ideas capture (sweeps member sparks to unfiled, RECON §6.7 gap 9)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    }
+  ]
+}

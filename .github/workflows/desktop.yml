@@ -16,7 +16,7 @@ name: desktop
 
 on:
   push:
-    branches: [main]
+    branches: [main, full-port]
     tags: ['v*-desktop']   # the release lane below is tag-driven — without this filter a tag push never triggers the workflow
   workflow_dispatch: {}
 
@@ -32,7 +32,7 @@ env:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 40   # S07: the CDP smoke + the S11 update-path test ride this lane (3 wails builds + the 8-min smoke watchdogs fit)
     steps:
       - uses: actions/checkout@v7
 
@@ -140,6 +140,42 @@ jobs:
       - name: Build portable exe
         run: wails build -platform windows/amd64 -ldflags "-s -w -X main.Version=$env:BUILD_VERSION -X main.WebRef=$env:WEB_REF"
 
+      # 4a. THE G1+F1 SMOKE (spec §6.5 / §15A S07 + the S08 exit check
+      #     "if F1, F1 proven the same way"): the REAL production exe
+      #     (built one step above) driven against a LOCAL fake upstream
+      #     via HIBANA_BASE_URL (the §16A rule: automated tests NEVER
+      #     touch the live workers). PAGE-DRIVEN, not CDP: the pinned
+      #     stack makes --remote-debugging-port unreachable (go-webview2
+      #     v1.0.22 blanks WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS at
+      #     package init — env_create.go:18; wails v2.17.0 has no
+      #     additional-browser-args option), so the fake upstream's pages
+      #     carry driver.js and run the scenarios INSIDE the real
+      #     WebView2. S08 EXTENDS the battery onto the F1 path: the page
+      #     chain's first navigation hands the WebView off with the 302
+      #     to the loopback (D32) — from that hop every scenario rides
+      #     the REAL HTTP server on 127.0.0.1:<port>/<token>: bodies
+      #     byte-exact + the trusted Origin, the multipart upload, the
+      #     login Set-Cookie round-trip, the 301 redirect both hops (all
+      #     still green over the new transport); THE F1 PROOF — the
+      #     streamed download PASSES at the page (chunk 1 before chunk 2
+      #     exists, the thing the wails writer could never deliver,
+      #     RECON §9.2) while the SAME endpoint fetched cross-origin
+      #     through the wails.localhost chain is STILL buffered whole
+      #     (the pinned-stack finding asserted live — a future wails fix
+      #     fails that check and forces re-evaluation); the 304/cache
+      #     translation observable (decision 31: an upstream ETag arrives
+      #     at the page stripped, with an explicit Cache-Control); and
+      #     the token gate probed from Node (no token / wrong token →
+      #     the plain 404; the app logs the ADDRESS only, never the
+      #     token). verdict.json carries the g1Decision + the f1 record.
+      #     Everything lands in g1-artifacts/ (verdict.json + smoke.log
+      #     — the G1+F1 evidence, uploaded always below).
+      - name: Windows G1+F1 smoke (page-driven)
+        timeout-minutes: 10
+        run: node scripts/cdp/g1-smoke.mjs
+        env:
+          HIBANA_EXE: build/bin/hibana.exe
+
       - name: Build NSIS installer
         run: |
           wails build -platform windows/amd64 -nsis -ldflags "-s -w -X main.Version=$env:BUILD_VERSION -X main.WebRef=$env:WEB_REF"
@@ -174,6 +210,163 @@ jobs:
             checksums.txt
           retention-days: 7
           if-no-files-found: error
+
+      # The G1 evidence — ALWAYS uploaded (pass or fail): the verdict and
+      # the transcript the S07 exit check names.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g1-smoke-evidence
+          path: g1-artifacts/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # S11 (spec §15A S11 + §14.5): THE UPDATE-PATH TEST — the full app's
+      # OWN next-patch path, end to end in the real WebView2. The lane's
+      # exe (build N, BUILD_VERSION-stamped) boots a SANDBOX COPY against a
+      # LOCAL fake release server (HIBANA_UPDATE_API — the sixth CI-only
+      # env hook, never set in a normal boot) whose /latest is a strictly
+      # newer build N+1 (built + zipped one step below); the DRIVER rides
+      # THE ISLAND — injected by HIBANA_SMOKE_UPDATE_DRIVER (the seventh
+      # CI-only hook: the island is the one origin the Wails bridge exists
+      # on; gateway pages never carry the bindings) — and drives the real
+      # Login / CheckForUpdates / ApplyUpdate bindings; the detached helper
+      # swaps the sandbox exe in place and relaunches it; the data dir +
+      # the session survive (the me-read answers 200 with the restored
+      # cookie; boot #2 logs "session restored"). The v0.1.64/v0.1.66
+      # Kanban installs are NOT this test's subject (they watch
+      # hibana-kanban by design, §12 step 2) — installing the full app's
+      # installer at R1 supersedes such an install in place. Extends the
+      # SMOKE INFRASTRUCTURE only; the release lane below is untouched.
+      - name: Update-path test (build N → N+1 through the updater)
+        timeout-minutes: 8
+        run: |
+          $v = $env:BUILD_VERSION -replace '-dev$',''
+          $parts = $v.Split('.')
+          $parts[2] = [int]$parts[2] + 1
+          $NEXT = $parts -join '.'
+          Write-Host "update-path: N=$($env:BUILD_VERSION) NEXT=$NEXT (the fake release's tag: v$NEXT-desktop)"
+          # Stash the lane's own N exe; the N+1 build below overwrites
+          # build\bin\hibana.exe, and the bytes get restored after the wrap.
+          Copy-Item build\bin\hibana.exe $env:RUNNER_TEMP\hibana-lane-N.exe -Force
+          # Build N+1 (only the version stamp moves — same WEB_REF pin) and
+          # wrap it exactly like the lane wraps its own: the portable zip
+          # the updater downloads + verifies against checksums.txt.
+          wails build -platform windows/amd64 -ldflags "-s -w -X main.Version=$NEXT -X main.WebRef=$env:WEB_REF"
+          Copy-Item build\bin\hibana.exe $env:RUNNER_TEMP\hibana-next.exe -Force
+          pwsh scripts/make-portable.ps1 -Version $NEXT
+          # Restore the lane's own N bytes (workspace consistency; the test
+          # itself only ever touches its sandbox copy).
+          Copy-Item $env:RUNNER_TEMP\hibana-lane-N.exe build\bin\hibana.exe -Force
+          # The script's env (the zip name carries the computed NEXT).
+          $env:HIBANA_EXE = 'build\bin\hibana.exe'
+          $env:HIBANA_NEXT_EXE = Join-Path $env:RUNNER_TEMP 'hibana-next.exe'
+          $env:HIBANA_NEXT_ZIP = "hibana-portable-$NEXT.zip"
+          $env:HIBANA_UPDATE_VERSION = $NEXT
+          node scripts/cdp/update-path.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-path-evidence
+          path: update-path-artifacts/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # S03 (spec §15A): the localnode smoke lane — proves the differential-test
+  # harness (scripts/localnode) boots hibana-source on plain Node with a temp
+  # SQLite DB + a free port + the seeded fixture user, verifies the four-area
+  # reads and chrome endpoints, and tears down cleanly — on Linux CI. This is
+  # the base every later differential contract test (S15+) and UI probe rides.
+  localnode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          # node:sqlite + hibana-source engines >= 24 — localnode guards this too.
+          node-version: 24
+
+      # Same pin as hibana-source's ci.yml (S199 HLTH-12): setup-bun honors the
+      # packageManager field (bun@1.3.14) and bun.lock is the one lockfile.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      # Clone hibana-source at the ISLAND PIN (WEB_REF) — deterministic, mirrors
+      # the pinned-ref gate, and independent of hibana-source's moving main.
+      - name: Clone hibana-source at the island pin
+        run: |
+          git clone --quiet https://github.com/assadigit/hibana-source.git "$RUNNER_TEMP/hibana-source"
+          git -C "$RUNNER_TEMP/hibana-source" checkout --quiet "$WEB_REF"
+
+      - name: Frozen deps
+        run: bun install --frozen-lockfile
+        working-directory: ${{ runner.temp }}/hibana-source
+
+      - name: localnode smoke (boot + seed + verify + teardown)
+        run: node scripts/localnode/localnode.mjs smoke --src "$RUNNER_TEMP/hibana-source"
+
+  # S10 (spec §15A S10 + §14.4): THE ONLINE-PAGE PROBE LANE — every online row
+  # of Section 7 proven with the REAL web pages through the REAL gateway chain:
+  # the internal/loopback F1 server + the shared router (driven by the Go
+  # harness, internal/loopback's TestS10OnlineProbes) against the LOCAL real
+  # web app (scripts/localnode boots hibana-source on Node at the island pin),
+  # with scripts/probe-online.mjs (Playwright Chromium) as the browser side:
+  # each row loads, shows the offline banner/offline page on server-kill, and
+  # performs its primary action; every included Settings section; the §14.6
+  # security list re-run on real pages; the Save-as export family on the real
+  # buttons; the live sign-in-card round-trips (incl. the mid-session 401).
+  # Linux-only by design: the Windows halves (the blob-download default path,
+  # the modified-click WebView2 default) ride the build lane's smoke below.
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod   # honors the toolchain pin
+          cache: true
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24          # localnode's node:sqlite + engines floor
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      # Same pin as the localnode lane: the probes drive the pages the island
+      # actually ships (the desktop serves exactly these bytes in production).
+      - name: Clone hibana-source at the island pin
+        run: |
+          git clone --quiet https://github.com/assadigit/hibana-source.git "$RUNNER_TEMP/hibana-source"
+          git -C "$RUNNER_TEMP/hibana-source" checkout --quiet "$WEB_REF"
+
+      - name: Frozen deps
+        run: bun install --frozen-lockfile
+        working-directory: ${{ runner.temp }}/hibana-source
+
+      - name: Playwright chromium
+        run: |
+          cd "$RUNNER_TEMP/hibana-source"
+          npx playwright install chromium
+
+      - name: The S10 online-page probes (Playwright through the real gateway chain)
+        run: go test -run '^TestS10OnlineProbes$' ./internal/loopback -v -count=1 -timeout 20m
+        env:
+          HIBANA_S10_PROBE: "1"
+          HIBANA_S10_SRC: ${{ runner.temp }}/hibana-source
+          HIBANA_S10_OUT: ${{ runner.temp }}/probe-online-out
+
+      - name: Probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s10-probe-evidence
+          path: ${{ runner.temp }}/probe-online-out/
+          retention-days: 7
+          if-no-files-found: ignore
 
   # Tag-driven release (v0.x.y-desktop tags → both artifacts + checksums +
   # notes carrying BOTH versions — desktop semver + embedded web ref, WPP §7.5).
@@ -247,6 +440,6 @@ jobs:
             NOTES="Desktop $VER — embedded web island pinned at hibana-source $WEB_REF (v$WEB_VERSION). Sign in with your hibana.ir account; once you sign in, the kanban loads, and a live session boots straight to the board. See checksums.txt."
           fi
           printf '%s' "$NOTES" > RELEASE-NOTES.md
-          gh release create "$TAG" --title "Hibana Kanban $VER (island @ $WEB_REF)" \
+          gh release create "$TAG" --title "Hibana $VER (island @ $WEB_REF)" \
             --notes-file RELEASE-NOTES.md \
             "$INSTALLER" "$PORTABLE" "$CKSUM"

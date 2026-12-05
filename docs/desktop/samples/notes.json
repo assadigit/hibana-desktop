@@ -1,0 +1,751 @@
+{
+  "area": "notes",
+  "generated": "2026-12-04T14:45:01.878Z",
+  "source": {
+    "repo": "assadigit/hibana-source",
+    "ref": "e3117752",
+    "note": "samples captured by scripts/localnode/capture-samples.mjs against a seeded localnode boot"
+  },
+  "fixtureUser": {
+    "email": "bench@local.test",
+    "password": "localnode-fixture-password",
+    "note": "fixture-only credentials (docs/desktop/samples/README.md)"
+  },
+  "count": 32,
+  "samples": [
+    {
+      "name": "widget read (JSON)",
+      "endpoint": "GET /api/notes",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache",
+          "etag": "W/\"1ddk618\""
+        },
+        "body": {
+          "notes": [
+            {
+              "id": "1797b5f7-4131-4bd8-bb02-ae65a564374d",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "kind": "list",
+              "title": "LN checklist",
+              "content": "[{\"id\":\"cf97ffec-4f29-4b82-9928-02f44835ae93\",\"t\":\"Localnode fixture list item\",\"d\":0}]",
+              "deleted_at": null,
+              "created_at": "2026-12-04T14:45:01.354Z",
+              "updated_at": "2026-12-04T14:45:01.354Z",
+              "project_id": null,
+              "sort_order": 1,
+              "color": "yellow",
+              "note_date": null,
+              "sticky": 0,
+              "done": 0
+            },
+            {
+              "id": "691bf145-3979-4eca-a742-5769d22cc85a",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "kind": "note",
+              "title": "LN sticky note",
+              "content": "Localnode fixture sticky body.",
+              "deleted_at": null,
+              "created_at": "2026-12-04T14:45:01.351Z",
+              "updated_at": "2026-12-04T14:45:01.351Z",
+              "project_id": null,
+              "sort_order": 0,
+              "color": "yellow",
+              "note_date": null,
+              "sticky": 1,
+              "done": 0
+            }
+          ],
+          "total": 2
+        }
+      }
+    },
+    {
+      "name": "widget read (htmx fragment)",
+      "endpoint": "GET /api/notes",
+      "variant": "htmx",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/html; charset=UTF-8",
+          "cache-control": "private, no-cache",
+          "etag": "W/\"bnov2e\""
+        },
+        "body": "<section class=\"card notebook\" id=\"notebook\">\n    <!-- View toggle is PURE CSS (radios + sibling selectors, 2026-08-25): works even if the\n         cached app.js predates the feature — no JS needed to switch list ⇄ carousel ⇄ grid.\n         a11y (S51-A): the radios are visually hidden and their <label for> twins live inside\n         the CLOSED <details> toggle — the accessible-name computation finds nothing\n         perceivable there (axe: \"form elements must have labels\"), so each radio carries its\n         own localized aria-label. The labels stay for the mouse path (:checked CSS). -->\n    <input type=\"radio\" class=\"note-view-radio\" name=\"note-view\" id=\"nv-list\" value=\"list\" aria-label=\"List\" checked>\n    <input type=\"radio\" class=\"note-view-radio\" name=\"note-view\" id=\"nv-sticky\" value=\"sticky\" aria-label=\"Sticky\">\n    <input type=\"radio\" class=\"note-view-radio\" name=\"note-view\" id=\"nv-grid\" value=\"grid\" aria-label=\"Grid\">\n    <input type=\"radio\" class=\"note-size-radio\" name=\"note-size\" id=\"ns-s\" value=\"s\" aria-label=\"Small\">\n    <input type=\"radio\" class=\"note-size-radio\" name=\"note-size\" id=\"ns-m\" value=\"m\" aria-label=\"Medium\" checked>\n    <input type=\"radio\" class=\"note-size-radio\" name=\"note-size\" id=\"ns-l\" value=\"l\" aria-label=\"Large\">\n    <div class=\"row note-head\">\n      <details class=\"note-controls-toggle\">\n      <summary aria-label=\"View options\" title=\"View options\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></summary>\n      <span class=\"note-head-controls\">\n        <span class=\"note-ctrl-group\">\n          <span class=\"note-ctrl-cap\">View</span>\n          <span class=\"note-view-seg\" role=\"radiogroup\" aria-label=\"View\">\n            <label for=\"nv-list\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 6h16M4 12h16M4 18h16\"/></svg> List</label>\n            <label for=\"nv-sticky\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 5h16v14h-16z\"/><path d=\"M4 9h16\"/></svg> Sticky</label>\n            <label for=\"nv-grid\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg> Grid</label>\n          </span>\n        </span>\n        <span class=\"note-ctrl-group\">\n          <span class=\"note-ctrl-cap\">Note size</span>\n          <span class=\"note-size-seg\" role=\"radiogroup\" aria-label=\"Note size\">\n            <label for=\"ns-s\">Small</label>\n            <label for=\"ns-m\">Medium</label>\n            <label for=\"ns-l\">Large</label>\n          </span>\n        </span>\n      </span>\n    </details>\n      <h3 class=\"note-heading\">Quick Notebook</h3>\n    </div>\n    <form class=\"row note-compose\" hx-post=\"/api/notes\" hx-target=\"#notebook\" hx-swap=\"morph\" data-note-compose>\n      <label class=\"note-compose-label\" for=\"note-compose-box\">Quick note</label>\n      <!-- a11y (S51-A): role=group, not tablist — these buttons use the toggle-button\n           pattern (aria-pressed) and a tablist REQUIRES role=\"tab\" children (axe\n           aria-required-children). A labelled group is the correct container. -->\n      <div class=\"seg\" role=\"group\" aria-label=\"Note mode\">\n        <button type=\"button\" class=\"seg-btn active\" data-note-mode=\"note\" aria-pressed=\"true\">Note</button>\n        <button type=\"button\" class=\"seg-btn \" data-note-mode=\"list\" aria-pressed=\"false\">List</button>\n      </div>\n      <input type=\"hidden\" name=\"kind\" value=\"note\">\n      \n      <!-- dir: FA UI pins RTL so the Farsi placeholder (and FA typing) lays out right-to-left\n           (dir=auto falls back to LTR on the empty value in several engines — user report\n           2026-09-02); EN keeps auto so mixed-language typing still works. -->\n      <textarea class=\"note-compose-text\" id=\"note-compose-box\" name=\"content\" rows=\"2\" dir=\"auto\" placeholder=\"Type a note and press Enter…\" maxlength=\"20000\" autocomplete=\"off\"></textarea>\n      <button type=\"submit\" class=\"qa-btn\" aria-label=\"Add\" title=\"Add\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button>\n      <ul class=\"note-draft\" hidden></ul>\n    </form>\n    <div class=\"note-list\">\n      <div class=\"note-card\" id=\"note-1797b5f7-4131-4bd8-bb02-ae65a564374d\" data-kind=\"list\" data-note-color=\"yellow\" style=\"--note-color:#FFF59D\">\n    <div class=\"note-headbar\">\n      \n      <button class=\"ghost danger icon-btn\" data-note-delete=\"1797b5f7-4131-4bd8-bb02-ae65a564374d\" aria-label=\"Delete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>\n    </div>\n    <div class=\"row spread note-head\">\n      <span class=\"row note-head-main\">\n        <input class=\"note-title\" name=\"title\" value=\"LN checklist\" maxlength=\"120\" dir=\"auto\"\n          hx-patch=\"/api/notes/1797b5f7-4131-4bd8-bb02-ae65a564374d\" hx-trigger=\"change\" hx-target=\"#notebook\" hx-swap=\"morph\">\n        \n      </span>\n      <span class=\"row note-head-right\"><span class=\"note-color-picker\" role=\"group\" aria-label=\"Note color\">\n    <button type=\"button\" class=\"color-dot dot-yellow active\" hx-patch=\"/api/notes/1797b5f7-4131-4bd8-bb02-ae65a564374d\" hx-vals='{\"color\":\"yellow\"}' hx-target=\"#notebook\" hx-swap=\"morph\" aria-label=\"Yellow\" title=\"Yellow\" style=\"background:#FFF59D;border:1px solid rgb(0 0 0 / 0.18)\"></button><button type=\"button\" class=\"color-dot dot-green \" hx-patch=\"/api/notes/1797b5f7-4131-4bd8-bb02-ae65a564374d\" hx-vals='{\"color\":\"green\"}' hx-target=\"#notebook\" hx-swap=\"morph\" aria-label=\"Green\" title=\"Green\" style=\"background:#BBF7D0;border:1px solid rgb(0 0 0 / 0.18)\"></button><button type=\"button\" class=\"color-dot dot-pink \" hx-patch=\"/api/notes/1797b5f7-4131-4bd8-bb02-ae65a564374d\" hx-vals='{\"color\":\"pink\"}' hx-target=\"#notebook\" hx-swap=\"morph\" aria-label=\"Pink\" title=\"Pink\" style=\"background:#FBCFE8;border:1px solid rgb(0 0 0 / 0.18)\"></button><button type=\"button\" class=\"color-dot dot-blue \" hx-patch=\"/api/notes/1797b5f7-4131-4bd8-bb02-ae65a564374d\" hx-vals='{\"color\":\"blue\"}' hx-target=\"#notebook\" hx-swap=\"morph\" aria-label=\"Blue\" title=\"Blue\" style=\"background:#BFDBFE;border:1px solid rgb(0 0 0 / 0.18)\"></button>\n  </span>\n      <button class=\"ghost danger icon-btn\" data-note-delete=\"1797b5f7-4131-4bd8-bb02-ae65a564374d\" aria-label=\"Delete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></span>\n    </div>\n    <ul class=\"hurdles note-items\"><li class=\"hurdle \" id=\"item-cf97ffec-4f29-4b82-9928-02f44835ae93\">\n        <button class=\"ghost toggle icon-btn\" hx-patch=\"/api/notes/list/cf97ffec-4f29-4b82-9928-02f44835ae93\" hx-vals='{\"done\":1}' hx-target=\"#notebook\" hx-swap=\"morph\" aria-label=\"toggle\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/></svg></button>\n        <span>Localnode fixture list item</span>\n        <button class=\"ghost danger icon-btn\" hx-delete=\"/api/notes/list/cf97ffec-4f29-4b82-9928-02f44835ae93\" hx-target=\"#notebook\" hx-swap=\"morph\" aria-label=\"remove\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>\n      </li></ul>\n    <form class=\"row note-add\" hx-post=\"/api/notes/list/1797b5f7-4131-4bd8-bb02-ae65a564374d\" hx-target=\"#notebook\" hx-swap=\"morph\">\n      <input name=\"text\" placeholder=\"Add a task…\" maxlength=\"300\" required autocomplete=\"off\">\n      <button class=\"qa-btn\" aria-label=\"Add\" title=\"Add\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button>\n    </form>\n    <div class=\"note-attach\" id=\"attach-1797b5f7-4131-4bd8-bb02-ae65a564374d\"><button class=\"ghost small attach-btn\" hx-get=\"/api/notes/attach-picker?note_id=1797b5f7-4131-4bd8-bb02-ae65a564374d\" hx-target=\"#attach-1797b5f7-4131-4bd8-bb02-ae65a564374d\" hx-swap=\"innerHTML\" aria-label=\"Attach to a project\" title=\"Attach to a project\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.2 1.2\"/><path d=\"M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.2-1.2\"/></svg> <span class=\"small\">Attach</span></button></div>\n  </div><div class=\"note-card\" id=\"note-691bf145-3979-4eca-a742-5769d22cc85a\" data-kind=\"note\" data-note-color=\"yellow\" style=\"--note-color:#FFF59D\">\n      <div class=\"note-headbar\">\n      \n      <button class=\"ghost danger icon-btn\" data-note-delete=\"691bf145-3979-4eca-a742-5769d22cc85a\" aria-label=\"Delete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button>\n    </div>\n      <textarea class=\"note-text\" name=\"content\" rows=\"1\" maxlength=\"20000\" dir=\"auto\"\n        hx-patch=\"/api/notes/691bf145-3979-4eca-a742-5769d22cc85a\" hx-trigger=\"change\" hx-target=\"#notebook\" hx-swap=\"morph\">Localnode fixture sticky body.</textarea>\n      <!-- Phase 6 item 6: the card clamps to 3 lines (app.css); data-note-open hands the\n           full-note reader modal to app.js (long notes only — short ones keep click-to-edit).\n           Phase 7 item 11: the «بیشتر…» chip is revealed by app.js (.has-more) exactly when\n           the clamp actually truncates — a visible control at the cut point, not a dead ellipsis. -->\n      <div class=\"note-render markdown-body\" dir=\"auto\" data-note-open=\"691bf145-3979-4eca-a742-5769d22cc85a\" title=\"Read the full note\" role=\"button\" tabindex=\"0\"><p><span class=\"lat-run\">Localnode</span> <span class=\"lat-run\">fixture</span> <span class=\"lat-run\">sticky</span> <span class=\"lat-run\">body</span>.</p></div>\n      <button type=\"button\" class=\"note-more\" data-note-more=\"691bf145-3979-4eca-a742-5769d22cc85a\" hidden>More…</button>\n      <div class=\"row spread note-footer\">\n        <!-- Session 28 (user request): the meta chip carries the weekday + Jalali day +\n             month next to the clock — «یکشنبه ۲۱ شهریور ۰۱:۲۳» — so a glance says which\n             DAY the note was touched, not just the time. fa keeps fa-IR 24h Persian\n             digits; en uses a 24h clock to match (was '01:23 AM'). -->\n        <span class=\"small muted note-meta\">Friday 4 Dec 14:45</span>\n        <span class=\"row note-footer-right\"><span class=\"note-color-picker\" role=\"group\" aria-label=\"Note color\">\n    <button type=\"button\" class=\"color-dot dot-yellow active\" hx-patch=\"/api/notes/691bf145-3979-4eca-a742-5769d22cc85a\" hx-vals='{\"color\":\"yellow\"}' hx-target=\"#notebook\" hx-swap=\"morph\" aria-label=\"Yellow\" title=\"Yellow\" style=\"background:#FFF59D;border:1px solid rgb(0 0 0 / 0.18)\"></button><button type=\"button\" class=\"color-dot dot-green \" hx-patch=\"/api/notes/691bf145-3979-4eca-a742-5769d22cc85a\" hx-vals='{\"color\":\"green\"}' hx-target=\"#notebook\" hx-swap=\"morph\" aria-label=\"Green\" title=\"Green\" style=\"background:#BBF7D0;border:1px solid rgb(0 0 0 / 0.18)\"></button><button type=\"button\" class=\"color-dot dot-pink \" hx-patch=\"/api/notes/691bf145-3979-4eca-a742-5769d22cc85a\" hx-vals='{\"color\":\"pink\"}' hx-target=\"#notebook\" hx-swap=\"morph\" aria-label=\"Pink\" title=\"Pink\" style=\"background:#FBCFE8;border:1px solid rgb(0 0 0 / 0.18)\"></button><button type=\"button\" class=\"color-dot dot-blue \" hx-patch=\"/api/notes/691bf145-3979-4eca-a742-5769d22cc85a\" hx-vals='{\"color\":\"blue\"}' hx-target=\"#notebook\" hx-swap=\"morph\" aria-label=\"Blue\" title=\"Blue\" style=\"background:#BFDBFE;border:1px solid rgb(0 0 0 / 0.18)\"></button>\n  </span>\n        <button class=\"ghost danger icon-btn\" data-note-delete=\"691bf145-3979-4eca-a742-5769d22cc85a\" aria-label=\"Delete\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></span>\n      </div>\n      <div class=\"note-attach\" id=\"attach-691bf145-3979-4eca-a742-5769d22cc85a\"><button class=\"ghost small attach-btn\" hx-get=\"/api/notes/attach-picker?note_id=691bf145-3979-4eca-a742-5769d22cc85a\" hx-target=\"#attach-691bf145-3979-4eca-a742-5769d22cc85a\" hx-swap=\"innerHTML\" aria-label=\"Attach to a project\" title=\"Attach to a project\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.2 1.2\"/><path d=\"M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.2-1.2\"/></svg> <span class=\"small\">Attach</span></button></div>\n    </div>\n    </div>\n    \n    \n  </section>"
+      }
+    },
+    {
+      "name": "quick note create",
+      "endpoint": "POST /api/notes",
+      "variant": "json",
+      "request": {
+        "body": {
+          "kind": "note",
+          "title": "LN capture sticky (sacrificial)",
+          "content": "LN capture body.",
+          "sticky": true,
+          "color": "green"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "bdae21f1-e473-4b94-a3d0-3aa5cbfc1624"
+        }
+      }
+    },
+    {
+      "name": "quick note patch",
+      "endpoint": "PATCH /api/notes/691bf145-3979-4eca-a742-5769d22cc85a",
+      "variant": "json",
+      "request": {
+        "body": {
+          "title": "LN sticky note (patched)",
+          "content": "LN fixture sticky body (patched)."
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "archive read",
+      "endpoint": "GET /api/notes/archive",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/html; charset=UTF-8",
+          "cache-control": "private, no-cache"
+        },
+        "body": "<div class=\"qa-rows\" data-total=\"3\" data-next-offset=\"\" data-prev-offset=\"\" data-limit=\"60\">\n    <div class=\"qa-row\" id=\"an-bdae21f1-e473-4b94-a3d0-3aa5cbfc1624\" role=\"button\" tabindex=\"0\" data-archive-note=\"bdae21f1-e473-4b94-a3d0-3aa5cbfc1624\" data-ts=\"2026-12-04T14:45:01.679Z\" data-raw=\"LN capture body.\" aria-label=\"Open note\">\n      <span class=\"qa-dot\" style=\"background:#BBF7D0\" aria-hidden=\"true\"></span>\n      <span class=\"qa-kind\" title=\"Note\" aria-label=\"Note\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z\"/><path d=\"M4 5.5v16M8 7h8M8 11h8\"/></svg></span>\n      <span class=\"qa-main\">\n        <span class=\"qa-text\" dir=\"auto\">LN capture body.</span>\n        <span class=\"qa-meta small muted\">Friday 4 Dec 14:45</span>\n      </span>\n      \n      <span class=\"qa-render note-render markdown-body\" hidden dir=\"auto\"><p><span class=\"lat-run\">LN</span> <span class=\"lat-run\">capture</span> <span class=\"lat-run\">body</span>.</p></span>\n    </div><div class=\"qa-row\" id=\"an-1797b5f7-4131-4bd8-bb02-ae65a564374d\" role=\"button\" tabindex=\"0\" data-archive-note=\"1797b5f7-4131-4bd8-bb02-ae65a564374d\" data-ts=\"2026-12-04T14:45:01.354Z\" data-raw=\"# LN checklist\n- [ ] Localnode fixture list item\" aria-label=\"Open note\">\n      <span class=\"qa-dot\" style=\"background:#FFF59D\" aria-hidden=\"true\"></span>\n      <span class=\"qa-kind\" title=\"List\" aria-label=\"List\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.5 6h2M3.5 12h2M3.5 18h2\"/><path d=\"M9 6h11M9 12h11M9 18h7\"/></svg></span>\n      <span class=\"qa-main\">\n        <span class=\"qa-text\" dir=\"auto\">LN checklist</span>\n        <span class=\"qa-meta small muted\">Friday 4 Dec 14:45</span>\n      </span>\n      \n      <span class=\"qa-render note-render markdown-body\" hidden dir=\"auto\"><h3 class=\"qa-list-title\" dir=\"auto\">LN checklist</h3><ul class=\"hurdles qa-itemlist\"><li class=\"hurdle\"><span class=\"qa-ro-check\" aria-hidden=\"true\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4.5\" y=\"4.5\" width=\"15\" height=\"15\" rx=\"3\"/></svg></span><span>Localnode fixture list item</span></li></ul></span>\n    </div><div class=\"qa-row\" id=\"an-691bf145-3979-4eca-a742-5769d22cc85a\" role=\"button\" tabindex=\"0\" data-archive-note=\"691bf145-3979-4eca-a742-5769d22cc85a\" data-ts=\"2026-12-04T14:45:01.684Z\" data-raw=\"LN fixture sticky body (patched).\" aria-label=\"Open note\">\n      <span class=\"qa-dot\" style=\"background:#FFF59D\" aria-hidden=\"true\"></span>\n      <span class=\"qa-kind\" title=\"Note\" aria-label=\"Note\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z\"/><path d=\"M4 5.5v16M8 7h8M8 11h8\"/></svg></span>\n      <span class=\"qa-main\">\n        <span class=\"qa-text\" dir=\"auto\">LN fixture sticky body (patched).</span>\n        <span class=\"qa-meta small muted\">Friday 4 Dec 14:45</span>\n      </span>\n      \n      <span class=\"qa-render note-render markdown-body\" hidden dir=\"auto\"><p><span class=\"lat-run\">LN</span> <span class=\"lat-run\">fixture</span> <span class=\"lat-run\">sticky</span> <span class=\"lat-run\">body</span> (<span class=\"lat-run\">patched</span>).</p></span>\n    </div>\n    \n  </div>"
+      }
+    },
+    {
+      "name": "attach read (project attach widget)",
+      "endpoint": "GET /api/notes/attach?note_id=691bf145-3979-4eca-a742-5769d22cc85a",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/html; charset=UTF-8",
+          "cache-control": "private, no-cache"
+        },
+        "body": "<button class=\"ghost small attach-btn\" hx-get=\"/api/notes/attach-picker?note_id=691bf145-3979-4eca-a742-5769d22cc85a\" hx-target=\"#attach-691bf145-3979-4eca-a742-5769d22cc85a\" hx-swap=\"innerHTML\" aria-label=\"Attach to a project\" title=\"Attach to a project\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.2 1.2\"/><path d=\"M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.2-1.2\"/></svg> <span class=\"small\">Attach</span></button>"
+      }
+    },
+    {
+      "name": "attach picker fragment",
+      "endpoint": "GET /api/notes/attach-picker?note_id=691bf145-3979-4eca-a742-5769d22cc85a",
+      "variant": "htmx",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/html; charset=UTF-8",
+          "cache-control": "private, no-cache"
+        },
+        "body": "<div class=\"attach-picker\">\n      <div class=\"row spread\"><strong class=\"small\">Attach to…</strong>\n        <button class=\"ghost\" hx-get=\"/api/notes/attach?note_id=691bf145-3979-4eca-a742-5769d22cc85a\" hx-target=\"#attach-691bf145-3979-4eca-a742-5769d22cc85a\" hx-swap=\"innerHTML\" aria-label=\"Cancel\"><svg class=\"icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></div>\n      <div class=\"attach-options\">\n        <button type=\"button\" class=\"attach-option\" hx-patch=\"/api/notes/691bf145-3979-4eca-a742-5769d22cc85a\" hx-vals='{\"project_id\":\"6e44039e-99f0-4e5b-9d11-4e4ccaff9cd2\"}' hx-target=\"#notebook\" hx-swap=\"morph\">LN capture project (sacrificial)</button><button type=\"button\" class=\"attach-option\" hx-patch=\"/api/notes/691bf145-3979-4eca-a742-5769d22cc85a\" hx-vals='{\"project_id\":\"1b8edb65-abda-481c-a886-a576d9a885ee\"}' hx-target=\"#notebook\" hx-swap=\"morph\">Localnode Kanban Project</button><button type=\"button\" class=\"attach-option\" hx-patch=\"/api/notes/691bf145-3979-4eca-a742-5769d22cc85a\" hx-vals='{\"project_id\":\"2642e799-ba10-443d-a7b9-80a57dbe05b9\"}' hx-target=\"#notebook\" hx-swap=\"morph\">LN Spark B (unfiled)</button><button type=\"button\" class=\"attach-option\" hx-patch=\"/api/notes/691bf145-3979-4eca-a742-5769d22cc85a\" hx-vals='{\"project_id\":\"d5d48e6a-21ee-4a4d-9a67-7fa5392dd52e\"}' hx-target=\"#notebook\" hx-swap=\"morph\">LN Spark A</button>\n      </div>\n    </div>"
+      }
+    },
+    {
+      "name": "checklist item add",
+      "endpoint": "POST /api/notes/list/1797b5f7-4131-4bd8-bb02-ae65a564374d",
+      "variant": "json",
+      "request": {
+        "body": {
+          "text": "LN capture list item"
+        }
+      },
+      "note": "JSON branch answers {ok}; item ids live in the note content",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "checklist item patch (toggle done)",
+      "endpoint": "PATCH /api/notes/list/fe687fae-00e9-4c72-b1a2-ef810fe98c9a",
+      "variant": "json",
+      "request": {
+        "body": {
+          "done": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "checklist item delete",
+      "endpoint": "DELETE /api/notes/list/fe687fae-00e9-4c72-b1a2-ef810fe98c9a",
+      "variant": "json",
+      "note": "destructive — sacrificial checklist item",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "quick note reorder",
+      "endpoint": "POST /api/notes/reorder",
+      "variant": "json",
+      "request": {
+        "body": {
+          "ids": [
+            "691bf145-3979-4eca-a742-5769d22cc85a",
+            "1797b5f7-4131-4bd8-bb02-ae65a564374d"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "quick note move (convert to idea)",
+      "endpoint": "POST /api/notes/bdae21f1-e473-4b94-a3d0-3aa5cbfc1624/move",
+      "variant": "json",
+      "request": {
+        "body": {
+          "target": "idea"
+        }
+      },
+      "note": "move = the to-idea/to-do conversion; the note is soft-deleted into trash by the move",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "bdae21f1-e473-4b94-a3d0-3aa5cbfc1624",
+          "target": "idea"
+        }
+      }
+    },
+    {
+      "name": "quick note soft delete (to trash)",
+      "endpoint": "DELETE /api/notes/691bf145-3979-4eca-a742-5769d22cc85a",
+      "variant": "json",
+      "note": "the 7-day trash path (soft delete)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "691bf145-3979-4eca-a742-5769d22cc85a",
+          "soft": true
+        }
+      }
+    },
+    {
+      "name": "quick note restore (from trash)",
+      "endpoint": "POST /api/notes/691bf145-3979-4eca-a742-5769d22cc85a/restore",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "vault bootstrap",
+      "endpoint": "GET /api/vault/bootstrap",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "folders": [
+            {
+              "id": "fe310bc4-b0f1-4398-9bda-d5eed080f8f9",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "parent_id": null,
+              "name": "LN Vault Folder",
+              "sort_order": 0,
+              "created_at": "2026-12-04T14:45:01.358Z",
+              "updated_at": "2026-12-04T14:45:01.358Z",
+              "icon": null,
+              "note_count": 1
+            }
+          ],
+          "noteIndex": [
+            {
+              "id": "f8fb464e-9a40-4064-ae52-a0d6f33c12cf",
+              "title": "LN vault note 1",
+              "folder_id": "fe310bc4-b0f1-4398-9bda-d5eed080f8f9"
+            }
+          ],
+          "tags": [
+            {
+              "tag": "ln",
+              "count": 1
+            }
+          ],
+          "counts": {
+            "all": 1,
+            "starred": 0,
+            "trash": 1,
+            "unfiled": 0,
+            "has_sparks": true,
+            "has_quicknotes": true
+          }
+        }
+      }
+    },
+    {
+      "name": "vault folder create",
+      "endpoint": "POST /api/vault/folders",
+      "variant": "json",
+      "request": {
+        "body": {
+          "name": "LN capture vault folder (sacrificial)"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "folder": {
+            "id": "a558e283-a049-403a-b918-748b1060a135",
+            "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+            "parent_id": null,
+            "name": "LN capture vault folder (sacrificial)",
+            "sort_order": 0,
+            "created_at": "2026-12-04T14:45:01.724Z",
+            "updated_at": "2026-12-04T14:45:01.724Z",
+            "icon": null
+          }
+        }
+      }
+    },
+    {
+      "name": "vault folder patch (rename)",
+      "endpoint": "PATCH /api/vault/folders/a558e283-a049-403a-b918-748b1060a135",
+      "variant": "json",
+      "request": {
+        "body": {
+          "name": "LN capture vault folder (renamed)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "folder": {
+            "id": "a558e283-a049-403a-b918-748b1060a135",
+            "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+            "parent_id": null,
+            "name": "LN capture vault folder (renamed)",
+            "sort_order": 0,
+            "created_at": "2026-12-04T14:45:01.724Z",
+            "updated_at": "2026-12-04T14:45:01.728Z",
+            "icon": null
+          }
+        }
+      }
+    },
+    {
+      "name": "vault notes list",
+      "endpoint": "GET /api/vault/notes",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "notes": [
+            {
+              "id": "f8fb464e-9a40-4064-ae52-a0d6f33c12cf",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "folder_id": "fe310bc4-b0f1-4398-9bda-d5eed080f8f9",
+              "title": "LN vault note 1",
+              "tags": "ln",
+              "starred": 0,
+              "deleted_at": null,
+              "created_at": "2026-12-04T14:45:01.361Z",
+              "updated_at": "2026-12-04T14:45:01.361Z",
+              "icon": null,
+              "sort_order": 0,
+              "excerpt": "Localnode fixture vault note body.",
+              "word_count": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "vault notes list (trash view)",
+      "endpoint": "GET /api/vault/notes?view=trash",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "notes": [
+            {
+              "id": "77ba6064-1a77-41c8-ac5e-2bbd95f390fe",
+              "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+              "folder_id": "fe310bc4-b0f1-4398-9bda-d5eed080f8f9",
+              "title": "LN vault note 2 (trashed)",
+              "tags": "",
+              "starred": 0,
+              "deleted_at": "2026-12-04T14:45:01.366Z",
+              "created_at": "2026-12-04T14:45:01.364Z",
+              "updated_at": "2026-12-04T14:45:01.366Z",
+              "icon": null,
+              "sort_order": 0,
+              "excerpt": "Localnode fixture trash note.",
+              "word_count": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "vault note create",
+      "endpoint": "POST /api/vault/notes",
+      "variant": "json",
+      "request": {
+        "body": {
+          "title": "LN capture vault note (sacrificial)",
+          "content": "LN capture vault body.",
+          "folderId": "fe310bc4-b0f1-4398-9bda-d5eed080f8f9",
+          "tags": "#lncapture"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "note": {
+            "id": "58b21115-8c10-415d-b20c-c9dbfe652610",
+            "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+            "folder_id": "fe310bc4-b0f1-4398-9bda-d5eed080f8f9",
+            "title": "LN capture vault note (sacrificial)",
+            "content": "LN capture vault body.",
+            "tags": "lncapture",
+            "starred": 0,
+            "deleted_at": null,
+            "created_at": "2026-12-04T14:45:01.736Z",
+            "updated_at": "2026-12-04T14:45:01.736Z",
+            "icon": null,
+            "sort_order": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "vault note read",
+      "endpoint": "GET /api/vault/notes/f8fb464e-9a40-4064-ae52-a0d6f33c12cf",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-cache"
+        },
+        "body": {
+          "note": {
+            "id": "f8fb464e-9a40-4064-ae52-a0d6f33c12cf",
+            "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+            "folder_id": "fe310bc4-b0f1-4398-9bda-d5eed080f8f9",
+            "title": "LN vault note 1",
+            "content": "Localnode fixture vault note body.",
+            "tags": "ln",
+            "starred": 0,
+            "deleted_at": null,
+            "created_at": "2026-12-04T14:45:01.361Z",
+            "updated_at": "2026-12-04T14:45:01.361Z",
+            "icon": null,
+            "sort_order": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "vault note patch",
+      "endpoint": "PATCH /api/vault/notes/f8fb464e-9a40-4064-ae52-a0d6f33c12cf",
+      "variant": "json",
+      "request": {
+        "body": {
+          "title": "LN vault note 1 (patched)",
+          "tags": "#ln,#lncapture"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "note": {
+            "id": "f8fb464e-9a40-4064-ae52-a0d6f33c12cf",
+            "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+            "folder_id": "fe310bc4-b0f1-4398-9bda-d5eed080f8f9",
+            "title": "LN vault note 1 (patched)",
+            "content": "Localnode fixture vault note body.",
+            "tags": "ln, lncapture",
+            "starred": 0,
+            "deleted_at": null,
+            "created_at": "2026-12-04T14:45:01.361Z",
+            "updated_at": "2026-12-04T14:45:01.755Z",
+            "icon": null,
+            "sort_order": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "vault note duplicate",
+      "endpoint": "POST /api/vault/notes/f8fb464e-9a40-4064-ae52-a0d6f33c12cf/duplicate",
+      "variant": "json",
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "note": {
+            "id": "024980d1-ccfa-43b6-9bac-17a23edf9833",
+            "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+            "folder_id": "fe310bc4-b0f1-4398-9bda-d5eed080f8f9",
+            "title": "LN vault note 1 (patched) (copy)",
+            "content": "Localnode fixture vault note body.",
+            "tags": "ln, lncapture",
+            "starred": 0,
+            "deleted_at": null,
+            "created_at": "2026-12-04T14:45:01.757Z",
+            "updated_at": "2026-12-04T14:45:01.757Z",
+            "icon": null,
+            "sort_order": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "vault note reorder",
+      "endpoint": "POST /api/vault/notes/reorder",
+      "variant": "json",
+      "request": {
+        "body": {
+          "ids": [
+            "f8fb464e-9a40-4064-ae52-a0d6f33c12cf"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "moved": 1
+        }
+      }
+    },
+    {
+      "name": "vault note export (markdown)",
+      "endpoint": "GET /api/vault/notes/f8fb464e-9a40-4064-ae52-a0d6f33c12cf/export.md",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/markdown; charset=utf-8",
+          "cache-control": "no-store"
+        },
+        "body": "# LN vault note 1 (patched)\n\nLocalnode fixture vault note body."
+      }
+    },
+    {
+      "name": "vault note soft delete (to trash)",
+      "endpoint": "DELETE /api/vault/notes/5c20385e-a8a4-4e89-a9f3-370002e750f8",
+      "variant": "json",
+      "note": "destructive — the LIVE sacrificial note (the fixture trash row is already deleted: DELETE on it answers 404)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "5c20385e-a8a4-4e89-a9f3-370002e750f8",
+          "soft": true
+        }
+      }
+    },
+    {
+      "name": "vault note restore (from trash)",
+      "endpoint": "POST /api/vault/notes/5c20385e-a8a4-4e89-a9f3-370002e750f8/restore",
+      "variant": "json",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "note": {
+            "id": "5c20385e-a8a4-4e89-a9f3-370002e750f8",
+            "user_id": "cf2eb15a-02c0-4f44-951a-0c07a36a4c0d",
+            "folder_id": "fe310bc4-b0f1-4398-9bda-d5eed080f8f9",
+            "title": "LN capture vault note (sacrificial)",
+            "content": "LN capture vault body.",
+            "tags": "",
+            "starred": 0,
+            "deleted_at": null,
+            "created_at": "2026-12-04T14:45:01.767Z",
+            "updated_at": "2026-12-04T14:45:01.772Z",
+            "icon": null,
+            "sort_order": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "vault duplicate soft delete (to trash)",
+      "endpoint": "DELETE /api/vault/notes/3cc19180-9762-4ebc-aa26-194f34cf10ee",
+      "variant": "json",
+      "note": "purge only works on trashed notes — trash the sacrificial duplicate first",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "id": "3cc19180-9762-4ebc-aa26-194f34cf10ee",
+          "soft": true
+        }
+      }
+    },
+    {
+      "name": "vault note purge (hard delete from trash)",
+      "endpoint": "POST /api/vault/notes/3cc19180-9762-4ebc-aa26-194f34cf10ee/purge",
+      "variant": "json",
+      "note": "destructive — sacrificial duplicate purged",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "vault folder delete",
+      "endpoint": "DELETE /api/vault/folders/a558e283-a049-403a-b918-748b1060a135",
+      "variant": "json",
+      "note": "destructive — sacrificial folder",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "unfiled": 1
+        }
+      }
+    },
+    {
+      "name": "vault import (sparks)",
+      "endpoint": "POST /api/vault/import/sparks",
+      "variant": "json",
+      "note": "creates vault notes from the fixture sparks (an Ideas folder appears)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "created": 3,
+          "skipped": 0,
+          "folder_id": "a3b563d7-9378-42c9-ad88-107027f66d41"
+        }
+      }
+    },
+    {
+      "name": "vault import (quick notes)",
+      "endpoint": "POST /api/vault/import/quicknotes",
+      "variant": "json",
+      "note": "creates vault notes from the fixture quick notes (a Notebook folder appears)",
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true,
+          "created": 2,
+          "skipped": 0,
+          "folder_id": "9adb21cc-e957-45a4-93d7-92155991880e"
+        }
+      }
+    }
+  ]
+}

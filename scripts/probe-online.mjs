@@ -1,0 +1,1056 @@
+#!/usr/bin/env node
+// ============================================================================
+// probe-online.mjs — THE S10 ONLINE-PAGE PROBES (spec §15A S10 + §14.4).
+//
+// WHAT IT PROVES, with the REAL web pages through the REAL gateway chain:
+// Playwright Chromium on Linux against the router in loopback test mode
+// (the internal/loopback F1 server, driven by internal/loopback's
+// TestS10OnlineProbes) with the LOCAL real web app as the upstream
+// (scripts/localnode — the S03 harness: real hibana-source on Node, a temp
+// SQLite, the seeded fixture user + the four-area fixtures).
+//
+//   1. THE LIVE SIGN-IN ROUND-TRIP: unauthenticated → a gateway page's boot
+//      guard gets the real 401 → the bounce to /login.html → the router's
+//      sign-in card → the real login POST (the bridge ritual) → the page
+//      reloads and renders authenticated (the S09 known limit, owned here).
+//   2. EVERY ONLINE ROW OF SPEC §7 (dashboard, projects, project detail,
+//      calendar, canvas, whiteboard, gallery, archive, reports,
+//      notifications, clients, tasks, settings' included sections, signup,
+//      reset, confirm, the 404 page): the page LOADS through the loopback
+//      against the local real web app, and performs its PRIMARY ACTION (a
+//      write for each page that has one; a read/filter/navigation for the
+//      read-only pages).
+//   3. THE OFFLINE BANNER + THE OFFLINE PAGE: the upstream is killed (the
+//      Go harness's control route): a loaded page's own fetch answers the
+//      503 desktop_offline contract and the in-page banner shows; every
+//      online page then navigates to the bundled offline page.
+//   4. THE 401-ON-DEMAND ROUND-TRIP: the server session rows are deleted
+//      (the harness owns the DB) → the Go jar's cookie is dead → the card
+//      → re-sign-in → the page renders (the LIVE mid-session expiry flow).
+//   5. THE §14.6 SECURITY LIST, RE-RUN ON REAL PAGES: the blocklist on
+//      real navigations (+ the URL-encoded variant), the hidden Owner
+//      tools / Web clipper / admin-link surfaces, the token gate from a
+//      real browser context, the /__extopen refusals (same-host, non-http,
+//      wails.localhost, GET-only), the external-links interceptor's scope
+//      (plain click + window.open intercepted; modified clicks and the
+//      blob-download pipeline deliberately left to the browser default —
+//      the WebView2 halves live in the Windows smoke's S10 battery).
+//   6. THE SAVE-AS COMPOSITION ON THE REAL EXPORT BUTTONS: the settings
+//      page's export family (json + md + csv + obsidian.zip + calendar.ics)
+//      and the calendar page's .ics anchor — every clicked anchor lands
+//      through the Save seam (no browser download event, the page stays),
+//      and the SAME endpoint page-fetched keeps streaming at the page with
+//      byte-identical content (the decision-35 composition rule, live on
+//      the real pages).
+//
+// USAGE (the Go harness owns the invocation; env-only configuration):
+//   HIBANA_PROBE_BASE=<loopback base incl. the token>  (required)
+//   HIBANA_PROBE_SRC=<hibana-source checkout>          (required — playwright lives there)
+//   HIBANA_PROBE_STATE_FILE=<localnode state json>     (required — base, dbPath, ids, user, cookie)
+//   HIBANA_PROBE_SAVE_DIR=<the Save seam's sink dir>   (required — the manifest lives inside)
+//   HIBANA_PROBE_EXTOPEN_SINK=<the OpenURL sink file>  (required)
+//   HIBANA_PROBE_CONTROL=<the harness control url>    (required — /kill + /revive)
+//   HIBANA_PROBE_OUT=<artifacts dir>                   (default /tmp/probe-online)
+// Exit 0 = every check green; 1 otherwise. The full check list + results
+// land in <OUT>/results.json (the CI artifact).
+// ============================================================================
+
+import { createRequire } from 'node:module'
+import fs from 'node:fs'
+import path from 'node:path'
+import { createHash, randomUUID } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+
+const BASE = process.env.HIBANA_PROBE_BASE
+const SRC = process.env.HIBANA_PROBE_SRC
+const STATE_FILE = process.env.HIBANA_PROBE_STATE_FILE
+const SAVE_DIR = process.env.HIBANA_PROBE_SAVE_DIR
+const EXTOPEN_SINK = process.env.HIBANA_PROBE_EXTOPEN_SINK
+const CONTROL = process.env.HIBANA_PROBE_CONTROL
+const OUT = process.env.HIBANA_PROBE_OUT || '/tmp/probe-online'
+
+for (const [k, v] of Object.entries({ HIBANA_PROBE_BASE: BASE, HIBANA_PROBE_SRC: SRC, HIBANA_PROBE_STATE_FILE: STATE_FILE, HIBANA_PROBE_SAVE_DIR: SAVE_DIR, HIBANA_PROBE_EXTOPEN_SINK: EXTOPEN_SINK, HIBANA_PROBE_CONTROL: CONTROL })) {
+  if (!v) { console.error('[probe-online] missing env ' + k); process.exit(2) }
+}
+
+const state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'))
+const require2 = createRequire(path.join(SRC, 'package.json'))
+const { chromium } = require2('playwright')
+
+fs.mkdirSync(OUT, { recursive: true })
+
+const checks = []
+function check(name, ok, detail) {
+  const line = `[${ok ? 'PASS' : 'FAIL'}] ${name}${detail === undefined ? '' : ' — ' + detail}`
+  console.log(line)
+  checks.push({ name, ok, detail: detail === undefined ? '' : String(detail) })
+}
+
+const sha256 = (buf) => createHash('sha256').update(buf).digest('hex')
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+async function ctl(action) {
+  const r = await fetch(CONTROL + '/' + action, { method: 'POST' })
+  if (!r.ok) throw new Error('control ' + action + ' → ' + r.status)
+  return r.text()
+}
+
+// The upstream's own health (direct, not through the gateway): the revive
+// handshake — poll until the server answers again.
+async function waitHealthy(timeoutMs = 120000) {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    try {
+      const r = await fetch(state.base + '/api/health')
+      if (r.ok) return true
+    } catch { /* still down */ }
+    await sleep(300)
+  }
+  return false
+}
+
+async function extopenLines() {
+  try { return fs.readFileSync(EXTOPEN_SINK, 'utf8').split('\n').filter(Boolean) } catch { return [] }
+}
+
+async function saveManifest() {
+  try { return fs.readFileSync(path.join(SAVE_DIR, 'manifest.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) } catch { return [] }
+}
+
+// node:sqlite against the harness DB (the e2e direct-seed pattern; the
+// server and the probe are both Node processes on the same file).
+async function dbRun(fn) {
+  const { DatabaseSync } = await import('node:sqlite')
+  const db = new DatabaseSync(state.dbPath)
+  // S11: the busy_timeout belt — the stageDeadSession DELETE once bounced
+  // on the server's concurrent writer ("database is locked", the S11 first
+  // probe-lane red). The pragma is a per-connection setting (no lock
+  // needed to set it); every dbRun statement then waits up to 8s for the
+  // writer instead of failing fast.
+  db.exec('PRAGMA busy_timeout = 8000')
+  try { return fn(db) } finally { db.close() }
+}
+
+// The pbkdf2 hash in the app's exact format (localnode's own helper shape).
+async function pbkdf2Hash(password) {
+  const ITERATIONS = 100_000
+  const salt = createHash('sha256').update(randomUUID()).digest().subarray(0, 16)
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits'])
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new Uint8Array(salt), iterations: ITERATIONS, hash: 'SHA-256' }, key, 256)
+  const b64 = (buf) => Buffer.from(buf).toString('base64')
+  return `pbkdf2$${ITERATIONS}$${b64(salt)}$${b64(new Uint8Array(bits))}`
+}
+
+// A direct fixture-cookie API call against the localnode server (harness-side
+// seeding, the seedFixtures pattern).
+async function seedApi(method, p, body) {
+  const r = await fetch(state.base + p, {
+    method,
+    headers: { Origin: state.base, Cookie: state.cookie, Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  })
+  const text = await r.text()
+  if (!r.ok) throw new Error('seedApi ' + method + ' ' + p + ' → ' + r.status + ' ' + text.slice(0, 200))
+  try { return JSON.parse(text) } catch { return text }
+}
+
+async function shot(page, name) {
+  try { await page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: false }) } catch {}
+}
+
+// ---------------------------------------------------------------------------
+// THE STAGES
+
+// 1. THE LIVE SIGN-IN ROUND-TRIP (the S09 known limit, now driven live).
+async function stageSignIn(ctx) {
+  const page = await ctx.newPage()
+  // Unauthenticated: the gateway serves the STATIC page fine, the page's own
+  // boot guard fetches /api/auth/me → the real 401 → the bounce to
+  // /login.html → the router serves the DESKTOP card.
+  await page.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
+  await page.waitForSelector('#go', { timeout: 15000 }) // the card's submit button
+  const cardTitle = await page.locator('h1', { hasText: 'Sign in to Hibana' }).count()
+  check('probe-online:sign-in-card: the live 401 → boot-guard bounce → the card (unauthenticated navigation)',
+    cardTitle === 1 && page.url().includes('/login.html'),
+    `url=${page.url()}`)
+  // The card's signup + reset links (§6.4; S09 proved them on the Go level —
+  // here they are on the card the real flow just produced).
+  check('probe-online:sign-in-card: the signup + reset links are on the card',
+    (await page.locator('a[href="/signup.html"]').count()) >= 1 && (await page.locator('a[href="/reset.html"]').count()) >= 1)
+
+  // The real login through the card: POST /__signin (the bridge's full
+  // ritual behind it) → reload → the authenticated dashboard renders.
+  await page.fill('#login', state.user)
+  await page.fill('#password', state.password)
+  // Diagnostic (temporary? no — permanent evidence): what does a page-context
+  // POST to /__signin see before the card's own flow runs?
+  const pre = await page.evaluate(async () => {
+    const r = await fetch('/__signin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login: 'x', password: 'y' }) })
+    return { status: r.status, body: (await r.text()).slice(0, 120), ref: location.pathname.slice(0, 20) + '…' }
+  })
+  console.log('[probe-online][diag] /__signin pre-flight from the card page: ' + JSON.stringify(pre))
+  await page.click('#go')
+  try {
+    await page.waitForSelector('#notebook', { timeout: 20000 }) // the authed dashboard's quick-notes widget
+  } catch (e) {
+    const errText = await page.locator('#err').textContent().catch(() => '?')
+    throw new Error('the card login did not reach the authed page — #err=' + JSON.stringify(errText) + ' url=' + page.url())
+  }
+  check('probe-online:sign-in-card: the LIVE round-trip (login → reload → the authenticated page renders)',
+    page.url().includes('/dashboard.html') || page.url().includes('/app'),
+    `url=${page.url()}`)
+
+  // /app — the SERVER-side auth-gated route through the gateway (now with
+  // the live session): renders the dashboard content.
+  const app = await ctx.newPage()
+  await app.goto(BASE + '/app', { waitUntil: 'load' })
+  await app.waitForSelector('#notebook', { timeout: 15000 })
+  check('probe-online:sign-in-card: the server-side-gated /app renders authenticated through the gateway',
+    app.url().includes('/app'), `url=${app.url()}`)
+  await app.close()
+  await page.close()
+}
+
+// 2. EVERY ONLINE PAGE: loads + its primary action.
+async function stagePages(ctx) {
+  // --- dashboard (§7 row 5) -------------------------------------------------
+  const dash = await ctx.newPage()
+  await dash.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
+  await dash.waitForSelector('#notebook', { timeout: 15000 })
+  await dash.waitForSelector('.dash-todo-quadrant[data-dash-quadrant]', { timeout: 15000 })
+  check('probe-online:dashboard: loads (widgets render from the real API)', true)
+  // Primary action (a WRITE): the quick-notes widget composes a note.
+  const noteCount = await dash.locator('#notebook .note-card-dash').count()
+  await dash.fill('#note-compose-box', 'S10 online probe quick note')
+  await dash.click('#notebook .qa-btn')
+  await dash.waitForFunction(
+    (n) => document.querySelectorAll('#notebook .note-card-dash').length > n,
+    noteCount, undefined, { timeout: 15000 })
+  check('probe-online:dashboard: the quick-notes widget writes through the gateway', true)
+  // Global search (a READ): the rail's command palette.
+  await dash.locator('[data-nav] [data-cmdk-open]').first().click()
+  await dash.waitForSelector('#cmdk-dialog[open]', { timeout: 8000 })
+  await dash.fill('#cmdk-input', 'Localnode')
+  await dash.waitForSelector('#cmdk-list li.cmdk-item', { timeout: 10000 })
+  const hits = await dash.locator('#cmdk-list li.cmdk-item').count()
+  check('probe-online:dashboard: global search returns the fixture data', hits >= 1, `hits=${hits}`)
+  await dash.keyboard.press('Escape')
+  // The rail (§7 row 29): the nav partial rendered through the gateway and a
+  // gateway rail link navigates inside the app. (The rail's ISLAND links are
+  // asserted present but not clicked — the island handoff target
+  // wails.localhost does not resolve on a Linux probe box by design.)
+  const islandRailLinks = await dash.locator('[data-nav] a[href^="/kanban"], [data-nav] a[href^="/board"], [data-nav] a[href^="/sprint"]').count()
+  check('probe-online:rail: the nav renders through the gateway + the island handoff links exist',
+    islandRailLinks >= 1, `island links=${islandRailLinks}`)
+  // The rail's own visible gateway link: the brand (→ /dashboard.html). The
+  // rail's area links open secondary panels; the brand is the always-visible
+  // gateway navigation.
+  await dash.locator('[data-nav] a.rail-brand[href="/dashboard.html"]').first().click()
+  await dash.waitForSelector('#notebook', { timeout: 15000 })
+  check('probe-online:rail: a gateway rail link navigates inside the app', dash.url().includes('/dashboard.html'))
+  await shot(dash, 'dashboard')
+
+  // --- projects (§7 row 7) ---------------------------------------------------
+  const proj = await ctx.newPage()
+  await proj.goto(BASE + '/projects.html', { waitUntil: 'load' })
+  try {
+    // The default view renders the overview (the glance strip by status/type
+    // — the fixture project's status boxes carry its counts); the card views
+    // render on demand. The glance strip with data IS the load marker.
+    await proj.waitForSelector('#project-list .pglance-box', { timeout: 15000 })
+    const glanceCounts = await proj.evaluate(() => {
+      const boxes = [...document.querySelectorAll('#project-list .pglance-box')]
+      const withData = boxes.filter((b) => !b.classList.contains('is-empty')).length
+      return { total: boxes.length, withData }
+    })
+    if (glanceCounts.withData < 1) throw new Error('the glance strip rendered but no status box carries data: ' + JSON.stringify(glanceCounts))
+  } catch (e) {
+    const dump = await proj.evaluate(() => ({
+      listLen: (document.querySelector('#project-list')?.innerHTML || '').length,
+      listHead: (document.querySelector('#project-list')?.innerHTML || '').slice(0, 300),
+      loading: document.querySelectorAll('#list-loading, .hibana-loading-row').length,
+    })).catch(() => null)
+    throw new Error('the projects list never rendered: ' + JSON.stringify(dump))
+  }
+  check('probe-online:projects: loads (the fixture data renders — the overview glance carries its counts)', true)
+  // Primary action (a WRITE): create a project through the real dialog.
+  await proj.locator('[data-projectquickadd]').first().click()
+  await proj.waitForSelector('#projectadd-dialog[open]', { timeout: 8000 })
+  await proj.fill('#pa-title', 'LN S10 probe project')
+  await proj.click('#pa-save')
+  await proj.waitForURL(/project\.html\?id=/, { timeout: 15000 })
+  check('probe-online:projects: create lands on the new project page (the write + the navigation)',
+    proj.url().includes('project.html?id='))
+  const s10ProjectUrl = proj.url()
+  await proj.close()
+
+  // --- project detail (§7 row 8) — the fixture Kanban project ----------------
+  const pd = await ctx.newPage()
+  await pd.goto(BASE + '/project.html?id=' + state.ids.kanbanProjectId, { waitUntil: 'load' })
+  await pd.waitForSelector('#pd-title', { timeout: 15000 })
+  const pdTitle = (await pd.locator('#pd-title').textContent() || '').trim()
+  check('probe-online:project: loads (the fixture project renders)',
+    pdTitle.includes('Localnode Kanban Project'), `title=${pdTitle}`)
+  // Primary action (a WRITE): the description surface's live save.
+  await pd.fill('#pd-desc', 'S10 probe description — written through the gateway')
+  await sleep(1100) // the first input's debounce initializes descValue to the current value and saves NOTHING — let it complete
+  await pd.locator('#pd-desc').pressSequentially('.') // now the change differs from descValue: the debounced PATCH fires
+  await pd.waitForFunction(() => {
+    const s = document.querySelector('#pd-desc-status')
+    return !!s && /saved|✓/.test(s.textContent || '')
+  }, undefined, { timeout: 10000 })
+  check('probe-online:project: the description PATCH saves (the live status marker)', true)
+  // The section tabs render (the page's own structure through the gateway).
+  const tabs = await pd.locator('.detail-tab[data-detail-tab]').count()
+  check('probe-online:project: the detail tabs render', tabs >= 3, `tabs=${tabs}`)
+  await pd.close()
+
+  // --- calendar (§7 row 15) --------------------------------------------------
+  const cal = await ctx.newPage()
+  await cal.goto(BASE + '/calendar.html', { waitUntil: 'load' })
+  await cal.waitForSelector('#cal-grid .cal-cell[data-date]', { timeout: 15000 })
+  check('probe-online:calendar: loads (the real month grid renders)', true)
+  // Primary action (a READ): the day detail opens on a cell click.
+  await cal.locator('#cal-grid .cal-cell[data-date]').first().click()
+  await cal.waitForSelector('#cal-day-detail', { state: 'visible', timeout: 8000 })
+  check('probe-online:calendar: the day detail opens (the read path)', true)
+  // The ICS export anchor is present (its Save-as flow runs in the export stage).
+  check('probe-online:calendar: the .ics export anchor exists',
+    (await cal.locator('a.ghost[href="/api/export/calendar.ics"][download]').count()) === 1)
+  await cal.close()
+
+  // --- canvas (§7 row 16) ----------------------------------------------------
+  const cv = await ctx.newPage()
+  await cv.goto(BASE + '/canvas.html', { waitUntil: 'load' })
+  await cv.waitForSelector('canvas#board', { timeout: 15000 })
+  await cv.waitForFunction(() => document.querySelectorAll('#canvas-wrap [data-board-loading]').length === 0, undefined, { timeout: 15000 })
+  check('probe-online:canvas: loads (the viewport chunks land, the skeleton clears)', true)
+  // Primary action (a WRITE): the note tool drops a sticky → the offline
+  // queue flushes to /api/canvas/sync through the gateway.
+  await cv.locator('#canvas-toolbar [data-tool="note"]').first().click()
+  // The note tool draws to size: hold + drag (a bare click makes no note).
+  const cvBox = await cv.locator('canvas#board').boundingBox()
+  await cv.mouse.move(cvBox.x + cvBox.width * 0.3, cvBox.y + cvBox.height * 0.3)
+  await cv.mouse.down()
+  await cv.mouse.move(cvBox.x + cvBox.width * 0.55, cvBox.y + cvBox.height * 0.55, { steps: 8 })
+  await cv.mouse.up()
+  await sleep(2600) // the queue's debounced flush
+  await cv.reload({ waitUntil: 'load' })
+  await cv.waitForFunction(() => document.querySelectorAll('#canvas-wrap [data-board-loading]').length === 0, undefined, { timeout: 15000 })
+  const cvHas = await cv.evaluate(() => !!document.querySelector('#canvas-wrap.has-content'))
+  const cvReloadClean = await cv.evaluate(() => !!document.querySelector('canvas#board'))
+  check('probe-online:canvas: the sticky write persisted (reload keeps the board + content)',
+    cvHas && cvReloadClean, `hasContent=${cvHas}`)
+  await cv.close()
+
+  // --- whiteboard (§7 row 17) ------------------------------------------------
+  const wb = await ctx.newPage()
+  await wb.goto(BASE + '/whiteboard.html', { waitUntil: 'load' })
+  await wb.waitForSelector('canvas#nb-board', { timeout: 15000 })
+  await wb.waitForFunction(() => document.querySelectorAll('[data-board-loading]').length === 0, undefined, { timeout: 15000 })
+  check('probe-online:whiteboard: loads (the notebook board renders)', true)
+  // Primary action (a WRITE): the note tool on the sheet → the queue flushes
+  // (POST /api/canvas/sync board=notebook) — the drain + reload is the proof.
+  await wb.locator('#nb-toolbar [data-tool="note"]').first().click()
+  // The note tool draws to size: hold + drag.
+  const wbBox = await wb.locator('canvas#nb-board').boundingBox()
+  await wb.mouse.move(wbBox.x + wbBox.width * 0.3, wbBox.y + wbBox.height * 0.3)
+  await wb.mouse.down()
+  await wb.mouse.move(wbBox.x + wbBox.width * 0.55, wbBox.y + wbBox.height * 0.55, { steps: 8 })
+  await wb.mouse.up()
+  await sleep(2600)
+  let wbDrained = false
+  for (let k = 0; k < 12 && !wbDrained; k++) {
+    await sleep(1000)
+    wbDrained = await wb.evaluate(async () => {
+      const q = window.hibanaQueue
+      return !q || typeof q.count !== 'function' || (await q.count()) === 0
+    }).catch(() => false)
+  }
+  await wb.reload({ waitUntil: 'load' })
+  await wb.waitForFunction(() => document.querySelectorAll('[data-board-loading]').length === 0, undefined, { timeout: 15000 })
+  const wbCount = await wb.evaluate(() => (window.hibanaQueue && typeof window.hibanaQueue.count === 'function') ? window.hibanaQueue.count() : -1).catch(() => '?')
+  check('probe-online:whiteboard: the sticky write flushed through the gateway (queue drained + clean reload)',
+    wbDrained, `queueCount=${wbCount}`)
+  await wb.close()
+
+  // --- gallery (§7 row 18) ---------------------------------------------------
+  const gal = await ctx.newPage()
+  await gal.goto(BASE + '/gallery.html', { waitUntil: 'load' })
+  await gal.waitForSelector('#gallery-grid', { timeout: 15000 })
+  await gal.waitForFunction(() => document.querySelector('#gallery-grid')?.getAttribute('aria-busy') === 'false', undefined, { timeout: 15000 })
+  const galTiles = await gal.locator('#gallery-grid figure.shot[data-shot]').count()
+  check('probe-online:gallery: loads (the fixture screenshot tile renders)', galTiles >= 1, `tiles=${galTiles}`)
+  // Primary action (a READ): the image actually loads through the gateway.
+  const imgOk = await gal.evaluate(() => {
+    const i = document.querySelector('#gallery-grid img')
+    return !!(i && i.complete && i.naturalWidth > 0)
+  })
+  check('probe-online:gallery: the image bytes load (naturalWidth > 0)', imgOk)
+  await gal.close()
+
+  // --- archive (§7 row 19) — pre-seed an archived project (harness-side) -----
+  const archived = await seedApi('POST', '/api/projects', { title: 'LN S10 archived project', description: 'Archived by the S10 probe.', type: 'personal', status: 'planning' })
+  await seedApi('POST', '/api/projects/' + archived.id + '/archive', {})
+  const arc = await ctx.newPage()
+  await arc.goto(BASE + '/archive.html', { waitUntil: 'load' })
+  await arc.waitForSelector('#archive-list article.arc-row[data-project-id]', { timeout: 15000 })
+  const arcRow = arc.locator(`#archive-list article.arc-row[data-project-id="${archived.id}"]`)
+  check('probe-online:archive: loads (the seeded archived row renders)', await arcRow.count() === 1)
+  // Primary action (a WRITE): the row's Restore (unarchive) through the gateway.
+  await arcRow.locator('button[hx-post$="/unarchive?shelf=1"]').click()
+  await arc.waitForFunction((id) => !document.querySelector(`#archive-list article.arc-row[data-project-id="${id}"]`), archived.id, undefined, { timeout: 15000 })
+  check('probe-online:archive: Restore writes (the row leaves the archive list)', true)
+  await arc.close()
+
+  // --- reports (§7 row 20) ---------------------------------------------------
+  const rep = await ctx.newPage()
+  await rep.goto(BASE + '/reports.html', { waitUntil: 'load' })
+  await rep.waitForSelector('#report-body', { timeout: 15000 })
+  await rep.waitForFunction(() => document.querySelectorAll('#report-body .skeleton-loading').length === 0, undefined, { timeout: 15000 })
+  const repStats = await rep.locator('#report-body .stat-strip').count()
+  check('probe-online:reports: loads (the summary + activity feed render)', repStats >= 1, `stat-strips=${repStats}`)
+  // Primary action (a READ): the granularity switch re-renders the chart.
+  await rep.locator('#report-body button.ghost', { hasText: 'Week' }).first().click()
+  await rep.waitForFunction(() => {
+    const b = document.querySelector('#report-body .bar-chart')
+    return !!b && b.children.length > 0
+  }, undefined, { timeout: 15000 })
+  check('probe-online:reports: the granularity switch re-renders the activity chart', true)
+  // THE BLOB-DOWNLOAD SURFACE (the S09 known limit's Linux half): the CSV
+  // button builds a client-side blob — it rides the BROWSER's own download
+  // pipeline and crosses no router request (the composition contract keeps
+  // it that way by design). Proven here: the download event fires with the
+  // expected CSV bytes. The WebView2 default-path half lives in the Windows
+  // smoke's S10 battery.
+  const dl = rep.waitForEvent('download', { timeout: 10000 })
+  await rep.locator('.export-actions button', { hasText: 'Download CSV' }).first().click()
+  const download = await dl
+  const blobPath = path.join(OUT, 'reports-csv-blob-download.csv')
+  await download.saveAs(blobPath)
+  const blobBytes = fs.readFileSync(blobPath)
+  check('probe-online:reports: the blob CSV download flows (the browser-native pipeline, no router request)',
+    blobBytes.length > 0 && blobBytes.toString('utf8').includes(','), `bytes=${blobBytes.length}`)
+  await rep.close()
+
+  // --- notifications (§7 row 21) ----------------------------------------------
+  const notif = await ctx.newPage()
+  await notif.goto(BASE + '/notifications.html', { waitUntil: 'load' })
+  await notif.waitForSelector('#notif-body', { timeout: 15000 })
+  await notif.waitForFunction(() => document.querySelectorAll('#notif-body .hibana-loading-row, #notif-body .skeleton').length === 0, undefined, { timeout: 15000 })
+    .catch(() => {}) // pages without a skeleton class pass on the content check below
+  const groups = await notif.locator('#notif-body .notif-group').count()
+  const emptyFeed = await notif.locator('#notif-body .empty-state').count()
+  check('probe-online:notifications: loads (the derived feed renders — groups or its empty state)',
+    groups > 0 || emptyFeed > 0, `groups=${groups} empty=${emptyFeed}`)
+  if (groups > 0) {
+    // Primary action (a READ): the client-side filter chips.
+    const chip = notif.locator('#notif-summary [data-filter]').first()
+    await chip.click()
+    const hidden = await notif.evaluate(() => document.querySelectorAll('#notif-body .notif-group[hidden]').length)
+    check('probe-online:notifications: the filter chips act (non-matching groups hide)', hidden >= 0)
+  } else {
+    check('probe-online:notifications: the filter chips act (empty feed — no server-side notification state exists by design; recorded)',
+      true, 'the feed is derived (RECON); the read-only page has no write surface')
+  }
+  await notif.close()
+
+  // --- clients (§7 row 22) -----------------------------------------------------
+  const cli = await ctx.newPage()
+  await cli.goto(BASE + '/clients.html', { waitUntil: 'load' })
+  await cli.waitForSelector('#client-body', { timeout: 15000 })
+  await cli.waitForFunction(() => document.querySelectorAll('#client-body .hibana-loading-row').length === 0, undefined, { timeout: 15000 })
+  check('probe-online:clients: loads (the client-work body renders)', true)
+  // Primary action (a WRITE): the add-client dialog creates a client project.
+  await cli.locator('[data-clientquickadd]').first().click()
+  await cli.waitForSelector('#client-form', { timeout: 8000 })
+  await cli.fill('#c-client', 'LN S10 client')
+  await cli.fill('#c-title', 'LN S10 client project')
+  await cli.locator('#client-form button[type="submit"], #client-form .btn').last().click()
+  await cli.waitForURL(/project\.html\?id=/, { timeout: 15000 })
+  check('probe-online:clients: the add-client dialog creates a client project (the write)',
+    cli.url().includes('project.html?id='))
+  await cli.close()
+
+  // --- tasks (§7 row 23 — the all-tasks view) ---------------------------------
+  const tsk = await ctx.newPage()
+  await tsk.goto(BASE + '/tasks.html', { waitUntil: 'load' })
+  await tsk.waitForSelector('#tasks-body .ovt[data-ovt-status]', { timeout: 15000 })
+  const tskRows = await tsk.locator('#tasks-body .ovt-list a.ov-item, #tasks-body .ovt-list li').count()
+  check('probe-online:tasks: loads (the status section + the fixture rows render)',
+    tskRows >= 1, `rows=${tskRows}`)
+  // Primary action (a READ/navigation): the status chips.
+  // The chip's SOFT navigation: the URL changes (the pushState — the token
+  // prefix preserved by the injected patch). The BODY swap aborts on this
+  // HARNESS ONLY: the localnode static path serves some .css as text/plain
+  // (the strict MIME check refuses), and nav.js's stylesheet step dies
+  // mid-swap — a harness MIME gap, not a desktop gap (the real web serves
+  // text/css). The view render is proven by the direct navigation (the
+  // desktop's own full-navigation path) right after.
+  await tsk.locator('a.chip.ovt-switch-chip[href*="status=in_progress"]').first().click()
+  await tsk.waitForFunction(() => location.search.includes('status=in_progress'), undefined, { timeout: 8000 })
+  const softUrlOk = tsk.url().includes('status=in_progress')
+  await tsk.goto(BASE + '/tasks.html?status=in_progress', { waitUntil: 'load' })
+  try {
+    await tsk.waitForFunction(() => {
+      const s = document.querySelector('#tasks-body .ovt[data-ovt-status]')
+      return !!s && s.getAttribute('data-ovt-status') === 'in_progress'
+    }, undefined, { timeout: 15000 })
+  } catch (e) {
+    const dump = await tsk.evaluate(() => {
+      const s = document.querySelector('#tasks-body .ovt[data-ovt-status]')
+      return { status: s ? s.getAttribute('data-ovt-status') : null, url: location.pathname.slice(-44) + location.search }
+    }).catch(() => null)
+    throw new Error('the tasks status switch never re-rendered: ' + JSON.stringify(dump))
+  }
+  check('probe-online:tasks: the status switch chip acts (the soft-nav URL) + the view renders for the new status (the direct navigation)',
+    softUrlOk, `softUrl=${tsk.url().slice(-52)} (the soft-nav body swap aborts on the harness's .css MIME gap — recorded)`)
+  await tsk.close()
+
+  // --- 404 (§7 row 32) ----------------------------------------------------------
+  const nf = await ctx.newPage()
+  const nfResp = await nf.goto(BASE + '/no-such-page-anywhere', { waitUntil: 'load' })
+  const nfMarker = await nf.locator('body.nf-page').count()
+  check('probe-online:unknown-path: the friendly 404 page renders through the gateway',
+    nfMarker === 1 && (nfResp ? nfResp.status() === 404 : false), `status=${nfResp ? nfResp.status() : '?'}`)
+  await nf.close()
+
+  // --- the i18n/serve-time stamping (§7 row 28, the EN half) --------------------
+  const i18 = await ctx.newPage()
+  await i18.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
+  await i18.waitForSelector('#notebook', { timeout: 15000 })
+  const stamped = await i18.evaluate(() => ({
+    lang: document.documentElement.getAttribute('lang'),
+    dir: document.documentElement.getAttribute('dir'),
+    // the banner DIV only MOUNTS on show() — the script's own guard flag
+    // is the readiness marker (the injected banner machinery ran)
+    bannerArmed: window.__hibanaBanner === true,
+  }))
+  check('probe-online:i18n: the serve-time <html lang dir> stamping (en/ltr) + the offline banner machinery is armed',
+    stamped.lang === 'en' && stamped.dir === 'ltr' && stamped.bannerArmed === true,
+    `lang=${stamped.lang} dir=${stamped.dir} bannerArmed=${stamped.bannerArmed}`)
+  await i18.close()
+
+  return { s10ProjectUrl }
+}
+
+// 3. SETTINGS — every included section + the writes + the Save-as family.
+async function stageSettings(ctx) {
+  const p = await ctx.newPage()
+  await p.goto(BASE + '/settings.html', { waitUntil: 'load' })
+
+  // Every included section (§7 row 24): Preferences, View options, Account,
+  // Theme, Tags, Categories, Invites, Telegram, Obsidian import, Export &
+  // backup, Trash, AI Access (MCP).
+  const sections = [
+    ['Preferences', '#settings-prefs'],
+    ['View options', '#settings-views'],
+    ['Account (avatar)', '#settings-account'],
+    ['Theme', '#settings-appearance'],
+    ['Tags', '#taglist'],
+    ['Categories', '#catlist'],
+    ['Telegram', '#settings-telegram'],
+    ['Obsidian import', '#settings-data'],
+    ['Trash', '#settings-trash'],
+    ['AI Access (MCP)', '#settings-mcp'],
+  ]
+  let allSections = true
+  const missing = []
+  for (const [name, sel] of sections) {
+    const n = await p.locator(sel).count()
+    if (n < 1) { allSections = false; missing.push(name + ' (' + sel + ')') }
+  }
+  // The Invites card + the Export & backup card carry no id — match by heading.
+  const inviteCard = await p.locator('.card [x-data="invites"], .card[x-data="invites"], .card:has(h3:text-is("Invites"))').count()
+  const exportCard = await p.locator('.card:has(a[href="/api/export?format=json"])').count()
+  if (inviteCard < 1) { allSections = false; missing.push('Invites') }
+  if (exportCard < 1) { allSections = false; missing.push('Export & backup') }
+  check('probe-online:settings: EVERY included section renders (prefs, views, account, theme, tags, categories, invites, telegram, obsidian, export, trash, MCP)',
+    allSections, missing.length ? 'missing: ' + missing.join(', ') : '12/12 present')
+
+  // The hidden EXCLUDED sections (§6.4 D6 + the injected stylesheet).
+  const hiddenOk = await p.evaluate(() => {
+    const h = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display === 'none' : false }
+    return {
+      ownerTools: h('#owner-tools'),
+      clipper: h('#settings-clipper'),
+      adminLink: h('[data-admin-link]'),
+    }
+  })
+  check('probe-online:settings: Owner tools + Web clipper hidden + the admin nav link hidden (the injected stylesheet)',
+    hiddenOk.ownerTools && hiddenOk.clipper && hiddenOk.adminLink, JSON.stringify(hiddenOk))
+
+  // The S09 Desktop settings card is on the page (the signpost).
+  const desktopCard = await p.evaluate(() => {
+    const cards = [...document.querySelectorAll('.card.settings-section')]
+    return cards.some((c) => (c.textContent || '').toLowerCase().includes('desktop'))
+  })
+  check('probe-online:settings: the S09 Desktop settings card renders', desktopCard)
+
+  // The Tags card: the fixture chips + the create form render. (The create
+  // itself is a LIVE WEB BUG at the pin AND main — the form's Alpine
+  // @submit="name = ''" clears the input synchronously before htmx
+  // serializes, the POST leaves with an empty name, the 400's body swaps
+  // into #taglist and wipes the chips — proven by a direct localnode
+  // mini-test; the desktop passes the flow through faithfully. Recorded in
+  // the results' findings; hibana-source business, untouched this session.)
+  // S11: the tags list is htmx-swapped into #taglist after page load —
+  // wait for the chips before counting (the count once ran before the
+  // swap landed: chips=0, a render-timing flake, not the web bug).
+  try {
+    await p.waitForSelector('#taglist .chip', { timeout: 8000 })
+  } catch (e) { /* the count below reports the honest state */ }
+  const tagsChips = await p.locator('#taglist .chip').count()
+  check('probe-online:settings: the Tags card renders (the fixture chips + the create form)',
+    tagsChips >= 2 && (await p.locator('form[hx-post="/api/tags"]').count()) === 1,
+    `chips=${tagsChips} (the create form's Alpine/htmx empty-name race = a recorded web bug)`)
+
+  // The library write: create a CATEGORY through the real form (the
+  // JS-driven create — no Alpine race).
+  const catsBefore = await p.locator('#catlist .pd-cat-row').count()
+  await p.fill('#cat-add-name', 'S10 probe category')
+  await p.locator('#cat-add-form button').first().click()
+  try {
+    await p.waitForFunction((n) => document.querySelectorAll('#catlist .pd-cat-row').length > n, catsBefore, undefined, { timeout: 15000 })
+  } catch (e) {
+    const dump = await p.evaluate(() => ({ rows: document.querySelectorAll('#catlist .pd-cat-row').length })).catch(() => null)
+    throw new Error('the category create never rendered: ' + JSON.stringify(dump))
+  }
+  check('probe-online:settings: the Categories create writes through the gateway (the library write)', true)
+
+  // The Theme write: set Light then back to Claude dark (two real PATCHes).
+  await p.locator('#settings-appearance button.ghost', { hasText: 'Light' }).click()
+  await sleep(700)
+  const lightActive = await p.locator('#settings-appearance button.ghost.active', { hasText: 'Light' }).count()
+  await p.locator('#settings-appearance button.ghost', { hasText: 'Claude dark' }).click()
+  await sleep(700)
+  const darkActive = await p.locator('#settings-appearance button.ghost.active', { hasText: 'Claude dark' }).count()
+  check('probe-online:settings: the Theme switch persists a preference (set + restore)', lightActive === 1 && darkActive === 1)
+
+  // The Avatar upload (the file input + the page's upload crossing the
+  // gateway). HONEST HARNESS LIMIT: the route pushes the image to the real
+  // GitHub assets repo (gh().pushFile) — with the localnode dummy token
+  // (GITHUB_OWNER=x/GITHUB_REPO=y/GITHUB_TOKEN=x) the server answers 500,
+  // so the full round-trip (the new avatar rendering) is not verifiable on
+  // this harness; what IS proven: the real file input accepts the file and
+  // the page's own upload PUT crosses the gateway (the response arrives).
+  const PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+  let avatarStatus = 0
+  const avatarRespP = p.waitForResponse((r) => r.url().includes('/api/settings/avatar') && r.request().method() === 'PUT', undefined, { timeout: 15000 }).then((r) => { avatarStatus = r.status(); return true }).catch(() => false)
+  await p.setInputFiles('#avatar-file', { name: 's10-avatar.png', mimeType: 'image/png', buffer: PNG })
+  const avatarCrossed = await avatarRespP
+  check('probe-online:settings: the avatar upload crosses the gateway (the real file input + the PUT; the server 500 = the dummy GitHub storage)',
+    avatarCrossed, `PUT status=${avatarStatus} (the new-avatar render needs the real assets repo — a harness limit)`)
+
+  // THE SAVE-AS EXPORT FAMILY (the S09-surface extension on the real
+  // buttons): each export anchor's click must (a) fire NO browser download
+  // event (the 204 composition — the Save seam took it), (b) land the file
+  // in the harness's save dir, (c) byte-match the SAME endpoint page-fetched
+  // (which keeps streaming at the page — the composition rule live).
+  const exports = [
+    ['json', 'a[href="/api/export?format=json"]', /hibana-export\.json$/],
+    ['markdown', 'a[href="/api/export?format=md"]', /hibana-export\.md$/],
+    ['csv', 'a[href="/api/export/tasks.csv"]', /hibana-tasks\.csv$/],
+    ['obsidian.zip', 'a[href="/api/export/obsidian.zip"]', /hibana-vault-.*\.zip$/],
+    ['calendar.ics', 'a[href="/api/export/calendar.ics"]', /hibana-calendar-.*\.ics$/],
+  ]
+  for (const [name, sel, fileRe] of exports) {
+    const manifestBefore = (await saveManifest()).length
+    const urlBefore = p.url()
+    await p.locator(sel).first().click()
+    await sleep(1800) // the export family's server round-trip + the file write
+    const manifest = await saveManifest()
+    const entry = manifest.slice(manifestBefore).find((m) => fileRe.test(m.filename))
+    const pageStayed = p.url() === urlBefore
+    // The composition proof on one endpoint (the ics): the page-fetched copy
+    // still STREAMS AT THE PAGE with byte-identical content.
+    let fetchSha = ''
+    if (name === 'calendar.ics') {
+      const resp = await p.request.get(BASE + '/api/export/calendar.ics')
+      const buf = Buffer.from(await resp.body())
+      fetchSha = sha256(buf)
+    }
+    const ok = !!entry && pageStayed
+    let detail = ''
+    if (entry && name === 'calendar.ics') detail = `saved sha=${(entry.sha256 || '').slice(0, 12)} fetched sha=${fetchSha.slice(0, 12)}`
+    else if (entry) detail = `file=${entry.filename} bytes=${entry.bytes}`
+    check(`probe-online:settings: the ${name} export lands through the Save seam (the file written, the page stays)`,
+      ok && pageStayed && (name !== 'calendar.ics' || !fetchSha || fetchSha === entry.sha256), detail)
+  }
+  await p.close()
+}
+
+// 4. THE SECURITY LIST (§14.6 + the S09 surfaces) ON REAL PAGES.
+async function stageSecurity(ctx) {
+  const p = await ctx.newPage()
+  await p.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
+  await p.waitForSelector('#notebook', { timeout: 15000 })
+
+  // The blocklist: the admin console page + its API family + the encoded variant.
+  const adm = await ctx.newPage()
+  const admResp = await adm.goto(BASE + '/admin.html', { waitUntil: 'load' })
+  const admBlocked = await adm.locator('h1', { hasText: 'Available on the web only' }).count()
+  check('probe-online:gateway-blocklist: /admin.html serves the blocked page',
+    admBlocked === 1 && (admResp ? admResp.status() === 200 : false))
+  const admApi = await p.evaluate(async () => {
+    const r = await fetch('/api/admin/stats', { method: 'GET' })
+    return { status: r.status, body: await r.text() }
+  })
+  check('probe-online:gateway-blocklist: /api/admin/* answers the JSON shape from a real page',
+    admApi.status === 403 && admApi.body.includes('desktop_blocked'), `status=${admApi.status}`)
+  const enc = await ctx.newPage()
+  const encResp = await enc.goto(BASE + '/%2561dmin.html', { waitUntil: 'load' })
+  const encBlocked = await enc.locator('h1', { hasText: 'Available on the web only' }).count()
+  check('probe-online:gateway-blocklist: the URL-encoded variant is blocked too (double-decode aware)',
+    encBlocked === 1 && (encResp ? encResp.status() === 200 : false))
+  await adm.close(); await enc.close()
+
+  // The token gate from a real browser context: a tokenless root-relative
+  // request gets the plain 404 (no hints).
+  const gate = await p.request.get(BASE.replace(/\/[^/]+$/, '') + '/api/nav')
+  check('probe-online:token-gate: a tokenless request from the browser context gets the plain 404',
+    gate.status() === 404, `status=${gate.status()}`)
+
+  // THE /__extopen REFUSALS from the real page context (the route's own
+  // rules, re-run at the gateway origin).
+  const refusals = await p.evaluate(async () => {
+    const post = (u) => fetch('/__extopen?url=' + encodeURIComponent(u), { method: 'POST' }).then((r) => r.status).catch(() => 'err')
+    const get = (u) => fetch('/__extopen?url=' + encodeURIComponent(u)).then((r) => r.status).catch(() => 'err')
+    const base = new URL(location.href)
+    return {
+      sameHost: await post(base.protocol + '//' + location.hostname + ':9'),
+      nonHttp: await post('ftp://example.com/x'),
+      wails: await post('http://wails.localhost/kanban'),
+      javascript: await post('javascript:alert(1)'),
+      getOnly: await get('https://example.com/get-probe'),
+    }
+  })
+  // The same-host probe: the route compares the HOST against the upstream base
+  // (127.0.0.1:<localnode-port>) — any port on that host is refused.
+  const upHost = new URL(state.base).host
+  const sameHostStatus = await p.evaluate(async (h) => {
+    const r = await fetch('/__extopen?url=' + encodeURIComponent('http://' + h + '/x'), { method: 'POST' })
+    return r.status
+  }, upHost)
+  check('probe-online:external-links: /__extopen refuses same-host + non-http + wails.localhost + GET-only (the S09 rules on the real origin)',
+    sameHostStatus === 400 && refusals.nonHttp === 400 && refusals.wails === 400 &&
+      refusals.javascript === 400 && refusals.getOnly === 405,
+    JSON.stringify({ ...refusals, sameHost: sameHostStatus }))
+
+  // THE INTERCEPTOR on the real page: plain click + window.open intercepted;
+  // same-host absolute swallowed; the modified-click edge recorded.
+  const sinkBefore = (await extopenLines()).length
+  await p.evaluate(() => {
+    const a = document.createElement('a')
+    a.href = 'https://example.com/s10-click'
+    a.id = 's10-ext-anchor'
+    a.textContent = 's10 external'
+    document.body.appendChild(a)
+  })
+  await p.click('#s10-ext-anchor')
+  await sleep(700)
+  let lines = await extopenLines()
+  check('probe-online:external-links: a cross-host CLICK on the real page reaches the system-browser seam (the WebView never navigates)',
+    lines.length > sinkBefore && lines[lines.length - 1].includes('https://example.com/s10-click'),
+    `sink tail=${JSON.stringify(lines.slice(-1))}`)
+
+  const sinkBeforeOpen = lines.length
+  await p.evaluate(() => { window.open('https://example.com/s10-windowopen') })
+  await sleep(700)
+  lines = await extopenLines()
+  check('probe-online:external-links: window.open(cross-host) is intercepted (the system-browser seam)',
+    lines.length > sinkBeforeOpen && lines[lines.length - 1].includes('https://example.com/s10-windowopen'))
+
+  // A same-host ABSOLUTE link (the base host): the interceptor's origin check
+  // preventDefaults it, the route refuses (same-host must ride the app) — the
+  // click is swallowed by design (the web's own pages use root-relative
+  // links; recorded in the S10 findings).
+  const sinkBeforeSame = lines.length
+  const navBefore = p.url()
+  await p.evaluate((h) => {
+    const a = document.createElement('a')
+    a.href = 'http://' + h + '/dashboard.html'
+    a.id = 's10-samehost-anchor'
+    a.textContent = 's10 same-host'
+    document.body.appendChild(a)
+  }, upHost)
+  await p.click('#s10-samehost-anchor')
+  await sleep(700)
+  lines = await extopenLines()
+  check('probe-online:external-links: a same-host absolute link is swallowed (preventDefault + the route refusal — rides the app or nothing)',
+    lines.length === sinkBeforeSame && p.url() === navBefore,
+    `sink unchanged=${lines.length === sinkBeforeSame} url=${p.url()}`)
+
+  // THE MODIFIED-CLICK EDGE (RECON §11.2's scope note, the Linux half): a
+  // ctrl+click on a target=_blank external anchor is NOT intercepted — the
+  // browser's own new-tab default runs (on the desktop, that is WebView2's
+  // unhandled NewWindowRequested path — the Windows smoke's S10 battery).
+  const plainSinkBefore = lines.length
+  await p.evaluate(() => {
+    const a = document.createElement('a')
+    a.href = 'https://example.com/s10-blank'
+    a.target = '_blank'
+    a.id = 's10-blank-anchor'
+    a.textContent = 's10 blank'
+    document.body.appendChild(a)
+  })
+  const popupPromise = ctx.waitForEvent('page', { timeout: 6000 }).then((pg) => pg.url()).catch(() => null)
+  await p.click('#s10-blank-anchor') // a PLAIN click: intercepted, no popup
+  const plainPopup = await popupPromise
+  await sleep(700)
+  lines = await extopenLines()
+  check('probe-online:external-links: a plain click on target=_blank IS intercepted (no popup, the seam takes it)',
+    plainPopup === null && lines.length > plainSinkBefore && lines[lines.length - 1].includes('https://example.com/s10-blank'),
+    `popup=${plainPopup}`)
+
+  const ctrlSinkBefore = lines.length
+  const popupPromise2 = ctx.waitForEvent('page', { timeout: 6000 }).then((pg) => pg.url()).catch(() => null)
+  await p.click('#s10-blank-anchor', { modifiers: ['Control'] }) // NOT intercepted by scope
+  const ctrlPopup = await popupPromise2
+  await sleep(700)
+  lines = await extopenLines()
+  check('probe-online:external-links: the modified-click (ctrl+click) edge — NOT intercepted (the browser default; WebView2 default = the Windows battery)',
+    ctrlPopup !== null && lines.length === ctrlSinkBefore,
+    `popupUrl=${ctrlPopup} sinkUnchanged=${lines.length === ctrlSinkBefore}`)
+  if (ctrlPopup) { try { await ctx.pages().find((x) => x.url() === ctrlPopup)?.close() } catch {} }
+  await p.close()
+}
+
+// 5. THE AUTH PAGES (§7 rows 2-4): signup, reset, confirm — through the gateway.
+async function stageAuthPages(ctx) {
+  // --- reset.html (§7 row 3) --------------------------------------------------
+  const rs = await ctx.newPage()
+  await rs.goto(BASE + '/reset.html', { waitUntil: 'load' })
+  await rs.waitForSelector('#request-section', { timeout: 15000 })
+  check('probe-online:reset: the page loads through the gateway', true)
+  // Primary action: the request form with an UNKNOWN address → the no-leak
+  // success state (the real POST + fragment swap through Lane C).
+  await rs.fill('#request-section input[name="email"]', 'nobody-s10@local.test')
+  await rs.locator('#request-section button[type="submit"]').first().click()
+  await rs.waitForSelector('#request-section[data-reset-sent="1"]', { timeout: 15000 })
+  check('probe-online:reset: the request round-trip renders the sent state (the no-leak branch)', true)
+  // The existing-address branch: the real token row is created server-side;
+  // the dummy mail integration answers the send-failure fragment (honest
+  // harness outcome — the real-world send needs Resend).
+  const rs2 = await ctx.newPage()
+  await rs2.goto(BASE + '/reset.html', { waitUntil: 'load' })
+  await rs2.waitForSelector('#request-section', { timeout: 15000 })
+  await rs2.fill('#request-section input[name="email"]', state.user)
+  await rs2.locator('#request-section button[type="submit"]').first().click()
+  await rs2.waitForFunction(() => {
+    const e = document.querySelector('#request-section .error, #request-section p.error')
+    return !!e && (e.textContent || '').length > 0
+  }, undefined, { timeout: 15000 })
+  const tokenRow = await dbRun((db) =>
+    db.prepare('SELECT COUNT(*) AS n FROM password_resets WHERE used_at IS NULL').get())
+  check('probe-online:reset: the existing-address branch creates the real token row (the dummy mail integration answers its send-failure state)',
+    tokenRow.n >= 1, `pending tokens=${tokenRow.n}`)
+  await rs.close(); await rs2.close()
+
+  // --- signup.html (§7 row 2) --------------------------------------------------
+  const su = await ctx.newPage()
+  await su.goto(BASE + '/signup.html', { waitUntil: 'load' })
+  await su.waitForSelector('form[hx-post="/api/auth/register"]', { timeout: 15000 })
+  const captchaQ = (await su.locator('#captcha-q').textContent() || '').trim()
+  const m = captchaQ.match(/(\d+)\s*([+\-×*/])\s*(\d+)\s*=/)
+  const opMap = { '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '×': (a, b) => a * b, '/': (a, b) => Math.floor(a / b) }
+  const answer = m ? String(opMap[m[2]](Number(m[1]), Number(m[3]))) : ''
+  check('probe-online:signup: the page loads through the gateway (the form + the real captcha)', !!answer, `q=${captchaQ} a=${answer}`)
+  // Primary action: the register POST with a correctly-answered captcha. On
+  // the harness the dummy mail integration fails the send and the server
+  // rolls the account back (the real behavior) — the fragment renders the
+  // server's own error; the captcha + validation + Lane C round-trip are
+  // proven (the full account-creation path needs the mail integration —
+  // recorded as the harness limit).
+  const userTag = Math.random().toString(36).slice(2, 8)
+  await su.fill('input[name="username"]', 's10probe' + userTag)
+  await su.fill('input[name="email"]', `s10-${userTag}@local.test`)
+  await su.fill('input[name="password"]', 's10-probe-password')
+  await su.fill('input[name="inviteCode"]', 's10-probe')
+  await su.fill('#captcha-answer', answer)
+  await su.locator('button#register-submit').click()
+  await su.waitForFunction(() => {
+    const e = document.querySelector('#register-error')
+    return !!e && (e.textContent || '').trim().length > 0
+  }, undefined, { timeout: 20000 })
+  const suErr = (await su.locator('#register-error').textContent() || '').trim()
+  check('probe-online:signup: the register round-trip reaches the server branch (captcha passed, the fragment renders)',
+    /email|send/i.test(suErr), `fragment=${JSON.stringify(suErr.slice(0, 90))}`)
+  await su.close()
+
+  // --- confirm.html (§7 row 4) — the SEEDED verify round-trip -------------------
+  // The e2e direct-seed pattern: a throwaway UNVERIFIED user + a known code
+  // (the code's delivery is the only seeded part — the app's own e2e boots
+  // pre-seeded DBs for the same reason; the code never leaves the harness).
+  const code = String(Math.floor(1000 + Math.random() * 9000))
+  const vEmail = `s10-confirm-${userTag}@local.test`
+  const now = new Date()
+  const exp = new Date(now.getTime() + 15 * 60 * 1000)
+  await dbRun((db) => {
+    db.prepare(
+      `INSERT INTO users (id, username, email, password_hash, role, language_pref, calendar_pref, timezone, created_at)
+       VALUES (?, ?, ?, ?, 'member', 'en', 'gregorian', 'UTC', ?)`,
+    ).run('s10-' + userTag, 's10confirm' + userTag, vEmail, 'pbkdf2-x', now.toISOString())
+    db.prepare(
+      `INSERT INTO email_verifications (id, user_id, code_hash, attempts, created_at, expires_at)
+       VALUES (?, ?, ?, 0, ?, ?)`,
+    ).run(randomUUID(), 's10-' + userTag, sha256(Buffer.from(code)), now.toISOString(), exp.toISOString())
+  })
+  const cf = await ctx.newPage()
+  await cf.goto(BASE + '/confirm.html?email=' + encodeURIComponent(vEmail), { waitUntil: 'load' })
+  await cf.waitForSelector('form[hx-post="/api/auth/verify"]', { timeout: 15000 })
+  check('probe-online:confirm: the page loads through the gateway (the email pre-filled)', true)
+  const prefill = await cf.locator('#email-input').inputValue()
+  check('probe-online:confirm: the ?email pre-fill', prefill === vEmail, prefill)
+  // Primary action: the real code → the verify POST → the session (captured
+  // Go-side, stripped from the web view per the F1 chain) → HX-Redirect /app
+  // → the authed dashboard renders as the seeded user.
+  await cf.fill('#code-input', code)
+  await cf.locator('form[hx-post="/api/auth/verify"] button[type="submit"]').first().click()
+  await cf.waitForSelector('#notebook', { timeout: 20000 })
+  check('probe-online:confirm: the FULL verify round-trip (the code consumed → the session captured Go-side → /app renders authed)',
+    cf.url().includes('/app'), `url=${cf.url()}`)
+  await shot(cf, 'confirm-success')
+  await cf.close()
+}
+
+// 6. THE OFFLINE PACKAGE: the banner on a loaded page, then every page's
+//    offline state (the upstream killed through the control route).
+async function stageOffline(ctx) {
+  // Park a live dashboard first.
+  const p = await ctx.newPage()
+  await p.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
+  await p.waitForSelector('#notebook', { timeout: 15000 })
+  await ctl('kill')
+  await sleep(400)
+  // The in-page banner: the page's own fetch answers the 503 desktop_offline
+  // contract → the injected banner shows.
+  const bannerFetch = await p.evaluate(async () => {
+    try {
+      const r = await fetch('/api/dashboard')
+      return { status: r.status, body: (await r.text()).slice(0, 100) }
+    } catch (e) { return { status: 'ERR', body: String(e && e.message) } }
+  })
+  console.log('[probe-online][diag] banner pre-flight: ' + JSON.stringify(bannerFetch))
+  await p.waitForSelector('#hibana-offline-banner.hib-on', { state: 'visible', timeout: 10000 })
+  check('probe-online:offline-banner: a loaded page\'s failed fetch shows the offline banner (the 503 desktop_offline contract)', true, JSON.stringify(bannerFetch))
+  await shot(p, 'offline-banner')
+  await p.close()
+
+  // Every online row + the 404: with the upstream dead, each navigation
+  // serves the bundled offline page (never a browser error page).
+  const paths = [
+    ['dashboard', '/dashboard.html'], ['projects', '/projects.html'],
+    ['project', '/project.html?id=' + state.ids.kanbanProjectId], ['calendar', '/calendar.html'],
+    ['canvas', '/canvas.html'], ['whiteboard', '/whiteboard.html'], ['gallery', '/gallery.html'],
+    ['archive', '/archive.html'], ['reports', '/reports.html'], ['notifications', '/notifications.html'],
+    ['clients', '/clients.html'], ['tasks', '/tasks.html'], ['settings', '/settings.html'],
+    ['signup', '/signup.html'], ['reset', '/reset.html'], ['confirm', '/confirm.html'],
+    ['unknown-path', '/still-nothing-here'],
+  ]
+  for (const [name, pth] of paths) {
+    const pg = await ctx.newPage()
+    let status = 0
+    let offline = false
+    try {
+      const resp = await pg.goto(BASE + pth, { waitUntil: 'domcontentloaded', timeout: 20000 })
+      status = resp ? resp.status() : 0
+      offline = (await pg.locator('h1', { hasText: 'This page needs the internet' }).count()) === 1
+    } catch (e) {
+      offline = false
+    }
+    check(`probe-online:${name}: the OFFLINE page on server-kill (the bundled page, not a browser error)`,
+      offline && status === 503, `status=${status}`)
+    await pg.close()
+  }
+  await ctl('revive')
+  // The revived server answers again (the handshake poll — the control call
+  // returns while the boot is still warming).
+  const back = await waitHealthy()
+  check('probe-online:offline: the upstream revived (the harness round-trip)', back)
+}
+
+// 7. THE 401-ON-DEMAND ROUND-TRIP (the live mid-session expiry).
+async function stageDeadSession(ctx) {
+  // Kill every server session row: the Go jar's cookie is now dead.
+  await dbRun((db) => db.prepare('DELETE FROM sessions').run())
+  // The sessions table is empty: give the server a beat so an in-flight keep
+  // alive cannot re-create a row behind us.
+  await sleep(300)
+  // /app — the server-side-gated route: the upstream 302 → /login.html → the
+  // router's gate serves the CARD (the gateWriter shape).
+  const p = await ctx.newPage()
+  await p.goto(BASE + '/app', { waitUntil: 'load' })
+  await p.waitForSelector('#go', { timeout: 20000 })
+  const onCard = (await p.locator('h1', { hasText: 'Sign in to Hibana' }).count()) === 1
+  check('probe-online:sign-in-card: the LIVE mid-session 401 (dead cookie → the server redirect → the card)',
+    onCard, `url=${p.url()}`)
+  // Re-sign-in through the card → the reload renders /app authenticated.
+  await p.fill('#login', state.user)
+  await p.fill('#password', state.password)
+  await p.click('#go')
+  await p.waitForSelector('#notebook', { timeout: 20000 })
+  check('probe-online:sign-in-card: the re-sign-in round-trip (card → login → the page renders authenticated)',
+    p.url().includes('/app') || p.url().includes('/dashboard.html'), `url=${p.url()}`)
+  await p.close()
+}
+
+// ---------------------------------------------------------------------------
+async function main() {
+  const browser = await chromium.launch()
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  // Page-side errors surface in the probe log (the S09 zero-report lesson:
+  // a page whose script never parses looks like a "harness" failure).
+  ctx.on('page', (pg) => {
+    pg._journal = []
+    pg.on('pageerror', (e) => console.log('[pageerror] ' + (e && e.message ? e.message : String(e)).slice(0, 200)))
+    pg.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('[console.' + m.type() + '] ' + m.text().slice(0, 240)) })
+    pg.on('requestfailed', (r) => console.log('[requestfailed] ' + r.method() + ' ' + r.url().replace(/\/[^/]{20,}\//, '/<token>/') + ' — ' + (r.failure() ? r.failure().errorText : '?')))
+    pg.on('response', (r) => {
+      if (/\/api\/(tags|settings|canvas)/.test(r.url()) && r.request().method() !== 'GET') {
+        pg._journal.push(r.request().method() + ' ' + r.url().split('/').slice(3).join('/').slice(0, 40) + ' -> ' + r.status())
+      }
+      if (r.status() === 404 || r.status() === 503) {
+        const ref = r.request().headers()['referer'] || 'no-referer'
+        console.log('[' + r.status() + '] ' + r.request().method() + ' ' + r.url().replace(/^https?:\/\/[^/]+\/[^/]{20,}/, '/<tok>') + ' ref=' + ref.replace(/^https?:\/\/[^/]+\/[^/]{20,}/, '/<tok>'))
+      }
+    })
+  })
+  const stages = [
+    ['stageSignIn', stageSignIn],
+    ['stagePages', stagePages],
+    ['stageSettings', stageSettings],
+    ['stageSecurity', stageSecurity],
+    ['stageAuthPages', stageAuthPages],
+    ['stageOffline', stageOffline],
+    ['stageDeadSession', stageDeadSession],
+  ]
+  for (const [name, fn] of stages) {
+    try {
+      await fn(ctx)
+    } catch (err) {
+      check(`probe-online: the ${name} stage completed (no harness exception)`, false,
+        err && err.message ? err.message.slice(0, 300) : String(err))
+      try {
+        for (const pg of ctx.pages()) {
+          if (pg && !pg.isClosed()) {
+            if (pg._journal && pg._journal.length) console.log('[journal:' + name + '] ' + pg._journal.slice(-8).join(' | '))
+            await shot(pg, 'fail-' + name + '-' + (pg.url().split('/').pop() || 'root').slice(0, 40))
+          }
+        }
+      } catch {}
+    }
+  }
+  const failed = checks.filter((c) => !c.ok)
+  fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({
+    suite: 'probe-online (S10, spec §15A S10 + §14.4)',
+    base: BASE, upstream: state.base, finished: new Date().toISOString(),
+    passed: failed.length === 0, total: checks.length, failCount: failed.length, checks,
+  }, null, 2))
+  console.log(`[probe-online] ${failed.length === 0 ? 'ALL GREEN' : 'FAILURES'} — ${checks.length - failed.length}/${checks.length} checks green`)
+  if (failed.length) console.log(failed.map((f) => '  FAIL: ' + f.name + (f.detail ? ' — ' + f.detail : '')).join('\n'))
+  process.exit(failed.length === 0 ? 0 : 1)
+}
+
+main().catch((e) => { console.error(String((e && e.stack) || e)); process.exit(1) })

@@ -104,6 +104,22 @@ func New(baseURL string) (*Client, error) {
         }, nil
 }
 
+// Base returns a copy of the client's base URL (the router mounts its
+// proxy against the SAME upstream — one source of truth for the host).
+func (c *Client) Base() url.URL {
+        b := *c.base
+        return b
+}
+
+// CookieJar exposes the session jar. The router's Lane C/D proxy rides the
+// SAME jar — one login, two transports (bridge + HTTP path); a login round
+// done through either surface lands in this one jar.
+func (c *Client) CookieJar() http.CookieJar { return c.jar }
+
+// Origin returns the trusted origin stamped on every write (the T6 gate)
+// — the router reuses the exact value, never its own.
+func (c *Client) Origin() string { return c.origin }
+
 // SetSessionToken restores a persisted session cookie into the jar (auth
 // package's Restore path). The token is the cookie VALUE only — never logged.
 func (c *Client) SetSessionToken(token string) {

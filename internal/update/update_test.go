@@ -485,3 +485,22 @@ func TestProgressTickPacing(t *testing.T) {
 		t.Errorf("the check/download deadlines must be positive")
 	}
 }
+
+func TestEnvOverrideSetsAPIBaseOnlyWhenPresent(t *testing.T) {
+	// The S11 CI-only hook (HIBANA_UPDATE_API — the fake release server of
+	// the Windows lane's update-path test): a set value must retarget
+	// apiBase for the whole process, an empty one must change nothing.
+	old := apiBase
+	defer func() { apiBase = old }()
+	t.Setenv("HIBANA_UPDATE_API", "  http://127.0.0.1:1/  ")
+	applyEnvOverride()
+	if apiBase != "http://127.0.0.1:1/" {
+		t.Errorf("apiBase = %q, want the trimmed env value", apiBase)
+	}
+	apiBase = old
+	t.Setenv("HIBANA_UPDATE_API", "   ")
+	applyEnvOverride()
+	if apiBase != old {
+		t.Errorf("a blank HIBANA_UPDATE_API must leave apiBase untouched (got %q)", apiBase)
+	}
+}
