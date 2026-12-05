@@ -38,12 +38,12 @@ package gateway
 // recipe): a response that cannot be parsed passes through byte-exact.
 
 import (
-	"bytes"
-	"io"
-	"net/http"
-	"net/url"
-	"strconv"
-	"strings"
+        "bytes"
+        "io"
+        "net/http"
+        "net/url"
+        "strconv"
+        "strings"
 )
 
 // htmlStampCap bounds how much HTML is buffered for stamping (2 MiB — the
@@ -60,37 +60,37 @@ type Prefs func() (theme, lang string)
 // WebView off to the real site. Returns "" when the Location should pass
 // through unchanged.
 func (p *Proxy) rewriteLocation(loc string) string {
-	if loc == "" {
-		return ""
-	}
-	// Absolute: https://hibana.ir/login.html → /login.html
-	if u, err := url.Parse(loc); err == nil && u.IsAbs() {
-		if u.Host == p.base.Host && (u.Scheme == p.base.Scheme || sameSchemeHTTP(p.base.Scheme, u.Scheme)) {
-			return u.RequestURI()
-		}
-		return ""
-	}
-	// Protocol-relative: //hibana.ir/login.html → /login.html
-	if strings.HasPrefix(loc, "//") {
-		if rest, ok := strings.CutPrefix(loc, "//"); ok {
-			host := rest
-			if i := strings.IndexAny(host, "/?#"); i >= 0 {
-				host = host[:i]
-			}
-			if host == p.base.Host {
-				return "/" + strings.TrimPrefix(rest, host+"/")
-			}
-		}
-		return ""
-	}
-	// Relative or root-relative: already inside the app.
-	return ""
+        if loc == "" {
+                return ""
+        }
+        // Absolute: https://hibana.ir/login.html → /login.html
+        if u, err := url.Parse(loc); err == nil && u.IsAbs() {
+                if u.Host == p.base.Host && (u.Scheme == p.base.Scheme || sameSchemeHTTP(p.base.Scheme, u.Scheme)) {
+                        return u.RequestURI()
+                }
+                return ""
+        }
+        // Protocol-relative: //hibana.ir/login.html → /login.html
+        if strings.HasPrefix(loc, "//") {
+                if rest, ok := strings.CutPrefix(loc, "//"); ok {
+                        host := rest
+                        if i := strings.IndexAny(host, "/?#"); i >= 0 {
+                                host = host[:i]
+                        }
+                        if host == p.base.Host {
+                                return "/" + strings.TrimPrefix(rest, host+"/")
+                        }
+                }
+                return ""
+        }
+        // Relative or root-relative: already inside the app.
+        return ""
 }
 
 // sameSchemeHTTP treats http/https as equivalent for Location rewriting
 // (a http base behind an https-answering upstream, or vice versa).
 func sameSchemeHTTP(a, b string) bool {
-	return (a == "http" || a == "https") && (b == "http" || b == "https")
+        return (a == "http" || a == "https") && (b == "http" || b == "https")
 }
 
 // dropConditionalRequestHeaders removes the WebView's revalidation
@@ -98,8 +98,8 @@ func sameSchemeHTTP(a, b string) bool {
 // 304 through the proxy, so the pinned wails 304→500 rewrite stays
 // unreachable and the desktop's caches stay under the router's control.
 var dropConditionalRequestHeaders = []string{
-	"If-None-Match",
-	"If-Modified-Since",
+        "If-None-Match",
+        "If-Modified-Since",
 }
 
 // cacheStamp answers the Cache-Control the response must carry when the
@@ -107,82 +107,87 @@ var dropConditionalRequestHeaders = []string{
 // own heuristics). /api/* bodies are never cacheable; page traffic must
 // always revalidate — which, with the validators stripped, means re-fetch.
 func cacheStamp(path string) string {
-	if strings.HasPrefix(path, "/api/") {
-		return "no-store"
-	}
-	return "no-cache"
+        if strings.HasPrefix(path, "/api/") {
+                return "no-store"
+        }
+        return "no-cache"
 }
 
 // responseNeedsHTMLHandling reports whether this response is an HTML
 // document that should be stamped before delivery.
 func responseNeedsHTMLHandling(resp *http.Response) bool {
-	if resp.StatusCode != http.StatusOK {
-		return false
-	}
-	return strings.Contains(resp.Header.Get("Content-Type"), "text/html")
+        if resp.StatusCode != http.StatusOK {
+                return false
+        }
+        return strings.Contains(resp.Header.Get("Content-Type"), "text/html")
 }
 
 // stampHTML applies the serve-time gateway core to one HTML body: the
 // <html lang dir> rewrite, the boot seeds, the offline banner and the
-// settings hiding. Fail-open at every step.
+// settings hiding, plus the S09 surfaces — the external-links/drop-guard
+// script (s09Script) on every gateway page and the Desktop settings card
+// (desktopSettingsCard) on /settings.html only. Fail-open at every step.
 func (p *Proxy) stampHTML(body []byte, path string) []byte {
-	theme, lang := "system", "en"
-	if p.prefs != nil {
-		theme, lang = p.prefs()
-	}
-	body = stampHTMLTag(body, lang)
-	body = injectAfterHeadOpen(body, bootSeeds(theme, lang))
-	body = injectAfterHeadOpen(body, bannerAndHiding())
-	_ = path
-	return body
+        theme, lang := "system", "en"
+        if p.prefs != nil {
+                theme, lang = p.prefs()
+        }
+        body = stampHTMLTag(body, lang)
+        body = injectAfterHeadOpen(body, bootSeeds(theme, lang))
+        body = injectAfterHeadOpen(body, bannerAndHiding())
+        body = injectAfterHeadOpen(body, s09Script())
+        if path == "/settings.html" || path == "/settings" {
+                body = injectBeforeBodyClose(body, desktopSettingsCard(lang))
+        }
+        return body
 }
 
 // stampHTMLTag rewrites the <html …> open tag to the stamped lang/dir
 // pair (the M5 first-paint recipe — an FA account paints rtl at the first
 // frame, no LTR flash). Fail-open: no <html open tag → bytes as-is.
 func stampHTMLTag(body []byte, lang string) []byte {
-	i := bytes.Index(body, []byte("<html"))
-	if i < 0 {
-		return body
-	}
-	// Find the tag end — the first '>' after "<html".
-	j := bytes.IndexByte(body[i:], '>')
-	if j < 0 {
-		return body
-	}
-	j += i
-	dir := "ltr"
-	if lang == "fa" {
-		dir = "rtl"
-	}
-	replacement := []byte(`<html lang="` + lang + `" dir="` + dir + `">`)
-	// Preserve nothing else from the original tag: the web's own boot.js
-	// re-resolves everything it cares about; the desktop pair is the
-	// first-paint truth.
-	return append(append(body[:i:i], replacement...), body[j+1:]...)
+        i := bytes.Index(body, []byte("<html"))
+        if i < 0 {
+                return body
+        }
+        // Find the tag end — the first '>' after "<html".
+        j := bytes.IndexByte(body[i:], '>')
+        if j < 0 {
+                return body
+        }
+        j += i
+        dir := "ltr"
+        if lang == "fa" {
+                dir = "rtl"
+        }
+        replacement := []byte(`<html lang="` + lang + `" dir="` + dir + `">`)
+        // Preserve nothing else from the original tag: the web's own boot.js
+        // re-resolves everything it cares about; the desktop pair is the
+        // first-paint truth.
+        return append(append(body[:i:i], replacement...), body[j+1:]...)
 }
 
 // injectAfterHeadOpen splices content right after the first <head…> open
 // tag (the position boot.js occupies — before every other head child so
 // the seeds win). Fail-open: no <head> → bytes as-is.
 func injectAfterHeadOpen(body, content []byte) []byte {
-	if len(content) == 0 {
-		return body
-	}
-	i := bytes.Index(body, []byte("<head"))
-	if i < 0 {
-		return body
-	}
-	j := bytes.IndexByte(body[i:], '>')
-	if j < 0 {
-		return body
-	}
-	at := i + j + 1
-	out := make([]byte, 0, len(body)+len(content))
-	out = append(out, body[:at]...)
-	out = append(out, content...)
-	out = append(out, body[at:]...)
-	return out
+        if len(content) == 0 {
+                return body
+        }
+        i := bytes.Index(body, []byte("<head"))
+        if i < 0 {
+                return body
+        }
+        j := bytes.IndexByte(body[i:], '>')
+        if j < 0 {
+                return body
+        }
+        at := i + j + 1
+        out := make([]byte, 0, len(body)+len(content))
+        out = append(out, body[:at]...)
+        out = append(out, content...)
+        out = append(out, body[at:]...)
+        return out
 }
 
 // bootSeeds is the synchronous head script that plants the desktop's
@@ -192,18 +197,18 @@ func injectAfterHeadOpen(body, content []byte) []byte {
 // writers). 'system' seeds nothing: the OS-scheme resolution IS the
 // desktop's 'system' behavior.
 func bootSeeds(theme, lang string) []byte {
-	var b strings.Builder
-	b.WriteString(`<script>`)
-	b.WriteString(`try{localStorage.setItem('hibana-lang',`)
-	b.WriteString(strconv.Quote(lang))
-	b.WriteString(`)}catch(e){}`)
-	if theme == "light" || theme == "claude-dark" {
-		b.WriteString(`try{localStorage.setItem('hibana-theme',`)
-		b.WriteString(strconv.Quote(theme))
-		b.WriteString(`)}catch(e){}`)
-	}
-	b.WriteString(`</script>`)
-	return []byte(b.String())
+        var b strings.Builder
+        b.WriteString(`<script>`)
+        b.WriteString(`try{localStorage.setItem('hibana-lang',`)
+        b.WriteString(strconv.Quote(lang))
+        b.WriteString(`)}catch(e){}`)
+        if theme == "light" || theme == "claude-dark" {
+                b.WriteString(`try{localStorage.setItem('hibana-theme',`)
+                b.WriteString(strconv.Quote(theme))
+                b.WriteString(`)}catch(e){}`)
+        }
+        b.WriteString(`</script>`)
+        return []byte(b.String())
 }
 
 // bannerAndHiding is the offline banner + the settings-section hiding
@@ -212,8 +217,8 @@ func bootSeeds(theme, lang string) []byte {
 // watches for the 503 desktop_offline contract, plus the browser's own
 // offline events — best-effort, navigator.onLine is a heuristic).
 func bannerAndHiding() []byte {
-	return []byte(`<style id="hibana-desktop-inject">` + bannerCSS + hidingCSS + `</style>` +
-		`<script>` + bannerJS + `</script>`)
+        return []byte(`<style id="hibana-desktop-inject">` + bannerCSS + hidingCSS + `</style>` +
+                `<script>` + bannerJS + `</script>`)
 }
 
 const bannerCSS = `
@@ -266,98 +271,107 @@ const bannerJS = `
 // validator strip, the cache stamp, and — for HTML — the stamping pass.
 // Non-HTML bodies stream with per-write flushes exactly as S07 built them.
 func (p *Proxy) copyResponse(w http.ResponseWriter, r *http.Request, resp *http.Response) {
-	h := w.Header()
-	for k, vs := range resp.Header {
-		lk := strings.ToLower(k)
-		if dropResponseHeaders[lk] || lk == "set-cookie" {
-			continue
-		}
-		if lk == "content-length" && resp.Uncompressed {
-			continue
-		}
-		// THE 304/CACHE TRANSLATION (decision 31): the validators never
-		// reach the WebView.
-		if lk == "etag" || lk == "last-modified" {
-			continue
-		}
-		for _, v := range vs {
-			h.Add(k, v)
-		}
-	}
+        // THE S09 SAVE-AS INTERCEPT (download.go): a download-triggered document
+        // request the upstream answered with an attachment never reaches the
+        // WebView — the wired SaveFunc streams it into the Save-as file and the
+        // request answers 204 (the page stays; the browser download path never
+        // starts). Every other request shape (fetch/XHR) keeps the S08 streaming
+        // path — the composition that keeps the smoke's F1 transport probe green.
+        if p.maybeSaveAttachment(w, r, resp) {
+                return
+        }
+        h := w.Header()
+        for k, vs := range resp.Header {
+                lk := strings.ToLower(k)
+                if dropResponseHeaders[lk] || lk == "set-cookie" {
+                        continue
+                }
+                if lk == "content-length" && resp.Uncompressed {
+                        continue
+                }
+                // THE 304/CACHE TRANSLATION (decision 31): the validators never
+                // reach the WebView.
+                if lk == "etag" || lk == "last-modified" {
+                        continue
+                }
+                for _, v := range vs {
+                        h.Add(k, v)
+                }
+        }
 
-	// THE REDIRECT REWRITE (§6.4): same-host Locations stay inside the app.
-	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
-		if loc := resp.Header.Get("Location"); loc != "" {
-			if rewritten := p.rewriteLocation(loc); rewritten != "" {
-				h.Set("Location", rewritten)
-			}
-		}
-	}
+        // THE REDIRECT REWRITE (§6.4): same-host Locations stay inside the app.
+        if resp.StatusCode >= 300 && resp.StatusCode < 400 {
+                if loc := resp.Header.Get("Location"); loc != "" {
+                        if rewritten := p.rewriteLocation(loc); rewritten != "" {
+                                h.Set("Location", rewritten)
+                        }
+                }
+        }
 
-	// The cache stamp: explicit upstream Cache-Control wins (immutable
-	// hashed assets keep their max-age); absent → never heuristic.
-	if h.Get("Cache-Control") == "" && h.Get("Expires") == "" {
-		h.Set("Cache-Control", cacheStamp(r.URL.Path))
-	}
+        // The cache stamp: explicit upstream Cache-Control wins (immutable
+        // hashed assets keep their max-age); absent → never heuristic.
+        if h.Get("Cache-Control") == "" && h.Get("Expires") == "" {
+                h.Set("Cache-Control", cacheStamp(r.URL.Path))
+        }
 
-	if r.Method == http.MethodHead || resp.StatusCode == http.StatusNoContent ||
-		resp.StatusCode == http.StatusNotModified {
-		w.WriteHeader(resp.StatusCode)
-		return
-	}
+        if r.Method == http.MethodHead || resp.StatusCode == http.StatusNoContent ||
+                resp.StatusCode == http.StatusNotModified {
+                w.WriteHeader(resp.StatusCode)
+                return
+        }
 
-	// THE STAMPING PASS: HTML is buffered (bounded) and rewritten; the
-	// island's whole app is non-HTML assets (CSS/JS/fonts) so the pages
-	// are the only HTML on this path and they are small.
-	if responseNeedsHTMLHandling(resp) && p.prefs != nil {
-		// Read up to cap+1 bytes: ≤ cap means stampable, cap+1 means the
-		// body is too large to buffer — it streams unstamped (the honest
-		// degradation; no real page is that big).
-		body, err := io.ReadAll(io.LimitReader(resp.Body, htmlStampCap+1))
-		if err == nil && len(body) <= htmlStampCap {
-			out := p.stampHTML(body, r.URL.Path)
-			h.Del("Content-Length")
-			h.Set("Content-Length", strconv.Itoa(len(out)))
-			w.WriteHeader(resp.StatusCode)
-			_, _ = w.Write(out)
-			return
-		}
-		// Too large (or a mid-read failure): deliver what was read and
-		// stream the remainder unstamped — the total length the upstream
-		// declared still holds.
-		w.WriteHeader(resp.StatusCode)
-		if len(body) > 0 {
-			_, _ = w.Write(body)
-		}
-		p.streamBody(w, resp.Body)
-		return
-	}
+        // THE STAMPING PASS: HTML is buffered (bounded) and rewritten; the
+        // island's whole app is non-HTML assets (CSS/JS/fonts) so the pages
+        // are the only HTML on this path and they are small.
+        if responseNeedsHTMLHandling(resp) && p.prefs != nil {
+                // Read up to cap+1 bytes: ≤ cap means stampable, cap+1 means the
+                // body is too large to buffer — it streams unstamped (the honest
+                // degradation; no real page is that big).
+                body, err := io.ReadAll(io.LimitReader(resp.Body, htmlStampCap+1))
+                if err == nil && len(body) <= htmlStampCap {
+                        out := p.stampHTML(body, r.URL.Path)
+                        h.Del("Content-Length")
+                        h.Set("Content-Length", strconv.Itoa(len(out)))
+                        w.WriteHeader(resp.StatusCode)
+                        _, _ = w.Write(out)
+                        return
+                }
+                // Too large (or a mid-read failure): deliver what was read and
+                // stream the remainder unstamped — the total length the upstream
+                // declared still holds.
+                w.WriteHeader(resp.StatusCode)
+                if len(body) > 0 {
+                        _, _ = w.Write(body)
+                }
+                p.streamBody(w, resp.Body)
+                return
+        }
 
-	w.WriteHeader(resp.StatusCode)
-	p.streamBody(w, resp.Body)
+        w.WriteHeader(resp.StatusCode)
+        p.streamBody(w, resp.Body)
 }
 
 // streamBody is the S07 streamed copy with periodic flushes, extracted so
 // the stamping pass and the plain path share one implementation.
 func (p *Proxy) streamBody(w http.ResponseWriter, body io.Reader) {
-	buf := make([]byte, 32<<10)
-	flusher, _ := w.(http.Flusher)
-	for {
-		n, rerr := body.Read(buf)
-		if n > 0 {
-			if _, werr := w.Write(buf[:n]); werr != nil {
-				return // the WebView went away
-			}
-			if flusher != nil {
-				flusher.Flush()
-			}
-		}
-		if rerr == io.EOF {
-			return
-		}
-		if rerr != nil {
-			return // a mid-stream upstream failure: the delivered prefix is
-			// the WebView's to show; nothing more can be written.
-		}
-	}
+        buf := make([]byte, 32<<10)
+        flusher, _ := w.(http.Flusher)
+        for {
+                n, rerr := body.Read(buf)
+                if n > 0 {
+                        if _, werr := w.Write(buf[:n]); werr != nil {
+                                return // the WebView went away
+                        }
+                        if flusher != nil {
+                                flusher.Flush()
+                        }
+                }
+                if rerr == io.EOF {
+                        return
+                }
+                if rerr != nil {
+                        return // a mid-stream upstream failure: the delivered prefix is
+                        // the WebView's to show; nothing more can be written.
+                }
+        }
 }

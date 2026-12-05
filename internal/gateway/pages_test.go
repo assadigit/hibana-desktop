@@ -259,3 +259,78 @@ func parseLen(t *testing.T, s string) int {
         }
         return n
 }
+
+// 4a. THE S09 INJECTIONS: every gateway page carries the external-links
+// interceptor + the drop guard (the s09Script); /settings.html alone gains
+// the Desktop settings card (§15A S09's row).
+func TestS09ScriptInjectedEverywhere(t *testing.T) {
+	up, _ := newSnoopedUpstream(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write([]byte("<!doctype html><html lang=\"en\"><head></head><body>page</body></html>"))
+	})
+	p, _ := newTestProxy(t, up)
+	p.SetPrefs(func() (string, string) { return "light", "en" })
+	for _, path := range []string{"/dashboard.html", "/projects.html", "/reports.html"} {
+		rec := do(t, p, http.MethodGet, path, nil, nil, 0)
+		body := rec.Body.String()
+		if !strings.Contains(body, "__hibanaExtLinks") {
+			t.Fatalf("%s: the external-links script is missing", path)
+		}
+		if !strings.Contains(body, "/__extopen") {
+			t.Fatalf("%s: the script must post to the router's /__extopen route", path)
+		}
+		if !strings.Contains(body, "__hibanaDropGuard") {
+			t.Fatalf("%s: the drop guard is missing", path)
+		}
+	}
+}
+
+// 4b. THE DESKTOP SETTINGS CARD: injected on /settings.html ONLY, in the
+// page's own card vocabulary, in the live language.
+func TestS09SettingsCardInjected(t *testing.T) {
+	up, _ := newSnoopedUpstream(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write([]byte("<!doctype html><html lang=\"en\"><head></head><body>page</body></html>"))
+	})
+	p, _ := newTestProxy(t, up)
+	p.SetPrefs(func() (string, string) { return "light", "en" })
+	rec := do(t, p, http.MethodGet, "/settings.html", nil, nil, 0)
+	body := rec.Body.String()
+	if !strings.Contains(body, `id="hibana-desktop-card"`) {
+		t.Fatal("/settings.html: the Desktop settings card is missing")
+	}
+	if !strings.Contains(body, `class="card settings-section"`) {
+		t.Fatal("the card must use the settings page's own section vocabulary")
+	}
+	if !strings.Contains(body, `href="/kanban"`) {
+		t.Fatal("the card must carry the /kanban rail link (the island handoff)")
+	}
+
+	// Only /settings.html: the card never lands on another page.
+	rec2 := do(t, p, http.MethodGet, "/dashboard.html", nil, nil, 0)
+	if strings.Contains(rec2.Body.String(), "hibana-desktop-card") {
+		t.Fatal("the Desktop settings card leaked onto a non-settings page")
+	}
+
+	// The FA card text rides the live language pref.
+	p.SetPrefs(func() (string, string) { return "light", "fa" })
+	rec3 := do(t, p, http.MethodGet, "/settings.html", nil, nil, 0)
+	if !strings.Contains(rec3.Body.String(), "هیبانا دسکتاپ") {
+		t.Fatal("the FA account must see the FA card")
+	}
+}
+
+// 4c. The drop guard mirrors wails' own behavior: an HTML page without a
+// body close tag still gets the script (fail-open injection, guard intact).
+func TestS09InjectionFailOpen(t *testing.T) {
+	up, _ := newSnoopedUpstream(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write([]byte("<!doctype html><html><head></head><body>no-close"))
+	})
+	p, _ := newTestProxy(t, up)
+	p.SetPrefs(func() (string, string) { return "light", "en" })
+	rec := do(t, p, http.MethodGet, "/settings.html", nil, nil, 0)
+	if !strings.Contains(rec.Body.String(), "__hibanaExtLinks") {
+		t.Fatal("a bodyless-close page must still carry the s09 script")
+	}
+}

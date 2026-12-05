@@ -66,6 +66,11 @@ type LocalAPI interface {
 // theme stamping for gateway HTML) — the bridge's ThemePref()/LanguagePref().
 type PrefsFn = gateway.Prefs
 
+// OpenURLFunc opens one external URL in the SYSTEM browser (§6.4: any host
+// other than the base URL — never inside the app). main.go wires the wails
+// runtime.BrowserOpenURL call; tests wire a recorder.
+type OpenURLFunc func(ctx context.Context, rawURL string) error
+
 // Options wires the router to the app's single session-bearing pieces.
 type Options struct {
         // Client is the app's api.Client — the BASE url, the trusted Origin
@@ -91,6 +96,16 @@ type Options struct {
         // Login backs /__signin — the gateway sign-in card's POST (the
         // bridge's full ritual). nil → the card answers 503.
         Login LoginFunc
+
+        // Save backs the S09 Save-as flow (gateway/download.go): a
+        // download-triggered attachment response streams into the file chosen
+        // via the wails SaveFileDialog instead of reaching the WebView. nil →
+        // attachment responses pass through to the WebView as before.
+        Save gateway.SaveFunc
+
+        // OpenURL backs /__extopen — the external-links route (§6.4: cross-host
+        // links open in the SYSTEM browser). nil → the route answers 503.
+        OpenURL OpenURLFunc
 }
 
 // Router is the lane dispatcher. It owns NO upstream state — the proxy it
@@ -100,6 +115,7 @@ type Router struct {
         proxy    *gateway.Proxy
         loopback *url.URL
         login    LoginFunc
+        openURL  OpenURLFunc
 }
 
 // New builds the router around the shared proxy.
@@ -117,6 +133,9 @@ func New(o Options) (*Router, error) {
         if o.Prefs != nil {
                 p.SetPrefs(o.Prefs)
         }
+        if o.Save != nil {
+                p.SetSave(o.Save)
+        }
         // The offline contract (§6.2 point 6) is the ROUTER's decision, made
         // per lane here and injected into the shared proxy.
         p.Offline = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -132,7 +151,7 @@ func New(o Options) (*Router, error) {
                 w.WriteHeader(http.StatusServiceUnavailable)
                 _, _ = w.Write([]byte(offlinePage))
         })
-        return &Router{local: o.Local, proxy: p, loopback: o.Loopback, login: o.Login}, nil
+        return &Router{local: o.Local, proxy: p, loopback: o.Loopback, login: o.Login, openURL: o.OpenURL}, nil
 }
 
 // Proxy exposes the shared proxy (the loopback mount wires its offline
@@ -327,6 +346,15 @@ func (rt *Router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
         // The sign-in surface (both mounts).
         if r.URL.Path == SignInPath {
                 rt.serveSignIn(w, r)
+                return
+        }
+
+        // THE S09 EXTERNAL-LINKS ROUTE (both mounts): the injected
+        // script's cross-host click/window.open interception posts here;
+        // the wired OpenURL opens the system browser. Token-gated at the
+        // loopback like every other route.
+        if r.URL.Path == ExtOpenPath {
+                rt.serveExtOpen(w, r)
                 return
         }
 

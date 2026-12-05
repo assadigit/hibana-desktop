@@ -467,6 +467,9 @@ func main() {
         // path must agree). The stamping inputs ride the live bridge prefs;
         // /__signin rides the bridge's FULL login ritual (the jar, session.bin,
         // the authed state, the sync engine — not a bare cookie capture).
+        // S09 adds the two gateway-completeness seams: Save (the Save-as flow
+        // behind the proxy's attachment interception) and OpenURL (the
+        // system-browser open behind /__extopen).
         routerOpts := router.Options{
                 Client:   client,
                 Loopback: loopbackURL,
@@ -480,6 +483,8 @@ func main() {
                         }
                         return res.OK, res.Message
                 },
+                Save:    saveAttachment,
+                OpenURL: openExternalURL,
         }
         routerHandler, err := router.New(routerOpts)
         if err != nil {
@@ -687,12 +692,40 @@ func main() {
                 // same tray-first contract the close-to-tray round ships;
                 // every manual launch shows the window as always.
                 StartHidden: bootHidden,
+                // S09 — THE FILE-DROP ENABLER (spec §6.4's file-inputs/drag-drop
+                // paragraph, RECON §3.1): EnableFileDrop turns on wails' own
+                // drag-and-drop pipeline — absolute dropped-file paths arrive
+                // Go-side through runtime.OnFileDrop (wired in OnStartup) on
+                // every page carrying the wails runtime (the island — the
+                // loopback-origin gateway pages cannot use it: the wails
+                // web-message gate origin-checks the sender, and widening
+                // BindingsAllowedOrigins to the loopback would hand the
+                // server's page JS direct bridge/IPC access — the F1 trust
+                // wall stays, decision 37). DisableWebViewDrop stays FALSE —
+                // true calls WebView2's AllowExternalDrag(false), which would
+                // kill the web app's OWN drop zones (they read
+                // dataTransfer.files natively and must keep working).
+                DragAndDrop: &options.DragAndDrop{
+                        EnableFileDrop: true,
+                },
                 // The boot frame paints the RESOLVED look (#141413 dark /
                 // #E7E7E7 light — themes.css's own --bg tokens) so a dark-mode
                 // OS never flashes white before the island loads (S216).
                 BackgroundColour: func() *options.RGBA { bg := resolveBootBackground(bootTheme); return &bg }(),
                 OnStartup: func(ctx context.Context) {
                         appCtxVal.Store(ctx)
+                        // S09 — the file-drop pipeline's Go half: absolute
+                        // paths of files dropped on pages that carry the wails
+                        // runtime (the island). Logged + emitted for the
+                        // future desktop drop features (S27+'s capture round
+                        // may consume them); the gateway pages' own drop
+                        // zones ride the native dataTransfer.files path.
+                        wailsruntime.OnFileDrop(ctx, func(x, y int, paths []string) {
+                                if len(paths) == 0 {
+                                        return
+                                }
+                                log.Printf("hibana: file drop at (%d,%d): %d file(s) — %s", x, y, len(paths), strings.Join(paths, "; "))
+                        })
                         // S222 — the rounded window edge: the DWM corner pass
                         // in its own goroutine (its retry loop sleeps and must
                         // never stall this callback or the message loop). The
@@ -817,6 +850,84 @@ func main() {
         if err != nil {
                 log.Fatalf("hibana: wails: %v", err)
         }
+}
+
+// saveAttachment is the S09 SAVE-AS FLOW's app half (router.Options.Save →
+// gateway.SaveFunc): the proxy intercepted a download-triggered document
+// request the upstream answered with an attachment — run the wails
+// SaveFileDialog (RECON §3.2: no download manager exists in v2.17.0, but
+// the native Save-as dialog does), stream the body straight into the chosen
+// file (no temp copy, no whole-body buffer), and report. saved=false covers
+// both the user cancelling the dialog and a save-side error (logged here —
+// the dialog itself is the user's visible confirmation either way; the
+// WebView's request always answers 204, its own download path never starts).
+//
+// HIBANA_SMOKE_SAVEAS (CI-only by contract — the HIBANA_SMOKE_NAV family,
+// never set in any normal boot): when set, the dialog is SKIPPED and the
+// body saves to that exact path — the Windows smoke's download check
+// verifies the file landed with the right bytes without a human clicking
+// a modal on the runner.
+func saveAttachment(ctx context.Context, filename, contentType string, body io.Reader) bool {
+        target := ""
+        if preset := os.Getenv("HIBANA_SMOKE_SAVEAS"); preset != "" {
+                target = preset
+        } else if c, ok := appCtxVal.Load().(context.Context); ok {
+                // The wails ctx carries the app frontend the dialog needs.
+                p, derr := wailsruntime.SaveFileDialog(c, wailsruntime.SaveDialogOptions{
+                        Title:            "Save download",
+                        DefaultFilename:  filename,
+                })
+                if derr != nil {
+                        log.Printf("hibana download: save-as dialog failed: %v", derr)
+                        return false
+                }
+                target = p
+        } else {
+                log.Printf("hibana download: save-as unavailable (no app context)")
+                return false
+        }
+        if target == "" {
+                return false // the user cancelled — nothing was saved
+        }
+        f, err := os.Create(target)
+        if err != nil {
+                log.Printf("hibana download: creating %s failed: %v", target, err)
+                return false
+        }
+        defer f.Close()
+        n, err := io.Copy(f, body)
+        if err != nil {
+                log.Printf("hibana download: writing %s failed after %d bytes: %v", target, n, err)
+                return false
+        }
+        log.Printf("hibana download: saved %d bytes to %s", n, target)
+        return true
+}
+
+// openExternalURL is the S09 EXTERNAL-LINKS app half (router's /__extopen →
+// OpenURLFunc): the system browser takes cross-host URLs (§6.4: never
+// inside the app). wails runtime.BrowserOpenURL is the primitive (RECON §3
+// verified it exists at the pinned version).
+//
+// HIBANA_SMOKE_EXTOPEN (CI-only by contract — the HIBANA_SMOKE_NAV family):
+// when set, the URL is APPENDED to that file instead of opening a browser —
+// the smoke asserts the exact URL landed without spawning Edge on the
+// runner.
+func openExternalURL(ctx context.Context, rawURL string) error {
+        if sink := os.Getenv("HIBANA_SMOKE_EXTOPEN"); sink != "" {
+                f, err := os.OpenFile(sink, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+                if err != nil {
+                        return err
+                }
+                defer f.Close()
+                _, err = f.WriteString(rawURL + "\n")
+                return err
+        }
+        if c, ok := appCtxVal.Load().(context.Context); ok {
+                wailsruntime.BrowserOpenURL(c, rawURL)
+                return nil
+        }
+        return errors.New("no app context")
 }
 
 // updateLoop is the auto-update cadence ("app syncs with the internet and

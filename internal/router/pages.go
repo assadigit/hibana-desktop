@@ -73,6 +73,9 @@ border-radius:.75rem;text-align:center}
 h1{font-size:1.25rem;margin:0 0 .5rem}
 p{margin:.4rem 0;color:var(--muted)}
 p.fa{color:var(--text)}
+p#linkline{display:none;word-break:break-all}
+button.open{display:none;margin-top:1.25rem;padding:.6rem 1.2rem;border:0;border-radius:.5rem;
+background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 a.back{display:inline-block;margin-top:1.25rem;padding:.6rem 1.2rem;border-radius:.5rem;
 border:1px solid var(--line);background:#3a3a38;color:var(--text);text-decoration:none}
 </style></head>
@@ -81,15 +84,31 @@ border:1px solid var(--line);background:#3a3a38;color:var(--text);text-decoratio
 <p>This part of Hibana (the admin console / the web clipper) is a browser
 tool — the desktop app does not include it.</p>
 <p dir="rtl" lang="fa">این بخش هیبانا (کنسول مدیریت / کلیپر وب) مخصوص مرورگر است و در نسخهٔ دسکتاپ قرار ندارد.</p>
-<p id="linkline" style="display:none;word-break:break-all"></p>
+<p id="linkline"></p>
+<button class="open" id="openbtn" type="button">Open in your browser</button>
+<br>
 <a class="back" href="/kanban">Back to Kanban</a>
 </main>
 <script>
+// S09: the Open-in-browser button is REAL now — the same external-links
+// route the injected script uses (/__extopen + the router's wired
+// BrowserOpenURL). A plain navigation GET on /__extopen is allowed for
+// this page's button (fetch-less, the page is a bundled const with no
+// other JS surface).
 try{
   var want=(location.search.match(/[?&]url=([^&]+)/)||[])[1];
-  if(want){var l=document.getElementById('linkline');
+  if(want){want=decodeURIComponent(want);
+    var l=document.getElementById('linkline');
     l.style.display='block';
-    l.textContent='Open in your browser: '+decodeURIComponent(want);}
+    l.textContent=want;
+    var b=document.getElementById('openbtn');
+    b.style.display='inline-block';
+    b.onclick=function(){
+      var q='/__extopen?url='+encodeURIComponent(want);
+      // POST via fetch when available; the query carries the URL either way.
+      try{fetch(q,{method:'POST'}).catch(function(){});}catch(e){}
+    };
+  }
 }catch(e){}
 </script>
 </body></html>`
@@ -98,6 +117,9 @@ try{
 // a login-redirect on a page navigation serves this card instead. The
 // form POSTs /__signin (the bridge's full login ritual behind it); on
 // success the page reloads — the now-authed gateway request re-renders.
+// S09 adds §6.4's sign-in card links: signup (invite-code account
+// creation) and password reset are gateway pages reached from the card
+// (spec §7 rows 2-3: "Reachable from the sign-in card").
 const signInCard = `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -118,6 +140,8 @@ button{width:100%;margin-top:1.1rem;padding:.7rem;border:0;border-radius:.5rem;
 background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 button[disabled]{opacity:.6;cursor:default}
 p.sub{margin:.9rem 0 0;font-size:.85rem;color:var(--muted);text-align:center}
+p.links{margin:.4rem 0 0;font-size:.85rem;text-align:center}
+p.links a{color:var(--accent);text-decoration:none;margin:0 .4rem}
 </style></head>
 <body><main>
 <h1>Sign in to Hibana</h1>
@@ -130,6 +154,14 @@ p.sub{margin:.9rem 0 0;font-size:.85rem;color:var(--muted);text-align:center}
 <p id="err"></p>
 <button id="go" type="submit">Sign in</button>
 </form>
+<p class="links">
+<a href="/signup.html">Create account</a>·
+<a href="/reset.html">Forgot password?</a>
+</p>
+<p class="links" dir="rtl" lang="fa">
+<a href="/signup.html" lang="fa">ساخت حساب</a>·
+<a href="/reset.html" lang="fa">فراموشی رمز؟</a>
+</p>
 </main>
 <script>
 var f=document.getElementById('f'),go=document.getElementById('go'),err=document.getElementById('err');
