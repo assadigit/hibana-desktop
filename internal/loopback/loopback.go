@@ -42,16 +42,17 @@
 package loopback
 
 import (
-	"crypto/rand"
-	"encoding/base64"
-	"fmt"
-	"io/fs"
-	"net"
-	"net/http"
-	"path"
-	"strings"
+        "crypto/rand"
+        "encoding/base64"
+        "fmt"
+        "io/fs"
+        "net"
+        "net/http"
+        "net/url"
+        "path"
+        "strings"
 
-	"hibana/desktop/internal/router"
+        "hibana/desktop/internal/router"
 )
 
 // CookieName is the per-launch token cookie set by the router's Lane D
@@ -63,22 +64,22 @@ const CookieName = "hibana_lb"
 // for one of these at the loopback origin redirects back to the asset
 // server where the island document + the Wails runtime bridge live.
 var islandDocPaths = map[string]bool{
-	"/":            true,
-	"/index.html":  true,
-	"/kanban":      true,
-	"/kanban.html": true,
-	"/board.html":  true,
-	"/sprint.html": true,
+        "/":            true,
+        "/index.html":  true,
+        "/kanban":      true,
+        "/kanban.html": true,
+        "/board.html":  true,
+        "/sprint.html": true,
 }
 
 // Server is the F1 loopback server.
 type Server struct {
-	ln    net.Listener
-	token string
+        ln    net.Listener
+        token string
 
-	assets fs.FS        // the island FS — island paths redirect back
-	router http.Handler // the shared router (Lanes B/C/D + /__signin)
-	wails  string       // where island paths redirect back to
+        assets fs.FS        // the island FS — island paths redirect back
+        router http.Handler // the shared router (Lanes B/C/D + /__signin)
+        wails  string       // where island paths redirect back to
 }
 
 // Listen binds 127.0.0.1:0 (a random free port — loopback ONLY; a security
@@ -86,20 +87,20 @@ type Server struct {
 // attached later with Mount (the router needs this server's URL for the
 // Lane D handoff, so the two are built in dependency order).
 func Listen() (*Server, error) {
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		return nil, fmt.Errorf("loopback: listen: %w", err)
-	}
-	raw := make([]byte, 32)
-	if _, err := rand.Read(raw); err != nil {
-		ln.Close()
-		return nil, fmt.Errorf("loopback: token: %w", err)
-	}
-	return &Server{
-		ln:    ln,
-		token: base64.RawURLEncoding.EncodeToString(raw),
-		wails: "http://wails.localhost",
-	}, nil
+        ln, err := net.Listen("tcp", "127.0.0.1:0")
+        if err != nil {
+                return nil, fmt.Errorf("loopback: listen: %w", err)
+        }
+        raw := make([]byte, 32)
+        if _, err := rand.Read(raw); err != nil {
+                ln.Close()
+                return nil, fmt.Errorf("loopback: token: %w", err)
+        }
+        return &Server{
+                ln:    ln,
+                token: base64.RawURLEncoding.EncodeToString(raw),
+                wails: "http://wails.localhost",
+        }, nil
 }
 
 // Token returns the per-launch path token. The router uses it to build the
@@ -119,89 +120,108 @@ func (s *Server) Close() error { return s.ln.Close() }
 // Mount attaches the serving chain: the island FS (for the redirect-back
 // check) and the shared router. After Mount the server is live via Start.
 func (s *Server) Mount(assets fs.FS, rt http.Handler) {
-	s.assets = assets
-	s.router = rt
+        s.assets = assets
+        s.router = rt
 }
 
 // Start serves in the background until Close.
 func (s *Server) Start() error {
-	if s.router == nil {
-		return fmt.Errorf("loopback: Mount was not called before Start")
-	}
-	go func() {
-		_ = http.Serve(s.ln, s)
-	}()
-	return nil
+        if s.router == nil {
+                return fmt.Errorf("loopback: Mount was not called before Start")
+        }
+        go func() {
+                _ = http.Serve(s.ln, s)
+        }()
+        return nil
 }
 
 // ServeHTTP is the token gate + the island handoff + the router mount.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	// The token check — every request, either arm:
-	//   1. path prefix /<token>[/...]
-	//   2. the per-launch cookie (set by the router's handoff 302)
-	if !s.authorized(r) {
-		// The plain standard 404: no app name, no token shape, no hints.
-		http.NotFound(w, r)
-		return
-	}
+        // The token check — every request, either arm:
+        //   1. path prefix /<token>[/...]
+        //   2. the per-launch cookie (set by the router's handoff 302)
+        if !s.authorized(r) {
+                // The plain standard 404: no app name, no token shape, no hints.
+                http.NotFound(w, r)
+                return
+        }
 
-	// Strip the path-prefix token when present (the cookie arm serves the
-	// root-relative path as-is). The token prefix is built by the router's
-	// own redirect, so the stripped remainder is a plain router path.
-	if p := r.URL.Path; p == "/"+s.token || strings.HasPrefix(p, "/"+s.token+"/") {
-		rest := strings.TrimPrefix(p, "/"+s.token)
-		if rest == "" {
-			rest = "/"
-		}
-		r.URL.Path = rest
-		r.URL.RawPath = ""
-	}
+        // Strip the path-prefix token when present (the cookie arm serves the
+        // root-relative path as-is). The token prefix is built by the router's
+        // own redirect, so the stripped remainder is a plain router path.
+        if p := r.URL.Path; p == "/"+s.token || strings.HasPrefix(p, "/"+s.token+"/") {
+                rest := strings.TrimPrefix(p, "/"+s.token)
+                if rest == "" {
+                        rest = "/"
+                }
+                r.URL.Path = rest
+                r.URL.RawPath = ""
+        }
 
-	// The island handoff: Lane A document lanes and any path the island FS
-	// answers redirect BACK to the asset server — the island never renders
-	// at the loopback origin (the S249 bridge lesson; see the package
-	// comment).
-	if s.isIslandPath(r) {
-		target := s.wails + r.URL.Path
-		if r.URL.RawQuery != "" {
-			target += "?" + r.URL.RawQuery
-		}
-		http.Redirect(w, r, target, http.StatusFound)
-		return
-	}
+        // The island handoff: Lane A document lanes and any path the island FS
+        // answers redirect BACK to the asset server — the island never renders
+        // at the loopback origin (the S249 bridge lesson; see the package
+        // comment).
+        if s.isIslandPath(r) {
+                target := s.wails + r.URL.Path
+                if r.URL.RawQuery != "" {
+                        target += "?" + r.URL.RawQuery
+                }
+                http.Redirect(w, r, target, http.StatusFound)
+                return
+        }
 
-	// The router mount (Lanes B/C/D + /__signin) with the loopback marker
-	// (router.MarkLoopback — Lane D serves instead of handing back).
-	s.router.ServeHTTP(w, router.MarkLoopback(r))
+        // The router mount (Lanes B/C/D + /__signin) with the loopback marker
+        // (router.MarkLoopback — Lane D serves instead of handing back).
+        s.router.ServeHTTP(w, router.MarkLoopback(r))
 }
 
 // authorized is the token gate.
 func (s *Server) authorized(r *http.Request) bool {
-	if p := r.URL.Path; p == "/"+s.token || strings.HasPrefix(p, "/"+s.token+"/") {
-		return true
-	}
-	c, err := r.Cookie(CookieName)
-	return err == nil && c.Value == s.token
+        if p := r.URL.Path; p == "/"+s.token || strings.HasPrefix(p, "/"+s.token+"/") {
+                return true
+        }
+        c, err := r.Cookie(CookieName)
+        if err == nil && c.Value == s.token {
+                return true
+        }
+        // The REFERER arm — the belt for subresources when the cookie plumbing
+        // cannot be trusted: a document served at /<token>/… requests its
+        // root-relative assets with Referer http://127.0.0.1:<port>/<token>/…
+        // (Chromium sends the full same-origin URL), so the token the page
+        // itself lives under authorizes its own subresources. The wails
+        // WebResourceRequested plumbing had never delivered a Set-Cookie to the
+        // WebView before S08 (S07's login cookie was captured Go-side and
+        // stripped) — if it drops ours too, this arm keeps the gateway pages
+        // loading. Same secret, same per-launch unguessability.
+        if ref := r.Header.Get("Referer"); ref != "" {
+                if u, err := url.Parse(ref); err == nil {
+                        if p := u.Path; p == "/"+s.token || strings.HasPrefix(p, "/"+s.token+"/") {
+                                return true
+                        }
+                }
+        }
+        return false
 }
 
 // isIslandPath: the Lane A document lanes, or a path the island FS answers
 // (an asset hit — a stale tab's subresources resolve back on the asset
 // server where they live).
 func (s *Server) isIslandPath(r *http.Request) bool {
-	if r.Method != http.MethodGet && r.Method != http.MethodHead {
-		return false
-	}
-	p := r.URL.Path
-	if islandDocPaths[p] {
-		return true
-	}
-	if s.assets == nil {
-		return false
-	}
-	name := strings.TrimPrefix(path.Clean(p), "/")
-	if name == "" || name == "." {
-		return true // "/" and friends
-	}
-	_, err := fs.Stat(s.assets, name)
-	return err == nil
+        if r.Method != http.MethodGet && r.Method != http.MethodHead {
+                return false
+        }
+        p := r.URL.Path
+        if islandDocPaths[p] {
+                return true
+        }
+        if s.assets == nil {
+                return false
+        }
+        name := strings.TrimPrefix(path.Clean(p), "/")
+        if name == "" || name == "." {
+                return true // "/" and friends
+        }
+        _, err := fs.Stat(s.assets, name)
+        return err == nil
 }

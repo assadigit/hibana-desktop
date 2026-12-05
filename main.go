@@ -24,6 +24,7 @@ import (
         "context"
         "embed"
         "errors"
+        "io"
         "log"
         "net/http"
         "net/url"
@@ -235,6 +236,22 @@ func main() {
         } else {
                 log.SetOutput(logFile)
                 defer logFile.Close()
+        }
+        // HIBANA_LOGFILE (CI-only by contract — the HIBANA_SMOKE_NAV family,
+        // never set in any normal boot): tee the boot log to an extra file so
+        // the Windows smoke can read what the windowsgui build's detached
+        // stdout can never show (the S08 F1 debugging lesson: the harness
+        // saw ZERO exe output for a 300s hang). Additive to the real log
+        // file, never replacing it.
+        if extra := os.Getenv("HIBANA_LOGFILE"); extra != "" {
+                if ef, eerr := os.OpenFile(extra, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600); eerr == nil {
+                        defer ef.Close()
+                        if logFile != nil {
+                                log.SetOutput(io.MultiWriter(logFile, ef))
+                        } else {
+                                log.SetOutput(io.MultiWriter(os.Stderr, ef))
+                        }
+                }
         }
         log.Printf("hibana %s (island pin %s), data dir %s", Version, WebRef, dataDir)
 

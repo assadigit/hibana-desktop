@@ -222,6 +222,7 @@ const DRIVER_JS = `
 // ------------------------------------------------------------ the upstream
 const state = {
   hits: 0,
+  paths: {}, // per-path hit counts — the S08 diagnostics: WHERE the chain stopped
   loginBodies: [],
   loginOrigins: [],
   meHits: 0,
@@ -241,6 +242,7 @@ function startUpstream(port) {
     state.hits++;
     const url = new URL(req.url, `http://127.0.0.1:${port}`);
     const p = url.pathname;
+    state.paths[req.method + ' ' + p] = (state.paths[req.method + ' ' + p] || 0) + 1;
 
     if (req.method === 'GET' && p === '/_smoke/state') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -420,14 +422,19 @@ const upstream = await startUpstream(UP_PORT);
 log(`fake upstream listening on ${BASE}`);
 log(`launching ${exe} with HIBANA_BASE_URL=${BASE}, HIBANA_SMOKE_NAV=/dashboard.html`);
 
+const APPLOG = path.join(ARTDIR, 'app.log');
 const child = spawn(exe, [], {
   env: {
     ...process.env,
     HIBANA_BASE_URL: BASE,
     HIBANA_SMOKE_NAV: '/dashboard.html',
+    HIBANA_LOGFILE: APPLOG, // CI-only by contract (the HIBANA_SMOKE_NAV family) — the windowsgui build's stdout is detached, this is how the harness sees the boot log
   },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
+function readAppLog() {
+  try { return fs.readFileSync(APPLOG, 'utf8').split('\n').slice(-40).join(' | '); } catch { return '(no app log — HIBANA_LOGFILE produced nothing)'; }
+}
 let exeOut = '';
 child.stdout.on('data', (d) => { exeOut += d.toString(); log('[exe stdout] ' + d.toString().trimEnd()); });
 child.stderr.on('data', (d) => { exeOut += d.toString(); log('[exe stderr] ' + d.toString().trimEnd()); });
@@ -462,9 +469,9 @@ try {
   let lastDump = 0;
   while (Date.now() < DEADLINE) {
     await upstreamState().then((s) => { Object.assign(state, s); });
-    if (state.reports.length && Date.now() - lastDump > 15000) {
+    if (Date.now() - lastDump > 15000) {
       lastDump = Date.now();
-      log(`progress: ${state.reports.length} reports, phases=${state.reports.map((r) => r.phase).join(',')}`);
+      log(`progress: ${state.reports.length} reports (${state.reports.map((r) => r.phase).join(',') || 'none'}), upstream paths=${JSON.stringify(state.paths)}`);
     }
     if (phase('complete').length > 0) { finished = true; break; }
     if (child.exitCode !== null && child.exitCode !== undefined) {
@@ -475,7 +482,9 @@ try {
   if (!finished) {
     throw new Error(
       `the page chain never completed within 300s — reports seen: ${JSON.stringify(state.reports)}` +
-        `; login bodies: ${JSON.stringify(state.loginBodies)}; the app may have failed to boot (see the exe output)`
+        `; login bodies: ${JSON.stringify(state.loginBodies)}; upstream paths=${JSON.stringify(state.paths)}` +
+        `; app log=${readAppLog()}` +
+        `; the app may have failed to boot (see the app log)`
     );
   }
   log(`page chain completed after ${Date.now() - started}ms`);
@@ -649,6 +658,8 @@ try {
     log('---- exe output (last 4000 chars) ----');
     log(exeOut.slice(-4000));
   }
+  log('---- app log (HIBANA_LOGFILE, last 60 lines) ----');
+  try { fs.readFileSync(APPLOG, 'utf8').split('\n').slice(-60).forEach((l) => l && log('[app] ' + l)); } catch {}
   await teardown();
   process.exit(1);
 }
