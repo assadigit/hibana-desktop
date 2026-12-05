@@ -393,6 +393,7 @@ async function finish(ok, reason) {
     swapDiagnostics,
     reports: state.reports,
     beacons: state.beacons,
+    helperTranscript: (() => { try { return fs.readFileSync(path.join(SANDBOX, 'data', 'updates', 'update-transcript.log'), 'utf8') } catch { return '(no transcript — the helper never started)' } })(),
     appLog: readAppLog().split('\n').slice(-80),
   }
   fs.writeFileSync(path.join(ARTDIR, 'verdict.json'), JSON.stringify(verdict, null, 2))

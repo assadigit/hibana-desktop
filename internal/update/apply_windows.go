@@ -41,18 +41,38 @@ const createNoWindow = 0x08000000
 // path with spaces or an apostrophe can never break the line.
 const applyHelperPs = `param([string]$Mode, [string]$Asset, [string]$Exe, [int]$ParentPid)
 $ErrorActionPreference = 'Stop'
+# THE TRANSCRIPT BREADCRUMB (S11): the helper is detached and console-less —
+# a silent early death was unobservable (the S11 update-path test's first
+# exercise: spawned, no stage, no swap, no relaunch, nothing). Each step
+# appends one timestamped line next to the staged asset; the harness (and
+# any future field report) reads update-transcript.log for the exact
+# statement where a helper died. Fail-open: a log write failure never
+# kills the swap itself.
+$script:Log = Join-Path ([IO.Path]::GetDirectoryName($Asset)) 'update-transcript.log'
+function Trace([string]$Step) {
+  try { Add-Content -LiteralPath $Log -Value ("{0} pid={1} {2}" -f (Get-Date -Format o), $PID, $Step) } catch { }
+}
+Trace ('started (mode={0} exe={1})' -f $Mode, $Exe)
 try { Wait-Process -Id $ParentPid -ErrorAction SilentlyContinue } catch { }
+Trace 'parent-exit-wait done'
 Start-Sleep -Milliseconds 1200
+Trace 'drain-sleep done'
 if ($Mode -eq 'zip') {
   $stage = Join-Path ([IO.Path]::GetDirectoryName($Asset)) 'stage'
   if (Test-Path -LiteralPath $stage) { Remove-Item -Recurse -Force -LiteralPath $stage }
+  Trace 'expand: begin'
   Expand-Archive -LiteralPath $Asset -DestinationPath $stage -Force
+  Trace 'expand: done'
   Copy-Item -LiteralPath (Join-Path $stage 'hibana.exe') -Destination $Exe -Force
+  Trace 'copy: done'
   Remove-Item -Recurse -Force -LiteralPath $stage
+  Trace 'stage cleanup: done'
 } else {
   Start-Process -FilePath $Asset -Wait
+  Trace 'installer: done'
 }
 Start-Process -FilePath $Exe
+Trace 'relaunch: done'
 `
 
 // apply writes the helper next to the staged asset and spawns it DETACHED —
