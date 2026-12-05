@@ -168,12 +168,28 @@ var f=document.getElementById('f'),go=document.getElementById('go'),err=document
 f.addEventListener('submit',function(ev){
   ev.preventDefault();
   go.disabled=true;err.textContent='';
-  fetch('/` + SignInPath + `',{method:'POST',headers:{'Content-Type':'application/json'},
+  // S10 (the live-probe fix): the fetch target is SignInPath verbatim — the
+  // S08 form built '/'+SignInPath, which (SignInPath starting with '/')
+  // made the URL PROTOCOL-RELATIVE ('//__signin' -> the HOST '__signin') and
+  // the card's POST never worked in a real browser; only Go-level tests
+  // ever drove /__signin, so nothing caught it until the live probes.
+  fetch('` + SignInPath + `',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({login:document.getElementById('login').value,
       password:document.getElementById('password').value})})
   .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
   .then(function(res){
-    if(res.ok){location.reload();return;}
+    if(res.ok){
+      // S10: the reload target. When the card was reached through the web's
+      // own /login.html?next=<path> bounce (the boot guard's client-side 401
+      // redirect), a bare reload would re-serve the CARD at /login.html
+      // forever — restore the page the user was actually on instead. The
+      // next param is validated as a same-app path (leading '/', never
+      // protocol-relative — the open-redirect guard).
+      var next='';
+      try{next=decodeURIComponent((location.search.match(/[?&]next=([^&]+)/)||[])[1]||'');}catch(e){}
+      if(next&&next.charAt(0)==='/'&&next.indexOf('//')!==0){location.replace(next);}
+      else{location.reload();}
+      return;}
     go.disabled=false;
     err.textContent=(res.j&&res.j.message)?res.j.message:'Sign-in failed — try again.';
   })
