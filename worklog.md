@@ -61,12 +61,17 @@ decision 45: the full app's own next-patch path is R1's subject; a
 Kanban-line install moves by running the full app's installer at R1
 (superseding in place).
 
-**The C4 merge + the release:** performed once the gate rows were green —
-the merge's push to main triggered the autorelease (the bump in lockstep +
-the annotated tag + the Release with the installer, the portable zip, the
-checksums, notes carrying BOTH versions). The confirmation evidence and
-the R1 checklist's final two ticks live in the session's final commit in
-`docs/desktop/PROGRESS.md`.
+**The C4 merge + the release, PERFORMED + CONFIRMED:** the merge `a4aae2c`
+pushed to main once the gate rows were green at `99ba135`; the autorelease
+cut exactly decision 3's **v0.1.67-desktop** (the bump commit `dae86e4` +
+the annotated tag + the Release with the installer + the portable zip +
+checksums.txt + notes carrying BOTH versions); all four triggered runs
+GREEN (the tag lane 47582753819 built + published the release; the bump
+tree's Windows lane 47582753823 — the smoke + the update-path test on the
+bumped tree); the lockstep verified at the bumped tree (wails.json
+0.1.67 + versioninfo.json 0.1.67.0 + make-portable 0.1.67 + main.go
+0.1.67-dev + the placeholder + the tag). The R1 checklist in
+`docs/desktop/PROGRESS.md` is fully ticked.
 
 **Honest limits:** the real-gesture surfaces and the avatar's
 GitHub-assets round-trip remain the recorded harness limits (S09/S10);
