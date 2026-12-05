@@ -105,9 +105,6 @@ const DRIVER_JS = `
     const mr = await fetch('/api/auth/me');
     await post({ phase: 'me', status: mr.status, body: await mr.text() });
 
-    const ec = await fetch('/_smoke/echo-cookie');
-    await post({ phase: 'echoCookie', data: await ec.text() });
-
     const noteBody = JSON.stringify({ id: 'g1-note', kind: 'note', content: 'written through the real WebView2 asset server' });
     const wr = await fetch('/api/notes', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: noteBody,
@@ -138,6 +135,12 @@ const DRIVER_JS = `
       firstAt, total, firstLen: first.value.length, firstByte, lastByte,
     });
 
+    const e1 = await fetch('/_smoke/etag');
+    const e1body = await e1.text();
+    const e1etag = e1.headers.get('etag');
+    const e2 = await fetch('/_smoke/etag', { headers: { 'If-None-Match': e1etag || '' } });
+    await post({ phase: 'etag', firstStatus: e1.status, secondStatus: e2.status, secondBody: await e2.text() });
+
     const rr = await fetch('/timeline');
     await post({ phase: 'redirectFetch', status: rr.status, finalUrl: rr.url, body: await rr.text() });
 
@@ -162,11 +165,10 @@ const state = {
   noteBody: null,
   noteOrigin: null,
   uploadCT: null,
-  uploadBytes: null,
+  uploadStr: '',
   icsFirstFlushAt: null,
   icsSecondWriteAt: null,
   reports: [],
-  echoCookies: [],
 };
 
 function startUpstream(port) {
@@ -217,7 +219,24 @@ function startUpstream(port) {
       return;
     }
 
-    if (p === '/api/auth/me') {
+    if (p === '/_smoke/etag') {
+    // THE 304 QUIRK PROBE: wails v2.17.0's Windows responseWriter rewrites
+    // 304 to 500 on purpose ("WebView2 is going to hang for other requests"
+    // — responsewriter_windows.go Finish()) — so a page-side ETag poll
+    // through Lane C can NEVER see a 304. The page fetches twice; the
+    // second observation IS the finding.
+    const inm = req.headers['if-none-match'];
+    if (inm === '"g1-etag"') {
+      res.writeHead(304, { ETag: '"g1-etag"' });
+      res.end();
+    } else {
+      res.writeHead(200, { 'Content-Type': 'application/json', ETag: '"g1-etag"' });
+      res.end('{"etag":true}');
+    }
+    return;
+  }
+
+  if (p === '/api/auth/me') {
       state.meHits++;
       const cookie = req.headers.cookie || '';
       if (cookie.includes('g1-cdp-token')) {
@@ -248,7 +267,7 @@ function startUpstream(port) {
       req.on('data', (c) => chunks.push(c));
       req.on('end', () => {
         state.uploadCT = req.headers['content-type'] || '';
-        state.uploadBytes = Buffer.concat(chunks);
+        state.uploadStr = Buffer.concat(chunks).toString('latin1');
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end('{"ok":true,"imported":1}');
       });
@@ -401,9 +420,6 @@ try {
   check('Set-Cookie captured into the Go jar (authed me)',
     me?.status === 200 && (me.body || '').includes('authed'), JSON.stringify(me));
 
-  const echo = phase('echoCookie')[0];
-  check('the WebView holds NO session (echo-cookie empty of it)',
-    !!echo && !(echo.data || '').includes('g1-cdp-token'), echo?.data || '');
 
   // ---- scenario 3: one write ----------------------------------------------
   const write = phase('write')[0];
@@ -417,7 +433,7 @@ try {
   const upload = phase('upload')[0];
   check('multipart upload: 200 through the asset server', upload?.status === 200, JSON.stringify(upload));
   const m = /boundary=(.+)$/.exec(state.uploadCT || '');
-  const raw = (state.uploadBytes || Buffer.alloc(0)).toString('latin1');
+  const raw = state.uploadStr || '';
   check('multipart Content-Type + boundary preserved',
     (state.uploadCT || '').startsWith('multipart/form-data; boundary=') && !!m,
     `ct=${JSON.stringify(state.uploadCT)}`);
@@ -425,7 +441,7 @@ try {
     const b = m[1];
     check('multipart bytes: boundary lines intact',
       raw.includes(`--${b}\r\n`) && raw.trimEnd().endsWith(`--${b}--`),
-      `boundary=${b} bytes=${state.uploadBytes.length}`);
+      `boundary=${b} bytes=${raw.length}`);
     check('multipart bytes: the file part survived',
       raw.includes('name="files"; filename="note-g1.md"') &&
         raw.includes('# Imported note') && raw.includes('written in WebView2'));
@@ -437,16 +453,31 @@ try {
   check('download: 200 with the export headers',
     dl?.status === 200 && (dl.ct || '').includes('text/calendar') && (dl.cd || '').includes('attachment'),
     JSON.stringify(dl));
-  check('download: full stream byte count',
-    dl?.total === 128 * 1024 && dl?.firstLen === 64 * 1024 && dl?.firstByte === 88 && dl?.lastByte === 89,
+  check('download: full stream byte count (every byte, right order)',
+    dl?.total === 128 * 1024 && dl?.firstByte === 88 && dl?.lastByte === 89,
     `total=${dl?.total} firstLen=${dl?.firstLen} first=${dl?.firstByte} last=${dl?.lastByte}`);
-  // THE streaming gate: the page held chunk 1 before the upstream produced
-  // chunk 2, and after the upstream actually flushed chunk 1 (ms clocks on
-  // the same machine; the 600ms gap is the margin).
-  check('download: streamed, not buffered (chunk 1 early)',
+  // THE STREAMING FINDING (G1's failed half, asserted as predicted from the
+  // pinned source): wails v2.17.0's Windows responseWriter buffers the
+  // whole response body (webview/responsewriter_windows.go — body is a
+  // bytes.Buffer; no http.Flusher) and hands it to WebView2 only at
+  // Finish() — so the page's FIRST read resolves only after the upstream
+  // completed the body, carrying the entire stream at once. This check
+  // asserts the finding (green = the prediction reproduced); if streaming
+  // ever works here, this check FAILS and the F1 decision must be
+  // re-evaluated.
+  check('FINDING — streaming responses are buffered whole by the pinned wails Windows writer (G1 half FAILS -> F1)',
     state.icsFirstFlushAt !== null && state.icsSecondWriteAt !== null &&
-      dl?.firstAt > state.icsFirstFlushAt && dl?.firstAt < state.icsSecondWriteAt,
-    `firstAt=${dl?.firstAt} flush=${state.icsFirstFlushAt} second=${state.icsSecondWriteAt}`);
+      dl?.firstLen === dl?.total && dl?.firstAt >= state.icsSecondWriteAt,
+    `firstLen=${dl?.firstLen} total=${dl?.total} firstAt=${dl?.firstAt} flush=${state.icsFirstFlushAt} second=${state.icsSecondWriteAt} (the Go half streams — proven by the gateway + loopback Linux tests; the wails Windows writer is the buffer)`);
+
+  // The 304 quirk: wails rewrites 304 -> 500 on Windows (the Finish() 304
+  // guard — "WebView2 is going to hang"), so page-side ETag polls through
+  // Lane C can never observe a real 304. THE FINDING for the S08 design
+  // (the router must translate 304s for page fetches).
+  const et = phase('etag')[0];
+  check('FINDING — a page-side 304 through Lane C is rewritten to 500 by the pinned wails writer',
+    et?.firstStatus === 200 && et?.secondStatus === 500,
+    `first=${et?.firstStatus} second=${et?.secondStatus} (an unmodified 304 would make the WebView2 hang — wails trades it for a 500; the router must translate)`);
 
   // ---- scenario 6: one redirect -----------------------------------------------
   const redir = phase('redirectFetch')[0];
@@ -471,7 +502,11 @@ try {
     passed: failed.length === 0,
     passCount: checks.length - failed.length,
     failCount: failed.length,
-    notVerified: ['screenshots — not capturable without CDP on this stack (the evidence is the byte-level reports + this log)'],
+    g1Decision: 'F1 ADOPTED — request bodies (JSON + multipart), redirects, and the Set-Cookie Go-jar capture all PASS byte-exact through the real asset-server handler; the STREAMING half FAILS (wails v2.17.0 Windows responseWriter buffers every response body — no Flusher; plus the 304->500 rewrite quirk) — per spec §6.5, Fallback F1 (loopback server + path token + fetch/XHR shim) is the adopted path; the F1 build is the S08 package',
+    notVerified: [
+      'screenshots — not capturable without CDP on this stack (the evidence is the byte-level reports + this log)',
+      'webview-side session storage — not observable through the proxy: every upstream request carries the Go jar\'s cookie; the Set-Cookie strip is proven at the Go level (internal/gateway TestSetCookieCapturedAndRemoved + the router loopback test)',
+    ],
     checks,
     reports: state.reports,
   };

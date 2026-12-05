@@ -150,11 +150,19 @@ jobs:
       #     option), so the fake upstream's pages carry driver.js and run the
       #     six scenarios INSIDE the real WebView2 through the real
       #     asset-server handler: bodies byte-exact + the trusted Origin, a
-      #     multipart upload, a streamed download (chunk 1 before chunk 2
-      #     exists), the 301 redirect both ways, and the login Set-Cookie
-      #     round-trip (the Go jar holds it, the webview never does).
-      #     Everything lands in g1-artifacts/ (verdict.json + smoke.log —
-      #     the G1 evidence, uploaded always below).
+      #     multipart upload, the full download byte count, the 301
+      #     redirect both ways, and the login Set-Cookie round-trip (the Go
+      #     jar holds it, the webview never does). THE STREAMING HALF IS THE
+      #     G1 FINDING: the pinned wails v2.17.0 Windows responseWriter
+      #     buffers every response body (bytes.Buffer + Finish, no
+      #     http.Flusher — webview/responsewriter_windows.go) and rewrites
+      #     304s to 500 — the smoke ASSERTS both findings as predictions
+      #     from the pinned source (green = the prediction reproduced; if
+      #     streaming ever works, the check fails and the F1 decision gets
+      #     re-evaluated). verdict.json carries the g1Decision: F1 ADOPTED
+      #     (the F1 build is S08's package). Everything lands in
+      #     g1-artifacts/ (verdict.json + smoke.log — the G1 evidence,
+      #     uploaded always below).
       - name: Windows G1 smoke (page-driven)
         timeout-minutes: 10
         run: node scripts/cdp/g1-smoke.mjs
