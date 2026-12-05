@@ -140,30 +140,37 @@ jobs:
       - name: Build portable exe
         run: wails build -platform windows/amd64 -ldflags "-s -w -X main.Version=$env:BUILD_VERSION -X main.WebRef=$env:WEB_REF"
 
-      # 4a. THE G1 SPIKE (spec §6.5 / §15A S07): the Windows smoke — the REAL
-      #     production exe (built one step above) driven against a LOCAL fake
-      #     upstream via HIBANA_BASE_URL (the §16A rule: automated tests NEVER
-      #     touch the live workers). PAGE-DRIVEN, not CDP: the pinned stack
-      #     makes --remote-debugging-port unreachable (go-webview2 v1.0.22
-      #     blanks WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS at package init —
-      #     env_create.go:18; wails v2.17.0 has no additional-browser-args
-      #     option), so the fake upstream's pages carry driver.js and run the
-      #     six scenarios INSIDE the real WebView2 through the real
-      #     asset-server handler: bodies byte-exact + the trusted Origin, a
-      #     multipart upload, the full download byte count, the 301
-      #     redirect both ways, and the login Set-Cookie round-trip (the Go
-      #     jar holds it, the webview never does). THE STREAMING HALF IS THE
-      #     G1 FINDING: the pinned wails v2.17.0 Windows responseWriter
-      #     buffers every response body (bytes.Buffer + Finish, no
-      #     http.Flusher — webview/responsewriter_windows.go) and rewrites
-      #     304s to 500 — the smoke ASSERTS both findings as predictions
-      #     from the pinned source (green = the prediction reproduced; if
-      #     streaming ever works, the check fails and the F1 decision gets
-      #     re-evaluated). verdict.json carries the g1Decision: F1 ADOPTED
-      #     (the F1 build is S08's package). Everything lands in
-      #     g1-artifacts/ (verdict.json + smoke.log — the G1 evidence,
-      #     uploaded always below).
-      - name: Windows G1 smoke (page-driven)
+      # 4a. THE G1+F1 SMOKE (spec §6.5 / §15A S07 + the S08 exit check
+      #     "if F1, F1 proven the same way"): the REAL production exe
+      #     (built one step above) driven against a LOCAL fake upstream
+      #     via HIBANA_BASE_URL (the §16A rule: automated tests NEVER
+      #     touch the live workers). PAGE-DRIVEN, not CDP: the pinned
+      #     stack makes --remote-debugging-port unreachable (go-webview2
+      #     v1.0.22 blanks WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS at
+      #     package init — env_create.go:18; wails v2.17.0 has no
+      #     additional-browser-args option), so the fake upstream's pages
+      #     carry driver.js and run the scenarios INSIDE the real
+      #     WebView2. S08 EXTENDS the battery onto the F1 path: the page
+      #     chain's first navigation hands the WebView off with the 302
+      #     to the loopback (D32) — from that hop every scenario rides
+      #     the REAL HTTP server on 127.0.0.1:<port>/<token>: bodies
+      #     byte-exact + the trusted Origin, the multipart upload, the
+      #     login Set-Cookie round-trip, the 301 redirect both hops (all
+      #     still green over the new transport); THE F1 PROOF — the
+      #     streamed download PASSES at the page (chunk 1 before chunk 2
+      #     exists, the thing the wails writer could never deliver,
+      #     RECON §9.2) while the SAME endpoint fetched cross-origin
+      #     through the wails.localhost chain is STILL buffered whole
+      #     (the pinned-stack finding asserted live — a future wails fix
+      #     fails that check and forces re-evaluation); the 304/cache
+      #     translation observable (decision 31: an upstream ETag arrives
+      #     at the page stripped, with an explicit Cache-Control); and
+      #     the token gate probed from Node (no token / wrong token →
+      #     the plain 404; the app logs the ADDRESS only, never the
+      #     token). verdict.json carries the g1Decision + the f1 record.
+      #     Everything lands in g1-artifacts/ (verdict.json + smoke.log
+      #     — the G1+F1 evidence, uploaded always below).
+      - name: Windows G1+F1 smoke (page-driven)
         timeout-minutes: 10
         run: node scripts/cdp/g1-smoke.mjs
         env:

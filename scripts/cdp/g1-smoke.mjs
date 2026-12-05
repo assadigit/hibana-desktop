@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // g1-smoke.mjs — THE Gate G1 Windows spike (spec §6.5 + §15A S07),
-// page-driven after the CDP finding below.
+// page-driven after the CDP finding, EXTENDED AT S08 into the F1 PROOF
+// (spec §15A S07's "if F1, F1 proven the same way" — decision 30/32).
 //
 // WHY NOT CDP (the spec's assumed mechanism): the pinned stack makes
 // WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=… IMPOSSIBLE
@@ -13,32 +14,40 @@
 // the chain with a driver.js that runs the scenarios INSIDE the real
 // WebView2 and reports byte-level results back through the same chain.
 //
-// WHAT IT PROVES (all through the REAL production exe, the real WebView2,
-// and the pinned Wails v2.17.0 asset-server handler — Assets + Middleware +
-// Handler, main.go's S07 mount):
+// WHAT IT PROVES (all through the REAL production exe + the real WebView2):
 //
-//   1. THREE representative gateway pages (dashboard, project detail,
-//      settings) through Lane D — the upstream HTML + the driver.js asset
-//      both reach the WebView and execute;
-//   2. ONE write (POST /api/notes) with the body BYTE-EXACT at the upstream
-//      and the trusted Origin (the T6 gate) — the WebView's own
-//      wails.localhost origin never crosses;
-//   3. ONE multipart upload (FormData with a File) — the boundary and the
-//      bytes arrive upstream untouched;
-//   4. ONE streamed download (/api/export/calendar.ics, two 64KiB chunks
-//      600ms apart) — the page holds chunk 1 BEFORE the upstream produces
-//      chunk 2 (no whole-body buffering anywhere in the chain);
-//   5. ONE redirect (/timeline → 301 /reports.html) delivered as-is — both
-//      the fetch-followed and the top-level-navigation hops re-enter
-//      through the asset server;
-//   6. the login round-trip's Set-Cookie: captured into the GO jar (the
-//      authed /api/auth/me rides it) while the WebView holds NO session
-//      (the /_smoke/echo-cookie probe comes back empty).
+//   THE S07 BATTERY (now riding the F1 transport): the page chain starts
+//   at the island (wails.localhost, HIBANA_SMOKE_NAV) → the asset chain's
+//   Lane D answers with the 302 HANDOFF to the loopback (the F1 mount,
+//   D32) → from that hop every page, subresource and fetch rides the REAL
+//   HTTP server on 127.0.0.1:<port>: three+ representative gateway pages,
+//   one write + one multipart upload byte-exact with the trusted Origin
+//   (T6), the login Set-Cookie round-trip into the Go jar, the 301
+//   redirect both hops — all still green over the new transport;
+//
+//   THE F1 PROOF (S08's exit check): the streamed download PASSES at the
+//   page through the real HTTP server — the page's first read resolves
+//   BEFORE the upstream produces chunk 2 (firstLen < total, firstAt <
+//   secondWriteAt), the thing the pinned wails v2.17.0 Windows
+//   responseWriter could never deliver (RECON §9.2); and the same
+//   endpoint fetched CROSS-ORIGIN through the wails.localhost chain is
+//   still buffered whole (the pinned-stack fact stays asserted live — a
+//   future wails fix fails that check and forces re-evaluation);
+//
+//   THE 304/CACHE TRANSLATION OBSERVABLE (decision 31): an upstream URL
+//   answering with ETag + no Cache-Control arrives at the page with NO
+//   ETag and an EXPLICIT Cache-Control (stripped + stamped Go-side);
+//
+//   THE TOKEN (the F1 security model): the app logs the loopback ADDRESS
+//   only (never the token) — the smoke probes the real server from Node:
+//   no token → the plain 404; a wrong token → the plain 404.
 //
 // The upstream is a LOCAL fake (the §16A rule: automated tests never touch
 // the live workers) reached through HIBANA_BASE_URL; the page chain is
 // started by the app's own HIBANA_SMOKE_NAV hook (main.go OnDomReady —
-// one location.assign, then the pages navigate themselves).
+// one location.assign, then the 302 handoff + the pages navigate
+// themselves; both env hooks are CI-only by contract, never shipped
+// defaults).
 //
 // Zero dependencies — Node 22. Artifacts land in g1-artifacts/:
 // smoke.log (the transcript incl. periodic state dumps) and verdict.json
@@ -85,17 +94,39 @@ const checks = [];
 // Served as /_smoke/driver.js through Lane D (a JS asset through the
 // router is itself part of the proof). Every page reports itself; the
 // dashboard runs the API scenarios; the pages chain to each other; the
-// /reports.html landing posts the completion.
+// /reports.html landing posts the completion. At S08 the chain rides the
+// F1 loopback (the 302 handoff); the FIRST F1 document carries the token
+// in its path — remembered in sessionStorage so later (root-relative)
+// pages can normalize their reported path.
 const DRIVER_JS = `
 (async () => {
   const post = (obj) => fetch('/_smoke/report', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(obj),
   }).catch(() => {});
-  const marker = document.body.getAttribute('data-marker') || '';
-  await post({ phase: 'page', path: location.pathname, marker, url: location.href });
 
-  if (location.pathname === '/dashboard.html') {
+  // Remember the loopback token from the FIRST F1 document (the 302
+  // target carries it; the following root-relative navigations do not).
+  try {
+    if (location.origin.startsWith('http://127.0.0.1') && !sessionStorage.getItem('lbToken')) {
+      const seg = location.pathname.split('/')[1];
+      if (seg) sessionStorage.setItem('lbToken', seg);
+    }
+  } catch (e) {}
+  let tok = '';
+  try { tok = sessionStorage.getItem('lbToken') || ''; } catch (e) {}
+  const norm = (p) => {
+    let q = p;
+    if (tok && (q === '/' + tok || q.startsWith('/' + tok + '/'))) q = q.slice(tok.length + 1) || '/';
+    return q;
+  };
+
+  const path = norm(location.pathname);
+  const marker = document.body.getAttribute('data-marker') || '';
+  const f1 = location.origin.startsWith('http://127.0.0.1');
+  await post({ phase: 'page', path, marker, url: location.href, f1, origin: location.origin });
+
+  if (path === '/dashboard.html') {
     const loginBody = JSON.stringify({ login: 'bench@local.test', password: 'localnode-fixture-password' });
     const lr = await fetch('/api/auth/login', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: loginBody,
@@ -117,6 +148,9 @@ const DRIVER_JS = `
     const ur = await fetch('/api/import/obsidian', { method: 'POST', body: fd });
     await post({ phase: 'upload', status: ur.status, body: await ur.text() });
 
+    // THE F1 PROOF, half 1 — the streamed download through the REAL HTTP
+    // server (same-origin at the loopback): the first read must resolve
+    // BEFORE the upstream produces chunk 2.
     const dr = await fetch('/api/export/calendar.ics');
     const reader = dr.body.getReader();
     const first = await reader.read();
@@ -130,14 +164,44 @@ const DRIVER_JS = `
       if (value && value.length) { total += value.length; lastByte = value[value.length - 1]; }
     }
     await post({
-      phase: 'download', status: dr.status,
+      phase: 'download', status: dr.status, f1,
       ct: dr.headers.get('content-type'), cd: dr.headers.get('content-disposition'),
       firstAt, total, firstLen: first.value.length, firstByte, lastByte,
     });
 
+    // THE F1 PROOF, half 2 — the SAME endpoint CROSS-ORIGIN through the
+    // wails.localhost asset chain (the pinned writer): still buffered
+    // whole. The finding stays asserted live; a future wails fix fails
+    // this and forces re-evaluation of the F1 decision.
+    const dw = await fetch('http://wails.localhost/api/export/calendar.ics', { mode: 'cors' });
+    const rw = dw.body.getReader();
+    const fw = await rw.read();
+    const firstAtW = Date.now();
+    let totalW = fw.value.length;
+    for (;;) {
+      const { done, value } = await rw.read();
+      if (done) break;
+      if (value && value.length) { totalW += value.length; }
+    }
+    await post({
+      phase: 'downloadWails', status: dw.status,
+      firstAt: firstAtW, total: totalW, firstLen: fw.value.length,
+    });
+
+    // THE 304/CACHE TRANSLATION OBSERVABLE (decision 31): the upstream
+    // answers this fresh URL with an ETag and NO Cache-Control; the page
+    // must observe NO ETag and an EXPLICIT Cache-Control.
+    const cq = await fetch('/_smoke/cache-probe?fresh=' + Date.now() + '-' + Math.random().toString(36).slice(2));
+    await post({
+      phase: 'cacheProbe', status: cq.status,
+      etag: cq.headers.get('etag'), cc: cq.headers.get('cache-control'),
+    });
+
     // One hardcoded conditional on a FRESH URL (cache-proof: no cached
     // entry exists for the unique query, so the request must cross the
-    // chain or fail — nothing local can answer it).
+    // chain or fail — nothing local can answer it). The CONDITIONAL-STRIP
+    // FINDING (S07): Chromium strips page-set If-None-Match at the fetch
+    // boundary — asserted unchanged at the F1 origin.
     const e2 = await fetch('/_smoke/etag?probe=' + Date.now() + '-' + Math.random().toString(36).slice(2), { headers: { 'If-None-Match': '"g1-etag"' } });
     await post({ phase: 'etag', status: e2.status, body: await e2.text() });
 
@@ -145,12 +209,12 @@ const DRIVER_JS = `
     await post({ phase: 'redirectFetch', status: rr.status, finalUrl: rr.url, body: await rr.text() });
 
     location.assign('/project.html?id=g1');
-  } else if (location.pathname === '/project.html') {
+  } else if (path === '/project.html') {
     location.assign('/settings.html');
-  } else if (location.pathname === '/settings.html') {
-    location.assign('/timeline'); // the 301 + Location through the asset server
-  } else if (location.pathname === '/reports.html') {
-    await post({ phase: 'complete', marker });
+  } else if (path === '/settings.html') {
+    location.assign('/timeline'); // the 301 + Location through the loopback
+  } else if (path === '/reports.html') {
+    await post({ phase: 'complete', marker, f1 });
   }
 })();
 `;
@@ -166,10 +230,10 @@ const state = {
   noteOrigin: null,
   uploadCT: null,
   uploadStr: '',
-  icsFirstFlushAt: null,
-  icsSecondWriteAt: null,
+  icsLog: [], // one entry per /api/export/calendar.ics request: {firstFlushAt, secondWriteAt}
   reports: [],
   etagINM: '',
+  echoCookies: [],
 };
 
 function startUpstream(port) {
@@ -221,13 +285,12 @@ function startUpstream(port) {
     }
 
     if (p === '/_smoke/etag') {
-    // THE 304 QUIRK PROBE: wails v2.17.0's Windows responseWriter rewrites
-    // 304 to 500 on purpose ("WebView2 is going to hang for other requests"
-    // — responsewriter_windows.go Finish()). The page sends ONE conditional
-    // fetch with a hardcoded If-None-Match on a FRESH query (never cached —
-    // the browser's HTTP cache can neither serve it locally nor generate the
-    // conditional itself); the upstream records whether the header CROSSED,
-    // answers 304 when it did, and the page-side status IS the finding.
+    // THE 304 QUIRK PROBE (S07, unchanged): the page sends ONE conditional
+    // fetch with a hardcoded If-None-Match on a FRESH query; the upstream
+    // records whether the header CROSSED, answers 304 when it did, and the
+    // page-side status IS the finding (Chromium strips page-set
+    // conditionals at the fetch boundary — the request crosses WITHOUT
+    // the header).
     state.etagINM = req.headers['if-none-match'] || '';
     if (state.etagINM === '"g1-etag"') {
       res.writeHead(304, { ETag: '"g1-etag"' });
@@ -239,7 +302,16 @@ function startUpstream(port) {
     return;
   }
 
-  if (p === '/api/auth/me') {
+    // THE 304/CACHE TRANSLATION PROBE (S08, decision 31): an ETag with NO
+    // Cache-Control — the desktop proxy must strip the validator and stamp
+    // an explicit cache contract; the page observes both.
+    if (p === '/_smoke/cache-probe') {
+      res.writeHead(200, { 'Content-Type': 'application/json', ETag: '"s08-probe"' });
+      res.end('{"cache":true}');
+      return;
+    }
+
+    if (p === '/api/auth/me') {
       state.meHits++;
       const cookie = req.headers.cookie || '';
       if (cookie.includes('g1-cdp-token')) {
@@ -278,16 +350,22 @@ function startUpstream(port) {
     }
 
     if (p === '/api/export/calendar.ics') {
-      // THE STREAM: two 64KiB chunks, 600ms apart — the page's driver proves
-      // it holds chunk 1 before chunk 2 exists (no whole-body buffering).
+      // THE STREAM: two 64KiB chunks, 600ms apart — one entry in icsLog
+      // per request (the loopback request first, then the cross-origin
+      // wails.localhost one; ACAO lets the page read the cross-origin
+      // body). The page's driver proves the loopback copy streams and the
+      // wails copy buffers.
+      const entry = { firstFlushAt: null, secondWriteAt: null };
+      state.icsLog.push(entry);
       res.writeHead(200, {
         'Content-Type': 'text/calendar; charset=utf-8',
         'Content-Disposition': 'attachment; filename="hibana.ics"',
+        'Access-Control-Allow-Origin': '*',
       });
       const X = Buffer.alloc(64 * 1024, 0x58); // 'X'
       const Y = Buffer.alloc(64 * 1024, 0x59); // 'Y'
-      res.write(X, () => { state.icsFirstFlushAt = Date.now(); });
-      setTimeout(() => { state.icsSecondWriteAt = Date.now(); res.end(Y); }, 600);
+      res.write(X, () => { entry.firstFlushAt = Date.now(); });
+      setTimeout(() => { entry.secondWriteAt = Date.now(); res.end(Y); }, 600);
       return;
     }
 
@@ -306,7 +384,7 @@ function startUpstream(port) {
     if (req.method === 'GET' && pages[p]) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(
-        `<!doctype html><html><head><meta charset="utf-8"><title>${p}</title></head>` +
+        `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${p}</title></head>` +
           `<body data-marker="${pages[p]}"><h1>${p}</h1><p>${pages[p]}</p>` +
           `<p>query: ${url.searchParams.toString() || '(none)'}</p>` +
           `<script src="/_smoke/driver.js"></script></body></html>`
@@ -355,6 +433,13 @@ child.stdout.on('data', (d) => { exeOut += d.toString(); log('[exe stdout] ' + d
 child.stderr.on('data', (d) => { exeOut += d.toString(); log('[exe stderr] ' + d.toString().trimEnd()); });
 child.on('exit', (code) => log(`exe exited code=${code}`));
 
+// THE F1 LOOPBACK ADDRESS: the app logs it (the TOKEN is never logged —
+// the smoke's tokenless probes rely on NOT knowing it).
+function loopbackAddr() {
+  const m = /F1 loopback listening on (127\.0\.0\.1:\d+)/.exec(exeOut);
+  return m ? m[1] : null;
+}
+
 const started = Date.now();
 const watchdog = setTimeout(() => {
   log('WATCHDOG: the smoke exceeded 8 minutes — tearing down');
@@ -390,13 +475,19 @@ try {
   if (!finished) {
     throw new Error(
       `the page chain never completed within 300s — reports seen: ${JSON.stringify(state.reports)}` +
-      `; login bodies: ${JSON.stringify(state.loginBodies)}; the app may have failed to boot (see the exe output)`
+        `; login bodies: ${JSON.stringify(state.loginBodies)}; the app may have failed to boot (see the exe output)`
     );
   }
   log(`page chain completed after ${Date.now() - started}ms`);
 
-  // ---- scenario 1: the three gateway pages --------------------------------
+  // ---- the F1 mount: the chain rode the loopback origin -------------------
   const pageReports = phase('page');
+  const dash = pageReports.find((r) => r.path === '/dashboard.html');
+  check('THE F1 HANDOFF: the gateway page rode the loopback origin (the 302 from the asset chain)',
+    !!dash && dash.f1 === true && (dash.origin || '').startsWith('http://127.0.0.1:'),
+    dash ? `origin=${dash.origin} path=${dash.path}` : 'no dashboard page report');
+
+  // ---- scenario 1: the gateway pages (through the real HTTP server) -------
   for (const [route, marker] of [
     ['/dashboard.html', 'g1-dashboard-marker'],
     ['/project.html', 'g1-project-marker'],
@@ -412,7 +503,7 @@ try {
 
   // ---- scenario 2: the login round-trip -----------------------------------
   const login = phase('login')[0];
-  check('login POST: 200 through the asset server', login?.status === 200, JSON.stringify(login));
+  check('login POST: 200 through the real HTTP server', login?.status === 200, JSON.stringify(login));
   check('login body byte-exact at the upstream',
     state.loginBodies.includes(JSON.stringify({ login: 'bench@local.test', password: 'localnode-fixture-password' })),
     `saw=${JSON.stringify(state.loginBodies)}`);
@@ -423,10 +514,9 @@ try {
   check('Set-Cookie captured into the Go jar (authed me)',
     me?.status === 200 && (me.body || '').includes('authed'), JSON.stringify(me));
 
-
   // ---- scenario 3: one write ----------------------------------------------
   const write = phase('write')[0];
-  check('write POST: 201 through the asset server', write?.status === 201, JSON.stringify(write));
+  check('write POST: 201 through the real HTTP server', write?.status === 201, JSON.stringify(write));
   check('write body byte-exact at the upstream',
     state.noteBody === JSON.stringify({ id: 'g1-note', kind: 'note', content: 'written through the real WebView2 asset server' }),
     `saw=${JSON.stringify(state.noteBody)}`);
@@ -434,7 +524,7 @@ try {
 
   // ---- scenario 4: one multipart upload --------------------------------------
   const upload = phase('upload')[0];
-  check('multipart upload: 200 through the asset server', upload?.status === 200, JSON.stringify(upload));
+  check('multipart upload: 200 through the real HTTP server', upload?.status === 200, JSON.stringify(upload));
   const m = /boundary=(.+)$/.exec(state.uploadCT || '');
   const raw = state.uploadStr || '';
   check('multipart Content-Type + boundary preserved',
@@ -451,78 +541,100 @@ try {
     check('multipart bytes: the mode field survived', raw.includes('name="mode"'));
   }
 
-  // ---- scenario 5: one streamed download -------------------------------------
+  // ---- scenario 5: THE F1 PROOF — the streamed download --------------------
+  // Half 1 (the PROOF): through the REAL HTTP server, the page's first
+  // read resolves BEFORE the upstream produces chunk 2 — the thing the
+  // wails writer could never deliver (RECON §9.2). icsLog[0] is the
+  // loopback request (the driver's first download probe).
   const dl = phase('download')[0];
+  const icsLoopback = state.icsLog[0] || {};
   check('download: 200 with the export headers',
     dl?.status === 200 && (dl.ct || '').includes('text/calendar') && (dl.cd || '').includes('attachment'),
     JSON.stringify(dl));
   check('download: full stream byte count (every byte, right order)',
     dl?.total === 128 * 1024 && dl?.firstByte === 88 && dl?.lastByte === 89,
     `total=${dl?.total} firstLen=${dl?.firstLen} first=${dl?.firstByte} last=${dl?.lastByte}`);
-  // THE STREAMING FINDING (G1's failed half, asserted as predicted from the
-  // pinned source): wails v2.17.0's Windows responseWriter buffers the
-  // whole response body (webview/responsewriter_windows.go — body is a
-  // bytes.Buffer; no http.Flusher) and hands it to WebView2 only at
-  // Finish() — so the page's FIRST read resolves only after the upstream
-  // completed the body, carrying the entire stream at once. This check
-  // asserts the finding (green = the prediction reproduced); if streaming
-  // ever works here, this check FAILS and the F1 decision must be
-  // re-evaluated.
-  check('FINDING — streaming responses are buffered whole by the pinned wails Windows writer (G1 half FAILS -> F1)',
-    state.icsFirstFlushAt !== null && state.icsSecondWriteAt !== null &&
-      dl?.firstLen === dl?.total && dl?.firstAt >= state.icsSecondWriteAt,
-    `firstLen=${dl?.firstLen} total=${dl?.total} firstAt=${dl?.firstAt} flush=${state.icsFirstFlushAt} second=${state.icsSecondWriteAt} (the Go half streams — proven by the gateway + loopback Linux tests; the wails Windows writer is the buffer)`);
+  check('F1 PROOF — the streamed download PASSES at the page through the REAL HTTP server (chunk 1 before chunk 2 exists)',
+    dl?.firstLen < dl?.total && dl?.firstAt < icsLoopback.secondWriteAt,
+    `firstLen=${dl?.firstLen} total=${dl?.total} firstAt=${dl?.firstAt} secondWriteAt=${icsLoopback.secondWriteAt} (the Go HTTP server streams per-write; the wails writer buffered this exact endpoint whole at G1)`);
 
-  // The conditional-header finding (runs b203ed4/47530856662): Chromium
-  // STRIPS page-set conditional headers at the fetch API boundary — the
-  // request crossed (fresh URL, the upstream saw it) with NO If-None-Match
-  // and the page observed a plain 200. So page-constructed conditionals
-  // can never cross the chain; the pinned wails writer's 304->500 rewrite
-  // (responsewriter_windows.go — source-verified) is reachable only by
-  // BROWSER-generated revalidation conditionals, and the WebView2 cache
-  // was observed serving locally without honoring no-cache, so those
-  // don't cross either. The S08 design consequence: strip ETag/Last-Modified
-  // from Lane C/D page traffic Go-side (or translate 304s) and stamp
-  // explicit cache headers on proxied responses — the WebView's cache must
-  // never be left to its own heuristics over the router.
+  // Half 2 (the pinned-stack FINDING, still asserted live): the SAME
+  // endpoint fetched cross-origin through the wails.localhost asset chain
+  // is buffered whole — icsLog[1] is that request. If wails ever fixes
+  // the writer, this check FAILS and the F1 decision gets re-evaluated.
+  const dlw = phase('downloadWails')[0];
+  const icsWails = state.icsLog[1] || {};
+  check('FINDING — the pinned wails v2.17.0 Windows writer still buffers whole (the F1 rationale, asserted live)',
+    dlw?.status === 200 && dlw?.firstLen === dlw?.total && dlw?.firstAt >= icsWails.secondWriteAt,
+    `firstLen=${dlw?.firstLen} total=${dlw?.total} firstAt=${dlw?.firstAt} secondWriteAt=${icsWails.secondWriteAt} (webview/responsewriter_windows.go: bytes.Buffer, no Flusher, built at Finish)`);
+
+  // ---- scenario 6: the 304/cache translation observable (decision 31) ------
+  const cp = phase('cacheProbe')[0];
+  check('the 304/cache translation observable: ETag stripped + explicit Cache-Control stamped (decision 31)',
+    cp?.status === 200 && (cp.etag === null || cp.etag === '') && !!cp.cc,
+    `etag=${JSON.stringify(cp?.etag)} cache-control=${JSON.stringify(cp?.cc)} (the upstream sent ETag "s08-probe" with no Cache-Control)`);
+
+  // The conditional-header finding (S07, unchanged at the F1 origin):
+  // Chromium STRIPS page-set conditional headers at the fetch API boundary.
   const et = phase('etag')[0];
   check('FINDING — page-set conditional headers never cross (Chromium strips If-None-Match at the fetch boundary)',
     et?.status === 200 && state.etagINM === '',
-    `pageStatus=${et?.status} inmCrossed=${JSON.stringify(state.etagINM)} (the request crossed the chain — fresh URL, upstream saw it — but the conditional was stripped; the wails 304->500 rewrite is source-verified yet unreachable by page JS: browser-managed revalidation conditionals are the only path, and the WebView2 cache serves locally without honoring no-cache)`);
+    `pageStatus=${et?.status} inmCrossed=${JSON.stringify(state.etagINM)} (the request crossed the chain — fresh URL, upstream saw it — but the conditional was stripped; browser-managed revalidation conditionals are the only 304 path, and the F1 proxy strips the validators so those never seed either)`);
 
-  // ---- scenario 6: one redirect -----------------------------------------------
+  // ---- scenario 7: one redirect -----------------------------------------------
   const redir = phase('redirectFetch')[0];
-  check('redirect: fetch followed to the target through the asset server',
+  check('redirect: fetch followed to the target through the real HTTP server',
     redir?.status === 200 && (redir.finalUrl || '').endsWith('/reports.html') &&
       (redir.body || '').includes('g1-reports-marker'),
     JSON.stringify(redir ? { status: redir.status, finalUrl: redir.finalUrl } : null));
   const landed = pageReports.find((r) => r.path === '/reports.html');
   check('redirect: top-level navigation landed on /reports.html',
     !!landed && landed.marker === 'g1-reports-marker',
-    'the 301 + Location hop re-entered through the asset server');
+    'the 301 + Location hop re-entered through the loopback');
+
+  // ---- scenario 8: THE TOKEN (the F1 security model, Node-side) -------------
+  const lbAddr = loopbackAddr();
+  check('the app logged the loopback address (the token is never logged)', !!lbAddr, lbAddr || 'no match in the exe output');
+  if (lbAddr) {
+    const r1 = await fetch(`http://${lbAddr}/dashboard.html`).catch((e) => null);
+    const b1 = r1 ? await r1.text() : '';
+    check('the token gate: no token → the plain 404 (no app hints)',
+      r1?.status === 404 && b1.includes('404 page not found') && !b1.toLowerCase().includes('hibana'),
+      `status=${r1?.status} body=${JSON.stringify(b1.slice(0, 60))}`);
+    const r2 = await fetch(`http://${lbAddr}/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/dashboard.html`).catch((e) => null);
+    check('the token gate: a wrong token → the plain 404', r2?.status === 404, `status=${r2?.status}`);
+  }
 
   // ---- verdict -----------------------------------------------------------------
   const failed = checks.filter((c) => !c.ok);
   const verdict = {
-    gate: 'G1',
+    gate: 'G1+S08-F1',
     mechanism: 'page-driven (CDP impossible on the pinned stack: go-webview2 v1.0.22 blanks WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS at package init — env_create.go:18 preventEnvAndRegistryOverrides; wails v2.17.0 has no additional-browser-args option)',
     exe,
     upstream: BASE,
+    loopback: lbAddr,
     started: new Date(started).toISOString(),
     finished: new Date().toISOString(),
     passed: failed.length === 0,
     passCount: checks.length - failed.length,
     failCount: failed.length,
-    g1Decision: 'F1 ADOPTED — request bodies (JSON + multipart), redirects, and the Set-Cookie Go-jar capture all PASS byte-exact through the real asset-server handler; the STREAMING half FAILS (wails v2.17.0 Windows responseWriter buffers every response body in a bytes.Buffer with no http.Flusher and hands it to WebView2 only at Finish) — per spec §6.5, Fallback F1 (loopback server + path token + fetch/XHR shim) is the adopted path; the F1 build is the S08 package',
+    g1Decision: 'F1 ADOPTED (S07, decision 30) — request bodies (JSON + multipart), redirects, and the Set-Cookie Go-jar capture all PASS byte-exact through the real asset-server handler; the STREAMING half FAILED (wails v2.17.0 Windows responseWriter buffers every response body in a bytes.Buffer with no http.Flusher and hands it to WebView2 only at Finish) — per spec §6.5, Fallback F1 is the adopted path',
+    f1: {
+      mount: 'D32 — the window boots on the island (wails.localhost, the bridge, §9.1 untouched); the asset-chain Lane D hands the WebView off with a 302 to http://127.0.0.1:<port>/<token>/<path>; from that hop every gateway page/subresource/fetch rides the REAL HTTP server; island paths at the loopback redirect back to wails.localhost (the S249 bridge lesson)',
+      token: 'per-launch random path token (32 crypto/rand bytes) accepted via the path prefix or the per-launch HttpOnly cookie set by the handoff; the token is never logged (the app logs the address only)',
+      proof: 'the streamed download PASSES at the page through the real HTTP server (chunk 1 before chunk 2 exists) while the SAME endpoint through the wails.localhost chain is still buffered whole — the pinned-stack finding asserted live',
+      cacheTranslation: 'decision 31 observable: an upstream ETag + no Cache-Control arrives at the page with NO ETag and an explicit Cache-Control (stripped + stamped Go-side)',
+    },
     findings: [
-      'STREAMING: the pinned wails v2.17.0 Windows responseWriter buffers every response body whole (webview/responsewriter_windows.go: body *bytes.Buffer, no Flusher, response built at Finish) — live-reproduced: firstLen === total, the page first read resolves only after the upstream completed the body',
-      'CONDITIONAL HEADERS: page-set If-None-Match never crosses — Chromium strips it at the fetch boundary (live-reproduced on a fresh URL: the request crossed with no conditional, the page saw a plain 200); the wails 304->500 rewrite (source-verified in the same file: Finish() rewrites StatusNotModified to 500 because a raw 304 hangs WebView2) is therefore unreachable by page JS, and the WebView2 HTTP cache was observed serving locally without honoring no-cache — S08 must strip ETag/Last-Modified from Lane C/D page traffic (or translate 304s Go-side) and stamp explicit cache headers on proxied responses',
-      'CDP: WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS is blanked by go-webview2 v1.0.22 webloader init (env_create.go:18 preventEnvAndRegistryOverrides) and wails v2.17.0 has no additional-browser-args option — remote debugging is impossible on the pinned stack (the smoke is page-driven instead)',
+      'STREAMING (G1, S07): the pinned wails v2.17.0 Windows responseWriter buffers every response body whole (webview/responsewriter_windows.go: body *bytes.Buffer, no Flusher, response built at Finish) — re-proved live at S08 through the cross-origin wails.localhost probe (firstLen === total)',
+      'F1 (S08): the same endpoint through the REAL loopback HTTP server streams — the page holds chunk 1 before chunk 2 exists (firstLen < total, firstAt < secondWriteAt) — the F1 exit proof',
+      'CONDITIONAL HEADERS (G1, S07): page-set If-None-Match never crosses — Chromium strips it at the fetch boundary; combined with decision 31 (the validators stripped Go-side, explicit Cache-Control stamped), the WebView2 cache is never left to its own heuristics over the router',
+      'CDP (G1, S07): WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS is blanked by go-webview2 v1.0.22 webloader init (env_create.go:18 preventEnvAndRegistryOverrides) and wails v2.17.0 has no additional-browser-args option — remote debugging is impossible on the pinned stack (the smoke is page-driven instead)',
     ],
     notVerified: [
       'screenshots — not capturable without CDP on this stack (the evidence is the byte-level reports + this log)',
-      'webview-side session storage — not observable through the proxy: every upstream request carries the Go jar\'s cookie; the Set-Cookie strip is proven at the Go level (internal/gateway TestSetCookieCapturedAndRemoved + the router loopback test)',
-      'a live page-side 304 — unreachable: page-set conditionals are stripped by the browser, and browser-generated revalidation conditionals were never observed crossing the chain (the WebView2 cache served locally); the 304->500 rewrite is source-verified only',
+      'webview-side session storage — not observable through the proxy: every upstream request carries the Go jar\'s cookie; the Set-Cookie strip is proven at the Go level (internal/gateway TestSetCookieStillCapturedUnderS08 + the loopback test)',
+      'a live page-side 304 — unreachable by design now: page-set conditionals are stripped by the browser, and the F1 proxy strips the response validators so browser-generated revalidation conditionals never seed',
     ],
     checks,
     reports: state.reports,
