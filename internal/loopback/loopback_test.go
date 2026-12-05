@@ -24,307 +24,307 @@ package loopback
 //   6. THE 404 SHAPE: nothing about the app leaks on a rejected probe.
 
 import (
-        "bytes"
-        "context"
-        "io"
-        "net"
-        "net/http"
-        "net/http/cookiejar"
-        "net/http/httptest"
-        "net/url"
-        "os"
-        "path/filepath"
-        "strings"
-        "sync"
-        "testing"
-        "time"
+	"bytes"
+	"context"
+	"io"
+	"net"
+	"net/http"
+	"net/http/cookiejar"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"testing"
+	"time"
 
-        "hibana/desktop/internal/api"
-        "hibana/desktop/internal/auth"
-        "hibana/desktop/internal/router"
-        "hibana/desktop/internal/ui"
+	"hibana/desktop/internal/api"
+	"hibana/desktop/internal/auth"
+	"hibana/desktop/internal/router"
+	"hibana/desktop/internal/ui"
 )
 
 // newF1 builds the whole F1 stack headless: the fake upstream, the real
 // api.Client + bridge, the router WITH the loopback handoff wired, and the
 // REAL loopback server (Listen + Mount) serving the production chain.
 func newF1(t *testing.T, upstream http.HandlerFunc, login router.LoginFunc) (*Server, *httptest.Server, *router.Router) {
-        t.Helper()
-        up := httptest.NewServer(upstream)
-        t.Cleanup(up.Close)
+	t.Helper()
+	up := httptest.NewServer(upstream)
+	t.Cleanup(up.Close)
 
-        client, err := api.New(up.URL)
-        if err != nil {
-                t.Fatal(err)
-        }
-        bridge := ui.New(client, "test", "testref")
-        bridge.SetSessionStore(&auth.MemStore{})
-        bridge.SetAuthed(nil, false)
+	client, err := api.New(up.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bridge := ui.New(client, "test", "testref")
+	bridge.SetSessionStore(&auth.MemStore{})
+	bridge.SetAuthed(nil, false)
 
-        lb, err := Listen()
-        if err != nil {
-                t.Fatal(err)
-        }
-        t.Cleanup(func() { _ = lb.Close() })
+	lb, err := Listen()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = lb.Close() })
 
-        lbURL := lb.BaseURL()
-        rt, err := router.New(router.Options{
-                Client:   client,
-                Loopback: mustURL(t, lbURL),
-                Prefs:    func() (string, string) { return "claude-dark", "en" },
-                Login:    login,
-        })
-        if err != nil {
-                t.Fatal(err)
-        }
+	lbURL := lb.BaseURL()
+	rt, err := router.New(router.Options{
+		Client:   client,
+		Loopback: mustURL(t, lbURL),
+		Prefs:    func() (string, string) { return "claude-dark", "en" },
+		Login:    login,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
 
-        root, err := filepath.Abs(filepath.Join("..", "..", "frontend", "dist"))
-        if err != nil {
-                t.Fatal(err)
-        }
-        if _, err := os.Stat(filepath.Join(root, "index.html")); err != nil {
-                t.Fatalf("island not found at %s: %v", root, err)
-        }
-        lb.Mount(os.DirFS(root), rt)
-        if err := lb.Start(); err != nil {
-                t.Fatal(err)
-        }
-        return lb, up, rt
+	root, err := filepath.Abs(filepath.Join("..", "..", "frontend", "dist"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "index.html")); err != nil {
+		t.Fatalf("island not found at %s: %v", root, err)
+	}
+	lb.Mount(os.DirFS(root), rt)
+	if err := lb.Start(); err != nil {
+		t.Fatal(err)
+	}
+	return lb, up, rt
 }
 
 func mustURL(t *testing.T, s string) *url.URL {
-        t.Helper()
-        u, err := url.Parse(s)
-        if err != nil {
-                t.Fatal(err)
-        }
-        return u
+	t.Helper()
+	u, err := url.Parse(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return u
 }
 
 // f1Client is an HTTP client that follows no redirects (the tests assert
 // the hops) with a jar for the cookie-arm tests.
 func f1Client(t *testing.T) *http.Client {
-        t.Helper()
-        jar, err := cookiejar.New(nil)
-        if err != nil {
-                t.Fatal(err)
-        }
-        return &http.Client{
-                Jar: jar,
-                CheckRedirect: func(req *http.Request, via []*http.Request) error {
-                        return http.ErrUseLastResponse
-                },
-        }
+	t.Helper()
+	jar, err := cookiejar.New(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &http.Client{
+		Jar: jar,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
 }
 
 func plainPages(up http.HandlerFunc) http.HandlerFunc {
-        return func(w http.ResponseWriter, r *http.Request) {
-                switch r.URL.Path {
-                case "/dashboard.html", "/project.html", "/settings.html", "/reports.html", "/notes.html":
-                        w.Header().Set("Content-Type", "text/html; charset=utf-8")
-                        _, _ = w.Write([]byte("<!doctype html><html lang=\"en\"><head><title>" + r.URL.Path + "</title></head><body>" + r.URL.Path + "</body></html>"))
-                case "/timeline":
-                        w.Header().Set("Location", "/reports.html")
-                        w.WriteHeader(http.StatusMovedPermanently)
-                default:
-                        w.WriteHeader(http.StatusNotFound)
-                        _, _ = w.Write([]byte(`{"error":"not_found"}`))
-                }
-        }
+	return func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/dashboard.html", "/project.html", "/settings.html", "/reports.html", "/notes.html":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte("<!doctype html><html lang=\"en\"><head><title>" + r.URL.Path + "</title></head><body>" + r.URL.Path + "</body></html>"))
+		case "/timeline":
+			w.Header().Set("Location", "/reports.html")
+			w.WriteHeader(http.StatusMovedPermanently)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write([]byte(`{"error":"not_found"}`))
+		}
+	}
 }
 
 // 1a. THE TOKEN: no token → the plain 404, with NOTHING about the app.
 func TestTokenRequiredPlain404(t *testing.T) {
-        lb, _, _ := newF1(t, plainPages(nil), nil)
-        base := "http://" + lb.Addr()
+	lb, _, _ := newF1(t, plainPages(nil), nil)
+	base := "http://" + lb.Addr()
 
-        resp, err := http.Get(base + "/dashboard.html")
-        if err != nil {
-                t.Fatal(err)
-        }
-        defer resp.Body.Close()
-        body, _ := io.ReadAll(resp.Body)
-        if resp.StatusCode != http.StatusNotFound {
-                t.Fatalf("no-token status = %d, want 404", resp.StatusCode)
-        }
-        if !strings.Contains(string(body), "404 page not found") {
-                t.Fatalf("the rejection must be the plain standard 404, got %.80s", body)
-        }
-        for _, leak := range []string{"hibana", "token", "loopback"} {
-                if strings.Contains(strings.ToLower(string(body)), leak) {
-                        t.Fatalf("the 404 leaked %q — no hints on a rejected probe", leak)
-                }
-        }
+	resp, err := http.Get(base + "/dashboard.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("no-token status = %d, want 404", resp.StatusCode)
+	}
+	if !strings.Contains(string(body), "404 page not found") {
+		t.Fatalf("the rejection must be the plain standard 404, got %.80s", body)
+	}
+	for _, leak := range []string{"hibana", "token", "loopback"} {
+		if strings.Contains(strings.ToLower(string(body)), leak) {
+			t.Fatalf("the 404 leaked %q — no hints on a rejected probe", leak)
+		}
+	}
 }
 
 // 1b. A WRONG token is indistinguishable from no token.
 func TestWrongTokenAlso404(t *testing.T) {
-        lb, _, _ := newF1(t, plainPages(nil), nil)
-        base := "http://" + lb.Addr()
+	lb, _, _ := newF1(t, plainPages(nil), nil)
+	base := "http://" + lb.Addr()
 
-        for _, wrong := range []string{
-                "/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-                "/" + lb.Token()[:len(lb.Token())-1], // one char short
-                "/" + lb.Token() + "x",               // one char long
-                "/%2F" + lb.Token(),                  // encoded slash prefix
-        } {
-                resp, err := http.Get(base + wrong + "/dashboard.html")
-                if err != nil {
-                        t.Fatal(err)
-                }
-                resp.Body.Close()
-                if resp.StatusCode != http.StatusNotFound {
-                        t.Fatalf("wrong token %q → %d, want 404", wrong, resp.StatusCode)
-                }
-        }
+	for _, wrong := range []string{
+		"/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+		"/" + lb.Token()[:len(lb.Token())-1], // one char short
+		"/" + lb.Token() + "x",               // one char long
+		"/%2F" + lb.Token(),                  // encoded slash prefix
+	} {
+		resp, err := http.Get(base + wrong + "/dashboard.html")
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusNotFound {
+			t.Fatalf("wrong token %q → %d, want 404", wrong, resp.StatusCode)
+		}
+	}
 }
 
 // 1c. The path-prefix arm serves.
 func TestPathTokenServes(t *testing.T) {
-        lb, _, _ := newF1(t, plainPages(nil), nil)
-        resp, err := http.Get("http://" + lb.Addr() + "/" + lb.Token() + "/dashboard.html")
-        if err != nil {
-                t.Fatal(err)
-        }
-        defer resp.Body.Close()
-        body, _ := io.ReadAll(resp.Body)
-        if resp.StatusCode != http.StatusOK {
-                t.Fatalf("token'd page status = %d, want 200", resp.StatusCode)
-        }
-        if !strings.Contains(string(body), "dashboard.html") {
-                t.Fatalf("the page body did not arrive: %.80s", body)
-        }
+	lb, _, _ := newF1(t, plainPages(nil), nil)
+	resp, err := http.Get("http://" + lb.Addr() + "/" + lb.Token() + "/dashboard.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("token'd page status = %d, want 200", resp.StatusCode)
+	}
+	if !strings.Contains(string(body), "dashboard.html") {
+		t.Fatalf("the page body did not arrive: %.80s", body)
+	}
 }
 
 // 1d. The cookie arm serves (the root-relative subresource path — the arm
 // the router's handoff Set-Cookie enables).
 func TestCookieTokenArmServes(t *testing.T) {
-        lb, _, _ := newF1(t, plainPages(nil), nil)
-        base := "http://" + lb.Addr()
+	lb, _, _ := newF1(t, plainPages(nil), nil)
+	base := "http://" + lb.Addr()
 
-        cl := f1Client(t)
-        req, _ := http.NewRequest(http.MethodGet, base+"/dashboard.html", nil)
-        req.AddCookie(&http.Cookie{Name: CookieName, Value: lb.Token()})
-        resp, err := cl.Do(req)
-        if err != nil {
-                t.Fatal(err)
-        }
-        defer resp.Body.Close()
-        if resp.StatusCode != http.StatusOK {
-                t.Fatalf("cookie-arm status = %d, want 200", resp.StatusCode)
-        }
+	cl := f1Client(t)
+	req, _ := http.NewRequest(http.MethodGet, base+"/dashboard.html", nil)
+	req.AddCookie(&http.Cookie{Name: CookieName, Value: lb.Token()})
+	resp, err := cl.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("cookie-arm status = %d, want 200", resp.StatusCode)
+	}
 }
 
 // 1e. Two launches never share a token (the un-guessability pin: 32
 // crypto/rand bytes, base64url — 43 chars, distinct per launch).
 func TestTokenUniquePerLaunch(t *testing.T) {
-        seen := map[string]bool{}
-        for i := 0; i < 8; i++ {
-                lb, err := Listen()
-                if err != nil {
-                        t.Fatal(err)
-                }
-                t.Cleanup(func() { _ = lb.Close() })
-                if len(lb.Token()) != 43 {
-                        t.Fatalf("token len = %d, want 43 (32 bytes base64url)", len(lb.Token()))
-                }
-                for _, c := range lb.Token() {
-                        if !(c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-' || c == '_') {
-                                t.Fatalf("token contains non-URL-safe char %q", c)
-                        }
-                }
-                if seen[lb.Token()] {
-                        t.Fatal("two launches shared a token — the token must be per-launch random")
-                }
-                seen[lb.Token()] = true
-        }
+	seen := map[string]bool{}
+	for i := 0; i < 8; i++ {
+		lb, err := Listen()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = lb.Close() })
+		if len(lb.Token()) != 43 {
+			t.Fatalf("token len = %d, want 43 (32 bytes base64url)", len(lb.Token()))
+		}
+		for _, c := range lb.Token() {
+			if !(c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-' || c == '_') {
+				t.Fatalf("token contains non-URL-safe char %q", c)
+			}
+		}
+		if seen[lb.Token()] {
+			t.Fatal("two launches shared a token — the token must be per-launch random")
+		}
+		seen[lb.Token()] = true
+	}
 }
 
 // 2. THE BIND: loopback only, never wildcard.
 func TestBindIsLoopbackOnly(t *testing.T) {
-        lb, err := Listen()
-        if err != nil {
-                t.Fatal(err)
-        }
-        t.Cleanup(func() { _ = lb.Close() })
-        host, _, err := net.SplitHostPort(lb.Addr())
-        if err != nil {
-                t.Fatal(err)
-        }
-        if host != "127.0.0.1" {
-                t.Fatalf("bound host = %q, want 127.0.0.1 (loopback ONLY — never 0.0.0.0)", host)
-        }
-        ip := net.ParseIP(host)
-        if ip == nil || !ip.IsLoopback() {
-                t.Fatalf("bound host %q is not loopback", host)
-        }
+	lb, err := Listen()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = lb.Close() })
+	host, _, err := net.SplitHostPort(lb.Addr())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if host != "127.0.0.1" {
+		t.Fatalf("bound host = %q, want 127.0.0.1 (loopback ONLY — never 0.0.0.0)", host)
+	}
+	ip := net.ParseIP(host)
+	if ip == nil || !ip.IsLoopback() {
+		t.Fatalf("bound host %q is not loopback", host)
+	}
 }
 
 // 3. THE ISLAND HANDOFF: island documents + island assets redirect back
 // to the asset server — the island never renders at the loopback origin.
 func TestIslandPathsRedirectBack(t *testing.T) {
-        lb, _, _ := newF1(t, plainPages(nil), nil)
-        base := "http://" + lb.Addr()
-        cl := f1Client(t) // no-follow: we assert OUR 302, not the wails.localhost target
+	lb, _, _ := newF1(t, plainPages(nil), nil)
+	base := "http://" + lb.Addr()
+	cl := f1Client(t) // no-follow: we assert OUR 302, not the wails.localhost target
 
-        for _, p := range []string{"/", "/kanban", "/kanban.html", "/board.html", "/sprint.html", "/index.html"} {
-                req, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+p, nil)
-                resp, err := cl.Do(req)
-                if err != nil {
-                        t.Fatal(err)
-                }
-                resp.Body.Close()
-                if resp.StatusCode != http.StatusFound {
-                        t.Fatalf("island doc %s → %d, want 302", p, resp.StatusCode)
-                }
-                if loc := resp.Header.Get("Location"); loc != "http://wails.localhost"+p {
-                        t.Fatalf("island doc %s → Location %q, want the wails.localhost handoff", p, loc)
-                }
-        }
-        // An island ASSET (the FS hit — a stale tab's subresource): also back.
-        areq, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+"/css/board-bundle.css", nil)
-        resp, err := cl.Do(areq)
-        if err != nil {
-                t.Fatal(err)
-        }
-        resp.Body.Close()
-        if resp.StatusCode != http.StatusFound || resp.Header.Get("Location") != "http://wails.localhost/css/board-bundle.css" {
-                t.Fatalf("island asset → %d %q, want the 302 back", resp.StatusCode, resp.Header.Get("Location"))
-        }
+	for _, p := range []string{"/", "/kanban", "/kanban.html", "/board.html", "/sprint.html", "/index.html"} {
+		req, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+p, nil)
+		resp, err := cl.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusFound {
+			t.Fatalf("island doc %s → %d, want 302", p, resp.StatusCode)
+		}
+		if loc := resp.Header.Get("Location"); loc != "http://wails.localhost"+p {
+			t.Fatalf("island doc %s → Location %q, want the wails.localhost handoff", p, loc)
+		}
+	}
+	// An island ASSET (the FS hit — a stale tab's subresource): also back.
+	areq, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+"/css/board-bundle.css", nil)
+	resp, err := cl.Do(areq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusFound || resp.Header.Get("Location") != "http://wails.localhost/css/board-bundle.css" {
+		t.Fatalf("island asset → %d %q, want the 302 back", resp.StatusCode, resp.Header.Get("Location"))
+	}
 }
 
 // 4. FIVE REPRESENTATIVE PAGES through the real HTTP server (the §15A S08
 // exit check) + the redirect hop re-entering through the loopback.
 func TestFivePagesThroughTheRealServer(t *testing.T) {
-        lb, _, _ := newF1(t, plainPages(nil), nil)
-        base := "http://" + lb.Addr()
-        cl := f1Client(t) // no-follow: /timeline's hop rides the cookie in the real WebView
+	lb, _, _ := newF1(t, plainPages(nil), nil)
+	base := "http://" + lb.Addr()
+	cl := f1Client(t) // no-follow: /timeline's hop rides the cookie in the real WebView
 
-        for _, p := range []string{"/dashboard.html", "/project.html?id=f1", "/settings.html", "/notes.html", "/timeline"} {
-                req, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+p, nil)
-                resp, err := cl.Do(req)
-                if err != nil {
-                        t.Fatal(err)
-                }
-                body, _ := io.ReadAll(resp.Body)
-                resp.Body.Close()
-                if p == "/timeline" {
-                        if resp.StatusCode != http.StatusMovedPermanently || resp.Header.Get("Location") != "/reports.html" {
-                                t.Fatalf("timeline → %d %q, want the 301 + relative Location", resp.StatusCode, resp.Header.Get("Location"))
-                        }
-                        continue
-                }
-                if resp.StatusCode != http.StatusOK {
-                        t.Fatalf("page %s → %d, want 200", p, resp.StatusCode)
-                }
-                if resp.Header.Get("Cache-Control") != "no-cache" {
-                        t.Fatalf("page %s Cache-Control = %q, want no-cache (decision 31 stamp)", p, resp.Header.Get("Cache-Control"))
-                }
-                // The stamped document carries the lang/dir pair + the banner.
-                if !strings.Contains(string(body), "<html lang=\"en\" dir=\"ltr\">") && !strings.Contains(string(body), "hibana-offline-banner") {
-                        t.Fatalf("page %s was not stamped", p)
-                }
-        }
+	for _, p := range []string{"/dashboard.html", "/project.html?id=f1", "/settings.html", "/notes.html", "/timeline"} {
+		req, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+p, nil)
+		resp, err := cl.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if p == "/timeline" {
+			if resp.StatusCode != http.StatusMovedPermanently || resp.Header.Get("Location") != "/reports.html" {
+				t.Fatalf("timeline → %d %q, want the 301 + relative Location", resp.StatusCode, resp.Header.Get("Location"))
+			}
+			continue
+		}
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("page %s → %d, want 200", p, resp.StatusCode)
+		}
+		if resp.Header.Get("Cache-Control") != "no-cache" {
+			t.Fatalf("page %s Cache-Control = %q, want no-cache (decision 31 stamp)", p, resp.Header.Get("Cache-Control"))
+		}
+		// The stamped document carries the lang/dir pair + the banner.
+		if !strings.Contains(string(body), "<html lang=\"en\" dir=\"ltr\">") && !strings.Contains(string(body), "hibana-offline-banner") {
+			t.Fatalf("page %s was not stamped", p)
+		}
+	}
 }
 
 // 5. THE F1 STREAMING PROOF (Linux half): chunk 1 is delivered before
@@ -332,333 +332,408 @@ func TestFivePagesThroughTheRealServer(t *testing.T) {
 // server. (The Windows half is the CI smoke: the same proof at the page
 // through the real WebView2.)
 func TestStreamedDownloadThroughRealServer(t *testing.T) {
-        firstWrite := make(chan struct{})
-        var mu sync.Mutex
-        secondExists := false
-        up := func(w http.ResponseWriter, r *http.Request) {
-                if r.URL.Path != "/api/export/calendar.ics" {
-                        w.WriteHeader(http.StatusNotFound)
-                        return
-                }
-                w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
-                w.WriteHeader(http.StatusOK)
-                _, _ = w.Write(bytes.Repeat([]byte("X"), 64<<10))
-                if f, ok := w.(http.Flusher); ok {
-                        f.Flush()
-                }
-                close(firstWrite)
-                <-time.After(300 * time.Millisecond) // hold chunk 2 until the client holds chunk 1
-                mu.Lock()
-                secondExists = true
-                mu.Unlock()
-                _, _ = w.Write(bytes.Repeat([]byte("Y"), 64<<10))
-        }
-        lb, _, _ := newF1(t, up, nil)
+	firstWrite := make(chan struct{})
+	var mu sync.Mutex
+	secondExists := false
+	up := func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/export/calendar.ics" {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(bytes.Repeat([]byte("X"), 64<<10))
+		if f, ok := w.(http.Flusher); ok {
+			f.Flush()
+		}
+		close(firstWrite)
+		<-time.After(300 * time.Millisecond) // hold chunk 2 until the client holds chunk 1
+		mu.Lock()
+		secondExists = true
+		mu.Unlock()
+		_, _ = w.Write(bytes.Repeat([]byte("Y"), 64<<10))
+	}
+	lb, _, _ := newF1(t, up, nil)
 
-        resp, err := http.Get("http://" + lb.Addr() + "/" + lb.Token() + "/api/export/calendar.ics")
-        if err != nil {
-                t.Fatal(err)
-        }
-        defer resp.Body.Close()
+	resp, err := http.Get("http://" + lb.Addr() + "/" + lb.Token() + "/api/export/calendar.ics")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
 
-        buf := make([]byte, 64<<10)
-        n, err := io.ReadFull(resp.Body, buf)
-        if err != nil && err != io.ErrUnexpectedEOF {
-                t.Fatalf("first read: %v", err)
-        }
-        if n != 64<<10 {
-                t.Fatalf("first read = %d bytes, want 64KiB", n)
-        }
-        // The moment chunk 1 is HELD, chunk 2 must not exist yet.
-        select {
-        case <-firstWrite:
-        default:
-                t.Fatal("chunk 1 was read before the upstream even flushed it — impossible")
-        }
-        mu.Lock()
-        se := secondExists
-        mu.Unlock()
-        if se {
-                t.Fatal("STREAMING FAILED: chunk 1 was delivered only after chunk 2 existed (whole-body buffering) — the F1 contract")
-        }
-        rest, _ := io.ReadAll(resp.Body)
-        if len(rest) != 64<<10 {
-                t.Fatalf("tail = %d bytes, want 64KiB", len(rest))
-        }
+	buf := make([]byte, 64<<10)
+	n, err := io.ReadFull(resp.Body, buf)
+	if err != nil && err != io.ErrUnexpectedEOF {
+		t.Fatalf("first read: %v", err)
+	}
+	if n != 64<<10 {
+		t.Fatalf("first read = %d bytes, want 64KiB", n)
+	}
+	// The moment chunk 1 is HELD, chunk 2 must not exist yet.
+	select {
+	case <-firstWrite:
+	default:
+		t.Fatal("chunk 1 was read before the upstream even flushed it — impossible")
+	}
+	mu.Lock()
+	se := secondExists
+	mu.Unlock()
+	if se {
+		t.Fatal("STREAMING FAILED: chunk 1 was delivered only after chunk 2 existed (whole-body buffering) — the F1 contract")
+	}
+	rest, _ := io.ReadAll(resp.Body)
+	if len(rest) != 64<<10 {
+		t.Fatalf("tail = %d bytes, want 64KiB", len(rest))
+	}
 }
 
 // 6. The end-to-end handoff: a Lane D request at the ASSET-CHAIN mount
 // (no loopback mark) 302s to the token'd URL and sets the token cookie;
 // following it lands on the page through the real server.
 func TestLaneDHandoffFromAssetChain(t *testing.T) {
-        lb, _, rt := newF1(t, plainPages(nil), nil)
-        base := "http://" + lb.Addr()
+	lb, _, rt := newF1(t, plainPages(nil), nil)
+	base := "http://" + lb.Addr()
 
-        // The asset-chain shape: a plain request (no mark) straight to the router.
-        req := httptest.NewRequest(http.MethodGet, "/dashboard.html", nil)
-        req.Header.Set("Accept", "text/html,application/xhtml+xml")
-        rec := httptest.NewRecorder()
-        rt.ServeHTTP(rec, req)
+	// The asset-chain shape: a plain request (no mark) straight to the router.
+	req := httptest.NewRequest(http.MethodGet, "/dashboard.html", nil)
+	req.Header.Set("Accept", "text/html,application/xhtml+xml")
+	rec := httptest.NewRecorder()
+	rt.ServeHTTP(rec, req)
 
-        if rec.Code != http.StatusFound {
-                t.Fatalf("asset-chain Lane D status = %d, want 302 (the F1 handoff)", rec.Code)
-        }
-        loc := rec.Header().Get("Location")
-        if !strings.HasPrefix(loc, base+"/") || !strings.HasSuffix(loc, "/dashboard.html") {
-                t.Fatalf("handoff Location = %q, want %s/<token>/dashboard.html", loc, base)
-        }
-        var cookie string
-        for _, c := range rec.Result().Cookies() {
-                if c.Name == CookieName {
-                        cookie = c.Value
-                }
-        }
-        if cookie == "" || cookie != lb.Token() {
-                t.Fatalf("the handoff must set %s=<token>, got %q", CookieName, cookie)
-        }
-        if c := rec.Result().Cookies()[0]; !c.HttpOnly {
-                t.Fatal("the token cookie must be HttpOnly")
-        }
+	if rec.Code != http.StatusFound {
+		t.Fatalf("asset-chain Lane D status = %d, want 302 (the F1 handoff)", rec.Code)
+	}
+	loc := rec.Header().Get("Location")
+	if !strings.HasPrefix(loc, base+"/") || !strings.HasSuffix(loc, "/dashboard.html") {
+		t.Fatalf("handoff Location = %q, want %s/<token>/dashboard.html", loc, base)
+	}
+	var cookie string
+	for _, c := range rec.Result().Cookies() {
+		if c.Name == CookieName {
+			cookie = c.Value
+		}
+	}
+	if cookie == "" || cookie != lb.Token() {
+		t.Fatalf("the handoff must set %s=<token>, got %q", CookieName, cookie)
+	}
+	if c := rec.Result().Cookies()[0]; !c.HttpOnly {
+		t.Fatal("the token cookie must be HttpOnly")
+	}
 
-        // Follow the handoff with a client carrying the cookie (the WebView's
-        // shape): it lands on the page through the real server.
-        cl := f1Client(t)
-        freq, _ := http.NewRequest(http.MethodGet, loc, nil)
-        freq.AddCookie(&http.Cookie{Name: CookieName, Value: cookie})
-        resp, err := cl.Do(freq)
-        if err != nil {
-                t.Fatal(err)
-        }
-        defer resp.Body.Close()
-        if resp.StatusCode != http.StatusOK {
-                t.Fatalf("handoff follow status = %d, want 200", resp.StatusCode)
-        }
+	// Follow the handoff with a client carrying the cookie (the WebView's
+	// shape): it lands on the page through the real server.
+	cl := f1Client(t)
+	freq, _ := http.NewRequest(http.MethodGet, loc, nil)
+	freq.AddCookie(&http.Cookie{Name: CookieName, Value: cookie})
+	resp, err := cl.Do(freq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("handoff follow status = %d, want 200", resp.StatusCode)
+	}
 }
 
 // 6b. The loopback-marked request NEVER hands off again (the loop guard).
 func TestLoopbackMarkPreventsHandoffLoop(t *testing.T) {
-        _, _, rt := newF1(t, plainPages(nil), nil)
-        req := httptest.NewRequest(http.MethodGet, "/dashboard.html", nil)
-        req.Header.Set("Accept", "text/html")
-        rec := httptest.NewRecorder()
-        rt.ServeHTTP(rec, router.MarkLoopback(req))
-        if rec.Code == http.StatusFound && strings.Contains(rec.Header().Get("Location"), "127.0.0.1") {
-                t.Fatal("a loopback-sourced request handed off again — the redirect loop guard failed")
-        }
-        if rec.Code != http.StatusOK {
-                t.Fatalf("loopback-sourced Lane D status = %d, want 200 (served, not handed off)", rec.Code)
-        }
+	_, _, rt := newF1(t, plainPages(nil), nil)
+	req := httptest.NewRequest(http.MethodGet, "/dashboard.html", nil)
+	req.Header.Set("Accept", "text/html")
+	rec := httptest.NewRecorder()
+	rt.ServeHTTP(rec, router.MarkLoopback(req))
+	if rec.Code == http.StatusFound && strings.Contains(rec.Header().Get("Location"), "127.0.0.1") {
+		t.Fatal("a loopback-sourced request handed off again — the redirect loop guard failed")
+	}
+	if rec.Code != http.StatusOK {
+		t.Fatalf("loopback-sourced Lane D status = %d, want 200 (served, not handed off)", rec.Code)
+	}
 }
 
 // 7. /__signin: POST runs the login ritual; GET (a navigation) serves the
 // card — through the loopback, token-gated.
 func TestSignInThroughLoopback(t *testing.T) {
-        var gotLogin, gotPassword string
-        login := func(ctx context.Context, login, password string) (bool, string) {
-                gotLogin, gotPassword = login, password
-                if password == "right" {
-                        return true, ""
-                }
-                return false, "invalid_credentials"
-        }
-        lb, _, _ := newF1(t, plainPages(nil), login)
-        base := "http://" + lb.Addr() + "/" + lb.Token()
+	var gotLogin, gotPassword string
+	login := func(ctx context.Context, login, password string) (bool, string) {
+		gotLogin, gotPassword = login, password
+		if password == "right" {
+			return true, ""
+		}
+		return false, "invalid_credentials"
+	}
+	lb, _, _ := newF1(t, plainPages(nil), login)
+	base := "http://" + lb.Addr() + "/" + lb.Token()
 
-        resp, err := http.Post(base+"/__signin", "application/json",
-                strings.NewReader(`{"login":"bench@local.test","password":"right"}`))
-        if err != nil {
-                t.Fatal(err)
-        }
-        defer resp.Body.Close()
-        body, _ := io.ReadAll(resp.Body)
-        if resp.StatusCode != http.StatusOK || !strings.Contains(string(body), `"ok":true`) {
-                t.Fatalf("signin POST → %d %s, want 200 {ok:true}", resp.StatusCode, body)
-        }
-        if gotLogin != "bench@local.test" || gotPassword != "right" {
-                t.Fatalf("the login ritual saw %q/%q", gotLogin, gotPassword)
-        }
+	resp, err := http.Post(base+"/__signin", "application/json",
+		strings.NewReader(`{"login":"bench@local.test","password":"right"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(body), `"ok":true`) {
+		t.Fatalf("signin POST → %d %s, want 200 {ok:true}", resp.StatusCode, body)
+	}
+	if gotLogin != "bench@local.test" || gotPassword != "right" {
+		t.Fatalf("the login ritual saw %q/%q", gotLogin, gotPassword)
+	}
 
-        resp2, err := http.Post(base+"/__signin", "application/json",
-                strings.NewReader(`{"login":"bench@local.test","password":"wrong"}`))
-        if err != nil {
-                t.Fatal(err)
-        }
-        resp2.Body.Close()
-        if resp2.StatusCode != http.StatusUnauthorized {
-                t.Fatalf("bad signin → %d, want 401", resp2.StatusCode)
-        }
+	resp2, err := http.Post(base+"/__signin", "application/json",
+		strings.NewReader(`{"login":"bench@local.test","password":"wrong"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp2.Body.Close()
+	if resp2.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("bad signin → %d, want 401", resp2.StatusCode)
+	}
 
-        resp3, err := http.Get(base + "/__signin")
-        if err != nil {
-                t.Fatal(err)
-        }
-        defer resp3.Body.Close()
-        card, _ := io.ReadAll(resp3.Body)
-        if resp3.StatusCode != http.StatusOK || !strings.Contains(string(card), "Sign in to Hibana") {
-                t.Fatalf("GET /__signin → %d, want the card page", resp3.StatusCode)
-        }
-        // No token → 404, the same as every other path.
-        resp4, err := http.Post("http://"+lb.Addr()+"/__signin", "application/json",
-                strings.NewReader(`{"login":"x","password":"y"}`))
-        if err != nil {
-                t.Fatal(err)
-        }
-        resp4.Body.Close()
-        if resp4.StatusCode != http.StatusNotFound {
-                t.Fatal("/__signin without the token must 404 like everything else")
-        }
+	resp3, err := http.Get(base + "/__signin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp3.Body.Close()
+	card, _ := io.ReadAll(resp3.Body)
+	if resp3.StatusCode != http.StatusOK || !strings.Contains(string(card), "Sign in to Hibana") {
+		t.Fatalf("GET /__signin → %d, want the card page", resp3.StatusCode)
+	}
+	// No token → 404, the same as every other path.
+	resp4, err := http.Post("http://"+lb.Addr()+"/__signin", "application/json",
+		strings.NewReader(`{"login":"x","password":"y"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp4.Body.Close()
+	if resp4.StatusCode != http.StatusNotFound {
+		t.Fatal("/__signin without the token must 404 like everything else")
+	}
 }
 
 // 8. The 401 gate: an upstream 401 on a page navigation (Accept:
 // text/html) serves the sign-in card instead — through the real server.
 func TestUpstream401ServesCardThroughLoopback(t *testing.T) {
-        up := func(w http.ResponseWriter, r *http.Request) {
-                if r.URL.Path == "/dashboard.html" {
-                        w.Header().Set("Content-Type", "text/html; charset=utf-8")
-                        w.WriteHeader(http.StatusUnauthorized)
-                        _, _ = w.Write([]byte("<!doctype html><html><body>denied</body></html>"))
-                        return
-                }
-                plainPages(nil)(w, r)
-        }
-        lb, _, _ := newF1(t, up, func(ctx context.Context, l, p string) (bool, string) { return true, "" })
-        base := "http://" + lb.Addr() + "/" + lb.Token()
+	up := func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/dashboard.html" {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte("<!doctype html><html><body>denied</body></html>"))
+			return
+		}
+		plainPages(nil)(w, r)
+	}
+	lb, _, _ := newF1(t, up, func(ctx context.Context, l, p string) (bool, string) { return true, "" })
+	base := "http://" + lb.Addr() + "/" + lb.Token()
 
-        req, _ := http.NewRequest(http.MethodGet, base+"/dashboard.html", nil)
-        req.Header.Set("Accept", "text/html,application/xhtml+xml")
-        resp, err := http.DefaultClient.Do(req)
-        if err != nil {
-                t.Fatal(err)
-        }
-        defer resp.Body.Close()
-        body, _ := io.ReadAll(resp.Body)
-        if resp.StatusCode != http.StatusOK {
-                t.Fatalf("401-gated page → %d, want 200 (the card)", resp.StatusCode)
-        }
-        if !strings.Contains(string(body), "Sign in to Hibana") {
-                t.Fatalf("the 401 did not serve the card: %.80s", body)
-        }
-        if strings.Contains(string(body), "denied") {
-                t.Fatal("the upstream 401 body leaked through the gate")
-        }
+	req, _ := http.NewRequest(http.MethodGet, base+"/dashboard.html", nil)
+	req.Header.Set("Accept", "text/html,application/xhtml+xml")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("401-gated page → %d, want 200 (the card)", resp.StatusCode)
+	}
+	if !strings.Contains(string(body), "Sign in to Hibana") {
+		t.Fatalf("the 401 did not serve the card: %.80s", body)
+	}
+	if strings.Contains(string(body), "denied") {
+		t.Fatal("the upstream 401 body leaked through the gate")
+	}
 }
 
 // 9. The login-redirect gate: an upstream 3xx to /login.html on a page
 // navigation serves the card (the second shape of §6.4's trigger).
 func TestLoginRedirectServesCardThroughLoopback(t *testing.T) {
-        up := func(w http.ResponseWriter, r *http.Request) {
-                if r.URL.Path == "/dashboard.html" {
-                        w.Header().Set("Location", "/login.html?next=/dashboard.html")
-                        w.WriteHeader(http.StatusFound)
-                        return
-                }
-                plainPages(nil)(w, r)
-        }
-        lb, _, _ := newF1(t, up, nil)
-        base := "http://" + lb.Addr() + "/" + lb.Token()
+	up := func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/dashboard.html" {
+			w.Header().Set("Location", "/login.html?next=/dashboard.html")
+			w.WriteHeader(http.StatusFound)
+			return
+		}
+		plainPages(nil)(w, r)
+	}
+	lb, _, _ := newF1(t, up, nil)
+	base := "http://" + lb.Addr() + "/" + lb.Token()
 
-        req, _ := http.NewRequest(http.MethodGet, base+"/dashboard.html", nil)
-        req.Header.Set("Accept", "text/html,application/xhtml+xml")
-        resp, err := f1Client(t).Do(req) // no-follow: we assert OUR card, not the upstream redirect
-        if err != nil {
-                t.Fatal(err)
-        }
-        defer resp.Body.Close()
-        body, _ := io.ReadAll(resp.Body)
-        if resp.StatusCode != http.StatusOK || !strings.Contains(string(body), "Sign in to Hibana") {
-                t.Fatalf("login-redirect → %d, want the card (200)", resp.StatusCode)
-        }
+	req, _ := http.NewRequest(http.MethodGet, base+"/dashboard.html", nil)
+	req.Header.Set("Accept", "text/html,application/xhtml+xml")
+	resp, err := f1Client(t).Do(req) // no-follow: we assert OUR card, not the upstream redirect
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(body), "Sign in to Hibana") {
+		t.Fatalf("login-redirect → %d, want the card (200)", resp.StatusCode)
+	}
 }
 
 // 10. The upstream 401 on a NON-navigation (an API fetch — Accept:
 // application/json) passes through: the page's own JS handles auth
 // errors; the gate only owns navigations.
 func TestAPI401PassesThrough(t *testing.T) {
-        up := func(w http.ResponseWriter, r *http.Request) {
-                w.Header().Set("Content-Type", "application/json")
-                w.WriteHeader(http.StatusUnauthorized)
-                _, _ = w.Write([]byte(`{"error":"unauthorized"}`))
-        }
-        lb, _, _ := newF1(t, up, nil)
-        base := "http://" + lb.Addr() + "/" + lb.Token()
+	up := func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = w.Write([]byte(`{"error":"unauthorized"}`))
+	}
+	lb, _, _ := newF1(t, up, nil)
+	base := "http://" + lb.Addr() + "/" + lb.Token()
 
-        req, _ := http.NewRequest(http.MethodGet, base+"/api/auth/me", nil)
-        req.Header.Set("Accept", "application/json")
-        resp, err := http.DefaultClient.Do(req)
-        if err != nil {
-                t.Fatal(err)
-        }
-        defer resp.Body.Close()
-        if resp.StatusCode != http.StatusUnauthorized {
-                t.Fatalf("API 401 → %d, want 401 passed through", resp.StatusCode)
-        }
+	req, _ := http.NewRequest(http.MethodGet, base+"/api/auth/me", nil)
+	req.Header.Set("Accept", "application/json")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("API 401 → %d, want 401 passed through", resp.StatusCode)
+	}
 }
 
 // 11. The conditional/cache translation is observable end-to-end through
 // the real server (the decision-31 observable the Windows smoke also
 // asserts at the page).
 func TestETagAndLastModifiedNeverReachTheClient(t *testing.T) {
-        up := func(w http.ResponseWriter, r *http.Request) {
-                if r.Header.Get("If-None-Match") != "" {
-                        t.Errorf("the upstream saw a conditional: %q", r.Header.Get("If-None-Match"))
-                }
-                w.Header().Set("ETag", `"s08"`)
-                w.Header().Set("Last-Modified", "Wed, 21 Oct 2015 07:28:00 GMT")
-                w.Header().Set("Content-Type", "application/json")
-                _, _ = w.Write([]byte(`{"ok":true}`))
-        }
-        lb, _, _ := newF1(t, up, nil)
-        base := "http://" + lb.Addr() + "/" + lb.Token()
+	up := func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("If-None-Match") != "" {
+			t.Errorf("the upstream saw a conditional: %q", r.Header.Get("If-None-Match"))
+		}
+		w.Header().Set("ETag", `"s08"`)
+		w.Header().Set("Last-Modified", "Wed, 21 Oct 2015 07:28:00 GMT")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	}
+	lb, _, _ := newF1(t, up, nil)
+	base := "http://" + lb.Addr() + "/" + lb.Token()
 
-        req, _ := http.NewRequest(http.MethodGet, base+"/api/data", nil)
-        req.Header.Set("If-None-Match", `"s08"`)
-        resp, err := http.DefaultClient.Do(req)
-        if err != nil {
-                t.Fatal(err)
-        }
-        defer resp.Body.Close()
-        if resp.Header.Get("ETag") != "" || resp.Header.Get("Last-Modified") != "" {
-                t.Fatal("the validators reached the WebView through the real server")
-        }
-        if cc := resp.Header.Get("Cache-Control"); cc != "no-store" {
-                t.Fatalf("Cache-Control = %q, want no-store", cc)
-        }
+	req, _ := http.NewRequest(http.MethodGet, base+"/api/data", nil)
+	req.Header.Set("If-None-Match", `"s08"`)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.Header.Get("ETag") != "" || resp.Header.Get("Last-Modified") != "" {
+		t.Fatal("the validators reached the WebView through the real server")
+	}
+	if cc := resp.Header.Get("Cache-Control"); cc != "no-store" {
+		t.Fatalf("Cache-Control = %q, want no-store", cc)
+	}
 }
 
 // 12. The blocklist answers through the loopback too (the pages get the
 // bundled page, /api/admin/* gets the JSON shape) — encoded variants in
 // internal/router's battery.
 func TestBlocklistThroughLoopback(t *testing.T) {
-        lb, _, _ := newF1(t, plainPages(nil), nil)
-        base := "http://" + lb.Addr() + "/" + lb.Token()
+	lb, _, _ := newF1(t, plainPages(nil), nil)
+	base := "http://" + lb.Addr() + "/" + lb.Token()
 
-        resp, err := http.Get(base + "/admin.html")
-        if err != nil {
-                t.Fatal(err)
-        }
-        body, _ := io.ReadAll(resp.Body)
-        resp.Body.Close()
-        if resp.StatusCode != http.StatusOK || !strings.Contains(string(body), "Available on the web only") {
-                t.Fatalf("/admin.html → %d, want the blocked page", resp.StatusCode)
-        }
+	resp, err := http.Get(base + "/admin.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(body), "Available on the web only") {
+		t.Fatalf("/admin.html → %d, want the blocked page", resp.StatusCode)
+	}
 
-        resp2, err := http.Get(base + "/api/admin/users")
-        if err != nil {
-                t.Fatal(err)
-        }
-        b2, _ := io.ReadAll(resp2.Body)
-        resp2.Body.Close()
-        if resp2.StatusCode != http.StatusForbidden || !strings.Contains(string(b2), "desktop_blocked") {
-                t.Fatalf("/api/admin/users → %d %s, want 403 desktop_blocked", resp2.StatusCode, b2)
-        }
+	resp2, err := http.Get(base + "/api/admin/users")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b2, _ := io.ReadAll(resp2.Body)
+	resp2.Body.Close()
+	if resp2.StatusCode != http.StatusForbidden || !strings.Contains(string(b2), "desktop_blocked") {
+		t.Fatalf("/api/admin/users → %d %s, want 403 desktop_blocked", resp2.StatusCode, b2)
+	}
 
-        // Encoded variant through the real HTTP server.
-        resp3, err := http.Get(base + "/%61dmin.html")
-        if err != nil {
-                t.Fatal(err)
-        }
-        resp3.Body.Close()
-        if resp3.StatusCode != http.StatusOK {
-                t.Fatalf("encoded /%%61dmin.html → %d, want the blocked page (200)", resp3.StatusCode)
-        }
+	// Encoded variant through the real HTTP server.
+	resp3, err := http.Get(base + "/%61dmin.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp3.Body.Close()
+	if resp3.StatusCode != http.StatusOK {
+		t.Fatalf("encoded /%%61dmin.html → %d, want the blocked page (200)", resp3.StatusCode)
+	}
+}
+
+// 13. NAVIGATION NORMALIZATION (the S08 CI lesson): a root-relative
+// DOCUMENT request (Accept: text/html) authorized via the referer/cookie
+// arm is redirected to its token'd twin — so every document the WebView
+// shows lives under the token and its subresources authorize through the
+// Referer arm even though the handoff's Set-Cookie never lands (the
+// WebResourceRequested cookie plumbing, live-proven twice on CI). A
+// SUBRESOURCE-shaped request (no text/html Accept) serves in place.
+func TestNavigationNormalizationToTokenPath(t *testing.T) {
+	lb, _, _ := newF1(t, plainPages(nil), nil)
+	base := "http://" + lb.Addr()
+	cl := f1Client(t)
+
+	// The navigation shape: no token in the path, the token in the Referer
+	// (the shape the CI failure produced: the prior document was token'd).
+	req, _ := http.NewRequest(http.MethodGet, base+"/project.html?id=g1", nil)
+	req.Header.Set("Accept", "text/html,application/xhtml+xml")
+	req.Header.Set("Referer", base+"/"+lb.Token()+"/dashboard.html")
+	resp, err := cl.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusFound {
+		t.Fatalf("root-relative navigation → %d, want 302 to the token'd twin", resp.StatusCode)
+	}
+	if loc := resp.Header.Get("Location"); loc != "/"+lb.Token()+"/project.html?id=g1" {
+		t.Fatalf("normalization Location = %q, want the token'd twin with the query", loc)
+	}
+
+	// Following it: the page serves, token'd.
+	req2, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+"/project.html?id=g1", nil)
+	req2.Header.Set("Accept", "text/html")
+	resp2, err := cl.Do(req2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp2.Body.Close()
+	if resp2.StatusCode != http.StatusOK {
+		t.Fatalf("token'd follow → %d", resp2.StatusCode)
+	}
+	body2, _ := io.ReadAll(resp2.Body)
+	if !strings.Contains(string(body2), "project.html") {
+		t.Fatalf("the token'd follow did not serve the page: %.80s", body2)
+	}
+
+	// The subresource shape (no text/html Accept) serves IN PLACE — no
+	// redirect loop for scripts/styles/fetches.
+	req3, _ := http.NewRequest(http.MethodGet, base+"/_smoke-ish.js", nil)
+	req3.Header.Set("Referer", base+"/"+lb.Token()+"/project.html")
+	resp3, err := cl.Do(req3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp3.Body.Close()
+	if resp3.StatusCode == http.StatusFound {
+		t.Fatal("a subresource-shaped request must not be redirected (only navigations normalize)")
+	}
+}
+
+// 14. The normalization never fires without authorization (the plain 404
+// stays the answer for tokenless foreign navigations).
+func TestNormalizationRequiresAuthorization(t *testing.T) {
+	lb, _, _ := newF1(t, plainPages(nil), nil)
+	req, _ := http.NewRequest(http.MethodGet, "http://"+lb.Addr()+"/project.html", nil)
+	req.Header.Set("Accept", "text/html")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("tokenless navigation → %d, want the plain 404", resp.StatusCode)
+	}
 }
