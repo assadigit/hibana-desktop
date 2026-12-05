@@ -163,10 +163,17 @@ const DRIVER_JS = `
       if (done) break;
       if (value && value.length) { total += value.length; lastByte = value[value.length - 1]; }
     }
+    // The upstream's own timing for THIS request, fetched FRESH (the
+    // smoke's 2s state poll can snapshot before the 600ms chunk-2 timer
+    // fires — run 47542430984 read a stale null and failed a check whose
+    // behavior had actually passed).
+    let timing = null;
+    try { timing = await (await fetch('/_smoke/ics-timing')).json(); } catch (e) {}
     await post({
       phase: 'download', status: dr.status, f1,
       ct: dr.headers.get('content-type'), cd: dr.headers.get('content-disposition'),
       firstAt, total, firstLen: first.value.length, firstByte, lastByte,
+      timing,
     });
 
     // THE F1 PROOF, half 2 — the SAME endpoint CROSS-ORIGIN through the
@@ -183,9 +190,12 @@ const DRIVER_JS = `
       if (done) break;
       if (value && value.length) { totalW += value.length; }
     }
+    let timingW = null;
+    try { timingW = await (await fetch('/_smoke/ics-timing')).json(); } catch (e) {}
     await post({
       phase: 'downloadWails', status: dw.status,
       firstAt: firstAtW, total: totalW, firstLen: fw.value.length,
+      timing: timingW,
     });
 
     // THE 304/CACHE TRANSLATION OBSERVABLE (decision 31): the upstream
@@ -244,6 +254,11 @@ function startUpstream(port) {
     const p = url.pathname;
     state.paths[req.method + ' ' + p] = (state.paths[req.method + ' ' + p] || 0) + 1;
 
+    if (req.method === 'GET' && p === '/_smoke/ics-timing') {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(state.icsLog[state.icsLog.length - 1] || null));
+      return;
+    }
     if (req.method === 'GET' && p === '/_smoke/state') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(state));
@@ -441,9 +456,12 @@ child.stderr.on('data', (d) => { exeOut += d.toString(); log('[exe stderr] ' + d
 child.on('exit', (code) => log(`exe exited code=${code}`));
 
 // THE F1 LOOPBACK ADDRESS: the app logs it (the TOKEN is never logged —
-// the smoke's tokenless probes rely on NOT knowing it).
+// the smoke's tokenless probes rely on NOT knowing it). The windowsgui
+// build's stdout is detached, so the APP LOG (HIBANA_LOGFILE) is the
+// source — the first F1 run's lesson.
 function loopbackAddr() {
-  const m = /F1 loopback listening on (127\.0\.0\.1:\d+)/.exec(exeOut);
+  const src = (() => { try { return fs.readFileSync(APPLOG, 'utf8'); } catch { return ''; } })();
+  const m = /F1 loopback listening on (127\.0\.0\.1:\d+)/.exec(src);
   return m ? m[1] : null;
 }
 
@@ -556,7 +574,7 @@ try {
   // wails writer could never deliver (RECON §9.2). icsLog[0] is the
   // loopback request (the driver's first download probe).
   const dl = phase('download')[0];
-  const icsLoopback = state.icsLog[0] || {};
+  const icsLoopback = (dl && dl.timing) || state.icsLog[0] || {};
   check('download: 200 with the export headers',
     dl?.status === 200 && (dl.ct || '').includes('text/calendar') && (dl.cd || '').includes('attachment'),
     JSON.stringify(dl));
@@ -572,7 +590,7 @@ try {
   // is buffered whole — icsLog[1] is that request. If wails ever fixes
   // the writer, this check FAILS and the F1 decision gets re-evaluated.
   const dlw = phase('downloadWails')[0];
-  const icsWails = state.icsLog[1] || {};
+  const icsWails = (dlw && dlw.timing) || state.icsLog[1] || {};
   check('FINDING — the pinned wails v2.17.0 Windows writer still buffers whole (the F1 rationale, asserted live)',
     dlw?.status === 200 && dlw?.firstLen === dlw?.total && dlw?.firstAt >= icsWails.secondWriteAt,
     `firstLen=${dlw?.firstLen} total=${dlw?.total} firstAt=${dlw?.firstAt} secondWriteAt=${icsWails.secondWriteAt} (webview/responsewriter_windows.go: bytes.Buffer, no Flusher, built at Finish)`);
