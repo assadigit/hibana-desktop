@@ -201,6 +201,13 @@ const DRIVER_JS = `
         return
       }
       // ---- ROUND 1: build N — login, check, apply ----------------------
+      // THE ACTION GUARD (S11): the bootstrap's load-retry can execute this
+      // script MORE THAN ONCE (an observed run served it 3 times — 3 logins,
+      // 3 checks, 3 APPLIES, 3 helpers trampling one stage dir). The report
+      // map only deduped the beacons; the ACTIONS need their own window
+      // flag. A fresh window (the relaunched exe's round 2) starts clean.
+      if (window.__hibanaUpdateDriverActed) { report({ phase: 'driver', note: 'a retry execution skipped — the round-1 actions already ran' }); return }
+      window.__hibanaUpdateDriverActed = true
       var login = resolve('Login')
       if (!login) { report({ phase: 'driver', error: 'no Login binding', version: version }); return }
       login('bench@local.test', 'localnode-fixture-password').then(function (r) {
