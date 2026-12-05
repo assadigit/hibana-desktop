@@ -146,6 +146,7 @@ const ghFixture = JSON.stringify({
 const DRIVER_JS = `
 (function () {
   'use strict'
+  window.__hibanaUpdateDriverLoaded = true // the bootstrap's self-check key (a load that never announces itself gets re-injected)
   var beaconed = {}
   function report(obj) {
     var key = obj.phase + ':' + (obj.version || '')
@@ -272,6 +273,7 @@ const server = createServer((req, res) => {
   // the driver script (the island-injected harness side)
   if (req.method === 'GET' && p === '/_smoke/update-driver.js') {
     state.driverServed++
+    log('driver.js served (attempt #' + state.driverServed + ')')
     res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
     res.end(DRIVER_JS)
     return

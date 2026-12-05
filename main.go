@@ -779,7 +779,14 @@ func main() {
                         smokeUpdateDriverOnce.Do(func() {
                                 if v := strings.TrimSpace(os.Getenv("HIBANA_SMOKE_UPDATE_DRIVER")); v != "" {
                                         log.Printf("hibana: update-path driver → %s", v)
-                                        wailsruntime.WindowExecJS(ctx, "(function(){var s=document.createElement('script');s.src="+strconv.Quote(v)+";(document.head||document.documentElement).appendChild(s);})()")
+                                        // The bootstrap RETRIES the script load (a first cross-origin
+                                        // load was observed to silently drop once — S11 run 47578453018:
+                                        // the hook fired, the driver never ran; the retry is cache-
+                                        // busted per attempt) and self-verifies: if the driver never
+                                        // announces itself the bootstrap re-injects, up to 8 attempts.
+                                        // The driver itself is idempotent (its beaconed map), so a
+                                        // double-load is a no-op.
+                                        wailsruntime.WindowExecJS(ctx, "(function(){var a=0;function inj(){var s=document.createElement('script');s.src="+strconv.Quote(v)+"+'?i='+(a++)+'&t='+Date.now();s.onerror=retry();s.onerror=function(){retry()};(document.head||document.documentElement).appendChild(s);}function retry(){if(a<8)setTimeout(inj,800)}inj();setTimeout(function chk(){if(!window.__hibanaUpdateDriverLoaded&&a<8){retry();setTimeout(chk,2000)}},2000);})()")
                                 }
                         })
                 },
