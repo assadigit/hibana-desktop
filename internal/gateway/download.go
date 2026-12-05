@@ -52,7 +52,7 @@ func (p *Proxy) maybeSaveAttachment(w http.ResponseWriter, r *http.Request, resp
         if p.Save == nil || r.Method != http.MethodGet {
                 return false
         }
-        if !isDocumentRequest(r) || !isAttachment(resp) {
+        if !isDownloadTriggered(r) || !isAttachment(resp) {
                 return false
         }
         filename := attachmentFilename(resp.Header.Get("Content-Disposition"))
@@ -73,15 +73,22 @@ func (p *Proxy) maybeSaveAttachment(w http.ResponseWriter, r *http.Request, resp
         return true
 }
 
-// isDocumentRequest: the request carries the download-trigger navigation
-// shape. Sec-Fetch-Dest is the Chromium truth (document = a navigation —
-// including `<a download>` clicks); requests without the header (a probe,
-// an older engine) fall back to the Accept sniff the router's own gates use.
-func isDocumentRequest(r *http.Request) bool {
-        if d := r.Header.Get("Sec-Fetch-Dest"); d != "" {
-                return d == "document"
+// isDownloadTriggered: the request came from a navigation-class action (a
+// link click or a `<a download>` click — live-proven in the repro: the
+// download request carries Sec-Fetch-Dest: EMPTY + Sec-Fetch-Mode:
+// NAVIGATE + an empty Accept, NOT the document-dest shape the first cut
+// assumed; a top-level page navigation carries Mode navigate + Dest
+// document). The page's own fetches/XHR (Mode cors/same-origin) are
+// exactly what must keep streaming at the page — the composition rule.
+// Headerless requests (a probe, an older engine) fall back to the Accept
+// sniff: text/html navigations, or no Accept at all (the download
+// request's own shape).
+func isDownloadTriggered(r *http.Request) bool {
+        if m := r.Header.Get("Sec-Fetch-Mode"); m != "" {
+                return m == "navigate"
         }
-        return strings.Contains(r.Header.Get("Accept"), "text/html")
+        accept := r.Header.Get("Accept")
+        return accept == "" || strings.Contains(accept, "text/html")
 }
 
 // isAttachment: the response declared itself a download (RFC 6266: the

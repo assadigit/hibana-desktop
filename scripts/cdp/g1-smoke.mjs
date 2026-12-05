@@ -190,13 +190,13 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
     // smoke's 2s state poll can snapshot before the 600ms chunk-2 timer
     // fires — run 47542430984 read a stale null and failed a check whose
     // behavior had actually passed).
-    let timing = null;
-    try { timing = await (await fetch('/_smoke/ics-timing')).json(); } catch (e) {}
+    let timingLog = null;
+    try { timingLog = (await (await fetch('/_smoke/ics-timing')).json()).log; } catch (e) {}
     await post({
       phase: 'download', status: dr.status, f1,
       ct: dr.headers.get('content-type'), cd: dr.headers.get('content-disposition'),
       firstAt, total, firstLen: first.value.length, firstByte, lastByte,
-      timing,
+      timingLog,
     });
 
     // THE F1 PROOF, half 2 — the SAME endpoint CROSS-ORIGIN through the
@@ -213,12 +213,12 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
       if (done) break;
       if (value && value.length) { totalW += value.length; }
     }
-    let timingW = null;
-    try { timingW = await (await fetch('/_smoke/ics-timing')).json(); } catch (e) {}
+    let timingLogW = null;
+    try { timingLogW = (await (await fetch('/_smoke/ics-timing')).json()).log; } catch (e) {}
     await post({
       phase: 'downloadWails', status: dw.status,
       firstAt: firstAtW, total: totalW, firstLen: fw.value.length,
-      timing: timingW,
+      timingLog: timingLogW,
     });
 
     // THE 304/CACHE TRANSLATION OBSERVABLE (decision 31): the upstream
@@ -420,8 +420,13 @@ function startUpstream(port) {
     state.paths[req.method + ' ' + p] = (state.paths[req.method + ' ' + p] || 0) + 1;
 
     if (req.method === 'GET' && p === '/_smoke/ics-timing') {
+      // S09: the WHOLE log + the server-side now — the checks pick entries
+      // BY INDEX (0 = the driver's loopback probe, 1 = the wails probe, 2 =
+      // the anchor click). The last-entry shape (what S08 shipped) could
+      // pair an in-flight entry with a completed request's timing — the
+      // pairing ambiguity that flaked two runs.
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify(state.icsLog[state.icsLog.length - 1] || null));
+      res.end(JSON.stringify({ now: Date.now(), log: state.icsLog }));
       return;
     }
     if (req.method === 'GET' && p === '/_smoke/state') {
@@ -770,13 +775,12 @@ try {
   // wails writer could never deliver (RECON §9.2). icsLog[0] is the
   // loopback request (the driver's first download probe).
   const dl = phase('download')[0];
-  // The timing-pairing guard (the S08 flake class, run 47542430984 + the
-  // bad89e7 re-run: the driver's fresh /_smoke/ics-timing fetch can race an
-  // in-flight entry and snapshot secondWriteAt=null — a still-streaming
-  // entry never describes a completed request). Use the driver's timing
-  // only when it carries the completed second write; the fallback is
-  // icsLog[0] whose request finished seconds before these checks run.
-  const icsLoopback = (dl && dl.timing && dl.timing.secondWriteAt ? dl.timing : null) || state.icsLog[0] || {};
+  // THE INDEX-PAIRED TIMING (the S08 flake class retired): the driver's
+  // own ics request is ALWAYS entry 0 — its second write may postdate the
+  // driver's mid-stream snapshot, so the truth is the state's OWN entry 0
+  // (fresh at check time, long completed). The driver's snapshot is only
+  // a cross-check.
+  const icsLoopback = state.icsLog[0] || (dl && dl.timingLog && dl.timingLog[0]) || {};
   check('download: 200 with the export headers',
     dl?.status === 200 && (dl.ct || '').includes('text/calendar') && (dl.cd || '').includes('attachment'),
     JSON.stringify(dl));
@@ -792,7 +796,7 @@ try {
   // is buffered whole — icsLog[1] is that request. If wails ever fixes
   // the writer, this check FAILS and the F1 decision gets re-evaluated.
   const dlw = phase('downloadWails')[0];
-  const icsWails = (dlw && dlw.timing && dlw.timing.secondWriteAt ? dlw.timing : null) || state.icsLog[1] || {};
+  const icsWails = state.icsLog[1] || (dlw && dlw.timingLog && dlw.timingLog[1]) || {};
   check('FINDING — the pinned wails v2.17.0 Windows writer still buffers whole (the F1 rationale, asserted live)',
     dlw?.status === 200 && dlw?.firstLen === dlw?.total && dlw?.firstAt >= icsWails.secondWriteAt,
     `firstLen=${dlw?.firstLen} total=${dlw?.total} firstAt=${dlw?.firstAt} secondWriteAt=${icsWails.secondWriteAt} (webview/responsewriter_windows.go: bytes.Buffer, no Flusher, built at Finish)`);

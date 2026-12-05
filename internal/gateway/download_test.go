@@ -50,9 +50,11 @@ func TestSaveAsInterceptsDocumentDownload(t *testing.T) {
         sr := &saveRecord{}
         p.SetSave(sr.fn())
 
+        // THE OBSERVED `<a download>` SHAPE (live-proven in the repro): Dest
+        // empty + Mode navigate + an EMPTY Accept — not the document-dest shape.
         hdr := http.Header{}
-        hdr.Set("Sec-Fetch-Dest", "document")
-        hdr.Set("Accept", "text/html,application/xhtml+xml,*/*;q=0.8")
+        hdr.Set("Sec-Fetch-Dest", "empty")
+        hdr.Set("Sec-Fetch-Mode", "navigate")
         rec := do(t, p, http.MethodGet, "/api/export/calendar.ics", hdr, nil, 0)
 
         if sr.calls != 1 {
@@ -94,6 +96,8 @@ func TestSaveAsLeavesPageFetchesStreaming(t *testing.T) {
 
         hdr := http.Header{}
         hdr.Set("Sec-Fetch-Dest", "empty")
+        hdr.Set("Sec-Fetch-Mode", "cors")
+        hdr.Set("Accept", "*/*")
         rec := do(t, p, http.MethodGet, "/api/export/calendar.ics", hdr, nil, 0)
         if sr.calls != 0 {
                 t.Fatalf("Save must not fire for a page fetch (calls = %d)", sr.calls)
@@ -120,7 +124,8 @@ func TestSaveAsCancelAndPassthroughRules(t *testing.T) {
         sr := &saveRecord{respond: func() bool { return false }}
         p.SetSave(sr.fn())
         hdr := http.Header{}
-        hdr.Set("Sec-Fetch-Dest", "document")
+        hdr.Set("Sec-Fetch-Dest", "empty")
+        hdr.Set("Sec-Fetch-Mode", "navigate")
         rec := do(t, p, http.MethodGet, "/api/export/calendar.ics", hdr, nil, 0)
         if rec.Code != http.StatusNoContent {
                 t.Fatalf("cancelled save: status = %d, want 204", rec.Code)
@@ -198,7 +203,7 @@ func TestSaveAsFallbackFilename(t *testing.T) {
         sr := &saveRecord{}
         p.SetSave(sr.fn())
         hdr := http.Header{}
-        hdr.Set("Sec-Fetch-Dest", "document")
+        hdr.Set("Sec-Fetch-Mode", "navigate")
         rec := do(t, p, http.MethodGet, "/api/export/obsidian.zip", hdr, nil, 0)
         if sr.filename != "obsidian.zip" {
                 t.Fatalf("fallback filename = %q, want obsidian.zip", sr.filename)
@@ -208,33 +213,53 @@ func TestSaveAsFallbackFilename(t *testing.T) {
         }
 }
 
-// 6. isDocumentRequest: the headerless fallback rides the Accept sniff.
-func TestIsDocumentRequest(t *testing.T) {
-        doc := func(h http.Header) *http.Request {
-                r := httptest.NewRequest(http.MethodGet, "/x", nil)
-                r.Header = h
-                return r
-        }
-        hDoc := http.Header{}
-        hDoc.Set("Sec-Fetch-Dest", "document")
-        if !isDocumentRequest(doc(hDoc)) {
-                t.Fatal("Sec-Fetch-Dest: document must be a document request")
-        }
-        hEmpty := http.Header{}
-        hEmpty.Set("Sec-Fetch-Dest", "empty")
-        if isDocumentRequest(doc(hEmpty)) {
-                t.Fatal("Sec-Fetch-Dest: empty (a page fetch) must NOT be a document request")
-        }
-        hNone := http.Header{}
-        hNone.Set("Accept", "text/html,*/*")
-        if !isDocumentRequest(doc(hNone)) {
-                t.Fatal("no Sec-Fetch-Dest + Accept: text/html must fall back to document")
-        }
-        hJSON := http.Header{}
-        hJSON.Set("Accept", "application/json")
-        if isDocumentRequest(doc(hJSON)) {
-                t.Fatal("no Sec-Fetch-Dest + an API Accept must not be a document request")
-        }
+// 6. isDownloadTriggered — the LIVE-OBSERVED vocabulary (the repro):
+// the `<a download>` request carries Dest empty + Mode navigate + an empty
+// Accept; a page fetch carries Mode cors; a top-level navigation Mode
+// navigate + Dest document.
+func TestIsDownloadTriggered(t *testing.T) {
+	req := func(h http.Header) *http.Request {
+		r := httptest.NewRequest(http.MethodGet, "/x", nil)
+		r.Header = h
+		return r
+	}
+	anchor := http.Header{}
+	anchor.Set("Sec-Fetch-Dest", "empty")
+	anchor.Set("Sec-Fetch-Mode", "navigate")
+	if !isDownloadTriggered(req(anchor)) {
+		t.Fatal("the anchor-download shape (Dest empty + Mode navigate) must trigger")
+	}
+	nav := http.Header{}
+	nav.Set("Sec-Fetch-Dest", "document")
+	nav.Set("Sec-Fetch-Mode", "navigate")
+	if !isDownloadTriggered(req(nav)) {
+		t.Fatal("a top-level navigation (Mode navigate) must trigger")
+	}
+	fetchCors := http.Header{}
+	fetchCors.Set("Sec-Fetch-Dest", "empty")
+	fetchCors.Set("Sec-Fetch-Mode", "cors")
+	if isDownloadTriggered(req(fetchCors)) {
+		t.Fatal("a page fetch (Mode cors) must NOT trigger — it streams at the page")
+	}
+	fetchSame := http.Header{}
+	fetchSame.Set("Sec-Fetch-Mode", "same-origin")
+	if isDownloadTriggered(req(fetchSame)) {
+		t.Fatal("a same-origin page fetch must NOT trigger")
+	}
+	hNone := http.Header{}
+	hNone.Set("Accept", "text/html,*/*")
+	if !isDownloadTriggered(req(hNone)) {
+		t.Fatal("no Sec-Fetch-Mode + Accept: text/html must fall back to triggered")
+	}
+	hNoAccept := http.Header{}
+	if !isDownloadTriggered(req(hNoAccept)) {
+		t.Fatal("no Sec-Fetch-Mode + no Accept (the download request's own shape) must fall back to triggered")
+	}
+	hJSON := http.Header{}
+	hJSON.Set("Accept", "application/json")
+	if isDownloadTriggered(req(hJSON)) {
+		t.Fatal("no Sec-Fetch-Mode + an API Accept must not trigger")
+	}
 }
 
 // (The recorder's signature matches SaveFunc exactly — context rides the

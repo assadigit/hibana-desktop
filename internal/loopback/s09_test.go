@@ -106,10 +106,11 @@ func TestS09SaveAsThroughTheLoopback(t *testing.T) {
         lb, _ := newF1S09(t, up, saveFn, nil)
         base := "http://" + lb.Addr() + "/" + lb.Token()
 
-        // The link-clicked download (Sec-Fetch-Dest: document): intercepted.
+        // The link-clicked download (the OBSERVED anchor shape: Dest empty +
+        // Mode navigate + an empty Accept): intercepted.
         docReq, _ := http.NewRequest(http.MethodGet, base+"/api/export/calendar.ics", nil)
-        docReq.Header.Set("Sec-Fetch-Dest", "document")
-        docReq.Header.Set("Accept", "text/html,*/*")
+        docReq.Header.Set("Sec-Fetch-Dest", "empty")
+        docReq.Header.Set("Sec-Fetch-Mode", "navigate")
         resp, err := f1Client(t).Do(docReq)
         if err != nil {
                 t.Fatal(err)
@@ -129,6 +130,8 @@ func TestS09SaveAsThroughTheLoopback(t *testing.T) {
         // The page's fetch on the SAME endpoint: streams (the S08 proof shape).
         fetchReq, _ := http.NewRequest(http.MethodGet, base+"/api/export/calendar.ics", nil)
         fetchReq.Header.Set("Sec-Fetch-Dest", "empty")
+        fetchReq.Header.Set("Sec-Fetch-Mode", "cors")
+        fetchReq.Header.Set("Accept", "*/*")
         resp2, err := f1Client(t).Do(fetchReq)
         if err != nil {
                 t.Fatal(err)
