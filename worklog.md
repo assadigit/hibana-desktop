@@ -12,6 +12,71 @@
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
 
+## Session S11 — RELEASE GATE R1: the PARITY walk, the lockstep, the update-path test, INSTALL.md, the merge (2026-12-06)
+
+**The package (spec §15A S11):** every online row of PARITY.md ticked with
+the S10 evidence; the version lockstep verified; THE UPDATE-PATH TEST
+green on the Windows lane; `docs/desktop/INSTALL.md` written; the C4 merge
+full-port → main + the autorelease's Release confirmed.
+
+**The health check:** CI green at the pushed head (5cef84b); go vet
+linux+windows; `go test -race ./...` all green; the island checksum gate OK
+(58 files @ 53315f85); the Go SDK re-provisioned to /tmp (the recurring
+wipe).
+
+**The PARITY walk:** 16 page rows + the blocklist rows + 93 ONLINE
+endpoint rows + D7/D8 ticked with the probe family evidence (87/87 × three
+local runs + the CI probe lane); the S25-marker media rows and the Lane B
+families stay grey by design; the walk's convention is recorded in
+PARITY's header note.
+
+**The lockstep:** all six surfaces at 0.1.66 at the merge base; the
+autorelease lane owns the merge's bump — decision 3's v0.1.67-desktop.
+
+**THE UPDATE-PATH TEST — the hardest R1 check, and the session's real
+work.** Four red CI runs, every one root-caused, none re-run blind:
+
+1. The ics-timing F1 flake RECURRED with the prescribed fix in place →
+   the driver's timing snapshot can serve STALE (the §9.3 cache family) →
+   the check now derives its horizon from the immutable firstFlushAt
+   (decision 43, RECON §13.1).
+2. The probe lane's two flakes: the stageDeadSession SQLite lock
+   (busy_timeout) + the Tags chips render wait (decision-free harness
+   fixes, RECON §13.2).
+3. The update-path driver's first design pointed at a gateway page —
+   which never carries the Wails bindings (the first exercise proved it
+   exactly) → the driver rides THE ISLAND via the seventh CI-only env hook
+   (HIBANA_SMOKE_UPDATE_DRIVER), reports by image beacons, retries its
+   load, and guards its round-1 actions (decisions 44/46, RECON §13.3/13.5).
+4. The helper's SILENT DEATH → the transcript breadcrumb + the manual
+   foreground rerun caught it: **Expand-Archive hangs indefinitely before
+   creating the stage dir on windows-latest** → the raw .NET
+   ExtractToDirectory (decision 44, RECON §13.5).
+
+**GREEN: run 47580585031, the build lane — the smoke 45/45 + the
+update-path 10/10** (login → check → apply → the sha256 swap → the
+relaunch as N+1 → the me-read 200 with the restored cookie → both boots +
+"session restored" → the data dir intact). The Kanban-line question is
+decision 45: the full app's own next-patch path is R1's subject; a
+Kanban-line install moves by running the full app's installer at R1
+(superseding in place).
+
+**The C4 merge + the release:** performed once the gate rows were green —
+the merge's push to main triggered the autorelease (the bump in lockstep +
+the annotated tag + the Release with the installer, the portable zip, the
+checksums, notes carrying BOTH versions). The confirmation evidence and
+the R1 checklist's final two ticks live in the session's final commit in
+`docs/desktop/PROGRESS.md`.
+
+**Honest limits:** the real-gesture surfaces and the avatar's
+GitHub-assets round-trip remain the recorded harness limits (S09/S10);
+the owner's own machine's update is the owner-acceptance round;
+hibana-source untouched (no source worklog/Changelogs entry — desktop-side
+only, per the plan).
+
+**Next (S12):** mirror schema v5 (spec §15A S12) — the new tables, the
+migration runner additions, the DAOs, the v4→v5 upgrade test.
+
 ## Session S10 — ONLINE-PAGE PROBES: every online row proven against the real web pages (2026-12-06)
 
 The S10 package (spec §15A S10 + §14.4) built and ran the ONLINE-PAGE

@@ -663,9 +663,124 @@ owner-acceptance round owns it).
 
 ---
 
+## §13. The S11 release-gate live facts (the PARITY walk, the harness flakes it surfaced, the update-path build, the R1 merge)
+
+### 13.1 THE ICS-TIMING SNAPSHOT CAN LIE — the check now derives the horizon
+
+The S10 first-run single red recurred AT S11's first push (run 47576207992)
+WITH the prescribed ≥650ms driver wait AND a fresh post-chain state re-poll
+in place — and still read `secondWriteAt=null`. The forensic facts from that
+run's evidence: the driver's loop read all 131072 bytes (Y arrived — Y only
+exists via the 600ms timer's res.end, so the timer FIRED), yet the driver's
+timing snapshot — fetched 650ms after the loop — showed one entry with
+`secondWriteAt: null`, AND the harness's own direct Node fetch minutes later
+read null too. The only consistent mechanism: the /_smoke/ics-timing
+response the driver saw was STALE — a cached copy representing the upstream
+state from before the write (the RECON §9.3 family: the WebView2 cache not
+honoring no-store). The structural fix (commit 88a001e): the F1 PROOF check
+DERIVES the chunk-2 horizon from the IMMUTABLE firstFlushAt (the flush
+callback records it before any snapshot can carry it; the same 600ms timer
+writes chunk 2, so chunk 2 cannot exist before firstFlushAt+600) and uses
+the polled secondWriteAt only as the belt when present — `firstAt <
+horizon-10 && firstLen < total` — with the driver additionally reporting
+loopEndAt. No post-hoc polling is on the critical path anymore.
+
+### 13.2 The probe lane's two first-post-S11-push flakes (both harness-side)
+
+The same first-push run (47576207992) red the probe lane twice: (a)
+stageDeadSession's sessions-table DELETE bounced with "database is locked"
+(SQLITE_BUSY — the server's concurrent writer held the DB at that instant);
+dbRun now sets `PRAGMA busy_timeout = 8000` (a per-connection setting — no
+lock needed to set it). (b) The Tags card counted `chips=0` — the taglist
+is htmx-swapped into #taglist after load and the count ran before the swap
+landed; the probe now waits for `#taglist .chip` (bounded 8s, honest on
+timeout). Both fixes proven green on the next run (47577069102: probe 86/86,
+build's smoke green).
+
+### 13.3 THE UPDATE-PATH DRIVER MUST RIDE THE ISLAND (the bridge's home origin)
+
+The first update-path build pointed the driver at a gateway page — and the
+first live exercise (run 47577069102's update-path step, 0/3) proved the
+fault exactly: gateway pages at the loopback origin carry NO window.go.*
+bindings (internal/loopback's recorded design: "gateway pages never call
+the bridge — they are the web app's own pages and talk to /api/* through
+Lane C"; the Wails runtime blobs are asset-server-only). THE SEVENTH
+CI-ONLY ENV HOOK (HIBANA_SMOKE_UPDATE_DRIVER, main.go OnDomReady, a
+sync.Once per process): the harness's driver is injected into the ISLAND as
+a classic <script> tag — the island's own page is CSP-free and its files
+are untouched — where the real Login / CheckForUpdates / ApplyUpdate
+bindings resolve; the relaunched build N+1 (a fresh process = a fresh once)
+re-injects and the driver's round 2 (AppInfo().version === N+1) reports the
+swap + the authed me-read. The driver's reports ride IMAGE BEACONS (GET
+/_smoke/r?d=<encoded> — a cross-origin image load needs no CORS, unlike a
+JSON POST from the wails.localhost origin to the 127.0.0.1 upstream), and
+the CheckForUpdates call retries on the single-flight busy error (the
+shell's own updateLoop checks at +10s on the same guard).
+
+### 13.4 The update-path sandbox + the Kanban-line question
+
+The test copies the lane's N exe into <artifacts>/sandbox/ next to a
+zero-byte portable.marker — portable mode pins the data dir INSIDE the
+sandbox (isolated from the g1-smoke instance's %LOCALAPPDATA% profile), and
+the helper's in-place swap only ever touches the sandbox copy: the lane's
+own build/bin/hibana.exe artifact is never mutated. The v0.1.64/v0.1.66
+Kanban installs watch hibana-kanban by design (§12 step 2, the maintenance
+line) and are NOT this test's subject; the full app's own next-patch path
+(build N → N+1 through the updater, the data + session surviving) is what
+R1 proves — installing the full app's installer at R1 supersedes a Kanban
+install in place (same app identity, same data folder), which stays the
+owner-acceptance round's step (INSTALL.md says it plainly).
+
+### 13.5 THE HELPER'S ROOT CAUSE: Expand-Archive hangs on the runner (the transcript breadcrumb caught it)
+
+The first full exercise of the update-path test (run 47577553329) had
+round 1 fully green but the helper died silently (no stage dir, no swap,
+no relaunch; apply() returned nil — the spawn succeeded). The instrumented
+follow-ups (the helper's own TRANSCRIPT breadcrumb — one timestamped line
+per step into update-transcript.log beside the staged asset, added after
+the silent death; the harness's manual foreground rerun with stdio
+captured) caught it exactly: every helper's last line was "expand: begin"
+with NO stage directory ever created — `Expand-Archive` HANGS INDEFINITELY
+before any filesystem effect, in the app-spawned helper AND in the 60s-
+timeout-killed manual rerun (run 47579485449). THE FIX: the raw .NET call —
+`Add-Type -AssemblyName System.IO.Compression.FileSystem` +
+`[System.IO.Compression.ZipFile]::ExtractToDirectory($Asset, $stage)` — the
+same extraction without the cmdlet layer (the module autoload + the
+progress records in the console-less detached context being the suspects).
+With it, the whole path went green end to end (run 47580585031, 10/10:
+login → check → apply → swap → relaunch → the N+1 AppInfo → the me-read
+200 with the restored cookie → both boots + "session restored" in the
+app log). Two belt-facts from the same investigation: (a) the injected
+driver bootstrap must RETRY its script load + self-verify (a first
+cross-origin load was observed to silently drop — run 47578453018: the
+hook fired, the driver never ran); (b) the retry needs the driver's own
+ACTION GUARD (window.__hibanaUpdateDriverActed) — the beacon map deduped
+only the reports, and an observed run executed the driver three times
+(3 logins + 3 checks + 3 APPLIES = 3 helpers trampling one stage dir).
+Also baked into the helper script: the -f format operator must bind to a
+parenthesized string EXPRESSION (`Trace ('started (mode={0})' -f $Mode)`) —
+a bare `'str' -f $x` after a command name parses as a parameter binding and
+kills the helper under $ErrorActionPreference=Stop at its first breadcrumb.
+
+### 13.6 THE ICS-TIMING DERIVED HORIZON + the probe lane's belts (carried from §13.1/§13.2 — both proven green)
+
+Both fixes from the first post-S11-push red held on the confirming runs:
+the F1 PROOF's derived horizon (firstAt < firstFlushAt+600-10 with
+firstLen < total, the polled secondWriteAt only as the belt) went green
+across the runs; the probe lane's busy_timeout + the tags-chips wait held
+86/86. The lesson set for the record: (1) a polled post-hoc snapshot can
+lie (serve stale) — derive assertions from event-recorded timestamps
+wherever the truth is an event ordering; (2) an htmx-swapped surface needs
+its render WAIT before counting; (3) every cross-process SQLite touch
+needs busy_timeout; (4) a detached, console-less helper needs its own
+transcript — nothing else will ever tell you where it died.
+
+---
+
 ## Next sections
 
-§13 is whatever S11's release-gate package surfaces (the PARITY walk, the
-lockstep, the update-path test, INSTALL.md, the R1 merge). §9 fed S08's F1
-build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded S10's.
+§14 is whatever S12's mirror-schema package surfaces. §9 fed S08's F1
+build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded S10's;
+§13 recorded S11's (the harness flakes + the update-path build + the R1
+merge's own facts land here as they surface).
 

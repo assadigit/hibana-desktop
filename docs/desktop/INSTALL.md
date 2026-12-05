@@ -1,0 +1,98 @@
+# Hibana desktop — Install & first run (R1)
+
+> The app at Release **R1** is a **strict superset** of the Kanban app: every
+> online page of hibana.ir works inside the window through the built-in
+> gateway, and the Kanban itself loads exactly as it always did. The offline
+> areas (editing the Kanban without internet, To-do, Notes, Ideas offline)
+> arrive in the next releases (R2-R3) — today they need the internet, same
+> as the web.
+
+## 1. Pick an artifact and install
+
+Every GitHub release carries **two ways to install** plus a checksums file
+(the lane always ships both, so either choice is supported):
+
+| Artifact | What it is | Best for |
+|---|---|---|
+| `hibana-amd64-installer.exe` (NSIS) | the classic Windows installer — installs to `%LOCALAPPDATA%\hibana\`, Start Menu shortcut, uninstaller included | the normal choice |
+| `hibana-portable-<version>.zip` | a plain zip — extract anywhere, run `hibana.exe`; data lives **next to the exe** in `data\` | USB sticks, no-installer machines, trying it out |
+
+**Verify the download first** if you like: `checksums.txt` in the release
+lists the SHA-256 of every artifact — `Get-FileHash .\hibana-amd64-installer.exe`
+in PowerShell should match the line for your file.
+
+**If you are on the old Kanban-only app (v0.1.64 / v0.1.66 from the
+`hibana-kanban` line):** those installs watch the old repo for updates by
+design (the maintenance line). To move to the full app, simply download and
+run the **installer above — it installs over the same app identity in
+place** (same data folder, same login: nothing to migrate, nothing to
+re-enter). The old copy updates itself no further.
+
+## 2. First run — sign in
+
+- **Portable zip only:** if Windows SmartScreen warns on first launch
+  (unsigned binary), choose *More info → Run anyway*.
+- The window opens on the **sign-in card**. Sign in with your **hibana.ir
+  account** (the same email + password as the website). Creating an account
+  (invite code) and forgot-password both work from links **on the card
+  itself** — they open the site's own signup/reset pages inside the window.
+- Once signed in, the **Kanban board loads immediately** (it is embedded in
+  the app), and the left rail takes you to every other page — Dashboard,
+  Projects, Calendar, Canvas, Whiteboard, Gallery, Archive, Reports,
+  Notifications, Clients, Tasks, Settings — all live from the site through
+  the app's own secure gateway.
+- Your session is remembered: close and reopen the app and you land
+  straight on the board, no re-login (until you sign out, or the server
+  session expires after 30 days of inactivity — then the sign-in card
+  returns; signing back in takes one step).
+
+## 3. What works offline today, and what needs the internet
+
+- **Needs the internet:** everything except the Kanban's *view* — all the
+  pages above load live from the site. If the connection drops while you're
+  on one, the page shows the **offline banner** ("this page needs the
+  internet"); if you navigate to such a page with no connection, the
+  app shows its bundled **offline page** with buttons to the offline areas.
+  The connection coming back is enough — the pages recover on the next
+  click or reload.
+- **The Kanban board** loads embedded in the app, and a live session boots
+  straight to it; editing it offline is coming with R2 (for now, board
+  edits go to the server like the website does).
+- **Nothing is lost** by going offline mid-session — nothing local is
+  deleted; the next online round picks up where the site left off.
+
+## 4. Day-to-day bits worth knowing
+
+- **The ✕ button hides the window to the tray** (the Hibana icon by the
+  clock) — the app keeps running. Left-click the tray icon to bring it
+  back; right-click offers Open, the close-to-tray toggle, Start with
+  Windows, and **Quit** (the real exit).
+- **Start Menu + Start with Windows** are set up automatically on first
+  launch (per-user, no admin prompt); the toggle lives in the tray menu
+  and the Settings sheet.
+- **Updates:** the app checks GitHub on launch and every 2 hours. When a
+  new release appears, the **Update button shows on the toolbar** — click
+  it, the app downloads the portable zip, verifies its checksum, replaces
+  itself and restarts — **your data and login survive the update** (that
+  whole path is what the R1 release gate proved end-to-end). A manual
+  *Check for updates* also lives in Settings → Desktop → *Update app*.
+- **Settings → Desktop** (the desktop-only card at the top of the site's
+  Settings page inside the app) holds the desktop's own rows: Sync, Update
+  app, optional GitHub access token (for a private-repo future), login
+  state, language (EN/FA), and theme.
+- **Language & theme:** switch EN/FA and light/dark from Settings (or the
+  tray) — the choice persists and applies to the whole app, web pages
+  included.
+- **Sign out** wipes the local account data (the app's own rows) — use it
+  before lending the machine; the website account itself is untouched.
+
+## 5. Where things live
+
+| Mode | Data folder | What's in it |
+|---|---|---|
+| Installed | `%LOCALAPPDATA%\hibana\` | session, the local mirror, logs, staged updates |
+| Portable | `data\` next to `hibana.exe` | same contents, travels with the folder |
+
+The two modes **never mix** (the choice locks on first launch). Uninstalling
+the installed build removes the program; the data folder can be deleted
+manually afterwards if you want a clean slate.
