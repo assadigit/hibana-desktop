@@ -294,6 +294,89 @@ The full 266-route endpoint walk (every route registered under `src/routes/` + a
 
 ---
 
+## §9. Gate G1's verdict — the Wails v2.17.0 asset-server LIVE facts (S07, decided: Fallback F1)
+
+The gate's whole question (spec §6.5): does the pinned Wails v2.17.0 asset-server
+handler deliver request bodies, multipart uploads, streaming responses and
+redirects correctly inside real WebView2 on `windows-latest`? Proven by the
+Windows G1 smoke (`scripts/cdp/g1-smoke.mjs`, the desktop.yml "Windows G1 smoke
+(page-driven)" step) against the REAL production exe and a LOCAL fake upstream
+(`HIBANA_BASE_URL`), 23/23 checks green (CI run 47531424018 at `db20997`, the
+`g1-smoke-evidence` artifact carries verdict.json + smoke.log).
+
+**THE VERDICT: Fallback F1 (spec §6.5) — ADOPTED.** What passed live, byte-exact
+through the real handler: POST/PATCH/PUT/DELETE request **bodies** (JSON and
+multipart with the boundary + file bytes intact), **redirects** (the 301 +
+Location delivered; both the fetch-followed and the top-level-navigation hops
+re-enter through the asset server), and the login **Set-Cookie round-trip**
+(captured into the Go jar — the authed `/api/auth/me` rides it — and never
+delivered to the WebView). What failed: **streaming** — every response body is
+buffered WHOLE before the WebView sees the first byte. Per §6.5: serve the
+router on `127.0.0.1:<random port>` (loopback-only) + per-launch path token +
+one generic fetch/XHR shim. The F1 build is the reshaped S08 package.
+
+### 9.1 Why CDP (the spec's assumed mechanism) was impossible — and what replaced it
+
+`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=…` never works on
+the pinned stack: go-webview2 v1.0.22's webviewloader calls
+`preventEnvAndRegistryOverrides()` in its package `init()`
+(`webviewloader/env_create.go:18`) and again before every environment creation
+(`env_create.go:109`) — it `os.Setenv`-BLANKS the variable, deliberately, so
+external env/registry overrides can never beat the COM options; the pure-Go
+loader passes additional args ONLY through
+`ICoreWebView2EnvironmentOptions::AdditionalBrowserArguments`
+(`pkg/edge/create_env_go.go:14-22` → `WithAdditionalBrowserArguments`), and
+wails v2.17.0's frontend fills that option from its OWN fixed list only
+(`internal/frontend/desktop/windows/frontend.go:485/494` — `--disable-gpu` +
+`--disable-features`), with NO public option to extend it (the
+`WindowsOptions.AdditionalBrowserArgs` workaround you find in the wild rides
+wails v3; v2.17.0's `pkg/options/windows` has no such field). Run 47479219800
+proved it live: the env var set, the app healthy, the CDP endpoint never
+answering. The smoke is therefore **page-driven**: the fake upstream serves
+every page with `/_smoke/driver.js` (itself a Lane D asset through the router),
+the app's one hook starts the chain (`main.go`'s `OnDomReady` +
+`HIBANA_SMOKE_NAV` — a single guarded `location.assign`, never set in normal
+boots), and the pages run the scenarios inside the real WebView2 and report
+byte-level results back through the same chain. Screenshots are NOT capturable
+without CDP — recorded in verdict.json's `notVerified`; the evidence is the
+byte-level reports + the transcript.
+
+### 9.2 The streaming finding (THE G1 failure, live + source)
+
+wails v2.17.0's Windows responseWriter (`pkg/assetserver/webview/responsewriter_windows.go`)
+accumulates every response body in a `bytes.Buffer`, implements **no
+`http.Flusher`**, and hands the response to WebView2 only at `Finish()` — every
+response through the asset-server chain (island assets AND the router's Lane
+C/D) is materialized whole before the WebView reads the first byte.
+Live-reproduced on every smoke run: the page's FIRST `reader.read()` resolves
+with the ENTIRE body (`firstLen === total === 131072`) only AFTER the upstream
+completed it (`firstAt > icsSecondWriteAt`). The Go half streams fine —
+`internal/gateway`'s proxy flushes per write (proven by the gateway + loopback
+Linux tests: the client holds chunk 1 before chunk 2 exists, deterministically);
+the wails Windows writer is the buffer. THE CONSEQUENCE: the desktop's pages can
+never see progressive rendering for upstream content — acceptable for the app's
+own areas, but the G1 contract for Lane C/D said "streamed", and the spec's own
+rule is F1 when the handler cannot deliver it.
+
+### 9.3 The conditional-header finding (live) and the 304 rewrite (source)
+
+Chromium STRIPS page-set conditional headers at the fetch API boundary —
+live-reproduced: a fetch with a hardcoded `If-None-Match` on a FRESH url
+(no cached entry) crossed the chain (the upstream saw the request) with the
+conditional REMOVED, and the page observed a plain 200. So page JS can never
+construct a conditional request; the pinned writer's 304→500 rewrite
+(`responsewriter_windows.go` `Finish()` — a raw 304 hangs WebView2, so wails
+replaces it with 500; the comment says 505, the constant is 500) is reachable
+only by BROWSER-generated revalidation conditionals — and the WebView2 HTTP
+cache was observed serving entries locally WITHOUT honoring `no-cache`, so those
+don't cross either. S08 design consequence (recorded with the finding): strip
+`ETag`/`Last-Modified` from Lane C/D page traffic Go-side (or translate 304s
+there) and stamp explicit cache headers on proxied responses — the WebView's
+cache must never be left to its own heuristics over the router.
+
+---
+
 ## Next sections
 
-§9 (probe/sample index) is not yet needed — the samples are self-indexing (`samples/README.md`), and probes stay where they are (`scripts/probe-*.mjs`). S04's server work starts from §6.7's stamping-gap list + §7.1's tombstone columns.
+§10 is whatever S08's F1 build surfaces. §6.7's stamping-gap list and §7 fed
+S04–S06 (done); §9 feeds S08's F1 build.

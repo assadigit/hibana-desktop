@@ -12,6 +12,47 @@
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
 
+## Session S07 — Gate G1: the router skeleton + the Windows smoke — decided: Fallback F1 (2026-12-06)
+
+Gate G1 was the whole session's question, and it is ANSWERED: **F1 adopted**
+(with the live + source evidence). The delivered package, all green in CI
+(47531424018):
+
+- **internal/router** — the one §6.2 handler: the lane order (runtime paths
+  never proxy, the sw.js stub answers GET/HEAD, Lane B's registry seam — nil
+  until S15, Lanes C/D ride one shared proxy), the offline contract (503 JSON
+  for /api/*, the EN/FA stand-in page otherwise), and LaneA.go — the island's
+  document lanes + media proxy extracted VERBATIM from main.go so production
+  and the tests build the identical chain. main.go mounts it as
+  `assetserver.Options.Handler` (the pinned module's documented dispatch).
+- **internal/gateway** — the shared Lane C/D proxy: the trusted Origin on
+  writes (T6), the jar SHARED with the api.Client (one session, two
+  transports — the login Set-Cookie lands in the jar the bridge reads),
+  Set-Cookie captured + never delivered, hop-by-hop hygiene both ways, bodies
+  byte-exact (JSON + multipart) under the 100MB cap, per-write flushes,
+  redirects passed through.
+- **The loopback replica** (headless Linux): the Wails v2.17.0 asset-server
+  dispatch reproduced — 13 router tests + 7 gateway tests incl. the
+  island-never-touches-upstream proof, the multipart upload, and the streamed
+  download (deterministic channel gate — clock-free after Windows' ns
+  collapse made the timestamp comparison flaky).
+- **The Windows G1 smoke** — page-driven (the spec's CDP mechanism proved
+  IMPOSSIBLE on the pinned stack: go-webview2 v1.0.22 blanks the env var at
+  package init, wails v2.17.0 has no args option — RECON §9.1), riding the
+  REAL exe + real WebView2 + real pinned handler: 23/23 checks.
+
+**The verdict's shape**: bodies, multipart, redirects, Set-Cookie round-trip —
+all PASS byte-exact. **Streaming FAILS** — wails v2.17.0's Windows
+responseWriter buffers every response body whole (bytes.Buffer, no Flusher,
+response built at Finish) — live-reproduced AND source-verified, asserted as
+checks in the smoke so a future wails upgrade that fixes it fails the check
+and forces re-evaluation. The conditional-header finding (page-set
+If-None-Match stripped by the browser; the wails 304→500 rewrite
+source-verified but unreachable; the WebView2 cache serving stale without
+honoring no-cache) is recorded with its S08 design consequence. F1 (the
+loopback server + path token + fetch/XHR shim) is the reshaped S08 package —
+NEXT-SESSION-PROMPT.md written for it.
+
 ## Session S06 — Server: GET /api/sync/changes + the first server deploy (C3) (2026-12-05)
 
 Phase 1 (the server additions, S04–S06) is CLOSED: the delta endpoint is built,
