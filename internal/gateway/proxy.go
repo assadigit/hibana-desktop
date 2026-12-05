@@ -86,6 +86,11 @@ type Proxy struct {
 	jar    http.CookieJar
 	client *http.Client
 
+	// prefs supplies the live serve-time stamping inputs (lang/dir/theme
+	// for gateway HTML — §6.4). nil → HTML streams unstamped (the S07
+	// behavior; tests use it).
+	prefs Prefs
+
 	// Offline is served when the upstream is UNREACHABLE (§6.2 point 6 —
 	// never a browser error page). nil → 503 with a JSON error body.
 	Offline http.Handler
@@ -121,6 +126,23 @@ func NewProxy(baseURL string, jar http.CookieJar, trustedOrigin string) (*Proxy,
 
 // Base returns a copy of the upstream base URL.
 func (p *Proxy) Base() url.URL { return *p.base }
+
+// SetPrefs wires the serve-time stamping inputs (the router passes its
+// Options.Prefs through). nil or never-called disables HTML stamping —
+// responses stream exactly as S07 built them.
+func (p *Proxy) SetPrefs(fn Prefs) { p.prefs = fn }
+
+// isConditionalHeader matches the revalidation conditional names the
+// WebView might send (canonical Go header keys: If-None-Match,
+// If-Modified-Since).
+func isConditionalHeader(k string) bool {
+	for _, c := range dropConditionalRequestHeaders {
+		if strings.EqualFold(k, c) {
+			return true
+		}
+	}
+	return false
+}
 
 // Origin returns the trusted origin stamped on writes.
 func (p *Proxy) Origin() string { return p.origin }
@@ -172,9 +194,14 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	// Header hygiene: forward the page's own headers (Accept, Content-Type
 	// with any multipart boundary, the htmx HX-* set, Accept-Language…)
-	// minus the drop list.
+	// minus the drop list — and the WebView's revalidation conditionals
+	// (decision 31: the browser can never trigger an upstream 304 through
+	// the proxy, so the pinned wails 304→500 rewrite stays unreachable).
 	for k, vs := range r.Header {
 		if dropRequestHeaders[strings.ToLower(k)] {
+			continue
+		}
+		if isConditionalHeader(k) {
 			continue
 		}
 		for _, v := range vs {
@@ -201,52 +228,10 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	defer resp.Body.Close()
 
-	// Copy the upstream response, minus the hop-by-hop set, the session
-	// Set-Cookie (captured into the Go jar by the client — the web view
-	// never receives it), and Content-Length when Go transparently decoded
-	// gzip (the length would lie about the stream).
-	h := w.Header()
-	for k, vs := range resp.Header {
-		lk := strings.ToLower(k)
-		if dropResponseHeaders[lk] || lk == "set-cookie" {
-			continue
-		}
-		if lk == "content-length" && resp.Uncompressed {
-			continue
-		}
-		for _, v := range vs {
-			h.Add(k, v)
-		}
-	}
-	w.WriteHeader(resp.StatusCode)
-
-	if r.Method == http.MethodHead || resp.StatusCode == http.StatusNoContent ||
-		resp.StatusCode == http.StatusNotModified {
-		return
-	}
-	// Streamed copy with periodic flushes: a chunked/long response must
-	// reach the WebView as it is produced, not after full buffering (G1's
-	// streaming half).
-	buf := make([]byte, 32<<10)
-	flusher, _ := w.(http.Flusher)
-	for {
-		n, rerr := resp.Body.Read(buf)
-		if n > 0 {
-			if _, werr := w.Write(buf[:n]); werr != nil {
-				return // the WebView went away
-			}
-			if flusher != nil {
-				flusher.Flush()
-			}
-		}
-		if rerr == io.EOF {
-			return
-		}
-		if rerr != nil {
-			return // a mid-stream upstream failure: the delivered prefix is
-			// the WebView's to show; nothing more can be written.
-		}
-	}
+	// The S08 response path (pages.go): header hygiene + the Location
+	// rewrite + the validator strip + the cache stamp + the HTML stamping,
+	// with non-HTML bodies streaming exactly as S07 built them.
+	p.copyResponse(w, r, resp)
 }
 
 // serveOffline takes over when the upstream is unreachable. Lane D callers

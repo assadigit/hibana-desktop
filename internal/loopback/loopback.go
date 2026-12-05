@@ -1,0 +1,207 @@
+// Package loopback is Fallback F1's server (spec §6.5, adopted by G1's
+// decision 30): a REAL Go HTTP server bound to 127.0.0.1:<random free
+// port> at launch, serving the SAME router instance production mounts in
+// the Wails asset-server chain, requiring a per-launch random PATH TOKEN
+// on every request (404 without it — the spec's own F1 wording).
+//
+// THE MOUNT DECISION (S08 decision D32 — see PROGRESS.md): the Wails
+// window KEEPS booting on the island exactly as today (http://wails.localhost,
+// the bridge, the hibanaFetch seam — §9.1: the island keeps working through
+// the asset chain untouched); when the asset-chain router would serve a
+// LANE D (gateway) request it hands the WebView off HERE with a 302 to
+// http://127.0.0.1:<port>/<token>/<path>. From that hop every gateway page,
+// subresource and fetch rides the REAL HTTP server — the streamed download
+// that the pinned wails v2.17.0 Windows responseWriter could never deliver
+// (RECON §9.2: bytes.Buffer, no Flusher, built at Finish) is delivered by
+// construction here, and the 304/cache translation (decision 31) stamps
+// every response the WebView sees.
+//
+// The handoff is symmetric: island paths arriving HERE (the Lane A document
+// lanes and any path the island FS answers) redirect BACK to
+// http://wails.localhost/<path> — the S249 lesson ("whatever document the
+// user actually sees must carry the Wails runtime bridge"): the island's
+// documents carry the bridge on the asset-server origin, where the Wails
+// runtime blobs (/wails/ipc.js + /wails/runtime.js) are answered by the
+// asset server itself. Those blobs live in wails' internal/frontend/runtime
+// package — un-importable from app code — and vendoring them would drift
+// from the pinned v2.17.0's generated bindings, so the island NEVER renders
+// at the loopback origin. Gateway pages never call the bridge: they are
+// the web app's own pages and talk to /api/* through Lane C like the web.
+// The one app surface the gateway needs that is NOT an upstream route —
+// the sign-in card's POST — is answered by the ROUTER (router.LoginFunc,
+// /__signin), which serves it on both mounts.
+//
+// THE TOKEN (the security model): 32 crypto/rand bytes, base64url —
+// un-guessable per launch. Every request must carry it either as a PATH
+// PREFIX (the 302 target /<token>/<path> — the spec's "path token") or in
+// the per-launch cookie the 302 sets (HttpOnly, SameSite=Lax — covers the
+// gateway pages' ROOT-RELATIVE subresources and fetches, which cannot carry
+// a path prefix). Anything else — a drive-by from another local process, a
+// page in another browser, a DNS-rebinding probe — gets the standard 404
+// with no hints (no app name, no token shape).
+package loopback
+
+import (
+	"crypto/rand"
+	"encoding/base64"
+	"fmt"
+	"io/fs"
+	"net"
+	"net/http"
+	"path"
+	"strings"
+
+	"hibana/desktop/internal/router"
+)
+
+// CookieName is the per-launch token cookie set by the router's Lane D
+// handoff. HttpOnly + SameSite=Lax + session-scoped: it dies with the
+// WebView session and the token dies with the process.
+const CookieName = "hibana_lb"
+
+// islandDocPaths are the Lane A document lanes (router/laneA.go): a request
+// for one of these at the loopback origin redirects back to the asset
+// server where the island document + the Wails runtime bridge live.
+var islandDocPaths = map[string]bool{
+	"/":            true,
+	"/index.html":  true,
+	"/kanban":      true,
+	"/kanban.html": true,
+	"/board.html":  true,
+	"/sprint.html": true,
+}
+
+// Server is the F1 loopback server.
+type Server struct {
+	ln    net.Listener
+	token string
+
+	assets fs.FS        // the island FS — island paths redirect back
+	router http.Handler // the shared router (Lanes B/C/D + /__signin)
+	wails  string       // where island paths redirect back to
+}
+
+// Listen binds 127.0.0.1:0 (a random free port — loopback ONLY; a security
+// test pins the address) and generates the per-launch token. The handler is
+// attached later with Mount (the router needs this server's URL for the
+// Lane D handoff, so the two are built in dependency order).
+func Listen() (*Server, error) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return nil, fmt.Errorf("loopback: listen: %w", err)
+	}
+	raw := make([]byte, 32)
+	if _, err := rand.Read(raw); err != nil {
+		ln.Close()
+		return nil, fmt.Errorf("loopback: token: %w", err)
+	}
+	return &Server{
+		ln:    ln,
+		token: base64.RawURLEncoding.EncodeToString(raw),
+		wails: "http://wails.localhost",
+	}, nil
+}
+
+// Token returns the per-launch path token. The router uses it to build the
+// Lane D handoff target and its Set-Cookie; it is never logged.
+func (s *Server) Token() string { return s.token }
+
+// Addr returns the bound loopback address (host:port — no token).
+func (s *Server) Addr() string { return s.ln.Addr().String() }
+
+// BaseURL returns the token-prefixed origin every Lane D handoff targets:
+// http://127.0.0.1:<port>/<token>.
+func (s *Server) BaseURL() string { return "http://" + s.ln.Addr().String() + "/" + s.token }
+
+// Close shuts the server down.
+func (s *Server) Close() error { return s.ln.Close() }
+
+// Mount attaches the serving chain: the island FS (for the redirect-back
+// check) and the shared router. After Mount the server is live via Start.
+func (s *Server) Mount(assets fs.FS, rt http.Handler) {
+	s.assets = assets
+	s.router = rt
+}
+
+// Start serves in the background until Close.
+func (s *Server) Start() error {
+	if s.router == nil {
+		return fmt.Errorf("loopback: Mount was not called before Start")
+	}
+	go func() {
+		_ = http.Serve(s.ln, s)
+	}()
+	return nil
+}
+
+// ServeHTTP is the token gate + the island handoff + the router mount.
+func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	// The token check — every request, either arm:
+	//   1. path prefix /<token>[/...]
+	//   2. the per-launch cookie (set by the router's handoff 302)
+	if !s.authorized(r) {
+		// The plain standard 404: no app name, no token shape, no hints.
+		http.NotFound(w, r)
+		return
+	}
+
+	// Strip the path-prefix token when present (the cookie arm serves the
+	// root-relative path as-is). The token prefix is built by the router's
+	// own redirect, so the stripped remainder is a plain router path.
+	if p := r.URL.Path; p == "/"+s.token || strings.HasPrefix(p, "/"+s.token+"/") {
+		rest := strings.TrimPrefix(p, "/"+s.token)
+		if rest == "" {
+			rest = "/"
+		}
+		r.URL.Path = rest
+		r.URL.RawPath = ""
+	}
+
+	// The island handoff: Lane A document lanes and any path the island FS
+	// answers redirect BACK to the asset server — the island never renders
+	// at the loopback origin (the S249 bridge lesson; see the package
+	// comment).
+	if s.isIslandPath(r) {
+		target := s.wails + r.URL.Path
+		if r.URL.RawQuery != "" {
+			target += "?" + r.URL.RawQuery
+		}
+		http.Redirect(w, r, target, http.StatusFound)
+		return
+	}
+
+	// The router mount (Lanes B/C/D + /__signin) with the loopback marker
+	// (router.MarkLoopback — Lane D serves instead of handing back).
+	s.router.ServeHTTP(w, router.MarkLoopback(r))
+}
+
+// authorized is the token gate.
+func (s *Server) authorized(r *http.Request) bool {
+	if p := r.URL.Path; p == "/"+s.token || strings.HasPrefix(p, "/"+s.token+"/") {
+		return true
+	}
+	c, err := r.Cookie(CookieName)
+	return err == nil && c.Value == s.token
+}
+
+// isIslandPath: the Lane A document lanes, or a path the island FS answers
+// (an asset hit — a stale tab's subresources resolve back on the asset
+// server where they live).
+func (s *Server) isIslandPath(r *http.Request) bool {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		return false
+	}
+	p := r.URL.Path
+	if islandDocPaths[p] {
+		return true
+	}
+	if s.assets == nil {
+		return false
+	}
+	name := strings.TrimPrefix(path.Clean(p), "/")
+	if name == "" || name == "." {
+		return true // "/" and friends
+	}
+	_, err := fs.Stat(s.assets, name)
+	return err == nil
+}
