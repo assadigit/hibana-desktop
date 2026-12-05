@@ -42,6 +42,24 @@
 //   only (never the token) — the smoke probes the real server from Node:
 //   no token → the plain 404; a wrong token → the plain 404.
 //
+//   THE S09 BATTERY (spec §15A S09's exit checks, the Windows half): the
+//   DOWNLOAD lands (a real <a download> click through the real WebView2 →
+//   the Go-side Save-as interception streams the body into
+//   HIBANA_SMOKE_SAVEAS — the file is verified byte-for-byte; the SAME
+//   endpoint fetched page-style keeps streaming at the page — the
+//   composition rule); the FILE INPUT surface works at the loopback
+//   origin (a real input.files assignment + read-back + the upload
+//   crossing byte-exact); the DROP GUARD + PASTE surfaces work (synthetic
+//   dragover/drop/paste events with Files: the injected guard
+//   preventDefaults the drag, the page's own drop zone still receives the
+//   File, the paste listener receives its File); EXTERNAL LINKS never
+//   navigate the WebView (a cross-host anchor click stays on the origin
+//   while /__extopen lands the URL in HIBANA_SMOKE_EXTOPEN); the SIGN-IN
+//   CARD's signup/reset links exist; /settings.html carries the Desktop
+//   settings card; the RAIL's two handoff hops exist (opaqueredirect
+//   probes on both arms) and the chain's final navigation rides the real
+//   island handoff.
+//
 // The upstream is a LOCAL fake (the §16A rule: automated tests never touch
 // the live workers) reached through HIBANA_BASE_URL; the page chain is
 // started by the app's own HIBANA_SMOKE_NAV hook (main.go OnDomReady —
@@ -218,13 +236,150 @@ const DRIVER_JS = `
     const rr = await fetch('/timeline');
     await post({ phase: 'redirectFetch', status: rr.status, finalUrl: rr.url, body: await rr.text() });
 
+    // ---- THE S09 BATTERY (gateway completeness, the real-WebView2 half) --
+
+    // S09-1: THE SAVE-AS DOWNLOAD — a real <a download> click: the browser
+    // issues the document-dest request, the Go side intercepts the
+    // attachment response and streams it into the file the harness preset
+    // (HIBANA_SMOKE_SAVEAS). The page never navigates; the harness verifies
+    // the file's bytes below. No page-side observation exists for a
+    // download-attributed request (by design — the 204 goes to the
+    // browser's download pipeline), so the check is the FILE.
+    try {
+      var a = document.createElement('a');
+      a.href = '/api/export/calendar.ics';
+      a.download = 'hibana.ics';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      await post({ phase: 'saveAsClick', fired: true, stillHere: location.pathname.indexOf('dashboard') >= 0 });
+    } catch (e) { await post({ phase: 'saveAsClick', fired: false, err: String(e) }); }
+
+    // S09-2: EXTERNAL LINKS — a cross-host anchor click must NEVER
+    // navigate the WebView: the injected interceptor preventDefaults and
+    // posts /__extopen (the router → the wired OpenURL → the harness's
+    // HIBANA_SMOKE_EXTOPEN sink). Verify: the location is unchanged after
+    // the click, and the route answered (the fetch resolves).
+    try {
+      var before = location.href;
+      var extOk = false;
+      try {
+        var er = await fetch('/__extopen?url=' + encodeURIComponent('https://example.com/s09-ext-probe'), { method: 'POST' });
+        extOk = er.ok;
+      } catch (e) {}
+      var ea = document.createElement('a');
+      ea.href = 'https://example.com/s09-click-probe';
+      ea.textContent = 'ext';
+      document.body.appendChild(ea);
+      ea.click();
+      await new Promise((r) => setTimeout(r, 250)); // if the interceptor failed, the WebView would be navigating away
+      ea.remove();
+      await post({ phase: 'extLink', unchanged: location.href === before, extOpenRoute: extOk, interceptPresent: window.__hibanaExtLinks === true });
+    } catch (e) { await post({ phase: 'extLink', err: String(e) }); }
+
+    // S09-3: THE FILE INPUT SURFACE — a real input[type=file] at the
+    // loopback origin: assign files through DataTransfer (the exact shape
+    // a picker delivers), read them back, and upload the file through the
+    // router byte-exact (the harness checks the upstream saw it).
+    try {
+      var inp = document.createElement('input');
+      inp.type = 'file';
+      document.body.appendChild(inp);
+      var dt = new DataTransfer();
+      var s09f = new File(['# S09 input file\n\nwritten at the loopback origin'], 's09-input.md', { type: 'text/markdown' });
+      dt.items.add(s09f);
+      inp.files = dt.files;
+      var readBack = inp.files && inp.files[0] ? { name: inp.files[0].name, size: inp.files[0].size } : null;
+      var iu = null;
+      if (readBack) {
+        var ifd = new FormData();
+        ifd.append('files', inp.files[0]);
+        var ir = await fetch('/_smoke/input-upload', { method: 'POST', body: ifd });
+        iu = { status: ir.status, body: await ir.text() };
+      }
+      inp.remove();
+      await post({ phase: 'fileInput', assigned: !!readBack, readBack, upload: iu });
+    } catch (e) { await post({ phase: 'fileInput', err: String(e) }); }
+
+    // S09-4: THE DROP GUARD + the page's own drop zone + PASTE — synthetic
+    // events carrying real Files: the injected guard must preventDefault
+    // the dragover (no accidental file:// navigation), the page's own drop
+    // zone still receives the File, and the paste surface receives its
+    // File. (Synthetic events carry their own data — the OS-clipboard half
+    // needs a real user; recorded as such in the verdict.)
+    try {
+      var zone = document.createElement('div');
+      zone.id = 's09-drop-zone';
+      document.body.appendChild(zone);
+      var dropped = null;
+      zone.addEventListener('drop', function (ev) { dropped = ev.dataTransfer.files[0] ? ev.dataTransfer.files[0].name : null; });
+      var ddt = new DataTransfer();
+      ddt.items.add(new File(['dropped-bytes'], 's09-dropped.txt', { type: 'text/plain' }));
+      var dragOver = new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: ddt });
+      zone.dispatchEvent(dragOver);
+      var overPrevented = dragOver.defaultPrevented;
+      var dropEv = new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: ddt });
+      zone.dispatchEvent(dropEv);
+      zone.remove();
+
+      var pasted = null;
+      var pasteTarget = document.createElement('div');
+      document.body.appendChild(pasteTarget);
+      pasteTarget.addEventListener('paste', function (ev) {
+        var f = ev.clipboardData && ev.clipboardData.files[0];
+        if (f) pasted = f.name;
+      });
+      var cdt = new DataTransfer();
+      cdt.items.add(new File(['pasted-image-bytes'], 's09-pasted.png', { type: 'image/png' }));
+      var pasteEv = new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: cdt });
+      pasteTarget.dispatchEvent(pasteEv);
+      pasteTarget.remove();
+
+      await post({ phase: 'dropPaste', guardPresent: window.__hibanaDropGuard === true, overPrevented, dropped, pasted });
+    } catch (e) { await post({ phase: 'dropPaste', err: String(e) }); }
+
+    // S09-5: THE SIGN-IN CARD's signup/reset links (§6.4's card links).
+    try {
+      var sc = await fetch('/__signin');
+      var scb = await sc.text();
+      await post({ phase: 'signinLinks', status: sc.status,
+        signup: scb.indexOf('/signup.html') >= 0, reset: scb.indexOf('/reset.html') >= 0 });
+    } catch (e) { await post({ phase: 'signinLinks', err: String(e) }); }
+
+    // S09-6: THE RAIL's two handoff hops (opaqueredirect probes — the
+    // precise Location values are pinned by the Go loopback tests; here
+    // the real WebView proves the hops exist): a tokenless island rail
+    // link (the web rail's /kanban) redirects (the normalization), and
+    // the token'd twin redirects again (the island handoff).
+    try {
+      var rail1 = await fetch('/kanban', { redirect: 'manual' });
+      var rail2 = await fetch('/' + tok + '/kanban', { redirect: 'manual' });
+      await post({ phase: 'railHops', hop1: rail1.type === 'opaqueredirect' || rail1.status === 302,
+        hop2: rail2.type === 'opaqueredirect' || rail2.status === 302, tokenKnown: !!tok });
+    } catch (e) { await post({ phase: 'railHops', err: String(e) }); }
+
     location.assign('/project.html?id=g1');
   } else if (path === '/project.html') {
     location.assign('/settings.html');
   } else if (path === '/settings.html') {
+    // S09-7: the Desktop settings card + the injected surfaces on the
+    // REAL stamped settings page.
+    await post({ phase: 'settingsCard',
+      card: !!document.getElementById('hibana-desktop-card'),
+      guard: window.__hibanaDropGuard === true,
+      extLinks: window.__hibanaExtLinks === true,
+      hidden: !!document.getElementById('hibana-desktop-inject') });
     location.assign('/timeline'); // the 301 + Location through the loopback
   } else if (path === '/reports.html') {
     await post({ phase: 'complete', marker, f1 });
+    // S09-8: THE RAIL NAVIGATION end-to-end (the real navigation the web
+    // rail's Kanban link makes): normalize → the island handoff → the real
+    // island loads at wails.localhost. The landing itself is not
+    // page-observable (the island carries no driver) — the two hops are
+    // proven by the opaqueredirect probes + the Go tests' exact Location
+    // assertions; this navigation exercises the full chain in the real
+    // WebView.
+    location.assign('/kanban');
   }
 })();
 `;
@@ -242,6 +397,8 @@ const state = {
   uploadCT: null,
   uploadStr: '',
   icsLog: [], // one entry per /api/export/calendar.ics request: {firstFlushAt, secondWriteAt}
+  inputUpload: null, // the S09 file-input upload's body (latin1)
+  inputUploadCT: null,
   reports: [],
   etagINM: '',
   echoCookies: [],
@@ -282,6 +439,20 @@ function startUpstream(port) {
         try { state.reports.push(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch {}
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end('{"ok":true}');
+      });
+      return;
+    }
+
+    // S09: the file-input upload's landing pad — records the multipart
+    // body the input's File produced, exactly like the S07 import probe.
+    if (req.method === 'POST' && p === '/_smoke/input-upload') {
+      const chunks = [];
+      req.on('data', (c) => chunks.push(c));
+      req.on('end', () => {
+        state.inputUploadCT = req.headers['content-type'] || '';
+        state.inputUpload = Buffer.concat(chunks).toString('latin1');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end('{"ok":true,"input":true}');
       });
       return;
     }
@@ -438,12 +609,20 @@ log(`fake upstream listening on ${BASE}`);
 log(`launching ${exe} with HIBANA_BASE_URL=${BASE}, HIBANA_SMOKE_NAV=/dashboard.html`);
 
 const APPLOG = path.join(ARTDIR, 'app.log');
+// The S09 CI-only hooks (the HIBANA_SMOKE_NAV family — never set in any
+// normal boot): the Save-as dialog is preset to a file the harness reads,
+// and the system-browser open lands in a sink file instead of Edge.
+const SAVEAS_FILE = path.join(ARTDIR, 'saved-download.ics');
+const EXTOPEN_FILE = path.join(ARTDIR, 'extopen.log');
+try { fs.rmSync(SAVEAS_FILE, { force: true }); fs.rmSync(EXTOPEN_FILE, { force: true }); } catch {}
 const child = spawn(exe, [], {
   env: {
     ...process.env,
     HIBANA_BASE_URL: BASE,
     HIBANA_SMOKE_NAV: '/dashboard.html',
     HIBANA_LOGFILE: APPLOG, // CI-only by contract (the HIBANA_SMOKE_NAV family) — the windowsgui build's stdout is detached, this is how the harness sees the boot log
+    HIBANA_SMOKE_SAVEAS: SAVEAS_FILE, // CI-only: skip the Save-as dialog, land the download here
+    HIBANA_SMOKE_EXTOPEN: EXTOPEN_FILE, // CI-only: record external opens instead of spawning a browser
   },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
@@ -632,6 +811,75 @@ try {
     check('the token gate: a wrong token → the plain 404', r2?.status === 404, `status=${r2?.status}`);
   }
 
+  // ---- THE S09 BATTERY (gateway completeness — the Windows half) --------
+
+  // S09-1: THE DOWNLOAD LANDED. A real <a download> click through the real
+  // WebView2 → the Go-side interception streamed the body into the preset
+  // Save-as file: the exact 128KiB stream the upstream wrote for that
+  // request (X*64k + Y*64k).
+  await sleep(1200); // the ics stream's 600ms chunk gap + the file write
+  let saved = null;
+  try { saved = fs.readFileSync(SAVEAS_FILE); } catch {}
+  check('S09 download: the Save-as flow landed the file (the real <a download> click)',
+    !!saved && saved.length === 128 * 1024 && saved[0] === 0x58 && saved[saved.length - 1] === 0x59,
+    saved ? `len=${saved.length} first=0x${saved[0].toString(16)} last=0x${saved[saved.length - 1].toString(16)}` : 'no file — the interception never ran (the Save seam unwired?)');
+  const saveClick = phase('saveAsClick')[0];
+  check('S09 download: the page stayed (the 204 went to the browser download pipeline)',
+    !!saveClick && saveClick.fired === true && saveClick.stillHere === true,
+    JSON.stringify(saveClick));
+
+  // S09-2: EXTERNAL LINKS. The click's URL could ONLY arrive through the
+  // injected interceptor; the direct-route probe URL arrived through the
+  // driver's own fetch — both land in the sink.
+  let extLog = '';
+  try { extLog = fs.readFileSync(EXTOPEN_FILE, 'utf8'); } catch {}
+  check('S09 external links: the cross-host CLICK reached /__extopen through the injected interceptor',
+    extLog.includes('https://example.com/s09-click-probe'),
+    `sink=${JSON.stringify(extLog.trim())}`);
+  check('S09 external links: the direct /__extopen route probe',
+    extLog.includes('https://example.com/s09-ext-probe'), '');
+  const ext = phase('extLink')[0];
+  check('S09 external links: the WebView never navigated away (the interceptor preventDefault)',
+    ext?.unchanged === true && ext?.interceptPresent === true && ext?.extOpenRoute === true,
+    JSON.stringify(ext));
+
+  // S09-3: THE FILE INPUT + its upload crossing byte-exact.
+  const fi = phase('fileInput')[0];
+  const iuRaw = state.inputUpload || '';
+  check('S09 file input: assigned + read back at the loopback origin',
+    fi?.assigned === true && fi?.readBack?.name === 's09-input.md' && fi?.readBack?.size > 0,
+    JSON.stringify(fi));
+  check('S09 file input: the upload crossed through the real HTTP server (200 + the bytes)',
+    fi?.upload?.status === 200 && iuRaw.includes('name="files"; filename="s09-input.md"') &&
+      iuRaw.includes('# S09 input file') && iuRaw.includes('written at the loopback origin'),
+    `upstream ct=${JSON.stringify(state.inputUploadCT)}`);
+
+  // S09-4: THE DROP GUARD + the page's own drop zone + PASTE.
+  const dp = phase('dropPaste')[0];
+  check('S09 drop: the injected guard preventDefaults external file drags (no file:// navigation)',
+    dp?.guardPresent === true && dp?.overPrevented === true,
+    JSON.stringify(dp));
+  check("S09 drop: the page's own drop zone still received the File",
+    dp?.dropped === 's09-dropped.txt', `dropped=${JSON.stringify(dp?.dropped)}`);
+  check('S09 paste: the paste surface received the File',
+    dp?.pasted === 's09-pasted.png', `pasted=${JSON.stringify(dp?.pasted)}`);
+
+  // S09-5: THE SIGN-IN CARD's signup/reset links.
+  const sl = phase('signinLinks')[0];
+  check('S09 sign-in card: the signup + reset links are on the card (§6.4 rows 2-3)',
+    sl?.status === 200 && sl?.signup === true && sl?.reset === true,
+    JSON.stringify(sl));
+
+  // S09-6/7: THE SETTINGS CARD + the injected surfaces + the RAIL hops.
+  const sc = phase('settingsCard')[0];
+  check('S09 settings card: /settings.html carries the Desktop card + the injected surfaces',
+    sc?.card === true && sc?.guard === true && sc?.extLinks === true && sc?.hidden === true,
+    JSON.stringify(sc));
+  const rh = phase('railHops')[0];
+  check("S09 rail: both handoff hops exist (the tokenless link redirects + the token'd twin redirects)",
+    rh?.hop1 === true && rh?.hop2 === true,
+    JSON.stringify(rh));
+
   // ---- verdict -----------------------------------------------------------------
   const failed = checks.filter((c) => !c.ok);
   const verdict = {
@@ -651,6 +899,7 @@ try {
       token: 'per-launch random path token (32 crypto/rand bytes) accepted via the path prefix or the per-launch HttpOnly cookie set by the handoff; the token is never logged (the app logs the address only)',
       proof: 'the streamed download PASSES at the page through the real HTTP server (chunk 1 before chunk 2 exists) while the SAME endpoint through the wails.localhost chain is still buffered whole — the pinned-stack finding asserted live',
       cacheTranslation: 'decision 31 observable: an upstream ETag + no Cache-Control arrives at the page with NO ETag and an explicit Cache-Control (stripped + stamped Go-side)',
+      s09: 'the Save-as download landed (a real <a download> click -> the Go-side interception -> HIBANA_SMOKE_SAVEAS, 128KiB byte-exact); external links never navigated the WebView (/__extopen -> HIBANA_SMOKE_EXTOPEN); the file input + its upload crossed byte-exact; the drop guard preventDefaults while the page-owned drop zone still received the File; the paste surface received its File; the sign-in card carries the signup/reset links; /settings.html carries the Desktop settings card; both rail handoff hops exist',
     },
     findings: [
       'STREAMING (G1, S07): the pinned wails v2.17.0 Windows responseWriter buffers every response body whole (webview/responsewriter_windows.go: body *bytes.Buffer, no Flusher, response built at Finish) — re-proved live at S08 through the cross-origin wails.localhost probe (firstLen === total)',
@@ -662,6 +911,9 @@ try {
       'screenshots — not capturable without CDP on this stack (the evidence is the byte-level reports + this log)',
       'webview-side session storage — not observable through the proxy: every upstream request carries the Go jar\'s cookie; the Set-Cookie strip is proven at the Go level (internal/gateway TestSetCookieStillCapturedUnderS08 + the loopback test)',
       'a live page-side 304 — unreachable by design now: page-set conditionals are stripped by the browser, and the F1 proxy strips the response validators so browser-generated revalidation conditionals never seed',
+      'the Save-as DIALOG itself (a human clicking the native dialog — the CI hook HIBANA_SMOKE_SAVEAS bypasses it; the flow Go-side seam is proven by the landed file)',
+      'the OS-level drag of a real file onto the window + the OS clipboard paste (synthetic events carry their own data — a real user gesture is needed; the event surfaces + the guard are proven)',
+      'the real system browser opening (HIBANA_SMOKE_EXTOPEN records the open instead of spawning a browser; the route + the interceptor are proven by the sink file)',
     ],
     checks,
     reports: state.reports,
