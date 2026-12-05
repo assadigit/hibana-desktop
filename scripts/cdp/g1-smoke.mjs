@@ -753,7 +753,13 @@ try {
   // wails writer could never deliver (RECON §9.2). icsLog[0] is the
   // loopback request (the driver's first download probe).
   const dl = phase('download')[0];
-  const icsLoopback = (dl && dl.timing) || state.icsLog[0] || {};
+  // The timing-pairing guard (the S08 flake class, run 47542430984 + the
+  // bad89e7 re-run: the driver's fresh /_smoke/ics-timing fetch can race an
+  // in-flight entry and snapshot secondWriteAt=null — a still-streaming
+  // entry never describes a completed request). Use the driver's timing
+  // only when it carries the completed second write; the fallback is
+  // icsLog[0] whose request finished seconds before these checks run.
+  const icsLoopback = (dl && dl.timing && dl.timing.secondWriteAt ? dl.timing : null) || state.icsLog[0] || {};
   check('download: 200 with the export headers',
     dl?.status === 200 && (dl.ct || '').includes('text/calendar') && (dl.cd || '').includes('attachment'),
     JSON.stringify(dl));
@@ -769,7 +775,7 @@ try {
   // is buffered whole — icsLog[1] is that request. If wails ever fixes
   // the writer, this check FAILS and the F1 decision gets re-evaluated.
   const dlw = phase('downloadWails')[0];
-  const icsWails = (dlw && dlw.timing) || state.icsLog[1] || {};
+  const icsWails = (dlw && dlw.timing && dlw.timing.secondWriteAt ? dlw.timing : null) || state.icsLog[1] || {};
   check('FINDING — the pinned wails v2.17.0 Windows writer still buffers whole (the F1 rationale, asserted live)',
     dlw?.status === 200 && dlw?.firstLen === dlw?.total && dlw?.firstAt >= icsWails.secondWriteAt,
     `firstLen=${dlw?.firstLen} total=${dlw?.total} firstAt=${dlw?.firstAt} secondWriteAt=${icsWails.secondWriteAt} (webview/responsewriter_windows.go: bytes.Buffer, no Flusher, built at Finish)`);
