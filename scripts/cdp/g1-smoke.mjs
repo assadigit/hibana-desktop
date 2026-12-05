@@ -117,7 +117,12 @@ const checks = [];
 // in its path — remembered in sessionStorage so later (root-relative)
 // pages can normalize their reported path.
 const DRIVER_JS = `
+// The S09 diagnostics first: an image-GET beacon proves the script parsed
+// and ran (a GET crosses the chain even when the POST path is the failure;
+// no console exists on CI — RECON §9.1's no-CDP fact).
+try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch (e) {}
 (async () => {
+  try { (new Image()).src = '/_smoke/beacon?b=iife-started&t=' + Date.now(); } catch (e) {}
   const post = (obj) => fetch('/_smoke/report', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(obj),
@@ -381,7 +386,9 @@ const DRIVER_JS = `
     // WebView.
     location.assign('/kanban');
   }
-})();
+})().catch(function (e) {
+  try { (new Image()).src = '/_smoke/beacon?err=' + encodeURIComponent(String(e && e.message || e)) + '&t=' + Date.now(); } catch (e2) {}
+});
 `;
 
 // ------------------------------------------------------------ the upstream
@@ -400,6 +407,7 @@ const state = {
   inputUpload: null, // the S09 file-input upload's body (latin1)
   inputUploadCT: null,
   reports: [],
+  beacons: [], // the S09 diagnostics (parse/run/error — image-GET beacons)
   etagINM: '',
   echoCookies: [],
 };
@@ -424,6 +432,15 @@ function startUpstream(port) {
     if (req.method === 'GET' && p === '/_smoke/driver.js') {
       res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(DRIVER_JS);
+      return;
+    }
+    // S09-diagnostics: the image-GET beacon sink — GETs provably cross the
+    // chain on CI (the driver.js load itself), so parse/run/error beacons
+    // remain observable even when the POST report path is the failure.
+    if (req.method === 'GET' && p === '/_smoke/beacon') {
+      state.beacons.push(url.searchParams.toString());
+      res.writeHead(200, { 'Content-Type': 'image/gif' });
+      res.end(Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64'));
       return;
     }
     if (req.method === 'GET' && p === '/_smoke/echo-cookie') {
