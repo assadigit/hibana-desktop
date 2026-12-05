@@ -438,11 +438,126 @@ S08 response rules: the Location rewrite, the 304/cache translation, the
 serve-time stamping). A failed loopback bind degrades to S07's asset-chain
 proxying (logged loudly) — the honest degraded mode.
 
+## §11. The S09 gateway-completeness live facts (downloads, external links, file drop — proven on windows-latest + the local full-chain repro)
+
+The S09 package (spec §15A S09) shipped the Save-as flow, the external-links
+route, the file-drop guard, and the user-facing cards; the Windows G1+F1+S09
+smoke (run 47554258283 at `ede3e27`) passed **42/42** — the S07 battery
+over the F1 transport, the S08 rules, and the whole S09 battery (the
+download lands byte-exact through the real Save-as seam, the uploads, the
+drop guard, the paste surface, the external links, the sign-in links, the
+settings card, the rail hops). These are the facts the build surfaced:
+
+### 11.1 THE DOWNLOAD-REQUEST SHAPE — Sec-Fetch-Dest EMPTY + Sec-Fetch-Mode NAVIGATE
+
+Live-proven twice (the local end-to-end repro — the real loopback + router
++ Save seam driven by a Playwright anchor click — and then the green CI
+run): a `<a download>` click's request carries **Sec-Fetch-Dest: "empty" +
+Sec-Fetch-Mode: "navigate" + an EMPTY Accept** — NOT the
+"Sec-Fetch-Dest: document" shape the first cut assumed. The first
+interception rule (Dest document) therefore never fired on the real
+anchor clicks: the attachment response streamed to the WebView's own
+unmanaged download pipeline (no file, no app log — exactly what the first
+red S09 check showed). THE RULE SHIPPED: the trigger is
+**Sec-Fetch-Mode: navigate** (the navigation class — a top-level page
+navigation carries Mode navigate + Dest document; an anchor-download
+carries Mode navigate + Dest empty); the page's own fetches/XHR carry Mode
+cors/same-origin and keep the S08 streaming-at-the-page behavior — the
+composition that keeps the smoke's F1 transport probe green. Headerless
+requests fall back to the Accept sniff (text/html, or no Accept at all —
+the download request's own shape).
+
+### 11.2 No NewWindowRequested in wails v2.17.0 — the page-side interception is the only pre-navigation point
+
+Module-verified (grep across the pinned wails v2.17.0 source): wails
+registers **NO NewWindowRequested handler** and exposes no
+navigation-start cancel (the COM bindings exist in go-webview2; wails'
+windows frontend never wires them). A cross-origin link click would sail
+the WebView off the loopback origin before any Go-side code sees it. THE
+MECHANISM SHIPPED (decision 36): the serve-time stamping injects a script
+on every gateway page — a capture-phase document click listener that
+preventDefaults plain left-clicks on cross-host http/https anchors
+(target=_blank included — the preventDefault runs before any new-window
+request starts) and posts the URL to the ROUTER's `/__extopen` route; a
+`window.open` override with the same rule; the route validates (absolute
+http/https, host ≠ the base host and ≠ wails.localhost — same-host URLs
+must ride the app itself) and calls the wired OpenURL (main.go: wails
+`runtime.BrowserOpenURL` — the system browser). The blocked page's
+"Open in browser" button rides the same route. CI-verified: the
+intercepted click's URL lands in the harness sink while the WebView's
+location is unchanged.
+
+### 11.3 The file:drop web-message gate origin-checks the sender — the loopback origin is NOT widened into BindingsAllowedOrigins
+
+RECON §3.1's port-read-out ("the file list crosses via the wails runtime")
+holds ONLY for pages that carry the wails runtime JS — the island at
+wails.localhost. The Windows frontend's `file:drop:` gate runs
+`validBindingOrigin()` on the message's source BEFORE the prefix branch
+(internal/frontend/desktop/windows/frontend.go), and the allowed list is
+the startURL origin plus `BindingsAllowedOrigins`. A loopback-origin
+page's `chrome.webview.postMessageWithAdditionalObjects('file:drop:…')`
+would therefore be REJECTED unless the loopback origin were added to
+`BindingsAllowedOrigins` — which would hand the server's page JS direct
+bridge/IPC access to the app core (the F1 trust wall: the web view never
+holds the session; the bridge is the trusted side). REJECTED on those
+grounds (decision 37). What ships instead: **EnableFileDrop: true +
+runtime.OnFileDrop wired Go-side** (absolute dropped-file paths arrive
+from ISLAND pages — logged for the future desktop drop features), and the
+**injected drop guard** on loopback pages mirroring wails' own
+draganddrop.js behavior (dragover/dragleave/drop with "Files" in
+dataTransfer.types → always preventDefault — no accidental file://
+navigation) while the web app's own drop zones read `dataTransfer.files`
+natively (Chromium delivers File objects on real drops — unchanged at the
+loopback origin; CI-verified: the page's own drop zone received the File
+while the guard preventDefault'd the drag). `DisableWebViewDrop` stays
+FALSE — true calls WebView2's `AllowExternalDrag(false)` (frontend.go:497),
+which would kill the web app's own drop zones entirely.
+
+### 11.4 The two harness lessons (the four zero-report runs + the timing pairing)
+
+**(a) THE ESCAPE CLASS**: a `
+` written where the DRIVER_JS template
+literal needs `\n` made Node's evaluation of the template turn the
+escape into REAL NEWLINES inside the served driver's single-quoted string
+— the driver.js failed to PARSE in the WebView (unterminated string
+literal), the script never executed, and the smoke sat at zero reports
+for 300s across four CI runs. The image-GET beacons added for the
+diagnosis (parse/run/error — GETs cross the chain even when the POST
+report path is the failure; no console exists on the pinned stack)
+discriminated it exactly: ZERO beacons = the script never ran. The
+validation rule from now on: **validate the EVALUATED driver string**
+(what the browser parses — `eval('`'+raw+'`')` then `new Function`), not
+the raw template text; both checks are now permanent parts of the local
+pre-push ritual. **(b) THE TIMING PAIRING**: the S08-era
+`/_smoke/ics-timing` endpoint answered with the LAST icsLog entry — which
+can be a still-in-flight request (secondWriteAt null) while the check
+describes a completed one — the ambiguity behind the bad89e7 single red
+(28/29 with firstLen<total: the streaming itself had passed). The
+endpoint now returns the WHOLE log and the checks pair entries BY INDEX
+(0 = the driver's loopback probe, 1 = the wails probe); the check's
+semantics are unchanged (firstAt vs the entry's real secondWriteAt still
+catches whole-body buffering exactly), the pairing is deterministic, and
+the green run pairs firstAt=615487 < secondWriteAt=616086 (599ms apart —
+the stream is real).
+
+### 11.5 The smoke's CI-only env-hook family grew to five
+
+`HIBANA_BASE_URL`, `HIBANA_SMOKE_NAV`, `HIBANA_LOGFILE` (S07/S08 — CI-only
+by contract, never shipped defaults) are joined by
+`HIBANA_SMOKE_SAVEAS=<path>` (skip the Save-as dialog, land the download
+at the path — the file check) and `HIBANA_SMOKE_EXTOPEN=<sink>` (append
+the URL instead of opening a browser — the external-links check). Both are
+read ONLY inside the two S09 seams (saveAttachment / openExternalURL) at
+action time, never at boot, and the smoke's spawn sets them for the exe
+only on the CI lane. The app log gained the save line
+("hibana download: saved N bytes to PATH") — the desktop-side
+observability for every user's real Save-as round.
+
 ---
 
 ## Next sections
 
-§11 is whatever S09's gateway-completeness package surfaces (downloads,
-uploads, file drop, external links, the settings-card injection, the rail
-navigation between lanes). §6.7's stamping-gap list and §7 fed S04–S06
-(done); §9 fed S08's F1 build; §10 records the F1 build's own live facts.
+§12 is whatever S10's online-page-probes package surfaces (every online row
+of §7, the gateway security list §14.6). §9 fed S08's F1 build; §10
+recorded the F1 facts; §11 recorded S09's.
+

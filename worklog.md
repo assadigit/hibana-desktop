@@ -12,6 +12,90 @@
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
 
+## Session S09 — GATEWAY COMPLETENESS: the user-facing edges of the F1 gateway (2026-12-06)
+
+The F1 gateway got its user-facing edges (spec §15A S09 + §6.4's
+downloads/file-inputs/external-links/offline-banner paragraphs; the
+banner + the hiding were S08's — this session is everything else), all
+green in CI at the final head (run 47554258283 — the Windows G1+F1+S09
+smoke **42/42**):
+
+- **DOWNLOADS — the Save-as flow (decision 35).** The proxy intercepts a
+  download-triggered attachment response BEFORE the WebView sees it
+  (internal/gateway/download.go): the wired Save (main.go: wails
+  `runtime.SaveFileDialog` with the Content-Disposition filename — RFC
+  5987 filename* parsing included, path-sanitized) streams the body
+  straight into the chosen file, and the WebView's request answers **204**
+  — its own unmanaged download pipeline (wails v2.17.0 has no download
+  manager, RECON §3.2) never starts, the page stays. The composition
+  rule: page fetches (Sec-Fetch-Mode: cors) keep STREAMING AT THE PAGE —
+  the smoke's F1 transport probe still passes (live-proven both ways in
+  one run: the clicked download lands at 128KiB while the fetched copy
+  streams). THE TRIGGER DISCOVERY (RECON §11.1): a `<a download>` request
+  carries **Sec-Fetch-Dest: EMPTY + Sec-Fetch-Mode: NAVIGATE + an empty
+  Accept** — not the document-dest shape the first cut assumed; the rule
+  shipped as Mode: navigate (the navigation class), caught by a local
+  end-to-end repro (the real loopback + router + Save seam + a
+  Playwright-driven anchor click) BEFORE the CI round.
+- **EXTERNAL LINKS — page-side interception + the router's /__extopen
+  (decision 36).** wails v2.17.0 registers no NewWindowRequested
+  (module-verified, RECON §11.2), so the interception happens at page JS:
+  the stamping injects a capture-phase click listener (cross-host
+  http/https anchors, target=_blank included) + a window.open override;
+  both post to `/__extopen` (both mounts, token-gated at the loopback)
+  which validates (absolute http/https; the base host and wails.localhost
+  refused — same-host rides the app) and calls wails
+  `runtime.BrowserOpenURL`. The blocked page's "Open in browser" button
+  rides the same route. CI-proven: the clicked URL lands in the sink
+  while the WebView's location never changes.
+- **FILE DROP + PASTE (decision 37 — the trust wall).** EnableFileDrop:
+  true + `runtime.OnFileDrop` wired Go-side (island pages deliver absolute
+  paths Go-side, logged for the future drop features); the loopback origin
+  is NOT added to BindingsAllowedOrigins (the wails file:drop gate
+  origin-checks the sender — widening would hand the server's page JS
+  bridge access; rejected). The injected drop guard mirrors wails'
+  draganddrop.js on loopback pages (external file drags always
+  preventDefaulted — no accidental file:// navigation) while the web
+  app's own drop zones read dataTransfer.files natively (CI-proven: the
+  page's drop zone received the File while the guard preventDefault'd).
+  The file-input picker is native WebView2 — CI-proven (assignment +
+  read-back + a byte-exact multipart upload). Paste is native Chromium
+  clipboard events — the surface CI-proven with synthetic events.
+- **THE SETTINGS CARD + the sign-in links + the rail (decision 38).**
+  /settings.html gains a Desktop settings card in the page's own
+  vocabulary pointing at the island's real settings surface (the toolbar
+  gear) + the /kanban rail link, EN/FA per the live language. The sign-in
+  card carries the signup + reset links (§6.4's rows 2-3). The rail's
+  two-hop chain (normalize → the island handoff) is pinned by the Go
+  tests with the exact Locations and exercised end-to-end in the smoke.
+
+**The route to green took 6 CI runs — each root-caused** (the honest
+record, RECON §11.4): 47548148653 (the S08-era timing-pairing ambiguity —
+28/29 with the streaming itself passed; fixed by the index-paired
+ics-timing), 47548536795/47550206207/47550242427/47551163923 (**four
+zero-report runs from ONE escape-class bug**: a `\n` where the DRIVER_JS
+template literal needs `\\n` — Node's evaluation turned it into real
+newlines inside the served driver's string literal, the driver.js never
+parsed in the WebView; the image-GET beacons discriminated it in one run:
+ZERO beacons = the script never ran), 47552589100 (the download-request
+shape — the escape fix had brought the battery back and exposed the real
+Save failure), then **47554258283 GREEN 42/42** at `ede3e27`. The
+permanent additions from the debugging: the beacons (zero-report
+diagnostics that cross even when the POST path is broken), the
+validate-the-EVALUATED-string rule for every driver edit, and the
+index-paired timing.
+
+**Also this session:** the health check (CI green at the pushed head, go
+vet linux+windows, `go test -race ./...`, the island checksum gate — all
+green before any new work); the 15 island probes re-run green at the final
+tree (§9.1 holds — the island's serving chain untouched); hibana-source
+untouched (desktop-side only). Credentials used, not stored.
+
+**Next (S10):** the online-page probes — every online row of §7 loads,
+shows the offline banner when the server is killed, performs its primary
+action; every included Settings section; the full gateway security list
+(§14.6).
+
 ## Session S08 — THE F1 BUILD: the loopback HTTP server + the gateway core riding it (2026-12-06)
 
 G1's adopted fallback became the app's new primary data path. The package
