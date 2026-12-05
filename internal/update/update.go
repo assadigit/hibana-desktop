@@ -81,6 +81,21 @@ import (
 // httptest server; the shipped default is the real public API.
 var apiBase = "https://api.github.com"
 
+// HIBANA_UPDATE_API is the sixth CI-only env hook (the HIBANA_BASE_URL /
+// HIBANA_SMOKE_NAV / HIBANA_LOGFILE / HIBANA_SMOKE_SAVEAS /
+// HIBANA_SMOKE_EXTOPEN family, RECON §11.5): when set, it overrides
+// apiBase for the WHOLE process — the Windows lane's update-path test
+// (spec §14.5, S11) boots the real exe against a local fake release
+// server instead of the real GitHub API. NEVER set in a normal boot; an
+// empty/whitespace value changes nothing (the public API default holds).
+func applyEnvOverride() {
+	if v := strings.TrimSpace(os.Getenv("HIBANA_UPDATE_API")); v != "" {
+		apiBase = v
+	}
+}
+
+func init() { applyEnvOverride() }
+
 // checkTimeout bounds one releases/latest call (a slow GitHub must never
 // wedge the toolbar or the 2-hour loop's goroutine).
 const checkTimeout = 15 * time.Second

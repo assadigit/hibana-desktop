@@ -199,6 +199,19 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
       if (done) break;
       if (value && value.length) { total += value.length; lastByte = value[value.length - 1]; }
     }
+    // S11 — THE RESIDUAL RACE CLOSED PROPERLY (RECON §11.4b's follow-up; the
+    // S10 first-run single red was this race): the loop can finish while the
+    // upstream's 600ms chunk-2 timer is still pending — the read-completion
+    // and the timer fire are close neighbors under load, and the driver's
+    // timing fetch could land inside the window. The driver now waits
+    // PAST the timer's horizon (≥650ms after the read loop) before asking
+    // /_smoke/ics-timing, so the whole-log answer it snapshots always
+    // carries every entry's settled secondWriteAt. The CHECK side pairs a
+    // belt: the harness re-polls the upstream state fresh after the chain
+    // completes (below), so icsLog[0] is read minutes-settled, not
+    // mid-flight. The check's semantics are unchanged (firstAt vs the real
+    // secondWriteAt still catches whole-body buffering exactly).
+    await new Promise((r) => setTimeout(r, 650));
     // The upstream's own timing for THIS request, fetched FRESH (the
     // smoke's 2s state poll can snapshot before the 600ms chunk-2 timer
     // fires — run 47542430984 read a stale null and failed a check whose
@@ -762,6 +775,16 @@ try {
     );
   }
   log(`page chain completed after ${Date.now() - started}ms`);
+
+  // S11 — THE CHECK SIDE OF THE ICS-TIMING BELT (the driver's ≥650ms wait is
+  // the other half): the polling loop's LAST snapshot can be up to 2s old
+  // (it broke on the poll that saw 'complete', which can race the last
+  // ics entry's 600ms timer), so the checks read the upstream state FRESH
+  // here — every icsLog entry is long-settled by now (the chain took ≥8s;
+  // the download phases were its middle). state.icsLog[0] is what the F1
+  // PROOF check pairs firstAt against; a mid-flight null there was the S10
+  // first-run single red.
+  await upstreamState().then((s) => { Object.assign(state, s); });
 
   // ---- the F1 mount: the chain rode the loopback origin -------------------
   const pageReports = phase('page');

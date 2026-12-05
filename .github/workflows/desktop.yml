@@ -32,7 +32,7 @@ env:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 30   # S07: the CDP smoke (below) rides this lane — the wails builds + the 8-min smoke watchdog fit
+    timeout-minutes: 40   # S07: the CDP smoke + the S11 update-path test ride this lane (3 wails builds + the 8-min smoke watchdogs fit)
     steps:
       - uses: actions/checkout@v7
 
@@ -218,6 +218,55 @@ jobs:
         with:
           name: g1-smoke-evidence
           path: g1-artifacts/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # S11 (spec §15A S11 + §14.5): THE UPDATE-PATH TEST — the full app's
+      # OWN next-patch path, end to end in the real WebView2. The lane's
+      # exe (build N, BUILD_VERSION-stamped) boots a SANDBOX COPY against a
+      # LOCAL fake release server (HIBANA_UPDATE_API — the sixth CI-only
+      # env hook, never set in a normal boot) whose /latest is a strictly
+      # newer build N+1 (built + zipped one step below); the page-driven
+      # driver signs in, CheckForUpdates, ApplyUpdate; the detached helper
+      # swaps the sandbox exe in place and relaunches it; the data dir +
+      # the session survive (the me-read answers 200 with the restored
+      # cookie; boot #2 logs "session restored"). The v0.1.64/v0.1.66
+      # Kanban installs are NOT this test's subject (they watch
+      # hibana-kanban by design, §12 step 2) — installing the full app's
+      # installer at R1 supersedes such an install in place. Extends the
+      # SMOKE INFRASTRUCTURE only; the release lane below is untouched.
+      - name: Update-path test (build N → N+1 through the updater)
+        timeout-minutes: 8
+        run: |
+          $v = $env:BUILD_VERSION -replace '-dev$',''
+          $parts = $v.Split('.')
+          $parts[2] = [int]$parts[2] + 1
+          $NEXT = $parts -join '.'
+          Write-Host "update-path: N=$($env:BUILD_VERSION) NEXT=$NEXT (the fake release's tag: v$NEXT-desktop)"
+          # Stash the lane's own N exe; the N+1 build below overwrites
+          # build\bin\hibana.exe, and the bytes get restored after the wrap.
+          Copy-Item build\bin\hibana.exe $env:RUNNER_TEMP\hibana-lane-N.exe -Force
+          # Build N+1 (only the version stamp moves — same WEB_REF pin) and
+          # wrap it exactly like the lane wraps its own: the portable zip
+          # the updater downloads + verifies against checksums.txt.
+          wails build -platform windows/amd64 -ldflags "-s -w -X main.Version=$NEXT -X main.WebRef=$env:WEB_REF"
+          Copy-Item build\bin\hibana.exe $env:RUNNER_TEMP\hibana-next.exe -Force
+          pwsh scripts/make-portable.ps1 -Version $NEXT
+          # Restore the lane's own N bytes (workspace consistency; the test
+          # itself only ever touches its sandbox copy).
+          Copy-Item $env:RUNNER_TEMP\hibana-lane-N.exe build\bin\hibana.exe -Force
+          # The script's env (the zip name carries the computed NEXT).
+          $env:HIBANA_EXE = 'build\bin\hibana.exe'
+          $env:HIBANA_NEXT_EXE = Join-Path $env:RUNNER_TEMP 'hibana-next.exe'
+          $env:HIBANA_NEXT_ZIP = "hibana-portable-$NEXT.zip"
+          $env:HIBANA_UPDATE_VERSION = $NEXT
+          node scripts/cdp/update-path.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-path-evidence
+          path: update-path-artifacts/
           retention-days: 7
           if-no-files-found: ignore
 
