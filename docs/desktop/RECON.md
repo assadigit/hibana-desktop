@@ -901,9 +901,72 @@ routable.
 
 ---
 
+## §16. The S14 delta-pull facts (the conflict idempotence, the FK belt, the harness recipes)
+
+### 16.1 Tombstones are not scope-filtered — and the conflict verdict had to become idempotent
+
+Scenario 6's first red run exposed the exact trap SYNC.md §4's "not
+scope-filtered" line hides: EVERY scope's apply of one pull walks the same
+tombstone list, in ONE transaction each. The projects scope's apply recorded
+the delete-vs-edit conflict (keeping the row, dropping the moot patch op);
+the kanban scope's apply — reading the outbox AFTER the moot op was already
+dropped — found no dirty entry and hard-deleted the row the conflict had
+kept. The fix (decision 58): a standing UNRESOLVED conflicts row for
+(entity, entity_id) makes every later tombstone for that item a no-op —
+the verdict renders once and Restore/Discard own the row from there. The
+same guard covers the 5s overlap re-serving a tombstone on the next pull.
+
+### 16.2 The v4-era FKs survive the delta — parent-first order + defer_foreign_keys
+
+The kanban family's FKs (strategies→projects, sprints→strategies,
+dev_task_deps→dev_tasks) are LOAD-BEARING for the delta apply: children
+apply after parents (projects→strategies→sprints→dev_tasks), and
+`PRAGMA defer_foreign_keys = ON` inside the page transaction moves any
+residual same-page violation to COMMIT (a sprint can reference a strategy
+that rides the same page LATER in the walk — no static order expresses
+that). A project tombstone's CASCADEs still fire (strategies, the
+deps through the tasks); dev_task_tags/project_categories/project_tags
+sweep explicitly (no FKs, by the v1 doctrine). The mirror-only
+effective_due_* triple NULLs on every dev_tasks delta upsert (decision 57).
+
+### 16.3 The scenario-harness recipes this session added
+
+- **The offline script** (s13Fault.scriptOffline): hijack + close the
+  CLIENT connection BEFORE any forwarding — the caller sees EOF (a REAL
+  transport failure), never a status. This is the honest offline shape for
+  the drain's unknown-outcome arm (a 502 from the proxy would read as a
+  5xx, not offline). release() must clear it with the other scripts —
+  the first scenario-3 red was exactly that.
+- **The sacrificial project**: the S03 fixture project carries a DRAFT
+  sprint, so a second sprint create 409s `draft_exists` — any scenario
+  creating sprints/strategies creates its own project first (client-id
+  create through the real API).
+- **The v(n−1) accessor**: store.MigrationSQL(version) exposes one
+  migration's script so the scenario harness can build a REAL historical
+  file outside the store package (scenario 13's v4 snapshot, applied
+  statement-by-statement through the same SQL, then migrated by the
+  production Open()).
+- **The per-round transport contract**: ONE offline drain round holds the
+  HEAD op and stops (§8.3's FIFO rule — nothing behind it may jump), so
+  "the whole queue is held" is asserted as queue-length, never as one
+  round's Held count.
+
+### 16.4 The wording contract: pulled = ROWS
+
+The round outcome's `pulled` field changed meaning with the delta (boards
+→ rows that moved). Every consumer moved with it in the same change: the
+STR pair ('change(s) received from the cloud'), probe-refresh's regexes,
+and sync-island.mjs's self-verify pins (the EN/FA pulled-fact needles —
+re-recorded, not deleted). The lesson from the pins: a wording change in
+a GENERATED file is only honest when its tripwires move in the same
+commit.
+
+---
+
 ## Next sections
 
-§16 is whatever S14's delta-pull package surfaces. §9 fed S08's F1
+§17 is whatever S15's Lane B framework surfaces. §9 fed S08's F1
 build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded
-S10's; §13 recorded S11's; §14 recorded S12's; §15 recorded S13's.
+S10's; §13 recorded S11's; §14 recorded S12's; §15 recorded S13's;
+§16 recorded S14's.
 

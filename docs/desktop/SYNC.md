@@ -175,9 +175,24 @@ before the first pull).
 ~~The outbox drain rules (§8.3)~~ — **done, S13**: the drain's state vocabulary,
 status rules, coalescing and backoff live in `internal/sync/outbox.go` +
 `internal/store/outbox_v2.go` (the exit checks: scenarios 4, 10, 11 green on the
-real server, `internal/sync` TestS13SyncScenarios). Still open: LWW/conflict
-handling ("changed on server", "Needs your attention" — §8.4, S14), the pull
-engine for THIS endpoint (S14), and the per-item badges. The idempotent-create
+real server, `internal/sync` TestS13SyncScenarios).
+
+~~The pull engine + the merge rules (§8.4)~~ — **done, S14**: the engine is
+`internal/sync/pull.go` (the five scopes, the client-side 5s overlap, the cursor
+protocol, the per-page transactions with the watermark landing inside the final
+page's own, the ETag/304 cadence polls, the shared 404→v1 fallback) and the
+apply is `internal/store/dao_delta.go` + `delta_tombstones.go` (the parent-first
+upserts with deferred FKs, the whole-set replaces with the §8.4 never-overwrite
+preserve, the rebase + "changed on server", the tombstone sequencing, the
+conflicts table with Restore-as-new/Discard — `internal/sync`
+RestoreConflictAction/DiscardConflictAction). The exit checks: scenarios 1, 3,
+5, 6, 7, 13 green on the real server (TestS14SyncScenarios, twice
+consecutively) + the sheet probe green (scripts/probe-syncsheet.mjs). The
+decisions the build took are PROGRESS decisions 57–62; the live facts are
+RECON §16. Still open from the §14.3 list: scenario 2 (the restart mid-way,
+S18), scenario 9 (the media lane, S25), scenario 12 (scale, S29).
+
+The idempotent-create
 contract the drain relies on (same user + same id → 200 same
 body; foreign id → 409 `id_conflict`; absent id → byte-identical) is specified in
 spec §8.2.2 and pinned by the S05 battery — this endpoint is its read-side

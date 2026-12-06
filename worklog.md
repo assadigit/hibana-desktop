@@ -12,6 +12,78 @@
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
 
+## Session S14 — DELTA PULL + CONFLICTS + SYNC UI: the pull engine, the merge rules, the Sync sheet, and the scenario battery (2026-12-07)
+
+**The package (spec §15A S14 + §8.4/§8.5 + SYNC.md §1–§6):** the pull side of
+the unified sync engine — the delta endpoint's client, the §8.4 merge rules,
+the conflicts actions, and the §8.5 status UI. Exit checks met: **scenarios
+1, 3, 5, 6, 7, 13 green on the real server (twice consecutively) + the sheet
+probe green.**
+
+**What landed:**
+
+1. **The pull engine** (internal/sync pull.go): the five scopes; strict-since
+   + the CLIENT-side 5s overlap (since = watermark − 5s); the cursor protocol
+   (the same scope+since every page, next_cursor verbatim); pages applied ONE
+   transaction each with the watermark landing inside the FINAL page's own
+   transaction; ETag/304 cadence polls (the page-1 validator persisted per
+   scope, a 304 keeps the watermark); the 404 → v1 fallback SHARED between
+   projects+kanban (one SyncOnce pass — no double-counted boards; decision 59).
+2. **The store's page apply** (dao_delta.go + delta_tombstones.go):
+   parent-first delta upserts (projects→strategies→sprints→dev_tasks) with
+   `PRAGMA defer_foreign_keys` as the same-page belt (decision 57); whole-set
+   replaces that PRESERVE rows an unsynced outbox entry owns (the §8.4
+   never-overwrite seam, checked inside the apply transaction); the rebase
+   (a patch whose server updated_at moved past base_updated_at: the fresh row
+   + the local patch overlaid + "changed on server"); the tombstone
+   sequencing (newer-upsert-wins, the soft-delete echo keeps the trash row,
+   unmirrored entities ignored); delete-vs-edit → the conflicts row carrying
+   the LOCAL EDIT (the row + the queued patch overlay — decision 61) with the
+   moot ops dropped; the 7-day local trash aging (decision 62); migration v6
+   (the project_tags home) with the §14.3 recipe extended.
+3. **The conflict actions**: RestoreConflictAction (a fresh client UUID —
+   google/uuid promoted to a direct dep — EnqueueCoalesced create + resolve)
+   and DiscardConflictAction (drop the copy + the family's ops + resolve).
+4. **The sync status UI (§8.5)**: the modal's Sync-details section (last sync
+   time, per-area counts, the NAMED held ops, the dead ops with Retry,
+   Needs-your-attention with Restore-as-new/Discard — the Go SyncStatus
+   binding, click-time resolution, escaped server strings); the toolbar's
+   QUIET STATUS LINE (Everything is saved / N changes waiting to send /
+   Offline — the SAME tracker source as the button's count, decision 60);
+   EN/FA, logical properties, reduced-motion; main.go's cadence + post-login
+   pulls and the round's sync step all ride PullAll (pulled = ROWS now).
+5. **The scenario battery** (scenarios_s14_test.go, the S13 harness's shared
+   gate + the proxy's new OFFLINE script — a hijack-close BEFORE the server,
+   a real transport failure): scenario 1 the first full pull; 3
+   offline→reconnect (the one-held-head-per-round contract, the FIFO drain);
+   5 the same-field race (rebase + LWW); 6 delete-vs-edit both directions
+   (Restore re-creates the edited copy with a fresh id; Discard drops); 7
+   tombstone propagation across the Kanban family + the project soft-delete's
+   trash row; 13 the v4 snapshot (store.MigrationSQL, the §14.3 accessor)
+   → v6 → the 404 fallback with the legacy rows surviving.
+6. **The sheet probe** (scripts/probe-syncsheet.mjs): 26 checks on the real
+   island bytes — the three quiet-line states + no layout shift, the sheet's
+   sections + actions, the FA/RTL/dark mirror, zero page errors. ALL PASS.
+
+**The two scenario-forced root causes (both fixed in the store, pinned):**
+the conflict verdict had to become IDEMPOTENT across scopes (tombstones are
+not scope-filtered — every scope's apply walks them; a standing unresolved
+conflict now guards the row — decision 58, RECON §16.1), and the conflict's
+local copy had to carry the EDIT overlay (Restore re-creates the edited
+truth, never the stale pre-edit row — decision 61).
+
+**The honest limits:** the Windows runtime is proven only by the CI lanes
+(building green on the pushed head at the time of writing; no Windows host
+in this sandbox — unchanged since S01). The engine's delta pull is proven
+against the localnode at the SYNC_REF pin (the deployed generation); the
+owner's own machine's first live pull rides the R2 dogfood. hibana-source
+untouched (desktop-side only, per the plan). The tracker→outbox re-base for
+the badges is deliberately left to S16 (decision 60 — the seam is recorded).
+
+**Next (S15):** the Lane B framework + Kanban reads (spec §15A S15) — the
+handler registry, the validators, the chrome endpoints from cache, the
+differential-test harness + normalizer, and the Kanban read endpoints.
+
 ## Session S13 — OUTBOX V2: the drain rules, coalescing, the full Kanban route set, and the §14.3 harness (2026-12-07)
 
 **The package (spec §15A S13 + §8.3):** the outbox's v2 drain — the spec's
