@@ -589,6 +589,59 @@ func (c *Client) Me(ctx context.Context) (*Me, error) {
         return &me, nil
 }
 
+// RecoverRequest performs POST /api/auth/recover/request — the 6-digit OTP
+// recovery channel's first step (0076, the web app's routes/recover.ts). The
+// server answers the SAME generic {ok:true} whether or not the account exists
+// — never an enumeration surface — so the only errors that carry signal are
+// the shared auth limiter (429 rate_limited) and the provider outage
+// (502 email_failed); everything else is {ok:true}.
+func (c *Client) RecoverRequest(ctx context.Context, email string) error {
+        if err := c.Pace(ctx, authBucket); err != nil {
+                return err
+        }
+        body, err := json.Marshal(map[string]string{"email": email})
+        if err != nil {
+                return err
+        }
+        resp, err := c.write(ctx, http.MethodPost, "/api/auth/recover/request", body)
+        if err != nil {
+                return err
+        }
+        if resp.Status != http.StatusOK {
+                return &StatusError{Status: resp.Status, Method: http.MethodPost, Path: "/api/auth/recover/request", Body: string(resp.Body), Code: codeOf(resp.Body)}
+        }
+        return nil
+}
+
+// RecoverConfirm performs POST /api/auth/recover/confirm — the ONE-STEP form
+// (code + new password submitted together). On 200 the server has already
+// burned the code atomically, swapped the password, revoked EVERY session and
+// Set-Cookie'd a FRESH one (the auto-login contract) — the caller then reads
+// /api/auth/me and adopts the session exactly like Login's post-success path.
+// A non-200 is the server's ONE generic failure (400 invalid_code — wrong
+// code, expired, attempt-capped or unknown email, indistinguishable by
+// design) or the shared auth limiter (429).
+func (c *Client) RecoverConfirm(ctx context.Context, email, code, password string) error {
+        if err := c.Pace(ctx, authBucket); err != nil {
+                return err
+        }
+        body, err := json.Marshal(map[string]string{"email": email, "code": code, "password": password})
+        if err != nil {
+                return err
+        }
+        resp, err := c.write(ctx, http.MethodPost, "/api/auth/recover/confirm", body)
+        if err != nil {
+                return err
+        }
+        if resp.Status != http.StatusOK {
+                return &StatusError{Status: resp.Status, Method: http.MethodPost, Path: "/api/auth/recover/confirm", Body: string(resp.Body), Code: codeOf(resp.Body)}
+        }
+        if c.SessionToken() == "" {
+                return fmt.Errorf("hibana api: recover confirm 200 without a session cookie")
+        }
+        return nil
+}
+
 // ListProjects is GET /api/projects?sort=recent — the switcher's model with
 // its 60s client cache on the web (board-page.js:283-287); the desktop caches
 // in the mirror instead.

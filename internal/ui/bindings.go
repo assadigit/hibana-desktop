@@ -265,7 +265,14 @@ func (a *API) Login(login, password string) (LoginResult, error) {
 		// Transport-level (deadline/connection): the card's can't-reach branch.
 		return LoginResult{}, fmt.Errorf("bridge: login: %w", err)
 	}
+	return a.finalizeSignIn(me), nil
+}
 
+// finalizeSignIn adopts a JUST-ISSUED session (the cookie is already in the jar):
+// flips the auth state, wakes the outbox's relogin waiters, persists the token
+// and fires the onLogin hook. Login's own post-success path and RecoverConfirm's
+// (the 0076 recovery flow's auto-login) share it — one sign-in, one sequence.
+func (a *API) finalizeSignIn(me *api.Me) LoginResult {
 	u := me.User
 	a.mu.Lock()
 	a.authed = true
@@ -294,7 +301,7 @@ func (a *API) Login(login, password string) (LoginResult, error) {
 	if hook != nil {
 		go hook(&u)
 	}
-	return LoginResult{OK: true, User: &u}, nil
+	return LoginResult{OK: true, User: &u}
 }
 
 // loginFailCode maps the API's {error:code} body to a stable machine code
@@ -316,6 +323,104 @@ func loginFailCode(se *api.StatusError) string {
 			return se.Code
 		}
 		return fmt.Sprintf("status_%d", se.Status)
+	}
+}
+
+// RecoverResult is one recovery-REQUEST step's wire result (the LoginResult
+// contract at the OTP channel's first step): server-shaped failures resolve
+// {ok:false, code, message} so the card can branch rate-limited vs provider
+// outage; a non-nil error means transport-level trouble, which the card reports
+// as its own can't-reach message. The ok:true body is DELIBERATELY generic —
+// the server never reveals whether the account exists.
+type RecoverResult struct {
+	OK      bool   `json:"ok"`
+	Code    string `json:"code,omitempty"`
+	Message string `json:"message,omitempty"`
+}
+
+// RecoverRequest performs POST /api/auth/recover/request (0076 — the 6-digit
+// OTP recovery channel, the house-rule desktop half of the web feature). The
+// email crosses the bridge exactly like Login's credentials: once, for this
+// round-trip; the CODE never crosses the bridge in the other direction — the
+// user reads it from their inbox and types it into the confirm step.
+func (a *API) RecoverRequest(email string) (RecoverResult, error) {
+	email = strings.TrimSpace(email)
+	if email == "" {
+		return RecoverResult{}, fmt.Errorf("bridge: recover: email is required")
+	}
+	if len(email) > 320 {
+		return RecoverResult{}, fmt.Errorf("bridge: recover: email exceeds size limits")
+	}
+	if err := a.client.RecoverRequest(context.Background(), email); err != nil {
+		var se *api.StatusError
+		if errors.As(err, &se) {
+			return RecoverResult{OK: false, Code: recoverFailCode(se), Message: recoverFailMessage(se)}, nil
+		}
+		return RecoverResult{}, fmt.Errorf("bridge: recover: %w", err)
+	}
+	return RecoverResult{OK: true, Message: "sent"}, nil
+}
+
+// RecoverConfirm performs the ONE-STEP confirm (0076): code + new password
+// together, POST /api/auth/recover/confirm Go-side. On success the server has
+// already signed this client in (fresh session cookie in the jar) — the
+// bridge adopts it exactly like Login (identity read, state flip, relogin
+// waiters, persisted session, onLogin hook) and returns LoginResult so the
+// gate reloads into the boards (auto-login, Q5). The code + password exist in
+// memory only for this call.
+func (a *API) RecoverConfirm(email, code, password string) (LoginResult, error) {
+	email = strings.TrimSpace(email)
+	if email == "" || code == "" || password == "" {
+		return LoginResult{}, fmt.Errorf("bridge: recover confirm: email, code and password are required")
+	}
+	if len(email) > 320 || len(code) > 16 || len(password) > 512 {
+		return LoginResult{}, fmt.Errorf("bridge: recover confirm: input exceeds size limits")
+	}
+	if err := a.client.RecoverConfirm(context.Background(), email, code, password); err != nil {
+		var se *api.StatusError
+		if errors.As(err, &se) {
+			return LoginResult{OK: false, Code: recoverFailCode(se), Message: recoverFailMessage(se)}, nil
+		}
+		return LoginResult{}, fmt.Errorf("bridge: recover confirm: %w", err)
+	}
+	me, err := a.client.Me(context.Background())
+	if err != nil {
+		// The session cookie is live in the jar; only the identity read
+		// hiccuped. Surface it as transport trouble — retrying costs a fresh
+		// recovery request (the code is burned), so the card's can't-reach
+		// branch is the honest message.
+		return LoginResult{}, fmt.Errorf("bridge: recover confirm identity read: %w", err)
+	}
+	return a.finalizeSignIn(me), nil
+}
+
+// recoverFailCode maps the recovery endpoints' StatusErrors to the card's
+// stable codes — the loginFailCode shape widened for the OTP channel (the
+// server's ONE generic confirm failure rides 400 invalid_code).
+func recoverFailCode(se *api.StatusError) string {
+	switch se.Status {
+	case http.StatusTooManyRequests:
+		return "rate_limited"
+	case http.StatusBadGateway:
+		return "email_failed"
+	default:
+		if se.Code != "" {
+			return se.Code
+		}
+		return loginFailCode(se)
+	}
+}
+
+func recoverFailMessage(se *api.StatusError) string {
+	switch recoverFailCode(se) {
+	case "rate_limited":
+		return "Too many attempts — wait a minute and try again."
+	case "email_failed":
+		return "The recovery email could not be sent — try again in a minute."
+	case "invalid_code":
+		return "That code is invalid or expired — request a new one."
+	default:
+		return loginFailMessage(se)
 	}
 }
 
