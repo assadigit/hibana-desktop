@@ -2,6 +2,7 @@ package sync
 
 import (
 	"context"
+	"hibana/desktop/internal/store"
 	"strings"
 	"testing"
 )
@@ -134,7 +135,7 @@ func TestSyncRoundUploadsQueuedOps(t *testing.T) {
 
 	// One queued mutation: the drain must land it and the upload step must
 	// say the count — the honest "N change(s) uploaded".
-	if err := st.Enqueue(ctx, "POST", "devtask.create", "p1", `{"title":"x"}`, ""); err != nil {
+	if err := st.EnqueueOutbox(ctx, store.OutboxOp{Op: "POST", Entity: "devtask.create", EntityID: "p1", Payload: `{"title":"x"}`}); err != nil {
 		t.Fatalf("enqueue: %v", err)
 	}
 	var c collect
@@ -165,7 +166,7 @@ func TestSyncRoundPendingNamesHeldOpsNeverLost(t *testing.T) {
 	ctx := context.Background()
 
 	// A held op: a 429 stops the drain round, the entry STAYS queued.
-	if err := st.Enqueue(ctx, "POST", "devtask.create", "p1", `{"title":"x"}`, ""); err != nil {
+	if err := st.EnqueueOutbox(ctx, store.OutboxOp{Op: "POST", Entity: "devtask.create", EntityID: "p1", Payload: `{"title":"x"}`}); err != nil {
 		t.Fatalf("enqueue: %v", err)
 	}
 	f.statuses["/api/projects/p1/devtasks"] = 429

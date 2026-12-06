@@ -30,11 +30,22 @@ type migration struct {
 //	v4 — S250: the 0066 mirror — the strategies registry (the tier above sprints:
 //	     name/description/priority/lifecycle/emoji/sort_order) + the nullable
 //	     sprints.strategy_id FK, ON DELETE SET NULL (schema.go's mirrorSchemaV4).
+//	v5 — S12: the mirror schema v5 (HIBANA-DESKTOP-SPEC.md §8.1) — the nine
+//	     mirrored tables of the four offline areas (sadhana_tasks, sadhana_tags,
+//	     sadhana_updates, sadhana_recur_history, sadhana_quadrant_names,
+//	     quick_notes, note_folders, vault_notes, spark_folders — VERBATIM from
+//	     hibana-source's current migrations, later column-adds folded in), the
+//	     quadrant-order mirror home (sync_state_markers, the delta pseudo-row),
+//	     outbox v2 (the in-place rebuild: seq, entity, op, entity_id, client_id,
+//	     payload, base_updated_at, attempts, last_error, created_at, state —
+//	     every queued v1 row carried over), and the local-only conflicts /
+//	     media_cache / sync_state tables (schema.go's mirrorSchemaV5).
 var migrations = []migration{
 	{version: 1, sql: mirrorSchemaV1},
 	{version: 2, sql: localSchemaV2},
 	{version: 3, sql: mirrorSchemaV3},
 	{version: 4, sql: mirrorSchemaV4},
+	{version: 5, sql: mirrorSchemaV5},
 }
 
 // migrationsTableDDL is the local bookkeeping table (see migrations above).

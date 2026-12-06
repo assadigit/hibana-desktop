@@ -197,18 +197,21 @@ type Shot struct {
 	Filename   *string // filename (nullable)
 }
 
-// OutboxEntry is one queued mutation (the FIFO queue that replaces the web
-// client's queue.js — GO-DESKTOP-IMPLEMENTATION-GUIDE.md §5.3).
+// OutboxEntry is one queued mutation — the v2 shape (spec §8.1's exact column
+// set; the FIFO queue that replaces the web client's queue.js,
+// GO-DESKTOP-IMPLEMENTATION-GUIDE.md §5.3).
 type OutboxEntry struct {
-	Seq            int64   // seq (FIFO key)
-	Op             string  // op
-	Entity         string  // entity
-	ID             string  // id
-	Payload        string  // payload (JSON)
-	IdempotencyKey *string // idempotency_key (nullable)
-	CreatedAt      string  // created_at
-	Attempts       int64   // attempts
-	LastError      *string // last_error (nullable)
+	Seq           int64   // seq (FIFO key)
+	Entity        string  // entity (the entity kind, e.g. "devtask.create")
+	Op            string  // op (the HTTP method)
+	EntityID      string  // entity_id (the target's canonical id; the client id for creates)
+	ClientID      *string // client_id (nullable — the client-generated UUID for creates)
+	Payload       string  // payload (the request body JSON)
+	BaseUpdatedAt *string // base_updated_at (nullable — the base version for patches/deletes)
+	Attempts      int64   // attempts
+	LastError     *string // last_error (nullable)
+	CreatedAt     string  // created_at
+	State         string  // state ('pending' at birth; the drain vocabulary is S13's)
 }
 
 // OutboxMaxAttempts is the retry ceiling from the sync contract (5xx retry ≤5
@@ -222,6 +225,18 @@ const OutboxMaxAttempts = 5
 // stays queued with attempts and last_error set until the engine drops or
 // retries it.
 func (e *OutboxEntry) Dead() bool { return e.Attempts >= OutboxMaxAttempts }
+
+// OutboxOp is one queued mutation to append — the v2 enqueue shape (spec
+// §8.3: the local write path stamps the client id for creates and the base
+// updated_at for patches/deletes at enqueue time).
+type OutboxOp struct {
+	Op            string // the HTTP method ("POST", "PATCH", "DELETE")
+	Entity        string // the entity kind ("project.create", "devtask.patch", …)
+	EntityID      string // the target's canonical id (the client id for creates)
+	ClientID      string // the client-generated UUID for creates; "" stores NULL
+	Payload       string // the request body JSON; "" stores an empty body
+	BaseUpdatedAt string // the base updated_at for patches/deletes; "" stores NULL
+}
 
 // TagChip is a card's label chip: tags.name/color through the dev_task_tags join
 // (the flat task_tags payload shape, devboard-helpers.ts:154-159).
@@ -825,39 +840,46 @@ func (s *Store) UpsertScreenshot(ctx context.Context, sc Shot) error {
 // are drained to the cloud by internal/sync).
 // ---------------------------------------------------------------------------
 
-// Enqueue appends one mutation to the outbox. op is the operation
-// ("create_task", "patch_task", …), entity + id address the row, payload is the
-// request JSON, and idempotencyKey is the replay belt for creates that accept
-// client ids (DATA-MODEL.md §7); an empty key stores NULL.
-func (s *Store) Enqueue(ctx context.Context, op, entity, id, payload, idempotencyKey string) error {
+// EnqueueOutbox appends one mutation to the outbox in the v2 shape (spec §8.1
+// / §8.3). Op is the HTTP method, entity + entityID address the row, payload
+// is the request JSON, clientID is the client-generated UUID for creates that
+// accept one (the idempotent-replay belt — the server returns the existing row
+// for the same id), and baseUpdatedAt carries the patch/delete's base version
+// for the S14 merge rules ("changed on server"). Empty strings store NULL.
+func (s *Store) EnqueueOutbox(ctx context.Context, op OutboxOp) error {
 	s.writeMu.Lock()
 	defer s.writeMu.Unlock()
-	var key *string
-	if idempotencyKey != "" {
-		key = &idempotencyKey
+	var clientID, baseUpdatedAt *string
+	if op.ClientID != "" {
+		clientID = &op.ClientID
+	}
+	if op.BaseUpdatedAt != "" {
+		baseUpdatedAt = &op.BaseUpdatedAt
 	}
 	_, err := s.db.ExecContext(ctx,
-		`INSERT INTO outbox (op, entity, id, payload, idempotency_key, created_at)
-                 VALUES (?, ?, ?, ?, ?, ?)`,
-		op, entity, id, payload, key, nowISO())
+		`INSERT INTO outbox (entity, op, entity_id, client_id, payload, base_updated_at, created_at, state)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`,
+		op.Entity, op.Op, op.EntityID, clientID, op.Payload, baseUpdatedAt, nowISO())
 	if err != nil {
-		return fmt.Errorf("store: enqueue %s %s: %w", op, id, err)
+		return fmt.Errorf("store: enqueue %s %s: %w", op.Op, op.EntityID, err)
 	}
 	return nil
 }
 
-// NextOutbox returns the oldest queued entry (FIFO by seq). The outbox has no
-// done state in its spec'd shape (DATA-MODEL.md §6): completion is DELETION, so
-// every row still standing is pending — including dead-lettered ones
-// (attempts ≥ OutboxMaxAttempts), which stay visible here until the sync
-// engine decides to drop or retry them.
+// NextOutbox returns the oldest queued entry (FIFO by seq). The v2 outbox's
+// completion is still DELETION (DropOutbox), so every row still standing is
+// work — including dead-lettered ones (attempts ≥ OutboxMaxAttempts), which
+// stay visible here until the sync engine decides to drop or retry them. The
+// state column exists for the S13 drain vocabulary; nothing sets a non-pending
+// state yet, so no filter would change today's behavior and none is applied
+// (the drain semantics stay byte-identical to the v1 engine's).
 func (s *Store) NextOutbox(ctx context.Context) (*OutboxEntry, bool, error) {
 	var e OutboxEntry
 	err := s.db.QueryRowContext(ctx,
-		`SELECT seq, op, entity, id, payload, idempotency_key, created_at, attempts, last_error
+		`SELECT seq, entity, op, entity_id, client_id, payload, base_updated_at, attempts, last_error, created_at, state
                  FROM outbox ORDER BY seq ASC LIMIT 1`,
-	).Scan(&e.Seq, &e.Op, &e.Entity, &e.ID, &e.Payload, &e.IdempotencyKey,
-		&e.CreatedAt, &e.Attempts, &e.LastError)
+	).Scan(&e.Seq, &e.Entity, &e.Op, &e.EntityID, &e.ClientID, &e.Payload, &e.BaseUpdatedAt,
+		&e.Attempts, &e.LastError, &e.CreatedAt, &e.State)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, false, nil
 	}
@@ -935,7 +957,15 @@ func (s *Store) ResetAccount(ctx context.Context, keepMeta ...string) error {
 
 	// Children before parents on the FK graph (dev_tasks → projects etc.),
 	// though foreign_keys would accept any order inside one tx of pure
-	// DELETEs — the explicit order keeps the intent legible.
+	// DELETEs — the explicit order keeps the intent legible. The v5 additions
+	// (the four offline areas' tables, the quadrant-order home, and the
+	// account-scoped sync machinery) wipe with the account too: the cached
+	// content, the queued mutations, the conflict copies, the cached media
+	// and the per-scope pull cursors are all facts about THE account that
+	// signed out — the next account starts from a clean mirror whose first
+	// pull is a full unconditional 200. (media_cache rows go here; the
+	// FILES beside the db are the S25 lane's wipe — recorded in the v5
+	// decision notes.)
 	for _, table := range []string{
 		"dev_task_tags",
 		"dev_tasks",
@@ -948,6 +978,19 @@ func (s *Store) ResetAccount(ctx context.Context, keepMeta ...string) error {
 		"local_grace_tasks",
 		"projects",
 		"outbox",
+		"sadhana_tags",
+		"sadhana_updates",
+		"sadhana_recur_history",
+		"sadhana_quadrant_names",
+		"sadhana_tasks",
+		"sync_state_markers",
+		"quick_notes",
+		"note_folders",
+		"vault_notes",
+		"spark_folders",
+		"conflicts",
+		"media_cache",
+		"sync_state",
 	} {
 		if _, err := tx.ExecContext(ctx, `DELETE FROM `+table); err != nil {
 			return fmt.Errorf("store: reset account: wiping %s: %w", table, err)

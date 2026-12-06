@@ -250,7 +250,9 @@ func TestPullGone(t *testing.T) {
 
 func enqueue(t *testing.T, s *store.Store, op, entity, id, payload string) {
         t.Helper()
-        if err := s.Enqueue(context.Background(), op, entity, id, payload, ""); err != nil {
+        if err := s.EnqueueOutbox(context.Background(), store.OutboxOp{
+                Op: op, Entity: entity, EntityID: id, Payload: payload,
+        }); err != nil {
                 t.Fatalf("enqueue: %v", err)
         }
 }

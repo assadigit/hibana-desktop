@@ -208,3 +208,267 @@ CREATE INDEX idx_strategies_project ON strategies(project_id);
 ALTER TABLE sprints ADD COLUMN strategy_id TEXT REFERENCES strategies(id) ON DELETE SET NULL;
 CREATE INDEX idx_sprints_strategy ON sprints(strategy_id);
 `
+
+// mirrorSchemaV5 is the S12 mirror of HIBANA-DESKTOP-SPEC.md §8.1 — the four
+// offline areas' tables, copied VERBATIM from hibana-source's current
+// migrations (columns, types, defaults and CHECK constraints; the spec does
+// not restate them because later migrations changed columns — every later
+// column-adding migration is folded in at its natural position). The nine
+// mirrored tables and their provenance:
+//
+//	sadhana_tasks            0018 (complete — no later adds)
+//	sadhana_tags             0018 (complete)
+//	sadhana_updates          0018 (complete)
+//	sadhana_recur_history    0018 (complete)
+//	sadhana_quadrant_names   0018 + 0025 (subtitle) + 0027 (icon_id, accent_color)
+//	quick_notes              0010 + 0017 (project_id) + 0020 (sort_order)
+//	                         + 0021 (color) + 0028 (note_date, sticky) + 0038 (done)
+//	note_folders             0057 + 0059 (icon)
+//	vault_notes              0057 + 0059 (icon, sort_order)
+//	spark_folders            0037 + 0056 (icon) + 0063 (color_fill, color_text,
+//	                         banner_path)
+//
+// (sadhana_reminder_logs is server-only — spec §8.1 forbids mirroring it.)
+//
+// FK DROPPED, deliberately (the mirrorSchemaV1 doctrine): §8.1's verbatim
+// mandate covers "columns, types, defaults and CHECK constraints" — not FK
+// clauses. The server DDL's REFERENCES users(id) cannot exist (users is never
+// mirrored), and the remaining parent FKs (sadhana_tags/updates/recur_history
+// → sadhana_tasks, note_folders.parent_id self-FK, vault_notes.folder_id →
+// note_folders) would make the delta's set-application order-sensitive (a
+// child whose parent lands later in the same page — e.g. a note_folders tree
+// ordered by id, not by depth — would violate the FK on insert). The mirror
+// is a pull-applied cache: integrity is the pull's whole-set semantics
+// (SYNC.md §3), not SQLite's insert-time FKs. sadhana_reminder_logs is
+// server-only (spec §8.1) and is not mirrored.
+//
+// The QUADRANT ORDER'S MIRROR HOME: the user's quadrant order lives on the
+// users row (users.sadhana_quadrant_order, migration 0026) and travels
+// through the delta's sync_state_markers pseudo-collection (SYNC.md §5:
+// {marker: 'sadhana_quadrants', updated_at | null, quadrant_order} — the one
+// users-row VALUE the desktop needs; the users table itself is never served).
+// The local table sync_state_markers mirrors that served shape exactly
+// (marker PK + the order, with migration 0026's DEFAULT '1,3,2,4' verbatim),
+// so the S14 pull engine whole-set-replaces the served pseudo-row into it
+// and the To-do lane reads the order from it.
+//
+// OUTBOX V2 (spec §8.1's exact column set: seq, entity, op, entity_id,
+// client_id, payload, base_updated_at, attempts, last_error, created_at,
+// state) replaces the v1 shape by an in-place rebuild that carries every
+// queued v1 row over: id → entity_id, idempotency_key → client_id (the replay
+// belt became the client-id mechanism — server idempotent creates), and the
+// new base_updated_at (NULL — v1 rows never recorded one) and state
+// ('pending' — every v1 row is pending by definition; the state vocabulary's
+// drain rules are S13's). Real users hold v4 mirror.db files whose outbox is
+// empty (RECON §1.4: "built, drained, never filled"), but the migration
+// preserves whatever rows exist — never break a queued mutation.
+//
+// CONFLICTS ("Needs your attention", spec §5 S6 + §8.4): one row per item
+// deleted on the server while edited locally — the local copy lives in
+// local_payload so Restore-as-new can re-create it with a fresh id, and the
+// resolution columns record the verdict. Unresolved rows (resolved_at NULL)
+// are the Sync sheet's list.
+//
+// MEDIA_CACHE: metadata for cached media bytes (thumbnails + on-demand
+// originals; the bytes live as files in the data folder — §9.3), with the
+// LRU accounting (bytes + last_used_at) the S25 lane's 500 MB cap evicts on.
+//
+// SYNC_STATE: the per-scope pull bookkeeping (spec §8.1: "per-collection
+// cursor, last server time, last ETag, last success"). "Per-collection" in
+// the spec's wording is per-SCOPE in the endpoint's vocabulary (SYNC.md §2:
+// the five scopes projects, kanban, todo, notes, ideas) — the cursor is the
+// watermark (server_time of the last fully-applied pull; NULL = never
+// pulled), kept separate from the last observed server_time so an incomplete
+// pull can record what it saw without advancing the applied cursor.
+//
+// The idx_mirror_* indexes are LOCAL-ONLY query-performance additions (the
+// localSchemaV2 pattern: "plain additions over existing columns, never schema
+// drift") — the server's own index set is not mirrored (mirrorSchemaV1's
+// doctrine).
+const mirrorSchemaV5 = `
+-- ---- sadhana_tasks (0018) --------------------------------------------------
+CREATE TABLE sadhana_tasks (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  quadrant INTEGER NOT NULL CHECK (quadrant IN (1, 2, 3, 4)),
+  title TEXT NOT NULL,
+  emoji TEXT NOT NULL DEFAULT '📌',
+  fuzzy TEXT CHECK (fuzzy IN ('tom', '48h', 'week', 'mon', '3mo', '6mo', 'ny') OR fuzzy IS NULL),
+  due_date TEXT,
+  due_time TEXT,
+  done INTEGER NOT NULL DEFAULT 0,
+  deleted_at TEXT,
+  pinned INTEGER NOT NULL DEFAULT 0,
+  cleared_at TEXT,
+  position INTEGER NOT NULL DEFAULT 0,
+  progress TEXT NOT NULL DEFAULT 'untouched' CHECK (progress IN ('untouched', 'in_progress', 'on_hold')),
+  note TEXT NOT NULL DEFAULT '',
+  recurring INTEGER NOT NULL DEFAULT 0,
+  recur_type TEXT CHECK (recur_type IN ('daily', 'weekly', 'ndays', 'monthly') OR recur_type IS NULL),
+  recur_config TEXT NOT NULL DEFAULT '',
+  recur_last TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX idx_mirror_sadhana_quad ON sadhana_tasks(user_id, quadrant, position);
+CREATE INDEX idx_mirror_sadhana_board ON sadhana_tasks(user_id, done, deleted_at);
+
+-- ---- sadhana_tags (0018) ---------------------------------------------------
+CREATE TABLE sadhana_tags (
+  task_id TEXT NOT NULL,
+  tag TEXT NOT NULL CHECK (tag IN ('w', 'p', 'sg', 'so', 'h')),
+  PRIMARY KEY (task_id, tag)
+);
+
+-- ---- sadhana_updates (0018) -------------------------------------------------
+CREATE TABLE sadhana_updates (
+  id TEXT PRIMARY KEY,
+  task_id TEXT NOT NULL,
+  text TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX idx_mirror_sadhana_updates_task ON sadhana_updates(task_id);
+
+-- ---- sadhana_recur_history (0018) -------------------------------------------
+CREATE TABLE sadhana_recur_history (
+  id TEXT PRIMARY KEY,
+  task_id TEXT NOT NULL,
+  completed_on TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX idx_mirror_sadhana_recur_task ON sadhana_recur_history(task_id);
+
+-- ---- sadhana_quadrant_names (0018 + 0025 + 0027) ---------------------------
+CREATE TABLE sadhana_quadrant_names (
+  user_id TEXT NOT NULL,
+  quadrant INTEGER NOT NULL CHECK (quadrant IN (1, 2, 3, 4)),
+  name TEXT NOT NULL,
+  subtitle TEXT,
+  icon_id TEXT,
+  accent_color TEXT,
+  PRIMARY KEY (user_id, quadrant)
+);
+
+-- ---- the quadrant order's mirror home (SYNC.md §5's pseudo-row) ------------
+CREATE TABLE sync_state_markers (
+  marker TEXT PRIMARY KEY,
+  updated_at TEXT,
+  quadrant_order TEXT NOT NULL DEFAULT '1,3,2,4'
+);
+
+-- ---- quick_notes (0010 + 0017 + 0020 + 0021 + 0028 + 0038) ------------------
+CREATE TABLE quick_notes (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('note', 'list')),
+  title TEXT NOT NULL DEFAULT '',
+  content TEXT NOT NULL DEFAULT '',
+  deleted_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  project_id TEXT,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  color TEXT NOT NULL DEFAULT 'yellow',
+  note_date TEXT,
+  sticky INTEGER NOT NULL DEFAULT 0,
+  done INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_mirror_quick_notes_user ON quick_notes(user_id, updated_at);
+CREATE INDEX idx_mirror_quick_notes_date ON quick_notes(user_id, note_date);
+
+-- ---- note_folders (0057 + 0059) ---------------------------------------------
+CREATE TABLE note_folders (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  parent_id TEXT,
+  name TEXT NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  icon TEXT
+);
+CREATE INDEX idx_mirror_note_folders_user ON note_folders(user_id, parent_id);
+
+-- ---- vault_notes (0057 + 0059) ----------------------------------------------
+CREATE TABLE vault_notes (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  folder_id TEXT,
+  title TEXT NOT NULL DEFAULT '',
+  content TEXT NOT NULL DEFAULT '',
+  tags TEXT NOT NULL DEFAULT '',
+  starred INTEGER NOT NULL DEFAULT 0,
+  deleted_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  icon TEXT,
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_mirror_vault_notes_user ON vault_notes(user_id, deleted_at, updated_at);
+
+-- ---- spark_folders (0037 + 0056 + 0063) --------------------------------------
+CREATE TABLE spark_folders (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  icon TEXT DEFAULT NULL,
+  color_fill TEXT,
+  color_text TEXT,
+  banner_path TEXT
+);
+CREATE INDEX idx_mirror_spark_folders_user ON spark_folders(user_id);
+CREATE INDEX idx_mirror_projects_folder ON projects(folder_id);
+
+-- ---- outbox v2 (spec §8.1's column set) — in-place, data-preserving ---------
+ALTER TABLE outbox RENAME TO outbox_v1;
+CREATE TABLE outbox (
+  seq INTEGER PRIMARY KEY AUTOINCREMENT,
+  entity TEXT NOT NULL,
+  op TEXT NOT NULL,
+  entity_id TEXT NOT NULL,
+  client_id TEXT,
+  payload TEXT NOT NULL,
+  base_updated_at TEXT,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  last_error TEXT,
+  created_at TEXT NOT NULL,
+  state TEXT NOT NULL DEFAULT 'pending'
+);
+INSERT INTO outbox (seq, entity, op, entity_id, client_id, payload, base_updated_at, attempts, last_error, created_at, state)
+  SELECT seq, entity, op, id, idempotency_key, payload, NULL, attempts, last_error, created_at, 'pending'
+  FROM outbox_v1;
+DROP TABLE outbox_v1;
+
+-- ---- conflicts — "Needs your attention" (spec §5 S6 + §8.4) -----------------
+CREATE TABLE conflicts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entity TEXT NOT NULL,
+  entity_id TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  local_payload TEXT NOT NULL,
+  base_updated_at TEXT,
+  detected_at TEXT NOT NULL,
+  resolved_at TEXT,
+  resolution TEXT
+);
+
+-- ---- media_cache — thumbnails + on-demand originals (S25's LRU cap) ---------
+CREATE TABLE media_cache (
+  key TEXT PRIMARY KEY,
+  path TEXT NOT NULL,
+  bytes INTEGER NOT NULL,
+  mime_type TEXT NOT NULL DEFAULT '',
+  last_used_at TEXT NOT NULL
+);
+
+-- ---- sync_state — per-scope pull bookkeeping (SYNC.md §3) --------------------
+CREATE TABLE sync_state (
+  scope TEXT PRIMARY KEY,
+  cursor TEXT,
+  last_server_time TEXT,
+  last_etag TEXT,
+  last_success_at TEXT
+);
+`

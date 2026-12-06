@@ -54,7 +54,7 @@ type DrainResult struct {
 // the manual sync round's pending verdict can quote it (S217).
 func hold(res *DrainResult, entry *store.OutboxEntry) {
 	res.Held++
-	res.HeldOps = append(res.HeldOps, entry.Entity+" "+entry.ID)
+	res.HeldOps = append(res.HeldOps, entry.Entity+" "+entry.EntityID)
 }
 
 // pathFor maps an outbox entry to its API path (op = the HTTP method).
@@ -96,7 +96,7 @@ func (e *Engine) Drain(ctx context.Context) (DrainResult, error) {
 		if !ok {
 			return res, nil // queue empty — round complete
 		}
-		path, err := pathFor(entry.Entity, entry.ID)
+		path, err := pathFor(entry.Entity, entry.EntityID)
 		if err != nil {
 			// Unroutable forever — a programming error in the enqueue path;
 			// dead-letter it loudly so the queue can't wedge (queue.js's lesson).
