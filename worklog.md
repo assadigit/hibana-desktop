@@ -74,6 +74,15 @@ server-side (the replay 409s duplicate — dropped+surfaced, recoverable);
 recorded for S16 (risk note). No Windows-host verification beyond the green
 CI lanes; hibana-source untouched (desktop-side only).
 
+**The two first-run CI flakes (closed at `b19ce38`, run 47700937872 all
+lanes green):** the probe lane's stageDeadSession (85/86 — S11's own recorded
+residual; its prescribed cache-busted /app navigation + retry belt finally
+taken) and the build lane's streamed-download test (a docs-only head proved
+the timing: the client's read on socket-buffered bytes can beat the upstream
+goroutine's channel close — the "impossible" guard was a race in the TEST;
+now a blocking wait, the assertion set unchanged). Both root-caused from the
+run logs, never re-run blind.
+
 **Next (S14):** the delta pull + conflicts + sync UI (spec §15A S14) —
 scenarios 1, 3, 5, 6, 7, 13 on Kanban.
 
