@@ -12,6 +12,49 @@
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
 
+## PW-H — THE HOME-ENTRY HOTFIX: the island board gains its first link into the full app (2026-12-06)
+
+**The trigger (the owner's report, the morning after R1):** "I tried even
+Hibana V1.68 only opens Kanban. Both portable and installer. it seems like
+you only worked on hibana's kanban, I can't access the full hibana in
+windows." Verified in the shipped tree: the report is a REAL product defect,
+not a misreading — the R1 island is chrome-less BY DESIGN (§3.2 strips the
+web rail; the board never had one), and every organic exit the board carried
+was deliberately intercepted (the /projects.html links → the create dialog),
+so a signed-in user landed on the board with ZERO working links into the
+online app. The full web was embedded AND proven (S10's 87/87 × 3 + the CI
+lane) but unreachable by mouse; the URL-driven probes could never catch the
+class (they drive pages BY URL — they prove every page works while no link
+to them exists). INSTALL.md's "the left rail takes you to every other page"
+described the gateway pages' rail, never the island board.
+
+**The fix — the v0.1.69 home-entry round (one pinned-line HTML op in
+sync-island.mjs):** a LABELED **Dashboard** anchor (`#db-home-button`,
+`href="/app"` — the web's own authed dashboard entry, app.ts:449 @ the pin)
+as the toolbar row's FIRST action (right after the flex-gap, before Sprints —
+the web rail's own first item is Dashboard), riding the pin's own
+nav.dashboard key (EN 'Dashboard' / FA 'پیشخوان') via data-i18n. A plain
+`<a>` — ZERO new JavaScript: the browser's own navigation rides the F1
+handoff (asset-chain Lane D 302 → the loopback → the real gateway page), the
+web's own rail takes over on the dashboard, an expired session meets the
+sign-in card's ?next restore, a dead internet meets the bundled offline page
+— every downstream shape already proven by the S10 battery. The island
+regenerated at the same pin (58 files @ 53315f85; only index.html + the
+checksums row changed). **Guards:** verifyDist's (1s9) tripwire (the anchor +
+the row-head order + exactly-one /app href), the no-404 checker's ONE
+recorded route exemption (the `clean === '/app'` continue), and
+`TestIslandHomeEntryAffordance` in main_test.go (reads the EMBEDDED island —
+the affordance half the URL-driven probes could never see). INSTALL.md §2
+corrected (the board → the Dashboard toolbar button → the site's left rail).
+
+**The ship:** built ON origin/main (the OTP round + the 0.1.68 bumps
+included — full-port was 2 bumps + 1 round behind and is reconciled by the
+same push), the full local battery green (`go vet` linux + windows, `go test
+-race` across every package + the root, island checksum gate, node checks),
+pushed to main → the autorelease cut **v0.1.69-desktop** → the owner's
+existing installs self-update through the proven in-app updater path. The
+desktop-port plan resumes at S12 unchanged.
+
 ## Session S11 — RELEASE GATE R1: the PARITY walk, the lockstep, the update-path test, INSTALL.md, the merge (2026-12-06)
 
 **The package (spec §15A S11):** every online row of PARITY.md ticked with

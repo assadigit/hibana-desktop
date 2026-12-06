@@ -37,10 +37,13 @@ re-enter). The old copy updates itself no further.
   (invite code) and forgot-password both work from links **on the card
   itself** — they open the site's own signup/reset pages inside the window.
 - Once signed in, the **Kanban board loads immediately** (it is embedded in
-  the app), and the left rail takes you to every other page — Dashboard,
-  Projects, Calendar, Canvas, Whiteboard, Gallery, Archive, Reports,
-  Notifications, Clients, Tasks, Settings — all live from the site through
-  the app's own secure gateway.
+  the app). To reach the rest of Hibana, click **Dashboard** — the first
+  button in the board's toolbar. It opens the site's dashboard inside the
+  same window through the app's own secure gateway, and from there the
+  site's left rail takes you to every other page — Projects, Calendar,
+  Canvas, Whiteboard, Gallery, Archive, Reports, Notifications, Clients,
+  Tasks, Settings — all live from the site. The rail's Kanban entry brings
+  you back to the board.
 - Your session is remembered: close and reopen the app and you land
   straight on the board, no re-login (until you sign out, or the server
   session expires after 30 days of inactivity — then the sign-in card

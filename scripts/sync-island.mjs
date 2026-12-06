@@ -1425,6 +1425,54 @@ const HTML_SETTINGS_OPS = [
   },
 ]
 
+// ---------------------------------------------------------------------------
+// The v0.1.69 additions — THE HOME-ENTRY ROUND (the owner's report, the day
+// after R1: "I tried even Hibana V1.68 only opens Kanban ... I can't access
+// the full hibana in windows"). The R1 island is deliberately chrome-less
+// (§3.2 strips nav.js — the board never had a rail), and every organic exit
+// the board did carry was deliberately intercepted (the /projects.html links
+// → the create dialog), so a signed-in user landed on the board with ZERO
+// working links to the rest of the app — the full web was embedded and
+// proven (the S10 87/87 online battery) but unreachable by mouse. This round
+// closes the gap with the smallest honest affordance: a LABELED Dashboard
+// link as the toolbar row's FIRST action (the web rail's own first item is
+// Dashboard), pointing at /app — the web's own authed dashboard entry
+// (app.ts:449 @ the pin), reached through machinery the probes already
+// proved end-to-end: the click is a plain <a> navigation, the asset-chain
+// router answers it with the F1 handoff (the 302 to the loopback carrying
+// the token), the loopback's gateway proxies the real /app, the web's own
+// nav.js renders the rail ON the dashboard, and every page is one click from
+// there; an expired session meets the sign-in card (the card's ?next restore
+// brings the user back), a dead internet meets the bundled offline page.
+// The label + aria + title ride the PIN'S OWN nav.dashboard key (EN
+// 'Dashboard' / FA 'پیشخوان') via data-i18n — the island's i18n swaps it with
+// zero desktop-owned strings. NO new JS, NO new CSS, NO new file: one HTML op
+// on a PINNED line (the flex-gap span) — the anchor is the row's own grammar
+// (Log out's ghost twin), the row's FIRST action before Sprints.
+// ---------------------------------------------------------------------------
+const HTML_HOME_OPS = [
+  {
+    name: "insert the #db-home-button toolbar link after the flex-gap (the row's FIRST action — before Sprints)",
+    cite: "v0.1.69 (the owner's Kanban-only report); the pin's own nav.dashboard key — a VISIBLE LABELED ghost anchor to /app (the S220 lesson rides anchors too: an icon at the row's edge reads as nothing)",
+    anchor: `<span class="db-flex-gap"></span>`,
+    insert: `      <!-- v0.1.69 (the owner's report: "only opens Kanban ... I can't
+           access the full hibana in windows"): the toolbar's HOME ENTRY — a
+           labeled ghost link to /app (the web's own authed dashboard entry,
+           app.ts:449 @ the pin), the row's FIRST action before Sprints —
+           the web rail's own first item is Dashboard. A plain <a>: the
+           browser's own navigation rides the F1 handoff (the asset-chain
+           Lane D 302 to the loopback → the real gateway page); the web's
+           own rail script renders the rail ON the dashboard and every page is a
+           click from there; an expired session meets the sign-in card (the
+           ?next restore), a dead internet meets the bundled offline page —
+           every shape the S10 87/87 online battery proved. The pin's own
+           nav.dashboard key (EN 'Dashboard' / FA 'پیشخوان') rides label +
+           aria + title; ghost on purpose — the entry is chrome, Sync stays
+           the row's one colored action. -->
+      <a class="btn ghost small" id="db-home-button" href="/app" aria-label="Dashboard" data-i18n-aria-label="nav.dashboard" title="Dashboard" data-i18n-title="nav.dashboard"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span id="db-home-btn-label" data-i18n="nav.dashboard">Dashboard</span></a>`,
+  },
+]
+
 function adaptBoardHtml(html) {
   const lines = html.split('\n')
   const log = []
@@ -1495,8 +1543,10 @@ function adaptBoardHtml(html) {
   // dialog rides the update dialog's OWN go-button id, and the gear button
   // rides the theme toggle's OWN id — inserting after the whole theme element
   // lands the gear BEFORE the logout element (the account zone: Sprints |
-  // Labels | Sync | Refresh | Update | theme | ⚙ | Log out).
-  for (const op of [...HTML_THEME_OPS, ...HTML_SYNC_OPS, ...HTML_LOGOUT_OPS, ...HTML_NEWPROJECT_OPS, ...HTML_REFRESH_OPS, ...HTML_AUDIO_OPS, ...HTML_UPDATE_OPS, ...HTML_SETTINGS_OPS]) {
+  // Labels | Sync | Refresh | Update | theme | ⚙ | Log out); the v0.1.69
+  // home-entry round rides the PINNED flex-gap line — the Dashboard anchor
+  // lands as the row's FIRST action (Dashboard | Sprints | Labels | …).
+  for (const op of [...HTML_THEME_OPS, ...HTML_SYNC_OPS, ...HTML_LOGOUT_OPS, ...HTML_NEWPROJECT_OPS, ...HTML_REFRESH_OPS, ...HTML_AUDIO_OPS, ...HTML_UPDATE_OPS, ...HTML_SETTINGS_OPS, ...HTML_HOME_OPS]) {
     if (op.anchor !== undefined) {
       const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
       if (hits.length !== 1) {
@@ -6949,6 +6999,31 @@ function verifyDist(outDir, fileMap, src) {
   }
   if (!fs.existsSync(path.join(outDir, 'css/desktop-settings.css'))) problems.push('css/desktop-settings.css: missing from dist')
 
+  // (1s9) THE v0.1.69 HOME-ENTRY ROUND (the owner's Kanban-only report the
+  // day after R1): the toolbar must carry a VISIBLE link from the island
+  // board into the online app — a labeled Dashboard anchor as the row's
+  // FIRST action, href /app (the web's authed dashboard entry, app.ts:449 @
+  // the pin), riding the pin's own nav.dashboard key. The round is ONE
+  // pinned-line op; these checks are the re-pin tripwire: a future re-pin
+  // that drops the op fails HERE before a Kanban-only build can ever ship
+  // again (the URL-driven probe battery could never catch this class — it
+  // proves every page works while no link to them exists).
+  {
+    for (const kept of ['id="db-home-button"', 'href="/app"', 'id="db-home-btn-label"', 'data-i18n="nav.dashboard"', 'data-i18n-aria-label="nav.dashboard"', 'data-i18n-title="nav.dashboard"']) {
+      if (!indexHtml.includes(kept)) problems.push('index.html: the v0.1.69 home-entry round is missing "' + kept + '"')
+    }
+    // The link must sit at the row's HEAD: after the flex-gap, BEFORE Sprints.
+    const gapIdx = indexHtml.indexOf('db-flex-gap')
+    const homeIdx = indexHtml.indexOf('id="db-home-button"')
+    const sprintIdx = indexHtml.indexOf('id="db-sprint-link"')
+    if (!(gapIdx !== -1 && homeIdx > gapIdx && sprintIdx > homeIdx)) {
+      problems.push('index.html: the Dashboard link must be the row\'s first action (after the flex-gap, before Sprints) — got gap@' + gapIdx + ', home@' + homeIdx + ', sprints@' + sprintIdx)
+    }
+    // href="/app" must appear exactly ONCE — the affordance is one link, not a
+    // family (a second /app surface would be an unintended new exit).
+    if (count(indexHtml, 'href="/app"') !== 1) problems.push('index.html: expected exactly 1 href="/app" (the home entry), found ' + count(indexHtml, 'href="/app"'))
+  }
+
   // (1s7) THE S237 FOCUS-MODE ROUND: the NEW pure decision core ships in the
   // island (board.html @ the pin carries its own <script> tag — kept verbatim,
   // loading BEFORE devboard.js), the copied board-page.js carries the focus
@@ -7110,6 +7185,13 @@ function verifyDist(outDir, fileMap, src) {
     if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:')) continue
     const clean = ref.replace(/[?#].*$/, '')
     if (clean === '' || clean === '/') continue
+    // v0.1.69 (the home-entry round): /app is NOT a dist asset — it is the web's
+    // own authed dashboard route (app.ts:449 @ the pin), deliberately navigated
+    // through Lane D (the F1 handoff → the loopback → the real gateway page),
+    // exactly like the sign-in card's /signup.html + /reset.html links ride Go
+    // consts outside dist. The one exempted ROUTE href, recorded here so the
+    // no-404 gate keeps catching every genuine missing asset.
+    if (clean === '/app') continue
     if (!fs.existsSync(path.join(outDir, clean))) problems.push('index.html references missing dist file: ' + clean)
   }
   const extractUrl = (frag) => frag.replace(/^url\(\s*['"]?/, '').replace(/['"]?\s*\)$/, '')
@@ -7325,7 +7407,7 @@ function main() {
   for (const line of sprintAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of patchLog) process.stdout.write('  ' + line + '\n')
   process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + icon.svg + web-ref.json\n')
-  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), node --check\n')
+  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), node --check\n')
   process.stdout.write('  checksums: ' + Object.keys(hashes).length + ' files -> ' + path.relative(REPO_ROOT, checksPath) + '\n')
   process.stdout.write('[sync-island] DONE. Island pinned at ' + PIN_REF + ' @ v' + PIN_PACKAGE_VERSION + '.\n')
 }
