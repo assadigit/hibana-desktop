@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -122,6 +123,41 @@ func loginFake(t *testing.T) (*httptest.Server, *auth.MemStore, *API) {
 			}
 			w.WriteHeader(http.StatusUnauthorized)
 			_, _ = w.Write([]byte(`{"error":"invalid_credentials"}`))
+		case "/api/auth/recover/request":
+			// The OTP channel's first step (0076): the server answers the
+			// SAME generic {ok:true} whether or not the account exists —
+			// the fake never branches on the address (the no-enumeration
+			// contract the desktop must not subvert).
+			var body struct {
+				Email string `json:"email"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			if body.Email == "" || !strings.Contains(body.Email, "@") {
+				w.WriteHeader(http.StatusBadRequest)
+				_, _ = w.Write([]byte(`{"error":"invalid_input"}`))
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"ok":true}`))
+		case "/api/auth/recover/confirm":
+			// The ONE-STEP form: the code "123456" + an 8+ password → the
+			// server has burned the code, swapped the password and
+			// Set-Cookie'd a FRESH session (the auto-login contract);
+			// anything else is the ONE generic 400 invalid_code.
+			var body struct {
+				Email    string `json:"email"`
+				Code     string `json:"code"`
+				Password string `json:"password"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			if body.Code == "123456" && len(body.Password) >= 8 {
+				w.Header().Set("Set-Cookie", api.SessionCookie+"=tok-2; Path=/; Secure; HttpOnly; SameSite=Lax")
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(`{"ok":true}`))
+				return
+			}
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(`{"error":"invalid_code"}`))
 		case "/api/auth/me":
 			ck, err := r.Cookie(api.SessionCookie)
 			if err != nil || ck.Value == "" {
@@ -348,6 +384,138 @@ func makeBody(n int) string {
 		b[i] = 'a'
 	}
 	return string(b)
+}
+
+// ---------------------------------------------------------------------------
+// The 0076 recovery surface (the OTP channel's desktop half — the house-rule
+// twin of the web feature): the two recover bindings, mirroring the three
+// Login tests' shapes above.
+// ---------------------------------------------------------------------------
+
+func TestRecoverRequestHappyPathAndValidation(t *testing.T) {
+	_, st, a := loginFake(t)
+	// The generic ok — no cookie, no state change (the request step only mints).
+	res, err := a.RecoverRequest("user@example.com")
+	if err != nil {
+		t.Fatalf("recover request: %v", err)
+	}
+	if !res.OK || res.Code != "" {
+		t.Fatalf("recover request result: %+v", res)
+	}
+	if a.AuthState().Authenticated {
+		t.Fatal("the request step must never sign in")
+	}
+	if tok, _ := st.LoadSession(); tok != "" {
+		t.Fatal("the request step must never persist a session")
+	}
+	// Input is trimmed; empty rejects as a Go error (the card validates first).
+	if _, err := a.RecoverRequest("   user@example.com   "); err != nil {
+		t.Fatalf("recover request input is trimmed: %v", err)
+	}
+	if _, err := a.RecoverRequest(""); err == nil {
+		t.Fatal("empty email must reject")
+	}
+}
+
+func TestRecoverRequestServerShapesAreResultsNotErrors(t *testing.T) {
+	// The server-shaped failures (429 rate-limited, 502 email provider down)
+	// resolve {ok:false, code, message} — the card branches; transport rejects.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/auth/recover/request" {
+			w.WriteHeader(404)
+			_, _ = w.Write([]byte(`{"error":"not_found"}`))
+			return
+		}
+		w.WriteHeader(http.StatusTooManyRequests)
+		_, _ = w.Write([]byte(`{"error":"rate_limited"}`))
+	}))
+	defer srv.Close()
+	c, _ := api.New(srv.URL)
+	a := New(c, "v", "r")
+	res, err := a.RecoverRequest("user@example.com")
+	if err != nil {
+		t.Fatalf("a rate-limited recover request must resolve, not reject: %v", err)
+	}
+	if res.OK || res.Code != "rate_limited" || res.Message == "" {
+		t.Fatalf("rate-limited result: %+v", res)
+	}
+	if a.AuthState().Authenticated {
+		t.Fatal("state must stay unauthenticated on failure")
+	}
+
+	// Transport-level failure → rejected promise (the card's can't-reach branch).
+	dead, _ := api.New("http://127.0.0.1:1") // nothing listens
+	b := New(dead, "v", "r")
+	if _, err := b.RecoverRequest("user@example.com"); err == nil {
+		t.Fatal("unreachable host must reject, not resolve")
+	}
+}
+
+func TestRecoverConfirmHappyPath(t *testing.T) {
+	_, st, a := loginFake(t)
+	hooked := make(chan *api.MeUser, 1)
+	a.SetOnLogin(func(u *api.MeUser) { hooked <- u })
+
+	res, err := a.RecoverConfirm("user@example.com", "123456", "brandnewpass99")
+	if err != nil {
+		t.Fatalf("recover confirm: %v", err)
+	}
+	if !res.OK || res.User == nil || res.User.Email != "user@example.com" || res.User.LanguagePref != "fa" {
+		t.Fatalf("recover confirm result: %+v", res)
+	}
+	// The auto-login (Q5): the fresh session is ADOPTED exactly like Login's —
+	// the live snapshot flips, the token persists, the post-login hook fires.
+	snap := a.AuthState()
+	if !snap.Authenticated || snap.User == nil || snap.User.LanguagePref != "fa" {
+		t.Fatalf("AuthState after recover confirm: %+v", snap)
+	}
+	if tok, _ := st.LoadSession(); tok != "tok-2" {
+		t.Fatalf("persisted session token: %q", tok)
+	}
+	select {
+	case u := <-hooked:
+		if u.Email != "user@example.com" {
+			t.Fatalf("hook identity: %+v", u)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("onLogin hook did not fire")
+	}
+}
+
+func TestRecoverConfirmWrongCodeIsAResultNotAnError(t *testing.T) {
+	_, st, a := loginFake(t)
+	res, err := a.RecoverConfirm("user@example.com", "000000", "brandnewpass99")
+	if err != nil {
+		t.Fatalf("the ONE generic confirm failure must resolve (the card branches on res), not reject: %v", err)
+	}
+	if res.OK || res.Code != "invalid_code" || res.Message == "" {
+		t.Fatalf("recover confirm result: %+v", res)
+	}
+	if a.AuthState().Authenticated {
+		t.Fatal("state must stay unauthenticated on a failed confirm")
+	}
+	if tok, _ := st.LoadSession(); tok != "" {
+		t.Fatal("no session may persist on a failed confirm")
+	}
+}
+
+func TestRecoverConfirmValidationAndTransport(t *testing.T) {
+	_, _, a := loginFake(t)
+	if _, err := a.RecoverConfirm("", "123456", "brandnewpass99"); err == nil {
+		t.Fatal("empty email must reject")
+	}
+	if _, err := a.RecoverConfirm("user@example.com", "", "brandnewpass99"); err == nil {
+		t.Fatal("empty code must reject")
+	}
+	if _, err := a.RecoverConfirm("user@example.com", "123456", ""); err == nil {
+		t.Fatal("empty password must reject")
+	}
+	// Transport-level failure → rejected promise (the card's can't-reach branch).
+	c, _ := api.New("http://127.0.0.1:1") // nothing listens
+	b := New(c, "v", "r")
+	if _, err := b.RecoverConfirm("user@example.com", "123456", "brandnewpass99"); err == nil {
+		t.Fatal("unreachable host must reject, not resolve")
+	}
 }
 
 // TestBridgeFreshAfterEngineSeededETag — THE S215 DOGFOOD REGRESSION, end to

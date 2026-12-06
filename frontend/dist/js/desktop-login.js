@@ -74,6 +74,58 @@
     }
   }
 
+  // ---- the recovery card's OWN strings (0076): EN/FA pairs — the desktop-logout.js
+  // precedent. The pinned island dictionaries predate the web feature's
+  // auth.recover* keys, so the card's new copy cannot ride data-i18n; the labels
+  // that DO exist at the pin (auth.email / auth.newPassword / the link rows) ride
+  // data-i18n and are flipped by i18n.js, while these pairs are flipped here off
+  // html[lang]. ----
+  var RECOVER_STR = {
+    en: {
+      title: 'Recover your password',
+      sub: 'Enter your account email — a 6-digit code arrives within a minute.',
+      emailMe: 'Email me a code',
+      sent: 'Check your inbox — the code expires in 15 minutes.',
+      codeLabel: '6-digit code',
+      setNew: 'Set new password',
+      needEmail: 'Enter your email address.',
+      invalidCode: 'That code is invalid or expired — request a new one.',
+      shortPass: 'Enter a password of at least 8 characters.',
+      tooMany: 'Too many attempts — wait a minute and try again.',
+      emailFailed: 'The recovery email could not be sent — try again in a minute.',
+      notWired: 'The desktop bridge is not wired — restart the app.',
+      unreachable: 'Cannot reach hibana.ir — check your connection and try again.'
+    },
+    fa: {
+      title: 'بازیابی رمز عبور',
+      sub: 'نشانی ایمیل حساب را وارد کنید — کد شش‌رقمی ظرف یک دقیقه ارسال می‌شود.',
+      emailMe: 'کد بازیابی را ایمیل کنید',
+      sent: 'ایمیل خود را بررسی کنید — کد تا ۱۵ دقیقه اعتبار دارد.',
+      codeLabel: 'کد شش‌رقمی',
+      setNew: 'تنظیم رمز عبور جدید',
+      needEmail: 'نشانی ایمیل را وارد کنید.',
+      invalidCode: 'این کد نامعتبر است یا منقضی شده — کد جدید بگیرید.',
+      shortPass: 'رمز عبور دست‌کم ۸ نویسه وارد کنید.',
+      tooMany: 'تلاش‌های بسیار — یک دقیقه صبر کنید و دوباره امتحان کنید.',
+      emailFailed: 'ایمیل بازیابی ارسال نشد — کمی بعد دوباره امتحان کنید.',
+      notWired: 'پل دسکتاپ وصل نیست — برنامه را دوباره باز کنید.',
+      unreachable: 'اتصال به hibana.ir ممکن نیست — اتصال خود را بررسی کنید.'
+    }
+  }
+  function lang() { return document.documentElement.lang === 'fa' ? 'fa' : 'en' }
+  function t(key) { return (RECOVER_STR[lang()] && RECOVER_STR[lang()][key]) || RECOVER_STR.en[key] || key }
+  // Persian digits → ASCII (the web schema's F-M20 contract at 6 digits — an FA
+  // keyboard renders inputmode='numeric' as ۰-۹).
+  function normalizeDigits(str) {
+    var fa = '۰۱۲۳۴۵۶۷۸۹'
+    var out = ''
+    for (var i = 0; i < str.length; i++) {
+      var idx = fa.indexOf(str.charAt(i))
+      out += idx >= 0 ? String(idx) : str.charAt(i)
+    }
+    return out
+  }
+
   function ready(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn)
     else fn()
@@ -88,7 +140,49 @@
     var spinner = document.getElementById('login-spinner')
     var errEl = document.getElementById('login-error')
     var sub = document.getElementById('login-gate-sub')
+    var head = document.getElementById('login-gate-head')
+    var loginLinks = document.getElementById('login-gate-links')
+    var recoverGate = document.getElementById('recover-gate')
+    var recoverLink = document.getElementById('login-gate-recover')
+    var recoverBack = document.getElementById('recover-back')
+    var reqForm = document.getElementById('recover-request-form')
+    var confForm = document.getElementById('recover-confirm-form')
+    var reqBtn = document.getElementById('recover-request-btn')
+    var confBtn = document.getElementById('recover-confirm-btn')
+    var reqSpinner = document.getElementById('recover-request-spinner')
+    var recSpinner = document.getElementById('recover-spinner')
+    var recEmail = document.getElementById('recover-gate-email')
+    var recCode = document.getElementById('recover-gate-code')
+    var recPass = document.getElementById('recover-gate-pass')
+    var recErr = document.getElementById('recover-gate-error')
+    var recSent = document.getElementById('recover-gate-sent')
+    var recSub = document.getElementById('recover-gate-sub')
+    var recTitle = document.getElementById('recover-gate-title')
+    var recCodeLabel = document.getElementById('recover-gate-code-label')
     if (!gate || !form) return
+
+    // ---- the card swap (0076): the forgot link trades the login card for the
+    // recovery card; the back link restores it. The .auth-split photo panel
+    // stays — only the .auth-form panel's contents swap. ----
+    function showLoginCard() {
+      if (head) head.hidden = false
+      form.hidden = false
+      if (loginLinks) loginLinks.hidden = false
+      if (recoverGate) recoverGate.hidden = true
+      if (errEl) errEl.hidden = true
+      if (recErr) recErr.hidden = true
+    }
+    function showRecoverCard() {
+      if (head) head.hidden = true
+      form.hidden = true
+      if (loginLinks) loginLinks.hidden = true
+      if (recoverGate) recoverGate.hidden = false
+      if (reqForm) reqForm.hidden = false
+      if (confForm) confForm.hidden = true
+      if (errEl) errEl.hidden = true
+      if (recErr) recErr.hidden = true
+      if (recEmail) recEmail.focus()
+    }
 
     var authedAtBoot = document.documentElement.getAttribute('data-desktop-authed') === 'true'
 
@@ -108,6 +202,7 @@
       if (loginInput) loginInput.value = ''
       if (passInput) passInput.value = ''
       if (loginInput) loginInput.focus()
+      showLoginCard()
     }
 
     // The form is wired even while the gate is hidden — the expiry event can
@@ -167,5 +262,115 @@
         openGate('expired')
       })
     }
+
+    // ---- the recovery card's wiring (0076 — the OTP channel's desktop half).
+    // The bridge resolves at SUBMIT time (the v0.1.1 parse-time lesson — the
+    // same chain the login form uses); server-shaped failures resolve with a
+    // message the card branches (wrong code vs rate-limited vs provider down),
+    // transport trouble reports the can't-reach line. ----
+    function recBusy(on) {
+      if (reqBtn) reqBtn.disabled = on
+      if (confBtn) confBtn.disabled = on
+      if (reqSpinner) reqSpinner.classList.toggle('busy', on)
+      if (recSpinner) recSpinner.classList.toggle('busy', on)
+    }
+    function recFail(msg) {
+      if (!recErr) return
+      recErr.textContent = msg
+      recErr.hidden = false
+    }
+    function recoverMessage(res) {
+      var code = res && res.code ? String(res.code) : ''
+      if (code === 'invalid_code' || code === 'invalid_input') return t('invalidCode')
+      if (code === 'rate_limited') return t('tooMany')
+      if (code === 'email_failed') return t('emailFailed')
+      return (res && res.message) || t('invalidCode')
+    }
+
+    if (recoverLink) recoverLink.addEventListener('click', function (ev) {
+      ev.preventDefault()
+      showRecoverCard()
+    })
+    if (recoverBack) recoverBack.addEventListener('click', function (ev) {
+      ev.preventDefault()
+      showLoginCard()
+      if (loginInput) loginInput.focus()
+    })
+
+    // Step 1 — request the code (the server's answer is generic either way).
+    if (reqForm) reqForm.addEventListener('submit', function (ev) {
+      ev.preventDefault()
+      if (recErr) recErr.hidden = true
+      var email = recEmail ? String(recEmail.value || '').trim() : ''
+      if (!email) { recFail(t('needEmail')); return }
+      var bridgeRequest = resolveBoundMethod('RecoverRequest')
+      if (!bridgeRequest) { recFail(t('notWired')); return }
+      recBusy(true)
+      bridgeRequest(email).then(function (res) {
+        recBusy(false)
+        if (res && res.ok) {
+          // ONE-STEP confirm (Q3): the request form swaps to the code +
+          // new-password form — code and password submit TOGETHER.
+          if (reqForm) reqForm.hidden = true
+          if (confForm) confForm.hidden = false
+          if (recSent) recSent.textContent = t('sent')
+          if (recCode) recCode.focus()
+          return
+        }
+        recFail(recoverMessage(res))
+      }, function () {
+        recBusy(false)
+        recFail(t('unreachable'))
+      })
+    })
+
+    // Step 2 — the ONE-STEP confirm: code + new password together.
+    if (confForm) confForm.addEventListener('submit', function (ev) {
+      ev.preventDefault()
+      if (recErr) recErr.hidden = true
+      var email = recEmail ? String(recEmail.value || '').trim() : ''
+      var code = normalizeDigits(recCode ? String(recCode.value || '').trim() : '')
+      var password = recPass ? String(recPass.value || '') : ''
+      if (code.length !== 6) { recFail(t('invalidCode')); return }
+      if (password.length < 8) { recFail(t('shortPass')); return }
+      var bridgeConfirm = resolveBoundMethod('RecoverConfirm')
+      if (!bridgeConfirm) { recFail(t('notWired')); return }
+      recBusy(true)
+      bridgeConfirm(email, code, password).then(function (res) {
+        if (res && res.ok) {
+          // Auto-login (Q5): the fresh session is already in the Go jar — the
+          // same chime + reload a sign-in gets (the chime first: the reload
+          // kills the AudioContext).
+          if (window.hibanaAudio && typeof window.hibanaAudio.play === 'function') {
+            window.hibanaAudio.play('login')
+            setTimeout(function () { location.reload() }, 700)
+          } else {
+            location.reload()
+          }
+          return
+        }
+        recBusy(false)
+        recFail(recoverMessage(res))
+      }, function () {
+        recBusy(false)
+        recFail(t('unreachable'))
+      })
+    })
+
+    // EN/FA live localization of the recovery card's own strings (the
+    // desktop-logout.js precedent: html[lang] is owned by i18n.js — relabel on
+    // every flip, at boot and live).
+    function recoverLocalize() {
+      if (recTitle) recTitle.textContent = t('title')
+      if (recSub) recSub.textContent = t('sub')
+      if (reqBtn) reqBtn.textContent = t('emailMe')
+      if (recCodeLabel) recCodeLabel.textContent = t('codeLabel')
+      if (confBtn) confBtn.textContent = t('setNew')
+      if (recSent) recSent.textContent = t('sent')
+    }
+    recoverLocalize()
+    try {
+      new MutationObserver(recoverLocalize).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
+    } catch (e) { /* no observer — the labels stay at the boot language */ }
   })
 })()

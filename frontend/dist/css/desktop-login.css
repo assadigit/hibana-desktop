@@ -45,3 +45,24 @@ html[data-desktop-authed='true'] .login-gate {
 .login-gate .spinner.busy {
   display: inline-block;
 }
+
+/* 0076 — the recovery card: the nested .auth-form div inherits quicknotes.css's
+   .auth-form descendants (form grid + label rows) for free; these rules pin the
+   rows the nested depth loses (direct-child margins) + the card's own rhythm. */
+.login-gate #recover-gate {
+  margin-top: 1.25rem;
+}
+.login-gate #recover-gate > p {
+  margin: 0;
+}
+.login-gate #recover-gate .error {
+  margin: 0;
+  white-space: pre-line;
+}
+.login-gate .gate-links-row {
+  margin: 0;
+}
+.login-gate #recover-gate + .gate-links-row,
+.login-gate #login-gate-links {
+  margin-top: 0.5rem;
+}

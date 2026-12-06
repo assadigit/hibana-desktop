@@ -475,7 +475,7 @@ const HTML_INSERTS_AFTER = [
     name: 'insert /css/desktop-login.css after the manrope font sheet (rtl.css stays the last ISLAND /css/ sheet)',
     cite: 'guide §5.5 + §3.1 (the island CSS order is untouched; the gate sheet is desktop-owned)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=2">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
   },
 ]
 
@@ -508,7 +508,7 @@ const HTML_LOGIN_GATE = [
   '        <span class="auth-brand"><img class="auth-logo" src="/logo-dark.png" alt="Hibana"></span>',
   '      </section>',
   '      <section class="auth-form">',
-  '        <div>',
+  '        <div id="login-gate-head">',
   '          <h1 id="login-gate-title" data-i18n="auth.welcomeBack">Welcome back</h1>',
   '          <p class="small muted" id="login-gate-sub">Sign in to your Hibana account to load your boards.</p>',
   '        </div>',
@@ -523,6 +523,43 @@ const HTML_LOGIN_GATE = [
   '          </div>',
   '          <p id="login-error" class="error" role="alert" hidden></p>',
   '        </form>',
+  '        <!-- 0076 (password recovery — the OTP channel\'s desktop half, the house-rule',
+  '             twin of the web feature): the forgot link swaps the login card to a recovery',
+  '             card (email → the ONE-STEP code + new-password form, Q3); the Go bindings',
+  '             RecoverRequest/RecoverConfirm (internal/ui/bindings.go) perform both POSTs',
+  '             Go-side (hibana.ir — never JS, credentials never in the renderer), and on',
+  '             success the server\'s fresh session is adopted exactly like Login →',
+  '             location.reload() boots the boards (auto-login, Q5). The card\'s own',
+  '             strings are EN/FA pairs in desktop-login.js (the desktop-logout',
+  '             precedent — the pinned dictionaries predate the auth.recover* keys); the',
+  '             labels that DO exist at the pin ride data-i18n (auth.forgotPassword /',
+  '             auth.email / auth.newPassword / auth.backToSignin). -->',
+  '        <p class="small gate-links-row" id="login-gate-links"><a href="#" id="login-gate-recover" data-i18n="auth.forgotPassword">Forgot your password?</a></p>',
+  '        <div id="recover-gate" hidden>',
+  '          <h2 id="recover-gate-title">Recover your password</h2>',
+  '          <p class="small muted" id="recover-gate-sub">Enter your account email — a 6-digit code arrives within a minute.</p>',
+  '          <form id="recover-request-form" novalidate>',
+  '            <label><span data-i18n="auth.email">Email</span>',
+  '              <input type="email" id="recover-gate-email" name="email" autocomplete="email"></label>',
+  '            <div class="row">',
+  '              <button type="submit" id="recover-request-btn">Email me a code</button>',
+  '              <span id="recover-request-spinner" class="spinner" aria-hidden="true"></span>',
+  '            </div>',
+  '          </form>',
+  '          <form id="recover-confirm-form" novalidate hidden>',
+  '            <p class="small muted" id="recover-gate-sent">Check your inbox — the code expires in 15 minutes.</p>',
+  '            <label><span id="recover-gate-code-label">6-digit code</span>',
+  '              <input type="text" id="recover-gate-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>',
+  '            <label><span data-i18n="auth.newPassword">New password</span>',
+  '              <input type="password" id="recover-gate-pass" name="password" autocomplete="new-password"></label>',
+  '            <div class="row">',
+  '              <button type="submit" id="recover-confirm-btn">Set new password</button>',
+  '              <span id="recover-spinner" class="spinner" aria-hidden="true"></span>',
+  '            </div>',
+  '          </form>',
+  '          <p id="recover-gate-error" class="error" role="alert" hidden></p>',
+  '          <p class="small gate-links-row"><a href="#" id="recover-back" data-i18n="auth.backToSignin">← Back to sign in</a></p>',
+  '        </div>',
   '      </section>',
   '    </div>',
   '  </div>',
@@ -606,7 +643,7 @@ const HTML_SYNC_OPS = [
   {
     name: 'insert /css/desktop-sync.css after the gate sheet (rtl.css stays the last ISLAND /css/ sheet)',
     cite: 'v0.1.6 (S217); the modal\'s desktop-owned styles',
-    anchor: `  <link rel="stylesheet" href="/css/desktop-login.css?v=2">`,
+    anchor: `  <link rel="stylesheet" href="/css/desktop-login.css?v=3">`,
     insert: `  <link rel="stylesheet" href="/css/desktop-sync.css?v=1">`,
   },
   {
@@ -1388,6 +1425,54 @@ const HTML_SETTINGS_OPS = [
   },
 ]
 
+// ---------------------------------------------------------------------------
+// The v0.1.69 additions — THE HOME-ENTRY ROUND (the owner's report, the day
+// after R1: "I tried even Hibana V1.68 only opens Kanban ... I can't access
+// the full hibana in windows"). The R1 island is deliberately chrome-less
+// (§3.2 strips nav.js — the board never had a rail), and every organic exit
+// the board did carry was deliberately intercepted (the /projects.html links
+// → the create dialog), so a signed-in user landed on the board with ZERO
+// working links to the rest of the app — the full web was embedded and
+// proven (the S10 87/87 online battery) but unreachable by mouse. This round
+// closes the gap with the smallest honest affordance: a LABELED Dashboard
+// link as the toolbar row's FIRST action (the web rail's own first item is
+// Dashboard), pointing at /app — the web's own authed dashboard entry
+// (app.ts:449 @ the pin), reached through machinery the probes already
+// proved end-to-end: the click is a plain <a> navigation, the asset-chain
+// router answers it with the F1 handoff (the 302 to the loopback carrying
+// the token), the loopback's gateway proxies the real /app, the web's own
+// nav.js renders the rail ON the dashboard, and every page is one click from
+// there; an expired session meets the sign-in card (the card's ?next restore
+// brings the user back), a dead internet meets the bundled offline page.
+// The label + aria + title ride the PIN'S OWN nav.dashboard key (EN
+// 'Dashboard' / FA 'پیشخوان') via data-i18n — the island's i18n swaps it with
+// zero desktop-owned strings. NO new JS, NO new CSS, NO new file: one HTML op
+// on a PINNED line (the flex-gap span) — the anchor is the row's own grammar
+// (Log out's ghost twin), the row's FIRST action before Sprints.
+// ---------------------------------------------------------------------------
+const HTML_HOME_OPS = [
+  {
+    name: "insert the #db-home-button toolbar link after the flex-gap (the row's FIRST action — before Sprints)",
+    cite: "v0.1.69 (the owner's Kanban-only report); the pin's own nav.dashboard key — a VISIBLE LABELED ghost anchor to /app (the S220 lesson rides anchors too: an icon at the row's edge reads as nothing)",
+    anchor: `<span class="db-flex-gap"></span>`,
+    insert: `      <!-- v0.1.69 (the owner's report: "only opens Kanban ... I can't
+           access the full hibana in windows"): the toolbar's HOME ENTRY — a
+           labeled ghost link to /app (the web's own authed dashboard entry,
+           app.ts:449 @ the pin), the row's FIRST action before Sprints —
+           the web rail's own first item is Dashboard. A plain <a>: the
+           browser's own navigation rides the F1 handoff (the asset-chain
+           Lane D 302 to the loopback → the real gateway page); the web's
+           own rail script renders the rail ON the dashboard and every page is a
+           click from there; an expired session meets the sign-in card (the
+           ?next restore), a dead internet meets the bundled offline page —
+           every shape the S10 87/87 online battery proved. The pin's own
+           nav.dashboard key (EN 'Dashboard' / FA 'پیشخوان') rides label +
+           aria + title; ghost on purpose — the entry is chrome, Sync stays
+           the row's one colored action. -->
+      <a class="btn ghost small" id="db-home-button" href="/app" aria-label="Dashboard" data-i18n-aria-label="nav.dashboard" title="Dashboard" data-i18n-title="nav.dashboard"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span id="db-home-btn-label" data-i18n="nav.dashboard">Dashboard</span></a>`,
+  },
+]
+
 function adaptBoardHtml(html) {
   const lines = html.split('\n')
   const log = []
@@ -1458,8 +1543,10 @@ function adaptBoardHtml(html) {
   // dialog rides the update dialog's OWN go-button id, and the gear button
   // rides the theme toggle's OWN id — inserting after the whole theme element
   // lands the gear BEFORE the logout element (the account zone: Sprints |
-  // Labels | Sync | Refresh | Update | theme | ⚙ | Log out).
-  for (const op of [...HTML_THEME_OPS, ...HTML_SYNC_OPS, ...HTML_LOGOUT_OPS, ...HTML_NEWPROJECT_OPS, ...HTML_REFRESH_OPS, ...HTML_AUDIO_OPS, ...HTML_UPDATE_OPS, ...HTML_SETTINGS_OPS]) {
+  // Labels | Sync | Refresh | Update | theme | ⚙ | Log out); the v0.1.69
+  // home-entry round rides the PINNED flex-gap line — the Dashboard anchor
+  // lands as the row's FIRST action (Dashboard | Sprints | Labels | …).
+  for (const op of [...HTML_THEME_OPS, ...HTML_SYNC_OPS, ...HTML_LOGOUT_OPS, ...HTML_NEWPROJECT_OPS, ...HTML_REFRESH_OPS, ...HTML_AUDIO_OPS, ...HTML_UPDATE_OPS, ...HTML_SETTINGS_OPS, ...HTML_HOME_OPS]) {
     if (op.anchor !== undefined) {
       const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
       if (hits.length !== 1) {
@@ -1521,7 +1608,7 @@ const SPRINT_INSERTS = [
   {
     name: 'insert /css/desktop-login.css after the manrope font sheet (sprint page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=2">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
     position: 'after',
   },
   // The desktop-owned script block — inserted BEFORE devboard.js (the same contract
@@ -2321,6 +2408,58 @@ const DESKTOP_LOGIN_JS = `// desktop-login.js — the login gate controller (GO-
     }
   }
 
+  // ---- the recovery card's OWN strings (0076): EN/FA pairs — the desktop-logout.js
+  // precedent. The pinned island dictionaries predate the web feature's
+  // auth.recover* keys, so the card's new copy cannot ride data-i18n; the labels
+  // that DO exist at the pin (auth.email / auth.newPassword / the link rows) ride
+  // data-i18n and are flipped by i18n.js, while these pairs are flipped here off
+  // html[lang]. ----
+  var RECOVER_STR = {
+    en: {
+      title: 'Recover your password',
+      sub: 'Enter your account email — a 6-digit code arrives within a minute.',
+      emailMe: 'Email me a code',
+      sent: 'Check your inbox — the code expires in 15 minutes.',
+      codeLabel: '6-digit code',
+      setNew: 'Set new password',
+      needEmail: 'Enter your email address.',
+      invalidCode: 'That code is invalid or expired — request a new one.',
+      shortPass: 'Enter a password of at least 8 characters.',
+      tooMany: 'Too many attempts — wait a minute and try again.',
+      emailFailed: 'The recovery email could not be sent — try again in a minute.',
+      notWired: 'The desktop bridge is not wired — restart the app.',
+      unreachable: 'Cannot reach hibana.ir — check your connection and try again.'
+    },
+    fa: {
+      title: 'بازیابی رمز عبور',
+      sub: 'نشانی ایمیل حساب را وارد کنید — کد شش‌رقمی ظرف یک دقیقه ارسال می‌شود.',
+      emailMe: 'کد بازیابی را ایمیل کنید',
+      sent: 'ایمیل خود را بررسی کنید — کد تا ۱۵ دقیقه اعتبار دارد.',
+      codeLabel: 'کد شش‌رقمی',
+      setNew: 'تنظیم رمز عبور جدید',
+      needEmail: 'نشانی ایمیل را وارد کنید.',
+      invalidCode: 'این کد نامعتبر است یا منقضی شده — کد جدید بگیرید.',
+      shortPass: 'رمز عبور دست‌کم ۸ نویسه وارد کنید.',
+      tooMany: 'تلاش‌های بسیار — یک دقیقه صبر کنید و دوباره امتحان کنید.',
+      emailFailed: 'ایمیل بازیابی ارسال نشد — کمی بعد دوباره امتحان کنید.',
+      notWired: 'پل دسکتاپ وصل نیست — برنامه را دوباره باز کنید.',
+      unreachable: 'اتصال به hibana.ir ممکن نیست — اتصال خود را بررسی کنید.'
+    }
+  }
+  function lang() { return document.documentElement.lang === 'fa' ? 'fa' : 'en' }
+  function t(key) { return (RECOVER_STR[lang()] && RECOVER_STR[lang()][key]) || RECOVER_STR.en[key] || key }
+  // Persian digits → ASCII (the web schema's F-M20 contract at 6 digits — an FA
+  // keyboard renders inputmode='numeric' as ۰-۹).
+  function normalizeDigits(str) {
+    var fa = '۰۱۲۳۴۵۶۷۸۹'
+    var out = ''
+    for (var i = 0; i < str.length; i++) {
+      var idx = fa.indexOf(str.charAt(i))
+      out += idx >= 0 ? String(idx) : str.charAt(i)
+    }
+    return out
+  }
+
   function ready(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn)
     else fn()
@@ -2335,7 +2474,49 @@ const DESKTOP_LOGIN_JS = `// desktop-login.js — the login gate controller (GO-
     var spinner = document.getElementById('login-spinner')
     var errEl = document.getElementById('login-error')
     var sub = document.getElementById('login-gate-sub')
+    var head = document.getElementById('login-gate-head')
+    var loginLinks = document.getElementById('login-gate-links')
+    var recoverGate = document.getElementById('recover-gate')
+    var recoverLink = document.getElementById('login-gate-recover')
+    var recoverBack = document.getElementById('recover-back')
+    var reqForm = document.getElementById('recover-request-form')
+    var confForm = document.getElementById('recover-confirm-form')
+    var reqBtn = document.getElementById('recover-request-btn')
+    var confBtn = document.getElementById('recover-confirm-btn')
+    var reqSpinner = document.getElementById('recover-request-spinner')
+    var recSpinner = document.getElementById('recover-spinner')
+    var recEmail = document.getElementById('recover-gate-email')
+    var recCode = document.getElementById('recover-gate-code')
+    var recPass = document.getElementById('recover-gate-pass')
+    var recErr = document.getElementById('recover-gate-error')
+    var recSent = document.getElementById('recover-gate-sent')
+    var recSub = document.getElementById('recover-gate-sub')
+    var recTitle = document.getElementById('recover-gate-title')
+    var recCodeLabel = document.getElementById('recover-gate-code-label')
     if (!gate || !form) return
+
+    // ---- the card swap (0076): the forgot link trades the login card for the
+    // recovery card; the back link restores it. The .auth-split photo panel
+    // stays — only the .auth-form panel's contents swap. ----
+    function showLoginCard() {
+      if (head) head.hidden = false
+      form.hidden = false
+      if (loginLinks) loginLinks.hidden = false
+      if (recoverGate) recoverGate.hidden = true
+      if (errEl) errEl.hidden = true
+      if (recErr) recErr.hidden = true
+    }
+    function showRecoverCard() {
+      if (head) head.hidden = true
+      form.hidden = true
+      if (loginLinks) loginLinks.hidden = true
+      if (recoverGate) recoverGate.hidden = false
+      if (reqForm) reqForm.hidden = false
+      if (confForm) confForm.hidden = true
+      if (errEl) errEl.hidden = true
+      if (recErr) recErr.hidden = true
+      if (recEmail) recEmail.focus()
+    }
 
     var authedAtBoot = document.documentElement.getAttribute('data-desktop-authed') === 'true'
 
@@ -2355,6 +2536,7 @@ const DESKTOP_LOGIN_JS = `// desktop-login.js — the login gate controller (GO-
       if (loginInput) loginInput.value = ''
       if (passInput) passInput.value = ''
       if (loginInput) loginInput.focus()
+      showLoginCard()
     }
 
     // The form is wired even while the gate is hidden — the expiry event can
@@ -2414,6 +2596,116 @@ const DESKTOP_LOGIN_JS = `// desktop-login.js — the login gate controller (GO-
         openGate('expired')
       })
     }
+
+    // ---- the recovery card's wiring (0076 — the OTP channel's desktop half).
+    // The bridge resolves at SUBMIT time (the v0.1.1 parse-time lesson — the
+    // same chain the login form uses); server-shaped failures resolve with a
+    // message the card branches (wrong code vs rate-limited vs provider down),
+    // transport trouble reports the can't-reach line. ----
+    function recBusy(on) {
+      if (reqBtn) reqBtn.disabled = on
+      if (confBtn) confBtn.disabled = on
+      if (reqSpinner) reqSpinner.classList.toggle('busy', on)
+      if (recSpinner) recSpinner.classList.toggle('busy', on)
+    }
+    function recFail(msg) {
+      if (!recErr) return
+      recErr.textContent = msg
+      recErr.hidden = false
+    }
+    function recoverMessage(res) {
+      var code = res && res.code ? String(res.code) : ''
+      if (code === 'invalid_code' || code === 'invalid_input') return t('invalidCode')
+      if (code === 'rate_limited') return t('tooMany')
+      if (code === 'email_failed') return t('emailFailed')
+      return (res && res.message) || t('invalidCode')
+    }
+
+    if (recoverLink) recoverLink.addEventListener('click', function (ev) {
+      ev.preventDefault()
+      showRecoverCard()
+    })
+    if (recoverBack) recoverBack.addEventListener('click', function (ev) {
+      ev.preventDefault()
+      showLoginCard()
+      if (loginInput) loginInput.focus()
+    })
+
+    // Step 1 — request the code (the server's answer is generic either way).
+    if (reqForm) reqForm.addEventListener('submit', function (ev) {
+      ev.preventDefault()
+      if (recErr) recErr.hidden = true
+      var email = recEmail ? String(recEmail.value || '').trim() : ''
+      if (!email) { recFail(t('needEmail')); return }
+      var bridgeRequest = resolveBoundMethod('RecoverRequest')
+      if (!bridgeRequest) { recFail(t('notWired')); return }
+      recBusy(true)
+      bridgeRequest(email).then(function (res) {
+        recBusy(false)
+        if (res && res.ok) {
+          // ONE-STEP confirm (Q3): the request form swaps to the code +
+          // new-password form — code and password submit TOGETHER.
+          if (reqForm) reqForm.hidden = true
+          if (confForm) confForm.hidden = false
+          if (recSent) recSent.textContent = t('sent')
+          if (recCode) recCode.focus()
+          return
+        }
+        recFail(recoverMessage(res))
+      }, function () {
+        recBusy(false)
+        recFail(t('unreachable'))
+      })
+    })
+
+    // Step 2 — the ONE-STEP confirm: code + new password together.
+    if (confForm) confForm.addEventListener('submit', function (ev) {
+      ev.preventDefault()
+      if (recErr) recErr.hidden = true
+      var email = recEmail ? String(recEmail.value || '').trim() : ''
+      var code = normalizeDigits(recCode ? String(recCode.value || '').trim() : '')
+      var password = recPass ? String(recPass.value || '') : ''
+      if (code.length !== 6) { recFail(t('invalidCode')); return }
+      if (password.length < 8) { recFail(t('shortPass')); return }
+      var bridgeConfirm = resolveBoundMethod('RecoverConfirm')
+      if (!bridgeConfirm) { recFail(t('notWired')); return }
+      recBusy(true)
+      bridgeConfirm(email, code, password).then(function (res) {
+        if (res && res.ok) {
+          // Auto-login (Q5): the fresh session is already in the Go jar — the
+          // same chime + reload a sign-in gets (the chime first: the reload
+          // kills the AudioContext).
+          if (window.hibanaAudio && typeof window.hibanaAudio.play === 'function') {
+            window.hibanaAudio.play('login')
+            setTimeout(function () { location.reload() }, 700)
+          } else {
+            location.reload()
+          }
+          return
+        }
+        recBusy(false)
+        recFail(recoverMessage(res))
+      }, function () {
+        recBusy(false)
+        recFail(t('unreachable'))
+      })
+    })
+
+    // EN/FA live localization of the recovery card's own strings (the
+    // desktop-logout.js precedent: html[lang] is owned by i18n.js — relabel on
+    // every flip, at boot and live).
+    function recoverLocalize() {
+      if (recTitle) recTitle.textContent = t('title')
+      if (recSub) recSub.textContent = t('sub')
+      if (reqBtn) reqBtn.textContent = t('emailMe')
+      if (recCodeLabel) recCodeLabel.textContent = t('codeLabel')
+      if (confBtn) confBtn.textContent = t('setNew')
+      if (recSent) recSent.textContent = t('sent')
+    }
+    recoverLocalize()
+    try {
+      new MutationObserver(recoverLocalize).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
+    } catch (e) { /* no observer — the labels stay at the boot language */ }
   })
 })()
 `
@@ -2468,6 +2760,27 @@ html[data-desktop-authed='true'] .login-gate {
    the gate uses its own busy state instead (never the stripped-web class names). */
 .login-gate .spinner.busy {
   display: inline-block;
+}
+
+/* 0076 — the recovery card: the nested .auth-form div inherits quicknotes.css's
+   .auth-form descendants (form grid + label rows) for free; these rules pin the
+   rows the nested depth loses (direct-child margins) + the card's own rhythm. */
+.login-gate #recover-gate {
+  margin-top: 1.25rem;
+}
+.login-gate #recover-gate > p {
+  margin: 0;
+}
+.login-gate #recover-gate .error {
+  margin: 0;
+  white-space: pre-line;
+}
+.login-gate .gate-links-row {
+  margin: 0;
+}
+.login-gate #recover-gate + .gate-links-row,
+.login-gate #login-gate-links {
+  margin-top: 0.5rem;
 }
 `
 
@@ -6322,11 +6635,19 @@ function verifyDist(outDir, fileMap, src) {
   }
   // The login gate (guide §5.5): the markup + both desktop-owned files must be
   // exactly what this script generates — a hand-edit anywhere in the chain fails here.
-  for (const kept of ['id="login-gate"', 'id="login-gate-form"', 'class="auth-split"', 'class="auth-visual"', 'class="auth-form"', 'src="/logo-dark.png"', 'data-i18n="auth.welcomeBack"', 'data-i18n="auth.signIn"', 'rel="icon" type="image/svg+xml" href="/icon.svg"', 'css/desktop-login.css']) {
+  for (const kept of ['id="login-gate"', 'id="login-gate-form"', 'class="auth-split"', 'class="auth-visual"', 'class="auth-form"', 'src="/logo-dark.png"', 'data-i18n="auth.welcomeBack"', 'data-i18n="auth.signIn"', 'rel="icon" type="image/svg+xml" href="/icon.svg"', 'css/desktop-login.css',
+    // 0076 (password recovery): the gate's recovery card rides the same drift control.
+    'id="login-gate-recover"', 'id="recover-gate"', 'id="recover-request-form"', 'id="recover-confirm-form"', 'id="recover-gate-code"', 'id="recover-back"', 'data-i18n="auth.forgotPassword"']) {
     if (!indexHtml.includes(kept)) problems.push('index.html: the login gate is missing "' + kept + '"')
   }
   const loginJs = fileMap['js/desktop-login.js'] || ''
   if (!loginJs.includes('window.__hibanaMe')) problems.push('js/desktop-login.js: the __hibanaMe language hook is missing')
+  // 0076 (password recovery): the recovery card is wired to BOTH Go bindings,
+  // at SUBMIT time (the v0.1.1 lesson), with the EN/FA pair the card localizes live.
+  if (!loginJs.includes("resolveBoundMethod('RecoverRequest')")) problems.push('js/desktop-login.js: the recovery request step must resolve the Go RecoverRequest binding at submit time')
+  if (!loginJs.includes("resolveBoundMethod('RecoverConfirm')")) problems.push('js/desktop-login.js: the recovery confirm step must resolve the Go RecoverConfirm binding at submit time')
+  if (!loginJs.includes('RECOVER_STR')) problems.push('js/desktop-login.js: the recovery card EN/FA string pair is missing')
+  if (!loginJs.includes('بازیابی رمز عبور')) problems.push('js/desktop-login.js: the recovery card FA title is missing')
   if (!loginJs.includes("EventsOn('hibana:auth-required'")) problems.push('js/desktop-login.js: the session-expiry listener is missing')
   if (!loginJs.includes('bridgeLogin(login, password)')) problems.push('js/desktop-login.js: the form is not wired to the Go Login binding')
   if (!loginJs.includes("var bridgeLogin = resolveBoundMethod('Login')")) problems.push('js/desktop-login.js: the bridge must resolve at SUBMIT time (the v0.1.1 parse-time snapshot lesson), not at parse time')
@@ -6678,6 +6999,31 @@ function verifyDist(outDir, fileMap, src) {
   }
   if (!fs.existsSync(path.join(outDir, 'css/desktop-settings.css'))) problems.push('css/desktop-settings.css: missing from dist')
 
+  // (1s9) THE v0.1.69 HOME-ENTRY ROUND (the owner's Kanban-only report the
+  // day after R1): the toolbar must carry a VISIBLE link from the island
+  // board into the online app — a labeled Dashboard anchor as the row's
+  // FIRST action, href /app (the web's authed dashboard entry, app.ts:449 @
+  // the pin), riding the pin's own nav.dashboard key. The round is ONE
+  // pinned-line op; these checks are the re-pin tripwire: a future re-pin
+  // that drops the op fails HERE before a Kanban-only build can ever ship
+  // again (the URL-driven probe battery could never catch this class — it
+  // proves every page works while no link to them exists).
+  {
+    for (const kept of ['id="db-home-button"', 'href="/app"', 'id="db-home-btn-label"', 'data-i18n="nav.dashboard"', 'data-i18n-aria-label="nav.dashboard"', 'data-i18n-title="nav.dashboard"']) {
+      if (!indexHtml.includes(kept)) problems.push('index.html: the v0.1.69 home-entry round is missing "' + kept + '"')
+    }
+    // The link must sit at the row's HEAD: after the flex-gap, BEFORE Sprints.
+    const gapIdx = indexHtml.indexOf('db-flex-gap')
+    const homeIdx = indexHtml.indexOf('id="db-home-button"')
+    const sprintIdx = indexHtml.indexOf('id="db-sprint-link"')
+    if (!(gapIdx !== -1 && homeIdx > gapIdx && sprintIdx > homeIdx)) {
+      problems.push('index.html: the Dashboard link must be the row\'s first action (after the flex-gap, before Sprints) — got gap@' + gapIdx + ', home@' + homeIdx + ', sprints@' + sprintIdx)
+    }
+    // href="/app" must appear exactly ONCE — the affordance is one link, not a
+    // family (a second /app surface would be an unintended new exit).
+    if (count(indexHtml, 'href="/app"') !== 1) problems.push('index.html: expected exactly 1 href="/app" (the home entry), found ' + count(indexHtml, 'href="/app"'))
+  }
+
   // (1s7) THE S237 FOCUS-MODE ROUND: the NEW pure decision core ships in the
   // island (board.html @ the pin carries its own <script> tag — kept verbatim,
   // loading BEFORE devboard.js), the copied board-page.js carries the focus
@@ -6839,6 +7185,13 @@ function verifyDist(outDir, fileMap, src) {
     if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:')) continue
     const clean = ref.replace(/[?#].*$/, '')
     if (clean === '' || clean === '/') continue
+    // v0.1.69 (the home-entry round): /app is NOT a dist asset — it is the web's
+    // own authed dashboard route (app.ts:449 @ the pin), deliberately navigated
+    // through Lane D (the F1 handoff → the loopback → the real gateway page),
+    // exactly like the sign-in card's /signup.html + /reset.html links ride Go
+    // consts outside dist. The one exempted ROUTE href, recorded here so the
+    // no-404 gate keeps catching every genuine missing asset.
+    if (clean === '/app') continue
     if (!fs.existsSync(path.join(outDir, clean))) problems.push('index.html references missing dist file: ' + clean)
   }
   const extractUrl = (frag) => frag.replace(/^url\(\s*['"]?/, '').replace(/['"]?\s*\)$/, '')
@@ -7054,7 +7407,7 @@ function main() {
   for (const line of sprintAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of patchLog) process.stdout.write('  ' + line + '\n')
   process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + icon.svg + web-ref.json\n')
-  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), node --check\n')
+  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), node --check\n')
   process.stdout.write('  checksums: ' + Object.keys(hashes).length + ' files -> ' + path.relative(REPO_ROOT, checksPath) + '\n')
   process.stdout.write('[sync-island] DONE. Island pinned at ' + PIN_REF + ' @ v' + PIN_PACKAGE_VERSION + '.\n')
 }
