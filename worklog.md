@@ -12,6 +12,71 @@
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
 
+## Session S13 — OUTBOX V2: the drain rules, coalescing, the full Kanban route set, and the §14.3 harness (2026-12-07)
+
+**The package (spec §15A S13 + §8.3):** the outbox's v2 drain — the spec's
+push contract verbatim on the S12 shape — plus the coalescing enqueue, the
+Kanban family's complete route set, and the first three §14.3 sync scenarios
+proven against the REAL server. Exit checks met: **scenarios 4, 10, 11 green
+on Kanban entities** (twice consecutively locally; the lane's first CI run
+green).
+
+**What landed:**
+
+1. **The state vocabulary** (decision 52): `pending` / `inflight` / `dead`.
+   No 'held' state (attempts + the loop's backoff derive retry eligibility);
+   'inflight' marks mid-send and store.Open's RequeueInflight sweep replays
+   crash victims at boot (safe — idempotent creates, the S05 contract);
+   'dead' KEEPS its row for the Sync sheet's §8.5 "failed (Retry)" (the v1
+   drop is superseded; the dead-letter test re-pinned to the stronger
+   contract: row kept → dead-only queues no-op → Retry revives → the revived
+   op lands).
+2. **The drain rules** (internal/sync/outbox.go): the §8.3 status table —
+   409 now drops AND SURFACES by name (DrainResult.Surfaced — a drop is a
+   user-visible data event); 5xx dead-letters after 5 as a standing 'dead'
+   row; transport-unknown holds+stops but NEVER dead-letters (decision 53 —
+   offline is not op death); the backoff ladder BackoffDelay 1s→60s+jitter +
+   NextDrainDelay (RateHit → the next 60s window) wired into main.go
+   syncLoop's new adaptive drain timer.
+3. **Coalescing** (store.EnqueueCoalesced — the S15+ Lane B entry point;
+   EnqueueOutbox stays the raw primitive): reorders (and the whole-set
+   categories.set verb) collapse to the last; create→edit→delete of a
+   never-synced item cancels the whole family; consecutive patches merge
+   later-field-wins (explicit null clears; any non-patch op for the same
+   item breaks mergeability; dead rows are never merge targets). Creates
+   are refused at enqueue without the client id in BOTH the column and the
+   payload (the idempotent-replay belt enforced at the write path).
+4. **pathFor — the Kanban family's full route set** (35 entity kinds,
+   table-tested): projects/devtasks/sprints/strategies/tags/categories/
+   archives/screenshot-metadata. The v2 addressing (decision 54): entity_id
+   = the item's canonical id; the parent rides the payload's project_id;
+   composites "taskId:tagId". The screenshot UPLOAD is deliberately
+   unmapped (S25's multipart choreography).
+5. **The §14.3 harness** (internal/sync TestS13SyncScenarios, opt-in via
+   HIBANA_S13_SCENARIOS + HIBANA_S13_SRC): localnode boots the REAL
+   hibana-source and the real engine drains through a fault-injecting
+   proxy — scenario 4's kill-after-commit (Hijacker close after the
+   server's full response), scenario 10's session-kill (direct SQLite
+   DELETE FROM sessions), scenario 11's real-shaped 429/5xx injections +
+   the Retry revive. Every assertion reads the SERVER state back through
+   the real API.
+6. **The CI lane** (desktop.yml `sync-scenarios`): clones hibana-source at
+   the NEW SYNC_REF pin — the load-bearing finding (RECON §15.1): the
+   island pin 53315f85 PREDATES the S04–S06 sync contract (merge-base
+   proves it), so the harness pins the deployed generation (cae1f1f6 =
+   v0.4.1.66). GREEN on its first CI run (47699970061).
+
+**The honest limits:** a server-MINTED 429/5xx against a drained write is
+not verifiable (no mutations rate bucket by design; a healthy localnode
+cannot 500 on demand) — those arms ride the fault proxy's byte-exact
+injections (decision 56). Tags/categories creates are not idempotent
+server-side (the replay 409s duplicate — dropped+surfaced, recoverable);
+recorded for S16 (risk note). No Windows-host verification beyond the green
+CI lanes; hibana-source untouched (desktop-side only).
+
+**Next (S14):** the delta pull + conflicts + sync UI (spec §15A S14) —
+scenarios 1, 3, 5, 6, 7, 13 on Kanban.
+
 ## Session S12 — MIRROR SCHEMA V5: the four offline areas' tables, outbox v2, and the load-bearing v4→v5 upgrade (2026-12-07)
 
 **The package (spec §15A S12 + §8.1):** the mirror schema generation v5 —

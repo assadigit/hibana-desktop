@@ -172,9 +172,13 @@ before the first pull).
 
 ## 7. What S13/S14 still own (out of this document's scope)
 
-The outbox drain rules (§8.3), LWW/conflict handling ("changed on server",
-"Needs your attention" — §8.4), the sync cadence (S7), and the per-item badges.
-The idempotent-create contract the drain relies on (same user + same id → 200 same
+~~The outbox drain rules (§8.3)~~ — **done, S13**: the drain's state vocabulary,
+status rules, coalescing and backoff live in `internal/sync/outbox.go` +
+`internal/store/outbox_v2.go` (the exit checks: scenarios 4, 10, 11 green on the
+real server, `internal/sync` TestS13SyncScenarios). Still open: LWW/conflict
+handling ("changed on server", "Needs your attention" — §8.4, S14), the pull
+engine for THIS endpoint (S14), and the per-item badges. The idempotent-create
+contract the drain relies on (same user + same id → 200 same
 body; foreign id → 409 `id_conflict`; absent id → byte-identical) is specified in
 spec §8.2.2 and pinned by the S05 battery — this endpoint is its read-side
 complement: the create the outbox replays is the create the delta serves.

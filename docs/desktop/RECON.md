@@ -824,10 +824,86 @@ parity walk: the SERVED shape is the contract, and the test walks it.
 
 ---
 
+## §15. The S13 outbox-v2 facts (the SYNC_REF finding, the dead-letter doctrine, the harness recipes)
+
+### 15.1 The island pin does NOT carry the sync contract — SYNC_REF is born
+
+`git merge-base --is-ancestor 5f3e9f14 53315f85` exits NONZERO: the
+S04–S06 server work (idempotent client-id creates, sync_tombstones,
+GET /api/sync/changes — the merge the S06 C3 deployed) is NOT an
+ancestor of the island pin. Two v0.4.1.65s exist in the wild: the
+island's (the S278 Phase-5 close zip ritual, pre-sync-contract) and
+the S06 release lane's cut of the merged branch. The outbox drain
+replays creates against the S05 idempotent contract, so its §14.3
+harness MUST boot the deployed generation — hence desktop.yml's second
+source pin SYNC_REF (cae1f1f6, the OTP release v0.4.1.66, proven on),
+separate from WEB_REF. The twin ritual (deliberate re-pins, recorded
+in PROGRESS decisions) governs both.
+
+### 15.2 The dead-letter doctrine: retention, not deletion
+
+The v1 drain DROPPED dead-lettered rows (queue.js's lesson — the queue
+must not wedge). The v2 vocabulary keeps the row in state 'dead':
+NextOutbox's `WHERE state != 'dead'` is what actually unwedges the
+queue, and the row itself is what spec §8.5's per-item "failed
+(Retry)" badge needs — a Retry button cannot retry a deleted row. The
+engineer's trap this closes: a dead row is standing STATE (the sheet
+lists it across restarts; the round's pending verdict reads it from
+the STORE, not the drain verdict — a row dead-lettered in an earlier
+round must still keep every later round honest), not a round event.
+
+### 15.3 The scenario-harness recipes (for every later §14.3 session)
+
+- **The fault proxy** (internal/sync scenarios_test.go): one handler
+  in front of localnode with per-"METHOD PATH" scripts —
+  killAfterCommit (forward, read the server's FULL response, then
+  Hijacker+Close the CLIENT connection: a real unknown-outcome kill,
+  the exact scenario-4 shape) and injectStatus (the server's exact
+  error bodies: 429 `{"error":"rate_limited"}`, 5xx
+  `{"error":"code<N>"}`). The forward must BUFFER the body (Go then
+  sets Content-Length itself) and strip the cloned Content-Length /
+  hop-by-hop headers — a stale Content-Length over a re-encoded body
+  was the harness's first 400, and it looked exactly like a server
+  bug.
+- **The Origin normalization**: the T6 gate trusts only the server's
+  own origin (or MIRROR_ORIGIN); a proxy-fronted client presents the
+  proxy's. The proxy rewrites Origin/Referer to the upstream's — the
+  same trusted shape the production client presents (its base IS the
+  server).
+- **The session kill** (scenario 10): open the localnode SQLite file
+  directly (the store's own driver + busy_timeout — WAL allows the
+  concurrent writer), `DELETE FROM sessions`, sleep 300ms (the
+  probe-online ritual: an in-flight keep-alive can re-create a row
+  behind you). The relogin hook then re-POSTs /api/auth/login.
+- **Verification reads use RequestFresh** — a conditional GET 304s on
+  an unchanged board and hides the very rows being counted (the
+  harness's second lesson).
+- **The zod UUID gotcha**: `z.string().uuid()` enforces the RFC 4122
+  VARIANT nibble — the 4th group must start with 8/9/a/b. Synthetic
+  test ids like `…-4111-4111-…` are shape-valid but variant-INVALID
+  and the server answers 400 invalid_input with no further detail.
+  Every synthetic id in a create payload needs a valid variant
+  nibble.
+
+### 15.4 The replay-safety inventory (what may replay after unknown outcomes)
+
+Idempotent server-side (safe to replay — the S05 contract, battery
+`client-ids-stamps-s05.test.ts`): projects, devtasks, sprints,
+strategies, and the other areas' creates; re-adds and set-ops are
+idempotent by construction (INSERT OR IGNORE / UPDATE-no-op arms:
+task deps, tag links, project categories set, reorders). NOT
+idempotent: tags and categories create (server uuid(); a replay 409s
+duplicate_tag/duplicate — recoverable, the drain drops + surfaces)
+and the screenshot upload (multipart, S25's lane). The full §8.3
+transport-replay rule is safe for the whole queue because every
+non-idempotent create is either replay-detectable (409) or not yet
+routable.
+
+---
+
 ## Next sections
 
-§15 is whatever S13's outbox-v2 package surfaces. §9 fed S08's F1
-build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded S10's;
-§13 recorded S11's (the harness flakes + the update-path build + the R1
-merge's own facts land here as they surface); §14 recorded S12's.
+§16 is whatever S14's delta-pull package surfaces. §9 fed S08's F1
+build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded
+S10's; §13 recorded S11's; §14 recorded S12's; §15 recorded S13's.
 
