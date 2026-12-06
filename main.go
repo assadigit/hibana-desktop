@@ -999,12 +999,21 @@ func updateLoop(ctx context.Context, bridge *ui.API) {
         }
 }
 
-// syncLoop is the pull cadence (§10): startup + every 5 minutes; each round
-// refreshes the projects list, pulls every mirrored board (304s are one
-// header), and drains the outbox when it has entries. A 401 anywhere in the
-// round means the session died: the bridge is notified (the login card
-// reopens); the next round after a re-login recovers on its own.
+// syncLoop is the pull cadence (§10) + the outbox backoff loop (§8.3): the
+// pull round (startup + every 5 minutes) refreshes the projects list, pulls
+// every mirrored board (304s are one header), and drains the outbox; a drain
+// that ends with held entries arms an ADAPTIVE retry timer — exponential
+// 1s→60s with jitter over the head entry's attempts (BackoffDelay), the next
+// 60s window on a 429 — instead of waiting out the whole pull cadence. A 401
+// anywhere in the round means the session died: the bridge is notified (the
+// login card reopens); the next round after a re-login recovers on its own.
 func syncLoop(ctx context.Context, engine *sync.Engine, bridge *ui.API) {
+        // The adaptive drain timer — armed by round() from the drain verdict;
+        // a plain Reset on an unfired timer is safe (the docs' stale-receive
+        // hazard only exists when the channel already holds a value, which
+        // only this loop drains).
+        drainTimer := time.NewTimer(time.Hour)
+        drainTimer.Stop()
         round := func() {
                 pulled, errs := engine.SyncOnce(ctx)
                 for _, err := range errs {
@@ -1018,19 +1027,33 @@ func syncLoop(ctx context.Context, engine *sync.Engine, bridge *ui.API) {
                 if err != nil {
                         log.Printf("hibana sync: drain: %v", err)
                 }
-                if res.Done > 0 || res.Dropped > 0 || res.Held > 0 {
-                        log.Printf("hibana sync: round done (boards pulled: %d, outbox done/dropped/held: %d/%d/%d)", pulled, res.Done, res.Dropped, res.Held)
+                if res.Done > 0 || res.Dropped > 0 || res.Held > 0 || res.Dead > 0 {
+                        log.Printf("hibana sync: round done (boards pulled: %d, outbox done/dropped/held/dead: %d/%d/%d/%d)", pulled, res.Done, res.Dropped, res.Held, res.Dead)
+                }
+                // The §8.3 backoff: a round that left work held arms the next
+                // drain early (the ladder), never faster than the verdicts say.
+                if d := engine.NextDrainDelay(ctx, res); d > 0 {
+                        drainTimer.Reset(d)
                 }
         }
         round() // startup pull
-        t := time.NewTicker(pullEvery)
-        defer t.Stop()
+        pullTicker := time.NewTicker(pullEvery)
+        defer pullTicker.Stop()
         for {
                 select {
                 case <-ctx.Done():
                         return
-                case <-t.C:
+                case <-pullTicker.C:
                         round()
+                case <-drainTimer.C:
+                        if res, err := engine.Drain(ctx); err == nil {
+                                if res.Done > 0 || res.Held > 0 || res.Dead > 0 {
+                                        log.Printf("hibana sync: backoff drain (done/held/dead: %d/%d/%d)", res.Done, res.Held, res.Dead)
+                                }
+                                if d := engine.NextDrainDelay(ctx, res); d > 0 {
+                                        drainTimer.Reset(d)
+                                }
+                        }
                 }
         }
 }

@@ -320,14 +320,15 @@ func TestDrainDeadLetterAfterFive(t *testing.T) {
         enqueue(t, st, "PATCH", "devtask.patch", "t1", `{"title":"x"}`)
         ctx := context.Background()
         // "5xx retry ≤5 then dead-letter": rounds 1-4 hold the entry (attempts
-        // 1-4); the FIFTH round's failure hits the Dead() verdict (attempts=5)
-        // and drops it — the queue never sees a sixth round.
+        // 1-4); the FIFTH round's failure hits the ceiling and the row turns
+        // 'dead' — KEPT (the Sync sheet's Retry needs it), skipped by the drain,
+        // so the queue never sees a sixth attempt.
         for i := 1; i <= store.OutboxMaxAttempts-1; i++ {
                 res, err := eng.Drain(ctx)
                 if err != nil {
                         t.Fatalf("drain %d: %v", i, err)
                 }
-                if res.Held != 1 || res.Dropped != 0 {
+                if res.Held != 1 || res.Dropped != 0 || res.Dead != 0 {
                         t.Fatalf("round %d should hold, got %+v", i, res)
                 }
         }
@@ -335,16 +336,40 @@ func TestDrainDeadLetterAfterFive(t *testing.T) {
         if err != nil {
                 t.Fatalf("final drain: %v", err)
         }
-        if res.Dropped != 1 {
-                t.Fatalf("want dead-letter drop on round %d, got %+v", store.OutboxMaxAttempts, res)
+        if res.Dead != 1 || res.Dropped != 0 {
+                t.Fatalf("want dead-letter verdict on round %d, got %+v", store.OutboxMaxAttempts, res)
+        }
+        if len(res.DeadOps) != 1 || res.DeadOps[0] != "devtask.patch t1" {
+                t.Fatalf("the dead op must be NAMED: %v", res.DeadOps)
+        }
+        if n, _ := st.OutboxLen(ctx); n != 1 {
+                t.Fatalf("the dead row must STAY for the sheet's Retry, has %d", n)
+        }
+        // The dead row never drains: NextOutbox skips it — a round on a
+        // dead-only queue is a clean no-op.
+        res, err = eng.Drain(ctx)
+        if err != nil || res.Dead != 0 || res.Held != 0 || res.Done != 0 {
+                t.Fatalf("dead-only queue drain should no-op: %v %+v", err, res)
+        }
+        // Retry revives it (the sheet's Retry button): attempts reset, state
+        // pending — and with the server healthy again the next round lands it.
+        rows, err := st.ListOutbox(ctx, store.OutboxStateDead)
+        if err != nil || len(rows) != 1 {
+                t.Fatalf("list dead: %v %d", err, len(rows))
+        }
+        if err := st.RetryOutbox(ctx, rows[0].Seq); err != nil {
+                t.Fatalf("retry: %v", err)
+        }
+        delete(f.statuses, "/api/devtasks/t1")
+        res, err = eng.Drain(ctx)
+        if err != nil {
+                t.Fatalf("post-retry drain: %v", err)
+        }
+        if res.Done != 1 {
+                t.Fatalf("the revived op must land, got %+v", res)
         }
         if n, _ := st.OutboxLen(ctx); n != 0 {
-                t.Fatalf("dead-lettered entry must leave the queue, has %d", n)
-        }
-        // A sixth round on the empty queue is a clean no-op.
-        res, err = eng.Drain(ctx)
-        if err != nil || res.Dropped != 0 || res.Held != 0 {
-                t.Fatalf("empty-queue drain should no-op: %v %+v", err, res)
+                t.Fatalf("queue must be empty after the retry landed, has %d", n)
         }
 }
 
@@ -384,8 +409,18 @@ func TestDrainUnknownEntityDeadLetters(t *testing.T) {
         if err != nil {
                 t.Fatalf("drain: %v", err)
         }
-        if res.Dropped != 1 || res.Stopped {
+        // Unroutable = a programming error in the enqueue path: dead-lettered
+        // loudly (kept as a 'dead' row, named in DeadOps/Surfaced) + the round
+        // CONTINUES so the queue cannot wedge on it.
+        if res.Dead != 1 || res.Dropped != 0 || res.Stopped {
                 t.Fatalf("unknown entity should dead-letter + continue, got %+v", res)
+        }
+        rows, err := st.ListOutbox(context.Background(), store.OutboxStateDead)
+        if err != nil || len(rows) != 1 || rows[0].Entity != "bogus.entity" {
+                t.Fatalf("the dead row must stay + carry its scars: %v %+v", err, rows)
+        }
+        if rows[0].LastError == nil || *rows[0].LastError == "" {
+                t.Fatalf("the dead row's last_error must name the unroutable entity")
         }
 }
 

@@ -134,8 +134,10 @@ func TestSyncRoundUploadsQueuedOps(t *testing.T) {
 	ctx := context.Background()
 
 	// One queued mutation: the drain must land it and the upload step must
-	// say the count — the honest "N change(s) uploaded".
-	if err := st.EnqueueOutbox(ctx, store.OutboxOp{Op: "POST", Entity: "devtask.create", EntityID: "p1", Payload: `{"title":"x"}`}); err != nil {
+	// say the count — the honest "N change(s) uploaded". The v2 enqueue
+	// convention (S13): entity_id = the item's CLIENT id, the parent scope
+	// rides the payload's project_id.
+	if err := st.EnqueueOutbox(ctx, store.OutboxOp{Op: "POST", Entity: "devtask.create", EntityID: "t1", ClientID: "t1", Payload: `{"id":"t1","project_id":"p1","title":"x"}`}); err != nil {
 		t.Fatalf("enqueue: %v", err)
 	}
 	var c collect
@@ -165,8 +167,9 @@ func TestSyncRoundPendingNamesHeldOpsNeverLost(t *testing.T) {
 	defer done()
 	ctx := context.Background()
 
-	// A held op: a 429 stops the drain round, the entry STAYS queued.
-	if err := st.EnqueueOutbox(ctx, store.OutboxOp{Op: "POST", Entity: "devtask.create", EntityID: "p1", Payload: `{"title":"x"}`}); err != nil {
+	// A held op: a 429 stops the drain round, the entry STAYS queued (the v2
+	// enqueue convention: entity_id = the client id, project_id in payload).
+	if err := st.EnqueueOutbox(ctx, store.OutboxOp{Op: "POST", Entity: "devtask.create", EntityID: "t1", ClientID: "t1", Payload: `{"id":"t1","project_id":"p1","title":"x"}`}); err != nil {
 		t.Fatalf("enqueue: %v", err)
 	}
 	f.statuses["/api/projects/p1/devtasks"] = 429
@@ -182,7 +185,7 @@ func TestSyncRoundPendingNamesHeldOpsNeverLost(t *testing.T) {
 		t.Fatalf("outcome = %+v, want pending", out)
 	}
 	if !strings.Contains(out.Message, "1 change(s) are still uploading") ||
-		!strings.Contains(out.Message, "devtask.create p1") ||
+		!strings.Contains(out.Message, "devtask.create t1") ||
 		!strings.Contains(out.Message, "will not vanish") {
 		t.Fatalf("the pending message must name the held op + the never-lost note: %q", out.Message)
 	}

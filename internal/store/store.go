@@ -61,6 +61,13 @@ func Open(path string) (*Store, error) {
 		db.Close()
 		return nil, err
 	}
+	// The outbox crash sweep (S13): a row left 'inflight' by a killed process
+	// has an unknown outcome — replaying is safe now (idempotent creates, the
+	// S05 server contract), so boot requeues every one back to 'pending'.
+	if _, err := s.RequeueInflight(context.Background()); err != nil {
+		db.Close()
+		return nil, err
+	}
 	return s, nil
 }
 

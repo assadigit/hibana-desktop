@@ -866,18 +866,17 @@ func (s *Store) EnqueueOutbox(ctx context.Context, op OutboxOp) error {
 	return nil
 }
 
-// NextOutbox returns the oldest queued entry (FIFO by seq). The v2 outbox's
-// completion is still DELETION (DropOutbox), so every row still standing is
-// work — including dead-lettered ones (attempts ≥ OutboxMaxAttempts), which
-// stay visible here until the sync engine decides to drop or retry them. The
-// state column exists for the S13 drain vocabulary; nothing sets a non-pending
-// state yet, so no filter would change today's behavior and none is applied
-// (the drain semantics stay byte-identical to the v1 engine's).
+// NextOutbox returns the oldest queued entry (FIFO by seq), skipping
+// dead-lettered rows (state 'dead' — S13's vocabulary: they stand in the
+// table for the Sync sheet's Retry but never drain, so the queue cannot
+// wedge on one). Every other standing row is work — including held entries
+// (attempts > 0, still 'pending': retry eligibility is the loop's backoff
+// call, not a row state).
 func (s *Store) NextOutbox(ctx context.Context) (*OutboxEntry, bool, error) {
 	var e OutboxEntry
 	err := s.db.QueryRowContext(ctx,
 		`SELECT seq, entity, op, entity_id, client_id, payload, base_updated_at, attempts, last_error, created_at, state
-                 FROM outbox ORDER BY seq ASC LIMIT 1`,
+                 FROM outbox WHERE state != ? ORDER BY seq ASC LIMIT 1`, OutboxStateDead,
 	).Scan(&e.Seq, &e.Entity, &e.Op, &e.EntityID, &e.ClientID, &e.Payload, &e.BaseUpdatedAt,
 		&e.Attempts, &e.LastError, &e.CreatedAt, &e.State)
 	if errors.Is(err, sql.ErrNoRows) {
