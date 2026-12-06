@@ -12,6 +12,78 @@
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
 
+## Session S12 — MIRROR SCHEMA V5: the four offline areas' tables, outbox v2, and the load-bearing v4→v5 upgrade (2026-12-07)
+
+**The package (spec §15A S12 + §8.1):** the mirror schema generation v5 —
+everything the unified sync engine (S13–S14) and the offline lanes (S15+)
+will write against, in ONE numbered idempotent forward-only migration
+(version 5, matching the spec's "mirror schema v5" vocabulary; decision 49).
+
+1. **The nine mirrored tables** (`sadhana_tasks`, `sadhana_tags`,
+   `sadhana_updates`, `sadhana_recur_history`, `sadhana_quadrant_names`,
+   `quick_notes`, `note_folders`, `vault_notes`, `spark_folders`) — columns,
+   types, defaults and CHECK constraints VERBATIM from hibana-source's
+   current migrations (every later column-adding migration folded in at its
+   natural position). **The verbatim claim is mechanical, not eyeballed**: a
+   throwaway script applied the server's 75 migrations to one SQLite and the
+   mirror's v1–v5 consts to another, then compared PRAGMA table_info + every
+   CHECK clause — all nine tables IDENTICAL (RECON §14.1; the ritual for
+   every future change). FK clauses dropped (decision 48): users is never
+   mirrored, and parent FKs would make the delta's set-application
+   order-sensitive — integrity is the pull's whole-set semantics.
+   `sadhana_reminder_logs` NOT mirrored (spec §8.1: server-only).
+2. **The quadrant order's mirror home** — `sync_state_markers` (the local
+   table), shaped exactly as the delta's pseudo-row (SYNC.md §5: marker PK +
+   updated_at + quadrant_order, migration 0026's DEFAULT '1,3,2,4'
+   verbatim). `GetSadhanaQuadrantOrder` returns the 0026 default before the
+   first pull (decision 50).
+3. **Outbox v2** — the spec's exact column set (seq, entity, op, entity_id,
+   client_id, payload, base_updated_at, attempts, last_error, created_at,
+   state) via an in-place rebuild that carries every queued v1 row over
+   (id→entity_id, idempotency_key→client_id, base_updated_at NULL, state
+   'pending'). Real v4 files' outboxes are empty (RECON §1.4) but the
+   migration preserves rows anyway — proven with three queued v1 rows in the
+   upgrade test. The drain runs the v1-era rules byte-identically on the new
+   shape; the state vocabulary is S13's (no CHECK ahead of it — decision 50).
+4. **conflicts / media_cache / sync_state** — "Needs your attention"
+   (local_payload for Restore-as-new + the resolution columns), the LRU
+   accounting for S25's 500 MB cap, and the per-scope pull bookkeeping
+   (cursor/server_time/etag/success).
+5. **The DAOs** (`dao_v5.go`): delta upserts for the four delta-able tables;
+   whole-set replaces (one tx, DELETE-all + INSERT — single-account semantics
+   that also sweep orphans) for the whole families, with the foreign-user
+   loud-check where the set carries user_id; conflicts add/list/resolve;
+   media put/get(touch)/delete/total; sync-state get/upsert;
+   Enqueue→EnqueueOutbox; ResetAccount wipes the v5 tables (media FILES are
+   S25's lane, noted).
+
+**The exit checks, both green:** the store tests pass, and
+`TestUpgradeV4SnapshotKeepsAllKanbanData` builds a REAL v4 snapshot (the
+v1–v4 DDL through the same runner + v4-era writes + three queued v1-shaped
+outbox rows), migrates it via the production Open(), and verifies EVERY
+Kanban row survived (row-by-row), the outbox carried into the v2 shape
+FIFO-intact (the failed row's scars kept), AUTOINCREMENT survives (the
+fresh enqueue mints seq 4), and the v4-era write paths still work on the
+upgraded file. `TestV5MirrorCoversDeltaAllowLists` adds the drift gate
+(decision 51): the nine tables' columns are pinned EXACTLY to
+delta-collections.ts's served allow-lists — a future server migration
+changing a mirrored table fails this test before the pull lands.
+
+**Verification:** health check first (CI green at e898c20 + the main-push
+lanes incl. the PW-H probe rerun; vet linux+windows; `go test -race ./...`
+12/12 + root; island checksum gate OK — pin 53315f85 UNCHANGED; the Go SDK
+re-provisioned to /tmp/go-sdk). At the package head `e441733`: the same
+battery + `go test ./internal/store/` green. The Windows CI lane ran on the
+pushed head (run 47692521289, the established post-R1 flow).
+
+**Honest limits:** desktop-side only (hibana-source untouched — no source
+worklog row this session); nothing user-visible ships until R2 (S18). The
+OTP web-side deploy state was checked per instruction (Changelogs row 284:
+LIVE at prod, schema 76, v0.4.1.66) and recorded, not acted on.
+
+**Next (S13):** Outbox v2 — the drain rules (§8.3), coalescing, client ids,
+pathFor for every entity; sync scenarios 4, 10, 11 green on Kanban.
+
 ## PW-H — THE HOME-ENTRY HOTFIX: the island board gains its first link into the full app (2026-12-06)
 
 **The trigger (the owner's report, the morning after R1):** "I tried even

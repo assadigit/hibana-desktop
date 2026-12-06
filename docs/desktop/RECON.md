@@ -777,10 +777,57 @@ transcript — nothing else will ever tell you where it died.
 
 ---
 
+## §14. The S12 mirror-schema-v5 facts (the verbatim proof, the FK doctrine, the drift gate)
+
+### 14.1 The verbatim proof is mechanical, not eyeballed
+
+The nine mirrored tables' DDL was verified by a throwaway script, not by
+reading: the server's 75 migrations (0001–0076, the 0007 gap) applied to
+one in-memory SQLite, the mirror's v1–v5 consts to another, then PRAGMA
+table_info + the sqlite_master CHECK clauses compared per table — ALL NINE
+IDENTICAL on (name, type, notnull, default, pk) and on every CHECK
+constraint, plus the quadrant-order default matching migration 0026
+byte-for-byte. This is the ritual for every future mirror-schema change:
+never eyeball DDL against DDL again.
+
+### 14.2 The FK doctrine, decided and bounded
+
+The nine tables drop every FK clause (decision 48): users is never
+mirrored, and the parent FKs would make the delta's set-application
+order-sensitive (a note_folders child can arrive before its parent in the
+id-ordered walk). The bounded consequence: rows orphaned by a tombstone
+linger at most ONE pull cycle (the whole-set replaces DELETE-all + INSERT
+the fresh truth, sweeping orphans by construction). S14's tombstone apply
+relies on this, not on FK CASCADE.
+
+### 14.3 The real-v4-snapshot recipe (for every future mirror migration)
+
+TestUpgradeV4SnapshotKeepsAllKanbanData builds the v4 file the honest way:
+the v1–v4 migration SQL applied through the SAME applyMigration runner
+(the migrations slice is version-filtered, never duplicated), then data
+written through the v4-era DAO calls (ReplaceBoard/UpsertArchives/
+UpsertScreenshot/SetMeta) plus raw SQL for the v1-shaped outbox and grace
+rows, then the production Open() migrates it. Any future mirror migration
+MUST extend this pattern (build the v(n−1) file, migrate, verify every row
+survives) — real users hold those files; the upgrade is load-bearing.
+
+### 14.4 The delta allow-list drift gate (a new guard class)
+
+TestV5MirrorCoversDeltaAllowLists pins the nine tables' column sets
+EXACTLY to delta-collections.ts's served allow-lists. The failure mode it
+forecloses: a future server migration adds a column to a mirrored table
+(the server deploys, the desktop pulls) and the upsert row carries a key
+the mirror's INSERT never lists — the column would be SILENTLY DROPPED,
+every pull. With the gate, the store test fails the moment the desktop
+syncs a source tree whose allow-lists drifted. Same principle as the
+parity walk: the SERVED shape is the contract, and the test walks it.
+
+---
+
 ## Next sections
 
-§14 is whatever S12's mirror-schema package surfaces. §9 fed S08's F1
+§15 is whatever S13's outbox-v2 package surfaces. §9 fed S08's F1
 build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded S10's;
 §13 recorded S11's (the harness flakes + the update-path build + the R1
-merge's own facts land here as they surface).
+merge's own facts land here as they surface); §14 recorded S12's.
 

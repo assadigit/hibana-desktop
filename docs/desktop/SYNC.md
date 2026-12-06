@@ -156,6 +156,13 @@ served WHOLE on every todo pull — apply both together whenever the marker's
 Clock-skew backward moves of the stamp are absorbed by the client-side 5-second
 overlap; there is no max() guard on the server (deliberate, S05's risk note).
 
+**The mirror home (S12):** the local `sync_state_markers` table
+(`internal/store`, mirror schema v5) stores the served pseudo-row verbatim
+(marker PK + updated_at + quadrant_order, migration 0026's DEFAULT '1,3,2,4'
+carried into the local DDL); the S14 pull engine whole-set-replaces the served
+row into it, and `GetSadhanaQuadrantOrder` reads the order (the 0026 default
+before the first pull).
+
 ## 6. Fallback (spec §8.2.5) and versioning
 
 - **404 → full pulls:** if the endpoint answers 404 (older deploy), the engine
