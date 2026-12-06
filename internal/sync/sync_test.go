@@ -67,6 +67,15 @@ func (f *syncFake) handler() http.Handler {
                         _, _ = w.Write([]byte(body))
                         return
                 }
+                if r.Method == http.MethodGet || r.Method == http.MethodHead {
+                        // The real server 404s unknown GET routes — the S14
+                        // delta pull's fallback signal (an old deploy has no
+                        // /api/sync/changes). Writes keep the ok default the
+                        // drain tests ride (the outbox writes hit real routes).
+                        w.WriteHeader(http.StatusNotFound)
+                        _, _ = w.Write([]byte(`{"error":"code404"}`))
+                        return
+                }
                 _, _ = w.Write([]byte(`{"ok":true}`))
         })
         return mux

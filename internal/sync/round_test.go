@@ -72,7 +72,7 @@ func TestSyncRoundHappyPathChoreographyAndOrder(t *testing.T) {
 		"upload:active:",
 		"upload:done:no pending changes — everything is already saved live",
 		"sync:active:",
-		"sync:done:1 board(s) updated · 1 project(s) · 1 board(s) checked",
+		"sync:done:1 row(s) updated from the cloud · 1 project(s) · 1 board(s) checked",
 	}
 	if len(c.events) != len(want) {
 		t.Fatalf("emitted %d events, want %d:\n  %v", len(c.events), len(want), c.events)
@@ -189,7 +189,7 @@ func TestSyncRoundPendingNamesHeldOpsNeverLost(t *testing.T) {
 		!strings.Contains(out.Message, "will not vanish") {
 		t.Fatalf("the pending message must name the held op + the never-lost note: %q", out.Message)
 	}
-	if !c.has("sync:done:every board already current · 0 project(s) · 0 board(s) checked") {
+	if !c.has("sync:done:everything already current · 0 project(s) · 0 board(s) checked") {
 		t.Fatalf("the sync step must still complete (the boards were checked): %v", c.events)
 	}
 	n, err := st.OutboxLen(ctx)
@@ -292,7 +292,7 @@ func TestSyncRoundPulledZeroMeansScreenAlreadyCurrent(t *testing.T) {
 	if out.Pulled != 0 {
 		t.Fatalf("pulled = %d, want 0 (nothing moved — the ok panel must not claim updates)", out.Pulled)
 	}
-	if !c.has("sync:done:every board already current · 0 project(s) · 0 board(s) checked") {
+	if !c.has("sync:done:everything already current · 0 project(s) · 0 board(s) checked") {
 		t.Fatalf("the all-current fact must name itself honestly: %v", c.events)
 	}
 }

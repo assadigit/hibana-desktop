@@ -1,0 +1,455 @@
+package store
+
+// The delta-apply battery (S14): SYNC.md §3's page semantics + §4's
+// tombstone rules + spec §8.4's merge rules, each pinned against a real
+// mirror through ApplyDeltaPage — the same transaction the pull engine
+// drives. Pages are hand-built wire shapes (map[string]any rows, exactly
+// what json.Unmarshal produces off GET /api/sync/changes).
+
+import (
+	"context"
+	"path/filepath"
+	"testing"
+)
+
+func openDeltaTestStore(t *testing.T) *Store {
+	t.Helper()
+	s, err := Open(filepath.Join(t.TempDir(), "mirror.db"))
+	if err != nil {
+		t.Fatalf("store.Open: %v", err)
+	}
+	t.Cleanup(func() { _ = s.Close() })
+	return s
+}
+
+// upsertPage builds one page with a single collection's rows.
+func upsertPage(table string, rows ...map[string]any) DeltaPage {
+	return DeltaPage{Upserts: map[string][]map[string]any{table: rows}}
+}
+
+func taskRow(id, project, title, updatedAt string) map[string]any {
+	return map[string]any{
+		"id": id, "project_id": project, "title": title, "status": "idea",
+		"priority": "medium", "category_id": nil, "sprint_id": nil, "sort_order": float64(0),
+		"created_at": "2026-01-01T00:00:00.000Z", "done_at": nil, "start_at": nil,
+		"end_at": nil, "search_tags": "", "updated_at": updatedAt, "due_at": nil, "due_origin_at": nil,
+	}
+}
+
+func projectRow(id, updatedAt string) map[string]any {
+	return map[string]any{
+		"id": id, "user_id": "u1", "title": "P " + id, "description": "", "type": "personal",
+		"status": "operational", "sort_order": float64(0), "latest_note": "",
+		"progress_percent": nil, "archived_state": nil, "client_name": nil, "due_date": nil,
+		"reminders_enabled": float64(0), "folder_id": nil, "logo_path": nil, "cover_shot_id": nil,
+		"pinned_at": nil, "created_at": "2026-01-01T00:00:00.000Z", "updated_at": updatedAt, "deleted_at": nil,
+	}
+}
+
+func TestApplyDeltaUpsertsAndWholeSets(t *testing.T) {
+	ctx := context.Background()
+	s := openDeltaTestStore(t)
+
+	page := DeltaPage{
+		Upserts: map[string][]map[string]any{
+			"projects":  {projectRow("p1", "2026-01-02T00:00:00.000Z")},
+			"dev_tasks": {taskRow("t1", "p1", "hello", "2026-01-03T00:00:00.000Z")},
+			"tags": {
+				{"id": "g1", "user_id": "u1", "name": "green", "color": "#0f0", "usage_count": float64(1), "created_at": "2026-01-01T00:00:00.000Z"},
+			},
+			"project_tags":      {{"project_id": "p1", "tag_id": "g1"}},
+			"dev_task_tags":     {{"task_id": "t1", "tag_id": "g1"}},
+			"dev_task_deps":     {},
+			"project_archives":  {},
+			"screenshots":       {},
+			"categories":        {},
+			"project_categories": {},
+		},
+	}
+	res, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-04T00:00:00.000Z", page, true)
+	if err != nil {
+		t.Fatalf("apply: %v", err)
+	}
+	if res.Upserted != 2 || res.SetsReplaced != 8 || res.SetRows != 3 {
+		t.Fatalf("apply result = %+v", res)
+	}
+	// The watermark landed (final page): the apply's own transaction.
+	st, ok, err := s.GetSyncState(ctx, "kanban")
+	if err != nil || !ok || st.Cursor == nil || *st.Cursor != "2026-01-04T00:00:00.000Z" {
+		t.Fatalf("watermark after final page: %+v ok=%v err=%v", st, ok, err)
+	}
+
+	// Idempotency: the same page again lands without error and duplicates nothing.
+	if _, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-04T00:00:00.000Z", page, true); err != nil {
+		t.Fatalf("re-apply: %v", err)
+	}
+	if n, _ := s.CountRows(ctx, "projects"); n != 1 {
+		t.Fatalf("projects = %d, want 1 (idempotent)", n)
+	}
+	if n, _ := s.CountRows(ctx, "project_tags"); n != 1 {
+		t.Fatalf("project_tags = %d, want 1", n)
+	}
+
+	// An EMPTY whole set is still a served set: replace with nothing.
+	empty := DeltaPage{Upserts: map[string][]map[string]any{"project_tags": {}}}
+	if _, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-05T00:00:00.000Z", empty, true); err != nil {
+		t.Fatalf("empty set apply: %v", err)
+	}
+	if n, _ := s.CountRows(ctx, "project_tags"); n != 0 {
+		t.Fatalf("project_tags after empty set = %d, want 0", n)
+	}
+}
+
+func TestApplyDeltaWatermarkOnlyOnFinalPage(t *testing.T) {
+	ctx := context.Background()
+	s := openDeltaTestStore(t)
+
+	page := upsertPage("projects", projectRow("p1", "2026-01-02T00:00:00.000Z"))
+	if _, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-04T00:00:00.000Z", page, false); err != nil {
+		t.Fatalf("non-final apply: %v", err)
+	}
+	if _, ok, _ := s.GetSyncState(ctx, "kanban"); ok {
+		t.Fatal("a non-final page must NOT advance the watermark (SYNC.md §3)")
+	}
+	// The rows DID land (pages are applied one transaction each); only the
+	// cursor waits for the final page.
+	if n, _ := s.CountRows(ctx, "projects"); n != 1 {
+		t.Fatalf("projects = %d, want 1 (the page itself applied)", n)
+	}
+	if _, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-06T00:00:00.000Z", DeltaPage{}, true); err != nil {
+		t.Fatalf("final apply: %v", err)
+	}
+	st, ok, _ := s.GetSyncState(ctx, "kanban")
+	if !ok || st.Cursor == nil || *st.Cursor != "2026-01-06T00:00:00.000Z" {
+		t.Fatalf("watermark after final page: %+v", st)
+	}
+}
+
+func TestApplyDeltaMergeRules(t *testing.T) {
+	ctx := context.Background()
+	s := openDeltaTestStore(t)
+
+	// The local world: a task the user edited offline (a queued patch).
+	seedPage := DeltaPage{Upserts: map[string][]map[string]any{
+		"projects":  {projectRow("p1", "2026-01-01T00:00:00.000Z")},
+		"dev_tasks": {taskRow("t1", "p1", "local edit", "2026-01-02T00:00:00.000Z")},
+	}}
+	if _, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-02T00:00:00.000Z", seedPage, true); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	if err := s.EnqueueOutbox(ctx, OutboxOp{
+		Op: "PATCH", Entity: "devtask.patch", EntityID: "t1",
+		Payload: `{"title":"local edit"}`, BaseUpdatedAt: "2026-01-02T00:00:00.000Z",
+	}); err != nil {
+		t.Fatalf("enqueue: %v", err)
+	}
+
+	// (1) The server row is OLDER or equal: the LOCAL row stands (LWW — the
+	// local edit is newer than the server's truth).
+	older := DeltaPage{Upserts: map[string][]map[string]any{
+		"dev_tasks": {taskRow("t1", "p1", "stale server title", "2026-01-02T00:00:00.000Z")},
+	}}
+	res, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-03T00:00:00.000Z", older, false)
+	if err != nil {
+		t.Fatalf("older apply: %v", err)
+	}
+	if res.SkippedDirty != 1 || res.Upserted != 0 {
+		t.Fatalf("the stale server row must be skipped: %+v", res)
+	}
+	var title string
+	_ = s.db.QueryRowContext(ctx, `SELECT title FROM dev_tasks WHERE id = 't1'`).Scan(&title)
+	if title != "local edit" {
+		t.Fatalf("local row overwritten: %q", title)
+	}
+
+	// (2) The server row is NEWER (updated_at past base_updated_at): rebase —
+	// the fresh row lands with the local patch re-applied on top, and the
+	// item is flagged "changed on server" (spec §8.4/S5).
+	newer := DeltaPage{Upserts: map[string][]map[string]any{
+		"dev_tasks": {taskRow("t1", "p1", "server title", "2026-01-05T00:00:00.000Z")},
+	}}
+	res, err = s.ApplyDeltaPage(ctx, "kanban", "2026-01-06T00:00:00.000Z", newer, false)
+	if err != nil {
+		t.Fatalf("newer apply: %v", err)
+	}
+	if res.Upserted != 1 || len(res.ChangedOnServer) != 1 || res.ChangedOnServer[0] != "dev_tasks t1" {
+		t.Fatalf("the rebase must flag changed-on-server: %+v", res)
+	}
+	_ = s.db.QueryRowContext(ctx, `SELECT title, status FROM dev_tasks WHERE id = 't1'`).Scan(&title, new(string))
+	if title != "local edit" {
+		t.Fatalf("the local patch must win the rebased row's field: %q", title)
+	}
+
+	// The queued op still stands (it is unsynced work; the drain owns it).
+	rows, _ := s.ListOutbox(ctx, OutboxStatePending)
+	if len(rows) != 1 {
+		t.Fatalf("the queued patch must survive the pull: %+v", rows)
+	}
+}
+
+func TestApplyDeltaTombstoneSequencing(t *testing.T) {
+	ctx := context.Background()
+	s := openDeltaTestStore(t)
+
+	seed := DeltaPage{Upserts: map[string][]map[string]any{
+		"projects": {projectRow("p1", "2026-01-01T00:00:00.000Z")},
+		"dev_tasks": {
+			taskRow("t1", "p1", "one", "2026-01-02T00:00:00.000Z"),
+			taskRow("t2", "p1", "two", "2026-01-02T00:00:00.000Z"),
+		},
+		"tags": {
+			{"id": "g1", "user_id": "u1", "name": "green", "color": "#0f0", "usage_count": float64(1), "created_at": "2026-01-01T00:00:00.000Z"},
+		},
+		"dev_task_tags": {{"task_id": "t1", "tag_id": "g1"}},
+	}}
+	if _, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-02T00:00:00.000Z", seed, true); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+
+	// (1) A hard-delete tombstone removes the row AND its children.
+	tomb := DeltaPage{Tombstones: []DeltaTombstone{
+		{Entity: "dev_task", EntityID: "t1", DeletedAt: "2026-01-05T00:00:00.000Z"},
+	}}
+	res, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-06T00:00:00.000Z", tomb, true)
+	if err != nil {
+		t.Fatalf("tombstone apply: %v", err)
+	}
+	if res.Deleted != 1 {
+		t.Fatalf("the task must be deleted: %+v", res)
+	}
+	if n, _ := s.CountRows(ctx, "dev_task_tags"); n != 0 {
+		t.Fatalf("the deleted task's tag links must sweep: %d", n)
+	}
+	if n, _ := s.CountRows(ctx, "dev_tasks"); n != 1 {
+		t.Fatalf("dev_tasks = %d, want 1", n)
+	}
+
+	// (2) Newer-upsert-wins: an upsert of t2 riding the SAME page as its
+	// tombstone (updated_at >= deleted_at — a restore) keeps the row.
+	restore := DeltaPage{
+		Upserts: map[string][]map[string]any{
+			"dev_tasks": {taskRow("t2", "p1", "two", "2026-01-07T00:00:00.000Z")},
+		},
+		Tombstones: []DeltaTombstone{
+			{Entity: "dev_task", EntityID: "t2", DeletedAt: "2026-01-06T30:00:00.000Z"},
+		},
+	}
+	res, err = s.ApplyDeltaPage(ctx, "kanban", "2026-01-08T00:00:00.000Z", restore, true)
+	if err != nil {
+		t.Fatalf("restore apply: %v", err)
+	}
+	if res.Deleted != 0 || res.Upserted != 1 {
+		t.Fatalf("the newer upsert must win: %+v", res)
+	}
+	if n, _ := s.CountRows(ctx, "dev_tasks"); n != 1 {
+		t.Fatalf("dev_tasks = %d, want 1 (the restore survived)", n)
+	}
+
+	// (3) The soft-delete echo: a row whose own deleted_at equals the
+	// tombstone's stamp STAYS (the trash view owns it — SYNC.md §4).
+	soft := upsertPage("projects", map[string]any{
+		"id": "p2", "user_id": "u1", "title": "P p2", "description": "", "type": "personal",
+		"status": "operational", "sort_order": float64(0), "latest_note": "",
+		"progress_percent": nil, "archived_state": nil, "client_name": nil, "due_date": nil,
+		"reminders_enabled": float64(0), "folder_id": nil, "logo_path": nil, "cover_shot_id": nil,
+		"pinned_at": nil, "created_at": "2026-01-01T00:00:00.000Z", "updated_at": "2026-01-06T00:00:00.000Z",
+		"deleted_at": "2026-01-06T00:00:00.000Z",
+	})
+	if _, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-06T00:00:00.000Z", soft, false); err != nil {
+		t.Fatalf("soft-delete seed: %v", err)
+	}
+	echo := DeltaPage{Tombstones: []DeltaTombstone{
+		{Entity: "project", EntityID: "p2", DeletedAt: "2026-01-06T00:00:00.000Z"},
+	}}
+	res, err = s.ApplyDeltaPage(ctx, "kanban", "2026-01-07T00:00:00.000Z", echo, true)
+	if err != nil {
+		t.Fatalf("echo apply: %v", err)
+	}
+	if res.Deleted != 0 {
+		t.Fatalf("the soft-delete's own echo must keep the row (trash view): %+v", res)
+	}
+	var deletedAt *string
+	_ = s.db.QueryRowContext(ctx, `SELECT deleted_at FROM projects WHERE id = 'p2'`).Scan(&deletedAt)
+	if deletedAt == nil {
+		t.Fatal("the soft-deleted project row must stay with its deleted_at")
+	}
+
+	// (4) Unmirrored entities are ignored (not scope-filtered — SYNC.md §4).
+	noise := DeltaPage{Tombstones: []DeltaTombstone{
+		{Entity: "backlog_doc", EntityID: "x1", DeletedAt: "2026-01-07T00:00:00.000Z"},
+		{Entity: "mcp_session", EntityID: "x2", DeletedAt: "2026-01-07T00:00:00.000Z"},
+	}}
+	if _, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-07T00:00:00.000Z", noise, true); err != nil {
+		t.Fatalf("noise apply: %v", err)
+	}
+
+	// (5) A project tombstone sweeps the project's whole family.
+	fam := DeltaPage{Tombstones: []DeltaTombstone{
+		{Entity: "project", EntityID: "p1", DeletedAt: "2026-01-09T00:00:00.000Z"},
+	}}
+	if _, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-09T00:00:00.000Z", fam, true); err != nil {
+		t.Fatalf("project sweep: %v", err)
+	}
+	// p1's rows are gone; p2 (the soft-deleted echo case) legitimately stays.
+	for _, q := range []struct{ want, sql string }{
+		{"p1 gone", `SELECT COUNT(*) FROM projects WHERE id = 'p1'`},
+		{"p1's tasks gone", `SELECT COUNT(*) FROM dev_tasks WHERE project_id = 'p1'`},
+		{"p1's tag links gone", `SELECT COUNT(*) FROM dev_task_tags WHERE task_id IN (SELECT id FROM dev_tasks WHERE project_id = 'p1')`},
+	} {
+		var n int
+		if err := s.db.QueryRowContext(ctx, q.sql).Scan(&n); err != nil || n != 0 {
+			t.Fatalf("%s: %d (err %v)", q.want, n, err)
+		}
+	}
+}
+
+func TestApplyDeltaDeleteVsEditConflict(t *testing.T) {
+	ctx := context.Background()
+	s := openDeltaTestStore(t)
+
+	seed := DeltaPage{Upserts: map[string][]map[string]any{
+		"projects":  {projectRow("p1", "2026-01-01T00:00:00.000Z")},
+		"dev_tasks": {taskRow("t1", "p1", "edit me", "2026-01-02T00:00:00.000Z")},
+	}}
+	if _, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-02T00:00:00.000Z", seed, true); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	if err := s.EnqueueOutbox(ctx, OutboxOp{
+		Op: "PATCH", Entity: "devtask.patch", EntityID: "t1",
+		Payload: `{"title":"my local edit"}`, BaseUpdatedAt: "2026-01-02T00:00:00.000Z",
+	}); err != nil {
+		t.Fatalf("enqueue: %v", err)
+	}
+
+	// The server hard-deletes the task while the local edit is queued.
+	tomb := DeltaPage{Tombstones: []DeltaTombstone{
+		{Entity: "dev_task", EntityID: "t1", DeletedAt: "2026-01-05T00:00:00.000Z"},
+	}}
+	res, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-06T00:00:00.000Z", tomb, true)
+	if err != nil {
+		t.Fatalf("conflict apply: %v", err)
+	}
+	if res.Deleted != 0 || len(res.Conflicts) != 1 || res.Conflicts[0] != "dev_task t1" {
+		t.Fatalf("the delete-vs-edit must record a conflict, not a delete: %+v", res)
+	}
+	// The local copy stays (Restore-as-new re-creates from it) and carries a
+	// serializable payload; the moot patch op is gone.
+	var title string
+	if err := s.db.QueryRowContext(ctx, `SELECT title FROM dev_tasks WHERE id = 't1'`).Scan(&title); err != nil || title != "edit me" {
+		t.Fatalf("the local row must survive the conflict: %q (%v)", title, err)
+	}
+	conflicts, _ := s.ListConflicts(ctx)
+	if len(conflicts) != 1 || conflicts[0].Entity != "dev_task" || conflicts[0].EntityID != "t1" ||
+		conflicts[0].Reason != "deleted_on_server" || conflicts[0].LocalPayload == "" {
+		t.Fatalf("the conflicts row: %+v", conflicts)
+	}
+	if rows, _ := s.ListOutbox(ctx, OutboxStatePending); len(rows) != 0 {
+		t.Fatalf("the moot patch op must be dropped: %+v", rows)
+	}
+
+	// The dedupe: the same tombstone again (the overlap window re-serving it)
+	// must not stack a second row.
+	if _, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-06T00:00:00.000Z", tomb, true); err != nil {
+		t.Fatalf("re-apply: %v", err)
+	}
+	if conflicts, _ = s.ListConflicts(ctx); len(conflicts) != 1 {
+		t.Fatalf("conflicts = %d, want 1 (deduped)", len(conflicts))
+	}
+}
+
+func TestWholeSetPreservesRowsWithQueuedOps(t *testing.T) {
+	ctx := context.Background()
+	s := openDeltaTestStore(t)
+
+	seed := DeltaPage{Upserts: map[string][]map[string]any{
+		"tags": {
+			{"id": "g1", "user_id": "u1", "name": "green", "color": "#0f0", "usage_count": float64(1), "created_at": "2026-01-01T00:00:00.000Z"},
+			{"id": "g2", "user_id": "u1", "name": "blue", "color": "#00f", "usage_count": float64(0), "created_at": "2026-01-01T00:00:00.000Z"},
+		},
+	}}
+	if _, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-02T00:00:00.000Z", seed, true); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	// A queued rename of g2 (the family "tag" addresses tags rows).
+	if err := s.EnqueueOutbox(ctx, OutboxOp{
+		Op: "PATCH", Entity: "tag.patch", EntityID: "g2",
+		Payload: `{"name":"renamed locally"}`, BaseUpdatedAt: "2026-01-02T00:00:00.000Z",
+	}); err != nil {
+		t.Fatalf("enqueue: %v", err)
+	}
+
+	// The whole set arrives WITHOUT g2 (deleted server-side): g2 is kept (an
+	// unsynced op owns it — §8.4's "never overwrite"), g1 is replaced.
+	next := DeltaPage{Upserts: map[string][]map[string]any{
+		"tags": {
+			{"id": "g1", "user_id": "u1", "name": "GREEN!", "color": "#0f0", "usage_count": float64(3), "created_at": "2026-01-01T00:00:00.000Z"},
+		},
+	}}
+	res, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-03T00:00:00.000Z", next, true)
+	if err != nil {
+		t.Fatalf("apply: %v", err)
+	}
+	_ = res
+	var name string
+	if err := s.db.QueryRowContext(ctx, `SELECT name FROM tags WHERE id = 'g2'`).Scan(&name); err != nil || name != "blue" {
+		t.Fatalf("the dirty tag must be preserved: %q (%v)", name, err)
+	}
+	if err := s.db.QueryRowContext(ctx, `SELECT name FROM tags WHERE id = 'g1'`).Scan(&name); err != nil || name != "GREEN!" {
+		t.Fatalf("the clean tag must be replaced: %q (%v)", name, err)
+	}
+}
+
+func TestTrashAgingSweepsOldSoftDeletes(t *testing.T) {
+	ctx := context.Background()
+	s := openDeltaTestStore(t)
+
+	old := "2026-01-01T00:00:00.000Z" // ancient in test time (aging cutoff = now − 7d)
+	stale := map[string]any{
+		"id": "k1", "user_id": "u1", "quadrant": float64(1), "title": "gone", "emoji": "📌",
+		"done": float64(0), "pinned": float64(0), "position": float64(0), "progress": "untouched",
+		"note": "", "recurring": float64(0), "recur_config": "",
+		"deleted_at": old, "created_at": old, "updated_at": old,
+	}
+	fresh := map[string]any{
+		"id": "k2", "user_id": "u1", "quadrant": float64(1), "title": "fresh trash", "emoji": "📌",
+		"done": float64(0), "pinned": float64(0), "position": float64(0), "progress": "untouched",
+		"note": "", "recurring": float64(0), "recur_config": "",
+		"deleted_at": "2099-01-01T00:00:00.000Z", "created_at": "2099-01-01T00:00:00.000Z", "updated_at": "2099-01-01T00:00:00.000Z",
+	}
+	page := DeltaPage{Upserts: map[string][]map[string]any{"sadhana_tasks": {stale, fresh}}}
+	res, err := s.ApplyDeltaPage(ctx, "todo", "2026-01-02T00:00:00.000Z", page, true)
+	if err != nil {
+		t.Fatalf("apply: %v", err)
+	}
+	if res.TrashAgedOut != 1 {
+		t.Fatalf("the 7-day-old trash row must be swept: %+v", res)
+	}
+	var n int
+	_ = s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM sadhana_tasks`).Scan(&n)
+	if n != 1 {
+		t.Fatalf("sadhana_tasks = %d, want 1 (the fresh trash stays)", n)
+	}
+}
+
+func TestSyncStateETagRoundTrip(t *testing.T) {
+	ctx := context.Background()
+	s := openDeltaTestStore(t)
+
+	if _, err := s.ApplyDeltaPage(ctx, "kanban", "2026-01-02T00:00:00.000Z", DeltaPage{}, true); err != nil {
+		t.Fatalf("seed watermark: %v", err)
+	}
+	if err := s.SetSyncStateETag(ctx, "kanban", `W/"abc"`); err != nil {
+		t.Fatalf("SetSyncStateETag: %v", err)
+	}
+	st, ok, err := s.GetSyncState(ctx, "kanban")
+	if err != nil || !ok {
+		t.Fatalf("GetSyncState: ok=%v err=%v", ok, err)
+	}
+	if st.LastETag == nil || *st.LastETag != `W/"abc"` {
+		t.Fatalf("last_etag = %+v", st)
+	}
+	// The etag write never moves the cursor (the apply's watermark stands).
+	if st.Cursor == nil || *st.Cursor != "2026-01-02T00:00:00.000Z" {
+		t.Fatalf("cursor moved: %+v", st)
+	}
+}

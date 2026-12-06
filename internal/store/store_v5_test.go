@@ -111,6 +111,8 @@ func TestMirrorV5SchemaFromEmptyDB(t *testing.T) {
 	exactColumns(t, s, "media_cache", []string{"key", "path", "bytes", "mime_type", "last_used_at"})
 	exactColumns(t, s, "sync_state", []string{"scope", "cursor", "last_server_time", "last_etag", "last_success_at"})
 	exactColumns(t, s, "sync_state_markers", []string{"marker", "updated_at", "quadrant_order"})
+	// v6: the project_tags home (SYNC.md §2's kanban whole-table family).
+	exactColumns(t, s, "project_tags", []string{"project_id", "tag_id"})
 
 	// v4's tables are untouched by v5 (keep every existing mirror table).
 	for _, tbl := range []string{
@@ -136,8 +138,8 @@ func TestMirrorV5SchemaFromEmptyDB(t *testing.T) {
 		versions = append(versions, v)
 	}
 	rows.Close()
-	if fmt.Sprint(versions) != fmt.Sprint([]int{1, 2, 3, 4, 5}) {
-		t.Fatalf("applied versions = %v, want [1 2 3 4 5]", versions)
+	if fmt.Sprint(versions) != fmt.Sprint([]int{1, 2, 3, 4, 5, 6}) {
+		t.Fatalf("applied versions = %v, want [1 2 3 4 5 6]", versions)
 	}
 }
 
@@ -226,10 +228,10 @@ func TestUpgradeV4SnapshotKeepsAllKanbanData(t *testing.T) {
 	}
 	defer s5.Close() //nolint:errcheck // test teardown
 
-	// (a) The bookkeeping: exactly [1 2 3 4 5].
+	// (a) The bookkeeping: exactly [1 2 3 4 5 6].
 	var n int
-	if err := s5.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 5 {
-		t.Fatalf("versions after upgrade = %d (err %v), want 5", n, err)
+	if err := s5.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 6 {
+		t.Fatalf("versions after upgrade = %d (err %v), want 6", n, err)
 	}
 
 	// (b) ALL Kanban data survived, row by row.
@@ -379,29 +381,126 @@ func mustLen(t *testing.T, s *Store) int {
 // then applyMigration per version, each in its own transaction). This is the
 // REAL v4 snapshot: same DDL, same application path, same WAL pragmas.
 func openV4Snapshot(t *testing.T, path string) *Store {
+	return openSnapshotAtVersion(t, path, 4)
+}
+
+// openSnapshotAtVersion is the §14.3 v(n−1) recipe's builder generalized:
+// the exact schema a mirror that stopped at maxVersion carries, applied by
+// the same runner the app used. The v(n) upgrade tests open one, write
+// v(n−1)-era rows, then run the production Open() and verify everything
+// survives.
+func openSnapshotAtVersion(t *testing.T, path string, maxVersion int) *Store {
 	t.Helper()
 	dsn := path + "?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)"
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
-		t.Fatalf("open v4 snapshot: %v", err)
+		t.Fatalf("open v%d snapshot: %v", maxVersion, err)
 	}
 	s := &Store{db: db}
 	ctx := context.Background()
 	if _, err := db.ExecContext(ctx, migrationsTableDDL); err != nil {
 		db.Close()
-		t.Fatalf("v4 bookkeeping: %v", err)
+		t.Fatalf("v%d bookkeeping: %v", maxVersion, err)
 	}
 	for _, m := range migrations {
-		if m.version > 4 {
+		if m.version > maxVersion {
 			break
 		}
 		if err := s.applyMigration(ctx, m); err != nil {
 			db.Close()
-			t.Fatalf("v4 apply v%d: %v", m.version, err)
+			t.Fatalf("v%d apply v%d: %v", maxVersion, m.version, err)
 		}
 	}
 	t.Cleanup(func() { _ = db.Close() }) // safety net if the test forgets
 	return s
+}
+
+// 2b. THE v5→v6 UPGRADE (the §14.3 recipe extended): a real v5 mirror (the
+// S12 shape every fresh S14 boot could hold — the nine tables + outbox v2 +
+// the local-only tables, with data) migrates to v6 by exactly one additive
+// CREATE: every v5 row survives, and project_tags is born EMPTY (a fresh
+// home for the delta's whole-set family — nothing is invented).
+func TestUpgradeV5SnapshotKeepsAllData(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "mirror.db")
+
+	s5 := openSnapshotAtVersion(t, path, 5)
+	defer s5.Close() //nolint:errcheck // test teardown
+
+	// v5-era writes: one project, one tag + link, one To-do card, the
+	// quadrant marker, one queued outbox v2 row, one conflict row.
+	const pid = "p-v5"
+	if err := s5.UpsertProject(ctx, Project{
+		ID: pid, UserID: "u1", Title: "S14 era", Type: "personal", Status: "operational",
+		SortOrder: 2, LatestNote: "note", RemindersEnabled: 1,
+		CreatedAt: "2026-12-01T00:00:00.000Z", UpdatedAt: "2026-12-02T00:00:00.000Z",
+	}); err != nil {
+		t.Fatalf("v5 UpsertProject: %v", err)
+	}
+	if err := s5.UpsertSadhanaTask(ctx, SadhanaTask{
+		ID: "k1", UserID: "u1", Quadrant: 2, Title: "v5 task", Emoji: "📌",
+		Done: 0, Pinned: 1, Position: 3, Progress: "untouched",
+		CreatedAt: "2026-12-01T00:00:00.000Z", UpdatedAt: "2026-12-01T00:00:00.000Z",
+	}); err != nil {
+		t.Fatalf("v5 UpsertSadhanaTask: %v", err)
+	}
+	if err := s5.UpsertSyncState(ctx, SyncStateRow{
+		Scope: "kanban", Cursor: ptr("2026-12-01T00:00:00.000Z"),
+		LastServerTime: ptr("2026-12-01T00:00:00.000Z"), LastETag: ptr(`W/"v5"`),
+	}); err != nil {
+		t.Fatalf("v5 UpsertSyncState: %v", err)
+	}
+	if err := s5.EnqueueOutbox(ctx, OutboxOp{
+		Op: "PATCH", Entity: "devtask.patch", EntityID: "t1",
+		Payload: `{"title":"queued"}`, BaseUpdatedAt: "2026-12-02T00:00:00.000Z",
+	}); err != nil {
+		t.Fatalf("v5 EnqueueOutbox: %v", err)
+	}
+	if _, err := s5.AddConflict(ctx, "dev_task", "t1", "deleted_on_server", `{"title":"local"}`, ptr("2026-12-02T00:00:00.000Z")); err != nil {
+		t.Fatalf("v5 AddConflict: %v", err)
+	}
+
+	// The production Open() migrates v5 → v6 in place.
+	s6, err := Open(path)
+	if err != nil {
+		t.Fatalf("reopen v5 snapshot → v6: %v", err)
+	}
+	defer s6.Close() //nolint:errcheck // test teardown
+
+	// (a) The bookkeeping: exactly [1 2 3 4 5 6].
+	var n int
+	if err := s6.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 6 {
+		t.Fatalf("versions after upgrade = %d (err %v), want 6", n, err)
+	}
+
+	// (b) Every v5 row survived.
+	var title, cursor, etag string
+	if err := s6.db.QueryRowContext(ctx, `SELECT title FROM projects WHERE id = ?`, pid).Scan(&title); err != nil || title != "S14 era" {
+		t.Fatalf("project row after upgrade: %q (err %v)", title, err)
+	}
+	var kTitle string
+	if err := s6.db.QueryRowContext(ctx, `SELECT title FROM sadhana_tasks WHERE id = 'k1'`).Scan(&kTitle); err != nil || kTitle != "v5 task" {
+		t.Fatalf("sadhana row after upgrade: %q (err %v)", kTitle, err)
+	}
+	if err := s6.db.QueryRowContext(ctx,
+		`SELECT cursor, last_etag FROM sync_state WHERE scope = 'kanban'`).Scan(&cursor, &etag); err != nil || cursor != "2026-12-01T00:00:00.000Z" || etag != `W/"v5"` {
+		t.Fatalf("sync_state after upgrade: %q %q (err %v)", cursor, etag, err)
+	}
+	rows, _ := s6.ListOutbox(ctx, OutboxStatePending)
+	if len(rows) != 1 || rows[0].EntityID != "t1" || rows[0].BaseUpdatedAt == nil || *rows[0].BaseUpdatedAt != "2026-12-02T00:00:00.000Z" {
+		t.Fatalf("outbox row after upgrade: %+v", rows)
+	}
+	conflicts, _ := s6.ListConflicts(ctx)
+	if len(conflicts) != 1 || conflicts[0].EntityID != "t1" {
+		t.Fatalf("conflict row after upgrade: %+v", conflicts)
+	}
+
+	// (c) project_tags is born EMPTY — a fresh home, nothing invented.
+	var pt int
+	if err := s6.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM project_tags`).Scan(&pt); err != nil || pt != 0 {
+		t.Fatalf("project_tags after upgrade = %d rows (err %v), want 0", pt, err)
+	}
+	exactColumns(t, s6, "project_tags", []string{"project_id", "tag_id"})
 }
 
 // 3. The delta column allow-lists (the drift gate): every column

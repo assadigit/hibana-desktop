@@ -40,12 +40,16 @@ type migration struct {
 //	     payload, base_updated_at, attempts, last_error, created_at, state —
 //	     every queued v1 row carried over), and the local-only conflicts /
 //	     media_cache / sync_state tables (schema.go's mirrorSchemaV5).
+//	v6 — S14: the project_tags mirror home (SYNC.md §2's kanban whole-table
+//	     family, decision 26 — the delta pull's apply target; schema.go's
+//	     mirrorSchemaV6). Additive only.
 var migrations = []migration{
 	{version: 1, sql: mirrorSchemaV1},
 	{version: 2, sql: localSchemaV2},
 	{version: 3, sql: mirrorSchemaV3},
 	{version: 4, sql: mirrorSchemaV4},
 	{version: 5, sql: mirrorSchemaV5},
+	{version: 6, sql: mirrorSchemaV6},
 }
 
 // migrationsTableDDL is the local bookkeeping table (see migrations above).

@@ -472,3 +472,28 @@ CREATE TABLE sync_state (
   last_success_at TEXT
 );
 `
+
+// mirrorSchemaV6 is the S14 addition the delta pull needs: the project_tags
+// mirror home. SYNC.md §2 serves project_tags as a KANBAN-scope whole-table
+// family (decision 26: the port's local-first Lane B must rebuild GET
+// /api/projects' inline tags:[...] shape OFFLINE — the attach/detach stamp
+// says only WHEN a project's tags moved, this link set says WHAT they are),
+// and the S12 mirror never had the table (the v4-era switcher re-read tags
+// live through the bridge, so no local home existed). The pull engine applies
+// the served whole set here; the shape follows the server's link table
+// (project_id + tag_id, composite PK) with FKs dropped per the decision-48
+// doctrine (link tables are whole-set replaced — integrity is the set's
+// semantics, not insert-time FKs; a replace in one transaction with
+// defer_foreign_keys ON would also be order-sensitive against projects rows
+// arriving in the same page).
+//
+// This is the ONLY v6 change — additive, forward-only, no rebuild of any
+// existing table (the §14.3 recipe: a real v5 file migrates by one CREATE).
+const mirrorSchemaV6 = `
+CREATE TABLE project_tags (
+  project_id TEXT NOT NULL,
+  tag_id TEXT NOT NULL,
+  PRIMARY KEY (project_id, tag_id)
+);
+CREATE INDEX idx_mirror_project_tags_tag ON project_tags(tag_id);
+`
