@@ -433,3 +433,107 @@
   inline-size: 1.15rem;
   block-size: 1.15rem;
 }
+
+/* S14 (spec §8.5) — THE QUIET STATUS LINE: "Everything is saved" / "N
+   change(s) waiting to send" / "Offline — changes are saved on this
+   computer". A muted, fixed-height span beside the sync actions: the row
+   slot is reserved (min-block-size matches the twin buttons) so text
+   changes NEVER shift the toolbar layout. Logical properties only — RTL
+   mirrors for free. */
+.db-sync-line {
+  display: inline-block;
+  min-block-size: 2.35rem;
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.25;
+  padding-inline: 0.5rem;
+  max-inline-size: 26ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* S14 (spec §8.5) — THE SYNC DETAILS (the sheet's data sections): the last
+   sync line, the per-area counts, the NAMED held ops, the dead ops with
+   their Retry, and the "Needs your attention" conflicts with Restore as
+   new / Discard. Quiet, muted, stackable under the step rows — the sheet
+   never competes with the round's choreography (it sits under the panel). */
+.db-sync-details {
+  display: grid;
+  gap: 0.6rem;
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--border);
+  text-align: start;
+}
+.db-sync-details[hidden] { display: none; }
+.db-sync-details-title {
+  font-size: 0.92rem;
+  margin: 0;
+}
+.db-sync-last {
+  margin: 0;
+}
+.db-sync-areas {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+.db-sync-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+.db-sync-area-name { font-weight: 600; }
+.db-sync-section {
+  display: grid;
+  gap: 0.35rem;
+}
+.db-sync-section[hidden] { display: none; }
+.db-sync-section-title {
+  font-size: 0.85rem;
+  margin: 0;
+  margin-block-start: 0.35rem;
+}
+.db-sync-ops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.db-sync-op {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+.db-sync-op-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.db-sync-op .muted {
+  flex: 1 1 12ch;
+  overflow-wrap: anywhere;
+}
+.db-sync-op-actions {
+  margin-inline-start: auto;
+  display: inline-flex;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+}
+.db-sync-op-actions .btn { block-size: auto; }
+
+/* The dead list's Retry + the conflict actions paint in the app's own
+   button grammar (base.css) — nothing new, just placement. Dark follows
+   the variables for free. */
+@media (prefers-reduced-motion: reduce) {
+  /* The sheet is static text — nothing moves; the guard is explicit for
+     parity with the modal's own reduced-motion rules. */
+  .db-sync-details * { animation: none !important; transition: none !important; }
+}

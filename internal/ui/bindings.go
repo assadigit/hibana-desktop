@@ -140,6 +140,9 @@ type API struct {
 	syncBusy atomic.Bool
 	syncRun  func(ctx context.Context, emit hibanasync.Emit) (hibanasync.RoundOutcome, error)
 	syncEmit func(step, state, detail string)
+	// S14: the sheet's engine (SyncStatus / RetryOutboxOp /
+	// ResolveConflictAction ride it — one engine, one truth). See sync.go.
+	syncEngine *hibanasync.Engine
 
 	// THE UPLOAD ROUND (guide §5.4 — the M4 ask, the owner's dogfood:
 	// "it doesn't show whether it was successful or not"): the progress

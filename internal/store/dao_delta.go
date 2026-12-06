@@ -642,3 +642,33 @@ func anyArgs(ss []string) []any {
 	}
 	return out
 }
+
+// CountSparks counts the ideas (projects carrying status='spark' — the
+// Ideas area's row count for the Sync sheet).
+func (s *Store) CountSparks(ctx context.Context) (int64, error) {
+	var n int64
+	if err := s.db.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM projects WHERE status = 'spark'`).Scan(&n); err != nil {
+		return 0, fmt.Errorf("store: count sparks: %w", err)
+	}
+	return n, nil
+}
+
+// CountLiveProjects counts the non-deleted mirror projects (the switcher's
+// count for the Sync sheet).
+func (s *Store) CountLiveProjects(ctx context.Context) (int64, error) {
+	var n int64
+	if err := s.db.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM projects WHERE deleted_at IS NULL`).Scan(&n); err != nil {
+		return 0, fmt.Errorf("store: count live projects: %w", err)
+	}
+	return n, nil
+}
+
+// RawQueryRow is the scenario harness's read-only one-row accessor: it scans
+// one SELECT's first row into dest (sql.ErrNoRows flows back to the caller).
+// The harness asserts mirror truth with ad-hoc probes; production reads go
+// through the typed DAOs (never this).
+func (s *Store) RawQueryRow(ctx context.Context, query string, args []any, dest ...any) error {
+	return s.db.QueryRowContext(ctx, query, args...).Scan(dest...)
+}

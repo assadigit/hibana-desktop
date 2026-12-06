@@ -122,3 +122,16 @@ func (s *Store) applyMigration(ctx context.Context, m migration) error {
 	}
 	return tx.Commit()
 }
+
+// MigrationSQL returns one version's script — the §14.3 v(n−1) builders
+// outside this package (the sync-scenario harness's v4-snapshot arm)
+// reconstruct a historical schema with it, applied by the same statements
+// this runner owns. ok is false for unknown versions.
+func MigrationSQL(version int) (string, bool) {
+	for _, m := range migrations {
+		if m.version == version {
+			return m.sql, true
+		}
+	}
+	return "", false
+}

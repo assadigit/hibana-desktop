@@ -644,7 +644,7 @@ const HTML_SYNC_OPS = [
     name: 'insert /css/desktop-sync.css after the gate sheet (rtl.css stays the last ISLAND /css/ sheet)',
     cite: 'v0.1.6 (S217); the modal\'s desktop-owned styles',
     anchor: `  <link rel="stylesheet" href="/css/desktop-login.css?v=3">`,
-    insert: `  <link rel="stylesheet" href="/css/desktop-sync.css?v=1">`,
+    insert: `  <link rel="stylesheet" href="/css/desktop-sync.css?v=2">`,
   },
   {
     name: 'insert /js/desktop-sync.js after desktop-login.js',
@@ -705,6 +705,32 @@ const HTML_SYNC_OPS = [
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
         <div><strong id="db-sync-panel-title">Everything synced</strong><p class="small muted" id="db-sync-panel-body"></p></div>
       </div>
+      <!-- S14 (spec §8.5) — THE SYNC DETAILS: the sheet's data sections.
+           js/desktop-sync.js paints them from the Go SyncStatus binding on
+           open, after every round, and after every action: the last sync
+           time, the per-area counts, the NAMED held operations (they are
+           queued and will not vanish), the dead operations with their
+           Retry, and the "Needs your attention" conflicts — items deleted
+           on the server while edited here — with Restore as new (a fresh
+           copy re-created from the local edit) and Discard. -->
+      <section class="db-sync-details" id="db-sync-details" hidden>
+        <h3 class="db-sync-details-title" id="db-sync-details-title">Sync details</h3>
+        <p class="small muted db-sync-last" id="db-sync-last"></p>
+        <div class="db-sync-areas" id="db-sync-areas"></div>
+        <div class="db-sync-section" id="db-sync-held" hidden>
+          <h4 class="db-sync-section-title" id="db-sync-held-title">Waiting to send</h4>
+          <p class="small muted" id="db-sync-held-note"></p>
+          <ul class="db-sync-ops" id="db-sync-held-list"></ul>
+        </div>
+        <div class="db-sync-section" id="db-sync-dead" hidden>
+          <h4 class="db-sync-section-title" id="db-sync-dead-title">Couldn't sync</h4>
+          <ul class="db-sync-ops" id="db-sync-dead-list"></ul>
+        </div>
+        <div class="db-sync-section" id="db-sync-conflicts" hidden>
+          <h4 class="db-sync-section-title" id="db-sync-conflicts-title">Needs your attention</h4>
+          <ul class="db-sync-ops" id="db-sync-conflicts-list"></ul>
+        </div>
+      </section>
       <div class="db-sync-actions">
         <button type="button" class="btn ghost small" id="db-sync-close">Close</button>
         <button type="button" class="btn small" id="db-sync-retry" hidden>Try again</button>
@@ -739,6 +765,18 @@ const HTML_SYNC_OPS = [
            the label + aria are desktop-localized (no pin i18n key exists). -->
       <button type="button" class="small db-sync-cta" id="db-sync-button" aria-label="Sync now" title="Sync now"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg><span id="db-sync-btn-label">Sync</span></button>`,
   },
+  {
+    // S14 (spec §8.5): the quiet status line beside the Sync button —
+    // "Everything is saved" / "N change(s) waiting to send" / "Offline —
+    // changes are saved on this computer". Fixed-height (no layout shift),
+    // muted, aria-live=off (a quiet line, not an announcer — the badge
+    // round owns announcements). The REFRESH pill's op anchors the sync CTA
+    // line and runs LATER, so the row ends Sync | Refresh | the quiet line.
+    name: 'insert the #db-sync-line quiet status line after the sync CTA (S14: spec §8.5)',
+    cite: 'S14 (spec §8.5 — the quiet line); js/desktop-sync.js paints it from the SAME tracker the Sync button count reads (one source) + navigator.onLine',
+    anchor: `Sync</span></button>`,
+    insert: `      <span class="db-sync-line" id="db-sync-line" role="status"></span>`,
+  },
 ]
 
 // ---------------------------------------------------------------------------
@@ -767,7 +805,7 @@ const HTML_LOGOUT_OPS = [
   {
     name: 'insert /css/desktop-logout.css after the sync sheet (rtl.css stays the last ISLAND /css/ sheet)',
     cite: 'v0.1.9 (the sign-out round); the confirm dialog + the toolbar button\'s desktop-owned styles',
-    anchor: `  <link rel="stylesheet" href="/css/desktop-sync.css?v=1">`,
+    anchor: `  <link rel="stylesheet" href="/css/desktop-sync.css?v=2">`,
     insert: `  <link rel="stylesheet" href="/css/desktop-logout.css?v=1">`,
   },
   {
@@ -3012,7 +3050,7 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       okBody: 'Your boards are saved on the Hibana cloud — they will not vanish.',
       uploaded: '{u} change(s) uploaded',
       noneWaiting: 'no changes were waiting — every edit saves live',
-      updated: '{n} board(s) updated from the cloud — the board shows them when you close this.',
+      updated: '{n} change(s) received from the cloud — the board shows them when you close this.',
       projectsNote: '{p} project(s) · {b} board(s) checked',
       okTime: 'last synced {t}',
       warnTitle: 'Synced — some changes still uploading',
@@ -3023,7 +3061,30 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       notWired: 'The desktop bridge is not wired — restart the app.',
       retry: 'Try again',
       done: 'Done',
-      close: 'Close'
+      close: 'Close',
+      // S14 (spec §8.5) — the sheet's data sections + the quiet line.
+      detailsTitle: 'Sync details',
+      lastSync: 'Last synced {t}',
+      neverSynced: 'Never synced yet',
+      areaKanban: 'Kanban',
+      areaTodo: 'To-do',
+      areaNotes: 'Notes',
+      areaIdeas: 'Ideas',
+      cards: 'cards',
+      todoItems: 'tasks',
+      noteItems: 'notes',
+      ideaItems: 'ideas',
+      waiting: '{n} waiting',
+      heldTitle: 'Waiting to send',
+      heldNote: 'These changes are saved on this computer and upload automatically — they will not vanish.',
+      deadTitle: "Couldn't sync",
+      conflictsTitle: 'Needs your attention',
+      conflictDeleted: 'Deleted on the server while edited here.',
+      restore: 'Restore as new',
+      discard: 'Discard',
+      lineSaved: 'Everything is saved',
+      lineWaiting: '{n} change(s) waiting to send',
+      lineOffline: 'Offline — changes are saved on this computer'
     },
     fa: {
       btn: 'همگام‌سازی',
@@ -3036,7 +3097,7 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       okBody: 'تخته‌های شما در ابر هیبانا ذخیره شده‌اند — از بین نمی‌روند.',
       uploaded: '{u} تغییر بارگذاری شد',
       noneWaiting: 'تغییر منتظری نبود — هر ویرایش زنده ذخیره می‌شود',
-      updated: '{n} تخته از ابر هیبانا به‌روزرسانی شد — با بستن این پنجره نمایش به‌روز می‌شود.',
+      updated: '{n} تغییر از ابر هیبانا دریافت شد — با بستن این پنجره نمایش به‌روز می‌شود.',
       projectsNote: '{p} پروژه · {b} تخته بررسی شد',
       okTime: 'آخرین همگام‌سازی {t}',
       warnTitle: 'همگام شد — چند تغییر هنوز در حال بارگذاری است',
@@ -3047,7 +3108,30 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       notWired: 'پل دسکتاپ وصل نیست — برنامه را دوباره باز کنید.',
       retry: 'تلاش دوباره',
       done: 'انجام شد',
-      close: 'بستن'
+      close: 'بستن',
+      // S14 (spec §8.5) — the sheet's data sections + the quiet line.
+      detailsTitle: 'جزئیات همگام‌سازی',
+      lastSync: 'آخرین همگام‌سازی {t}',
+      neverSynced: 'هنوز همگام‌سازی نشده',
+      areaKanban: 'کانبان',
+      areaTodo: 'کارهای روزانه',
+      areaNotes: 'یادداشت‌ها',
+      areaIdeas: 'ایده‌ها',
+      cards: 'کارت',
+      todoItems: 'کار',
+      noteItems: 'یادداشت',
+      ideaItems: 'ایده',
+      waiting: '{n} در انتظار',
+      heldTitle: 'در انتظار ارسال',
+      heldNote: 'این تغییرات روی این رایانه ذخیره شده‌اند و به‌طور خودکار بارگذاری می‌شوند — از بین نمی‌روند.',
+      deadTitle: 'همگام‌سازی انجام نشد',
+      conflictsTitle: 'نیاز به توجه شما',
+      conflictDeleted: 'روی سرور حذف شده در حالی که اینجا ویرایش شده بود.',
+      restore: 'بازگردانی به‌عنوان جدید',
+      discard: 'دور انداختن',
+      lineSaved: 'همه‌چیز ذخیره شده',
+      lineWaiting: '{n} تغییر در انتظار ارسال',
+      lineOffline: 'آفلاین — تغییرات روی این رایانه ذخیره شدند'
     }
   }
 
@@ -3149,6 +3233,7 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
         paintCount(n)
         anyCardSyncing = !!(syncTracker.hasSyncing && syncTracker.hasSyncing())
         paintSpin()
+        updateLine() // the S14 quiet line follows the SAME source (one truth)
       })
     }
     // v0.1.13 — the sound round's hero (the owner ask: "also in modal i want
@@ -3183,6 +3268,12 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       if (closeBtn) closeBtn.textContent = t('close')
       if (retryBtn) retryBtn.textContent = t('retry')
       if (doneBtn) doneBtn.textContent = t('done')
+      setText('db-sync-details-title', t('detailsTitle'))
+      setText('db-sync-held-title', t('heldTitle'))
+      setText('db-sync-held-note', t('heldNote'))
+      setText('db-sync-dead-title', t('deadTitle'))
+      setText('db-sync-conflicts-title', t('conflictsTitle'))
+      updateLine()
     }
 
     function setStep(name, state, note) {
@@ -3239,6 +3330,7 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       syncing = false
       roundRunning = false
       paintSpin()
+      paintStatus()
       if (!out || typeof out !== 'object') out = {}
       if (out.ok) {
         // Belt: the events may lag the promise (the same IPC, different lanes) —
@@ -3311,6 +3403,7 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       setStep('upload', 'pending')
       setStep('sync', 'pending')
       dlg.showModal()
+      paintStatus()
       run()
     }
 
@@ -3361,6 +3454,148 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       if (!needsReload) return
       needsReload = false
       location.reload()
+    })
+
+    // v-S14 (spec §8.5) — THE QUIET STATUS LINE: "Everything is saved" /
+    // "N change(s) waiting to send" / "Offline — changes are saved on this
+    // computer", from the SAME tracker the Sync button's count badge reads
+    // (one source: the button and the line can never disagree) +
+    // navigator.onLine. A fixed-height span (the CSS reserves the row slot),
+    // so no layout shift when the text changes.
+    var lineEl = document.getElementById('db-sync-line')
+    function lineText() {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return t('lineOffline')
+      var n = syncTracker ? syncTracker.count() : 0
+      return n > 0 ? fmt('lineWaiting', { n: n }) : t('lineSaved')
+    }
+    function updateLine() {
+      if (!lineEl) return
+      lineEl.textContent = lineText()
+    }
+    if (lineEl) {
+      updateLine()
+      window.addEventListener('online', updateLine)
+      window.addEventListener('offline', updateLine)
+    }
+
+    // v-S14 (spec §8.5) — THE SYNC DETAILS: the sheet's data sections,
+    // painted from the Go SyncStatus binding (the last sync time, the
+    // per-area counts, the NAMED held operations, the dead operations with
+    // their Retry, and the "Needs your attention" conflicts with Restore as
+    // new / Discard). Painted on modal open, after every round, and after
+    // every action below. The three bindings resolve at CALL time like
+    // SyncNow (the v0.1.1 parse-time snapshot lesson).
+    var statusMethod = null
+    function paintStatus() {
+      if (!statusMethod) statusMethod = resolveBoundMethod('SyncStatus')
+      if (!statusMethod) return
+      Promise.resolve(statusMethod()).then(function (st) {
+        if (!st || typeof st !== 'object') return
+        var details = document.getElementById('db-sync-details')
+        if (details) details.hidden = false
+        var last = document.getElementById('db-sync-last')
+        if (last) last.textContent = st.lastSyncAt ? fmt('lastSync', { t: timeStr(st.lastSyncAt) }) : t('neverSynced')
+        var areasEl = document.getElementById('db-sync-areas')
+        if (areasEl) {
+          var labels = { kanban: 'areaKanban', todo: 'areaTodo', notes: 'areaNotes', ideas: 'areaIdeas' }
+          var nouns = { kanban: 'cards', todo: 'todoItems', notes: 'noteItems', ideas: 'ideaItems' }
+          var rows = ''
+          var list = st.areas || []
+          for (var i = 0; i < list.length; i++) {
+            var a = list[i]
+            var text = a.rows + ' ' + t(nouns[a.area])
+            if (a.pending > 0) text += ' · ' + fmt('waiting', { n: a.pending })
+            rows += '<div class="db-sync-area"><span class="db-sync-area-name">' + esc(t(labels[a.area])) + '</span><span class="muted">' + esc(text) + '</span></div>'
+          }
+          areasEl.innerHTML = rows
+        }
+        var heldEl = document.getElementById('db-sync-held')
+        if (heldEl) {
+          var held = st.pendingOps || []
+          heldEl.hidden = held.length === 0
+          listOps('db-sync-held-list', held, false)
+        }
+        var deadEl = document.getElementById('db-sync-dead')
+        if (deadEl) {
+          var dead = st.deadOps || []
+          deadEl.hidden = dead.length === 0
+          listOps('db-sync-dead-list', dead, true)
+        }
+        var confEl = document.getElementById('db-sync-conflicts')
+        if (confEl) {
+          var conflicts = st.conflicts || []
+          confEl.hidden = conflicts.length === 0
+          var ul = document.getElementById('db-sync-conflicts-list')
+          if (ul) {
+            var html = ''
+            for (var j = 0; j < conflicts.length; j++) {
+              var c = conflicts[j]
+              var label = (c.title ? c.title : c.entity + ' ' + c.entityId)
+              html += '<li class="db-sync-op"><span class="db-sync-op-name">' + esc(label) + '</span>' +
+                '<span class="muted small">' + esc(t('conflictDeleted')) + '</span>' +
+                '<span class="db-sync-op-actions">' +
+                '<button type="button" class="btn small" data-sync-conflict="restore" data-sync-conflict-id="' + c.id + '">' + esc(t('restore')) + '</button> ' +
+                '<button type="button" class="btn ghost small" data-sync-conflict="discard" data-sync-conflict-id="' + c.id + '">' + esc(t('discard')) + '</button>' +
+                '</span></li>'
+            }
+            ul.innerHTML = html
+          }
+        }
+      }, function () { /* the binding rejected (not wired) — the sections stay hidden */ })
+    }
+    // listOps paints one op list; withRetry adds the Retry button (the dead
+    // list's affordance — the row revives and ships immediately Go-side).
+    function listOps(id, ops, withRetry) {
+      var ul = document.getElementById(id)
+      if (!ul) return
+      var html = ''
+      for (var i = 0; i < ops.length; i++) {
+        var o = ops[i]
+        var label = o.entity + ' ' + o.entityId
+        var note = o.lastError ? o.lastError : ''
+        html += '<li class="db-sync-op"><span class="db-sync-op-name">' + esc(label) + '</span>' +
+          (note ? '<span class="muted small">' + esc(note) + '</span>' : '') +
+          (withRetry ? '<span class="db-sync-op-actions"><button type="button" class="btn small" data-sync-retry-op="' + o.seq + '">' + esc(t('retry')) + '</button></span>' : '') +
+          '</li>'
+      }
+      ul.innerHTML = html
+    }
+    // esc keeps server-shaped strings (titles, errors) out of the markup.
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+      })
+    }
+    // The sheet's actions (delegated): Retry revives a dead op (it ships
+    // immediately Go-side — one drain round); Restore-as-new re-creates the
+    // conflicted item from the local copy with a NEW id (the create enqueues
+    // and ships — the visible round runs so the user sees it land); Discard
+    // drops the local copy. Every action refreshes the sheet.
+    document.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-sync-retry-op], [data-sync-conflict]') : null
+      if (!btn) return
+      if (btn.hasAttribute('data-sync-retry-op')) {
+        var seq = parseInt(btn.getAttribute('data-sync-retry-op'), 10)
+        var m = resolveBoundMethod('RetryOutboxOp')
+        if (m) Promise.resolve(m(seq)).then(paintStatus, paintStatus)
+        return
+      }
+      var action = btn.getAttribute('data-sync-conflict')
+      var cid = parseInt(btn.getAttribute('data-sync-conflict-id'), 10)
+      var m2 = resolveBoundMethod('ResolveConflictAction')
+      if (!m2) return
+      btn.disabled = true
+      Promise.resolve(m2(cid, action)).then(function () {
+        paintStatus()
+        if (action === 'restore') {
+          // The restored item ships NOW: the visible round (the steps re-run
+          // and the panel names the upload — the user sees the restore land).
+          if (!syncing) {
+            needsReload = true
+            run()
+          }
+        }
+      }, function () { btn.disabled = false; paintStatus() })
     })
 
     // Live language flips (i18n.js owns html[lang]) — relabel the surfaces.
@@ -3809,6 +4044,110 @@ const DESKTOP_SYNC_CSS = `/* desktop-sync.css — the manual sync modal's step r
 .db-toolbar #db-settings-button .icon {
   inline-size: 1.15rem;
   block-size: 1.15rem;
+}
+
+/* S14 (spec §8.5) — THE QUIET STATUS LINE: "Everything is saved" / "N
+   change(s) waiting to send" / "Offline — changes are saved on this
+   computer". A muted, fixed-height span beside the sync actions: the row
+   slot is reserved (min-block-size matches the twin buttons) so text
+   changes NEVER shift the toolbar layout. Logical properties only — RTL
+   mirrors for free. */
+.db-sync-line {
+  display: inline-block;
+  min-block-size: 2.35rem;
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.25;
+  padding-inline: 0.5rem;
+  max-inline-size: 26ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* S14 (spec §8.5) — THE SYNC DETAILS (the sheet's data sections): the last
+   sync line, the per-area counts, the NAMED held ops, the dead ops with
+   their Retry, and the "Needs your attention" conflicts with Restore as
+   new / Discard. Quiet, muted, stackable under the step rows — the sheet
+   never competes with the round's choreography (it sits under the panel). */
+.db-sync-details {
+  display: grid;
+  gap: 0.6rem;
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--border);
+  text-align: start;
+}
+.db-sync-details[hidden] { display: none; }
+.db-sync-details-title {
+  font-size: 0.92rem;
+  margin: 0;
+}
+.db-sync-last {
+  margin: 0;
+}
+.db-sync-areas {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+.db-sync-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+.db-sync-area-name { font-weight: 600; }
+.db-sync-section {
+  display: grid;
+  gap: 0.35rem;
+}
+.db-sync-section[hidden] { display: none; }
+.db-sync-section-title {
+  font-size: 0.85rem;
+  margin: 0;
+  margin-block-start: 0.35rem;
+}
+.db-sync-ops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.db-sync-op {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+.db-sync-op-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.db-sync-op .muted {
+  flex: 1 1 12ch;
+  overflow-wrap: anywhere;
+}
+.db-sync-op-actions {
+  margin-inline-start: auto;
+  display: inline-flex;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+}
+.db-sync-op-actions .btn { block-size: auto; }
+
+/* The dead list's Retry + the conflict actions paint in the app's own
+   button grammar (base.css) — nothing new, just placement. Dark follows
+   the variables for free. */
+@media (prefers-reduced-motion: reduce) {
+  /* The sheet is static text — nothing moves; the guard is explicit for
+     parity with the modal's own reduced-motion rules. */
+  .db-sync-details * { animation: none !important; transition: none !important; }
 }
 `
 
@@ -6698,6 +7037,22 @@ function verifyDist(outDir, fileMap, src) {
   const syncJs = fileMap['js/desktop-sync.js'] || ''
   if (!syncJs.includes("resolveBoundMethod('SyncNow')")) problems.push('js/desktop-sync.js: the button must resolve the Go SyncNow binding at CLICK time (the v0.1.1 parse-time snapshot lesson)')
   if (!syncJs.includes("EventsOn('hibana:sync-progress'")) problems.push('js/desktop-sync.js: the hibana:sync-progress step relay listener is missing')
+
+  // S14 (spec §8.5 — the Sync sheet's data surface + the quiet line): the
+  // details section, the three bindings, the status line, and their styles
+  // must survive every regeneration (the PW-H lesson: URL probes prove pages
+  // work — element tripwires prove affordances EXIST).
+  for (const kept of ['id="db-sync-details"', 'id="db-sync-last"', 'id="db-sync-areas"', 'id="db-sync-held-list"', 'id="db-sync-dead-list"', 'id="db-sync-conflicts-list"', 'id="db-sync-line"']) {
+    if (!indexHtml.includes(kept)) problems.push('index.html: the S14 sheet element is missing: ' + kept)
+  }
+  const s14Js = fileMap['js/desktop-sync.js'] || ''
+  for (const needle of ["resolveBoundMethod('SyncStatus')", "resolveBoundMethod('RetryOutboxOp')", "resolveBoundMethod('ResolveConflictAction')", 'function paintStatus', 'updateLine', 'data-sync-retry-op', 'data-sync-conflict']) {
+    if (!s14Js.includes(needle)) problems.push('js/desktop-sync.js: the S14 sheet wiring is missing: ' + needle)
+  }
+  const s14Css = fileMap['css/desktop-sync.css'] || ''
+  for (const needle of ['.db-sync-line', '.db-sync-details', '.db-sync-ops', 'prefers-reduced-motion']) {
+    if (!s14Css.includes(needle)) problems.push('css/desktop-sync.css: the S14 sheet styles are missing: ' + needle)
+  }
   if (!syncJs.includes('db-sync-btn-label')) problems.push('js/desktop-sync.js: the visible Sync label localization hook is missing (the v0.1.8 labeled-button ask)')
   if (!syncJs.includes('they will not vanish.')) problems.push('js/desktop-sync.js: the EN "will not vanish" success copy is missing')
   if (!syncJs.includes('از بین نمی')) problems.push('js/desktop-sync.js: the FA "will not vanish" success copy is missing')
@@ -6710,7 +7065,7 @@ function verifyDist(outDir, fileMap, src) {
   // the label and WRAP. The old 60%-cap ellipsis cut every fact mid-word.
   if (!syncCss.includes('grid-template-columns: auto 1fr')) problems.push('css/desktop-sync.css: the step row must be the mark + (label, note) grid (the v0.1.15 complete-facts fix)')
   if (!syncCss.includes('overflow-wrap: anywhere')) problems.push('css/desktop-sync.css: the step note must wrap anywhere (the v0.1.15 complete-facts fix — an email must never stretch or clip the card)')
-  if (syncCss.includes('text-overflow: ellipsis')) problems.push('css/desktop-sync.css: the step note must NEVER ellipsize (the v0.1.15 complete-facts fix — the facts are the proof)')
+  if (/\.db-sync-note[^}]*text-overflow: ellipsis/.test(syncCss.replace(/\s+/g, ' '))) problems.push('css/desktop-sync.css: the step note must NEVER ellipsize (the v0.1.15 complete-facts fix — the facts are the proof; the S14 quiet line is a capped chip and MAY)')
   if (!fs.existsSync(path.join(outDir, 'css/desktop-sync.css'))) problems.push('css/desktop-sync.css: missing from dist')
 
   // The v0.1.9 sign-out round (the owner ask: "It must also have option of logout
@@ -6816,8 +7171,8 @@ function verifyDist(outDir, fileMap, src) {
   if (!fs.existsSync(path.join(outDir, 'css/desktop-refresh.css'))) problems.push('css/desktop-refresh.css: missing from dist')
   if (!syncJs.includes('out.pulled > 0')) problems.push('js/desktop-sync.js: the v0.1.12 pulled count must drive the ok panel\'s updated-boards fact + the close-time reload')
   if (!syncJs.includes("addEventListener('close'")) problems.push('js/desktop-sync.js: the native close listener (Done/Esc) must carry the pulled-boards reload')
-  if (!syncJs.includes('updated from the cloud')) problems.push('js/desktop-sync.js: the EN pulled-boards fact is missing')
-  if (!syncJs.includes('از ابر هیبانا به‌روزرسانی')) problems.push('js/desktop-sync.js: the FA pulled-boards fact is missing')
+  if (!syncJs.includes('received from the cloud')) problems.push('js/desktop-sync.js: the EN pulled-changes fact is missing (S14 re-record: the delta counts ROWS)')
+  if (!syncJs.includes('از ابر هیبانا دریافت شد')) problems.push('js/desktop-sync.js: the FA pulled-changes fact is missing (S14 re-record: the delta counts ROWS)')
 
   // The v0.1.13 sound round (the owner ask: "I want some sound engineering,
   // some modern, futurist and low-key sounds. for this: 1. when you login.

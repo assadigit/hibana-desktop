@@ -141,6 +141,16 @@ func applyTombstonesTx(ctx context.Context, tx *sql.Tx, tombstones []DeltaTombst
 			continue // gone already, or the trash view keeps it
 		}
 
+		// A STANDING unresolved conflict already owns this item: the
+		// delete-vs-edit verdict was rendered (an earlier scope's apply of
+		// this same page, or an earlier pull — tombstones are not
+		// scope-filtered, SYNC.md §4) and the row is kept for its
+		// Restore-as-new / Discard. A re-processed tombstone must not
+		// hard-delete what the conflict kept.
+		if standing, serr := hasUnresolvedConflictTx(ctx, tx, t.Entity, id); serr == nil && standing {
+			continue
+		}
+
 		// Delete-vs-edit (§8.4): an unsynced queued op for the item
 		// changes the verdict.
 		family := tombstoneFamily[t.Entity]
@@ -149,15 +159,16 @@ func applyTombstonesTx(ctx context.Context, tx *sql.Tx, tombstones []DeltaTombst
 			// The local edit is unsynced and the server deleted the row —
 			// never lose the edit silently: record the conflict (deduped),
 			// keep the row for Restore-as-new, drop the moot patch ops.
-			dup, derr := hasUnresolvedConflictTx(ctx, tx, t.Entity, id)
-			if derr != nil {
-				return 0, 0, nil, derr
-			}
-			if !dup {
+			{
 				payload, perr := localRowJSONTx(ctx, tx, table, deltaColumns[table], id)
 				if perr != nil {
 					return 0, 0, nil, perr
 				}
+				// The local copy must carry the LOCAL EDIT (the row plus the
+				// queued patch's fields — the same overlay the rebase
+				// applies): Restore-as-new re-creates the edited truth, never
+				// the stale pre-edit row (spec §8.4: never lose the edit).
+				payload = overlayOntoJSON(payload, entry.payload)
 				if _, ierr := tx.ExecContext(ctx,
 					`INSERT INTO conflicts (entity, entity_id, reason, local_payload, base_updated_at, detected_at)
 					 VALUES (?, ?, ?, ?, ?, ?)`,
@@ -212,6 +223,30 @@ func localRowStampTx(ctx context.Context, tx *sql.Tx, table, id string) (stamp s
 		return deletedAt, true, nil
 	}
 	return updatedAt, true, nil
+}
+
+// overlayOntoJSON merges a queued patch payload's fields onto a captured
+// local-row JSON (the conflict copy's edit overlay). Non-object payloads
+// overlay nothing (never a data loss).
+func overlayOntoJSON(rowJSON, patchJSON string) string {
+	if rowJSON == "" || patchJSON == "" {
+		return rowJSON
+	}
+	var row, patch map[string]any
+	if err := json.Unmarshal([]byte(rowJSON), &row); err != nil {
+		return rowJSON
+	}
+	if err := json.Unmarshal([]byte(patchJSON), &patch); err != nil {
+		return rowJSON
+	}
+	for k, v := range patch {
+		row[k] = v
+	}
+	b, err := json.Marshal(row)
+	if err != nil {
+		return rowJSON
+	}
+	return string(b)
 }
 
 // splitTombstoneID splits a composite entity_id on the first ':' (the

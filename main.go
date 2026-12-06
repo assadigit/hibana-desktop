@@ -396,6 +396,9 @@ func main() {
                         wailsruntime.EventsEmit(c, name, payload)
                 }
         })
+        // S14: the Sync sheet's data surface (SyncStatus / RetryOutboxOp /
+        // ResolveConflictAction) rides the same engine.
+        bridge.SetSyncEngine(engine)
         bridge.SetSyncRun(func(ctx context.Context, emit sync.Emit) (sync.RoundOutcome, error) {
                 out, err := engine.SyncRound(ctx, emit)
                 if out.Code == sync.OutcomeSession {

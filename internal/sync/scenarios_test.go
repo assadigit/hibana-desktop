@@ -206,6 +206,7 @@ type s13Fault struct {
 	mu              sync.Mutex
 	killAfterCommit map[string]int
 	injectStatus    map[string]int
+	offline         map[string]int
 	forwarded       map[string]int
 }
 
@@ -214,8 +215,19 @@ func newS13Fault(upstream string) *s13Fault {
 		upstream:        upstream,
 		killAfterCommit: map[string]int{},
 		injectStatus:    map[string]int{},
+		offline:         map[string]int{},
 		forwarded:       map[string]int{},
 	}
+}
+
+// scriptOffline makes the next n "METHOD PATH" requests die as REAL
+// transport failures: the connection is hijacked and closed BEFORE any
+// forwarding (the client sees EOF — offline, not a 5xx). Scenario 3's
+// offline phase (the S14 arm).
+func (f *s13Fault) scriptOffline(method, path string, n int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.offline[method+" "+path] = n
 }
 
 func (f *s13Fault) scriptKillAfterCommit(method, path string, n int) {
@@ -236,6 +248,7 @@ func (f *s13Fault) release() {
 	defer f.mu.Unlock()
 	f.killAfterCommit = map[string]int{}
 	f.injectStatus = map[string]int{}
+	f.offline = map[string]int{}
 }
 
 func (f *s13Fault) forwardedCount(method, path string) int {
@@ -248,6 +261,15 @@ func (f *s13Fault) handler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		key := r.Method + " " + r.URL.Path
 		f.mu.Lock()
+		offOK := false
+		if off := f.offline[key]; off > 0 {
+			offOK = true
+			if off <= 1 {
+				delete(f.offline, key)
+			} else {
+				f.offline[key] = off - 1
+			}
+		}
 		inj, injOK := f.injectStatus[key]
 		if injOK {
 			if inj&0xff <= 1 {
@@ -266,6 +288,19 @@ func (f *s13Fault) handler() http.Handler {
 		}
 		f.mu.Unlock()
 
+		if offOK {
+			// OFFLINE: kill the connection before it reaches the server —
+			// the caller's request has a TRANSPORT failure (EOF), never a
+			// status. Exactly what the drain's unknown-outcome arm expects.
+			if hj, ok := w.(http.Hijacker); ok {
+				conn, _, herr := hj.Hijack()
+				if herr == nil {
+					_ = conn.Close()
+					return
+				}
+			}
+			return
+		}
 		if injOK {
 			status := inj >> 8
 			body := fmt.Sprintf(`{"error":"code%d"}`, status)

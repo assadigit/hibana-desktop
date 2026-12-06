@@ -88,3 +88,89 @@ func (a *API) SyncNow() (hibanasync.RoundOutcome, error) {
 	}
 	return out, nil
 }
+
+// --- THE S14 SYNC SHEET BINDINGS (spec §8.5) -------------------------------
+//
+// The sheet's data surface: one snapshot (SyncStatus) the JS paints on
+// modal open + after every round, and the three actions — RetryOutboxOp
+// (a dead op's revive), ResolveConflictAction ("restore" = Restore-as-new
+// with a fresh client id through the coalescing enqueue; "discard" = drop
+// the local copy + its queued ops). The engine is wired once by the shell
+// (SetSyncEngine); before that the bindings resolve their honest
+// not-wired shapes.
+
+// SetSyncEngine wires the sheet's engine (the shell's own engine — the
+// same one the round and the loop drive; one truth).
+func (a *API) SetSyncEngine(e *hibanasync.Engine) {
+	a.syncMu.Lock()
+	a.syncEngine = e
+	a.syncMu.Unlock()
+}
+
+// syncEngineLocked reads the wired engine under the lock.
+func (a *API) syncEngineLocked() *hibanasync.Engine {
+	a.syncMu.Lock()
+	defer a.syncMu.Unlock()
+	return a.syncEngine
+}
+
+// SyncStatus is the sheet's snapshot binding: the scopes' last sync times,
+// the per-area counts, the named held ops, the dead ops (the Retry list),
+// and the unresolved conflicts ("Needs your attention"). A nil engine
+// resolves an empty snapshot (the honest not-wired sheet — nothing
+// invented).
+func (a *API) SyncStatus() (hibanasync.SheetStatus, error) {
+	e := a.syncEngineLocked()
+	if e == nil {
+		return hibanasync.SheetStatus{}, fmt.Errorf("bridge: sync sheet: not wired")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	return e.SheetStatus(ctx)
+}
+
+// RetryOutboxOp revives one dead op (the sheet's Retry button).
+func (a *API) RetryOutboxOp(seq int64) error {
+	e := a.syncEngineLocked()
+	if e == nil {
+		return fmt.Errorf("bridge: sync sheet: not wired")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if err := e.RetryOp(ctx, seq); err != nil {
+		return err
+	}
+	// The revived op ships now (not on the cadence): the sheet's action
+	// completes visibly — one drain round, the queue's own rules.
+	_, _ = e.SyncSheetNow(ctx)
+	return nil
+}
+
+// ResolveConflictAction runs one conflict's sheet action: "restore"
+// (Restore-as-new — a fresh client id, the create enqueued, the verdict
+// carrying the new id) or "discard" (the local copy + queued ops go). The
+// restore's create ships immediately (the same drain nudge Retry uses).
+func (a *API) ResolveConflictAction(id int64, action string) (string, error) {
+	e := a.syncEngineLocked()
+	if e == nil {
+		return "", fmt.Errorf("bridge: sync sheet: not wired")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	switch action {
+	case "restore":
+		newID, err := e.RestoreConflictAction(ctx, id)
+		if err != nil {
+			return "", err
+		}
+		_, _ = e.SyncSheetNow(ctx) // the restored item ships now
+		return newID, nil
+	case "discard":
+		if err := e.DiscardConflictAction(ctx, id); err != nil {
+			return "", err
+		}
+		return "", nil
+	default:
+		return "", fmt.Errorf("bridge: sync sheet: unknown action %q (want restore|discard)", action)
+	}
+}
