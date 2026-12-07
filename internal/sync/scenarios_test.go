@@ -200,6 +200,11 @@ func s13RepoRoot(t *testing.T) string {
 //	injectStatus:    answer the status with the server's error body shape
 //	                 (429 {"error":"rate_limited"} / 5xx {"error":"code<N>"})
 //	                 without forwarding.
+//	hang (S18):      park the request — no forward, no answer — until the
+//	                 harness releases the channel (or the 60s safety
+//	                 timer): the drain's request sits MID-SEND, the row
+//	                 'inflight', exactly the window a killed app leaves
+//	                 behind (scenario 2's restart).
 type s13Fault struct {
 	upstream string
 
@@ -207,6 +212,7 @@ type s13Fault struct {
 	killAfterCommit map[string]int
 	injectStatus    map[string]int
 	offline         map[string]int
+	hang            map[string]chan struct{}
 	forwarded       map[string]int
 }
 
@@ -216,6 +222,7 @@ func newS13Fault(upstream string) *s13Fault {
 		killAfterCommit: map[string]int{},
 		injectStatus:    map[string]int{},
 		offline:         map[string]int{},
+		hang:            map[string]chan struct{}{},
 		forwarded:       map[string]int{},
 	}
 }
@@ -242,13 +249,36 @@ func (f *s13Fault) scriptInject(method, path string, status, n int) {
 	f.injectStatus[method+" "+path] = status<<8 | n // pack status + count
 }
 
-// release clears every script (the pass-through mode).
-func (f *s13Fault) release() {
+// scriptHang parks the next "METHOD PATH" request: no forward, no answer,
+// until the returned channel closes (release does exactly that). The drain's
+// request stays mid-send for as long as the harness holds the channel — the
+// row sits 'inflight' the whole time, the exact state a killed process
+// leaves behind (scenario 2's restart mid-way).
+func (f *s13Fault) scriptHang(method, path string) chan struct{} {
+	ch := make(chan struct{})
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.hang[method+" "+path] = ch
+	return ch
+}
+
+// release clears every script (the pass-through mode) — the parked hang
+// arms wake and kill their connections without forwarding (the write never
+// reached the server while parked).
+func (f *s13Fault) release() {
+	f.mu.Lock()
+	hangs := make([]chan struct{}, 0, len(f.hang))
+	for _, ch := range f.hang {
+		hangs = append(hangs, ch)
+	}
 	f.killAfterCommit = map[string]int{}
 	f.injectStatus = map[string]int{}
 	f.offline = map[string]int{}
+	f.hang = map[string]chan struct{}{}
+	f.mu.Unlock()
+	for _, ch := range hangs {
+		close(ch) // wake every parked handler; the state is already clear
+	}
 }
 
 func (f *s13Fault) forwardedCount(method, path string) int {
@@ -261,6 +291,10 @@ func (f *s13Fault) handler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		key := r.Method + " " + r.URL.Path
 		f.mu.Lock()
+		hangCh, hangOK := f.hang[key]
+		// NOTE: the hang arm is NOT one-shot — the channel stays armed
+		// until release() closes it (every request to this path parks while
+		// it holds). Scenario 2 parks exactly one — the queue's head.
 		offOK := false
 		if off := f.offline[key]; off > 0 {
 			offOK = true
@@ -287,6 +321,26 @@ func (f *s13Fault) handler() http.Handler {
 			}
 		}
 		f.mu.Unlock()
+		if hangOK {
+			// HANG (S18): park the request — no forward, no answer —
+			// until released (or the 60s safety timer). The client's
+			// write sits MID-SEND, its outbox row 'inflight' — the
+			// exact window a killed app leaves behind. On wake the
+			// connection dies like the offline arm (the request never
+			// reached the server while parked).
+			select {
+				case <-hangCh:
+				case <-time.After(60 * time.Second):
+			}
+			if hj, ok := w.(http.Hijacker); ok {
+				conn, _, herr := hj.Hijack()
+				if herr == nil {
+					_ = conn.Close()
+					return
+				}
+			}
+			return
+		}
 
 		if offOK {
 			// OFFLINE: kill the connection before it reaches the server —
