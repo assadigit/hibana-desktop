@@ -26,16 +26,16 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: 53315f85          # the island pin (must match scripts/sync-island.mjs) — the S278 MCP v2 Phase-6 close ritual (web v0.4.1.65, byte-identical island to the S276 pin)
-  WEB_VERSION: "0.4.1.65"   # the pin's package version (Release notes carry BOTH)
-  # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin.
-  # The island pin (53315f85/v0.4.1.65) PREDATES the desktop-sync server
-  # contract (the S04-S06 work merged at 5f3e9f14: idempotent client-id
-  # creates, sync_tombstones, GET /api/sync/changes). The outbox drain talks
-  # to the LIVE server shape, so its §14.3 scenario harness boots
-  # hibana-source at the deployed generation instead. Moves at the same
-  # deliberate re-pin ritual as WEB_REF (S13 pinned it at main cae1f1f6 =
-  # the OTP release v0.4.1.66, the version the scenarios were proven on).
+  WEB_REF: cae1f1f6          # the island pin (must match scripts/sync-island.mjs) — the S19 To-do bundling re-pin (web v0.4.1.66, the S285 OTP release: the i18n trio bump + the sadhana.html embed)
+  WEB_VERSION: "0.4.1.66"   # the pin's package version (Release notes carry BOTH)
+  # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
+  # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
+  # first time — the two pins now coincide at cae1f1f6; the S06 sync contract
+  # at this ref is the version the scenarios + differential batteries were
+  # proven on, and the ISLAND rides the same bytes' generation). The sync
+  # lanes keep their own SYNC_REF name + ritual so a future island re-pin
+  # that outpaces the sync contract's verified generation stays a DELIBERATE
+  # move, never a silent drift.
   SYNC_REF: cae1f1f6
 
 jobs:

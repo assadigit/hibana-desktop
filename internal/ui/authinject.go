@@ -178,6 +178,18 @@ func (a *API) SprintMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/sprint.html")
 }
 
+// SadhanaMiddleware serves the S19-embedded To-do board document
+// (/sadhana.html — the /to-do-list page, the To-do area's own island surface)
+// with the same live-auth + Wails-runtime injections as the kanban and sprint
+// lanes. Same recipe, same fail-visible login gate (the S249 lesson applies
+// word for word: without the lane the gate paints over a live session and
+// every bridge call dies unwired). The router's Lane A dispatch points the
+// canonical /to-do-list route and its /to-do-list.html + /sadhana.html
+// aliases at this lane (the sadhana twin of the /kanban alias set).
+func (a *API) SadhanaMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/sadhana.html")
+}
+
 func (a *API) indexMiddleware(next http.Handler, injectWailsRuntime bool, docPaths ...string) http.Handler {
 	docs := make(map[string]struct{}, len(docPaths))
 	for _, p := range docPaths {

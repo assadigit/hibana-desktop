@@ -37,6 +37,11 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// the live auth state + the runtime tags onto the sprint document's own
 	// bytes — same recipe as /kanban, minus the rewrite.
 	sprint := bridge.SprintMiddleware(media)
+	// THE S19 SADHANA LANE (spec §15A row S19): the To-do board is the THIRD
+	// island document — the /to-do-list canonical route + its aliases
+	// (the server's own /to-do-list.html 301 + the raw /sadhana.html)
+	// rewrite onto the island doc, exactly the /kanban alias grammar.
+	sadhana := bridge.SadhanaMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
 			r.URL.Path = "/"
@@ -45,6 +50,11 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 		}
 		if r.URL.Path == "/sprint.html" {
 			sprint.ServeHTTP(w, r)
+			return
+		}
+		if p := r.URL.Path; p == "/to-do-list" || p == "/to-do-list.html" || p == "/sadhana.html" {
+			r.URL.Path = "/sadhana.html"
+			sadhana.ServeHTTP(w, r)
 			return
 		}
 		root.ServeHTTP(w, r)

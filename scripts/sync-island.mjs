@@ -265,8 +265,22 @@ import { fileURLToPath } from 'node:url'
 // fallback — Lane B/C answer /api/* on the same origin; the bridge's Request
 // dispatch retires, the toast/confirm/XHR surfaces stay). Only desktop-owned
 // files change under dist (js/desktop-shim.js); the checksums roll.
-const PIN_REF = '53315f85'
-const PIN_PACKAGE_VERSION = '0.4.1.65'
+// S19 (the To-do part-1 bundling round): the pin moved to cae1f1f6 (web
+// v0.4.1.66 — the S285 OTP password-recovery release) TOGETHER WITH the
+// sadhana.html embed. The web bytes that moved under the pin: the i18n trio
+// (i18n-en v119 + the 5 auth.recover* keys, i18n v172 with the lazy
+// i18n-fa v113 injector literal, i18n-fa v113) + the page <script> tags that
+// reference them (board/sprint/sadhana — 2 lines each) + /recover.html + sw.js
+// (neither island-pinned). The S267 dict patch (settings.copyCode) drops out
+// naturally — the v119 dictionary carries the key verbatim (the idempotent
+// branch). The sadhana bundling adds the page's own four files
+// (css/sadhana-board.css, js/jalali.js, js/sadhana-data.js, js/sadhana-page.js
+// — all carried at the SAME pin, same ?v= grammar) + the S19 strip/insert ops
+// below. The twins move together: PIN_REF/PIN_PACKAGE_VERSION here,
+// WEB_REF/WEB_VERSION in desktop.yml (DT-1), web-ref.json + the settings
+// sheet's PIN_PACKAGE_VERSION (both generated), the release notes carry BOTH.
+const PIN_REF = 'cae1f1f6'
+const PIN_PACKAGE_VERSION = '0.4.1.66'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -332,9 +346,20 @@ const JS_FILES = [
   'js/due-control.js',     // v1 (S248 re-pin @ 7f314e9, S244 NEW) — the shared Gregorian/Jalali date control (window.HibanaDueControl.create: the segmented calendar selector, the six §11.3 presets, the Add time toggle, ISO-8601 UTC value). NEW to the island manifest this round — board.html + sprint.html @ the pin carry its own <script> tag (kept verbatim). ZERO fetch: pure UI, mounted by devboard.js's modal + the sprint panels.
   'js/emoji-picker.js',    // v4 (S248 re-pin @ 7f314e9, S243 NEW) — the sprint emoji picker (the §4.2 identity token). NEW to the island manifest this round — board.html + sprint.html @ the pin carry its own <script> tag (kept verbatim). ZERO fetch.
   'js/sprint-page.js',     // v31 (S258 re-pin @ 2f3aac14) — the /sprint.html page; the S235 embed + the S243 sprint management surface (the lifecycle-grouped overview, the settings panel, the conflict/finish modals — all through window.HibanaBoard, ZERO direct fetch). NO seam patches needed: sprint-page.js uses window.HibanaBoard (devboard.js) for ALL data access — ZERO direct fetch() calls (verified: grep "fetch(" public/js/sprint-page.js returns nothing). S258: FE-9 the strategy focus-filter explainer strip (renderFilterStrip + the #sp-filter-strip Clear), FE-17 the sidebar fold/draft/focus survival across re-renders, FE-6 the strategy modal's trap
-  'js/i18n-en.js',         // v118 (MCP v2 Phase 4 re-pin @ 47e70cf2) — the EN dictionary (loaded before i18n.js; defer order) + the sync.* labels + the UI-redesign keys + db.view.* (S238) + the S242-S247 feature keys + S258's st.filteredBy/st.filterReset + db.moveTo/db.movedTo (FE-9 + FE-18) + the evergreen ai.* registry keys + the invites copyCode + the v1 MCP approval-inbox mcp.* keys + the MCP v2 Phase-4 keys (the verb-matrix editor: fWhat/vRead/vWrite/vSoft/vHard/hintSoft/hintHard/protectedTitle/protectedBody/amberWarn + the summary fragments + areaSticky/areaTags/presetNothing; the Activity timeline: the fWho/fToken/fArea/fKind/fResult/fDate chips + calGregorian/calShamsi + kind*/res_* + the undo sheet's undo* family)
-  'js/i18n.js',            // v171 (MCP v2 Phase 4 re-pin @ 47e70cf2) — the i18n layer; kept VERBATIM; its lazy injector literal reads /js/i18n-fa.js?v=112 (the round's post-bump edits re-bumped the dictionary carriers; see KNOWN-REMAINS below)
-  'js/i18n-fa.js',         // v112 (MCP v2 Phase 4 re-pin @ 47e70cf2) — the LAZY FA dictionary (i18n.js:49-60) + the sync.* FA labels + the UI-redesign FA keys + db.view.* FA (S238) + the S242-S247 feature keys + the st.* strategies keys + S258's st.filteredBy/st.filterReset + db.moveTo/db.movedTo + the evergreen/invites/v1-MCP FA keys + the MCP v2 Phase-4 FA keys (the verb-matrix + Activity + undo families, written Persian, parity 1904=1904)
+  // S19 (the To-do part-1 embed — spec §15A row S19): the sadhana page's own
+  // files. sadhana-page.js speaks NATIVE fetch() everywhere (its api() helper
+  // + 9 direct sites — a native Response contract: r.ok/r.json()/r.status),
+  // so unlike devboard.js/board-page.js it needs ZERO seam patches: since S17b
+  // a same-origin fetch('/api/…') from an island page reaches the ROUTER (Lane
+  // B consult → the mirror; Lane C → the server) on the same origin — the
+  // native contract IS the transport. The verifyDist gate below pins the
+  // count (10 native sites) as the tripwire.
+  'js/jalali.js',          // v2 — the Jalali date helpers sadhana-page.js's date pill + the FA rendering use (sadhana-data.js's g2j — a thin require-free twin of vendor/jalaali.min.js)
+  'js/sadhana-data.js',    // v1 — the page's constants (QUADS/TAGS/FUZZY text + the FA labels + g2j) — ZERO fetch, pure data
+  'js/sadhana-page.js',    // v15 — the /to-do-list page (the four-quadrant board, the zen overlay, the quick-add modal, the archive overlay, the quadrant editor popover — all client-rendered from GET /api/sadhana's JSON). TWO seam patches below: the unauthed-boot login REDIRECT neutralized (the island's own login gate owns it — the page behind stays put) + the init-time applyTheme call neutralized (desktop-theme.js owns the pre-paint theme from the Go meta row — the page must not clobber data-theme via the web's localStorage/OS fallback)
+  'js/i18n-en.js',         // v119 (the S19 re-pin @ cae1f1f6 — the S285 OTP password-recovery keys: the 5 auth.recover* entries on top of the MCP v2 Phase-4 family) — the EN dictionary (loaded before i18n.js; defer order) + the sync.* labels + the UI-redesign keys + db.view.* (S238) + the S242-S247 feature keys + S258's st.filteredBy/st.filterReset + db.moveTo/db.movedTo (FE-9 + FE-18) + the evergreen ai.* registry keys + the invites copyCode + the v1 MCP approval-inbox mcp.* keys + the MCP v2 Phase-4 keys (the verb-matrix editor + Activity timeline + undo sheet families) + the auth.recover* pair
+  'js/i18n.js',            // v172 (the S19 re-pin @ cae1f1f6) — the i18n layer; kept VERBATIM; its lazy injector literal now reads /js/i18n-fa.js?v=113 (the S285 carrier bump)
+  'js/i18n-fa.js',         // v113 (the S19 re-pin @ cae1f1f6 — the FA twin of the auth.recover* family) — the LAZY FA dictionary (i18n.js's injector) + the sync.* FA labels + the UI-redesign FA keys + db.view.* FA (S238) + the S242-S247 feature keys + the st.* strategies keys + S258's st.filteredBy/st.filterReset + db.moveTo/db.movedTo + the evergreen/invites/v1-MCP FA keys + the MCP v2 Phase-4 FA keys (the verb-matrix + Activity + undo families, written Persian, parity) + the auth.recover* FA pair
   'js/image-resize.js',    // v1 — the LAZY ≤1600px WebP prepare pass (devboard.js:307-319)
   'vendor/jalaali.min.js', // Jalali dates for FA (devboard.js calOf)
 ]
@@ -364,7 +389,20 @@ const EMPTY_STATE_ICONS = [
   'icons/empty-state/implemented-check.png',
 ]
 
-const COPY_MANIFEST = [...CSS_SHEETS, ...FONT_CSS, ...FONT_FILES, ...JS_FILES, ...LOGIN_ASSETS, ...EMPTY_STATE_ICONS]
+// S19 (the To-do part-1 embed): the sadhana page's OWN stylesheet — the page
+// @ pin links its 19 SHARED sheets individually (the web's per-page bundle
+// covers board/sprint/projects only — S256's CSS_BUNDLES never grew a
+// sadhana-bundle). The island's answer: the 19 shared sheets already ride
+// css/board-bundle.css (the exact same 19 parts, same order, rtl LAST —
+// board.html's own set is byte-identical to sadhana.html's, verified @ pin);
+// the page's embed op strips the 19 individual <link> lines and links the
+// ONE bundle instead (same cascade semantics: sadhana-board.css stays LAST,
+// exactly where the web page carries it — after the font sheets).
+const SADHANA_OWN_CSS = [
+  'css/sadhana-board.css',  // v27 — the To-do board's own sheet (the quadrant grid, the cards, the zen overlay, the modals, the archive overlay) — kept as the page's own LAST stylesheet
+]
+
+const COPY_MANIFEST = [...CSS_SHEETS, ...FONT_CSS, ...FONT_FILES, ...JS_FILES, ...LOGIN_ASSETS, ...EMPTY_STATE_ICONS, ...SADHANA_OWN_CSS]
 
 // ---------------------------------------------------------------------------
 // KNOWN-REMAINS (documented, deliberate). S256/DT-5 PRUNE: items 1, 3 and 4 of the
@@ -1745,6 +1783,269 @@ function generateSprintHtml(html) {
 }
 
 // ---------------------------------------------------------------------------
+// S19 (spec §15A row S19): the SADHANA embed — the /to-do-list page joins the
+// island alongside index.html (board) + sprint.html. The page is the To-do
+// area's OWN surface: sadhana-page.js + sadhana-data.js + jalali.js are kept
+// VERBATIM (the page speaks native fetch() — since S17b a same-origin fetch
+// reaches the ROUTER, so Lane B/C answer /api/sadhana on the same origin; NO
+// seam patches, unlike devboard.js/board-page.js). The strip discipline is the
+// board/sprint one: the WEB CHROME goes (the shell scripts, the page-loader,
+// the [data-nav] topbar mount, the PWA chrome, the FAB capture stack), the
+// desktop-owned chain lands (theme → shim → audio → login + the gate + the
+// Kanban back link).
+//
+// WHAT IS STRIPPED (with the reasons):
+//   - queue.js (the WEB's offline queue widget — the desktop's own sync owns
+//     the offline semantics; the widget would lie about them);
+//   - app.js/hib-init.js/nav.js/command-palette.js/mobile-nav.js/touch-drag.js/
+//     go-to.js (the board's own strip set — the shell the desktop replaces);
+//   - install-prompt.js (the PWA install banner — the desktop is not a PWA);
+//   - the manifest.webmanifest + theme-color + favicon.ico links (PWA chrome;
+//     the island's favicon is the generated icon.svg);
+//   - the inline pre-paint theme script (localStorage('hibana-theme') — the
+//     web's key; desktop-theme.js is the pre-paint authority, NO localStorage);
+//   - the page-loader div + [data-nav] (app.js/boot.js-painted chrome);
+//   - the fab-stack (the unified capture FAB — data-fab-toggle's handler lives
+//     in the STRIPPED app.js, so the whole stack is dead chrome on the island;
+//     the desktop's own capture affordances land at S27/S28, notes at S22);
+//   - the 19 individual shared-sheet <link> lines → the ONE board-bundle.css
+//     (the island's existing bundle — same 19 parts, same order, rtl LAST;
+//     sadhana-board.css stays the page's own LAST sheet, exactly the web
+//     cascade).
+// WHAT IS INSERTED (desktop-owned, generation-time):
+//   - the icon.svg favicon, the board-bundle link, desktop-login.css, the
+//     theme→shim→audio→login script block (before emoji-picker.js — the head's
+//     first KEPT script), the login gate (with the theme floater pre-embedded),
+//     and the subbar's Kanban back link (the page's own rail is stripped — the
+//     board is the app's home surface; nav.kanban is the pin's own key).
+// ---------------------------------------------------------------------------
+const SADHANA_STRIP_LINES = [
+  // The PWA chrome (sadhana.html:12-14 @ the S19 pin).
+  { name: 'strip /favicon.ico link', cite: 'sadhana.html:12 — the island favicon is the generated icon.svg', line: '  <link rel="icon" href="/favicon.ico">' },
+  { name: 'strip /manifest.webmanifest link', cite: 'sadhana.html:13 — PWA chrome, the desktop app is not a PWA', line: '  <link rel="manifest" href="/manifest.webmanifest">' },
+  { name: 'strip the theme-color meta', cite: 'sadhana.html:14 — PWA chrome', line: '  <meta name="theme-color" content="#EDE8DF">' },
+  // The 19 SHARED stylesheet links (sadhana.html:18-36 @ the S19 pin — the
+  // exact same set board.html carries, in the same order) — replaced by the
+  // ONE /css/board-bundle.css?v=3 insert (the island's own bundle: the same 19
+  // parts, rtl LAST). A web-side sheet bump makes these MISS and the sync
+  // fails loudly (re-record here, then re-run).
+  { name: 'strip css/variables.css', cite: 'sadhana.html:18 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
+  { name: 'strip css/base.css', cite: 'sadhana.html:19 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=14">' },
+  { name: 'strip css/layout.css', cite: 'sadhana.html:20 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=67">' },
+  { name: 'strip css/dashboard.css', cite: 'sadhana.html:21 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=43">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'sadhana.html:22 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=25">' },
+  { name: 'strip css/components.css', cite: 'sadhana.html:23 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=10">' },
+  { name: 'strip css/canvas.css', cite: 'sadhana.html:24 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=11">' },
+  { name: 'strip css/quicknotes.css', cite: 'sadhana.html:25 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=51">' },
+  { name: 'strip css/to-do-list.css', cite: 'sadhana.html:26 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
+  { name: 'strip css/polish-ui.css', cite: 'sadhana.html:27 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=39">' },
+  { name: 'strip css/calendar.css', cite: 'sadhana.html:28 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=10">' },
+  { name: 'strip css/notifications.css', cite: 'sadhana.html:29 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/polish-batch.css', cite: 'sadhana.html:30 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
+  { name: 'strip css/project-header.css', cite: 'sadhana.html:31 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
+  { name: 'strip css/devboard.css', cite: 'sadhana.html:32 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=48">' },
+  { name: 'strip css/misc.css', cite: 'sadhana.html:33 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/themes.css', cite: 'sadhana.html:34 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
+  { name: 'strip css/claude-dark-theme.css', cite: 'sadhana.html:35 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
+  { name: 'strip css/rtl.css', cite: 'sadhana.html:36 (sheet 19 of 19 — rtl LAST in the web cascade too)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
+  // The web-chrome <script> tags (sadhana.html:46-59 @ the S19 pin — a SUBSET
+  // of board.html's strip set: the sadhana page carries no htmx/idiomorph/
+  // alpine/zen-mode/micro-interactions, but DOES carry queue.js +
+  // install-prompt.js, which board.html never had).
+  { name: 'strip js/queue.js (the web offline queue — the desktop sync owns the semantics)', cite: 'sadhana.html:46; the S19 strip', line: '  <script src="/js/queue.js?v=3" defer></script>' },
+  { name: 'strip js/app.js (the web shell — its toast + focus-trap contracts live in desktop-shim.js)', cite: 'sadhana.html:50 (same v222 tag board.html strips)', line: '  <script src="/js/app.js?v=222" defer></script>' },
+  { name: 'strip js/hib-init.js', cite: 'sadhana.html:51', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/touch-drag.js (touch long-press — irrelevant on desktop)', cite: 'sadhana.html:52', line: '  <script src="/js/touch-drag.js?v=2" defer></script>' },
+  { name: 'strip js/nav.js (the web rail — its __hibanaPage consumer is re-owned by desktop-shim.js)', cite: 'sadhana.html:55', line: '  <script src="/js/nav.js?v=45" defer></script>' },
+  { name: 'strip js/command-palette.js', cite: 'sadhana.html:56', line: '  <script src="/js/command-palette.js?v=19" defer></script>' },
+  { name: 'strip js/mobile-nav.js', cite: 'sadhana.html:57', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
+  { name: 'strip js/go-to.js', cite: 'sadhana.html:58', line: '  <script src="/js/go-to.js?v=3" defer></script>' },
+  { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'sadhana.html:59; the S19 strip', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
+  // The page-loader splash (sadhana.html:65 — the app.js-painted element; the
+  // byte-identical line board.html strips).
+  { name: 'strip the page loader div', cite: 'sadhana.html:65 (the board strip set\'s own line)', line: '  <div id="hibana-page-loader" aria-hidden="true"><div class="hibana-page-loader-inner"><div class="hibana-loader-mark" aria-hidden="true"><span class="hibana-loader-glyph">H</span><span class="hibana-loader-orbit"><span class="hibana-loader-spark"></span></span></div><span class="hibana-page-loader-brand">Hibana</span><div class="hibana-loader-track" aria-hidden="true"><span class="hibana-loader-fill"></span></div></div></div>' },
+  // The nav rail mount point (sadhana.html:69 — nav.js is stripped).
+  { name: 'strip <div data-nav> block', cite: 'sadhana.html:69', line: '<div data-nav></div>' },
+]
+
+// Multi-line blocks removed by exact-string find (each must match EXACTLY
+// once — the HTML_THEME_OPS floater discipline, applied to whole blocks the
+// one-line strip list cannot reach).
+const SADHANA_STRIP_BLOCKS = [
+  {
+    // The inline pre-paint theme script (sadhana.html:39-42 @ the S19 pin) —
+    // reads the WEB's localStorage('hibana-theme') key. desktop-theme.js is
+    // the pre-paint authority on the island (NO localStorage — the Go meta
+    // row is the one source of truth), so the web's inline script goes.
+    name: 'strip the inline pre-paint theme script (the localStorage web key)',
+    cite: 'sadhana.html:39-42; desktop-theme.js owns the pre-paint',
+    find: `  <script>
+  /* Pre-paint the saved theme (Hibana's app-wide key) before first render. */
+  try{const t=localStorage.getItem('hibana-theme');if(t&&t!=='system')document.documentElement.dataset.theme=t}catch(e){}
+  </script>`,
+  },
+  {
+    // The unified capture FAB (sadhana.html:261-288 @ the S19 pin). The
+    // toggle's handler (data-fab-toggle) and both capture buttons live in the
+    // STRIPPED app.js — the whole stack is dead chrome on the island. The
+    // desktop's own capture affordances land with the S27/S28 hotkey rounds.
+    name: 'strip the fab-stack capture chooser (app.js-owned chrome)',
+    cite: 'sadhana.html:261-288; the S19 strip — the S27/S28 rounds own capture',
+    find: `  <!-- S46.2: the unified + chooser (new note / new idea / new project) — same markup
+       as the dashboard's. The header «＋ Add Task» button stays as a sadhana-specific
+       quadrant composer; this FAB is the consistent cross-surface capture. -->
+  <div class="fab-stack" data-fab>
+    <div class="fab-menu" data-fab-menu hidden role="menu">
+      <button type="button" class="fab-item" data-quickadd-open role="menuitem" aria-label="New idea" data-i18n-title="fab.idea" title="New idea">
+        <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4.2 12.6c.9.7 1.2 1.6 1.2 2.4h6c0-.8.3-1.7 1.2-2.4A7 7 0 0 0 12 2Z"/></svg></span>
+        <span data-i18n="fab.idea">New idea</span>
+      </button>
+      <button type="button" class="fab-item" data-projectquickadd role="menuitem" aria-label="New project" data-i18n-title="fab.project" title="New project">
+        <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M12 11v4M10 13h4"/></svg></span>
+        <span data-i18n="fab.project">New project</span>
+      </button>
+      <!-- S54: the vault joins the canonical capture set — idea / project / long note /
+           quick note. Lands on /notes?new=1 (soft-nav), which boots a fresh note. -->
+      <a class="fab-item" href="/notes.html?new=1" role="menuitem" aria-label="New note" data-i18n-title="fab.vault" title="New note">
+        <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 5h9l5 5v9a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6.5A1.5 1.5 0 0 1 5.5 5Z"/><path d="M8 12h8M8 15.5h5"/></svg></span>
+        <span data-i18n="fab.vault">New note</span>
+      </a>
+      <button type="button" class="fab-item" data-notequickadd role="menuitem" aria-label="New quick note" data-i18n-title="fab.note" title="New quick note">
+        <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 5h9l5 5v9a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6.5A1.5 1.5 0 0 1 5.5 5Z"/><path d="M8 12h8M8 15.5h5"/></svg></span>
+        <span data-i18n="fab.note">Quick note</span>
+      </button>
+    </div>
+    <button class="fab" data-fab-toggle type="button" aria-expanded="false" aria-label="New" data-i18n-title="fab.new" title="New">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>`,
+  },
+]
+
+// The desktop-owned inserts (anchor-based, the S235 sprint discipline).
+const SADHANA_INSERTS = [
+  {
+    // The favicon (sadhana.html's own favicon.ico link was stripped).
+    name: 'insert the /icon.svg favicon link after the viewport meta (sadhana page)',
+    anchor: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    insert: '  <link rel="icon" type="image/svg+xml" href="/icon.svg">',
+    position: 'after',
+  },
+  {
+    // The ONE shared-sheet bundle link, where the 19 sheets sat (right before
+    // the manrope font sheet — the first <link> that survives the strip).
+    name: 'insert the /css/board-bundle.css link before the manrope font sheet (sadhana page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=3">',
+    position: 'before',
+  },
+  {
+    // The login gate's styles (the board/sprint pattern: after the manrope
+    // sheet; sadhana-board.css stays the page's own LAST sheet).
+    name: 'insert /css/desktop-login.css after the manrope font sheet (sadhana page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    position: 'after',
+  },
+  {
+    // The desktop-owned script block BEFORE the head's first KEPT script
+    // (emoji-picker.js?v=4 — the page's own modal pickers; queue.js was
+    // stripped). The theme script must be FIRST (pre-paint), then the shim
+    // (transport + page lifecycle + toast), then audio, then the login gate
+    // controller — all blocking, ahead of every deferred island script.
+    name: 'insert the desktop-owned script block (theme + shim + audio + login) before emoji-picker.js (sadhana page)',
+    anchor: '<script src="/js/emoji-picker.js?v=4" defer></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-login.js"></script>',
+    position: 'before',
+  },
+  {
+    // The login gate markup — the BOARD's own gate (with the theme floater
+    // pre-embedded — SADHANA_LOGIN_GATE below), after the body tag.
+    name: 'insert the login gate markup after <body class="sadhana-body">',
+    anchor: '<body class="sadhana-body">',
+    insert: '__SADHANA_GATE__',
+    position: 'after',
+  },
+  {
+    // The Kanban back link — the page's own rail is stripped, and the board
+    // is the desktop app's home surface; a plain <a> whose navigation rides
+    // the island's own /kanban alias (the S235 "Board" link precedent). The
+    // label + aria ride the pin's own nav.kanban key (i18n-en.js:7).
+    name: 'insert the Kanban back link at the subbar\'s head (sadhana page)',
+    anchor: '<div class="subbar-inner">',
+    insert: `      <!-- S19: the desktop-owned back affordance — the page's own rail is stripped
+           (the web chrome); the board is the app's home surface. nav.kanban is
+           the pin's own key, EN 'Kanban' / FA 'کانبان'. -->
+      <a class="btn ghost small" id="sd-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
+    position: 'after',
+  },
+]
+
+// SADHANA_LOGIN_GATE — the board's own gate (HTML_LOGIN_GATE) with the theme
+// floater pre-embedded (HTML_THEME_OPS's second op applied to the CONSTANT
+// itself, not the page: the floater's find/replace anchors on the gate's own
+// closing lines, and the sadhana page's own markup must never be scanned for
+// them — the whole gate lands as ONE splice).
+const SADHANA_LOGIN_GATE = (() => {
+  const find = `      </section>
+    </div>
+  </div>`
+  const replace = `      </section>
+    </div>
+    <button type="button" class="theme-floater" aria-label="Toggle theme" data-i18n-aria-label="auth.toggleTheme"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>`
+  const gate = HTML_LOGIN_GATE
+  const n = gate.split(find).length - 1
+  if (n !== 1) {
+    fail('SADHANA_LOGIN_GATE: the theme floater anchor matched ' + n + ' times in HTML_LOGIN_GATE (expected exactly 1) — the gate constant drifted; re-record in sync-island.mjs.')
+  }
+  return gate.replace(find, replace)
+})()
+
+function generateSadhanaHtml(html) {
+  const lines = html.split('\n')
+  const log = []
+  // Strip: the one-line ops (exact trimmed-line matches).
+  for (const op of SADHANA_STRIP_LINES) {
+    const hits = lines.filter((l) => l.trim() === op.line.trim())
+    if (hits.length !== 1) {
+      fail('SADHANA HTML op "' + op.name + '" (' + op.cite + ') matched ' + hits.length +
+        ' lines (expected exactly 1) at ref ' + PIN_REF + ' — sadhana.html drifted; re-record the op in sync-island.mjs (guide §3.3.4).')
+    }
+    const idx = lines.findIndex((l) => l.trim() === op.line.trim())
+    lines.splice(idx, 1)
+    log.push('stripped : [sadhana] ' + op.name)
+  }
+  // Strip: the multi-line blocks (exact-string find, exactly once).
+  for (const op of SADHANA_STRIP_BLOCKS) {
+    const n = lines.join('\n').split(op.find).length - 1
+    if (n !== 1) {
+      fail('SADHANA HTML op "' + op.name + '" (' + op.cite + ') matched ' + n +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — sadhana.html drifted; re-record the block op in sync-island.mjs.')
+    }
+    const joined = lines.join('\n').replace(op.find, '')
+    lines.length = 0
+    lines.push(...joined.split('\n'))
+    log.push('stripped : [sadhana] ' + op.name)
+  }
+  // Insert: the anchor-based ops (after the strips, so the anchors are the
+  // post-strip lines; each anchor must be unique).
+  for (const op of SADHANA_INSERTS) {
+    const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
+    if (hits.length !== 1) {
+      fail('SADHANA HTML op "' + op.name + '": anchor found ' + hits.length +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — sadhana.html drifted; re-record the anchor in sync-island.mjs.')
+    }
+    const insert = op.insert === '__SADHANA_GATE__' ? SADHANA_LOGIN_GATE : op.insert
+    const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
+    lines.splice(insertAt, 0, insert)
+    log.push('inserted: [sadhana] ' + op.name)
+  }
+  return { html: lines.join('\n'), log }
+}
+
+
+// ---------------------------------------------------------------------------
 // The seam patches (guide §4.1 the verified sites / §4.2 the patch strategy).
 // Each is an EXACT recorded string replace applied to the COPY in dist — hibana-source
 // is never touched. A miss = web drift = the sync FAILS LOUDLY (the tripwire).
@@ -1851,6 +2152,42 @@ const SEAM_PATCHES = [
   // devboard.js choke point = site 1 above), so the patch is deleted and the
   // board-page.js seam count goes 4 → 3. Zero Go changes: the bridge's Request
   // allow-lists any /api/ POST (internal/ui/bindings.go:481).
+
+  // ---- sadhana-page.js (S19 — the To-do embed's TWO transport-adjacent seams) ----
+  // The page's 10 fetch() sites stay NATIVE (the router's same-origin path is
+  // the transport since S17b — no hibanaFetch rewrites); these two seams are
+  // the BOOT-CONTRACT ones (the behaviors that would fight the desktop's own
+  // chrome if left verbatim):
+  {
+    // The unauthed boot: the web page redirects to /login.html (the web's own
+    // login page). On the island, the desktop's login GATE (HTML_LOGIN_GATE +
+    // js/desktop-login.js — the M2 pick) already overlays the page when the
+    // shell serves data-desktop-authed=false; a navigation to /login.html
+    // would hand the login to the GATEWAY page (online-only — the gate would
+    // be bypassed entirely, and offline the user would land on the offline
+    // page with no way to reach the app). Neutralized: the page quietly stops
+    // booting; the gate owns the login; its success reload re-boots the page
+    // with a live session.
+    file: 'js/sadhana-page.js',
+    name: "unauthed boot: the /login.html redirect neutralized — the island's own login gate owns it (sadhana-page.js:1912)",
+    find: "  if(!me||!me.user){location.href='/login.html';return;}",
+    replace: "  if(!me||!me.user){return; /* S19 island seam: the desktop login gate owns the unauthed boot */}",
+  },
+  {
+    // The init-time theme call: applyTheme(PREFS.theme==='claude-dark') reads
+    // the WEB's localStorage('hibana-theme') + the OS scheme fallback and then
+    // SETS data-theme — it would CLOBBER desktop-theme.js's pre-paint (the Go
+    // meta row is the one source of truth; a claude-dark account on a light-OS
+    // machine with no WebView localStorage would flash to light here).
+    // desktop-theme.js + the serve-time stamping own the theme; the page keeps
+    // its own updateThemeLabel() (which READS data-theme — the authority) and
+    // toggleTheme() (dead code on the current page — the toggle lives in the
+    // stripped chrome).
+    file: 'js/sadhana-page.js',
+    name: "init theme call neutralized — desktop-theme.js owns the pre-paint (sadhana-page.js:1929)",
+    find: "  applyTheme(PREFS.theme==='claude-dark');",
+    replace: "  /* S19 island seam: desktop-theme.js owns the pre-paint theme (the Go meta row); the page must not clobber data-theme */",
+  },
 ]
 
 function applySeamPatches(fileMap) {
@@ -7071,6 +7408,118 @@ function verifyDist(outDir, fileMap, src) {
       problems.push('sprint.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-login.js → devboard.js order broken (got indices ' + spThemeIdx + '/' + spShimIdx + '/' + spAudioIdx + '/' + spLoginIdx + '/' + spDevIdx + ')')
     }
   }
+
+  // S19 — THE SADHANA EMBED'S OWN DRIFT GATES (spec §15A row S19: "Bundle
+  // sadhana.html (manifest + drift gates)"). A pin drift that loses the
+  // embed's discipline fails HERE, before any probe lane ever boots.
+  {
+    const sadhanaHtml = fileMap['sadhana.html'] || ''
+    if (!sadhanaHtml) {
+      problems.push('sadhana.html: missing from dist (the S19 To-do embed — spec §15A row S19)')
+    } else {
+      // (a) NO stripped chrome remains: the web shell scripts, the PWA
+      // chrome, the page-loader, the nav mount, the FAB stack, the inline
+      // web theme key, and the 19 individual shared-sheet links.
+      const banned = [
+        '/js/queue.js', '/js/app.js', '/js/hib-init.js', '/js/touch-drag.js',
+        '/js/nav.js', '/js/command-palette.js', '/js/mobile-nav.js', '/js/go-to.js',
+        '/js/install-prompt.js',
+        '/manifest.webmanifest', 'name="theme-color"', '/favicon.ico',
+        'hibana-page-loader', '<div data-nav>', 'class="fab-stack"', 'data-fab-toggle',
+        "localStorage.getItem('hibana-theme')",
+        '/css/variables.css', '/css/base.css', '/css/layout.css', '/css/dashboard.css',
+        '/css/dashboard-todo.css', '/css/components.css', '/css/canvas.css',
+        '/css/quicknotes.css', '/css/to-do-list.css', '/css/polish-ui.css',
+        '/css/calendar.css', '/css/notifications.css', '/css/polish-batch.css',
+        '/css/project-header.css', '/css/devboard.css', '/css/misc.css',
+        '/css/themes.css', '/css/claude-dark-theme.css', '/css/rtl.css',
+      ]
+      for (const b of banned) {
+        if (sadhanaHtml.includes(b)) problems.push('sadhana.html: still references stripped chrome: "' + b + '"')
+      }
+      // (b) THE KEPT MARKS: the page's own chain + tags (the exact ?v=
+      // numbers @ the S19 pin — a web-side bump fails here first, the
+      // honest drift tripwire).
+      const kept = [
+        '<script src="/js/emoji-picker.js?v=4" defer></script>',
+        '<script src="/js/i18n-en.js?v=119" defer></script>',
+        '<script src="/js/i18n.js?v=172" defer></script>',
+        '<script src="/js/jalali.js?v=2" defer></script>',
+        '<script src="/js/sadhana-data.js?v=1" defer></script>',
+        '<script src="/js/sadhana-page.js?v=15" defer></script>',
+        '<link rel="stylesheet" href="/css/sadhana-board.css?v=27">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=3">',
+        '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+        '<body class="sadhana-body">',
+        'id="matGrid"', 'id="boardLoading"', 'id="archiveBtn"', 'id="addTaskBtn"',
+        'id="qaModal"', 'id="archOv"', 'id="zenOv"', 'id="qePop"', 'id="dlPopup"',
+        // the desktop-owned inserts
+        'rel="icon" type="image/svg+xml" href="/icon.svg"',
+        'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
+        'class="theme-floater"',
+        'id="sd-back-board"', 'href="/kanban"', 'data-i18n="nav.kanban"',
+      ]
+      for (const k of kept) {
+        if (!sadhanaHtml.includes(k)) problems.push('sadhana.html: the S19 embed is missing "' + k + '"')
+      }
+      // (c) the desktop-owned blocking chain order: theme → shim → audio →
+      // login BEFORE the head's first kept script (emoji-picker.js).
+      const sdThemeIdx = sadhanaHtml.indexOf('/js/desktop-theme.js')
+      const sdShimIdx = sadhanaHtml.indexOf('/js/desktop-shim.js')
+      const sdAudioIdx = sadhanaHtml.indexOf('/js/desktop-audio.js')
+      const sdLoginIdx = sadhanaHtml.indexOf('/js/desktop-login.js')
+      const sdFirstKeptIdx = sadhanaHtml.indexOf('/js/emoji-picker.js?v=4')
+      if (!(sdThemeIdx !== -1 && sdShimIdx !== -1 && sdAudioIdx !== -1 && sdLoginIdx !== -1 && sdFirstKeptIdx !== -1 &&
+          sdThemeIdx < sdShimIdx && sdShimIdx < sdAudioIdx && sdAudioIdx < sdLoginIdx && sdLoginIdx < sdFirstKeptIdx)) {
+        problems.push('sadhana.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-login.js → emoji-picker.js order broken (got indices ' + sdThemeIdx + '/' + sdShimIdx + '/' + sdAudioIdx + '/' + sdLoginIdx + '/' + sdFirstKeptIdx + ')')
+      }
+      // (d) THE CSS CASCADE SHAPE: the ONE bundle link BEFORE the manrope
+      // sheet; sadhana-board.css is the LAST stylesheet (the page's own web
+      // cascade — after the font sheets, after rtl inside the bundle).
+      const sdBundleIdx = sadhanaHtml.indexOf('/css/board-bundle.css?v=3')
+      const sdManropeIdx = sadhanaHtml.indexOf('/vendor/manrope/font-face.css')
+      const sdOwnSheetIdx = sadhanaHtml.indexOf('/css/sadhana-board.css?v=27')
+      const sdVazirIdx = sadhanaHtml.indexOf('/vendor/vazir/font-face.css')
+      if (!(sdBundleIdx !== -1 && sdManropeIdx !== -1 && sdOwnSheetIdx !== -1 && sdVazirIdx !== -1 &&
+          sdBundleIdx < sdManropeIdx && sdVazirIdx < sdOwnSheetIdx)) {
+        problems.push('sadhana.html: the CSS cascade shape broken — bundle → manrope → vazir → sadhana-board (got indices ' + sdBundleIdx + '/' + sdManropeIdx + '/' + sdVazirIdx + '/' + sdOwnSheetIdx + ')')
+      }
+      // (e) THE ASSET DRIFT GATE (spec §9.1: "drift gates that fail CI if a
+      // page references an asset the manifest does not carry"): every local
+      // href/src in the generated page must resolve under dist. The exempted
+      // ROUTE hrefs: /kanban (the island's own doc-lane alias — served by the
+      // router's Lane A, not an FS file) — same class as index.html's /app.
+      const refReSd = /(?:href|src)="([^"]+)"/g
+      let mSd
+      while ((mSd = refReSd.exec(sadhanaHtml)) !== null) {
+        const ref = mSd[1]
+        if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:') || ref.startsWith('#')) continue
+        const clean = ref.replace(/[?#].*$/, '')
+        if (clean === '' || clean === '/') continue
+        if (clean === '/kanban') continue // the island's own doc lane (Lane A rewrite)
+        if (!fs.existsSync(path.join(outDir, clean))) problems.push('sadhana.html references missing dist file: ' + clean)
+      }
+      // (f) the page's own JS is parseable + the TWO seam patches took + the
+      // native-fetch tripwire: the page speaks NATIVE fetch (10 sites @ the
+      // pin: the api() helper + 9 direct calls) — the router's same-origin
+      // path is the transport (no hibanaFetch rewrites, unlike devboard.js);
+      // the TWO boot-contract seams (the login redirect + the theme clobber)
+      // must be IN and the original find strings GONE. A new fetch() site in
+      // a future sadhana-page.js that changes the count fails here FIRST
+      // (re-record the count when the pin moves with a sadhana-page.js bump).
+      // (The copied web file legitimately carries its own localStorage PREFS
+      // store — the web's 's-lang'/'hibana-theme' keys — the no-storage rule
+      // governs the DESKTOP-owned files; the seams keep the boot path off
+      // every storage read that could fork the desktop's truth.)
+      const sdPageJs = readDistText(outDir, 'js/sadhana-page.js')
+      const sdFetchCount = (sdPageJs.match(/\bfetch\(/g) || []).length
+      if (sdFetchCount !== 10) problems.push('js/sadhana-page.js: expected 10 native fetch( sites @ the pin (the api() helper + 9 direct — no hibanaFetch rewrites, the router is the transport), found ' + sdFetchCount + ' — re-record the count at the next sadhana-page.js bump')
+      if (sdPageJs.includes("if(!me||!me.user){location.href='/login.html';return;}")) problems.push('js/sadhana-page.js: the unauthed-boot login redirect seam did NOT take (the island login gate owns the boot)')
+      if (!sdPageJs.includes('S19 island seam: the desktop login gate owns the unauthed boot')) problems.push('js/sadhana-page.js: the login-gate seam marker missing')
+      if (sdPageJs.includes("applyTheme(PREFS.theme==='claude-dark');")) problems.push('js/sadhana-page.js: the init theme-clobber seam did NOT take (desktop-theme.js owns the pre-paint)')
+      if (!sdPageJs.includes('S19 island seam: desktop-theme.js owns the pre-paint theme')) problems.push('js/sadhana-page.js: the theme seam marker missing')
+    }
+  }
   // The login gate (guide §5.5): the markup + both desktop-owned files must be
   // exactly what this script generates — a hand-edit anywhere in the chain fails here.
   for (const kept of ['id="login-gate"', 'id="login-gate-form"', 'class="auth-split"', 'class="auth-visual"', 'class="auth-form"', 'src="/logo-dark.png"', 'data-i18n="auth.welcomeBack"', 'data-i18n="auth.signIn"', 'rel="icon" type="image/svg+xml" href="/icon.svg"', 'css/desktop-login.css',
@@ -7559,8 +8008,8 @@ function verifyDist(outDir, fileMap, src) {
     if (!indexHtml.includes('/js/devboard.js?v=41')) problems.push('index.html: the devboard.js tag must read ?v=41 (the S260 round — the S259 finding\'s tag-merge fix)')
     if (!indexHtml.includes('/js/due-control.js?v=3')) problems.push('index.html: the due-control.js tag must read ?v=3 (the S256/FE-13 esc-twin bump)')
     if (!indexHtml.includes('/js/emoji-picker.js?v=4')) problems.push('index.html: the emoji-picker.js tag must read ?v=4 (the S243 emoji identity — S248 manifest entry)')
-    if (!indexHtml.includes('/js/i18n-en.js?v=118')) problems.push('index.html: the i18n-en.js tag must read ?v=118 (the MCP v2 Phase 4 re-pin — the verb-matrix editor + Activity timeline keys ride the re-bumped carriers)')
-    if (!indexHtml.includes('/js/i18n.js?v=171')) problems.push('index.html: the i18n.js tag must read ?v=171 (the i18n-fa v112 injector carrier)')
+    if (!indexHtml.includes('/js/i18n-en.js?v=119')) problems.push('index.html: the i18n-en.js tag must read ?v=119 (the S19 re-pin @ cae1f1f6 — the S285 auth.recover* keys ride the re-bumped carrier)')
+    if (!indexHtml.includes('/js/i18n.js?v=172')) problems.push('index.html: the i18n.js tag must read ?v=172 (the i18n-fa v113 injector carrier, the S19 re-pin)')
     // S256: claude-dark-theme.css?v=32 rides INSIDE board-bundle (part 18 of 19); the tag is gone — the S247b contrast block is pinned from the bundle's bytes below
     const dueCtl = readDistText(outDir, 'js/due-control.js')
     if (!dueCtl.includes('window.HibanaDueControl')) problems.push('js/due-control.js: the HibanaDueControl API is missing (the S244 shared date control)')
@@ -7790,13 +8239,14 @@ function main() {
   blobs['js/i18n-fa.js'] = patchDictCopyCode(blobs['js/i18n-fa.js'], true)
   const boardHtmlRaw = gitShow(src, PIN_REF, 'board.html')
   const sprintHtmlRaw = gitShow(src, PIN_REF, 'sprint.html') // S235: the sprint timeline page joins the island
+  const sadhanaHtmlRaw = gitShow(src, PIN_REF, 'sadhana.html') // S19: the To-do page joins the island
 
   // Patchable files as utf8 strings (the patches are exact recorded replaces).
   // css/board-bundle.css joins the utf8 map VERBATIM (no patches — S256: the
   // bundle replaced devboard.css as the CSS map member; the markers read the parts
   // inside it; writing it again is byte-identical).
   const fileMap = {}
-  for (const rel of ['js/devboard.js', 'js/board-page.js', 'css/board-bundle.css']) fileMap[rel] = blobs[rel].toString('utf8')
+  for (const rel of ['js/devboard.js', 'js/board-page.js', 'css/board-bundle.css', 'js/sadhana-page.js']) fileMap[rel] = blobs[rel].toString('utf8')
 
   // The HTML adaptation (guide §3.2).
   const adapted = adaptBoardHtml(boardHtmlRaw.toString('utf8'))
@@ -7806,6 +8256,12 @@ function main() {
   // chain — theme + shim + audio + login + the cross-page link interceptor).
   const sprintAdapted = generateSprintHtml(sprintHtmlRaw.toString('utf8'))
   fileMap['sprint.html'] = sprintAdapted.html
+
+  // S19: the sadhana page adaptation (the strip discipline + the desktop-owned
+  // chain + the Kanban back link; the page's own scripts stay VERBATIM —
+  // native fetch is the transport since S17b).
+  const sadhanaAdapted = generateSadhanaHtml(sadhanaHtmlRaw.toString('utf8'))
+  fileMap['sadhana.html'] = sadhanaAdapted.html
 
   // The seam patches (guide §4.1/§4.2) — copies only, never the source.
   const patchLog = applySeamPatches(fileMap)
@@ -7859,9 +8315,10 @@ function main() {
   // Report.
   for (const line of adapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of sprintAdapted.log) process.stdout.write('  ' + line + '\n')
+  for (const line of sadhanaAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of patchLog) process.stdout.write('  ' + line + '\n')
-  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + icon.svg + web-ref.json\n')
-  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), node --check\n')
+  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + icon.svg + web-ref.json\n')
+  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), node --check\n')
   process.stdout.write('  checksums: ' + Object.keys(hashes).length + ' files -> ' + path.relative(REPO_ROOT, checksPath) + '\n')
   process.stdout.write('[sync-island] DONE. Island pinned at ' + PIN_REF + ' @ v' + PIN_PACKAGE_VERSION + '.\n')
 }
