@@ -170,7 +170,29 @@ before the first pull).
 - The response shape above is v1. Any future additive field will ride the same
   JSON — clients ignore unknown keys.
 
-## 7. What S13/S14 still own (out of this document's scope)
+## 7. What S13/S14 owned — and S16's handover
+
+S13/S14 built the outbox v2, the drain, the delta pull, the conflicts table
+and the sync-status UI with ZERO production enqueuers. S16 (the Kanban
+writes) is the first producer: the local API's write cores call
+EnqueueCoalesced in the same transaction as the mirror apply (spec §8.3),
+with these additions the write path owns:
+
+- **The id-window coalescing** (RECON §18.1): while a tag's create op is
+  queued, a follow-up patch OVERLAYS the create's payload (never a separate
+  op that would 404 on the client id); a merge/delete cancels the create and
+  retargets/drops the by-name link references.
+- **The sub-op cancelation** (RECON §18.3): a task leaving the board (a
+  delete or clear-done) cancels its queued link ops in all three address
+  shapes — the bare ids, the composites, and the blocker-side dep.add
+  payloads (whose 400s would wedge the queue).
+- **The verb-aware whole-set seam** (RECON §18.2): live verbs keep the
+  local row against the served sets; gone verbs cancel the served row; the
+  dep FK guard, the orphan sweeps, the reorder overlay and the archive-done
+  project keep hold the pre-drain state together.
+
+Still open from the §14.3 list: scenario 2 (the restart mid-way, S18),
+scenario 9 (the media lane, S25), scenario 12 (scale, S29).
 
 ~~The outbox drain rules (§8.3)~~ — **done, S13**: the drain's state vocabulary,
 status rules, coalescing and backoff live in `internal/sync/outbox.go` +

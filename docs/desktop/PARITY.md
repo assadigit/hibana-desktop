@@ -161,12 +161,12 @@ offline endpoint families wait for their own sessions.
 | POST | /api/dev/telegram-webhook | src/routes/dev.ts:63 | n/a | — (server-side: the dev Telegram callback) | — | Not started |
 | POST | /api/dev/test-email | src/routes/dev.ts:116 | n/a | — (owner/dev helpers; no page calls them) | — | Not started |
 | ALL | /api/devboard/ping | src/routes/devboard/misc.ts:180 | n/a | — (dev helper (the devboard ping)) | — | Not started |
-| DELETE | /api/devtasks/:id | src/routes/devboard/tasks.ts:332 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
-| PATCH | /api/devtasks/:id | src/routes/devboard/tasks.ts:302 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
-| POST | /api/devtasks/:id/deps | src/routes/devboard/tasks.ts:556 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
-| DELETE | /api/devtasks/:id/deps/:blockerId | src/routes/devboard/tasks.ts:607 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
-| POST | /api/devtasks/:id/tags | src/routes/devboard/tasks.ts:483 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
-| DELETE | /api/devtasks/:id/tags/:tagId | src/routes/devboard/tasks.ts:514 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
+| DELETE | /api/devtasks/:id | src/routes/devboard/tasks.ts:332 | OFFLINE | localapi · kanban | diff:write (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
+| PATCH | /api/devtasks/:id | src/routes/devboard/tasks.ts:302 | OFFLINE | localapi · kanban | diff:write (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
+| POST | /api/devtasks/:id/deps | src/routes/devboard/tasks.ts:556 | OFFLINE | localapi · kanban | diff:write (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
+| DELETE | /api/devtasks/:id/deps/:blockerId | src/routes/devboard/tasks.ts:607 | OFFLINE | localapi · kanban | diff:write (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
+| POST | /api/devtasks/:id/tags | src/routes/devboard/tasks.ts:483 | OFFLINE | localapi · kanban | diff:write (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
+| DELETE | /api/devtasks/:id/tags/:tagId | src/routes/devboard/tasks.ts:514 | OFFLINE | localapi · kanban | diff:write (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
 | GET | /api/export | src/routes/export.ts:99 | ONLINE | gateway (Lane D) | probe-online:settings (export & backup) | Done (S10: the settings (export & backup) page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
 | GET | /api/export/calendar.ics | src/routes/export.ts:148 | ONLINE | gateway (Lane D) | probe-online:settings (export & backup) | Done (S10: the settings (export & backup) page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
 | GET | /api/export/obsidian.zip | src/routes/export.ts:76 | ONLINE | gateway (Lane D) | probe-online:settings (export & backup) | Done (S10: the settings (export & backup) page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
@@ -242,10 +242,10 @@ offline endpoint families wait for their own sessions.
 | POST | /api/projects/:projectId/categories | src/routes/devboard/misc.ts:38 | OFFLINE | localapi · kanban | diff:kanban (S17) | Not started |
 | PUT | /api/projects/:projectId/categories | src/routes/categories.ts:224 | OFFLINE | localapi · kanban | diff:kanban (S17) | Not started |
 | GET | /api/projects/:projectId/devboard | src/routes/devboard/board.ts:30 | OFFLINE | localapi · kanban | diff:kanban (S15) | Done (S15: the eight-key payload + lean — the effective-deadline triple re-derived read-side, every arm differentially green incl. the 404s and the trash flow) |
-| POST | /api/projects/:projectId/devtasks | src/routes/devboard/tasks.ts:248 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
-| POST | /api/projects/:projectId/devtasks/archive-done | src/routes/devboard/tasks.ts:363 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
-| POST | /api/projects/:projectId/devtasks/clear-done | src/routes/devboard/tasks.ts:439 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
-| POST | /api/projects/:projectId/devtasks/reorder | src/routes/devboard/tasks.ts:275 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
+| POST | /api/projects/:projectId/devtasks | src/routes/devboard/tasks.ts:248 | OFFLINE | localapi · kanban | diff:write (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
+| POST | /api/projects/:projectId/devtasks/archive-done | src/routes/devboard/tasks.ts:363 | OFFLINE | localapi · kanban | diff:write (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
+| POST | /api/projects/:projectId/devtasks/clear-done | src/routes/devboard/tasks.ts:439 | OFFLINE | localapi · kanban | diff:write (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
+| POST | /api/projects/:projectId/devtasks/reorder | src/routes/devboard/tasks.ts:275 | OFFLINE | localapi · kanban | diff:write (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
 | GET | /api/projects/:projectId/hurdles | src/routes/core/hurdles.ts:33 | ONLINE | gateway (Lane D) | probe-online:project detail | Done (S10: the project detail page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
 | POST | /api/projects/:projectId/hurdles | src/routes/core/hurdles.ts:42 | ONLINE | gateway (Lane D) | probe-online:project detail | Done (S10: the project detail page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
 | POST | /api/projects/:projectId/hurdles/reorder | src/routes/core/hurdles.ts:83 | ONLINE | gateway (Lane D) | probe-online:project detail | Done (S10: the project detail page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
@@ -323,11 +323,11 @@ offline endpoint families wait for their own sessions.
 | DELETE | /api/strategies/:id | src/routes/devboard/strategies.ts:110 | OFFLINE | localapi · kanban | diff:kanban (S17) | Not started |
 | PATCH | /api/strategies/:id | src/routes/devboard/strategies.ts:70 | OFFLINE | localapi · kanban | diff:kanban (S17) | Not started |
 | GET | /api/sync/changes | src/routes/sync.ts:94 | OFFLINE | sync engine (Go) — the delta feed | sync:delta (S14 scenarios 1/3/13 + the 404 full-pull fallback) | Not started |
-| GET | /api/tags | src/routes/tags.ts:79 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
-| POST | /api/tags | src/routes/tags.ts:96 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
-| DELETE | /api/tags/:id | src/routes/tags.ts:205 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
-| PATCH | /api/tags/:id | src/routes/tags.ts:111 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
-| POST | /api/tags/:id/merge | src/routes/tags.ts:171 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
+| GET | /api/tags | src/routes/tags.ts:79 | OFFLINE | localapi · kanban | diff:kanban (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
+| POST | /api/tags | src/routes/tags.ts:96 | OFFLINE | localapi · kanban | diff:write (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
+| DELETE | /api/tags/:id | src/routes/tags.ts:205 | OFFLINE | localapi · kanban | diff:write (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
+| PATCH | /api/tags/:id | src/routes/tags.ts:111 | OFFLINE | localapi · kanban | diff:write (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
+| POST | /api/tags/:id/merge | src/routes/tags.ts:171 | OFFLINE | localapi · kanban | diff:write (S16) | Done — S16 (TestS16DifferentialWrites green on the real server 3×) |
 | DELETE | /api/tasks/:id | src/routes/module.ts:150 | ONLINE | gateway (Lane D) | probe-online:clients (client-work) | Done (S10: the clients (client-work) page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
 | PATCH | /api/tasks/:id | src/routes/module.ts:126 | ONLINE | gateway (Lane D) | probe-online:clients (client-work) | Done (S10: the clients (client-work) page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
 | DELETE | /api/telegram/link | src/routes/integrations/telegram.ts:59 | ONLINE | gateway (Lane D) | probe-online:settings (Telegram) | Done (S10: the settings (Telegram) page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |

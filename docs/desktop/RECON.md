@@ -1066,10 +1066,109 @@ registry does not register the path.
   SHAPES are unchanged — re-capture is only needed when a server surface
   moves, per the samples README's own rule.
 
+## §18. The S16 Kanban-writes facts (the id-window coalescing, the seam's verb rules, the battery's find)
+
+### 18.1 THE ID-WINDOW COALESCING — the differential battery caught the tag window the S13 inventory accepted
+
+The battery's labels arm went red on its second run with a real
+find: a locally-created label's FOLLOW-UP ops (patch/merge/delete)
+are addressed to the CLIENT-minted uuid, but the server's POST
+/api/tags zod-strips the payload's id and mints its OWN uuid — so
+when the create and its follow-up drain in one batch, the follow-up
+404s and DROPS. The user's offline edit (a recolor, a rename, a
+merge) would silently vanish — surfaced only in the sheet's dropped
+list. The write path now CLOSES the window in the coalescing (the
+S13 consecutive-patch rule extended to its create root):
+
+  a queued tag.create for the id means the row never shipped — a
+  PATCH overlays its fields onto the create's payload (+ rewrites
+  every queued link op that names the old name: the link ops drain
+  find-or-create BY NAME, and the tags arrays riding queued devtask
+  create/patch payloads ride the same rewrite); a MERGE or DELETE
+  CANCELS the create + retargets (merge) or drops (delete) the
+  by-name link references; NOTHING addressed to the client id ever
+  drains.
+
+The residual window (documented, accepted): the follow-up enqueued
+AFTER the create's op SHIPPED but BEFORE the pull landed the
+server's row. Within one round the cadence pulls before it drains,
+so the window needs an offline stretch: create a label offline,
+reconnect (the create ships at the first round), then edit it in
+the seconds before the round's pull lands the server id. The next
+pull reconciles the mirror's rows to the server ids either way. The
+label-race arm of the battery proves the drain's recovery for the
+name-collision case (409 duplicate_tag → drop + surface, named).
+
+### 18.2 The whole-set seam's verb rules — the S14 risk note closed
+
+The S14 note said "the precise per-op cancelation when a write lands
+is the S16 write path's own job". The seam (dao_delta.go) now
+classifies every standing op by verb: LIVE verbs (create/patch/
+add/set/start/pause/resume/finish/reopen/revive) keep the local row
+(the original preserve); GONE verbs (delete/merge/remove/restore)
+CANCEL the served row — a pre-drain pull can never resurrect what
+the user deleted, merged or unlinked. The composite keep is now
+grammared to the REAL route table (the S13-era rule preserved the
+REMOVE composites, which address absent rows — the ADD verbs carry
+the BARE task id and their task-scoped keep now owns the task's
+whole local link set). Three structural guards: the dep FK guard
+(a served edge whose end is locally absent filters at INSERT — the
+deferred constraint would otherwise fail the whole page's COMMIT),
+the orphan sweeps (dev_task_tags/project_tags rows whose task/tag
+left the mirror — EXCEPT links a queued tag.add owns: the local tag
+row is only the client-minted placeholder for the by-name op, and
+sweeping the link would drop the user's label until the drain), and
+the reorder overlay (a fresh server row of a reorder-queued project
+lands every field but the local sort_order — the queued op owns the
+list's whole order). The archive-done sweep keeps the project's new
+project_archives rows (the served set predates the move).
+
+### 18.3 The sub-op cancelation's three address shapes
+
+A task leaving the board (delete, clear-done) makes its queued link
+ops moot in THREE shapes: the bare task id (the tag.add/dep.add
+verbs), the "task:…" composites (the remove verbs), and the
+BLOCKER-side dep adds — entity_id names the blocked task but the
+PAYLOAD's blocker_id names the departing one. The third shape
+would drain to a 400 when the departed task's own create was
+canceled (ownedTask fails on the never-created blocker) and a 400
+holds + STOPS every round — the queue would wedge forever. The
+cancel therefore also deletes devtask.dep.add rows whose payload's
+blocker_id names the task (json_extract).
+
+### 18.4 The harness map after S16
+
+- difftest_write_test.go carries its OWN boot (bootWriteHarness —
+  the same shape as the S15 battery's; the shared-test-support
+  package stays S19+'s move).
+- The write battery's normalizer (documented in its header): rows
+  matched by TITLE, timestamps by presence/shape only, everything
+  else exact — the ids differ BY CONSTRUCTION between the sides
+  (client uuids vs server uuids), so a value-compare of ids would
+  compare noise. done_at's PRESENCE is the done_at enter rule's
+  assertion.
+- The live write helper tolerates error statuses (the 409 arms are
+  cases, not failures) — the S15 read helper's contract.
+- The subtests share ONE queue and ONE pair of projects: every
+  arm ends with drainAll + the outbox-empty check, and the
+  race arm pre-drains so its verdict rules on exactly one op.
+  The board/shelf assertions are TITLE-SCOPED (the projects carry
+  the earlier arms' tasks — "Write A" is legitimately archived by
+  any later archive-done, since it ends the create_and_patch arm
+  as done).
+
+### 18.5 The cadence claim is now what main.go does
+
+RECON §17.5's discrepancy is closed: syncLoop's round() and
+SetOnLogin ride PullAll, and the logged counts are the ROWS that
+moved (Upserted + Deleted + the fallback's live-200 boards) — the
+wording contract held when the round's own SyncRound wording moved
+(§16.4), and the loop now speaks the same language.
+
 ## Next sections
 
-§18 is whatever S16's Kanban writes surface. §9 fed S08's F1
+§19 is whatever S17's Kanban-rest surface raises. §9 fed S08's F1
 build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded
 S10's; §13 recorded S11's; §14 recorded S12's; §15 recorded S13's;
-§16 recorded S14's; §17 recorded S15's.
+§16 recorded S14's; §17 recorded S15's; §18 recorded S16's.
 

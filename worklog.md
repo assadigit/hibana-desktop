@@ -1,3 +1,62 @@
+# Worklog S16 — the Kanban writes (2026-12-07)
+
+Session S16 of the desktop port (spec §15A row S16). The package: the cadence
+switch + the tracker re-base, the task write endpoints through the outbox, the
+labels family, the differential write battery — all green on the real server
+three consecutive runs. hibana-source untouched (desktop-side only).
+
+## What happened
+
+1. Health check: CI green at 14b2067 (run 47725337336); vet linux+windows; -race
+   14 packages; island gate (58 files @ 53315f85); bun install; the S13/S14/S15
+   batteries re-proven green before any change.
+2. The cadence switch (RECON §17.5's discrepancy closed): syncLoop + SetOnLogin
+   onto PullAll; the counts re-based onto rows.
+3. The store write cores (write_devtask.go / write_helpers.go / write_labels.go):
+   guards + mirror apply + EnqueueCoalesced in ONE transaction; the S13 route
+   table's payload shapes; the sub-op cancelation (the bare + composite +
+   blocker-side dep.add payload shapes — the third would wedge the queue on a
+   400; the battery's unit twin pins it).
+4. The whole-set seam completed (dao_delta.go): the verb-aware keep/exclude, the
+   dep FK guard (a served edge for a locally-absent task filtered at insert — the
+   deferred constraint would fail the COMMIT), the orphan sweeps (with the
+   queued-tag.add placeholder exception), the reorder overlay, the archive-done
+   project keep.
+5. The handlers (kanban_write.go + labels.go): the zod grammars field-for-field,
+   the server's error codes at the server's statuses, the warm-gate Lookup,
+   GET /api/tags's JSON arm.
+6. THE FIND: the differential battery's labels arm went red on its second run —
+   a follow-up op on a locally-created label 404s at drain (the server mints its
+   own uuid; zod strips the payload's id) and DROPS. The id-window coalescing
+   closes it: a queued create means the patch OVERLAYS the create (+ rewrites the
+   by-name link ops); a merge/delete cancels the create. Root-caused, not
+   normalized away (decision 69, RECON §18.1).
+7. The tracker re-base (decision 60): OutboxCards + OutboxStatus + the
+   hibana:outbox event + the desktop-sync.js overlay (the badges through the
+   island's own HibanaChips renderer; the count/line read tracker+outbox).
+8. The differential write battery: live vs router→cores→drain, the server state
+   read back live as the assertion; green on the real server 3×; the
+   label-race 409-drop-and-surface proven; the outbox empty at every checkpoint.
+
+## Verification
+
+- go vet ./internal/... + GOOS=windows go vet ./... PASS.
+- go test -race ./... 14 packages ALL GREEN.
+- TestS13SyncScenarios + TestS14SyncScenarios + TestS15DifferentialKanban green
+  against localnode @ SYNC_REF (cae1f1f6).
+- TestS16DifferentialWrites green on the real server THREE consecutive runs.
+- The island regenerates byte-identical (--check OK, pin 53315f85 unchanged);
+  desktop-sync.js regenerated with the overlay (the verifyDist tripwires +
+  the OutboxStatus/hibana:outbox needles).
+- CI: desktop.yml's sync-scenarios lane now runs the S16 battery on every push.
+
+## Not verified
+
+- The Windows runtime (the CI lanes are the only Windows surface; no Windows
+  host in the sandbox).
+- The live-prod write (localnode at SYNC_REF is the deployed generation).
+
+
 # Worklog — the full Hibana desktop port
 
 > **This worklog starts at the repo split.** This repository
