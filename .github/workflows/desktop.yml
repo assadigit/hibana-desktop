@@ -385,8 +385,7 @@ jobs:
         run: |
           git clone --quiet https://github.com/assadigit/hibana-source.git "$RUNNER_TEMP/hibana-source-sync"
           git -C "$RUNNER_TEMP/hibana-source-sync" checkout --quiet "$SYNC_REF"
-          bun install --frozen-lockfile
-        working-directory: ${{ runner.temp }}/hibana-source-sync
+          cd "$RUNNER_TEMP/hibana-source-sync" && bun install --frozen-lockfile
 
       - name: The S18 airplane-mode E2E round (Playwright through the full offline chain)
         run: go test -run '^TestS18AirplaneE2E$' ./internal/loopback -v -count=1 -timeout 15m
