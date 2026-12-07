@@ -403,6 +403,30 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # S19 (spec §15A row S19 + §14.4): THE TO-DO PAGE PROBE — the bundled
+      # sadhana page through the real chain with the server killed: the login
+      # gate round-trip, the quadrants through the real chain, THE OFFLINE
+      # RELOAD (the island doc + the mirror-served board, byte-identical to
+      # the online render), the archive overlay offline, the FA/RTL pass
+      # (the real SetLanguage + the SyncNow round's chrome refresh), and the
+      # dark pass. The same SYNC_REF server pin as the S18 round above
+      # (decision 76 — the same clone serves both rounds).
+      - name: The S19 To-do page probe (Playwright through the real offline chain)
+        run: go test -run '^TestS19TodoProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_S19_PROBE: "1"
+          HIBANA_S19_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_S19_OUT: ${{ runner.temp }}/probe-todo-out
+
+      - name: The S19 To-do probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s19-todo-evidence
+          path: ${{ runner.temp }}/probe-todo-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Probe artifacts (results + screenshots)
         if: always()
         uses: actions/upload-artifact@v4

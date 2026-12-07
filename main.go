@@ -443,6 +443,16 @@ func main() {
                         for _, e := range errs {
                                 log.Printf("hibana sync: %v", e)
                         }
+                        // S19: the login round's chrome capture — the me cache is
+                        // the Lane B render ctx's lang/tz source (the To-do family's
+                        // reads gate on it). SyncRound captures the trio on every
+                        // manual round; the login's own pull now does too (the
+                        // pre-S19 gap: the cache stayed empty until the first manual
+                        // Sync — the To-do page offline right after login answered
+                        // the server's 503 instead of the mirror).
+                        if err := engine.RefreshChrome(syncCtx); err != nil {
+                                log.Printf("hibana sync: chrome refresh: %v", err)
+                        }
                         // S16 (RECON §17.5): the post-login pull rides the DELTA cadence
                         // (PullAll — tombstones + conflicts are the drain's world); the
                         // logged count is the ROWS that moved (the wording contract).
@@ -1066,6 +1076,11 @@ func syncLoop(ctx context.Context, engine *sync.Engine, bridge *ui.API) {
                 // is the ROWS that moved (the wording contract: pulled =
                 // rows, never boards).
                 pulls, errs := engine.PullAll(ctx)
+                // S19: the cadence round's chrome refresh (SyncRound's own
+                // tail — three best-effort GETs: the me cache's lang/tz
+                // stay current without a manual Sync; a failed capture
+                // keeps the old copy by the doctrine).
+                _ = engine.RefreshChrome(ctx)
                 rows := 0
                 for _, p := range pulls {
                         rows += p.Upserted + p.Deleted
