@@ -347,7 +347,23 @@ func TestS18AirplaneE2E(t *testing.T) {
 	if os.Getenv("HIBANA_S18_PROBE") != "1" {
 		t.Skip("the S18 airplane-mode E2E: opt-in (boots localnode + Playwright Chromium; the desktop.yml probe lane sets HIBANA_S18_PROBE=1)")
 	}
-	src := os.Getenv("HIBANA_S10_SRC")
+	// THE SERVER PIN: SYNC_REF (the desktop-sync contract generation), NOT
+	// the island pin the probe lane's s10 half boots. The island pin's server
+	// PREDATES the entire S04-S06 sync contract — no GET /api/sync/changes
+	// (the v1 fallback answers), no idempotent client-id creates — so an
+	// offline create's outbox op drains to a server that mints its OWN uuid
+	// and the follow-up patch on the client id 404s (the exact drop the
+	// first CI runs hit; the local runs were green only because the sibling
+	// checkout IS the SYNC_REF generation). The island BYTES still ride the
+	// committed frontend/dist (the pin's pages) — the same pairing
+	// production ships (the island pin's pages against the live, newer
+	// server).
+	src := os.Getenv("HIBANA_S18_SRC")
+	if src == "" {
+		if s := os.Getenv("HIBANA_S10_SRC"); s != "" {
+			src = s
+		}
+	}
 	if src == "" {
 		root, err := filepath.Abs(filepath.Join("..", ".."))
 		if err != nil {
@@ -356,7 +372,7 @@ func TestS18AirplaneE2E(t *testing.T) {
 		src = filepath.Join(filepath.Dir(root), "hibana-source")
 	}
 	if _, err := os.Stat(filepath.Join(src, "src", "server.ts")); err != nil {
-		t.Fatalf("no hibana-source checkout at %s (set HIBANA_S10_SRC): %v", src, err)
+		t.Fatalf("no hibana-source checkout at %s (set HIBANA_S18_SRC): %v", src, err)
 	}
 	repoRoot, err := filepath.Abs(filepath.Join("..", ".."))
 	if err != nil {

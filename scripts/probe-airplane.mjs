@@ -132,15 +132,6 @@ const main = async () => {
   await page.fill('#login-gate-login', USER)
   await page.fill('#login-gate-password', PASSWORD)
   await page.click('#login-gate-submit')
-  if (process.env.HIBANA_PROBE_EARLY_KILL) {
-    // DEBUG SHAPE (the CI's partial-mirror reproduction): kill the server
-    // mid-login-pull so the post-login PullAll is cut short (the CI runner's
-    // slower boot makes exactly this window live).
-    setTimeout(() => { ctl('/kill').catch(() => {}) }, 400)
-    await settle(2000)
-    await ctl('/revive')
-    await settle(1500)
-  }
   await settle(1200) // the login round-trip + the reload
   await page.goto(BASE + '/kanban', { waitUntil: 'load' })
   await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })
@@ -193,14 +184,7 @@ const main = async () => {
 
   // COMPLETE the fixture card B (the Move-to done row — the real move write).
   const ids2 = await cardIds()
-  // DEBUG (the CI shape reproduction): target the CREATED card instead of B.
-  const completeTarget = process.env.HIBANA_PROBE_DEBUG_CREATED
-    ? (await page.evaluate(() => {
-        const el = Array.from(document.querySelectorAll('.pd-task-wrap[data-task-card]')).find((w) => w.textContent.indexOf('S18 airplane offline card') !== -1)
-        return el ? el.getAttribute('data-task-card') : null
-      }))
-    : ids2[1]
-  const bWrap = page.locator('.pd-task-wrap[data-task-card="' + completeTarget + '"]')
+  const bWrap = page.locator('.pd-task-wrap[data-task-card="' + ids2[1] + '"]')
   await bWrap.locator('[data-menu-open]').click()
   await bWrap.locator('[data-db-move-menu]').click()
   await bWrap.locator('[data-db-move-to="done"]').click()

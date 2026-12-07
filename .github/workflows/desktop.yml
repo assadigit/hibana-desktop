@@ -376,11 +376,23 @@ jobs:
       # gateway page, the reconnect drain, the 401 card + re-login resume,
       # the 5xx dead-letter + Retry, and the FA/RTL pass. The R2 checklist's
       # first box's own lane.
+      # THE SERVER PIN: SYNC_REF, not the lane's island pin — the E2E drives
+      # the sync ENGINE (the drain's idempotent creates, the delta endpoint)
+      # against the contract generation (the sync-scenarios lane's own pin).
+      # The island BYTES still ride the committed frontend/dist (production's
+      # own pairing: the pinned island pages against the live, newer server).
+      - name: Clone hibana-source at the sync-contract pin for the S18 E2E
+        run: |
+          git clone --quiet https://github.com/assadigit/hibana-source.git "$RUNNER_TEMP/hibana-source-sync"
+          git -C "$RUNNER_TEMP/hibana-source-sync" checkout --quiet "$SYNC_REF"
+          bun install --frozen-lockfile
+        working-directory: ${{ runner.temp }}/hibana-source-sync
+
       - name: The S18 airplane-mode E2E round (Playwright through the full offline chain)
         run: go test -run '^TestS18AirplaneE2E$' ./internal/loopback -v -count=1 -timeout 15m
         env:
           HIBANA_S18_PROBE: "1"
-          HIBANA_S10_SRC: ${{ runner.temp }}/hibana-source
+          HIBANA_S18_SRC: ${{ runner.temp }}/hibana-source-sync
           HIBANA_S18_OUT: ${{ runner.temp }}/probe-airplane-out
 
       - name: The S18 airplane E2E artifacts (results + screenshots)
