@@ -1048,7 +1048,12 @@ async function main() {
         for (const pg of ctx.pages()) {
           if (pg && !pg.isClosed()) {
             if (pg._journal && pg._journal.length) console.log('[journal:' + name + '] ' + pg._journal.slice(-8).join(' | '))
-            await shot(pg, 'fail-' + name + '-' + (pg.url().split('/').pop() || 'root').slice(0, 40))
+            // The failure screenshot's name must be artifact-safe: GitHub's
+            // upload rejects ? (a cache-busted URL's query would land in the
+            // filename — the exact breakage the stageDeadSession flake exposed:
+            // the probe red PLUS the artifact upload red on top).
+            const failSeg = (pg.url().split('/').pop() || 'root').slice(0, 40).replace(/[?<>:"|*\r\n]/g, '_')
+            await shot(pg, 'fail-' + name + '-' + failSeg)
           }
         }
       } catch {}
