@@ -1332,6 +1332,25 @@ general law: a cross-boundary enum follows the CONSUMER's vocabulary.
   ride the board's CONTENT (the created card's title, the done lane's
   census), never raw positional indexes where avoidable.
 
+### 21.5 THE stageDeadSession ROOT CAUSE (closed at the gate's tail) — the stale keep-alive belt
+
+The S13-era flake's recurrence (twice today — the pre-merge lane run + the
+v0.1.70 TAG RUN) finally met its root cause. The wire shape: the stage's
+both cache-busted /app navigations answered 503 while the probe's DIRECT
+health poll on the revived upstream passed. The gateway proxy's pool held
+keep-alive connections opened by the OFFLINE stage's seventeen page loads —
+connections pointing at the process the kill had reaped. A GET landing on
+one writes into the kernel buffer (the peer is gone), reads EOF/RST back,
+and Go's transport refuses to replay a request whose bytes were already
+sent — so the proxy served the offline page for a server that was already
+back, once per stale connection. THE FIX: the proxy retries idempotent
+GET/HEAD once on a transport error before the offline verdict (the
+api.Client's own GET doctrine — the 3s deadline + ONE retry — applied at
+the gateway boundary; TestStaleKeepAliveRetry pins the two-generation
+same-port shape). The general law: any client that holds a keep-alive pool
+across an upstream outage needs a replay belt for idempotent requests —
+Go's transport's own retry covers only errors-before-first-byte.
+
 ## Next sections
 
 §21 is whatever S18's release-gate R2 surface raises. §9 fed S08's F1
