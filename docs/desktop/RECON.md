@@ -1212,10 +1212,68 @@ waitForFunction timeout — S17b's first task is the root-cause (the probe
 mocks the bridge entirely and never runs the S17 Go code — probably
 pre-existing or the known sandbox-load class; unverified, recorded).
 
+## §20. The S17b island-migration facts (the seam's retirement, the fleet's re-point, the wording-debt find)
+
+### 20.1 probe-harddelete's red was S14 WORDING DEBT, not a flake and not the S17 code
+
+The S17 record's hypothesis ("the boot pull never counted") was wrong on
+both arms: no boot pull exists (nothing in the island calls SyncNow at
+boot), and the one live-200 the counter read WAS step 3's own triggered
+round — it resolved correctly (pulled=1, the panel painted the S14
+wording) and the probe then waited 8s for the pre-S14 phrase
+('{n} board(s) updated from the cloud' / 'ابر هیبانا به‌روزرسانی').
+`git log -S` pinned the change to S14's row-wording re-record (8337bb9),
+which re-pinned probe-refresh and missed probe-harddelete — red ever
+since, never rerun until S17's fleet pass. The re-pin is
+probe-refresh's precedent with the same assertion strength. Decision 75
+makes the lesson a rule: a wording change re-pins EVERY probe that
+asserts it, and a "probably pre-existing" hypothesis gets the git -S
+verification before it is recorded.
+
+### 20.2 The media-route ordering law for /api/*-answering probe servers
+
+The mechanical re-point placed the /api/* dispatcher where the old
+/__probe/request route sat — which in probe-completefacts sits BEFORE
+the media route. The staged tile's <img src="/api/media/…"> then
+answered from the dispatcher's JSON fallback ('{}' with
+application/json) and the upload-thumbnail wait timed out: the probe's
+FIRST red after the migration, root-caused to ROUTE ORDER, not to the
+shim. The real chain's order is the law: /api/media/* is answered by
+MediaMiddleware BEFORE the asset chain (Lane A wraps the router), so a
+probe server that grows an /api dispatcher keeps every media route
+ABOVE it (decision 74).
+
+### 20.3 The tab-indent trap, caught in review
+
+The Edit tool re-indented four tab-indented Go files (bindings.go,
+authinject.go, localapi.go, loopback.go — 693 lines) from tabs to
+spaces while applying comment-only edits. The pre-commit staged-diff
+review caught it (the `-	if login == …` hunk); the fix restored the
+files from HEAD and re-applied the comment edits byte-exactly via a
+script. The belt for every future session: grep the staged diff for
+tab-indented Go files you edited — comment-only changes must show
+comment-only hunks.
+
+### 20.4 The verified divergences + the restored semantics
+
+- The ETag: the shape stays (headers.get('etag')), the VALUE is null on
+  Lane C (decision 31's validator strip); no island call site reads it
+  (verified again at the migration: only the shim's own shape mentions
+  it).
+- opts.signal now FORWARDS to the real fetch: devboard.js's 8s GET
+  deadline + one-AbortError-retry — dead on the bridge path (the
+  in-process call could not be aborted mid-flight) — are LIVE again,
+  the web's own semantics (guide §4.2.1's doctrine, now literally true).
+- A headerless string body (the newproject create) is safe on both
+  receivers: the Go handlers read + unmarshal raw bytes and Hono's
+  json() is JSON.parse(text) — neither gates on Content-Type (verified
+  in the installed sources).
+
 ## Next sections
 
-§20 is whatever S17b's island-migration surface raises. §9 fed S08's F1
+§21 is whatever S18's release-gate R2 surface raises. §9 fed S08's F1
 build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded
 S10's; §13 recorded S11's; §14 recorded S12's; §15 recorded S13's;
-§16 recorded S14's; §17 recorded S15's; §18 recorded S16's.
+§16 recorded S14's; §17 recorded S15's; §18 recorded S16's; §19
+recorded S17's; §20 recorded S17b's.
 
