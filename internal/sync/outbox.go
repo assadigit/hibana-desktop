@@ -154,6 +154,8 @@ func pathFor(entry *store.OutboxEntry) (string, error) {
 		return "/api/projects/" + id + "/restore", nil
 	case "project.reorder":
 		return "/api/projects/reorder", nil // entity_id = the status group; payload {ids, status}
+	case "project.note":
+		return "/api/projects/" + id + "/note", nil // payload {note}
 
 	// ---- dev tasks ----
 	case "devtask.create":

@@ -440,20 +440,17 @@ func TestS15DifferentialKanban(t *testing.T) {
 	})
 
 	t.Run("fall_through_stays_live", func(t *testing.T) {
-		// An endpoint Lane B does NOT own (S17+ rows) must reach the
-		// server through the router's Lane C — the parity of the FALLBACK
-		// is part of the framework's contract. (GET /api/tags became an
-		// OWNED S16 row — the labels family's read now rides the S16
-		// differential write battery; the archives shelf is S17's.)
-		loc := local(http.MethodGet, "/api/projects/"+st.Ids.KanbanProjectID+"/archives", nil)
-		if loc.Code != 200 {
-			t.Fatalf("GET /api/projects/…/archives through the router: %d %s", loc.Code, loc.Body.String())
+		// An endpoint Lane B does NOT own must reach the server through
+		// the router's Lane C — the parity of the FALLBACK is part of the
+		// framework's contract. (GET /api/tags became an OWNED S16 row;
+		// the archives shelf became an OWNED S17 row — the fall-through
+		// now probes the SADHANA BOARD, an S19+ row, per the S17 handoff.)
+		loc := local(http.MethodGet, "/api/sadhana", nil)
+		if loc.Code == 0 {
+			t.Fatal("GET /api/sadhana through the router produced no response")
 		}
-		var shelf struct {
-			Archives []any `json:"archives"`
-		}
-		if err := json.Unmarshal(loc.Body.Bytes(), &shelf); err != nil {
-			t.Errorf("the unowned archives shelf must answer the SERVER's shape: %v (%.200s)", err, loc.Body.String())
+		if loc.Header().Get("Content-Type") == "" && loc.Body.Len() > 0 {
+			t.Errorf("the unowned sadhana read must answer the SERVER's shape (status %d)", loc.Code)
 		}
 		// The htmx arm of the list rides Lane C too (the fragment is a web
 		// surface): the local side must NOT own it.

@@ -56,8 +56,10 @@ type writeResult struct {
 func writeOK(body string) writeResult { return writeResult{http.StatusOK, body} }
 
 // errResult maps a core code onto the server's errJson shape (the statuses
-// are the server's own — sprint_completed is the route's EXPLICIT 400, cycle
-// the deps route's EXPLICIT 409; every other code rides the registry map).
+// are the server's own — STATUS_BY_CODE at the pin; sprint_completed the
+// devtask route's EXPLICIT 400, cycle the deps route's EXPLICIT 409; the
+// S17 additions: the sprint DELETE's sprint_completed rides its route's own
+// 400; every other code rides the registry map).
 func errResult(code store.WriteCode) writeResult {
 	switch code {
 	case store.WriteOK:
@@ -68,6 +70,10 @@ func errResult(code store.WriteCode) writeResult {
 		return writeResult{http.StatusNotFound, `{"error":"not_found"}`}
 	case store.WriteSprintCompleted:
 		return writeResult{http.StatusBadRequest, `{"error":"sprint_completed"}`}
+	case store.WriteSprintCompletedRoute:
+		// The sprint DELETE route answers 400 for a completed sprint (not
+		// the registry's 409) — sprints.ts:432's errJson call.
+		return writeResult{http.StatusBadRequest, `{"error":"sprint_completed"}`}
 	case store.WriteIDConflict:
 		return writeResult{http.StatusConflict, `{"error":"id_conflict"}`}
 	case store.WriteDuplicateTag:
@@ -76,6 +82,28 @@ func errResult(code store.WriteCode) writeResult {
 		return writeResult{http.StatusConflict, `{"error":"tag_in_use"}`}
 	case store.WriteCycle:
 		return writeResult{http.StatusConflict, `{"error":"cycle"}`}
+	case store.WriteAlreadyStarted:
+		return writeResult{http.StatusBadRequest, `{"error":"already_started"}`}
+	case store.WriteDuplicate:
+		return writeResult{http.StatusConflict, `{"error":"duplicate"}`}
+	case store.WriteDraftExists:
+		return writeResult{http.StatusConflict, `{"error":"draft_exists"}`}
+	case store.WriteSprintActiveExists:
+		return writeResult{http.StatusConflict, `{"error":"sprint_active_exists"}`}
+	case store.WriteSprintActive:
+		return writeResult{http.StatusConflict, `{"error":"sprint_active"}`}
+	case store.WriteStrategyCompleted:
+		return writeResult{http.StatusConflict, `{"error":"strategy_completed"}`}
+	case store.WriteStrategyActiveSprint:
+		return writeResult{http.StatusConflict, `{"error":"strategy_active_sprint"}`}
+	case store.WriteTaskNotFound:
+		return writeResult{http.StatusNotFound, `{"error":"task_not_found"}`}
+	case store.WriteFolderNotFound:
+		return writeResult{http.StatusNotFound, `{"error":"folder_not_found"}`}
+	case store.WriteShotNotFound:
+		return writeResult{http.StatusNotFound, `{"error":"shot_not_found"}`}
+	case store.WriteAlreadyArchived:
+		return writeResult{http.StatusConflict, `{"error":"already_archived"}`}
 	}
 	return writeResult{http.StatusInternalServerError, `{"error":"internal_error"}`}
 }

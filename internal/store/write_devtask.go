@@ -106,11 +106,25 @@ const (
 	WriteOK              WriteCode = ""
 	WriteInvalidInput    WriteCode = "invalid_input"
 	WriteNotFound        WriteCode = "not_found"
-	WriteSprintCompleted WriteCode = "sprint_completed" // 400 (the route's explicit status)
+	WriteSprintCompleted WriteCode = "sprint_completed" // 400 (the devtask route's explicit status)
 	WriteIDConflict      WriteCode = "id_conflict"      // 409
 	WriteDuplicateTag    WriteCode = "duplicate_tag"    // 409
 	WriteTagInUse        WriteCode = "tag_in_use"       // 409
-	WriteCycle           WriteCode = "cycle"            // 409 (the route's explicit status)
+	WriteCycle           WriteCode = "cycle"            // 409 (the deps route's explicit status)
+
+	// The S17 families' codes (the server's STATUS_BY_CODE map at the pin).
+	WriteAlreadyStarted       WriteCode = "already_started"         // 400
+	WriteDuplicate            WriteCode = "duplicate"              // 409 (sprint/strategy/category names)
+	WriteDraftExists          WriteCode = "draft_exists"           // 409
+	WriteSprintActiveExists   WriteCode = "sprint_active_exists"   // 409
+	WriteSprintActive         WriteCode = "sprint_active"          // 409
+	WriteSprintCompletedRoute WriteCode = "sprint_completed_route" // 400 (the sprint DELETE route's own status — errResult maps it to sprint_completed)
+	WriteStrategyCompleted    WriteCode = "strategy_completed"     // 409
+	WriteStrategyActiveSprint WriteCode = "strategy_active_sprint" // 409
+	WriteTaskNotFound         WriteCode = "task_not_found"         // 404 (the screenshot pin)
+	WriteFolderNotFound       WriteCode = "folder_not_found"       // 404 (the project patch)
+	WriteShotNotFound         WriteCode = "shot_not_found"         // 404 (the cover guard)
+	WriteAlreadyArchived      WriteCode = "already_archived"       // 409
 )
 
 // CreateDevTask is createDevTaskCore verbatim (tasks.ts:132): the replay

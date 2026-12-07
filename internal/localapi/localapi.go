@@ -71,7 +71,10 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 		}
 		return reg.lookupBoard(r, id)
 	}
-	return reg.lookupWrites(r, path)
+	if h, ok := reg.lookupWrites(r, path); ok {
+		return h, true
+	}
+	return reg.lookupRest(r, path)
 }
 
 // lookupList owns GET /api/projects only for the JSON arm of a warm mirror.

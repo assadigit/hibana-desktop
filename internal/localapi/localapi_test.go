@@ -165,7 +165,9 @@ func TestRegistryOwnershipRules(t *testing.T) {
 	reg := New(s)
 
 	// Owned: the kanban reads + the chrome paths (once cached) + the S16
-	// write surface (GET /api/tags's JSON arm among them — PARITY row 326).
+	// write surface (GET /api/tags's JSON arm among them — PARITY row 326)
+	// + the S17 REST families (the switcher's create, the shelf read —
+	// kanban_rest.go's lookupRest).
 	for _, target := range []string{
 		"/api/projects", "/api/projects?sort=recent", "/api/projects/p1/devboard",
 		"/api/projects/p1/devboard?lean=1", "/api/tags",
@@ -174,14 +176,18 @@ func TestRegistryOwnershipRules(t *testing.T) {
 			t.Errorf("GET %s: want owned, got not-owned", target)
 		}
 	}
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodPost, "/api/projects", nil)); !ok {
+		t.Error("POST /api/projects: the S17 create is owned (the island's desktop-newproject)")
+	}
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/projects/p1/archives", nil)); !ok {
+		t.Error("GET /api/projects/p1/archives: the S17 shelf read is owned")
+	}
 	// Not owned: wrong methods (the server's 405/404 is correct by
 	// construction through Lane C), unknown paths, the htmx arm, the
 	// search arm.
 	notOwned := []struct{ method, target string }{
-		{http.MethodPost, "/api/projects"},
+		{http.MethodGet, "/api/projects/p1"}, // decision 66: the detail row is ONLINE (RECON §17.6 — four unmirrored tables)
 		{http.MethodDelete, "/api/projects/p1/devboard"},
-		{http.MethodGet, "/api/projects/p1"}, // S17's question (RECON §17)
-		{http.MethodGet, "/api/projects/p1/archives"}, // S17's row (the shelf)
 		{http.MethodGet, "/api/projects//devboard"},
 		{http.MethodGet, "/api/projects/p1/other/devboard"},
 	}

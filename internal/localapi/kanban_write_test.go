@@ -74,7 +74,8 @@ func TestWriteLookupOwnership(t *testing.T) {
 		{http.MethodPost, "/api/projects//devtasks"},
 		{http.MethodDelete, "/api/devtasks/t1/tags/g1/extra"},
 		{http.MethodPost, "/api/tags/g1/merge/extra"},
-		{http.MethodGet, "/api/projects/p1/archives"}, // S17's shelf
+		// The shelf read moved to OWNED at S17 (lookupRest); the S16-era
+		// not-owned pin is superseded — the shelf is this session's row.
 	}
 	for _, c := range notOwned {
 		req := httptest.NewRequest(c.method, c.target, nil)
