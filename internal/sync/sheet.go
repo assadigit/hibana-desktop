@@ -204,7 +204,12 @@ func (e *Engine) OutboxCards(ctx context.Context) (OutboxSnapshot, error) {
 		out.Cards = append(out.Cards, OutboxCard{ID: id, State: state})
 	}
 	for _, r := range rows {
-		state := "waiting"
+		// The CARD state speaks the badge renderer's own vocabulary
+		// (chip-render.js: pending/syncing/failed/synced). The S18 E2E
+		// caught the original "waiting" word falling through the renderer's
+		// normalization to the SYNCED look — an offline-queued card painted
+		// as confirmed-synced, the exact lie the badges exist to prevent.
+		state := "pending"
 		if r.State == store.OutboxStateDead {
 			state = "failed"
 			out.Failed++

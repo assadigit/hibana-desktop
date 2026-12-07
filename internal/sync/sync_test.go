@@ -789,10 +789,10 @@ func TestOutboxCardsMapping(t *testing.T) {
 	if cards["task-1"] != "failed" {
 		t.Fatalf("task-1 = %q (the dead-lettered patch)", cards["task-1"])
 	}
-	if cards["task-2"] != "waiting" {
-		t.Fatalf("task-2 = %q (the composite's task part)", cards["task-2"])
+	if cards["task-2"] != "pending" {
+		t.Fatalf("task-2 = %q (the composite's task part — the renderer's pending word, the S18 E2E's vocabulary fix)", cards["task-2"])
 	}
-	if cards["task-3"] != "waiting" || cards["task-4"] != "waiting" {
+	if cards["task-3"] != "pending" || cards["task-4"] != "pending" {
 		t.Fatalf("the reorder's ids must map: %v", cards)
 	}
 	if len(cards) != 4 {

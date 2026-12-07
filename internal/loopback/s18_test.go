@@ -1,0 +1,797 @@
+package loopback
+
+// s18_test.go — THE S18 AIRPLANE-MODE E2E HARNESS (spec §15A row S18's own
+// build + §14.4 at a release gate): the R2 checklist's first box — the
+// Kanban airplane-mode end-to-end as ONE CONTINUOUS STORY through the REAL
+// chain, with the server killed mid-flight.
+//
+// THE STACK (the production wiring, mirrored from main.go piece for piece):
+// the real localnode (the s10 harness's own upstream), a fault-fronted client
+// (the E2E's own compact proxy — the scenario-10/11 arms need a drivable
+// transport), the real mirror store, the real engine, the real bridge, the
+// real Lane B registry, the real router (Lane A docs + Lane B/C/D — Loopback
+// nil, the one-origin shape: this harness IS the asset server, exactly the
+// production mount the router was built as the fallback of), and the real
+// syncLoop cadence (the §10 pull round + the §8.3 backoff drain timer).
+//
+// THE ONE SYNTHESIZED PIECE (the Wails boundary): the harness serves the
+// /wails/ipc.js + /wails/runtime.js blobs the Wails asset server serves in
+// production — the runtime blob is a GENERIC dispatcher (every bound method
+// POSTs /__probe/go/<Method>, answered by the REAL bridge call) plus the
+// event relay (a /__probe/events poll that fans the hub's emissions out to
+// the EventsOn registry). The RETIRED Request binding is deliberately
+// absent — the S17b seam's own contract (a stale in-process dispatch must
+// fail loudly; the island's traffic rides the router's HTTP path).
+//
+// THE CONTROL ROUTE (test-only, its own listener — the s10 pattern):
+// /kill /revive (the localnode's death and return), /offline /inject
+// /release (the fault proxy's arms), /kill-sessions (the 401 mid-drain
+// driver — the s10/probe-online ritual: direct SQLite on the localnode DB).
+//
+// THE BROWSER SIDE: scripts/probe-airplane.mjs (Playwright Chromium) — the
+// continuous story: the real login card round-trip, the board through the
+// real chain, the OFFLINE writes (create/edit/complete/delete) through the
+// real Lane B with the server DEAD, the per-card badges + the count badge +
+// the quiet line + the Sync sheet's states, the offline banner on a gateway
+// page, the reconnect drain (badges reach zero), the 401-mid-drain card +
+// re-login resume, the 5xx dead-letter + the sheet's Retry, and the FA/RTL
+// pass (the real SetLanguage binding, the serve-time re-stamping).
+//
+// OPT-IN: boots Node + hibana-source + Chromium and takes minutes — skipped
+// unless HIBANA_S18_PROBE=1 (the desktop.yml probe lane sets it).
+// HIBANA_S10_SRC names the hibana-source checkout (default: a sibling of
+// this repo); PLAYWRIGHT_BROWSERS_PATH is passed through to the browser.
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"hibana/desktop/internal/api"
+	"hibana/desktop/internal/auth"
+	"hibana/desktop/internal/localapi"
+	"hibana/desktop/internal/router"
+	"hibana/desktop/internal/store"
+	hibanasync "hibana/desktop/internal/sync"
+	"hibana/desktop/internal/ui"
+)
+
+// ---------------------------------------------------------------- the fault proxy
+
+// s18Fault is the E2E's own compact fault injector in front of the real
+// server (the s13Fault shape, the two arms the browser story needs): a
+// faithful forward + per "METHOD PATH" offline (hijack-close before any
+// forwarding — a real transport failure) and injectStatus (the server's own
+// error body shape, n times). The scenario-2 hang arm stays in the Go
+// battery's harness (scenarios_test.go) — the browser story needs only
+// these two.
+type s18Fault struct {
+	upstream string
+
+	mu      sync.Mutex
+	offline map[string]int
+	inject  map[string]int
+}
+
+func newS18Fault(upstream string) *s18Fault {
+	return &s18Fault{
+		upstream: upstream,
+		offline:  map[string]int{},
+		inject:   map[string]int{},
+	}
+}
+
+func (f *s18Fault) scriptOffline(method, path string, n int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.offline[method+" "+path] = n
+}
+
+func (f *s18Fault) scriptInject(method, path string, status, n int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.inject[method+" "+path] = status<<8 | n
+}
+
+func (f *s18Fault) release() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.offline = map[string]int{}
+	f.inject = map[string]int{}
+}
+
+func (f *s18Fault) handler() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		key := r.Method + " " + r.URL.Path
+		f.mu.Lock()
+		off := 0
+		if v := f.offline[key]; v > 0 {
+			off = 1
+			if v <= 1 {
+				delete(f.offline, key)
+			} else {
+				f.offline[key] = v - 1
+			}
+		}
+		inj := 0
+		if v, ok := f.inject[key]; ok {
+			inj = v
+			if v&0xff <= 1 {
+				delete(f.inject, key)
+			} else {
+				f.inject[key] = v - 1
+			}
+		}
+		f.mu.Unlock()
+
+		if off > 0 {
+			if hj, ok := w.(http.Hijacker); ok {
+				conn, _, herr := hj.Hijack()
+				if herr == nil {
+					_ = conn.Close()
+					return
+				}
+			}
+			return
+		}
+		if inj > 0 {
+			status := inj >> 8
+			body := fmt.Sprintf(`{"error":"code%d"}`, status)
+			if status == http.StatusTooManyRequests {
+				body = `{"error":"rate_limited"}`
+			}
+			w.WriteHeader(status)
+			_, _ = w.Write([]byte(body))
+			return
+		}
+
+		// Faithful forward (the s13 shape): the trusted Origin normalized to
+		// the upstream, the body buffered, the hop-by-hop set stripped.
+		reqBody, err := io.ReadAll(r.Body)
+		if err != nil {
+			http.Error(w, "e2e proxy: read body: "+err.Error(), http.StatusBadGateway)
+			return
+		}
+		var rdr io.Reader
+		if len(reqBody) > 0 {
+			rdr = strings.NewReader(string(reqBody))
+		}
+		req, err := http.NewRequest(r.Method, f.upstream+r.URL.RequestURI(), rdr)
+		if err != nil {
+			http.Error(w, "e2e proxy: "+err.Error(), http.StatusBadGateway)
+			return
+		}
+		req.Header = r.Header.Clone()
+		for _, h := range []string{"Content-Length", "Host", "Connection", "Transfer-Encoding", "Keep-Alive", "Proxy-Authenticate", "Proxy-Authorization", "Te", "Trailer", "Upgrade"} {
+			req.Header.Del(h)
+		}
+		if o := req.Header.Get("Origin"); o != "" {
+			req.Header.Set("Origin", f.upstream)
+		}
+		if rf := req.Header.Get("Referer"); rf != "" {
+			req.Header.Set("Referer", f.upstream+"/")
+		}
+		resp, err := http.DefaultTransport.RoundTrip(req)
+		if err != nil {
+			// THE OFFLINE SHAPE: the upstream being unreachable (killed
+			// localnode) must read as a TRANSPORT failure at the client,
+			// never a 502 status — a 502 would ride the drain's 5xx ladder
+			// (dead-letter, not hold) and the gateway would miss the
+			// offline-banner contract. Kill the connection like the offline
+			// arm does.
+			if hj, ok := w.(http.Hijacker); ok {
+				conn, _, herr := hj.Hijack()
+				if herr == nil {
+					_ = conn.Close()
+					return
+				}
+			}
+			return
+		}
+		defer resp.Body.Close()
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			if hj, ok := w.(http.Hijacker); ok {
+				conn, _, herr := hj.Hijack()
+				if herr == nil {
+					_ = conn.Close()
+					return
+				}
+			}
+			return
+		}
+		for k, vv := range resp.Header {
+			for _, v := range vv {
+				w.Header().Add(k, v)
+			}
+		}
+		w.WriteHeader(resp.StatusCode)
+		_, _ = w.Write(body)
+	})
+}
+
+// ---------------------------------------------------------------- the event hub
+
+// s18Hub is the Wails-events stand-in: the shell's emitters append, the
+// runtime blob's poll drains. Exactly the events production emits at the
+// same call sites (main.go's wiring).
+type s18Hub struct {
+	mu     sync.Mutex
+	next   int64
+	events []s18Event
+}
+
+type s18Event struct {
+	Seq     int64           `json:"seq"`
+	Name    string          `json:"name"`
+	Payload json.RawMessage `json:"payload"`
+}
+
+func (h *s18Hub) emit(name string, payload any) {
+	var raw json.RawMessage
+	if payload == nil {
+		raw = json.RawMessage("null")
+	} else if b, err := json.Marshal(payload); err == nil {
+		raw = b
+	}
+	h.mu.Lock()
+	h.next++
+	h.events = append(h.events, s18Event{Seq: h.next, Name: name, Payload: raw})
+	h.mu.Unlock()
+}
+
+func (h *s18Hub) cursor() int64 {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.next
+}
+
+func (h *s18Hub) since(seq int64) (int64, []s18Event) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	var out []s18Event
+	for _, ev := range h.events {
+		if ev.Seq > seq {
+			out = append(out, ev)
+		}
+	}
+	return h.next, out
+}
+
+// ---------------------------------------------------------------- the blobs
+
+// s18BlobIPC is the /wails/ipc.js blob (the probe fleet's own stub shape).
+const s18BlobIPC = "window.WailsInvoke = function (m) { /* s18 e2e: no ipc calls the probe makes */ }\n"
+
+// s18BlobRuntime is the /wails/runtime.js blob: the generic binding
+// dispatcher + the event relay. The bound surface is the REAL bridge's own
+// method list (the island's resolvers read window.go.desktop.API.<Method>
+// first); the RETIRED Request binding is deliberately absent (the S17b
+// seam's own contract).
+const s18BlobRuntime = `window.go = { desktop: { API: {} } };
+(function () {
+  var METHODS = ['Login', 'Logout', 'AuthState', 'AppInfo', 'SetTheme', 'SetLanguage',
+    'SyncNow', 'SyncStatus', 'OutboxStatus', 'RetryOutboxOp', 'ResolveConflictAction'];
+  for (var i = 0; i < METHODS.length; i++) {
+    (function (m) {
+      window.go.desktop.API[m] = function () {
+	var args = Array.prototype.slice.call(arguments);
+	return fetch('/__probe/go/' + m, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(args)
+	}).then(function (r) {
+          return r.json().then(function (v) {
+            if (v && typeof v === 'object' && v.__error) return Promise.reject(new Error(v.__error));
+            return v;
+          });
+	});
+      };
+    })(METHODS[i]);
+  }
+  window.runtime = {
+    EventsOn: function (name, cb) {
+      (window.__probeEvents = window.__probeEvents || {});
+      (window.__probeEvents[name] = window.__probeEvents[name] || []).push(cb);
+    },
+    EventsOff: function (name, cb) {
+      var list = (window.__probeEvents || {})[name] || [];
+      if (!cb) { delete (window.__probeEvents || {})[name]; return; }
+      window.__probeEvents[name] = list.filter(function (f) { return f !== cb; });
+    }
+  };
+  (function poll() {
+    var since = -1; // the live-subscription handshake (never a replay of history)
+    function tick() {
+      fetch('/__probe/events?since=' + since).then(function (r) { return r.json(); }).then(function (batch) {
+	if (typeof batch.next === 'number') since = batch.next;
+	var list = batch.events || [];
+	for (var i = 0; i < list.length; i++) {
+          var cbs = (window.__probeEvents || {})[list[i].name] || [];
+          for (var j = 0; j < cbs.length; j++) { try { cbs[j](list[i].payload); } catch (e) {} }
+	}
+      }).catch(function () {}).then(function () { setTimeout(tick, 250); });
+    }
+    tick();
+  })();
+})();
+`
+
+// ---------------------------------------------------------------- the battery
+
+func TestS18AirplaneE2E(t *testing.T) {
+	if os.Getenv("HIBANA_S18_PROBE") != "1" {
+		t.Skip("the S18 airplane-mode E2E: opt-in (boots localnode + Playwright Chromium; the desktop.yml probe lane sets HIBANA_S18_PROBE=1)")
+	}
+	src := os.Getenv("HIBANA_S10_SRC")
+	if src == "" {
+		root, err := filepath.Abs(filepath.Join("..", ".."))
+		if err != nil {
+			t.Fatal(err)
+		}
+		src = filepath.Join(filepath.Dir(root), "hibana-source")
+	}
+	if _, err := os.Stat(filepath.Join(src, "src", "server.ts")); err != nil {
+		t.Fatalf("no hibana-source checkout at %s (set HIBANA_S10_SRC): %v", src, err)
+	}
+	repoRoot, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	probeScript := filepath.Join(repoRoot, "scripts", "probe-airplane.mjs")
+	if _, err := os.Stat(probeScript); err != nil {
+		t.Fatalf("probe script missing: %v", err)
+	}
+
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	upPort := ln.Addr().(*net.TCPAddr).Port
+	_ = ln.Close()
+
+	workDir := t.TempDir()
+	stateFile := filepath.Join(workDir, "localnode-state.json")
+	outDir := os.Getenv("HIBANA_S18_OUT")
+	if outDir == "" {
+		outDir = filepath.Join(os.TempDir(), "probe-airplane")
+	}
+	if err := os.MkdirAll(outDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	// --- the real upstream -------------------------------------------------
+	up := &s10Upstream{t: t, src: src, repoRoot: repoRoot, dir: filepath.Join(workDir, "localnode"), stateFile: stateFile, port: upPort}
+	if err := up.boot(true); err != nil {
+		t.Fatalf("localnode boot: %v", err)
+	}
+	t.Cleanup(up.kill)
+	if err := up.waitForStateFile(180 * time.Second); err != nil {
+		t.Fatalf("localnode first boot: %v", err)
+	}
+	stateRaw, err := os.ReadFile(stateFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lnState s10LocalnodeState
+	if err := json.Unmarshal(stateRaw, &lnState); err != nil {
+		t.Fatal(err)
+	}
+
+	// --- the fault proxy in front of the real server -----------------------
+	fault := newS18Fault(lnState.Base)
+	fProxy := httptest.NewServer(fault.handler())
+	t.Cleanup(fProxy.Close)
+
+	// --- THE PRODUCTION STACK (main.go's wiring, piece for piece) ----------
+	ctx0 := context.Background()
+	client, err := api.New(fProxy.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mirror, err := store.Open(filepath.Join(workDir, "mirror.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { mirror.Close() })
+
+	engine := hibanasync.New(client, mirror)
+	syncCtx, syncCancel := context.WithCancel(ctx0)
+	t.Cleanup(syncCancel)
+
+	bridge := ui.New(client, "s18-e2e", "s18-test-ref")
+	bridge.SetSessionStore(&auth.MemStore{})
+	bridge.SetAuthed(nil, false)
+	hub := &s18Hub{}
+
+	reg := localapi.New(mirror)
+	reg.SetOnWrite(func() { hub.emit("hibana:outbox", nil) })
+	bridge.SetSyncEngine(engine)
+	bridge.SetLocalAPI(reg)
+	bridge.SetSyncRun(func(ctx context.Context, emit hibanasync.Emit) (hibanasync.RoundOutcome, error) {
+		out, err := engine.SyncRound(ctx, emit)
+		if out.Code == hibanasync.OutcomeSession {
+			bridge.NotifyAuthLost("sync-session")
+		}
+		return out, err
+	})
+	bridge.SetSyncEmit(func(step, state, detail string) {
+		hub.emit("hibana:sync-progress", map[string]string{"step": step, "state": state, "detail": detail})
+	})
+	bridge.SetLanguageEmit(func(name string, payload map[string]any) { hub.emit(name, payload) })
+	bridge.SetOnLogin(func(u *api.MeUser) {
+		if u != nil && u.ID != "" {
+			if err := mirror.SetMirrorUserID(ctx0, u.ID); err != nil {
+				t.Logf("mirror identity stamp: %v", err)
+			}
+		}
+		go func() {
+			if _, errs := engine.PullAll(syncCtx); len(errs) > 0 {
+				t.Logf("post-login pull: %v", errs)
+			}
+		}()
+	})
+	bridge.SetOnAuthLost(func(reason string) { hub.emit("hibana:auth-required", reason) })
+	engine.SetRelogin(func(ctx context.Context) error {
+		bridge.NotifyAuthLost("outbox-401")
+		return bridge.AwaitRelogin(ctx)
+	})
+
+	go s18SyncLoop(syncCtx, engine, hub)
+
+	// --- the router + the asset chain (the one-origin E2E shape) -----------
+	rt, err := router.New(router.Options{
+		Client: client,
+		Local:  reg,
+		Prefs:  func() (string, string) { return bridge.ThemePref(), bridge.LanguagePref() },
+		Login: func(ctx context.Context, login, password string) (bool, string) {
+			res, lerr := bridge.Login(login, password)
+			if lerr != nil {
+				return false, lerr.Error()
+			}
+			return res.OK, res.Message
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	islandRoot := filepath.Join(repoRoot, "frontend", "dist")
+	islandFS := os.DirFS(islandRoot)
+	files := http.FileServer(http.FS(islandFS))
+	asset := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// "/" (the doc lane's rewrite target) serves the island's own
+		// index.html through the FileServer's directory-index rule; every
+		// other FS hit serves the island bytes; a miss falls to the router
+		// (the production asset-server Handler shape).
+		p := strings.TrimPrefix(r.URL.Path, "/")
+		if p == "" {
+			files.ServeHTTP(w, r)
+			return
+		}
+		if _, err := islandFS.Open(p); err == nil {
+			files.ServeHTTP(w, r)
+			return
+		}
+		rt.ServeHTTP(w, r)
+	})
+	laneA := router.LaneA(bridge, asset)
+
+	// --- the binding bridge (the REAL ui.API over the generic blob) --------
+	callBridge := func(w http.ResponseWriter, method string, body []byte) {
+		var args []json.RawMessage
+		if len(body) > 0 {
+			if err := json.Unmarshal(body, &args); err != nil {
+				http.Error(w, "bad args json: "+err.Error(), http.StatusBadRequest)
+				return
+			}
+		}
+		argStr := func(i int) string {
+			var s string
+			if i < len(args) {
+				_ = json.Unmarshal(args[i], &s)
+			}
+			return s
+		}
+		argInt := func(i int) int64 {
+			var n int64
+			if i < len(args) {
+				_ = json.Unmarshal(args[i], &n)
+			}
+			return n
+		}
+		w.Header().Set("Content-Type", "application/json")
+		enc := json.NewEncoder(w)
+		fail := func(err error) { _ = enc.Encode(map[string]string{"__error": err.Error()}) }
+		switch method {
+		case "Login":
+			res, lerr := bridge.Login(argStr(0), argStr(1))
+			if lerr != nil {
+				fail(lerr)
+				return
+			}
+			_ = enc.Encode(res)
+		case "Logout":
+			res, lerr := bridge.Logout()
+			if lerr != nil {
+				fail(lerr)
+				return
+			}
+			_ = enc.Encode(res)
+		case "AuthState":
+			_ = enc.Encode(bridge.AuthState())
+		case "AppInfo":
+			_ = enc.Encode(bridge.AppInfo())
+		case "SetTheme":
+			res, terr := bridge.SetTheme(argStr(0))
+			if terr != nil {
+				fail(terr)
+				return
+			}
+			_ = enc.Encode(res)
+		case "SetLanguage":
+			res, lerr := bridge.SetLanguage(argStr(0))
+			if lerr != nil {
+				fail(lerr)
+				return
+			}
+			_ = enc.Encode(res)
+		case "SyncNow":
+			out, serr := bridge.SyncNow()
+			if serr != nil {
+				fail(serr)
+				return
+			}
+			_ = enc.Encode(out)
+		case "SyncStatus":
+			st, serr := bridge.SyncStatus()
+			if serr != nil {
+				fail(serr)
+				return
+			}
+			_ = enc.Encode(st)
+		case "OutboxStatus":
+			snap, serr := bridge.OutboxStatus()
+			if serr != nil {
+				fail(serr)
+				return
+			}
+			_ = enc.Encode(snap)
+		case "RetryOutboxOp":
+			if err := bridge.RetryOutboxOp(argInt(0)); err != nil {
+				fail(err)
+				return
+			}
+			_ = enc.Encode(nil)
+		case "ResolveConflictAction":
+			res, cerr := bridge.ResolveConflictAction(argInt(0), argStr(1))
+			if cerr != nil {
+				fail(cerr)
+				return
+			}
+			_ = enc.Encode(res)
+		default:
+			http.Error(w, "unknown bridge method "+method, http.StatusNotFound)
+		}
+	}
+
+	// --- the app server (the asset-server shape: blobs above LaneA) --------
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/wails/ipc.js":
+			w.Header().Set("Content-Type", "application/javascript")
+			w.Header().Set("Cache-Control", "no-store")
+			_, _ = w.Write([]byte(s18BlobIPC))
+			return
+		case r.URL.Path == "/wails/runtime.js":
+			w.Header().Set("Content-Type", "application/javascript")
+			w.Header().Set("Cache-Control", "no-store")
+			_, _ = w.Write([]byte(s18BlobRuntime))
+			return
+		case strings.HasPrefix(r.URL.Path, "/__probe/go/") && r.Method == http.MethodPost:
+			body, err := io.ReadAll(r.Body)
+			if err != nil {
+				http.Error(w, "read: "+err.Error(), http.StatusBadRequest)
+				return
+			}
+			callBridge(w, strings.TrimPrefix(r.URL.Path, "/__probe/go/"), body)
+			return
+		case r.URL.Path == "/__probe/events":
+			sinceQ := r.URL.Query().Get("since")
+			since, _ := strconv.ParseInt(sinceQ, 10, 64)
+			// since<0 is a fresh page's LIVE HANDSHAKE, not a replay request:
+			// the Wails runtime never replays history to a new document, and
+			// replaying it would re-fire old hibana:auth-required events on
+			// every reload (the login gate reopening over a live session —
+			// the exact trap the first run caught). The handshake returns the
+			// current cursor with an empty batch; every later poll is live
+			// (a cursor of 0 is a REAL poll value — the page subscribed
+			// before any event fired, so "events after 0" is exactly its
+			// live window, never a replay).
+			if since < 0 {
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(map[string]any{"next": hub.cursor(), "events": []s18Event{}})
+				return
+			}
+			next, events := hub.since(since)
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]any{"next": next, "events": events})
+			return
+		}
+		laneA.ServeHTTP(w, r)
+	}))
+	t.Cleanup(srv.Close)
+
+	// --- the control route (test-only) -------------------------------------
+	ctl := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		readBody := func() map[string]any {
+			var m map[string]any
+			_ = json.NewDecoder(r.Body).Decode(&m)
+			return m
+		}
+		switch r.URL.Path {
+		case "/kill":
+			up.kill()
+			w.Write([]byte("killed"))
+		case "/revive":
+			if up.isRunning() {
+				http.Error(w, "already running", http.StatusConflict)
+				return
+			}
+			if err := up.boot(false); err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			go func() { _ = up.waitHealthy(120 * time.Second) }()
+			w.Write([]byte("reviving"))
+		case "/release":
+			fault.release()
+			w.Write([]byte("released"))
+		case "/offline":
+			m := readBody()
+			n := 1
+			if v, ok := m["n"].(float64); ok {
+				n = int(v)
+			}
+			fault.scriptOffline(str(m["method"]), str(m["path"]), n)
+			w.Write([]byte("offline armed"))
+		case "/inject":
+			m := readBody()
+			n := 1
+			if v, ok := m["n"].(float64); ok {
+				n = int(v)
+			}
+			fault.scriptInject(str(m["method"]), str(m["path"]), int(m["status"].(float64)), n)
+			w.Write([]byte("inject armed"))
+		case "/kill-sessions":
+			db, err := sql.Open("sqlite", lnState.DbPath+"?_pragma=busy_timeout(5000)")
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			if _, err := db.Exec("DELETE FROM sessions"); err != nil {
+				_ = db.Close()
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			_ = db.Close()
+			time.Sleep(300 * time.Millisecond)
+			w.Write([]byte("sessions killed"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(ctl.Close)
+
+	// --- the probe invocation ------------------------------------------------
+	cmd := exec.Command(s10Node(), probeScript)
+	cmd.Dir = repoRoot
+	cmd.Env = append(os.Environ(),
+		"HIBANA_PROBE_BASE="+srv.URL,
+		"HIBANA_PROBE_SRC="+src,
+		"HIBANA_PROBE_STATE_FILE="+stateFile,
+		"HIBANA_PROBE_CONTROL="+ctl.URL,
+		"HIBANA_PROBE_OUT="+outDir,
+	)
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	t.Logf("s18 e2e probe: node %s (base %s, upstream %s, src %s)", probeScript, srv.URL, lnState.Base, src)
+
+	done := make(chan error, 1)
+	if err := cmd.Start(); err != nil {
+		t.Fatalf("probe start: %v", err)
+	}
+	go func() { done <- cmd.Wait() }()
+
+	deadline := time.NewTimer(14 * time.Minute)
+	defer deadline.Stop()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("the S18 airplane-mode E2E FAILED — see the probe's check list above (exit: %v); results: %s", err, filepath.Join(outDir, "results.json"))
+		}
+	case <-deadline.C:
+		_ = cmd.Process.Kill()
+		t.Fatal("the S18 airplane-mode E2E timed out after 14 minutes")
+	}
+
+	// The upstream must be back up at the end (the probe's last arms need it
+	// alive; leaving it dead would poison later suites on a shared lane).
+	if !up.isRunning() {
+		t.Fatal("the probe ended with the upstream down")
+	}
+	if err := up.waitHealthy(60 * time.Second); err != nil {
+		t.Fatalf("the upstream is not healthy at the end of the run: %v", err)
+	}
+	t.Logf("s18 e2e probe: ALL GREEN (results: %s)", filepath.Join(outDir, "results.json"))
+}
+
+// s18SyncLoop is main.go's syncLoop with the harness's event hub in the
+// EventsEmit seat (the §10 pull cadence + the §8.3 backoff drain timer —
+// the production loop's own two halves). THE ONE RECORDED HARNESS
+// DEVIATION: the pull tick is 20s here, not production's 5 minutes — the
+// E2E's 401/dead-letter arms ride the loop's own rounds (the pull-401 →
+// card → the drain's AwaitRelogin resume; the ladder's retry attempts),
+// which a 5-minute cadence would make undrivable inside a probe budget.
+// The loop's CODE is main.go's verbatim; only the tick shrinks.
+func s18SyncLoop(ctx context.Context, engine *hibanasync.Engine, hub *s18Hub) {
+	drainTimer := time.NewTimer(time.Hour)
+	drainTimer.Stop()
+	round := func() {
+		_, _ = engine.PullAll(ctx)
+		res, err := engine.Drain(ctx)
+		if err != nil {
+			return
+		}
+		if res.Done > 0 || res.Dropped > 0 || res.Dead > 0 {
+			hub.emit("hibana:outbox", nil)
+		}
+		if d := engine.NextDrainDelay(ctx, res); d > 0 {
+			drainTimer.Reset(d)
+		}
+	}
+	round()                                        // the startup pull (unauth at boot — the errors are the loop's own)
+	pullTicker := time.NewTicker(20 * time.Second) // the E2E cadence — see the header note
+	defer pullTicker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-pullTicker.C:
+			round()
+		case <-drainTimer.C:
+			if res, err := engine.Drain(ctx); err == nil {
+				if res.Done > 0 || res.Dropped > 0 || res.Dead > 0 {
+					hub.emit("hibana:outbox", nil)
+				}
+				if d := engine.NextDrainDelay(ctx, res); d > 0 {
+					drainTimer.Reset(d)
+				}
+			}
+		}
+	}
+}
+
+// str coerces an any from the control route's JSON into a string.
+func str(v any) string {
+	if s, ok := v.(string); ok {
+		return s
+	}
+	return ""
+}

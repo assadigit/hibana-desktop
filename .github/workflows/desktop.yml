@@ -330,7 +330,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35   # S18: the S10 battery + the airplane E2E round + two localnode boots
     steps:
       - uses: actions/checkout@v7
 
@@ -367,6 +367,30 @@ jobs:
           HIBANA_S10_PROBE: "1"
           HIBANA_S10_SRC: ${{ runner.temp }}/hibana-source
           HIBANA_S10_OUT: ${{ runner.temp }}/probe-online-out
+
+      # S18 (spec §15A row S18 + §14.4 at the R2 gate): THE AIRPLANE-MODE E2E
+      # ROUND — the Kanban offline story through the REAL chain (localnode +
+      # the router + Lane B + the engine + the bridge + the sync loop) with
+      # the server killed mid-flight: the offline writes, the badges + the
+      # count + the quiet line + the Sync sheet, the offline banner on a
+      # gateway page, the reconnect drain, the 401 card + re-login resume,
+      # the 5xx dead-letter + Retry, and the FA/RTL pass. The R2 checklist's
+      # first box's own lane.
+      - name: The S18 airplane-mode E2E round (Playwright through the full offline chain)
+        run: go test -run '^TestS18AirplaneE2E$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_S18_PROBE: "1"
+          HIBANA_S10_SRC: ${{ runner.temp }}/hibana-source
+          HIBANA_S18_OUT: ${{ runner.temp }}/probe-airplane-out
+
+      - name: The S18 airplane E2E artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s18-airplane-evidence
+          path: ${{ runner.temp }}/probe-airplane-out/
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Probe artifacts (results + screenshots)
         if: always()
@@ -416,9 +440,9 @@ jobs:
         run: bun install --frozen-lockfile
         working-directory: ${{ runner.temp }}/hibana-source
 
-      - name: The S13+S14 sync scenarios + the S15/S16/S17 differential batteries (4, 10, 11 — the drain; 1, 3, 5, 6, 7, 13 — the delta pull, conflicts, fallback; the Lane B kanban reads + chrome vs the same server; the KANBAN WRITES live vs outbox+drain, the server state read back; the S17 REST FAMILIES live vs outbox+drain — sprints/strategies/categories/archives/screenshots/projects)
+      - name: The S13+S14+S18 sync scenarios + the S15/S16/S17 differential batteries (4, 10, 11 — the drain; 1, 3, 5, 6, 7, 13 — the delta pull, conflicts, fallback; 2 — the S18 restart mid-way, the RequeueInflight sweep; the Lane B kanban reads + chrome vs the same server; the KANBAN WRITES live vs outbox+drain, the server state read back; the S17 REST FAMILIES live vs outbox+drain — sprints/strategies/categories/archives/screenshots/projects)
         run: |
-          go test -run '^TestS13SyncScenarios$|^TestS14SyncScenarios$' ./internal/sync -v -count=1 -timeout 15m
+          go test -run '^TestS13SyncScenarios$|^TestS14SyncScenarios$|^TestS18SyncScenarios$' ./internal/sync -v -count=1 -timeout 15m
           go test -run '^TestS15DifferentialKanban$|^TestS16DifferentialWrites$|^TestS17DifferentialRest$' ./internal/localapi -v -count=1 -timeout 20m
         env:
           HIBANA_S13_SCENARIOS: "1"
