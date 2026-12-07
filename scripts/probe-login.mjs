@@ -69,7 +69,6 @@ const MOCK_RUNTIME_JS = [
   'window.go = { desktop: { API: {',
   "  Login: function (login, password) { return window.__probeLogin(String(login), String(password)) },",
   '  AuthState: function () { return Promise.resolve({ authenticated: window.__probe.authed, user: null }) },',
-  '  Request: function (method, p, body) { return window.__probeRequest(method, p, body) },',
   '} } }',
   // The Wails EventsOn contract is MULTI-LISTENER (every registered callback
   // fires per emit) — the v0.1.17 settings round co-listens on
@@ -95,9 +94,6 @@ const server = http.createServer((req, res) => {
       'window.__probeLogin = function (login, password) {',
       '  return fetch("/__probe/login", { method: "POST", body: JSON.stringify({ login, password }) }).then(function (r) { return r.json() })',
       '}',
-      'window.__probeRequest = function (method, p, body) {',
-      '  return fetch("/__probe/request", { method: "POST", body: JSON.stringify({ method, p, body }) }).then(function (r) { return r.json() })',
-      '}',
     ].join('\n') + '\n')
   }
   if (p === '/__probe/login' && req.method === 'POST') {
@@ -113,17 +109,25 @@ const server = http.createServer((req, res) => {
       send(200, 'application/json', JSON.stringify({ ok: true, user: { email: 'probe@hibana.ir' } }))
     })
   }
-  if (p === '/__probe/request' && req.method === 'POST') {
+  // S17b — THE HTTP TRANSPORT: the island's hibanaFetch rides a REAL same-origin
+  // fetch (the router's surface), so the probe server answers /api/* DIRECTLY with
+  // the same mock JSON the old /__probe/request envelope carried — status codes as
+  // REAL HTTP statuses now, the recording the same (the arms reconstruct the
+  // path+query string the old bridge handed over verbatim). The bridge's Request
+  // mock binding is RETIRED: a stale in-process dispatch would fail loudly (the
+  // binding no longer exists on window.go.desktop.API), exactly like the seam's
+  // own retirement contract.
+  if (p.startsWith('/api/')) {
+    const rp = p + (url.search || '')
+    probe.requestCalls.push(rp)
     let raw = ''
     req.on('data', (c) => (raw += c))
     return req.on('end', () => {
-      const { method, p: rp } = JSON.parse(raw)
-      probe.requestCalls.push(rp)
-      if (!probe.authed) return send(200, 'application/json', JSON.stringify({ status: 401, body: '{}' }))
+      if (!probe.authed) return send(401, 'application/json', '{}')
       if (rp === '/api/projects?sort=recent') {
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: JSON.stringify({ projects: [] }) }))
+        return send(200, 'application/json', JSON.stringify({ projects: [] }))
       }
-      send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: '{}' }))
+      send(200, 'application/json', '{}')
     })
   }
   if (p === '/' || p === '/kanban' || p === '/kanban.html' || p === '/board.html') {
@@ -234,7 +238,7 @@ async function main() {
       return { gateHidden: !gate || getComputedStyle(gate).display === 'none', requests: (window.__probeRequestsSeen = true) }
     })
     check('the island boots behind the gate (board surface live)', board.gateHidden)
-    check('the island went through the Request transport', probe.requestCalls.some((p) => p === '/api/projects?sort=recent'), JSON.stringify(probe.requestCalls))
+    check('the island went through the HTTP transport (the S17b fetch path — /api/projects?sort=recent reached the probe server)', probe.requestCalls.some((p) => p === '/api/projects?sort=recent'), JSON.stringify(probe.requestCalls))
     await page.screenshot({ path: path.join(args.out, 'board-after-login.png') })
   } catch (err) {
     failures.push('threw: ' + err.message)

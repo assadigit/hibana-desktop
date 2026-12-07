@@ -11,10 +11,11 @@
 // sprints/strategies/categories/archives/screenshots reads are S17.
 //
 // ONE REGISTRY, TWO DISPATCHERS: the router consults it for HTTP requests
-// (Lane B before Lane C), and the island bridge (ui.Request — the
-// hibanaFetch seam) consults the SAME Lookup in-process, so there is one
-// code path for the handler logic while the island's own HTTP migration
-// stays S17's package.
+// (Lane B before Lane C), and the bridge's own Request binding (the pre-S17b
+// hibanaFetch seam) consults the SAME Lookup in-process — since the S17b
+// island migration the island's hibanaFetch rides the router's HTTP path,
+// and the in-process dispatch stays for the binding's own callers (one code
+// path for the handler logic either way).
 //
 // OWNERSHIP RULES (what Lookup answers "owned" for):
 //   - the method must match exactly (an unregistered method falls through to

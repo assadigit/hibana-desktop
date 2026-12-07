@@ -6,8 +6,10 @@
 //
 // THE MOUNT DECISION (S08 decision D32 — see PROGRESS.md): the Wails
 // window KEEPS booting on the island exactly as today (http://wails.localhost,
-// the bridge, the hibanaFetch seam — §9.1: the island keeps working through
-// the asset chain untouched); when the asset-chain router would serve a
+// the bridge bindings — §9.1: the island keeps working through
+// the asset chain untouched; since the S17b migration its hibanaFetch rides
+// the router's same-origin HTTP path, still at the wails.localhost origin);
+// when the asset-chain router would serve a
 // LANE D (gateway) request it hands the WebView off HERE with a 302 to
 // http://127.0.0.1:<port>/<token>/<path>. From that hop every gateway page,
 // subresource and fetch rides the REAL HTTP server — the streamed download

@@ -51,10 +51,13 @@ const htmlOpenTag = `<html lang="en">`
 // is present) boots the WebView at "/" for a flash and then NAVIGATES it to
 // /kanban — the document the user actually lands on. For /kanban the Wails
 // matcher never runs, so without this injection window.go is never defined on
-// the live page: the shim's hibanaFetch dies with HibanaBridgeNotWired and the
+// the live page: the bridge bindings (login, theme, sync — and, before the
+// S17b island migration, the fetch seam's HibanaBridgeNotWired) die and the
 // login card fails with "The desktop bridge is not wired — restart the app."
 // (the v0.1.0 white board + the v0.1.1 dogfood report — ONE root cause, fixed
-// here). main.go aliases /kanban (+ /kanban.html, /board.html) to the root
+// here; since S17b the island's hibanaFetch rides the router's HTTP path, and
+// the login/theme/sync bindings own this failure mode). main.go aliases
+// /kanban (+ /kanban.html, /board.html) to the root
 // document and serves them through KanbanIndexMiddleware, which adds these
 // tags; the true "/" keeps Wails' own injection (never duplicated — the
 // Contains guard below skips an already-injected document). The S235 sprint

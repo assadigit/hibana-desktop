@@ -103,7 +103,6 @@ const mockRuntimeJs = () => [
   "  Login: function (login, password) { return window.__probeLogin(String(login), String(password)) },",
   '  Logout: function () { return Promise.resolve({ ok: true }) },',
   "  AuthState: function () { return Promise.resolve({ authenticated: window.__probe.authed, user: window.__probe.authed ? { email: 'probe@hibana.ir', language_pref: window.__probe.lang, calendar_pref: 'gregorian' } : null }) },",
-  '  Request: function (method, p, body) { return window.__probeRequest(method, p, body) },',
   "  SetTheme: function (pref) { return Promise.resolve({ ok: true, pref: pref }) },",
   "  SyncNow: function () { return Promise.resolve({ ok: true, uploaded: 0, projects: 1, boards: 1, at: new Date().toISOString() }) },",
   '} } }',
@@ -145,52 +144,59 @@ const server = http.createServer((req, res) => {
       'window.__probeLogin = function (login, password) {',
       '  return fetch("/__probe/login", { method: "POST", body: JSON.stringify({ login, password }) }).then(function (r) { return r.json() })',
       '}',
-      'window.__probeRequest = function (method, p, body) {',
-      '  return fetch("/__probe/request", { method: "POST", body: JSON.stringify({ method, p, body }) }).then(function (r) { return r.json() })',
-      '}',
     ].join('\n') + '\n')
   }
   if (p === '/__probe/login' && req.method === 'POST') {
     return send(200, 'application/json', JSON.stringify({ ok: true, user: { email: 'probe@hibana.ir' } }))
   }
-  if (p === '/__probe/request' && req.method === 'POST') {
+  // S17b — THE HTTP TRANSPORT: the island's hibanaFetch rides a REAL same-origin
+  // fetch (the router's surface), so the probe server answers /api/* DIRECTLY with
+  // the same mock JSON the old /__probe/request envelope carried — status codes as
+  // REAL HTTP statuses now. The bridge's Request mock binding is RETIRED: a stale
+  // in-process dispatch would fail loudly, exactly like the seam's own retirement
+  // contract. The transport-failure arm kills the SOCKET (res.destroy) — the real
+  // fetch rejects with a network error, the honest HTTP twin of the old non-JSON
+  // envelope rejection.
+  if (p.startsWith('/api/')) {
+    const rp = p + (url.search || '')
+    const method = req.method
     let raw = ''
     req.on('data', (c) => (raw += c))
     return req.on('end', () => {
-      const { method, p: rp, body } = JSON.parse(raw)
-      if (!probe.authed) return send(200, 'application/json', JSON.stringify({ status: 401, body: '{"error":"unauthorized"}' }))
+      if (!probe.authed) return send(401, 'application/json', '{"error":"unauthorized"}')
       if (probe.failTransport && rp === probe.failTransport && method === 'POST') {
-        return send(200, 'application/json', '__FAIL__') // the shim-side fetch rejects on a non-JSON body → transport-shaped throw
+        res.destroy() // a REAL dead connection — the fetch itself rejects (the transport-shaped throw)
+        return
       }
       if (method === 'POST' && rp === '/api/projects') {
         let parsed = {}
-        try { parsed = JSON.parse(body || '{}') } catch {}
+        try { parsed = JSON.parse(raw || '{}') } catch {}
         probe.createCalls.push(parsed)
         const respond = () => {
           if (probe.nextCreateStatus) {
             const st = probe.nextCreateStatus
             probe.nextCreateStatus = null
-            return send(200, 'application/json', JSON.stringify({ status: st, body: '{"error":"unauthorized"}' }))
+            return send(st, 'application/json', '{"error":"unauthorized"}')
           }
           // 201 {ok,id} — the real API's idempotent-create resolve; the project
           // joins the seeded set so the fresh devboard + the switcher list have it.
           probe.projects.push({ id: parsed.id, title: parsed.title, status: 'planning', type: 'personal' })
-          return send(200, 'application/json', JSON.stringify({ status: 201, body: JSON.stringify({ ok: true, id: parsed.id }) }))
+          return send(201, 'application/json', JSON.stringify({ ok: true, id: parsed.id }))
         }
         if (probe.slowCreateMs > 0) return setTimeout(respond, probe.slowCreateMs)
         return respond()
       }
       if (rp === '/api/projects?sort=recent') {
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: JSON.stringify({ projects: probe.projects }) }))
+        return send(200, 'application/json', JSON.stringify({ projects: probe.projects }))
       }
       const m = /^\/api\/projects\/([^/]+)\/devboard(\?lean=1)?$/.exec(rp)
       if (m) {
         probe.devboardGets.push(rp)
         const found = probe.projects.find((x) => x.id === m[1])
-        if (!found) return send(200, 'application/json', JSON.stringify({ status: 404, body: '{"error":"not_found"}' }))
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: devboardPayload(found) }))
+        if (!found) return send(404, 'application/json', '{"error":"not_found"}')
+        return send(200, 'application/json', devboardPayload(found))
       }
-      send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: '{}' }))
+      send(200, 'application/json', '{}')
     })
   }
   if (p === '/' || p === '/kanban' || p === '/kanban.html' || p === '/board.html') return serveDocument(send)

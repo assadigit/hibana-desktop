@@ -24,8 +24,8 @@
 //      (guide §3.2 — the web-chrome strip list; every op below is a named, exact
 //      string match that FAILS LOUDLY if the pinned bytes drift).
 //   4. Applies the transport-seam patches to the COPIES ONLY (guide §4.1/§4.2 — the
-//      12 verified call sites: devboard.js api() choke point + 5 label fetches + 2 XHR
-//      uploads; board-page.js 4 direct fetches). hibana-source is never touched.
+//      11 recorded call sites: 7 fetch + 2 XHR in devboard.js, 3 fetch in
+//      board-page.js). hibana-source is never touched.
 //   5. Generates the desktop-owned island files: js/desktop-shim.js (guide §4.3),
 //      js/desktop-login.js + css/desktop-login.css (guide §5.5 — the login gate),
 //      js/desktop-theme.js (v0.1.5 — the S216 dark-mode round: the FIRST blocking
@@ -258,6 +258,13 @@ import { fileURLToPath } from 'node:url'
 // the UA fallback stays as the belt) + TestXHibanaClientHeader; the
 // hard-delete-never-arrives probe pair lands (TestPullAgentHardDeleteLosesRow
 // + scripts/probe-harddelete.mjs — REPORT.md's Ali's steps (v2) step 2).
+// S17b (the island migration, decision 73's split remainder): the pin DOES NOT
+// MOVE (53315f85 stays; ZERO web-owned bytes change) — the round is the
+// desktop-owned transport retirement: DESKTOP_SHIM_JS's hibanaFetch becomes a
+// REAL same-origin fetch() through the asset chain (the router is the Handler
+// fallback — Lane B/C answer /api/* on the same origin; the bridge's Request
+// dispatch retires, the toast/confirm/XHR surfaces stay). Only desktop-owned
+// files change under dist (js/desktop-shim.js); the checksums roll.
 const PIN_REF = '53315f85'
 const PIN_PACKAGE_VERSION = '0.4.1.65'
 
@@ -1742,9 +1749,10 @@ function generateSprintHtml(html) {
 // Each is an EXACT recorded string replace applied to the COPY in dist — hibana-source
 // is never touched. A miss = web drift = the sync FAILS LOUDLY (the tripwire).
 // The callers' opts objects (cache:'no-store', headers, signal) are kept INTACT in the
-// copies — hibanaFetch ignores cache headers; the Go client owns real caching, the
-// cookie jar, the Origin header on writes, the ETag store and the 3s+retry contract
-// (guide §4.2.1: the web's workaround becomes the desktop's real contract, §5.1).
+// copies — since S17b hibanaFetch FORWARDS them to the real same-origin fetch (the
+// web's own semantics are the desktop's contract); before S17b the bridge swallowed
+// them and the Go client owned caching, the cookie jar, the Origin header on writes,
+// the ETag store and the 3s+retry contract Go-side (guide §4.2.1/§5.1).
 // S258 (FE-11): the old site 12 — the clear-done per-task DELETE fan-out — is
 // RETIRED web-side (the board's "Clear done" rides ONE bulk POST
 // …/devtasks/clear-done through B().api(), the devboard choke point = site 1), so
@@ -1876,12 +1884,14 @@ const DESKTOP_SHIM_JS = `// desktop-shim.js — the transport + toast + page-lif
 //
 // WHAT THIS FILE OWNS (GO-DESKTOP-IMPLEMENTATION-GUIDE.md §4.3 — the only NEW island
 // file; loads BEFORE devboard.js/board-page.js):
-//   1. window.hibanaFetch  — the fetch-compatible transport seam to the Go bridge.
-//      The sync rebinds the 12 verified call sites to it (guide §4.1/§4.2):
-//      devboard.js api() choke point (devboard.js:33) + 5 label-manager fetches
-//      (:1288/:1344/:1360/:1380/:1390) + board-page.js's 4 direct fetches
-//      (:287/:579/:741/:761). Response shape mirrors fetch so callers that check
-//      err.status keep working (devboard.js:54-63).
+//   1. window.hibanaFetch  — the fetch-compatible transport. SINCE S17b (the island
+//      migration, spec §6.2's own retirement) a REAL same-origin fetch() through
+//      the asset chain — the router is the asset-server's Handler fallback, so a
+//      fetch('/api/…') from the island reaches Lane B/C on the same origin and the
+//      in-process bridge dispatch is RETIRED. The sync rebinds the 11 recorded
+//      call sites to it (guide §4.1/§4.2: 7 fetch + 2 XHR in devboard.js + 3 in
+//      board-page.js — the SEAM_PATCHES list). Response shape mirrors fetch so
+//      callers that check err.status keep working (devboard.js:54-63).
 //   2. window.hibanaXHR    — the XMLHttpRequest-compatible upload proxy for the S208
 //      uploader (devboard.js:337/:367). The Go streaming upload is spec'd in guide
 //      §5.4; v0.1.15 wires it LIVE — the bound Upload call rides the same session/
@@ -1925,9 +1935,11 @@ const DESKTOP_SHIM_JS = `// desktop-shim.js — the transport + toast + page-lif
 //     natively, UI-UX §7.2 + guide §5.6). No service worker, no soft navigation, no
 //     link interception, no command palette, no quick-add, no i18n (the i18n trio
 //     carries it unchanged).
-//   - No credentials, no cookie jar, no Origin forging, no caching (guide §4.4: the
-//     Go side owns all of it; the bound surface stays the ONE Request method + the
-//     upload stream; Request validates method + path allow-lists + size caps Go-side).
+//   - No credentials, no cookie jar, no Origin forging (guide §4.4: since S17b the
+//     fetch path IS the HTTP path — the router's proxy owns the cookie + the trusted
+//     Origin on Lane C, and a same-origin fetch never needs them client-side; the
+//     bound surface that remains is the XHR upload stream below, whose Request-
+//     method sibling stays bound Go-side for its own callers).
 //   - window.hibana.handle401 is deliberately NOT provided: board-page.js:288 guards
 //     it, so a 401 degrades to the caller's error path; M3's login window owns 401
 //     recovery (guide §5.5).
@@ -1937,9 +1949,10 @@ const DESKTOP_SHIM_JS = `// desktop-shim.js — the transport + toast + page-lif
   // ------------------------------------------------------------------ bridge
   // Wails v2 generates window.go.<pkg>.<Struct>.<Method> for every bound Go method;
   // the pkg/Struct names belong to internal/ui/bindings.go (M2), so resolve
-  // defensively, in this order:
-  //   1. window.go.desktop.API.Request  (the primary candidate)
-  //   2. window.gohibana.api.Request    (the guide §4.3 fallback name)
+  // defensively, in this order (S17b: the fetch seam's own Request use is RETIRED —
+  // the XHR upload proxy's Upload call is the resolver's one remaining consumer):
+  //   1. window.go.desktop.API.<Method>  (the primary candidate)
+  //   2. window.gohibana.api.<Method>    (the guide §4.3 fallback name)
   //   3. any window.go.<pkg>.API/api.<Method> (scan — survives the real package name)
   //   4. else null → callers throw a clear "bridge not wired" error.
   function pick(root, keys) {
@@ -1968,21 +1981,40 @@ const DESKTOP_SHIM_JS = `// desktop-shim.js — the transport + toast + page-lif
   }
 
   // ------------------------------------------------------- window.hibanaFetch
-  // fetch-compatible async fn (guide §4.3 skeleton, mirrored exactly):
+  // fetch-compatible async fn — SINCE S17b A REAL HTTP DISPATCH (the island
+  // migration, spec §6.2's own retirement): the transport is a same-origin
+  // fetch() through the asset chain, where the ROUTER is already the
+  // asset-server's Handler fallback — a fetch('/api/…') from the island
+  // reaches Lane B (the local registry over the mirror) or Lane C (the
+  // passthrough with the Go cookie jar + the trusted Origin) on the SAME
+  // origin: no CORS, no cookie games, the in-process bridge dispatch retired
+  // (the G1 proof + the online pages' own years on this chain are the
+  // evidence the HTTP path carries bodies, streams and redirects). The
+  // contract the island's call sites were written against is kept
+  // byte-for-byte:
   //   - opts.method defaults to GET, uppercased;
   //   - opts.body: strings pass through (every island call site pre-stringifies via
   //     JSON.stringify); non-strings are stringified — never String()'d into
   //     '[object Object]';
-  //   - the caller's AbortController semantics are preserved: an ALREADY-aborted
-  //     opts.signal rejects with an AbortError BEFORE the bridge is called
-  //     (devboard.js:42 keys its one-retry off e.name === 'AbortError'; devboard.js's
-  //     own 3s+retry deadline rides its own controllers around this seam unchanged);
-  //   - opts.cache ('no-store') and opts.headers are IGNORED: hibanaFetch is a
-  //     function call, not an HTTP dispatch — no CORS, no cookie domain games; the Go
-  //     client owns real caching, cookies, the Origin header on writes (the T6 gate
-  //     403s headerless writers) and the ETag store (guide §4.5, §5.1);
+  //   - opts.headers and opts.cache ('no-store') are FORWARDED to the real fetch
+  //     (the callers' own always-fresh contract + the label posts' explicit
+  //     Content-Type; both receivers parse raw JSON bodies regardless, so a
+  //     headerless string body — the newproject create — is equally fine);
+  //   - opts.signal is forwarded too — the web's abort semantics (devboard.js's
+  //     8s GET deadline + its one AbortError retry) are the desktop's REAL
+  //     semantics now, and the ALREADY-aborted pre-check below still rejects
+  //     with the exact AbortError shape BEFORE any dispatch (a native fetch
+  //     supplies its own mid-flight one);
+  //   - the response body is buffered ONCE (a native Response body is
+  //     single-consumption; the bridge's string body was not) so json() and
+  //     text() stay callable as often as the bridge shape allowed;
   //   - returns { ok, status, headers.get('etag'), json(), text() } — the guide's
-  //     exact shape, so err.status propagation survives the round-trip.
+  //     exact shape, so err.status propagation survives the round-trip. THE
+  //     ETAG DIVERGENCE, documented: Lane C strips validators from responses
+  //     (decision 31) and the island's own call sites never read etags (only
+  //     this headers.get shape mentions one) — the header returns null on the
+  //     HTTP path (a Lane B arm that carries one flows through unchanged); the
+  //     SHAPE stays, the VALUE is the documented divergence.
   window.hibanaFetch = async function (path, opts) {
     opts = opts || {}
     if (opts.signal && opts.signal.aborted) {
@@ -1993,24 +2025,18 @@ const DESKTOP_SHIM_JS = `// desktop-shim.js — the transport + toast + page-lif
     const method = (opts.method || 'GET').toUpperCase()
     let body = null
     if (opts.body != null) body = typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body)
-    const bridge = resolveBoundMethod('Request')
-    if (!bridge) {
-      const err = new Error('hibana desktop bridge not wired: window.go.desktop.API.Request / window.gohibana.api.Request are missing. The Go side must bind internal/ui API.Request(method, path, body) (guide §4.4).')
-      err.name = 'HibanaBridgeNotWired'
-      throw err
-    }
-    const res = await bridge(method, path, body)
-    if (res == null || typeof res.status !== 'number') {
-      const err = new Error('hibana desktop bridge returned a malformed response for ' + method + ' ' + path)
-      err.name = 'HibanaBridgeMalformed'
-      throw err
-    }
+    const init = { method: method, body: body }
+    if (opts.headers) init.headers = opts.headers
+    if (opts.cache) init.cache = opts.cache
+    if (opts.signal) init.signal = opts.signal
+    const res = await fetch(path, init)
+    const text = await res.text()
     return {
-      ok: res.status >= 200 && res.status < 300,
+      ok: res.ok,
       status: res.status,
-      headers: { get: (h) => (String(h).toLowerCase() === 'etag' ? (res.etag || null) : null) },
-      json: async () => JSON.parse(res.body),
-      text: async () => res.body,
+      headers: { get: (h) => (String(h).toLowerCase() === 'etag' ? res.headers.get('etag') : null) },
+      json: async () => JSON.parse(text),
+      text: async () => text,
     }
   }
 
@@ -6915,6 +6941,23 @@ function verifyDist(outDir, fileMap, src) {
   if (!shimJs.includes('bridge(self._id, self._method')) problems.push('js/desktop-shim.js: the Upload call must carry the callID (progress correlation key) first')
   if (!shimJs.includes("EventsOn('hibana:upload-progress'")) problems.push('js/desktop-shim.js: the hibana:upload-progress listener is missing')
   if (!shimJs.includes('lengthComputable: true')) problems.push('js/desktop-shim.js: the synthetic progress event must be lengthComputable (the uploader gates on it)')
+
+  // (1g) THE S17b ISLAND MIGRATION (spec §6.2's own retirement — the hibanaFetch
+  // FETCH dispatch): the transport is a REAL same-origin fetch() through the asset
+  // chain (the router is the asset-server's Handler fallback), the bridge's Request
+  // dispatch RETIRED. The tripwires: the real dispatch + the buffered body + the
+  // forwarded signal/cache, the RETIRED bridge call (resolveBoundMethod('Request')
+  // must be gone — the XHR proxy's Upload use is the resolver's one remaining
+  // consumer), and the kept pre-check + response shape (the documented etag
+  // divergence: the header reads the REAL response, null when Lane C strips it).
+  if (!shimJs.includes('const res = await fetch(path, init)')) problems.push('js/desktop-shim.js: hibanaFetch must ride a REAL same-origin fetch (the S17b island migration — spec §6.2)')
+  if (!shimJs.includes('const text = await res.text()')) problems.push('js/desktop-shim.js: the response body must be buffered once (json()/text() stay multi-call — the bridge shape)')
+  if (!shimJs.includes('init.signal = opts.signal')) problems.push('js/desktop-shim.js: opts.signal must forward to the real fetch (the web abort/retry semantics are the real contract since S17b)')
+  if (!shimJs.includes("init.cache = opts.cache")) problems.push('js/desktop-shim.js: opts.cache must forward to the real fetch (the callers\' always-fresh contract)')
+  if (shimJs.includes("resolveBoundMethod('Request')")) problems.push('js/desktop-shim.js: the bridge Request dispatch must be RETIRED (S17b — the island rides the router\'s HTTP path)')
+  if (shimJs.includes('HibanaBridgeNotWired')) problems.push('js/desktop-shim.js: the fetch path has no bridge — the HibanaBridgeNotWired error class is gone (S17b)')
+  if (!shimJs.includes("ab.name = 'AbortError'")) problems.push('js/desktop-shim.js: the already-aborted pre-check must keep the exact AbortError shape')
+  if (!shimJs.includes('json: async () => JSON.parse(text)')) problems.push('js/desktop-shim.js: the fetch-shaped response contract must stay ({ok, status, headers.get(etag), json(), text()})')
 
   // (1c) THE S232 CONFIRM MODAL (the round's desktop-owned addition): the shim must
   // OWN window.hibana.confirm — the island's five S210 call sites (devboard.js's

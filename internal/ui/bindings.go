@@ -591,11 +591,14 @@ func (a *API) AppInfo() AppInfo {
 	return AppInfo{Version: a.version, WebRef: a.webRef}
 }
 
-// Request is the ONE transport method the island calls (window.hibanaFetch →
-// window.gohibana.api.Request). It executes an API call with the Go-side
-// session/Origin machinery and returns the wire result. Validation failures
-// return a Go error — Wails surfaces it as a rejected JS promise, which the
-// shim converts to a thrown error exactly like a failed fetch.
+// Request is the in-process transport binding the island's hibanaFetch rode
+// BEFORE the S17b island migration (window.hibanaFetch → window.gohibana.api.
+// Request — retired: the island rides the router's same-origin HTTP path now,
+// spec §6.2's own retirement). The binding STAYS: it executes an API call with
+// the Go-side session/Origin machinery and returns the wire result (its own
+// tests + any legacy caller). Validation failures return a Go error — Wails
+// surfaces it as a rejected JS promise, which the old shim converted to a
+// thrown error exactly like a failed fetch.
 //
 // THE INTERACTIVE TRANSPORT IS ALWAYS FRESH (the S215 dogfood lesson): the
 // bridge shares ONE client with the pull engine, whose §8 cheap-poll seeds

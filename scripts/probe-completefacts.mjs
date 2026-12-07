@@ -99,7 +99,6 @@ const mockRuntimeJs = () => [
   "  Login: function (login, password) { return Promise.resolve({ ok: true, user: { email: login } }) },",
   '  Logout: function () { return Promise.resolve({ ok: true }) },',
   "  AuthState: function () { return Promise.resolve({ authenticated: true, user: { email: 'probe@hibana.ir', language_pref: 'en', calendar_pref: 'gregorian' } }) },",
-  '  Request: function (method, p, body) { return window.__probeRequest(method, p, body) },',
   "  SetTheme: function (pref) { return Promise.resolve({ ok: true, pref: pref }) },",
   '  SyncNow: function () { return window.__probeSyncNow() },',
   '  Upload: function (callID, method, p, body, headers) { return window.__probeUpload(callID, method, p, body, headers) },',
@@ -145,9 +144,6 @@ const server = http.createServer((req, res) => {
       'window.__probeSyncNow = function () {',
       '  return fetch("/__probe/syncnow", { method: "POST" }).then(function (r) { return r.json() })',
       '}',
-      'window.__probeRequest = function (method, p, body) {',
-      '  return fetch("/__probe/request", { method: "POST", body: JSON.stringify({ method, p, body }) }).then(function (r) { return r.json() })',
-      '}',
       'window.__probeUpload = function (callID, method, p, body, headers) {',
       '  return fetch("/__probe/upload", { method: "POST", body: JSON.stringify({ callID, method, p, body, headers }) }).then(function (r) { return r.json() })',
       '}',
@@ -169,25 +165,34 @@ const server = http.createServer((req, res) => {
       return send(200, 'application/json', JSON.stringify({ __probeUploadSeen: true, callID: req2.callID }))
     })
   }
-  if (p === '/__probe/request' && req.method === 'POST') {
+  // THE MEDIA ROUTE — the URL shape internal/ui's MediaMiddleware owns in
+  // production (Lane A: media is answered BEFORE the router's /api lanes —
+  // the probe mirrors that order); the probe serves the thumbnail bytes
+  // directly.
+  if (/^\/api\/media\/screenshots\/[^/]+\/file$/.test(p)) {
+    return send(200, 'image/png', MEDIA_PNG)
+  }
+  // S17b — THE HTTP TRANSPORT: the island's hibanaFetch rides a REAL same-origin
+  // fetch (the router's surface), so the probe server answers /api/* DIRECTLY with
+  // the same mock JSON the old /__probe/request envelope carried — status codes as
+  // REAL HTTP statuses now (the arms reconstruct the path+query string the old
+  // bridge handed over verbatim). The bridge's Request mock binding is RETIRED: a
+  // stale in-process dispatch would fail loudly, exactly like the seam's own
+  // retirement contract.
+  if (p.startsWith('/api/')) {
     let raw = ''
     req.on('data', (c) => (raw += c))
     return req.on('end', () => {
-      const { p: rp } = JSON.parse(raw)
+      const rp = p + (url.search || '')
       if (rp === '/api/projects?sort=recent') {
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: JSON.stringify({ projects: probe.projects }) }))
+        return send(200, 'application/json', JSON.stringify({ projects: probe.projects }))
       }
       const m = /^\/api\/projects\/([^/]+)\/devboard(\?lean=1)?$/.exec(rp)
       if (m) {
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: devboardPayload(probe.projects.find((x) => x.id === m[1]) || probe.projects[0]) }))
+        return send(200, 'application/json', devboardPayload(probe.projects.find((x) => x.id === m[1]) || probe.projects[0]))
       }
-      send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: '{}' }))
+      send(200, 'application/json', '{}')
     })
-  }
-  // THE MEDIA ROUTE — the URL shape internal/ui's MediaMiddleware owns in
-  // production; the probe serves the thumbnail bytes directly.
-  if (/^\/api\/media\/screenshots\/[^/]+\/file$/.test(p)) {
-    return send(200, 'image/png', MEDIA_PNG)
   }
   if (p === '/' || p === '/kanban' || p === '/kanban.html' || p === '/board.html') return serveDocument(send)
   const file = path.join(args.dist, path.normalize(p).replace(/^([/\\])+/, ''))

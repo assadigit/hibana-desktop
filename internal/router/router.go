@@ -5,12 +5,13 @@
 //     the router; a stray one reaching here is an anomaly and 404s).
 //  2. Lane A — the bundled island (offline areas) → answered upstream by
 //     the Wails asset chain + the LaneA document middleware (kanban alias,
-//     sprint lane, the media proxy) — the router NEVER sees island traffic
-//     (§9.1: the Kanban island keeps working during the whole port; the
-//     hibanaFetch seam is S17's retirement, not S07's).
+//     sprint lane, the media proxy) — the island's DOCUMENTS never reach
+//     the router; since the S17b island migration its /api/* traffic DOES
+//     (hibanaFetch's real same-origin fetch — §6.2's retirement of the
+//     in-process seam), answered by Lane B/C below like every other API call.
 //  3. Lane B — the local API: an endpoint that belongs to an offline area
-//     is answered by Go from the mirror (S15+; today the registry is empty
-//     and everything falls through).
+//     is answered by Go from the mirror (S15+; the registry owns the Kanban
+//     reads/writes + the REST families since S15–S17).
 //  4. Lane C — online API passthrough: every other /api/* request rides
 //     the shared gateway.Proxy with the Go-held cookie + the trusted Origin.
 //  5. Lane D — gateway: every other path is fetched from the server

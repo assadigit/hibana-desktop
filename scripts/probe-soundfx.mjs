@@ -123,7 +123,6 @@ const mockRuntimeJs = () => [
   "  Login: function (login, password) { return fetch('/__probe/login-ok', { method: 'POST', body: JSON.stringify({ login: login }) }).then(function () { return { ok: true, user: { email: login } } }) },",
   '  Logout: function () { return Promise.resolve({ ok: true }) },',
   "  AuthState: function () { return Promise.resolve({ authenticated: window.__probe.authed, user: window.__probe.authed ? { email: 'probe@hibana.ir', language_pref: window.__probe.lang, calendar_pref: 'gregorian' } : null }) },",
-  '  Request: function (method, p, body) { return window.__probeRequest(method, p, body) },',
   "  SetTheme: function (pref) { return Promise.resolve({ ok: true, pref: pref }) },",
   '  SyncNow: function () { return window.__probeSyncNow() },',
   '} } }',
@@ -165,9 +164,6 @@ const server = http.createServer((req, res) => {
       'window.__probeSyncNow = function () {',
       '  return fetch("/__probe/syncnow", { method: "POST" }).then(function (r) { return r.json() })',
       '}',
-      'window.__probeRequest = function (method, p, body) {',
-      '  return fetch("/__probe/request", { method: "POST", body: JSON.stringify({ method, p, body }) }).then(function (r) { return r.json() })',
-      '}',
     ].join('\n') + '\n')
   }
   if (p === '/__probe/login-ok' && req.method === 'POST') {
@@ -189,20 +185,28 @@ const server = http.createServer((req, res) => {
     }
     return respond()
   }
-  if (p === '/__probe/request' && req.method === 'POST') {
+  // S17b — THE HTTP TRANSPORT: the island's hibanaFetch rides a REAL same-origin
+  // fetch (the router's surface), so the probe server answers /api/* DIRECTLY with
+  // the same mock JSON the old /__probe/request envelope carried — status codes as
+  // REAL HTTP statuses now (the arms reconstruct the path+query string the old
+  // bridge handed over verbatim). The bridge's Request mock binding is RETIRED: a
+  // stale in-process dispatch would fail loudly, exactly like the seam's own
+  // retirement contract.
+  if (p.startsWith('/api/')) {
     let raw = ''
     req.on('data', (c) => (raw += c))
     return req.on('end', () => {
-      const { method: rm, p: rp, body } = JSON.parse(raw)
-      if (!probe.authed) return send(200, 'application/json', JSON.stringify({ status: 401, body: '{"error":"unauthorized"}' }))
+      const rm = req.method
+      const rp = p + (url.search || '')
+      if (!probe.authed) return send(401, 'application/json', '{"error":"unauthorized"}')
       if (rp === '/api/projects?sort=recent') {
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: JSON.stringify({ projects: probe.projects }) }))
+        return send(200, 'application/json', JSON.stringify({ projects: probe.projects }))
       }
       let m = /^\/api\/projects\/([^/]+)\/devboard(\?lean=1)?$/.exec(rp)
       if (m) {
         const found = probe.projects.find((x) => x.id === m[1])
-        if (!found) return send(200, 'application/json', JSON.stringify({ status: 404, body: '{"error":"not_found"}' }))
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: devboardPayload(found) }))
+        if (!found) return send(404, 'application/json', '{"error":"not_found"}')
+        return send(200, 'application/json', devboardPayload(found))
       }
       // The task mutations — the legs the sound round observes on the seam.
       m = /^\/api\/devtasks\/([^/]+)$/.exec(rp)
@@ -210,18 +214,18 @@ const server = http.createServer((req, res) => {
         if ((rm || 'GET').toUpperCase() === 'DELETE') {
           probe.deleted.push(m[1])
           probe.tasks = probe.tasks.filter((t) => t.id !== m[1])
-          return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: '{"ok":true}' }))
+          return send(200, 'application/json', '{"ok":true}')
         }
         if ((rm || 'GET').toUpperCase() === 'PATCH') {
           let parsed = {}
-          try { parsed = JSON.parse(body || '{}') } catch (e) { /* the island pre-stringifies; a mangle still 200s like the worker would reject */ }
+          try { parsed = JSON.parse(raw || '{}') } catch (e) { /* the island pre-stringifies; a mangle still 200s like the worker would reject */ }
           probe.patched.push({ id: m[1], status: parsed.status || null })
           const t = probe.tasks.find((x) => x.id === m[1])
           if (t && typeof parsed.status === 'string') t.status = parsed.status
-          return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: '{"ok":true}' }))
+          return send(200, 'application/json', '{"ok":true}')
         }
       }
-      send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: '{}' }))
+      send(200, 'application/json', '{}')
     })
   }
   if (p === '/' || p === '/kanban' || p === '/kanban.html' || p === '/board.html') return serveDocument(send)

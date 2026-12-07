@@ -86,7 +86,6 @@ const mockRuntimeJs = () => [
   "  Login: function (login, password) { return window.__probeLogin(String(login), String(password)) },",
   '  Logout: function () { return window.__probeLogout() },',
   "  AuthState: function () { return Promise.resolve({ authenticated: window.__probe.authed, user: window.__probe.authed ? { email: 'probe@hibana.ir', language_pref: window.__probe.lang, calendar_pref: 'gregorian' } : null }) },",
-  '  Request: function (method, p, body) { return window.__probeRequest(method, p, body) },',
   "  SetTheme: function (pref) { return Promise.resolve({ ok: true, pref: pref }) },",
   "  SyncNow: function () { return Promise.resolve({ ok: true, uploaded: 0, projects: 1, boards: 1, at: new Date().toISOString() }) },",
   '} } }',
@@ -126,9 +125,6 @@ const server = http.createServer((req, res) => {
       'window.__probeLogout = function () {',
       '  return fetch("/__probe/logout", { method: "POST" }).then(function (r) { return r.json() })',
       '}',
-      'window.__probeRequest = function (method, p, body) {',
-      '  return fetch("/__probe/request", { method: "POST", body: JSON.stringify({ method, p, body }) }).then(function (r) { return r.json() })',
-      '}',
     ].join('\n') + '\n')
   }
   if (p === '/__probe/login' && req.method === 'POST') {
@@ -146,17 +142,23 @@ const server = http.createServer((req, res) => {
     probe.authed = false // the LOCAL account state dies — the next serve carries the gate
     return send(200, 'application/json', JSON.stringify({ ok: true }))
   }
-  if (p === '/__probe/request' && req.method === 'POST') {
+  // S17b — THE HTTP TRANSPORT: the island's hibanaFetch rides a REAL same-origin
+  // fetch (the router's surface), so the probe server answers /api/* DIRECTLY with
+  // the same mock JSON the old /__probe/request envelope carried — status codes as
+  // REAL HTTP statuses now. The bridge's Request mock binding is RETIRED: a stale
+  // in-process dispatch would fail loudly, exactly like the seam's own retirement
+  // contract.
+  if (p.startsWith('/api/')) {
+    const rp = p + (url.search || '')
+    probe.requestCalls.push(rp)
     let raw = ''
     req.on('data', (c) => (raw += c))
     return req.on('end', () => {
-      const { p: rp } = JSON.parse(raw)
-      probe.requestCalls.push(rp)
-      if (!probe.authed) return send(200, 'application/json', JSON.stringify({ status: 401, body: '{}' }))
+      if (!probe.authed) return send(401, 'application/json', '{}')
       if (rp === '/api/projects?sort=recent') {
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: JSON.stringify({ projects: [] }) }))
+        return send(200, 'application/json', JSON.stringify({ projects: [] }))
       }
-      send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: '{}' }))
+      send(200, 'application/json', '{}')
     })
   }
   if (p === '/' || p === '/kanban' || p === '/kanban.html' || p === '/board.html') return serveDocument(send)

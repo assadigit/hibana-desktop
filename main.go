@@ -315,11 +315,13 @@ func main() {
 
         // LANE B (S15 — spec §6.2 lane 3): the local API registry over the
         // mirror. ONE registry, two dispatch points: the router consults it
-        // (below, router.Options.Local) and the island bridge consults the
-        // same Lookup in-process (bridge.SetLocalAPI — the hibanaFetch seam
-        // stays until S17's island migration). The kanban reads answer from
-        // the mirror the moment it is warm; the chrome trio serves the cached
-        // copies; everything else keeps riding the live client.
+        // (below, router.Options.Local) and the bridge's own Request binding
+        // consults the same Lookup in-process (bridge.SetLocalAPI — since the
+        // S17b island migration the island's hibanaFetch rides the router's
+        // same-origin HTTP path; the in-process dispatch stays for the
+        // binding's own callers). The kanban reads answer from the mirror the
+        // moment it is warm; the chrome trio serves the cached copies;
+        // everything else keeps riding the live client.
         localAPI := localapi.New(mirror)
 
         // THE QUICK-ACCESS WIRING (the owner's taskbar ask): the persisted
@@ -876,9 +878,10 @@ func main() {
                         // request and every GET asset MISS (Lane B — the
                         // local API registry, empty until S15; Lane C — the
                         // online API passthrough; Lane D — the gateway) is
-                        // dispatched by it. The island (lanes 0–A) keeps
-                        // working untouched (§9.1) — the hibanaFetch seam
-                        // retires at S17, not now.
+                        // dispatched by it. Since the S17b island migration the
+                        // island's hibanaFetch rides this path too (a REAL
+                        // same-origin fetch — §6.2's own retirement of the
+                        // in-process seam).
                         Middleware: func(next http.Handler) http.Handler {
                                 return router.LaneA(bridge, next)
                         },
