@@ -132,6 +132,15 @@ const main = async () => {
   await page.fill('#login-gate-login', USER)
   await page.fill('#login-gate-password', PASSWORD)
   await page.click('#login-gate-submit')
+  if (process.env.HIBANA_PROBE_EARLY_KILL) {
+    // DEBUG SHAPE (the CI's partial-mirror reproduction): kill the server
+    // mid-login-pull so the post-login PullAll is cut short (the CI runner's
+    // slower boot makes exactly this window live).
+    setTimeout(() => { ctl('/kill').catch(() => {}) }, 400)
+    await settle(2000)
+    await ctl('/revive')
+    await settle(1500)
+  }
   await settle(1200) // the login round-trip + the reload
   await page.goto(BASE + '/kanban', { waitUntil: 'load' })
   await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })

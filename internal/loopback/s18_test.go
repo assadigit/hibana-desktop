@@ -422,6 +422,7 @@ func TestS18AirplaneE2E(t *testing.T) {
 	bridge.SetLocalAPI(reg)
 	bridge.SetSyncRun(func(ctx context.Context, emit hibanasync.Emit) (hibanasync.RoundOutcome, error) {
 		out, err := engine.SyncRound(ctx, emit)
+		t.Logf("[s18round] manual round at %s: code=%s uploaded=%d pulled=%d projects=%d boards=%d msg=%q", time.Now().Format("15:04:05.000"), out.Code, out.Uploaded, out.Pulled, out.Projects, out.Boards, out.Message)
 		if out.Code == hibanasync.OutcomeSession {
 			bridge.NotifyAuthLost("sync-session")
 		}
@@ -449,7 +450,7 @@ func TestS18AirplaneE2E(t *testing.T) {
 		return bridge.AwaitRelogin(ctx)
 	})
 
-	go s18SyncLoop(syncCtx, engine, hub)
+	go s18SyncLoop(syncCtx, engine, hub, func(f string, args ...any) { t.Logf("[s18round] "+f, args...) })
 
 	// --- the router + the asset chain (the one-origin E2E shape) -----------
 	rt, err := router.New(router.Options{
@@ -750,15 +751,21 @@ func TestS18AirplaneE2E(t *testing.T) {
 // card → the drain's AwaitRelogin resume; the ladder's retry attempts),
 // which a 5-minute cadence would make undrivable inside a probe budget.
 // The loop's CODE is main.go's verbatim; only the tick shrinks.
-func s18SyncLoop(ctx context.Context, engine *hibanasync.Engine, hub *s18Hub) {
+func s18SyncLoop(ctx context.Context, engine *hibanasync.Engine, hub *s18Hub, logf func(string, ...any)) {
 	drainTimer := time.NewTimer(time.Hour)
 	drainTimer.Stop()
 	round := func() {
-		_, _ = engine.PullAll(ctx)
+		pulls, _ := engine.PullAll(ctx)
+		rows := 0
+		for _, p := range pulls {
+			rows += p.Upserted + p.Deleted
+		}
 		res, err := engine.Drain(ctx)
 		if err != nil {
+			logf("loop round at %s: pull rows=%d drain err=%v", time.Now().Format("15:04:05.000"), rows, err)
 			return
 		}
+		logf("loop round at %s: pull rows=%d drain done/held/dead/dropped=%d/%d/%d/%d", time.Now().Format("15:04:05.000"), rows, res.Done, res.Held, res.Dead, res.Dropped)
 		if res.Done > 0 || res.Dropped > 0 || res.Dead > 0 {
 			hub.emit("hibana:outbox", nil)
 		}
