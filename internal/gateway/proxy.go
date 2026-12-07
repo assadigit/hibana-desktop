@@ -233,11 +233,14 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
                 // pointing at the DEAD process — the next idempotent GET lands on one,
                 // the write goes into the kernel buffer, the read answers RST/EOF, and
                 // Go's transport will NOT replay a request whose bytes were already
-                // sent. The one-retry on a fresh connection is the api.Client's own
-                // GET doctrine ("the 3s deadline + ONE retry") applied at the gateway:
-                // the page fetch answers the revived server instead of the offline
-                // page. A GENUINELY dead upstream retries once and fails the same
-                // way — the offline verdict still lands.
+                // sent. One plain retry is NOT enough when the outage stranded several
+                // connections (the offline stretch pooled many): each retry would burn
+                // only the one it landed on. THE BELT: purge the pool's idle
+                // connections FIRST, then retry once — the retry rides a FRESH
+                // connection to the revived server (the api.Client's own GET doctrine
+                // — the 3s deadline + ONE retry — applied at the gateway). A GENUINELY
+                // dead upstream purges, retries, and still answers the offline verdict.
+                p.client.CloseIdleConnections()
                 resp2, err2 := p.client.Do(req)
                 if err2 == nil {
                         resp, err = resp2, nil
