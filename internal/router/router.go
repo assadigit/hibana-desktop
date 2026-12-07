@@ -54,12 +54,14 @@ import (
 )
 
 // LocalAPI is the Lane B seam (§6.2 lane 3): the per-area local handlers
-// (internal/localapi, S15+) register themselves here. Lookup returns the
-// handler that owns the method+path in the mirror, or false when the
-// endpoint is not a local one (the request then falls through to Lane C).
-// nil is valid until S15 — Phase 2 today.
+// (internal/localapi, live since S15) register themselves here. Lookup
+// receives the WHOLE request — ownership is request-shaped, not just
+// method+path: the list's htmx/search arms ride Lane C, and the mirror's
+// warm state (the cold-start passthrough) decides the kanban reads. It
+// returns the handler that owns the request, or false when the endpoint is
+// not a local one (the request then falls through to Lane C).
 type LocalAPI interface {
-        Lookup(method, path string) (http.Handler, bool)
+        Lookup(r *http.Request) (http.Handler, bool)
 }
 
 // PrefsFn supplies the live serve-time stamping inputs (§6.4's lang/dir/
@@ -388,7 +390,7 @@ func (rt *Router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
         // Lane B — the local API registry (S15+): consults before anything
         // else so a registered offline-area endpoint never leaves the machine.
         if rt.local != nil {
-                if h, ok := rt.local.Lookup(r.Method, r.URL.Path); ok {
+                if h, ok := rt.local.Lookup(r); ok {
                         h.ServeHTTP(w, r)
                         return
                 }

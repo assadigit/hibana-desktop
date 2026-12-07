@@ -135,6 +135,46 @@ func TestS14SyncScenarios(t *testing.T) {
 		return c
 	}
 
+	// allServerBoardTasks walks EVERY server board (S15: the fixture world
+	// grew a second board — the deadline fixtures — so a mirror==server
+	// count must span the whole set, not the fixture project alone).
+	allServerBoardTasks := func(e *Engine) map[string]map[string]string {
+		t.Helper()
+		listResp, lerr := e.client.RequestFresh(ctx, "GET", "/api/projects?sort=recent", nil)
+		if lerr != nil {
+			t.Fatalf("projects read: %v", lerr)
+		}
+		var list struct {
+			Projects []struct {
+				ID string `json:"id"`
+			} `json:"projects"`
+		}
+		if err := json.Unmarshal(listResp.Body, &list); err != nil {
+			t.Fatalf("projects decode: %v", err)
+		}
+		out := map[string]map[string]string{}
+		for _, p := range list.Projects {
+			resp, err := e.client.RequestFresh(ctx, "GET", api.BoardPath(p.ID), nil)
+			if err != nil {
+				t.Fatalf("board %s read: %v", p.ID, err)
+			}
+			var board struct {
+				Tasks []struct {
+					ID     string `json:"id"`
+					Title  string `json:"title"`
+					Status string `json:"status"`
+				} `json:"tasks"`
+			}
+			if err := json.Unmarshal(resp.Body, &board); err != nil {
+				t.Fatalf("board %s decode: %v", p.ID, err)
+			}
+			for _, task := range board.Tasks {
+				out[task.ID] = map[string]string{"title": task.Title, "status": task.Status}
+			}
+		}
+		return out
+	}
+
 	boardTasks := func(e *Engine) map[string]map[string]string {
 		t.Helper()
 		resp, err := e.client.RequestFresh(ctx, "GET", api.BoardPath(st.Ids.KanbanProjectID), nil)
@@ -221,15 +261,17 @@ func TestS14SyncScenarios(t *testing.T) {
 				t.Fatalf("scope %s has no watermark after the first pull: %+v", p.Scope, row)
 			}
 		}
-		// The mirror equals the server: the board's tasks, the projects list,
-		// the label library, the marker.
+		// The mirror equals the server: EVERY board's tasks (S15: the fixture
+		// world carries a second board now — the count spans the whole set),
+		// the projects list, the label library, the marker.
 		tasks := boardTasks(e)
+		serverAll := allServerBoardTasks(e)
 		var mirrorTasks int
 		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM dev_tasks`, []any{}, &mirrorTasks); err != nil {
 			t.Fatalf("count dev_tasks: %v", err)
 		}
-		if mirrorTasks != len(tasks) {
-			t.Fatalf("the mirror holds %d tasks, the server %d", mirrorTasks, len(tasks))
+		if mirrorTasks != len(serverAll) {
+			t.Fatalf("the mirror holds %d tasks, the server %d (across every board)", mirrorTasks, len(serverAll))
 		}
 		for id, fields := range tasks {
 			title, _, _, ok := mirrorTask(mirror, id)

@@ -45,6 +45,7 @@ import (
 
         "hibana/desktop/internal/api"
         "hibana/desktop/internal/auth"
+        "hibana/desktop/internal/localapi"
         "hibana/desktop/internal/loopback"
         "hibana/desktop/internal/quickaccess"
         "hibana/desktop/internal/router"
@@ -312,6 +313,15 @@ func main() {
         syncCtx, syncCancel := context.WithCancel(ctx0)
         defer syncCancel()
 
+        // LANE B (S15 — spec §6.2 lane 3): the local API registry over the
+        // mirror. ONE registry, two dispatch points: the router consults it
+        // (below, router.Options.Local) and the island bridge consults the
+        // same Lookup in-process (bridge.SetLocalAPI — the hibanaFetch seam
+        // stays until S17's island migration). The kanban reads answer from
+        // the mirror the moment it is warm; the chrome trio serves the cached
+        // copies; everything else keeps riding the live client.
+        localAPI := localapi.New(mirror)
+
         // THE QUICK-ACCESS WIRING (the owner's taskbar ask): the persisted
         // start-with-Windows preference (default ON — "must have an automatic
         // appearance"; only an explicit opt-out counts) drives the Startup
@@ -399,6 +409,8 @@ func main() {
         // S14: the Sync sheet's data surface (SyncStatus / RetryOutboxOp /
         // ResolveConflictAction) rides the same engine.
         bridge.SetSyncEngine(engine)
+        // S15: the bridge's Lane B consult (local-first reads).
+        bridge.SetLocalAPI(localAPI)
         bridge.SetSyncRun(func(ctx context.Context, emit sync.Emit) (sync.RoundOutcome, error) {
                 out, err := engine.SyncRound(ctx, emit)
                 if out.Code == sync.OutcomeSession {
@@ -408,6 +420,14 @@ func main() {
         })
         bridge.SetOnLogin(func(u *api.MeUser) {
                 log.Printf("hibana: signed in as %s — pulling boards", u.Email)
+                // S15: the mirror's account identity (the Lane B scoping
+                // key). The round's chrome refresh re-stamps it on every
+                // sync; this is the instant, pre-first-pull write.
+                if u != nil && u.ID != "" {
+                        if err := mirror.SetMirrorUserID(context.Background(), u.ID); err != nil {
+                                log.Printf("hibana: mirror identity stamp: %v", err)
+                        }
+                }
                 go func() {
                         pulled, errs := engine.SyncOnce(syncCtx)
                         for _, e := range errs {
@@ -481,6 +501,7 @@ func main() {
         // system-browser open behind /__extopen).
         routerOpts := router.Options{
                 Client:   client,
+                Local:    localAPI,
                 Loopback: loopbackURL,
                 Prefs: func() (string, string) {
                         return bridge.ThemePref(), bridge.LanguagePref()

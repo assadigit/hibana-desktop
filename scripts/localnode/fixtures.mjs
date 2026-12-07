@@ -132,6 +132,77 @@ export async function seedFixtures({ api }) {
   await api('DELETE', '/api/vault/notes/' + vaultNote2.note.id)
   ids.vaultTrashedNoteId = vaultNote2.note.id
 
+  // --- Kanban deadline-coverage block (S15, additive) -----------------------
+  // A SECOND board whose rows cover every effective-deadline arm and the
+  // payload joins the S03 block left empty: a personal-due task, a task
+  // inheriting a LIVE sprint's due, a task under a COMPLETED sprint
+  // (neutral), a category-linked task (the categories pool + enabled), a
+  // dep edge, a project-tag link (the list's tags array) and a
+  // pinned-to-task screenshot (shot_count). Additive by design: the S03
+  // entities above are untouched, so every earlier harness/sample pin
+  // keeps holding; the scenario batteries create their own sacrificial
+  // projects and never assert on this block.
+  const dlq = await api('POST', '/api/projects', {
+    title: 'Localnode Deadline Project',
+    description: 'S15 differential fixture: the effective-deadline arms.',
+    type: 'personal',
+    status: 'developing',
+    tags: [{ name: 'ln-deadline', color: '#c7b9ff' }],
+  })
+  ids.deadlineProjectId = dlq.id
+
+  const dTaskPersonal = await api('POST', '/api/projects/' + dlq.id + '/devtasks', {
+    title: 'DL task (personal due)', status: 'planned', priority: 'high',
+    due_at: '2027-03-01T09:30:00.000Z',
+  })
+  const dTaskSprint = await api('POST', '/api/projects/' + dlq.id + '/devtasks', {
+    title: 'DL task (sprint due)', status: 'planned', priority: 'medium',
+  })
+  const dTaskDoneSprint = await api('POST', '/api/projects/' + dlq.id + '/devtasks', {
+    title: 'DL task (completed sprint)', status: 'planned', priority: 'low',
+  })
+  // The category must be ENABLED on this project BEFORE a task can reference
+  // it (createDevTaskCore's categoryEnabledOnProject guard) — the toggle SET
+  // route lands first (categories.ts:224).
+  await api('PUT', '/api/projects/' + dlq.id + '/categories', { ids: [ids.categoryId] })
+  const dTaskCategory = await api('POST', '/api/projects/' + dlq.id + '/devtasks', {
+    title: 'DL task (category + pinned shot)', status: 'in_progress', priority: 'urgent',
+    category_id: ids.categoryId,
+  })
+  ids.deadlineTaskIds = [dTaskPersonal.id, dTaskSprint.id, dTaskDoneSprint.id, dTaskCategory.id]
+
+  // Sprints: three server rules shape the order — the one-active-sprint rule
+  // (S240 §5.1), the completed-sprint guard (a task may only LAND in a
+  // completed sprint by sitting in it when it finishes), and the day-granular
+  // window check (S235: one sprint per day — a sprint finished TODAY blocks a
+  // start TODAY). So: the Done sprint is born ACTIVE on a historical date
+  // (started_at only), takes its task, then finishes (ended_at = now); the
+  // Live sprint is born STARTED on a future date (its window never touches
+  // the finished sibling's) and takes its task.
+  const dSprintDone = await api('POST', '/api/projects/' + dlq.id + '/sprints', {
+    name: 'DL Finished Sprint', version: 'v1', due_at: '2026-05-01T00:00:00.000Z',
+    started_at: '2026-04-01T09:00:00.000Z',
+  })
+  await api('PATCH', '/api/devtasks/' + dTaskDoneSprint.id, { sprint_id: dSprintDone.id })
+  await api('POST', '/api/sprints/' + dSprintDone.id + '/finish', {})
+  const dSprintLive = await api('POST', '/api/projects/' + dlq.id + '/sprints', {
+    name: 'DL Live Sprint', version: 'v1', description: '- [x] first\n- [ ] second\n- [x] third',
+    due_at: '2027-02-15T00:00:00.000Z', started_at: '2027-01-05T09:00:00.000Z',
+  })
+  await api('PATCH', '/api/devtasks/' + dTaskSprint.id, { sprint_id: dSprintLive.id })
+  ids.deadlineSprintIds = [dSprintLive.id, dSprintDone.id]
+
+  // A dep edge (the flat task_deps join).
+  await api('POST', '/api/devtasks/' + dTaskSprint.id + '/deps', { blocker_id: dTaskPersonal.id })
+  // A pinned screenshot (shot_count on the task card).
+  const dShot = await api('POST', '/api/projects/' + dlq.id + '/screenshots', {
+    fileName: 'ln-deadline.png', mimeType: 'image/png', dataBase64: TINY_PNG_B64,
+    caption: 'Localnode deadline fixture shot',
+  })
+  const dShotId = dShot.id || (dShot.shot && dShot.shot.id) || null
+  if (dShotId) await api('PATCH', '/api/screenshots/' + dShotId, { taskId: dTaskCategory.id })
+  ids.deadlineShotId = dShotId
+
   // --- Ideas (sparks) --------------------------------------------------------
   const sparkFolder = await api('POST', '/api/projects/sparks/folders', { name: 'LN Spark Folder' })
   ids.sparkFolderId = sparkFolder.folder.id
