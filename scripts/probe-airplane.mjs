@@ -342,7 +342,11 @@ const main = async () => {
   // --------------------------------------------- 7. THE FA/RTL PASS
   // The real SetLanguage binding flips the account to fa; the reload
   // re-stamps the document (dir=rtl) and the FA copy paints.
-  await page.evaluate(() => window.go.desktop.API.SetLanguage('fa'))
+  // The language flip rides the REAL binding; the island's own language
+  // event can trigger a reload that races this evaluate's resolution — the
+  // PATCH already landed server-side (the 200 on the wire), so a destroyed
+  // context here is cosmetic: the goto below re-establishes the page.
+  try { await page.evaluate(() => window.go.desktop.API.SetLanguage('fa')) } catch (e) { /* the flip landed; the reload raced the evaluate */ }
   await settle(600)
   await page.goto(BASE + '/kanban', { waitUntil: 'load' })
   await inPage(() => document.documentElement.getAttribute('dir') === 'rtl', 10000)
