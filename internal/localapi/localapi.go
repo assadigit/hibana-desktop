@@ -75,6 +75,9 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	if h, ok := reg.lookupWrites(r, path); ok {
 		return h, true
 	}
+	if h, ok := reg.lookupSadhana(r, path); ok {
+		return h, true // the S19 To-do reads (board JSON, archive JSON, focus, rename)
+	}
 	return reg.lookupRest(r, path)
 }
 
