@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"hibana/desktop/internal/api"
 	"hibana/desktop/internal/store"
@@ -797,5 +798,91 @@ func TestOutboxCardsMapping(t *testing.T) {
 	}
 	if len(cards) != 4 {
 		t.Fatalf("the label create counts but owns no card: %v", cards)
+	}
+}
+
+// TestRoundSerialization — the S18 round serializer's own pin: the shell runs
+// two round sources concurrently by design (main.go's cadence syncLoop + the
+// toolbar's manual SyncRound/the sheet's actions), and nothing may interleave
+// two rounds' store work. A drain blocked mid-send (a slow server — the drain
+// visibly holds the serializer) must hold back a concurrent PullAll: the pull
+// waits instead of interleaving its page-applies with the drain's verdicts —
+// the interleaving is what could land a stale delta row over a fresher local
+// one (the airplane E2E's mirror race, root-caused at S18).
+func TestRoundSerialization(t *testing.T) {
+	release := make(chan struct{})
+	entered := make(chan struct{}, 1)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/api/auth/login":
+			w.Header().Set("Set-Cookie", api.SessionCookie+"=tok; Path=/; Secure; HttpOnly")
+			_, _ = w.Write([]byte(`{"ok":true}`))
+		case r.URL.Path == "/api/auth/me":
+			_, _ = w.Write([]byte(`{"user":{"id":"u1"}}`))
+		case r.URL.Path == "/api/projects/p1/devtasks" && r.Method == http.MethodPost:
+			if r.Header.Get("Origin") == "" {
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = w.Write([]byte(`{"error":"forbidden"}`))
+				return
+			}
+			entered <- struct{}{}
+			<-release // the slow server: the drain sits mid-send here
+			_, _ = w.Write([]byte(`{"ok":true,"id":"c1"}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	c, err := api.New(srv.URL)
+	if err != nil {
+		t.Fatalf("api.New: %v", err)
+	}
+	if err := c.Login(context.Background(), "u", "p"); err != nil {
+		t.Fatalf("login: %v", err)
+	}
+	s, err := store.Open(filepath.Join(t.TempDir(), "mirror.db"))
+	if err != nil {
+		t.Fatalf("store.Open: %v", err)
+	}
+	defer s.Close()
+	e := New(c, s)
+	ctx := context.Background()
+
+	if err := s.EnqueueCoalesced(ctx, store.OutboxOp{
+		Op: "POST", Entity: "devtask.create", EntityID: "c1", ClientID: "c1",
+		Payload: `{"id":"c1","project_id":"p1","title":"round serialization pin"}`,
+	}); err != nil {
+		t.Fatalf("enqueue: %v", err)
+	}
+
+	drained := make(chan error, 1)
+	go func() {
+		_, derr := e.Drain(ctx)
+		drained <- derr
+	}()
+	<-entered // the drain is now mid-send, visibly holding the serializer
+
+	pulled := make(chan struct{}, 1)
+	go func() {
+		_, _ = e.PullAll(ctx)
+		pulled <- struct{}{}
+	}()
+	select {
+	case <-pulled:
+		t.Fatal("the pull interleaved with the blocked drain's round — the round serializer is not holding")
+	case <-time.After(400 * time.Millisecond):
+	}
+
+	close(release)
+	if derr := <-drained; derr != nil {
+		t.Fatalf("drain: %v", derr)
+	}
+	select {
+	case <-pulled:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the pull must run the moment the drain's round completes")
+	}
+	if rows, _ := s.ListOutbox(ctx); len(rows) != 0 {
+		t.Fatalf("the drained create must be gone, has %+v", rows)
 	}
 }

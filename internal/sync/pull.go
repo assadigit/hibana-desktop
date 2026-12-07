@@ -113,6 +113,8 @@ var errDelta404 = errors.New("sync: the delta endpoint is not present on this de
 // board-pulled) and the scope records NoFallback — the area stays
 // unpulled exactly as before the endpoint existed.
 func (e *Engine) PullAll(ctx context.Context) ([]ScopePull, []error) {
+	e.roundMu.Lock() // the S18 round serializer (Engine's own doc): one round at a time
+	defer e.roundMu.Unlock()
 	var out []ScopePull
 	var errs []error
 	v1Done := false

@@ -322,6 +322,8 @@ func (e *Engine) NextDrainDelay(ctx context.Context, res DrainResult) time.Durat
 // reorder-ordering contract). One attempt per entry per round: retries are
 // the loop's (BackoffDelay), not the round's.
 func (e *Engine) Drain(ctx context.Context) (DrainResult, error) {
+	e.roundMu.Lock() // the S18 round serializer (Engine's own doc): one round at a time
+	defer e.roundMu.Unlock()
 	var res DrainResult
 	pause := time.NewTicker(200 * time.Millisecond)
 	defer pause.Stop()

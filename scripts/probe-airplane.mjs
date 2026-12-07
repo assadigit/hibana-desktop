@@ -312,7 +312,7 @@ const main = async () => {
   await page.fill('textarea[name="title"]', 'LN task B (dead-lettered then retried)')
   await page.click('[data-db-save]')
   await until(async () => (await countBadge()) === 1, 8000)
-  check('the scenario-11 write queues (count badge 1)', (await countBadge()) === 1)
+  check('the scenario-11 write queues (count badge 1)', (await countBadge()) === 1, 'badge=' + (await countBadge()))
   await ctl('/inject', { method: 'PATCH', path: '/api/devtasks/' + editTarget, status: 500, n: 5 })
   await page.click('#db-sync-button')
   // Five 500s → dead-letter (the loop's rounds + the backoff ladder drive
