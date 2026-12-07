@@ -963,10 +963,113 @@ commit.
 
 ---
 
+## §17. The S15 Lane B facts (the warm gate, the normalizer's honest ceiling, the two latent bugs the fixtures exposed)
+
+### 17.1 The warm gate is IDENTITY + A LANDED PULL — never data presence
+
+Lane B owns the kanban reads only when `store.MirrorWarm` says yes: the
+meta rows `mirror.user_id` (stamped at login AND by every round's chrome
+refresh) and `mirror.pulled` (stamped by BOTH pull cadences — RefreshProjects'
+v1 list pull including its 304 arm, and the delta's projects scope). Data
+presence was rejected as the gate: an empty-but-pulled account is
+indistinguishable from a cold mirror by rows alone, and the login instant
+(predating the first pull) would race the island's first board read. A
+cold mirror falls through to Lane C — first-run behavior is byte-identical
+to the pre-S15 app. The htmx arm (HX-Request) and a VALID q= ride Lane C
+by the same rule (fragments and FTS are web-page surfaces); an INVALID q
+(>200 chars) fails the server's whole-query parse and serves the DEFAULT
+arm — owned. Lookup therefore takes the whole *http.Request, not
+method+path.
+
+### 17.2 The differential normalizer's documented ceiling
+
+The §14.2 rules the battery enforces (each one justified, nothing else
+normalized): status exact; content-type exact; ETag PRESENCE + weak
+grammar asserted but the VALUE excluded (the server computes its stamp
+probe, the local API the body hash — the contract is a well-formed weak
+validator that moves with the body; the chrome cache is the documented
+exception: byte-equal bodies mean the re-served validator must match the
+live one, and it does); JSON deep-compared with objects UNORDERED and
+arrays ORDERED (PRIO_ORDER/started_at/name/created_at are contracts); ids,
+timestamps and sets compared EXACTLY — both sides hold the same rows (the
+mirror was pulled from this very server through the production delta
+path), so any difference is a real divergence. The battery caught exactly
+one real bug on its first run: the lean payload's empty sets marshaled as
+null (the server always serializes []) — fixed with shared orEmpty*
+guards, and the fix is the reason both payload variants build through one
+path now.
+
+### 17.3 The api.Client list decoder could not parse project tags — a LATENT production bug, fixed at the root
+
+`ProjectListItem.Tags` was `[]string`; the wire carries TagRow OBJECTS
+(projects/index.ts's `{ ...p, tags: tagsMap.get(p.id) ?? [] }`). The S03
+fixtures never linked a project tag, so every harness passed — but any
+REAL account with project tags failed the whole v1 list pull's decode
+(`json: cannot unmarshal object … of type string`), which is the cadence's
+first step (SyncOnce → RefreshProjects) and the 404 fallback's. The S15
+deadline fixtures added a project-tag link and the batteries went red in
+exactly the right way. Fixed in api/types.go (Tags []TagRow); the sync
+fake's body now carries the real shape. Scenario 13's fallback error was
+this bug, not a harness fault.
+
+### 17.4 The fixture world grew a second board — and the SERVER's own write rules shaped it
+
+The additive deadline block (a second project with every
+effective-deadline arm, a category-linked task, a dep edge, a pinned
+screenshot, a project-tag link) had to respect three server contracts the
+seeding surfaced: a category must be ENABLED on the project before a task
+can reference it (createDevTaskCore's categoryEnabledOnProject); a task
+can only LAND in a completed sprint by sitting in it when it finishes
+(the completed-sprint guard on create AND move); and the day-granular
+window check means a sprint finished TODAY blocks starting another TODAY
+(one sprint per day) — so the Done sprint is born on a historical
+started_at and finished, and the Live sprint is born STARTED on a future
+date. The localnode smoke passes at the ISLAND pin (53315f85) and the
+S13+S14 batteries stay green (scenario 1's mirror==server count now spans
+EVERY server board — the honest widening, recorded in the test).
+
+### 17.5 The S14 cadence claim is NOT what main.go does — recorded for S16
+
+S14's commit message says "the cadence + post-login pulls ride PullAll".
+main.go does not: syncLoop's round() and SetOnLogin both call SyncOnce
+(the v1 list + per-board pulls); only the MANUAL SyncRound (the sheet's
+Sync Now) rides PullAll's delta. Not changed in S15 (not this package's
+seam; the v1 cadence keeps the mirror warm and the reads honest either
+way) — but S16's write path wants the delta cadence (tombstones +
+conflicts are the drain's world), and decision 60's tracker re-base is
+already S16's row. Switching syncLoop + SetOnLogin onto PullAll (and
+re-basing the logged counts onto rows) is the S16 first-task candidate.
+
+### 17.6 GET /api/projects/:id is NOT mirror-servable — the PARITY row's OFFLINE class is wrong
+
+The detail payload folds hurdles, links, screenshots, project_history_log,
+quick_notes and canvas_elements (detail-helpers.ts loadDetail) — four of
+those tables the mirror does not carry and S15 was forbidden from
+migrating (reads-need-it-first rule). The island never calls it (RECON
+§1.2). Recommendation recorded for S17: reclassify the row ONLINE (Lane
+C/D), or extend the mirror only if a bundled page ever needs it. The S15
+registry does not register the path.
+
+### 17.7 The harness map after S15
+
+- The localnode boot helper is DUPLICATED by design: localapi's
+  difftest carries its own ~80-line boot (internal/sync's scenarios_test
+  copy is proven and untouched; a shared internal test-support package is
+  the S19+ move if a third consumer appears).
+- The live-side reads go through client.RequestFresh and TOLERATE error
+  statuses (the 404 arms are cases, not failures — the StatusError's
+  status+body IS the server's answer).
+- The chrome capture in the harness IS the production path
+  (engine.RefreshChrome) — the cache is never hand-seeded.
+- The samples in docs/desktop/samples still describe the S03 fixture
+  world (captured at e3117752); the deadline block postdates them. The
+  SHAPES are unchanged — re-capture is only needed when a server surface
+  moves, per the samples README's own rule.
+
 ## Next sections
 
-§17 is whatever S15's Lane B framework surfaces. §9 fed S08's F1
+§18 is whatever S16's Kanban writes surface. §9 fed S08's F1
 build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded
 S10's; §13 recorded S11's; §14 recorded S12's; §15 recorded S13's;
-§16 recorded S14's.
+§16 recorded S14's; §17 recorded S15's.
 

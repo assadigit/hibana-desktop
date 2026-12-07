@@ -12,6 +12,75 @@
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
 
+## Session S15 — Lane B framework + Kanban reads (2026-12-07)
+
+The port's Phase 4 opens: **the mirror is READ for the first time** (RECON §1's
+"nothing reads the mirror" is closed). Desktop-side only — hibana-source
+untouched, no working branch, both pins ride unchanged (island 53315f85, SYNC_REF
+cae1f1f6 on desktop.yml's sync-scenarios lane, decision 55).
+
+**The framework (internal/localapi):** ONE registry, TWO dispatchers — the
+router's Lane B and the bridge's ui.Request consult the same Lookup (the
+island's hibanaFetch seam stays until S17's migration). Ownership is
+request-shaped: method-exact; the kanban reads owned only on a WARM mirror
+(`mirror.user_id` + `mirror.pulled`, both cadences stamp — the cold-start
+passthrough keeps a fresh install's first board render byte-identical to the
+old app); the list's htmx arm + a VALID q arm ride Lane C; the chrome trio
+owned exactly when cached. The validators port the server's zod semantics
+(whole-parse-failure→defaults, the legacy status map, the empty-string
+tolerances, the uuid VARIANT nibble rule — RECON §15.3) and errjson.go carries
+the server's errJson shape + the weak FNV-1a-over-UTF-16 ETag, cross-pinned
+against the server's own recipe on ASCII/Persian/astral vectors. NO mirror
+migration: the identity/pulled/chrome rows ride the meta table.
+
+**The reads:** GET /api/projects (the JSON arm — the conds, the ORDER BY
+grammar, loadTags' per-project TagRow arrays) and GET /api/projects/:id/devboard
++ ?lean=1 (the eight-key payload; the effective-deadline triple RE-DERIVED
+read-side — decision 57's read half, a dangling sprint_id reads unassigned; the
+☑ doc_checked grammar; shot_count; the empty-set guards) — ported
+query-for-query with file:line citations to the server source.
+
+**The differential battery (§14.2), GREEN on the real server three consecutive
+runs:** the same fixtures into the localnode AND the mirror (pulled through the
+PRODUCTION path — PullAll's delta + RefreshChrome's chrome capture), the same
+requests live vs local (through the REAL router), with the documented
+normalizer (status/content-type exact; ETag presence+grammar with the value
+excluded — the chrome cache the exception, its values compare AND match; JSON
+objects unordered, arrays ORDERED; ids/timestamps/sets EXACT — nothing else
+normalized, a difference is a real divergence). Cases: 11 switcher arms, 6
+board arms (every deadline arm + the 404s + lean), the trashed-project flow,
+the chrome trio byte-exact, the fall-through contract. The battery's FIRST run
+caught a real bug (the lean payload's empty sets marshaled null) — fixed at the
+root.
+
+**Two latent bugs the extended fixtures exposed, both root-caused:** (1) the
+api.Client's list decoder read `tags` as strings — the wire carries TagRow
+objects, so ANY real account with project tags failed the whole v1 list pull's
+decode (a production bug that predates S15; fixed in api/types.go, the sync
+fake re-pinned to the real shape); (2) scenario 1's mirror==server count only
+spanned the fixture board — honestly widened to every server board. The
+fixtures gained an additive deadline block (a second board covering every
+effective-deadline arm + a category-linked task + a dep edge + a pinned
+screenshot + a project-tag link); the localnode smoke passes at the ISLAND pin
+and the S13+S14 batteries stay green.
+
+**Decisions 63–66** (the warm gate, the read-side triple, the chrome cache, the
+GET /api/projects/:id reclassification) + **RECON §17** (the normalizer's
+ceiling, the cadence discrepancy — S14's message claims the cadence rides
+PullAll but main.go still calls SyncOnce; the S16 first-task candidate) +
+PARITY: 5 rows ticked Done, 1 row reclassify-noted. desktop.yml's
+sync-scenarios lane now runs the differential battery on every push.
+
+**Honest limits:** the Windows runtime lanes rode the pushed heads (the
+post-R1 flow); the live-prod read through Lane B is not run in this sandbox
+(the reads are proven against the localnode at SYNC_REF — the deployed
+generation); the island's offline PAGE flows (kill-the-server probes) are
+S17/S18's island-migration work.
+
+**Next (S16):** Kanban writes — tasks CRUD/move/reorder/complete/delete/
+archive-done/clear-done, labels + task labels, the outbox rows verified; the
+cadence switch + decision 60's tracker re-base first.
+
 ## Session S14 — DELTA PULL + CONFLICTS + SYNC UI: the pull engine, the merge rules, the Sync sheet, and the scenario battery (2026-12-07)
 
 **The package (spec §15A S14 + §8.4/§8.5 + SYNC.md §1–§6):** the pull side of

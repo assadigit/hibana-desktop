@@ -134,7 +134,7 @@ offline endpoint families wait for their own sessions.
 | POST | /api/auth/invites/email | src/routes/registration.ts:326 | ONLINE | gateway (Lane D) | probe-online:signup/reset (auth pages) | Done (S10: the signup/reset (auth pages) page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
 | POST | /api/auth/login | src/routes/auth.ts:67 | AUTH | ui bridge (existing) + gateway | probe-login | Not started |
 | POST | /api/auth/logout | src/routes/auth.ts:172 | AUTH | ui bridge (existing) + gateway | probe-login | Not started |
-| GET | /api/auth/me | src/routes/auth.ts:179 | AUTH | localapi · chrome (cache) | diff:chrome (S15) | Not started |
+| GET | /api/auth/me | src/routes/auth.ts:179 | AUTH | localapi · chrome (cache) | diff:chrome (S15) | Done (S15: the cached-bytes serving — captured by every round's RefreshChrome, byte-pinned by the differential battery incl. the re-served validator) |
 | PATCH | /api/auth/password | src/routes/auth.ts:192 | ONLINE | gateway (Lane D) | probe-online:signup/reset (auth pages) | Done (S10: the signup/reset (auth pages) page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
 | POST | /api/auth/register | src/routes/registration.ts:61 | ONLINE | gateway (Lane D) | probe-online:signup/reset (auth pages) | Done (S10: the signup/reset (auth pages) page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
 | POST | /api/auth/reset/confirm | src/routes/reset.ts:77 | ONLINE | gateway (Lane D) | probe-online:signup/reset (auth pages) | Done (S10: the signup/reset (auth pages) page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
@@ -202,7 +202,7 @@ offline endpoint families wait for their own sessions.
 | GET | /api/media | src/routes/core/media.ts:64 | ONLINE | gateway (Lane D) | probe-online:gallery | Done (S10: the gallery page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
 | DELETE | /api/media/screenshots | src/routes/core/media.ts:95 | OFFLINE | localapi · kanban | diff:kanban (S17) | Not started |
 | GET | /api/media/screenshots/:id/file | src/routes/core/media.ts:271 | ONLINE | gateway (Lane D) | probe-online:media files (S25 local cache) | Not started |
-| GET | /api/nav | src/routes/nav-chrome.ts:21 | OFFLINE | localapi · chrome (cache) | diff:chrome (S15) | Not started |
+| GET | /api/nav | src/routes/nav-chrome.ts:21 | OFFLINE | localapi · chrome (cache) | diff:chrome (S15) | Done (S15: the cached HTML partial served verbatim — no-store, byte-exact vs the live server) |
 | GET | /api/notes | src/routes/quicknotes.ts:87 | OFFLINE | localapi · notes-quick | diff:notes-quick (S22) | Not started |
 | POST | /api/notes | src/routes/quicknotes.ts:171 | OFFLINE | localapi · notes-quick | diff:notes-quick (S22) | Not started |
 | DELETE | /api/notes/:id | src/routes/quicknotes.ts:347 | OFFLINE | localapi · notes-quick | diff:notes-quick (S22) | Not started |
@@ -216,14 +216,14 @@ offline endpoint families wait for their own sessions.
 | DELETE | /api/notes/list/:itemId | src/routes/quicknotes.ts:320 | OFFLINE | localapi · notes-quick | diff:notes-quick (S22) | Not started |
 | PATCH | /api/notes/list/:itemId | src/routes/quicknotes.ts:293 | OFFLINE | localapi · notes-quick | diff:notes-quick (S22) | Not started |
 | POST | /api/notes/reorder | src/routes/quicknotes.ts:421 | OFFLINE | localapi · notes-quick | diff:notes-quick (S22) | Not started |
-| GET | /api/notifications | src/routes/notifications.ts:38 | OFFLINE | localapi · chrome (cache) | diff:chrome (S15) | Not started |
+| GET | /api/notifications | src/routes/notifications.ts:38 | OFFLINE | localapi · chrome (cache) | diff:chrome (S15) | Done (S15: the last-known list served verbatim — the differential pins body + validator byte-equal) |
 | GET | /api/ov-tasks | src/routes/tasks.ts:79 | ONLINE | gateway (Lane D) | probe-online:tasks (All-tasks view) | Done (S10: the tasks (All-tasks view) page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
 | DELETE | /api/payments/:id | src/routes/module.ts:198 | ONLINE | gateway (Lane D) | probe-online:clients (client-work) | Done (S10: the clients (client-work) page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
 | PATCH | /api/payments/:id | src/routes/module.ts:176 | ONLINE | gateway (Lane D) | probe-online:clients (client-work) | Done (S10: the clients (client-work) page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
-| GET | /api/projects | src/routes/projects/index.ts:102 | OFFLINE | localapi · kanban | diff:kanban (S15/S17) | Not started |
+| GET | /api/projects | src/routes/projects/index.ts:102 | OFFLINE | localapi · kanban | diff:kanban (S15/S17) | Done (S15 read half: the JSON arm — 11 differential arms green incl. the degrade cases; the htmx fragment + VALID q arms deliberately ride Lane C; POST is S17's row) |
 | POST | /api/projects | src/routes/projects/index.ts:450 | OFFLINE | localapi · kanban | diff:kanban (S15/S17) | Not started |
 | DELETE | /api/projects/:id | src/routes/projects/index.ts:852 | OFFLINE | localapi · kanban | diff:kanban (S15/S17) | Not started |
-| GET | /api/projects/:id | src/routes/projects/index.ts:758 | OFFLINE | localapi · kanban | diff:kanban (S15/S17) | Not started |
+| GET | /api/projects/:id | src/routes/projects/index.ts:758 | OFFLINE | localapi · kanban | diff:kanban (S15/S17) | Not started — RECLASSIFY (S17): the payload folds hurdles/links/history/quick_notes/canvas — tables the mirror does not carry (RECON §17.6); the island never calls it; recommend ONLINE
 | PATCH | /api/projects/:id | src/routes/projects/index.ts:777 | OFFLINE | localapi · kanban | diff:kanban (S15/S17) | Not started |
 | POST | /api/projects/:id/archive | src/routes/projects/index.ts:953 | OFFLINE | localapi · kanban | diff:kanban (S17) | Not started |
 | DELETE | /api/projects/:id/logo | src/routes/projects/index.ts:1102 | ONLINE | gateway (Lane D) | probe-online:project detail | Done (S10: the project detail page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
@@ -241,7 +241,7 @@ offline endpoint families wait for their own sessions.
 | GET | /api/projects/:projectId/categories | src/routes/categories.ts:211 | OFFLINE | localapi · kanban | diff:kanban (S17) | Not started |
 | POST | /api/projects/:projectId/categories | src/routes/devboard/misc.ts:38 | OFFLINE | localapi · kanban | diff:kanban (S17) | Not started |
 | PUT | /api/projects/:projectId/categories | src/routes/categories.ts:224 | OFFLINE | localapi · kanban | diff:kanban (S17) | Not started |
-| GET | /api/projects/:projectId/devboard | src/routes/devboard/board.ts:30 | OFFLINE | localapi · kanban | diff:kanban (S15) | Not started |
+| GET | /api/projects/:projectId/devboard | src/routes/devboard/board.ts:30 | OFFLINE | localapi · kanban | diff:kanban (S15) | Done (S15: the eight-key payload + lean — the effective-deadline triple re-derived read-side, every arm differentially green incl. the 404s and the trash flow) |
 | POST | /api/projects/:projectId/devtasks | src/routes/devboard/tasks.ts:248 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
 | POST | /api/projects/:projectId/devtasks/archive-done | src/routes/devboard/tasks.ts:363 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
 | POST | /api/projects/:projectId/devtasks/clear-done | src/routes/devboard/tasks.ts:439 | OFFLINE | localapi · kanban | diff:kanban (S16) | Not started |
