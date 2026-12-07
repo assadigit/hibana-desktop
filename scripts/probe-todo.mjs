@@ -62,6 +62,9 @@ if (!BASE || !CONTROL || !STATE_FILE) {
   console.error('[probe] HIBANA_PROBE_BASE/HIBANA_PROBE_CONTROL/HIBANA_PROBE_STATE_FILE must be set (the s19 harness)')
   process.exit(1)
 }
+// The harness's source checkout (the playwright require root — the local
+// default points at a sibling that only exists in the dev sandbox).
+if (process.env.HIBANA_PROBE_SRC) args.src = process.env.HIBANA_PROBE_SRC
 fs.mkdirSync(OUT, { recursive: true })
 
 const state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'))
