@@ -185,6 +185,13 @@ func (f *s18Fault) handler() http.Handler {
 			req.Header.Set("Referer", f.upstream+"/")
 		}
 		resp, err := http.DefaultTransport.RoundTrip(req)
+		if s18WireLog != nil {
+			if err != nil {
+				s18WireLog("%s %s -> transport error %v", r.Method, r.URL.Path, err)
+			} else {
+				s18WireLog("%s %s -> %d", r.Method, r.URL.Path, resp.StatusCode)
+			}
+		}
 		if err != nil {
 			// THE OFFLINE SHAPE: the upstream being unreachable (killed
 			// localnode) must read as a TRANSPORT failure at the client,
@@ -272,6 +279,11 @@ func (h *s18Hub) since(seq int64) (int64, []s18Event) {
 }
 
 // ---------------------------------------------------------------- the blobs
+
+// s18WireLog carries the test's wire logger (the fault proxy's forwarded
+// requests — the CI flake's decisive trace: every method+path+status the
+// engine's rounds actually sent).
+var s18WireLog = func(string, ...any) {}
 
 // s18BlobIPC is the /wails/ipc.js blob (the probe fleet's own stub shape).
 const s18BlobIPC = "window.WailsInvoke = function (m) { /* s18 e2e: no ipc calls the probe makes */ }\n"
@@ -415,6 +427,10 @@ func TestS18AirplaneE2E(t *testing.T) {
 	bridge.SetSessionStore(&auth.MemStore{})
 	bridge.SetAuthed(nil, false)
 	hub := &s18Hub{}
+	s18WireLog = func(f string, args ...any) {
+		t.Logf("[s18wire] "+f+" at %s", append(args, time.Now().Format("15:04:05.000"))...)
+	}
+	defer func() { s18WireLog = func(string, ...any) {} }()
 
 	reg := localapi.New(mirror)
 	reg.SetOnWrite(func() { hub.emit("hibana:outbox", nil) })

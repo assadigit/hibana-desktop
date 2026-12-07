@@ -193,7 +193,14 @@ const main = async () => {
 
   // COMPLETE the fixture card B (the Move-to done row — the real move write).
   const ids2 = await cardIds()
-  const bWrap = page.locator('.pd-task-wrap[data-task-card="' + ids2[1] + '"]')
+  // DEBUG (the CI shape reproduction): target the CREATED card instead of B.
+  const completeTarget = process.env.HIBANA_PROBE_DEBUG_CREATED
+    ? (await page.evaluate(() => {
+        const el = Array.from(document.querySelectorAll('.pd-task-wrap[data-task-card]')).find((w) => w.textContent.indexOf('S18 airplane offline card') !== -1)
+        return el ? el.getAttribute('data-task-card') : null
+      }))
+    : ids2[1]
+  const bWrap = page.locator('.pd-task-wrap[data-task-card="' + completeTarget + '"]')
   await bWrap.locator('[data-menu-open]').click()
   await bWrap.locator('[data-db-move-menu]').click()
   await bWrap.locator('[data-db-move-to="done"]').click()
