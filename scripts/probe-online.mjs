@@ -979,10 +979,22 @@ async function stageDeadSession(ctx) {
   // alive cannot re-create a row behind us.
   await sleep(300)
   // /app — the server-side-gated route: the upstream 302 → /login.html → the
-  // router's gate serves the CARD (the gateWriter shape).
+  // router's gate serves the CARD (the gateWriter shape). The navigation is
+  // CACHE-BUSTED (the S11/S13 flake class, RECON §13.1's stale-cache family:
+  // a plain /app goto can answer from the browser cache STILL AUTHED, so the
+  // redirect never fires and the card never renders) and carries ONE retry
+  // belt — the S11 row's prescribed close.
   const p = await ctx.newPage()
-  await p.goto(BASE + '/app', { waitUntil: 'load' })
-  await p.waitForSelector('#go', { timeout: 20000 })
+  let onCardReady = false
+  for (let attempt = 0; attempt < 2 && !onCardReady; attempt++) {
+    await p.goto(BASE + '/app?_dead=' + Date.now() + '-' + attempt, { waitUntil: 'load' })
+    try {
+      await p.waitForSelector('#go', { timeout: 20000 })
+      onCardReady = true
+    } catch {
+      if (attempt === 1) throw new Error('stageDeadSession: the sign-in card never rendered after the sessions delete (2 cache-busted navigations)')
+    }
+  }
   const onCard = (await p.locator('h1', { hasText: 'Sign in to Hibana' }).count()) === 1
   check('probe-online:sign-in-card: the LIVE mid-session 401 (dead cookie → the server redirect → the card)',
     onCard, `url=${p.url()}`)
@@ -1036,7 +1048,12 @@ async function main() {
         for (const pg of ctx.pages()) {
           if (pg && !pg.isClosed()) {
             if (pg._journal && pg._journal.length) console.log('[journal:' + name + '] ' + pg._journal.slice(-8).join(' | '))
-            await shot(pg, 'fail-' + name + '-' + (pg.url().split('/').pop() || 'root').slice(0, 40))
+            // The failure screenshot's name must be artifact-safe: GitHub's
+            // upload rejects ? (a cache-busted URL's query would land in the
+            // filename — the exact breakage the stageDeadSession flake exposed:
+            // the probe red PLUS the artifact upload red on top).
+            const failSeg = (pg.url().split('/').pop() || 'root').slice(0, 40).replace(/[?<>:"|*\r\n]/g, '_')
+            await shot(pg, 'fail-' + name + '-' + failSeg)
           }
         }
       } catch {}

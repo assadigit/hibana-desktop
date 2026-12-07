@@ -1,0 +1,116 @@
+// Package localapi is Lane B — the local API (spec §6.2 lane 3, §6.3): the
+// offline areas' endpoints answered by Go from the SQLite mirror, with the
+// server's EXACT request/response shapes (the samples in docs/desktop/samples
+// are the contract; the differential harness in difftest_kanban_test.go
+// proves the parity against a real localnode on every CI run).
+//
+// S15's surface: the Kanban READS (the project switcher list
+// GET /api/projects and the board GET /api/projects/:id/devboard[?lean=1])
+// and the chrome trio (/api/nav, /api/auth/me, /api/notifications — served
+// from the mirror's cached copies, spec §9.2). The Kanban writes are S16;
+// sprints/strategies/categories/archives/screenshots reads are S17.
+//
+// ONE REGISTRY, TWO DISPATCHERS: the router consults it for HTTP requests
+// (Lane B before Lane C), and the bridge's own Request binding (the pre-S17b
+// hibanaFetch seam) consults the SAME Lookup in-process — since the S17b
+// island migration the island's hibanaFetch rides the router's HTTP path,
+// and the in-process dispatch stays for the binding's own callers (one code
+// path for the handler logic either way).
+//
+// OWNERSHIP RULES (what Lookup answers "owned" for):
+//   - the method must match exactly (an unregistered method falls through to
+//     the live server — the server's own 404/405 is correct by construction);
+//   - the kanban reads are owned only when the mirror is WARM (the account
+//     known + a pull landed — the cold-start passthrough keeps first-run
+//     behavior identical to today's live reads);
+//   - the list's htmx arm (HX-Request) and its search arm (q=) are NOT
+//     owned: fragments and FTS search are web-page surfaces, not bundled
+//     page surfaces — they ride Lane C and degrade to the page's own offline
+//     state (spec §9.2's fall-through rule);
+//   - the chrome trio is owned exactly when a cached copy exists (the
+//     sync round's refresh keeps it current; offline it serves the last
+//     known — never failing, spec §6.3).
+package localapi
+
+import (
+	"net/http"
+	"strings"
+
+	"hibana/desktop/internal/store"
+)
+
+// Registry implements router.LocalAPI — the one Lane B lookup both dispatch
+// points consult.
+type Registry struct {
+	store   *store.Store
+	onWrite func() // the outbox-changed hook (SetOnWrite — the shell wires the hibana:outbox event)
+}
+
+// New builds the Lane B registry over the mirror.
+func New(s *store.Store) *Registry { return &Registry{store: s} }
+
+// Lookup answers whether THIS request is a Lane B one, and with what handler.
+// It receives the whole request (not just method+path) because ownership is
+// request-shaped: the list's htmx/search arms and the mirror's warm state
+// decide it (see the package comment).
+func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
+	if reg == nil || reg.store == nil || r.URL == nil {
+		return nil, false
+	}
+	path := r.URL.Path
+	switch {
+	case path == "/api/projects" && r.Method == http.MethodGet:
+		return reg.lookupList(r)
+	case path == "/api/nav" && r.Method == http.MethodGet,
+		path == "/api/auth/me" && r.Method == http.MethodGet,
+		path == "/api/notifications" && r.Method == http.MethodGet:
+		return reg.lookupChrome(r, chromeNames[path])
+	case strings.HasPrefix(path, "/api/projects/") && strings.HasSuffix(path, "/devboard") && r.Method == http.MethodGet:
+		id := strings.TrimPrefix(strings.TrimSuffix(path, "/devboard"), "/api/projects/")
+		if id == "" || strings.Contains(id, "/") {
+			return nil, false // a malformed id rides the server (its 404 is the contract)
+		}
+		return reg.lookupBoard(r, id)
+	}
+	if h, ok := reg.lookupWrites(r, path); ok {
+		return h, true
+	}
+	return reg.lookupRest(r, path)
+}
+
+// lookupList owns GET /api/projects only for the JSON arm of a warm mirror.
+func (reg *Registry) lookupList(r *http.Request) (http.Handler, bool) {
+	if r.Header.Get("HX-Request") != "" {
+		return nil, false // the htmx fragment arm is a web-page surface (Lane C)
+	}
+	// The q arm rides the PARSE, not the raw param: a VALID q (≤200 chars)
+	// is the search arm (FTS / spark LIKE — online); an INVALID one fails
+	// the server's whole-query parse, which serves the DEFAULT arm — owned.
+	if p := parseListParams(r.URL.Query()); p.ok && p.q != "" {
+		return nil, false
+	}
+	if !reg.store.MirrorWarm(r.Context()) {
+		return nil, false // cold mirror — the live server is the only honest source
+	}
+	return http.HandlerFunc(reg.serveProjectsList), true
+}
+
+// lookupBoard owns GET /api/projects/:id/devboard on a warm mirror.
+func (reg *Registry) lookupBoard(r *http.Request, projectID string) (http.Handler, bool) {
+	if !reg.store.MirrorWarm(r.Context()) {
+		return nil, false
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		reg.serveDevboard(w, r, projectID)
+	}), true
+}
+
+// lookupChrome owns a chrome endpoint exactly when a cached copy exists.
+func (reg *Registry) lookupChrome(r *http.Request, name string) (http.Handler, bool) {
+	if _, ok, err := reg.store.GetChrome(r.Context(), name); err != nil || !ok {
+		return nil, false
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		reg.serveChrome(w, r, name)
+	}), true
+}

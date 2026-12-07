@@ -62,7 +62,13 @@ type ProjectListItem struct {
 	DeletedAt        *string  `json:"deleted_at"`
 	PinnedAt         *string  `json:"pinned_at"`
 	CoverShotID      *string  `json:"cover_shot_id"`
-	Tags             []string `json:"tags"`
+	// Tags is the row's appended label list — FULL TagRow objects (the
+	// route's loadTags map: projects/index.ts:447 `{ ...p, tags: ... }`).
+	// S15: was []string, which failed the whole list decode the moment any
+	// project carried a tag (the localnode fixtures never had one — the
+	// S15 deadline fixtures exposed it; a real account with project tags
+	// broke the v1 list pull the same way).
+	Tags []TagRow `json:"tags"`
 }
 
 type projectsListResp struct {

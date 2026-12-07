@@ -1,3 +1,62 @@
+# Worklog S16 — the Kanban writes (2026-12-07)
+
+Session S16 of the desktop port (spec §15A row S16). The package: the cadence
+switch + the tracker re-base, the task write endpoints through the outbox, the
+labels family, the differential write battery — all green on the real server
+three consecutive runs. hibana-source untouched (desktop-side only).
+
+## What happened
+
+1. Health check: CI green at 14b2067 (run 47725337336); vet linux+windows; -race
+   14 packages; island gate (58 files @ 53315f85); bun install; the S13/S14/S15
+   batteries re-proven green before any change.
+2. The cadence switch (RECON §17.5's discrepancy closed): syncLoop + SetOnLogin
+   onto PullAll; the counts re-based onto rows.
+3. The store write cores (write_devtask.go / write_helpers.go / write_labels.go):
+   guards + mirror apply + EnqueueCoalesced in ONE transaction; the S13 route
+   table's payload shapes; the sub-op cancelation (the bare + composite +
+   blocker-side dep.add payload shapes — the third would wedge the queue on a
+   400; the battery's unit twin pins it).
+4. The whole-set seam completed (dao_delta.go): the verb-aware keep/exclude, the
+   dep FK guard (a served edge for a locally-absent task filtered at insert — the
+   deferred constraint would fail the COMMIT), the orphan sweeps (with the
+   queued-tag.add placeholder exception), the reorder overlay, the archive-done
+   project keep.
+5. The handlers (kanban_write.go + labels.go): the zod grammars field-for-field,
+   the server's error codes at the server's statuses, the warm-gate Lookup,
+   GET /api/tags's JSON arm.
+6. THE FIND: the differential battery's labels arm went red on its second run —
+   a follow-up op on a locally-created label 404s at drain (the server mints its
+   own uuid; zod strips the payload's id) and DROPS. The id-window coalescing
+   closes it: a queued create means the patch OVERLAYS the create (+ rewrites the
+   by-name link ops); a merge/delete cancels the create. Root-caused, not
+   normalized away (decision 69, RECON §18.1).
+7. The tracker re-base (decision 60): OutboxCards + OutboxStatus + the
+   hibana:outbox event + the desktop-sync.js overlay (the badges through the
+   island's own HibanaChips renderer; the count/line read tracker+outbox).
+8. The differential write battery: live vs router→cores→drain, the server state
+   read back live as the assertion; green on the real server 3×; the
+   label-race 409-drop-and-surface proven; the outbox empty at every checkpoint.
+
+## Verification
+
+- go vet ./internal/... + GOOS=windows go vet ./... PASS.
+- go test -race ./... 14 packages ALL GREEN.
+- TestS13SyncScenarios + TestS14SyncScenarios + TestS15DifferentialKanban green
+  against localnode @ SYNC_REF (cae1f1f6).
+- TestS16DifferentialWrites green on the real server THREE consecutive runs.
+- The island regenerates byte-identical (--check OK, pin 53315f85 unchanged);
+  desktop-sync.js regenerated with the overlay (the verifyDist tripwires +
+  the OutboxStatus/hibana:outbox needles).
+- CI: desktop.yml's sync-scenarios lane now runs the S16 battery on every push.
+
+## Not verified
+
+- The Windows runtime (the CI lanes are the only Windows surface; no Windows
+  host in the sandbox).
+- The live-prod write (localnode at SYNC_REF is the deployed generation).
+
+
 # Worklog — the full Hibana desktop port
 
 > **This worklog starts at the repo split.** This repository
@@ -11,6 +70,293 @@
 > session ledger and verification record live in
 > `docs/desktop/PROGRESS.md`. Entries below are the full-port sessions
 > (S01…S30), newest first.
+
+## Session S15 — Lane B framework + Kanban reads (2026-12-07)
+
+The port's Phase 4 opens: **the mirror is READ for the first time** (RECON §1's
+"nothing reads the mirror" is closed). Desktop-side only — hibana-source
+untouched, no working branch, both pins ride unchanged (island 53315f85, SYNC_REF
+cae1f1f6 on desktop.yml's sync-scenarios lane, decision 55).
+
+**The framework (internal/localapi):** ONE registry, TWO dispatchers — the
+router's Lane B and the bridge's ui.Request consult the same Lookup (the
+island's hibanaFetch seam stays until S17's migration). Ownership is
+request-shaped: method-exact; the kanban reads owned only on a WARM mirror
+(`mirror.user_id` + `mirror.pulled`, both cadences stamp — the cold-start
+passthrough keeps a fresh install's first board render byte-identical to the
+old app); the list's htmx arm + a VALID q arm ride Lane C; the chrome trio
+owned exactly when cached. The validators port the server's zod semantics
+(whole-parse-failure→defaults, the legacy status map, the empty-string
+tolerances, the uuid VARIANT nibble rule — RECON §15.3) and errjson.go carries
+the server's errJson shape + the weak FNV-1a-over-UTF-16 ETag, cross-pinned
+against the server's own recipe on ASCII/Persian/astral vectors. NO mirror
+migration: the identity/pulled/chrome rows ride the meta table.
+
+**The reads:** GET /api/projects (the JSON arm — the conds, the ORDER BY
+grammar, loadTags' per-project TagRow arrays) and GET /api/projects/:id/devboard
++ ?lean=1 (the eight-key payload; the effective-deadline triple RE-DERIVED
+read-side — decision 57's read half, a dangling sprint_id reads unassigned; the
+☑ doc_checked grammar; shot_count; the empty-set guards) — ported
+query-for-query with file:line citations to the server source.
+
+**The differential battery (§14.2), GREEN on the real server three consecutive
+runs:** the same fixtures into the localnode AND the mirror (pulled through the
+PRODUCTION path — PullAll's delta + RefreshChrome's chrome capture), the same
+requests live vs local (through the REAL router), with the documented
+normalizer (status/content-type exact; ETag presence+grammar with the value
+excluded — the chrome cache the exception, its values compare AND match; JSON
+objects unordered, arrays ORDERED; ids/timestamps/sets EXACT — nothing else
+normalized, a difference is a real divergence). Cases: 11 switcher arms, 6
+board arms (every deadline arm + the 404s + lean), the trashed-project flow,
+the chrome trio byte-exact, the fall-through contract. The battery's FIRST run
+caught a real bug (the lean payload's empty sets marshaled null) — fixed at the
+root.
+
+**Two latent bugs the extended fixtures exposed, both root-caused:** (1) the
+api.Client's list decoder read `tags` as strings — the wire carries TagRow
+objects, so ANY real account with project tags failed the whole v1 list pull's
+decode (a production bug that predates S15; fixed in api/types.go, the sync
+fake re-pinned to the real shape); (2) scenario 1's mirror==server count only
+spanned the fixture board — honestly widened to every server board. The
+fixtures gained an additive deadline block (a second board covering every
+effective-deadline arm + a category-linked task + a dep edge + a pinned
+screenshot + a project-tag link); the localnode smoke passes at the ISLAND pin
+and the S13+S14 batteries stay green.
+
+**Decisions 63–66** (the warm gate, the read-side triple, the chrome cache, the
+GET /api/projects/:id reclassification) + **RECON §17** (the normalizer's
+ceiling, the cadence discrepancy — S14's message claims the cadence rides
+PullAll but main.go still calls SyncOnce; the S16 first-task candidate) +
+PARITY: 5 rows ticked Done, 1 row reclassify-noted. desktop.yml's
+sync-scenarios lane now runs the differential battery on every push.
+
+**Honest limits:** the Windows runtime lanes rode the pushed heads (the
+post-R1 flow); the live-prod read through Lane B is not run in this sandbox
+(the reads are proven against the localnode at SYNC_REF — the deployed
+generation); the island's offline PAGE flows (kill-the-server probes) are
+S17/S18's island-migration work.
+
+**Next (S16):** Kanban writes — tasks CRUD/move/reorder/complete/delete/
+archive-done/clear-done, labels + task labels, the outbox rows verified; the
+cadence switch + decision 60's tracker re-base first.
+
+## Session S14 — DELTA PULL + CONFLICTS + SYNC UI: the pull engine, the merge rules, the Sync sheet, and the scenario battery (2026-12-07)
+
+**The package (spec §15A S14 + §8.4/§8.5 + SYNC.md §1–§6):** the pull side of
+the unified sync engine — the delta endpoint's client, the §8.4 merge rules,
+the conflicts actions, and the §8.5 status UI. Exit checks met: **scenarios
+1, 3, 5, 6, 7, 13 green on the real server (twice consecutively) + the sheet
+probe green.**
+
+**What landed:**
+
+1. **The pull engine** (internal/sync pull.go): the five scopes; strict-since
+   + the CLIENT-side 5s overlap (since = watermark − 5s); the cursor protocol
+   (the same scope+since every page, next_cursor verbatim); pages applied ONE
+   transaction each with the watermark landing inside the FINAL page's own
+   transaction; ETag/304 cadence polls (the page-1 validator persisted per
+   scope, a 304 keeps the watermark); the 404 → v1 fallback SHARED between
+   projects+kanban (one SyncOnce pass — no double-counted boards; decision 59).
+2. **The store's page apply** (dao_delta.go + delta_tombstones.go):
+   parent-first delta upserts (projects→strategies→sprints→dev_tasks) with
+   `PRAGMA defer_foreign_keys` as the same-page belt (decision 57); whole-set
+   replaces that PRESERVE rows an unsynced outbox entry owns (the §8.4
+   never-overwrite seam, checked inside the apply transaction); the rebase
+   (a patch whose server updated_at moved past base_updated_at: the fresh row
+   + the local patch overlaid + "changed on server"); the tombstone
+   sequencing (newer-upsert-wins, the soft-delete echo keeps the trash row,
+   unmirrored entities ignored); delete-vs-edit → the conflicts row carrying
+   the LOCAL EDIT (the row + the queued patch overlay — decision 61) with the
+   moot ops dropped; the 7-day local trash aging (decision 62); migration v6
+   (the project_tags home) with the §14.3 recipe extended.
+3. **The conflict actions**: RestoreConflictAction (a fresh client UUID —
+   google/uuid promoted to a direct dep — EnqueueCoalesced create + resolve)
+   and DiscardConflictAction (drop the copy + the family's ops + resolve).
+4. **The sync status UI (§8.5)**: the modal's Sync-details section (last sync
+   time, per-area counts, the NAMED held ops, the dead ops with Retry,
+   Needs-your-attention with Restore-as-new/Discard — the Go SyncStatus
+   binding, click-time resolution, escaped server strings); the toolbar's
+   QUIET STATUS LINE (Everything is saved / N changes waiting to send /
+   Offline — the SAME tracker source as the button's count, decision 60);
+   EN/FA, logical properties, reduced-motion; main.go's cadence + post-login
+   pulls and the round's sync step all ride PullAll (pulled = ROWS now).
+5. **The scenario battery** (scenarios_s14_test.go, the S13 harness's shared
+   gate + the proxy's new OFFLINE script — a hijack-close BEFORE the server,
+   a real transport failure): scenario 1 the first full pull; 3
+   offline→reconnect (the one-held-head-per-round contract, the FIFO drain);
+   5 the same-field race (rebase + LWW); 6 delete-vs-edit both directions
+   (Restore re-creates the edited copy with a fresh id; Discard drops); 7
+   tombstone propagation across the Kanban family + the project soft-delete's
+   trash row; 13 the v4 snapshot (store.MigrationSQL, the §14.3 accessor)
+   → v6 → the 404 fallback with the legacy rows surviving.
+6. **The sheet probe** (scripts/probe-syncsheet.mjs): 26 checks on the real
+   island bytes — the three quiet-line states + no layout shift, the sheet's
+   sections + actions, the FA/RTL/dark mirror, zero page errors. ALL PASS.
+
+**The two scenario-forced root causes (both fixed in the store, pinned):**
+the conflict verdict had to become IDEMPOTENT across scopes (tombstones are
+not scope-filtered — every scope's apply walks them; a standing unresolved
+conflict now guards the row — decision 58, RECON §16.1), and the conflict's
+local copy had to carry the EDIT overlay (Restore re-creates the edited
+truth, never the stale pre-edit row — decision 61).
+
+**The honest limits:** the Windows runtime is proven only by the CI lanes
+(building green on the pushed head at the time of writing; no Windows host
+in this sandbox — unchanged since S01). The engine's delta pull is proven
+against the localnode at the SYNC_REF pin (the deployed generation); the
+owner's own machine's first live pull rides the R2 dogfood. hibana-source
+untouched (desktop-side only, per the plan). The tracker→outbox re-base for
+the badges is deliberately left to S16 (decision 60 — the seam is recorded).
+
+**Next (S15):** the Lane B framework + Kanban reads (spec §15A S15) — the
+handler registry, the validators, the chrome endpoints from cache, the
+differential-test harness + normalizer, and the Kanban read endpoints.
+
+## Session S13 — OUTBOX V2: the drain rules, coalescing, the full Kanban route set, and the §14.3 harness (2026-12-07)
+
+**The package (spec §15A S13 + §8.3):** the outbox's v2 drain — the spec's
+push contract verbatim on the S12 shape — plus the coalescing enqueue, the
+Kanban family's complete route set, and the first three §14.3 sync scenarios
+proven against the REAL server. Exit checks met: **scenarios 4, 10, 11 green
+on Kanban entities** (twice consecutively locally; the lane's first CI run
+green).
+
+**What landed:**
+
+1. **The state vocabulary** (decision 52): `pending` / `inflight` / `dead`.
+   No 'held' state (attempts + the loop's backoff derive retry eligibility);
+   'inflight' marks mid-send and store.Open's RequeueInflight sweep replays
+   crash victims at boot (safe — idempotent creates, the S05 contract);
+   'dead' KEEPS its row for the Sync sheet's §8.5 "failed (Retry)" (the v1
+   drop is superseded; the dead-letter test re-pinned to the stronger
+   contract: row kept → dead-only queues no-op → Retry revives → the revived
+   op lands).
+2. **The drain rules** (internal/sync/outbox.go): the §8.3 status table —
+   409 now drops AND SURFACES by name (DrainResult.Surfaced — a drop is a
+   user-visible data event); 5xx dead-letters after 5 as a standing 'dead'
+   row; transport-unknown holds+stops but NEVER dead-letters (decision 53 —
+   offline is not op death); the backoff ladder BackoffDelay 1s→60s+jitter +
+   NextDrainDelay (RateHit → the next 60s window) wired into main.go
+   syncLoop's new adaptive drain timer.
+3. **Coalescing** (store.EnqueueCoalesced — the S15+ Lane B entry point;
+   EnqueueOutbox stays the raw primitive): reorders (and the whole-set
+   categories.set verb) collapse to the last; create→edit→delete of a
+   never-synced item cancels the whole family; consecutive patches merge
+   later-field-wins (explicit null clears; any non-patch op for the same
+   item breaks mergeability; dead rows are never merge targets). Creates
+   are refused at enqueue without the client id in BOTH the column and the
+   payload (the idempotent-replay belt enforced at the write path).
+4. **pathFor — the Kanban family's full route set** (35 entity kinds,
+   table-tested): projects/devtasks/sprints/strategies/tags/categories/
+   archives/screenshot-metadata. The v2 addressing (decision 54): entity_id
+   = the item's canonical id; the parent rides the payload's project_id;
+   composites "taskId:tagId". The screenshot UPLOAD is deliberately
+   unmapped (S25's multipart choreography).
+5. **The §14.3 harness** (internal/sync TestS13SyncScenarios, opt-in via
+   HIBANA_S13_SCENARIOS + HIBANA_S13_SRC): localnode boots the REAL
+   hibana-source and the real engine drains through a fault-injecting
+   proxy — scenario 4's kill-after-commit (Hijacker close after the
+   server's full response), scenario 10's session-kill (direct SQLite
+   DELETE FROM sessions), scenario 11's real-shaped 429/5xx injections +
+   the Retry revive. Every assertion reads the SERVER state back through
+   the real API.
+6. **The CI lane** (desktop.yml `sync-scenarios`): clones hibana-source at
+   the NEW SYNC_REF pin — the load-bearing finding (RECON §15.1): the
+   island pin 53315f85 PREDATES the S04–S06 sync contract (merge-base
+   proves it), so the harness pins the deployed generation (cae1f1f6 =
+   v0.4.1.66). GREEN on its first CI run (47699970061).
+
+**The honest limits:** a server-MINTED 429/5xx against a drained write is
+not verifiable (no mutations rate bucket by design; a healthy localnode
+cannot 500 on demand) — those arms ride the fault proxy's byte-exact
+injections (decision 56). Tags/categories creates are not idempotent
+server-side (the replay 409s duplicate — dropped+surfaced, recoverable);
+recorded for S16 (risk note). No Windows-host verification beyond the green
+CI lanes; hibana-source untouched (desktop-side only).
+
+**The two first-run CI flakes (closed at `b19ce38`, run 47700937872 all
+lanes green):** the probe lane's stageDeadSession (85/86 — S11's own recorded
+residual; its prescribed cache-busted /app navigation + retry belt finally
+taken) and the build lane's streamed-download test (a docs-only head proved
+the timing: the client's read on socket-buffered bytes can beat the upstream
+goroutine's channel close — the "impossible" guard was a race in the TEST;
+now a blocking wait, the assertion set unchanged). Both root-caused from the
+run logs, never re-run blind.
+
+**Next (S14):** the delta pull + conflicts + sync UI (spec §15A S14) —
+scenarios 1, 3, 5, 6, 7, 13 on Kanban.
+
+## Session S12 — MIRROR SCHEMA V5: the four offline areas' tables, outbox v2, and the load-bearing v4→v5 upgrade (2026-12-07)
+
+**The package (spec §15A S12 + §8.1):** the mirror schema generation v5 —
+everything the unified sync engine (S13–S14) and the offline lanes (S15+)
+will write against, in ONE numbered idempotent forward-only migration
+(version 5, matching the spec's "mirror schema v5" vocabulary; decision 49).
+
+1. **The nine mirrored tables** (`sadhana_tasks`, `sadhana_tags`,
+   `sadhana_updates`, `sadhana_recur_history`, `sadhana_quadrant_names`,
+   `quick_notes`, `note_folders`, `vault_notes`, `spark_folders`) — columns,
+   types, defaults and CHECK constraints VERBATIM from hibana-source's
+   current migrations (every later column-adding migration folded in at its
+   natural position). **The verbatim claim is mechanical, not eyeballed**: a
+   throwaway script applied the server's 75 migrations to one SQLite and the
+   mirror's v1–v5 consts to another, then compared PRAGMA table_info + every
+   CHECK clause — all nine tables IDENTICAL (RECON §14.1; the ritual for
+   every future change). FK clauses dropped (decision 48): users is never
+   mirrored, and parent FKs would make the delta's set-application
+   order-sensitive — integrity is the pull's whole-set semantics.
+   `sadhana_reminder_logs` NOT mirrored (spec §8.1: server-only).
+2. **The quadrant order's mirror home** — `sync_state_markers` (the local
+   table), shaped exactly as the delta's pseudo-row (SYNC.md §5: marker PK +
+   updated_at + quadrant_order, migration 0026's DEFAULT '1,3,2,4'
+   verbatim). `GetSadhanaQuadrantOrder` returns the 0026 default before the
+   first pull (decision 50).
+3. **Outbox v2** — the spec's exact column set (seq, entity, op, entity_id,
+   client_id, payload, base_updated_at, attempts, last_error, created_at,
+   state) via an in-place rebuild that carries every queued v1 row over
+   (id→entity_id, idempotency_key→client_id, base_updated_at NULL, state
+   'pending'). Real v4 files' outboxes are empty (RECON §1.4) but the
+   migration preserves rows anyway — proven with three queued v1 rows in the
+   upgrade test. The drain runs the v1-era rules byte-identically on the new
+   shape; the state vocabulary is S13's (no CHECK ahead of it — decision 50).
+4. **conflicts / media_cache / sync_state** — "Needs your attention"
+   (local_payload for Restore-as-new + the resolution columns), the LRU
+   accounting for S25's 500 MB cap, and the per-scope pull bookkeeping
+   (cursor/server_time/etag/success).
+5. **The DAOs** (`dao_v5.go`): delta upserts for the four delta-able tables;
+   whole-set replaces (one tx, DELETE-all + INSERT — single-account semantics
+   that also sweep orphans) for the whole families, with the foreign-user
+   loud-check where the set carries user_id; conflicts add/list/resolve;
+   media put/get(touch)/delete/total; sync-state get/upsert;
+   Enqueue→EnqueueOutbox; ResetAccount wipes the v5 tables (media FILES are
+   S25's lane, noted).
+
+**The exit checks, both green:** the store tests pass, and
+`TestUpgradeV4SnapshotKeepsAllKanbanData` builds a REAL v4 snapshot (the
+v1–v4 DDL through the same runner + v4-era writes + three queued v1-shaped
+outbox rows), migrates it via the production Open(), and verifies EVERY
+Kanban row survived (row-by-row), the outbox carried into the v2 shape
+FIFO-intact (the failed row's scars kept), AUTOINCREMENT survives (the
+fresh enqueue mints seq 4), and the v4-era write paths still work on the
+upgraded file. `TestV5MirrorCoversDeltaAllowLists` adds the drift gate
+(decision 51): the nine tables' columns are pinned EXACTLY to
+delta-collections.ts's served allow-lists — a future server migration
+changing a mirrored table fails this test before the pull lands.
+
+**Verification:** health check first (CI green at e898c20 + the main-push
+lanes incl. the PW-H probe rerun; vet linux+windows; `go test -race ./...`
+12/12 + root; island checksum gate OK — pin 53315f85 UNCHANGED; the Go SDK
+re-provisioned to /tmp/go-sdk). At the package head `e441733`: the same
+battery + `go test ./internal/store/` green. The Windows CI lane ran on the
+pushed head (run 47692521289, the established post-R1 flow).
+
+**Honest limits:** desktop-side only (hibana-source untouched — no source
+worklog row this session); nothing user-visible ships until R2 (S18). The
+OTP web-side deploy state was checked per instruction (Changelogs row 284:
+LIVE at prod, schema 76, v0.4.1.66) and recorded, not acted on.
+
+**Next (S13):** Outbox v2 — the drain rules (§8.3), coalescing, client ids,
+pathFor for every entity; sync scenarios 4, 10, 11 green on Kanban.
 
 ## PW-H — THE HOME-ENTRY HOTFIX: the island board gains its first link into the full app (2026-12-06)
 
@@ -104,12 +450,17 @@ decision 45: the full app's own next-patch path is R1's subject; a
 Kanban-line install moves by running the full app's installer at R1
 (superseding in place).
 
-**The C4 merge + the release:** performed once the gate rows were green —
-the merge's push to main triggered the autorelease (the bump in lockstep +
-the annotated tag + the Release with the installer, the portable zip, the
-checksums, notes carrying BOTH versions). The confirmation evidence and
-the R1 checklist's final two ticks live in the session's final commit in
-`docs/desktop/PROGRESS.md`.
+**The C4 merge + the release, PERFORMED + CONFIRMED:** the merge `a4aae2c`
+pushed to main once the gate rows were green at `99ba135`; the autorelease
+cut exactly decision 3's **v0.1.67-desktop** (the bump commit `dae86e4` +
+the annotated tag + the Release with the installer + the portable zip +
+checksums.txt + notes carrying BOTH versions); all four triggered runs
+GREEN (the tag lane 47582753819 built + published the release; the bump
+tree's Windows lane 47582753823 — the smoke + the update-path test on the
+bumped tree); the lockstep verified at the bumped tree (wails.json
+0.1.67 + versioninfo.json 0.1.67.0 + make-portable 0.1.67 + main.go
+0.1.67-dev + the placeholder + the tag). The R1 checklist in
+`docs/desktop/PROGRESS.md` is fully ticked.
 
 **Honest limits:** the real-gesture surfaces and the avatar's
 GitHub-assets round-trip remain the recorded harness limits (S09/S10);
@@ -695,3 +1046,80 @@ this sandbox. The seed's release notes carry the annotated tag's message
 verbatim (the existing lane mechanism).
 
 **Next (S02):** Recon A → `docs/desktop/RECON.md` §1–6 per the spec row.
+
+## S17 (2026-12-07) — Kanban rest: the REST families + the differential battery (the island migration split to S17b)
+
+Health check first: CI green at the inherited head 7b619b2 (run 47738719899); go vet linux+windows PASS; go test -race 14/14 packages; island checksum gate OK (58 files @ 53315f85); the Go SDK re-provisioned (/tmp wiped; 1.27.2 the pinned toolchain); bun install + pw browsers re-provisioned; the S13–S16 batteries re-proven green before any change.
+
+THE PACKAGE (full-port 67f2303 + the CI lane at e068e52, both pushed, CI green):
+- internal/store write_kanban2.go: the sprint family (create/patch/start/pause/resume/finish/reopen/delete at the server's own guards — the one-draft rule, the one-active window, the day-granular overlap check with the zero-day exception, the auto-close at the day boundary, the ended_at⇔status lock-step, the label-snapshot archive move, the unassign stamp + the snapshot rename), the strategies, the categories (the 16-tile pairs, the soft archive, the hard delete's cascade, the per-project whole-set PUT, the S152 find-or-reuse), the archives (restore-as-new with a fresh client id), the screenshots' metadata arms, the project family.
+- internal/localapi kanban_rest.go: the handlers + the zod grammars + the Lookup arms; GET /api/projects/:id reclassified ONLINE (decision 66, unregistered); the ownership pins re-based; the fall-through probe re-pointed at the sadhana board; pathFor gains project.note.
+- internal/localapi difftest_rest_test.go: the S17 differential battery, 6 arms, GREEN on the real server; the CI sync-scenarios lane runs it.
+
+THE BATTERY'S FIVE FINDS (root-caused, fixed, recorded as RECON §19 + decisions 71–72): the sprint replay's 200; THE CATEGORY ID-WINDOW SPLIT (the 400-wedge class — the set now splits server-known/client-born halves, and a never-synced category's delete cancels the family incl. the add ops); the restore's null-tags payload; the archive-arm lookup ordering; the missing project.note route.
+
+THE SPLIT (decision 73): the island migration did not start — the row's second half is S17b (the sizing rule; the probe fleet's mock re-point is the bulk of that work). 14/15 probes green at the final tree; probe-harddelete's 304 arm is S17b's first root-cause task.
+
+Docs: PROGRESS (S17 row Partly done + S17b row + decisions 71–73 + risks), RECON §19, PARITY (35 S17 rows Done + the :id reclassification), SYNC §7, this worklog, the S17b next-session prompt.
+
+## S17b (2026-12-07) — THE ISLAND MIGRATION (spec §15A row S17's second half, decision 73's split remainder)
+
+Health check first: CI green at the inherited head 3295caa (run 47756818198); go vet linux+windows PASS; go test -race 14/14 packages; island checksum gate OK (58 files @ 53315f85); the pinned-ref gate re-proven (fresh sync reproduces the committed island); the Go SDK re-provisioned (/tmp wiped; 1.27.2); bun install + pw browsers re-provisioned; the FULL 15-probe baseline green BEFORE any change.
+
+THE ROOT-CAUSE (the row's first task, commit 196304c): probe-harddelete's red was S14 WORDING DEBT — the 8337bb9 row-wording re-record re-pinned probe-refresh and missed probe-harddelete (its EN/FA ok-panel asserts still read '{n} board(s) updated from the cloud' / 'ابر هیبانا به‌روزرسانی'); no boot pull exists (the S17 record's hypothesis corrected — the one live-200 was step 3's own round, resolved fine, the panel painted the new wording, the probe waited 8s for the dead phrase and threw before the 304 arm). Re-pinned per the probe-refresh precedent, same strength: 21/21 green, live200s:3 + skips304s:1.
+
+THE MIGRATION (commit 53462d8, ONE COMMIT): the shim's hibanaFetch rides a REAL same-origin fetch() through the asset chain (the router is the Handler fallback — Lane B/C answer /api/* on the same origin); the bridge dispatch RETIRED; the AbortError pre-check kept, headers/cache/signal forwarded (the web's abort/retry semantics live again), the body buffered once (json()/text() multi-call), the response shape byte-kept (the etag VALUE the documented divergence — Lane C strips validators, decision 31); the toast/confirm/focusTrap + hibanaXHR surfaces untouched; verifyDist's (1g) tripwires pin the migration; ONLY js/desktop-shim.js changes among the 58 island files (pin 53315f85 unchanged). The 16 Request-mocking probes re-pointed at the HTTP surface (each probe server answers /api/* with real statuses; the Request mock binding retired from every runtime mock — a stale dispatch fails loudly); probe-completefacts' media route moved ABOVE the dispatcher (the Lane A order — the transformer's first ordering shadowed the tile <img>, root-caused); the stale Go seam comments updated (the Edit tool's space re-indent of the 4 tab-indented files caught in the pre-commit review, re-patched byte-exactly).
+
+VERIFIED: vet linux+windows + go test -race ALL GREEN; the S13+S14 scenarios + the S15/S16/S17 differential batteries green on the real localnode (SYNC_REF cae1f1f6); ALL 16 PROBES GREEN on the migrated island (667 checks); CI at 53462d8 ALL GREEN incl. the Windows build lane's G1+F1 smoke (the first real Windows boot of the migrated island) + the update-path test.
+
+Docs: PROGRESS (S17 + S17b rows Done, decisions 74–75, the S17b risks closed), RECON §20, this worklog, the S18 next-session prompt.
+
+## S18 — RELEASE GATE R2 (2026-12-07)
+
+Health check: CI green at the inherited head b51f1fa (run 47844275178);
+go vet linux+windows PASS; go test -race ./... 14 packages ALL GREEN; island
+checksum gate OK (58 files @ 53315f85 — the pin UNCHANGED all session); the
+Go SDK re-provisioned (/tmp wiped; 1.27.2); bun install + pw browsers
+re-provisioned; the S13+S14 scenarios + the S15/S16/S17 batteries re-proven
+green BEFORE any change.
+
+The package, in order:
+
+1. SCENARIO 2 (the restart mid-way) — scenarios_test.go's fault proxy grows
+   scriptHang (a parked request: no forward, no answer — the row
+   'inflight'); scenarios_s18_test.go rides the S13 harness's localnode
+   gate: the offline writes through the REAL Lane B (create/edit/reorder/
+   complete/delete), a REAL store.Close mid-send, the reopen IS store.Open
+   (the RequeueInflight sweep), NOTHING LOST, the reconnect FIFO drain, the
+   server truth read back. Race-clean; the S13+S14 batteries green on the
+   extended harness.
+2. THE AIRPLANE-MODE E2E ROUND — internal/loopback s18_test.go +
+   scripts/probe-airplane.mjs (34 checks): the full production stack on one
+   origin (the real localnode, the real router/Lane B/engine/bridge + the
+   syncLoop; the /wails blobs synthesized: a generic binding dispatcher
+   over the REAL bridge + a live-handshake event relay), the offline
+   writes with the server DEAD, the badges/line/sheet/banner EN+FA, the
+   reconnect drain, the 401 card + re-login resume, the 5xx dead-letter +
+   Retry, the FA/RTL pass. Green 5x consecutively locally + ON CI.
+3. THE THREE REAL FINDS, root-caused + fixed: the badge vocabulary
+   (OutboxCards said 'waiting' — the renderer fell it to the SYNCED look;
+   now 'pending'); the round serializer (roundMu on PullAll/Drain — the
+   concurrent-pull lost update; TestRoundSerialization pins it); the E2E's
+   server pin (SYNC_REF not the island pin — the wire trace showed
+   /api/sync/changes 404ing at the island pin: no delta endpoint, no
+   idempotent creates, the patch on the client id 404ing as 'gone
+   server-side').
+4. The S10 lane flake recurred once (stageDeadSession — the S13-recorded
+   class) and exposed the artifact-upload '?' bug (the failure shot's
+   name) — fixed the name; the flake did not recur on the re-run.
+5. The PARITY walk (row 9 + 224/225/227 ticked with evidence; row 226's
+   reclassification executed; row 264 the honest grey) + the PROGRESS/
+   RECON §21/SYNC §7 updates + decisions 76-78.
+6. THE C4 GATE: the version lockstep verified (the surfaces consistent at
+   0.1.68 on full-port; the ladder at v0.1.69; the merge's release =
+   v0.1.70-desktop) → the merge (--no-ff, the R2 message) → the
+   autorelease → the GET /releases/latest confirmation (the installer +
+   the portable zip + the checksums).
+
+hibana-source: READ-ONLY all session (no source worklog row — desktop-side
+only, per the plan).

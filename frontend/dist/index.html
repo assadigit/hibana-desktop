@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/css/board-bundle.css?v=3">
   <link rel="stylesheet" href="/vendor/manrope/font-face.css">
   <link rel="stylesheet" href="/css/desktop-login.css?v=3">
-  <link rel="stylesheet" href="/css/desktop-sync.css?v=1">
+  <link rel="stylesheet" href="/css/desktop-sync.css?v=2">
   <link rel="stylesheet" href="/css/desktop-logout.css?v=1">
   <link rel="stylesheet" href="/css/desktop-newproject.css?v=1">
   <link rel="stylesheet" href="/css/desktop-refresh.css?v=1">
@@ -163,6 +163,32 @@
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
         <div><strong id="db-sync-panel-title">Everything synced</strong><p class="small muted" id="db-sync-panel-body"></p></div>
       </div>
+      <!-- S14 (spec §8.5) — THE SYNC DETAILS: the sheet's data sections.
+           js/desktop-sync.js paints them from the Go SyncStatus binding on
+           open, after every round, and after every action: the last sync
+           time, the per-area counts, the NAMED held operations (they are
+           queued and will not vanish), the dead operations with their
+           Retry, and the "Needs your attention" conflicts — items deleted
+           on the server while edited here — with Restore as new (a fresh
+           copy re-created from the local edit) and Discard. -->
+      <section class="db-sync-details" id="db-sync-details" hidden>
+        <h3 class="db-sync-details-title" id="db-sync-details-title">Sync details</h3>
+        <p class="small muted db-sync-last" id="db-sync-last"></p>
+        <div class="db-sync-areas" id="db-sync-areas"></div>
+        <div class="db-sync-section" id="db-sync-held" hidden>
+          <h4 class="db-sync-section-title" id="db-sync-held-title">Waiting to send</h4>
+          <p class="small muted" id="db-sync-held-note"></p>
+          <ul class="db-sync-ops" id="db-sync-held-list"></ul>
+        </div>
+        <div class="db-sync-section" id="db-sync-dead" hidden>
+          <h4 class="db-sync-section-title" id="db-sync-dead-title">Couldn't sync</h4>
+          <ul class="db-sync-ops" id="db-sync-dead-list"></ul>
+        </div>
+        <div class="db-sync-section" id="db-sync-conflicts" hidden>
+          <h4 class="db-sync-section-title" id="db-sync-conflicts-title">Needs your attention</h4>
+          <ul class="db-sync-ops" id="db-sync-conflicts-list"></ul>
+        </div>
+      </section>
       <div class="db-sync-actions">
         <button type="button" class="btn ghost small" id="db-sync-close">Close</button>
         <button type="button" class="btn small" id="db-sync-retry" hidden>Try again</button>
@@ -575,6 +601,7 @@
            back into the board: the data dir (session + mirror) is never on
            the replace path — no re-login, nothing lost. -->
       <button type="button" class="small db-update-cta" id="db-update-button" hidden aria-label="Update Hibana now" title="Update Hibana now"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span id="db-update-btn-label">Update</span></button>
+      <span class="db-sync-line" id="db-sync-line" role="status"></span>
       <!-- v0.1.5 (the owner ask: dark mode + its toggle): the board toolbar's theme toggle —
            the web rail's own affordance (the S87/S93 round) on the desktop's chrome-less board:
            a ghost icon button flipping light <-> claude-dark through the Go SetTheme binding

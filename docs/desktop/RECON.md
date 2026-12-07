@@ -777,10 +777,566 @@ transcript — nothing else will ever tell you where it died.
 
 ---
 
+## §14. The S12 mirror-schema-v5 facts (the verbatim proof, the FK doctrine, the drift gate)
+
+### 14.1 The verbatim proof is mechanical, not eyeballed
+
+The nine mirrored tables' DDL was verified by a throwaway script, not by
+reading: the server's 75 migrations (0001–0076, the 0007 gap) applied to
+one in-memory SQLite, the mirror's v1–v5 consts to another, then PRAGMA
+table_info + the sqlite_master CHECK clauses compared per table — ALL NINE
+IDENTICAL on (name, type, notnull, default, pk) and on every CHECK
+constraint, plus the quadrant-order default matching migration 0026
+byte-for-byte. This is the ritual for every future mirror-schema change:
+never eyeball DDL against DDL again.
+
+### 14.2 The FK doctrine, decided and bounded
+
+The nine tables drop every FK clause (decision 48): users is never
+mirrored, and the parent FKs would make the delta's set-application
+order-sensitive (a note_folders child can arrive before its parent in the
+id-ordered walk). The bounded consequence: rows orphaned by a tombstone
+linger at most ONE pull cycle (the whole-set replaces DELETE-all + INSERT
+the fresh truth, sweeping orphans by construction). S14's tombstone apply
+relies on this, not on FK CASCADE.
+
+### 14.3 The real-v4-snapshot recipe (for every future mirror migration)
+
+TestUpgradeV4SnapshotKeepsAllKanbanData builds the v4 file the honest way:
+the v1–v4 migration SQL applied through the SAME applyMigration runner
+(the migrations slice is version-filtered, never duplicated), then data
+written through the v4-era DAO calls (ReplaceBoard/UpsertArchives/
+UpsertScreenshot/SetMeta) plus raw SQL for the v1-shaped outbox and grace
+rows, then the production Open() migrates it. Any future mirror migration
+MUST extend this pattern (build the v(n−1) file, migrate, verify every row
+survives) — real users hold those files; the upgrade is load-bearing.
+
+### 14.4 The delta allow-list drift gate (a new guard class)
+
+TestV5MirrorCoversDeltaAllowLists pins the nine tables' column sets
+EXACTLY to delta-collections.ts's served allow-lists. The failure mode it
+forecloses: a future server migration adds a column to a mirrored table
+(the server deploys, the desktop pulls) and the upsert row carries a key
+the mirror's INSERT never lists — the column would be SILENTLY DROPPED,
+every pull. With the gate, the store test fails the moment the desktop
+syncs a source tree whose allow-lists drifted. Same principle as the
+parity walk: the SERVED shape is the contract, and the test walks it.
+
+---
+
+## §15. The S13 outbox-v2 facts (the SYNC_REF finding, the dead-letter doctrine, the harness recipes)
+
+### 15.1 The island pin does NOT carry the sync contract — SYNC_REF is born
+
+`git merge-base --is-ancestor 5f3e9f14 53315f85` exits NONZERO: the
+S04–S06 server work (idempotent client-id creates, sync_tombstones,
+GET /api/sync/changes — the merge the S06 C3 deployed) is NOT an
+ancestor of the island pin. Two v0.4.1.65s exist in the wild: the
+island's (the S278 Phase-5 close zip ritual, pre-sync-contract) and
+the S06 release lane's cut of the merged branch. The outbox drain
+replays creates against the S05 idempotent contract, so its §14.3
+harness MUST boot the deployed generation — hence desktop.yml's second
+source pin SYNC_REF (cae1f1f6, the OTP release v0.4.1.66, proven on),
+separate from WEB_REF. The twin ritual (deliberate re-pins, recorded
+in PROGRESS decisions) governs both.
+
+### 15.2 The dead-letter doctrine: retention, not deletion
+
+The v1 drain DROPPED dead-lettered rows (queue.js's lesson — the queue
+must not wedge). The v2 vocabulary keeps the row in state 'dead':
+NextOutbox's `WHERE state != 'dead'` is what actually unwedges the
+queue, and the row itself is what spec §8.5's per-item "failed
+(Retry)" badge needs — a Retry button cannot retry a deleted row. The
+engineer's trap this closes: a dead row is standing STATE (the sheet
+lists it across restarts; the round's pending verdict reads it from
+the STORE, not the drain verdict — a row dead-lettered in an earlier
+round must still keep every later round honest), not a round event.
+
+### 15.3 The scenario-harness recipes (for every later §14.3 session)
+
+- **The fault proxy** (internal/sync scenarios_test.go): one handler
+  in front of localnode with per-"METHOD PATH" scripts —
+  killAfterCommit (forward, read the server's FULL response, then
+  Hijacker+Close the CLIENT connection: a real unknown-outcome kill,
+  the exact scenario-4 shape) and injectStatus (the server's exact
+  error bodies: 429 `{"error":"rate_limited"}`, 5xx
+  `{"error":"code<N>"}`). The forward must BUFFER the body (Go then
+  sets Content-Length itself) and strip the cloned Content-Length /
+  hop-by-hop headers — a stale Content-Length over a re-encoded body
+  was the harness's first 400, and it looked exactly like a server
+  bug.
+- **The Origin normalization**: the T6 gate trusts only the server's
+  own origin (or MIRROR_ORIGIN); a proxy-fronted client presents the
+  proxy's. The proxy rewrites Origin/Referer to the upstream's — the
+  same trusted shape the production client presents (its base IS the
+  server).
+- **The session kill** (scenario 10): open the localnode SQLite file
+  directly (the store's own driver + busy_timeout — WAL allows the
+  concurrent writer), `DELETE FROM sessions`, sleep 300ms (the
+  probe-online ritual: an in-flight keep-alive can re-create a row
+  behind you). The relogin hook then re-POSTs /api/auth/login.
+- **Verification reads use RequestFresh** — a conditional GET 304s on
+  an unchanged board and hides the very rows being counted (the
+  harness's second lesson).
+- **The zod UUID gotcha**: `z.string().uuid()` enforces the RFC 4122
+  VARIANT nibble — the 4th group must start with 8/9/a/b. Synthetic
+  test ids like `…-4111-4111-…` are shape-valid but variant-INVALID
+  and the server answers 400 invalid_input with no further detail.
+  Every synthetic id in a create payload needs a valid variant
+  nibble.
+
+### 15.4 The replay-safety inventory (what may replay after unknown outcomes)
+
+Idempotent server-side (safe to replay — the S05 contract, battery
+`client-ids-stamps-s05.test.ts`): projects, devtasks, sprints,
+strategies, and the other areas' creates; re-adds and set-ops are
+idempotent by construction (INSERT OR IGNORE / UPDATE-no-op arms:
+task deps, tag links, project categories set, reorders). NOT
+idempotent: tags and categories create (server uuid(); a replay 409s
+duplicate_tag/duplicate — recoverable, the drain drops + surfaces)
+and the screenshot upload (multipart, S25's lane). The full §8.3
+transport-replay rule is safe for the whole queue because every
+non-idempotent create is either replay-detectable (409) or not yet
+routable.
+
+---
+
+## §16. The S14 delta-pull facts (the conflict idempotence, the FK belt, the harness recipes)
+
+### 16.1 Tombstones are not scope-filtered — and the conflict verdict had to become idempotent
+
+Scenario 6's first red run exposed the exact trap SYNC.md §4's "not
+scope-filtered" line hides: EVERY scope's apply of one pull walks the same
+tombstone list, in ONE transaction each. The projects scope's apply recorded
+the delete-vs-edit conflict (keeping the row, dropping the moot patch op);
+the kanban scope's apply — reading the outbox AFTER the moot op was already
+dropped — found no dirty entry and hard-deleted the row the conflict had
+kept. The fix (decision 58): a standing UNRESOLVED conflicts row for
+(entity, entity_id) makes every later tombstone for that item a no-op —
+the verdict renders once and Restore/Discard own the row from there. The
+same guard covers the 5s overlap re-serving a tombstone on the next pull.
+
+### 16.2 The v4-era FKs survive the delta — parent-first order + defer_foreign_keys
+
+The kanban family's FKs (strategies→projects, sprints→strategies,
+dev_task_deps→dev_tasks) are LOAD-BEARING for the delta apply: children
+apply after parents (projects→strategies→sprints→dev_tasks), and
+`PRAGMA defer_foreign_keys = ON` inside the page transaction moves any
+residual same-page violation to COMMIT (a sprint can reference a strategy
+that rides the same page LATER in the walk — no static order expresses
+that). A project tombstone's CASCADEs still fire (strategies, the
+deps through the tasks); dev_task_tags/project_categories/project_tags
+sweep explicitly (no FKs, by the v1 doctrine). The mirror-only
+effective_due_* triple NULLs on every dev_tasks delta upsert (decision 57).
+
+### 16.3 The scenario-harness recipes this session added
+
+- **The offline script** (s13Fault.scriptOffline): hijack + close the
+  CLIENT connection BEFORE any forwarding — the caller sees EOF (a REAL
+  transport failure), never a status. This is the honest offline shape for
+  the drain's unknown-outcome arm (a 502 from the proxy would read as a
+  5xx, not offline). release() must clear it with the other scripts —
+  the first scenario-3 red was exactly that.
+- **The sacrificial project**: the S03 fixture project carries a DRAFT
+  sprint, so a second sprint create 409s `draft_exists` — any scenario
+  creating sprints/strategies creates its own project first (client-id
+  create through the real API).
+- **The v(n−1) accessor**: store.MigrationSQL(version) exposes one
+  migration's script so the scenario harness can build a REAL historical
+  file outside the store package (scenario 13's v4 snapshot, applied
+  statement-by-statement through the same SQL, then migrated by the
+  production Open()).
+- **The per-round transport contract**: ONE offline drain round holds the
+  HEAD op and stops (§8.3's FIFO rule — nothing behind it may jump), so
+  "the whole queue is held" is asserted as queue-length, never as one
+  round's Held count.
+
+### 16.4 The wording contract: pulled = ROWS
+
+The round outcome's `pulled` field changed meaning with the delta (boards
+→ rows that moved). Every consumer moved with it in the same change: the
+STR pair ('change(s) received from the cloud'), probe-refresh's regexes,
+and sync-island.mjs's self-verify pins (the EN/FA pulled-fact needles —
+re-recorded, not deleted). The lesson from the pins: a wording change in
+a GENERATED file is only honest when its tripwires move in the same
+commit.
+
+---
+
+## §17. The S15 Lane B facts (the warm gate, the normalizer's honest ceiling, the two latent bugs the fixtures exposed)
+
+### 17.1 The warm gate is IDENTITY + A LANDED PULL — never data presence
+
+Lane B owns the kanban reads only when `store.MirrorWarm` says yes: the
+meta rows `mirror.user_id` (stamped at login AND by every round's chrome
+refresh) and `mirror.pulled` (stamped by BOTH pull cadences — RefreshProjects'
+v1 list pull including its 304 arm, and the delta's projects scope). Data
+presence was rejected as the gate: an empty-but-pulled account is
+indistinguishable from a cold mirror by rows alone, and the login instant
+(predating the first pull) would race the island's first board read. A
+cold mirror falls through to Lane C — first-run behavior is byte-identical
+to the pre-S15 app. The htmx arm (HX-Request) and a VALID q= ride Lane C
+by the same rule (fragments and FTS are web-page surfaces); an INVALID q
+(>200 chars) fails the server's whole-query parse and serves the DEFAULT
+arm — owned. Lookup therefore takes the whole *http.Request, not
+method+path.
+
+### 17.2 The differential normalizer's documented ceiling
+
+The §14.2 rules the battery enforces (each one justified, nothing else
+normalized): status exact; content-type exact; ETag PRESENCE + weak
+grammar asserted but the VALUE excluded (the server computes its stamp
+probe, the local API the body hash — the contract is a well-formed weak
+validator that moves with the body; the chrome cache is the documented
+exception: byte-equal bodies mean the re-served validator must match the
+live one, and it does); JSON deep-compared with objects UNORDERED and
+arrays ORDERED (PRIO_ORDER/started_at/name/created_at are contracts); ids,
+timestamps and sets compared EXACTLY — both sides hold the same rows (the
+mirror was pulled from this very server through the production delta
+path), so any difference is a real divergence. The battery caught exactly
+one real bug on its first run: the lean payload's empty sets marshaled as
+null (the server always serializes []) — fixed with shared orEmpty*
+guards, and the fix is the reason both payload variants build through one
+path now.
+
+### 17.3 The api.Client list decoder could not parse project tags — a LATENT production bug, fixed at the root
+
+`ProjectListItem.Tags` was `[]string`; the wire carries TagRow OBJECTS
+(projects/index.ts's `{ ...p, tags: tagsMap.get(p.id) ?? [] }`). The S03
+fixtures never linked a project tag, so every harness passed — but any
+REAL account with project tags failed the whole v1 list pull's decode
+(`json: cannot unmarshal object … of type string`), which is the cadence's
+first step (SyncOnce → RefreshProjects) and the 404 fallback's. The S15
+deadline fixtures added a project-tag link and the batteries went red in
+exactly the right way. Fixed in api/types.go (Tags []TagRow); the sync
+fake's body now carries the real shape. Scenario 13's fallback error was
+this bug, not a harness fault.
+
+### 17.4 The fixture world grew a second board — and the SERVER's own write rules shaped it
+
+The additive deadline block (a second project with every
+effective-deadline arm, a category-linked task, a dep edge, a pinned
+screenshot, a project-tag link) had to respect three server contracts the
+seeding surfaced: a category must be ENABLED on the project before a task
+can reference it (createDevTaskCore's categoryEnabledOnProject); a task
+can only LAND in a completed sprint by sitting in it when it finishes
+(the completed-sprint guard on create AND move); and the day-granular
+window check means a sprint finished TODAY blocks starting another TODAY
+(one sprint per day) — so the Done sprint is born on a historical
+started_at and finished, and the Live sprint is born STARTED on a future
+date. The localnode smoke passes at the ISLAND pin (53315f85) and the
+S13+S14 batteries stay green (scenario 1's mirror==server count now spans
+EVERY server board — the honest widening, recorded in the test).
+
+### 17.5 The S14 cadence claim is NOT what main.go does — recorded for S16
+
+S14's commit message says "the cadence + post-login pulls ride PullAll".
+main.go does not: syncLoop's round() and SetOnLogin both call SyncOnce
+(the v1 list + per-board pulls); only the MANUAL SyncRound (the sheet's
+Sync Now) rides PullAll's delta. Not changed in S15 (not this package's
+seam; the v1 cadence keeps the mirror warm and the reads honest either
+way) — but S16's write path wants the delta cadence (tombstones +
+conflicts are the drain's world), and decision 60's tracker re-base is
+already S16's row. Switching syncLoop + SetOnLogin onto PullAll (and
+re-basing the logged counts onto rows) is the S16 first-task candidate.
+
+### 17.6 GET /api/projects/:id is NOT mirror-servable — the PARITY row's OFFLINE class is wrong
+
+The detail payload folds hurdles, links, screenshots, project_history_log,
+quick_notes and canvas_elements (detail-helpers.ts loadDetail) — four of
+those tables the mirror does not carry and S15 was forbidden from
+migrating (reads-need-it-first rule). The island never calls it (RECON
+§1.2). Recommendation recorded for S17: reclassify the row ONLINE (Lane
+C/D), or extend the mirror only if a bundled page ever needs it. The S15
+registry does not register the path.
+
+### 17.7 The harness map after S15
+
+- The localnode boot helper is DUPLICATED by design: localapi's
+  difftest carries its own ~80-line boot (internal/sync's scenarios_test
+  copy is proven and untouched; a shared internal test-support package is
+  the S19+ move if a third consumer appears).
+- The live-side reads go through client.RequestFresh and TOLERATE error
+  statuses (the 404 arms are cases, not failures — the StatusError's
+  status+body IS the server's answer).
+- The chrome capture in the harness IS the production path
+  (engine.RefreshChrome) — the cache is never hand-seeded.
+- The samples in docs/desktop/samples still describe the S03 fixture
+  world (captured at e3117752); the deadline block postdates them. The
+  SHAPES are unchanged — re-capture is only needed when a server surface
+  moves, per the samples README's own rule.
+
+## §18. The S16 Kanban-writes facts (the id-window coalescing, the seam's verb rules, the battery's find)
+
+### 18.1 THE ID-WINDOW COALESCING — the differential battery caught the tag window the S13 inventory accepted
+
+The battery's labels arm went red on its second run with a real
+find: a locally-created label's FOLLOW-UP ops (patch/merge/delete)
+are addressed to the CLIENT-minted uuid, but the server's POST
+/api/tags zod-strips the payload's id and mints its OWN uuid — so
+when the create and its follow-up drain in one batch, the follow-up
+404s and DROPS. The user's offline edit (a recolor, a rename, a
+merge) would silently vanish — surfaced only in the sheet's dropped
+list. The write path now CLOSES the window in the coalescing (the
+S13 consecutive-patch rule extended to its create root):
+
+  a queued tag.create for the id means the row never shipped — a
+  PATCH overlays its fields onto the create's payload (+ rewrites
+  every queued link op that names the old name: the link ops drain
+  find-or-create BY NAME, and the tags arrays riding queued devtask
+  create/patch payloads ride the same rewrite); a MERGE or DELETE
+  CANCELS the create + retargets (merge) or drops (delete) the
+  by-name link references; NOTHING addressed to the client id ever
+  drains.
+
+The residual window (documented, accepted): the follow-up enqueued
+AFTER the create's op SHIPPED but BEFORE the pull landed the
+server's row. Within one round the cadence pulls before it drains,
+so the window needs an offline stretch: create a label offline,
+reconnect (the create ships at the first round), then edit it in
+the seconds before the round's pull lands the server id. The next
+pull reconciles the mirror's rows to the server ids either way. The
+label-race arm of the battery proves the drain's recovery for the
+name-collision case (409 duplicate_tag → drop + surface, named).
+
+### 18.2 The whole-set seam's verb rules — the S14 risk note closed
+
+The S14 note said "the precise per-op cancelation when a write lands
+is the S16 write path's own job". The seam (dao_delta.go) now
+classifies every standing op by verb: LIVE verbs (create/patch/
+add/set/start/pause/resume/finish/reopen/revive) keep the local row
+(the original preserve); GONE verbs (delete/merge/remove/restore)
+CANCEL the served row — a pre-drain pull can never resurrect what
+the user deleted, merged or unlinked. The composite keep is now
+grammared to the REAL route table (the S13-era rule preserved the
+REMOVE composites, which address absent rows — the ADD verbs carry
+the BARE task id and their task-scoped keep now owns the task's
+whole local link set). Three structural guards: the dep FK guard
+(a served edge whose end is locally absent filters at INSERT — the
+deferred constraint would otherwise fail the whole page's COMMIT),
+the orphan sweeps (dev_task_tags/project_tags rows whose task/tag
+left the mirror — EXCEPT links a queued tag.add owns: the local tag
+row is only the client-minted placeholder for the by-name op, and
+sweeping the link would drop the user's label until the drain), and
+the reorder overlay (a fresh server row of a reorder-queued project
+lands every field but the local sort_order — the queued op owns the
+list's whole order). The archive-done sweep keeps the project's new
+project_archives rows (the served set predates the move).
+
+### 18.3 The sub-op cancelation's three address shapes
+
+A task leaving the board (delete, clear-done) makes its queued link
+ops moot in THREE shapes: the bare task id (the tag.add/dep.add
+verbs), the "task:…" composites (the remove verbs), and the
+BLOCKER-side dep adds — entity_id names the blocked task but the
+PAYLOAD's blocker_id names the departing one. The third shape
+would drain to a 400 when the departed task's own create was
+canceled (ownedTask fails on the never-created blocker) and a 400
+holds + STOPS every round — the queue would wedge forever. The
+cancel therefore also deletes devtask.dep.add rows whose payload's
+blocker_id names the task (json_extract).
+
+### 18.4 The harness map after S16
+
+- difftest_write_test.go carries its OWN boot (bootWriteHarness —
+  the same shape as the S15 battery's; the shared-test-support
+  package stays S19+'s move).
+- The write battery's normalizer (documented in its header): rows
+  matched by TITLE, timestamps by presence/shape only, everything
+  else exact — the ids differ BY CONSTRUCTION between the sides
+  (client uuids vs server uuids), so a value-compare of ids would
+  compare noise. done_at's PRESENCE is the done_at enter rule's
+  assertion.
+- The live write helper tolerates error statuses (the 409 arms are
+  cases, not failures) — the S15 read helper's contract.
+- The subtests share ONE queue and ONE pair of projects: every
+  arm ends with drainAll + the outbox-empty check, and the
+  race arm pre-drains so its verdict rules on exactly one op.
+  The board/shelf assertions are TITLE-SCOPED (the projects carry
+  the earlier arms' tasks — "Write A" is legitimately archived by
+  any later archive-done, since it ends the create_and_patch arm
+  as done).
+
+### 18.5 The cadence claim is now what main.go does
+
+RECON §17.5's discrepancy is closed: syncLoop's round() and
+SetOnLogin ride PullAll, and the logged counts are the ROWS that
+moved (Upserted + Deleted + the fallback's live-200 boards) — the
+wording contract held when the round's own SyncRound wording moved
+(§16.4), and the loop now speaks the same language.
+
+## §19. The S17 Kanban-rest facts (the id-window split's second shape, the battery's five finds)
+
+### 19.1 THE CATEGORY ID-WINDOW — the 400-wedge class, the categories' own grammar
+
+The S16 label window (§18.1) was a silent 404-drop; the categories' window is
+WORSE: a project.categories.set whose ids reference client-born categories
+(their create still queued) drains to a **400 invalid_input that HOLDS +
+STOPS every round** — the queue wedges forever (a 400 is not in the drain's
+drop vocabulary). The write path closes it in the set's own shape: the
+server-known half ships through the PUT; the client-born half ships through
+the S152 find-or-reuse route BY NAME (POST /api/projects/:id/categories —
+idempotent by name, the exact property the bare create lacks — the server's
+own arm answers the idempotency). And the DELETE of a never-synced category
+cancels the whole family INCLUDING the project.category.add ops addressed to
+the same client id — their by-name find-or-reuse would RE-CREATE the row
+server-side (the battery caught exactly this leak: the deleted category
+resurrected with a fresh server uuid).
+
+### 19.2 The battery's other four finds (all root-caused, none normalized away)
+
+- The sprint create's replay answered 201, not the S05 contract's 200 — the
+  result struct lacked the Duplicate flag (the devtask core had it; the
+  sprint core was written without).
+- The archive restore's label snapshot marshaled `tags: null` when the
+  snapshot carried no labels — zod's `.optional()` accepts an ABSENT key but
+  a JSON null fails the whole parse (a 400 at drain, the wedge class again).
+- The lookupRest grammar: the categories' /archive suffix arm was
+  unreachable — the bare-id guard (`strings.Contains(rest, "/")`) rejected
+  the suffixed shape BEFORE the suffix check ran. Suffix arms come FIRST.
+- pathFor lacked project.note (the S13 route table's one gap — the note arm
+  dead-lettered as unroutable).
+
+### 19.3 GET /api/projects/:id — reclassified ONLINE (decision 66 executed)
+
+The registry deliberately does not register the path; the PARITY row now
+records the ONLINE class with the reason (four unmirrored tables in
+loadDetail — RECON §17.6). The S15 fall-through probe moved to the sadhana
+board (GET /api/sadhana — an S19+ row, the JSON arm).
+
+### 19.4 The probe fleet at the S17 tree
+
+14/15 island probes green. probe-harddelete's 304-count arm reads
+`live200s:1, skips304s:0` (the boot pull never counted) + one
+waitForFunction timeout — S17b's first task is the root-cause (the probe
+mocks the bridge entirely and never runs the S17 Go code — probably
+pre-existing or the known sandbox-load class; unverified, recorded).
+
+## §20. The S17b island-migration facts (the seam's retirement, the fleet's re-point, the wording-debt find)
+
+### 20.1 probe-harddelete's red was S14 WORDING DEBT, not a flake and not the S17 code
+
+The S17 record's hypothesis ("the boot pull never counted") was wrong on
+both arms: no boot pull exists (nothing in the island calls SyncNow at
+boot), and the one live-200 the counter read WAS step 3's own triggered
+round — it resolved correctly (pulled=1, the panel painted the S14
+wording) and the probe then waited 8s for the pre-S14 phrase
+('{n} board(s) updated from the cloud' / 'ابر هیبانا به‌روزرسانی').
+`git log -S` pinned the change to S14's row-wording re-record (8337bb9),
+which re-pinned probe-refresh and missed probe-harddelete — red ever
+since, never rerun until S17's fleet pass. The re-pin is
+probe-refresh's precedent with the same assertion strength. Decision 75
+makes the lesson a rule: a wording change re-pins EVERY probe that
+asserts it, and a "probably pre-existing" hypothesis gets the git -S
+verification before it is recorded.
+
+### 20.2 The media-route ordering law for /api/*-answering probe servers
+
+The mechanical re-point placed the /api/* dispatcher where the old
+/__probe/request route sat — which in probe-completefacts sits BEFORE
+the media route. The staged tile's <img src="/api/media/…"> then
+answered from the dispatcher's JSON fallback ('{}' with
+application/json) and the upload-thumbnail wait timed out: the probe's
+FIRST red after the migration, root-caused to ROUTE ORDER, not to the
+shim. The real chain's order is the law: /api/media/* is answered by
+MediaMiddleware BEFORE the asset chain (Lane A wraps the router), so a
+probe server that grows an /api dispatcher keeps every media route
+ABOVE it (decision 74).
+
+### 20.3 The tab-indent trap, caught in review
+
+The Edit tool re-indented four tab-indented Go files (bindings.go,
+authinject.go, localapi.go, loopback.go — 693 lines) from tabs to
+spaces while applying comment-only edits. The pre-commit staged-diff
+review caught it (the `-	if login == …` hunk); the fix restored the
+files from HEAD and re-applied the comment edits byte-exactly via a
+script. The belt for every future session: grep the staged diff for
+tab-indented Go files you edited — comment-only changes must show
+comment-only hunks.
+
+### 20.4 The verified divergences + the restored semantics
+
+- The ETag: the shape stays (headers.get('etag')), the VALUE is null on
+  Lane C (decision 31's validator strip); no island call site reads it
+  (verified again at the migration: only the shim's own shape mentions
+  it).
+- opts.signal now FORWARDS to the real fetch: devboard.js's 8s GET
+  deadline + one-AbortError-retry — dead on the bridge path (the
+  in-process call could not be aborted mid-flight) — are LIVE again,
+  the web's own semantics (guide §4.2.1's doctrine, now literally true).
+- A headerless string body (the newproject create) is safe on both
+  receivers: the Go handlers read + unmarshal raw bytes and Hono's
+  json() is JSON.parse(text) — neither gates on Content-Type (verified
+  in the installed sources).
+
+## §21. The S18 airplane-round facts (the pin, the serializer, the badge vocabulary — the round's own finds)
+
+### 21.1 THE E2E'S SERVER PIN — the wire trace's lesson
+
+The first CI runs of the airplane E2E dropped the complete-op as 'gone
+server-side (404)' while every local run was green. The decisive instrument
+was the harness's own logging ladder (the round verdicts, then the fault
+proxy's [s18wire] log — every forwarded method+path+status): the CI trace
+showed `GET /api/sync/changes -> 404` — the probe lane's localnode clone
+rides WEB_REF (the island pin 53315f85), whose server PREDATES the whole
+S04–S06 desktop-sync contract. No delta endpoint (the v1 fallback answered
+every pull — the '2 projects / partial mirror' shapes), and no idempotent
+client-id creates: the offline create's outbox op drained to a server that
+minted its OWN uuid, so the follow-up patch on the client id answered 404
+and the drain dropped it. The local runs were green only because the sibling
+checkout IS the SYNC_REF generation. The E2E now boots its own localnode at
+SYNC_REF (decision 76): a harness that drives the SYNC ENGINE boots the
+contract generation; the island BYTES still ride the committed pin —
+production's own pairing.
+
+### 21.2 THE ROUND SERIALIZER — the concurrent-pull lost update
+
+The E2E's done-lane check caught the completed card transiently back in
+In Progress (the CI screenshot confirmed it) while the server held it done.
+Root cause: the shell runs two round sources concurrently BY DESIGN (the
+cadence syncLoop + the manual SyncRound), and a cadence PullAll that
+fetched its delta pages a beat BEFORE a manual round's drain+pull could
+commit those stale pages AFTER the fresh pull applied — an older row over a
+newer local one. The serializer (engine.go's roundMu over PullAll + Drain)
+makes both interleavings converge; the serialization pin
+(TestRoundSerialization) holds it. NOTE the deeper fix that was NOT taken:
+the row-level newer-wins in the delta upsert — the blind ON CONFLICT DO
+UPDATE remains; the serializer prevents the interleaving that exposes it,
+and a future multi-source world (more round sources than two) would want
+the upsert guard too.
+
+### 21.3 THE BADGE VOCABULARY — the cross-boundary word
+
+OutboxCards' snapshot said Cards[].state = 'waiting' while chip-render.js's
+badge vocabulary is pending/syncing/failed/synced — the renderer's
+normalization fell the unknown word through to the SYNCED look. An
+offline-queued card painted as confirmed-synced: the exact lie the badges
+exist to prevent, invisible to every mock-backed probe (the fleet mocks
+the states with the renderer's own words) and only catchable by the REAL
+round. The Go side now speaks the renderer's word ('pending'). The
+general law: a cross-boundary enum follows the CONSUMER's vocabulary.
+
+### 21.4 THE E2E HARNESS'S OWN TRAPS (recorded for every future E2E)
+
+- The synthesized Wails runtime's event poll MUST be a live subscription,
+  never a history replay (since<0 = the handshake): replaying re-fired the
+  OLD hibana:auth-required on every page reload — the login gate reopened
+  over a live session (the trap the first run caught; the Wails runtime
+  never replays).
+- The fault proxy's upstream-unreachable must die at TRANSPORT level, never
+  answer a 502 — a 502 rides the drain's 5xx ladder (dead-letter, not
+  hold) and the gateway page misses the offline-banner contract.
+- A probe's DOM-order card mapping is a timing surface: the ids[0]/ids[1]
+  assumptions in the airplane probe hold for the fixture board's render
+  order, but the CI's slower boots reshuffle them — the E2E's assertions
+  ride the board's CONTENT (the created card's title, the done lane's
+  census), never raw positional indexes where avoidable.
+
 ## Next sections
 
-§14 is whatever S12's mirror-schema package surfaces. §9 fed S08's F1
-build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded S10's;
-§13 recorded S11's (the harness flakes + the update-path build + the R1
-merge's own facts land here as they surface).
+§21 is whatever S18's release-gate R2 surface raises. §9 fed S08's F1
+build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded
+S10's; §13 recorded S11's; §14 recorded S12's; §15 recorded S13's;
+§16 recorded S14's; §17 recorded S15's; §18 recorded S16's; §19
+recorded S17's; §20 recorded S17b's.
 

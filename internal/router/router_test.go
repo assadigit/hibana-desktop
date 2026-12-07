@@ -411,8 +411,8 @@ type fakeLocal struct {
 	hits atomic.Int64
 }
 
-func (f *fakeLocal) Lookup(method, path string) (http.Handler, bool) {
-	if method == http.MethodPost && path == "/api/notes" {
+func (f *fakeLocal) Lookup(r *http.Request) (http.Handler, bool) {
+	if r.Method == http.MethodPost && r.URL.Path == "/api/notes" {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			f.hits.Add(1)
 			w.Header().Set("Content-Type", "application/json")

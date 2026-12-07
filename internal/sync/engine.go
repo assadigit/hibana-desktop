@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 
 	"hibana/desktop/internal/api"
@@ -26,7 +27,21 @@ var ErrProjectGone = errors.New("sync: project gone (404)")
 // Engine is the pull + push engine. The PULL cadence (on focus + every 5 min
 // + manual, contract §10) is owned by the shell's timers; the engine owns one
 // pull and one drain round-trip each.
+//
+// THE ROUND SERIALIZER (S18): one PullAll or Drain runs at a time. The shell
+// runs two round sources concurrently by design — the cadence loop (main.go's
+// syncLoop) and the manual round (the toolbar's Sync button → SyncRound, the
+// sheet's actions) — and with nothing serializing them, a cadence PullAll
+// that fetched its delta pages a beat BEFORE a manual round's drain+pull
+// could commit those stale pages AFTER the fresh pull applied, landing an
+// older row over a newer local one (the S18 airplane E2E caught exactly
+// this: the completed task's done state transiently reverting in the
+// mirror). Serializing the two round entry points makes both interleavings
+// converge on the correct end state: the stale round completes first, and
+// the fresh round then fetches its delta AFTER acquiring the lock, seeing
+// the world as it is.
 type Engine struct {
+	roundMu sync.Mutex // the S18 round serializer — see the type comment
 	client  *api.Client
 	store   *store.Store
 	relogin func(ctx context.Context) error // the 401 re-auth hook (the shell wires the login window; nil = surface the 401)
@@ -57,6 +72,7 @@ func (e *Engine) RefreshProjects(ctx context.Context) (int, error) {
 			if merr != nil {
 				return 0, merr
 			}
+			e.markPulled(ctx) // a 304 means the mirror already matches the list
 			return len(n), nil
 		}
 		return 0, err
@@ -67,6 +83,7 @@ func (e *Engine) RefreshProjects(ctx context.Context) (int, error) {
 		}
 	}
 	_ = e.store.SetMeta(ctx, metaProjectsPull, e.now().UTC().Format(time.RFC3339Nano))
+	e.markPulled(ctx) // the v1 cadence's pull landed — Lane B's warm gate opens
 	return len(list), nil
 }
 
@@ -180,5 +197,8 @@ func (e *Engine) SyncOnce(ctx context.Context) (boardsPulled int, errs []error) 
 			boardsPulled++
 		}
 	}
+	// The chrome trio rides every cadence round (best-effort: a failure
+	// keeps the old cache and never fails the boards' verdict).
+	_ = e.RefreshChrome(ctx)
 	return boardsPulled, errs
 }

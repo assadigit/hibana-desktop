@@ -378,11 +378,17 @@ func TestStreamedDownloadThroughRealServer(t *testing.T) {
 	if n != 64<<10 {
 		t.Fatalf("first read = %d bytes, want 64KiB", n)
 	}
-	// The moment chunk 1 is HELD, chunk 2 must not exist yet.
+	// The moment chunk 1 is HELD, chunk 2 must not exist yet. The wait is
+	// BLOCKING on purpose: the client's read can complete on socket-buffered
+	// bytes BEFORE the upstream goroutine runs close(firstWrite) — the
+	// S13-build flake was exactly that scheduling race (a read is not a
+	// flush-observation). What the test needs is the upstream's own flush
+	// signal, which the channel carries; the impossible-guard was a latent
+	// race in the test, not in the server.
 	select {
 	case <-firstWrite:
-	default:
-		t.Fatal("chunk 1 was read before the upstream even flushed it — impossible")
+	case <-time.After(10 * time.Second):
+		t.Fatal("the upstream never flushed chunk 1")
 	}
 	mu.Lock()
 	se := secondExists

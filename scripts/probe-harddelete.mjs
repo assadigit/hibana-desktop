@@ -18,7 +18,7 @@
 //      sees the rolled validator → the live 200 → the mocked SyncNow
 //      resolves the ENGINE-shaped outcome {ok:true, pulled:1} (the outcome
 //      the real Go engine resolves in exactly this wire situation — pinned
-//      by the engine lane's test); the ok panel names the updated board;
+//      by the engine lane's test); the ok panel names the pulled changes;
 //      Done closes + reloads the island → the agent's card is simply GONE,
 //      the owner's card intact, zero errors. "The desktop board just loses
 //      the row through the sync contract."
@@ -30,8 +30,8 @@
 //      UI, no residue) — the row-loss generalizes to the empty board.
 //   5. The FA/RTL mirror in the dark look — and the row-ARRIVES direction:
 //      the agent's CREATE also rolls the validator → the FA round's pull
-//      answers the live 200 → the FA panel carries the FA fact (ابر هیبانا
-//      به‌روزرسانی…) → the close reloads → the agent's new card ARRIVES on
+//      answers the live 200 → the FA panel carries the FA fact (تغییر از
+//      ابر هیبانا دریافت شد…) → the close reloads → the agent's new card ARRIVES on
 //      the FA board. The contract carries creates and deletes alike.
 //
 // THE ENGINE MODEL, honestly scoped: the mock's /__probe/engine-pull
@@ -116,7 +116,6 @@ const mockRuntimeJs = () => [
   "  Login: function (login, password) { return Promise.resolve({ ok: true, user: { email: login } }) },",
   '  Logout: function () { return Promise.resolve({ ok: true }) },',
   "  AuthState: function () { return Promise.resolve({ authenticated: window.__probe.authed, user: window.__probe.authed ? { email: 'probe@hibana.ir', language_pref: window.__probe.lang, calendar_pref: 'gregorian' } : null }) },",
-  '  Request: function (method, p, body) { return window.__probeRequest(method, p, body) },',
   "  SetTheme: function (pref) { return Promise.resolve({ ok: true, pref: pref }) },",
   '  SyncNow: function () { return window.__probeSyncNow() },',
   '} } }',
@@ -168,9 +167,6 @@ const server = http.createServer((req, res) => {
       'window.__probeSyncNow = function () {',
       '  return fetch("/__probe/engine-pull", { method: "POST" }).then(function (r) { return r.json() })',
       '}',
-      'window.__probeRequest = function (method, p, body) {',
-      '  return fetch("/__probe/request", { method: "POST", body: JSON.stringify({ method, p, body }) }).then(function (r) { return r.json() })',
-      '}',
     ].join('\n') + '\n')
   }
   if (p === '/__probe/engine-pull' && req.method === 'POST') {
@@ -178,22 +174,29 @@ const server = http.createServer((req, res) => {
     // the real conditional-pull semantics decide it, not a canned response.
     return send(200, 'application/json', JSON.stringify(enginePull()))
   }
-  if (p === '/__probe/request' && req.method === 'POST') {
+  // S17b — THE HTTP TRANSPORT: the island's hibanaFetch rides a REAL same-origin
+  // fetch (the router's surface), so the probe server answers /api/* DIRECTLY with
+  // the same mock JSON the old /__probe/request envelope carried — status codes as
+  // REAL HTTP statuses now (the arms reconstruct the path+query string the old
+  // bridge handed over verbatim). The bridge's Request mock binding is RETIRED: a
+  // stale in-process dispatch would fail loudly, exactly like the seam's own
+  // retirement contract.
+  if (p.startsWith('/api/')) {
     let raw = ''
     req.on('data', (c) => (raw += c))
     return req.on('end', () => {
-      const { p: rp } = JSON.parse(raw)
-      if (!probe.authed) return send(200, 'application/json', JSON.stringify({ status: 401, body: '{"error":"unauthorized"}' }))
+      const rp = p + (url.search || '')
+      if (!probe.authed) return send(401, 'application/json', '{"error":"unauthorized"}')
       if (rp === '/api/projects?sort=recent') {
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: JSON.stringify({ projects: probe.projects }) }))
+        return send(200, 'application/json', JSON.stringify({ projects: probe.projects }))
       }
       const m = /^\/api\/projects\/([^/]+)\/devboard(\?lean=1)?$/.exec(rp)
       if (m) {
         const found = probe.projects.find((x) => x.id === m[1])
-        if (!found) return send(200, 'application/json', JSON.stringify({ status: 404, body: '{"error":"not_found"}' }))
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: devboardPayload(found) }))
+        if (!found) return send(404, 'application/json', '{"error":"not_found"}')
+        return send(200, 'application/json', devboardPayload(found))
       }
-      send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: '{}' }))
+      send(200, 'application/json', '{}')
     })
   }
   if (p === '/' || p === '/kanban' || p === '/kanban.html' || p === '/board.html') return serveDocument(send)
@@ -259,9 +262,9 @@ async function main() {
     // ---- 3. the sync round lands the loss through the sync contract ----
     const engine200sBefore = probe.engine200s
     await openSyncAndWaitForOk()
-    await page.waitForFunction(() => /updated from the cloud/.test((document.getElementById('db-sync-panel-body') || {}).textContent || ''), null, { timeout: 8000 })
+    await page.waitForFunction(() => /received from the cloud/.test((document.getElementById('db-sync-panel-body') || {}).textContent || ''), null, { timeout: 8000 })
     check('the round\'s conditional pull answered the LIVE 200 (the rolled validator — exactly the engine-lane test\'s wire situation)', probe.engine200s === engine200sBefore + 1, 'engine200s=' + probe.engine200s)
-    check('the ok panel names the pulled board', /1 board\(s\) updated from the cloud/.test(await panelBody()), JSON.stringify(await panelBody()))
+    check('the ok panel names the pulled changes (S14: the delta counts rows)', /1 change\(s\) received from the cloud/.test(await panelBody()), JSON.stringify(await panelBody()))
     check('the ok panel says the board shows it on close (the reload is never a surprise)', /when you close this/.test(await panelBody()))
     check('the Done button is the ok panel\'s exit', await page.evaluate(() => (document.getElementById('db-sync-done') || {}).hidden === false))
     await page.screenshot({ path: path.join(args.out, '02-sync-modal-pulled.png') })
@@ -279,9 +282,9 @@ async function main() {
     // ---- 4. the settled no-op round: the 304 skip claims nothing, reloads nothing ----
     const engine304sBefore = probe.engine304s
     await openSyncAndWaitForOk()
-    await page.waitForFunction(() => !/updated from the cloud/.test((document.getElementById('db-sync-panel-body') || {}).textContent || '') && (document.getElementById('db-sync-panel') || {}).hidden === false, null, { timeout: 8000 })
+    await page.waitForFunction(() => !/received from the cloud/.test((document.getElementById('db-sync-panel-body') || {}).textContent || '') && (document.getElementById('db-sync-panel') || {}).hidden === false, null, { timeout: 8000 })
     check('the settled round\'s conditional pull answered the 304 SKIP (nothing changed server-side)', probe.engine304s === engine304sBefore + 1, 'engine304s=' + probe.engine304s)
-    check('the settled panel claims NO update', !/updated from the cloud/.test(await panelBody()), JSON.stringify(await panelBody()))
+    check('the settled panel claims NO update', !/received from the cloud/.test(await panelBody()), JSON.stringify(await panelBody()))
     await rebootWatcher()
     await page.click('#db-sync-done')
     await page.waitForTimeout(700)
@@ -310,8 +313,8 @@ async function main() {
     probe.tasks = [{ id: 't3', project_id: P1, title: 'agent draft', status: 'idea', priority: 'medium', category_id: null, sprint_id: null, sort_order: 0, created_at: '2026-01-03T00:00:00.000Z', done_at: null, start_at: null, end_at: null, search_tags: '', updated_at: '2026-01-03T00:00:00.000Z', tags: [], shot_count: 0 }]
     rollValidator()
     await openSyncAndWaitForOk()
-    await page.waitForFunction(() => /ابر هیبانا به‌روزرسانی/.test((document.getElementById('db-sync-panel-body') || {}).textContent || ''), null, { timeout: 8000 })
-    check('the FA ok panel carries the FA pulled-boards fact (the round pulled the agent\'s create)', true)
+    await page.waitForFunction(() => /ابر هیبانا دریافت/.test((document.getElementById('db-sync-panel-body') || {}).textContent || ''), null, { timeout: 8000 })
+    check('the FA ok panel carries the FA pulled-changes fact (the round pulled the agent\'s create)', true)
     await rebootWatcher()
     await page.click('#db-sync-done')
     await page.waitForFunction(() => !window.__probeMarker, null, { timeout: 8000 })

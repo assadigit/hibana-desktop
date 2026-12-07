@@ -156,6 +156,13 @@ served WHOLE on every todo pull — apply both together whenever the marker's
 Clock-skew backward moves of the stamp are absorbed by the client-side 5-second
 overlap; there is no max() guard on the server (deliberate, S05's risk note).
 
+**The mirror home (S12):** the local `sync_state_markers` table
+(`internal/store`, mirror schema v5) stores the served pseudo-row verbatim
+(marker PK + updated_at + quadrant_order, migration 0026's DEFAULT '1,3,2,4'
+carried into the local DDL); the S14 pull engine whole-set-replaces the served
+row into it, and `GetSadhanaQuadrantOrder` reads the order (the 0026 default
+before the first pull).
+
 ## 6. Fallback (spec §8.2.5) and versioning
 
 - **404 → full pulls:** if the endpoint answers 404 (older deploy), the engine
@@ -163,11 +170,74 @@ overlap; there is no max() guard on the server (deliberate, S05's risk note).
 - The response shape above is v1. Any future additive field will ride the same
   JSON — clients ignore unknown keys.
 
-## 7. What S13/S14 still own (out of this document's scope)
+## 7. What S13/S14 owned — and S16/S17's handover
 
-The outbox drain rules (§8.3), LWW/conflict handling ("changed on server",
-"Needs your attention" — §8.4), the sync cadence (S7), and the per-item badges.
-The idempotent-create contract the drain relies on (same user + same id → 200 same
+S17 (the Kanban REST families) extends the same write-path laws with one
+addition the battery caught (RECON §19.1): **the category id-window split**
+— a whole-set op (project.categories.set) carrying client-born ids never
+drains the PUT (the bare category create mints a server uuid); the set ships
+the server-known half through the PUT + the client-born half through the S152
+find-or-reuse BY NAME, and a never-synced category's delete cancels the whole
+family incl. the add ops. The archives' restore rides devtask.create with a
+FRESH client id (Restore-as-new, the S14 precedent).
+
+S13/S14 built the outbox v2, the drain, the delta pull, the conflicts table
+and the sync-status UI with ZERO production enqueuers. S16 (the Kanban
+writes) is the first producer: the local API's write cores call
+EnqueueCoalesced in the same transaction as the mirror apply (spec §8.3),
+with these additions the write path owns:
+
+- **The id-window coalescing** (RECON §18.1): while a tag's create op is
+  queued, a follow-up patch OVERLAYS the create's payload (never a separate
+  op that would 404 on the client id); a merge/delete cancels the create and
+  retargets/drops the by-name link references.
+- **The sub-op cancelation** (RECON §18.3): a task leaving the board (a
+  delete or clear-done) cancels its queued link ops in all three address
+  shapes — the bare ids, the composites, and the blocker-side dep.add
+  payloads (whose 400s would wedge the queue).
+- **The verb-aware whole-set seam** (RECON §18.2): live verbs keep the
+  local row against the served sets; gone verbs cancel the served row; the
+  dep FK guard, the orphan sweeps, the reorder overlay and the archive-done
+  project keep hold the pre-drain state together.
+
+~~Scenario 2 (the restart mid-way)~~ — **done, S18**: TestS18SyncScenarios
+(internal/sync scenarios_s18_test.go, the S13 harness's localnode gate): the
+offline writes through the REAL Lane B, a REAL store close mid-send (the
+row 'inflight'), the boot's RequeueInflight sweep, the reconnect FIFO
+drain, the server truth read back — nothing lost.
+
+The S18 airplane E2E round (TestS18AirplaneE2E, the R2 checklist's first
+box) drives the engine's whole story through the REAL chain — the offline
+writes, the drain, the 401 re-login resume, the 5xx dead-letter + Retry —
+against a localnode booted AT SYNC_REF (decision 76: the island pin's
+server predates the whole sync contract; the E2E's engine-driving harness
+boots the contract generation).
+
+Still open from the §14.3 list: scenario 9 (the media lane, S25),
+scenario 12 (scale, S29).
+
+~~The outbox drain rules (§8.3)~~ — **done, S13**: the drain's state vocabulary,
+status rules, coalescing and backoff live in `internal/sync/outbox.go` +
+`internal/store/outbox_v2.go` (the exit checks: scenarios 4, 10, 11 green on the
+real server, `internal/sync` TestS13SyncScenarios).
+
+~~The pull engine + the merge rules (§8.4)~~ — **done, S14**: the engine is
+`internal/sync/pull.go` (the five scopes, the client-side 5s overlap, the cursor
+protocol, the per-page transactions with the watermark landing inside the final
+page's own, the ETag/304 cadence polls, the shared 404→v1 fallback) and the
+apply is `internal/store/dao_delta.go` + `delta_tombstones.go` (the parent-first
+upserts with deferred FKs, the whole-set replaces with the §8.4 never-overwrite
+preserve, the rebase + "changed on server", the tombstone sequencing, the
+conflicts table with Restore-as-new/Discard — `internal/sync`
+RestoreConflictAction/DiscardConflictAction). The exit checks: scenarios 1, 3,
+5, 6, 7, 13 green on the real server (TestS14SyncScenarios, twice
+consecutively) + the sheet probe green (scripts/probe-syncsheet.mjs). The
+decisions the build took are PROGRESS decisions 57–62; the live facts are
+RECON §16. Still open from the §14.3 list: scenario 2 (the restart mid-way,
+S18), scenario 9 (the media lane, S25), scenario 12 (scale, S29).
+
+The idempotent-create
+contract the drain relies on (same user + same id → 200 same
 body; foreign id → 409 `id_conflict`; absent id → byte-identical) is specified in
 spec §8.2.2 and pinned by the S05 battery — this endpoint is its read-side
 complement: the create the outbox replays is the create the delta serves.

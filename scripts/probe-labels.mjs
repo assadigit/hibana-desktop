@@ -85,7 +85,6 @@ const mockRuntimeJs = () => [
   "  Login: function (login, password) { return Promise.resolve({ ok: true, user: { email: login } }) },",
   '  Logout: function () { return Promise.resolve({ ok: true }) },',
   "  AuthState: function () { return Promise.resolve({ authenticated: window.__probe.authed, user: window.__probe.authed ? { email: 'probe@hibana.ir', language_pref: window.__probe.lang, calendar_pref: 'gregorian' } : null }) },",
-  '  Request: function (method, p, body) { return window.__probeRequest(method, p, body) },',
   "  SetTheme: function (pref) { return Promise.resolve({ ok: true, pref: pref }) },",
   '  SyncNow: function () { return Promise.resolve({ ok: true, outcome: "ok", pulled: 0, uploaded: 0 }) },',
   "  SetLanguage: function (l) { return Promise.resolve({ ok: true }) },",
@@ -121,55 +120,60 @@ const server = http.createServer((req, res) => {
   if (p === '/wails/runtime.js') return send(200, 'application/javascript', mockRuntimeJs())
   if (p === '/__probe.js') {
     return send(200, 'application/javascript', [
-      'window.__probeRequest = function (method, p, body) {',
-      '  return fetch("/__probe/request", { method: "POST", body: JSON.stringify({ method, p, body }) }).then(function (r) { return r.json() })',
-      '}',
     ].join('\n') + '\n')
   }
-  if (p === '/__probe/request' && req.method === 'POST') {
+  // S17b — THE HTTP TRANSPORT: the island's hibanaFetch rides a REAL same-origin
+  // fetch (the router's surface), so the probe server answers /api/* DIRECTLY with
+  // the same mock JSON the old /__probe/request envelope carried — status codes as
+  // REAL HTTP statuses now (the arms reconstruct the path+query string the old
+  // bridge handed over verbatim). The bridge's Request mock binding is RETIRED: a
+  // stale in-process dispatch would fail loudly, exactly like the seam's own
+  // retirement contract.
+  if (p.startsWith('/api/')) {
     let raw = ''
     req.on('data', (c) => (raw += c))
     return req.on('end', () => {
-      const { method, p: rp } = JSON.parse(raw)
+      const method = req.method
+      const rp = p + (url.search || '')
       probe.requests.push({ method, path: rp })
-      if (!probe.authed) return send(200, 'application/json', JSON.stringify({ status: 401, body: '{"error":"unauthorized"}' }))
+      if (!probe.authed) return send(401, 'application/json', '{"error":"unauthorized"}')
       if (rp === '/api/projects?sort=recent') {
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: JSON.stringify({ projects: [{ id: P1, title: 'Probe Board', status: 'developing', type: 'personal' }] }) }))
+        return send(200, 'application/json', JSON.stringify({ projects: [{ id: P1, title: 'Probe Board', status: 'developing', type: 'personal' }] }))
       }
       if (rp === '/api/tags' && method === 'GET') {
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: JSON.stringify({ tags: probe.tags }) }))
+        return send(200, 'application/json', JSON.stringify({ tags: probe.tags }))
       }
       const del = /^\/api\/tags\/([^/?]+)(\?force=1)?$/.exec(rp)
       if (del && method === 'DELETE') {
         const id = del[1]
         const forced = !!del[2]
         const tag = probe.tags.find((t) => t.id === id)
-        if (!tag) return send(200, 'application/json', JSON.stringify({ status: 404, body: '{"error":"not_found"}' }))
-        if (tag.usage_count > 0 && !forced) return send(200, 'application/json', JSON.stringify({ status: 409, body: '{"error":"tag_in_use"}' }))
+        if (!tag) return send(404, 'application/json', '{"error":"not_found"}')
+        if (tag.usage_count > 0 && !forced) return send(409, 'application/json', '{"error":"tag_in_use"}')
         if (probe.failNextDeleteWith409) {
           probe.failNextDeleteWith409 = false
-          return send(200, 'application/json', JSON.stringify({ status: 409, body: '{"error":"tag_in_use"}' }))
+          return send(409, 'application/json', '{"error":"tag_in_use"}')
         }
         const removed = probe.tasks.filter((t) => t.tags.includes(id)).length
         probe.tasks.forEach((t) => { t.tags = t.tags.filter((x) => x !== id) })
         probe.tags = probe.tags.filter((t) => t.id !== id)
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: JSON.stringify({ ok: true, removed_from: removed }) }))
+        return send(200, 'application/json', JSON.stringify({ ok: true, removed_from: removed }))
       }
       const merge = /^\/api\/tags\/([^/]+)\/merge$/.exec(rp)
       if (merge && method === 'POST') {
         const src = merge[1]
         // merge into the only OTHER remaining tag
         const dst = probe.tags.find((t) => t.id !== src)
-        if (!dst) return send(200, 'application/json', JSON.stringify({ status: 404, body: '{"error":"not_found"}' }))
+        if (!dst) return send(404, 'application/json', '{"error":"not_found"}')
         probe.tasks.forEach((t) => { if (t.tags.includes(src)) t.tags = t.tags.filter((x) => x !== src).concat(dst.id) })
         probe.tags = probe.tags.filter((t) => t.id !== src)
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: JSON.stringify({ ok: true }) }))
+        return send(200, 'application/json', JSON.stringify({ ok: true }))
       }
       const board = /^\/api\/projects\/([^/]+)\/devboard(\?lean=1)?$/.exec(rp)
       if (board) {
-        return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: devboardPayload() }))
+        return send(200, 'application/json', devboardPayload())
       }
-      send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: '{}' }))
+      send(200, 'application/json', '{}')
     })
   }
   if (p === '/' || p === '/kanban' || p === '/kanban.html' || p === '/board.html') return serveDocument(send)

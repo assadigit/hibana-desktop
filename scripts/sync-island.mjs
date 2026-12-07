@@ -24,8 +24,8 @@
 //      (guide §3.2 — the web-chrome strip list; every op below is a named, exact
 //      string match that FAILS LOUDLY if the pinned bytes drift).
 //   4. Applies the transport-seam patches to the COPIES ONLY (guide §4.1/§4.2 — the
-//      12 verified call sites: devboard.js api() choke point + 5 label fetches + 2 XHR
-//      uploads; board-page.js 4 direct fetches). hibana-source is never touched.
+//      11 recorded call sites: 7 fetch + 2 XHR in devboard.js, 3 fetch in
+//      board-page.js). hibana-source is never touched.
 //   5. Generates the desktop-owned island files: js/desktop-shim.js (guide §4.3),
 //      js/desktop-login.js + css/desktop-login.css (guide §5.5 — the login gate),
 //      js/desktop-theme.js (v0.1.5 — the S216 dark-mode round: the FIRST blocking
@@ -258,6 +258,13 @@ import { fileURLToPath } from 'node:url'
 // the UA fallback stays as the belt) + TestXHibanaClientHeader; the
 // hard-delete-never-arrives probe pair lands (TestPullAgentHardDeleteLosesRow
 // + scripts/probe-harddelete.mjs — REPORT.md's Ali's steps (v2) step 2).
+// S17b (the island migration, decision 73's split remainder): the pin DOES NOT
+// MOVE (53315f85 stays; ZERO web-owned bytes change) — the round is the
+// desktop-owned transport retirement: DESKTOP_SHIM_JS's hibanaFetch becomes a
+// REAL same-origin fetch() through the asset chain (the router is the Handler
+// fallback — Lane B/C answer /api/* on the same origin; the bridge's Request
+// dispatch retires, the toast/confirm/XHR surfaces stay). Only desktop-owned
+// files change under dist (js/desktop-shim.js); the checksums roll.
 const PIN_REF = '53315f85'
 const PIN_PACKAGE_VERSION = '0.4.1.65'
 
@@ -644,7 +651,7 @@ const HTML_SYNC_OPS = [
     name: 'insert /css/desktop-sync.css after the gate sheet (rtl.css stays the last ISLAND /css/ sheet)',
     cite: 'v0.1.6 (S217); the modal\'s desktop-owned styles',
     anchor: `  <link rel="stylesheet" href="/css/desktop-login.css?v=3">`,
-    insert: `  <link rel="stylesheet" href="/css/desktop-sync.css?v=1">`,
+    insert: `  <link rel="stylesheet" href="/css/desktop-sync.css?v=2">`,
   },
   {
     name: 'insert /js/desktop-sync.js after desktop-login.js',
@@ -705,6 +712,32 @@ const HTML_SYNC_OPS = [
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
         <div><strong id="db-sync-panel-title">Everything synced</strong><p class="small muted" id="db-sync-panel-body"></p></div>
       </div>
+      <!-- S14 (spec §8.5) — THE SYNC DETAILS: the sheet's data sections.
+           js/desktop-sync.js paints them from the Go SyncStatus binding on
+           open, after every round, and after every action: the last sync
+           time, the per-area counts, the NAMED held operations (they are
+           queued and will not vanish), the dead operations with their
+           Retry, and the "Needs your attention" conflicts — items deleted
+           on the server while edited here — with Restore as new (a fresh
+           copy re-created from the local edit) and Discard. -->
+      <section class="db-sync-details" id="db-sync-details" hidden>
+        <h3 class="db-sync-details-title" id="db-sync-details-title">Sync details</h3>
+        <p class="small muted db-sync-last" id="db-sync-last"></p>
+        <div class="db-sync-areas" id="db-sync-areas"></div>
+        <div class="db-sync-section" id="db-sync-held" hidden>
+          <h4 class="db-sync-section-title" id="db-sync-held-title">Waiting to send</h4>
+          <p class="small muted" id="db-sync-held-note"></p>
+          <ul class="db-sync-ops" id="db-sync-held-list"></ul>
+        </div>
+        <div class="db-sync-section" id="db-sync-dead" hidden>
+          <h4 class="db-sync-section-title" id="db-sync-dead-title">Couldn't sync</h4>
+          <ul class="db-sync-ops" id="db-sync-dead-list"></ul>
+        </div>
+        <div class="db-sync-section" id="db-sync-conflicts" hidden>
+          <h4 class="db-sync-section-title" id="db-sync-conflicts-title">Needs your attention</h4>
+          <ul class="db-sync-ops" id="db-sync-conflicts-list"></ul>
+        </div>
+      </section>
       <div class="db-sync-actions">
         <button type="button" class="btn ghost small" id="db-sync-close">Close</button>
         <button type="button" class="btn small" id="db-sync-retry" hidden>Try again</button>
@@ -739,6 +772,18 @@ const HTML_SYNC_OPS = [
            the label + aria are desktop-localized (no pin i18n key exists). -->
       <button type="button" class="small db-sync-cta" id="db-sync-button" aria-label="Sync now" title="Sync now"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg><span id="db-sync-btn-label">Sync</span></button>`,
   },
+  {
+    // S14 (spec §8.5): the quiet status line beside the Sync button —
+    // "Everything is saved" / "N change(s) waiting to send" / "Offline —
+    // changes are saved on this computer". Fixed-height (no layout shift),
+    // muted, aria-live=off (a quiet line, not an announcer — the badge
+    // round owns announcements). The REFRESH pill's op anchors the sync CTA
+    // line and runs LATER, so the row ends Sync | Refresh | the quiet line.
+    name: 'insert the #db-sync-line quiet status line after the sync CTA (S14: spec §8.5)',
+    cite: 'S14 (spec §8.5 — the quiet line); js/desktop-sync.js paints it from the SAME tracker the Sync button count reads (one source) + navigator.onLine',
+    anchor: `Sync</span></button>`,
+    insert: `      <span class="db-sync-line" id="db-sync-line" role="status"></span>`,
+  },
 ]
 
 // ---------------------------------------------------------------------------
@@ -767,7 +812,7 @@ const HTML_LOGOUT_OPS = [
   {
     name: 'insert /css/desktop-logout.css after the sync sheet (rtl.css stays the last ISLAND /css/ sheet)',
     cite: 'v0.1.9 (the sign-out round); the confirm dialog + the toolbar button\'s desktop-owned styles',
-    anchor: `  <link rel="stylesheet" href="/css/desktop-sync.css?v=1">`,
+    anchor: `  <link rel="stylesheet" href="/css/desktop-sync.css?v=2">`,
     insert: `  <link rel="stylesheet" href="/css/desktop-logout.css?v=1">`,
   },
   {
@@ -1704,9 +1749,10 @@ function generateSprintHtml(html) {
 // Each is an EXACT recorded string replace applied to the COPY in dist — hibana-source
 // is never touched. A miss = web drift = the sync FAILS LOUDLY (the tripwire).
 // The callers' opts objects (cache:'no-store', headers, signal) are kept INTACT in the
-// copies — hibanaFetch ignores cache headers; the Go client owns real caching, the
-// cookie jar, the Origin header on writes, the ETag store and the 3s+retry contract
-// (guide §4.2.1: the web's workaround becomes the desktop's real contract, §5.1).
+// copies — since S17b hibanaFetch FORWARDS them to the real same-origin fetch (the
+// web's own semantics are the desktop's contract); before S17b the bridge swallowed
+// them and the Go client owned caching, the cookie jar, the Origin header on writes,
+// the ETag store and the 3s+retry contract Go-side (guide §4.2.1/§5.1).
 // S258 (FE-11): the old site 12 — the clear-done per-task DELETE fan-out — is
 // RETIRED web-side (the board's "Clear done" rides ONE bulk POST
 // …/devtasks/clear-done through B().api(), the devboard choke point = site 1), so
@@ -1838,12 +1884,14 @@ const DESKTOP_SHIM_JS = `// desktop-shim.js — the transport + toast + page-lif
 //
 // WHAT THIS FILE OWNS (GO-DESKTOP-IMPLEMENTATION-GUIDE.md §4.3 — the only NEW island
 // file; loads BEFORE devboard.js/board-page.js):
-//   1. window.hibanaFetch  — the fetch-compatible transport seam to the Go bridge.
-//      The sync rebinds the 12 verified call sites to it (guide §4.1/§4.2):
-//      devboard.js api() choke point (devboard.js:33) + 5 label-manager fetches
-//      (:1288/:1344/:1360/:1380/:1390) + board-page.js's 4 direct fetches
-//      (:287/:579/:741/:761). Response shape mirrors fetch so callers that check
-//      err.status keep working (devboard.js:54-63).
+//   1. window.hibanaFetch  — the fetch-compatible transport. SINCE S17b (the island
+//      migration, spec §6.2's own retirement) a REAL same-origin fetch() through
+//      the asset chain — the router is the asset-server's Handler fallback, so a
+//      fetch('/api/…') from the island reaches Lane B/C on the same origin and the
+//      in-process bridge dispatch is RETIRED. The sync rebinds the 11 recorded
+//      call sites to it (guide §4.1/§4.2: 7 fetch + 2 XHR in devboard.js + 3 in
+//      board-page.js — the SEAM_PATCHES list). Response shape mirrors fetch so
+//      callers that check err.status keep working (devboard.js:54-63).
 //   2. window.hibanaXHR    — the XMLHttpRequest-compatible upload proxy for the S208
 //      uploader (devboard.js:337/:367). The Go streaming upload is spec'd in guide
 //      §5.4; v0.1.15 wires it LIVE — the bound Upload call rides the same session/
@@ -1887,9 +1935,11 @@ const DESKTOP_SHIM_JS = `// desktop-shim.js — the transport + toast + page-lif
 //     natively, UI-UX §7.2 + guide §5.6). No service worker, no soft navigation, no
 //     link interception, no command palette, no quick-add, no i18n (the i18n trio
 //     carries it unchanged).
-//   - No credentials, no cookie jar, no Origin forging, no caching (guide §4.4: the
-//     Go side owns all of it; the bound surface stays the ONE Request method + the
-//     upload stream; Request validates method + path allow-lists + size caps Go-side).
+//   - No credentials, no cookie jar, no Origin forging (guide §4.4: since S17b the
+//     fetch path IS the HTTP path — the router's proxy owns the cookie + the trusted
+//     Origin on Lane C, and a same-origin fetch never needs them client-side; the
+//     bound surface that remains is the XHR upload stream below, whose Request-
+//     method sibling stays bound Go-side for its own callers).
 //   - window.hibana.handle401 is deliberately NOT provided: board-page.js:288 guards
 //     it, so a 401 degrades to the caller's error path; M3's login window owns 401
 //     recovery (guide §5.5).
@@ -1899,9 +1949,10 @@ const DESKTOP_SHIM_JS = `// desktop-shim.js — the transport + toast + page-lif
   // ------------------------------------------------------------------ bridge
   // Wails v2 generates window.go.<pkg>.<Struct>.<Method> for every bound Go method;
   // the pkg/Struct names belong to internal/ui/bindings.go (M2), so resolve
-  // defensively, in this order:
-  //   1. window.go.desktop.API.Request  (the primary candidate)
-  //   2. window.gohibana.api.Request    (the guide §4.3 fallback name)
+  // defensively, in this order (S17b: the fetch seam's own Request use is RETIRED —
+  // the XHR upload proxy's Upload call is the resolver's one remaining consumer):
+  //   1. window.go.desktop.API.<Method>  (the primary candidate)
+  //   2. window.gohibana.api.<Method>    (the guide §4.3 fallback name)
   //   3. any window.go.<pkg>.API/api.<Method> (scan — survives the real package name)
   //   4. else null → callers throw a clear "bridge not wired" error.
   function pick(root, keys) {
@@ -1930,21 +1981,40 @@ const DESKTOP_SHIM_JS = `// desktop-shim.js — the transport + toast + page-lif
   }
 
   // ------------------------------------------------------- window.hibanaFetch
-  // fetch-compatible async fn (guide §4.3 skeleton, mirrored exactly):
+  // fetch-compatible async fn — SINCE S17b A REAL HTTP DISPATCH (the island
+  // migration, spec §6.2's own retirement): the transport is a same-origin
+  // fetch() through the asset chain, where the ROUTER is already the
+  // asset-server's Handler fallback — a fetch('/api/…') from the island
+  // reaches Lane B (the local registry over the mirror) or Lane C (the
+  // passthrough with the Go cookie jar + the trusted Origin) on the SAME
+  // origin: no CORS, no cookie games, the in-process bridge dispatch retired
+  // (the G1 proof + the online pages' own years on this chain are the
+  // evidence the HTTP path carries bodies, streams and redirects). The
+  // contract the island's call sites were written against is kept
+  // byte-for-byte:
   //   - opts.method defaults to GET, uppercased;
   //   - opts.body: strings pass through (every island call site pre-stringifies via
   //     JSON.stringify); non-strings are stringified — never String()'d into
   //     '[object Object]';
-  //   - the caller's AbortController semantics are preserved: an ALREADY-aborted
-  //     opts.signal rejects with an AbortError BEFORE the bridge is called
-  //     (devboard.js:42 keys its one-retry off e.name === 'AbortError'; devboard.js's
-  //     own 3s+retry deadline rides its own controllers around this seam unchanged);
-  //   - opts.cache ('no-store') and opts.headers are IGNORED: hibanaFetch is a
-  //     function call, not an HTTP dispatch — no CORS, no cookie domain games; the Go
-  //     client owns real caching, cookies, the Origin header on writes (the T6 gate
-  //     403s headerless writers) and the ETag store (guide §4.5, §5.1);
+  //   - opts.headers and opts.cache ('no-store') are FORWARDED to the real fetch
+  //     (the callers' own always-fresh contract + the label posts' explicit
+  //     Content-Type; both receivers parse raw JSON bodies regardless, so a
+  //     headerless string body — the newproject create — is equally fine);
+  //   - opts.signal is forwarded too — the web's abort semantics (devboard.js's
+  //     8s GET deadline + its one AbortError retry) are the desktop's REAL
+  //     semantics now, and the ALREADY-aborted pre-check below still rejects
+  //     with the exact AbortError shape BEFORE any dispatch (a native fetch
+  //     supplies its own mid-flight one);
+  //   - the response body is buffered ONCE (a native Response body is
+  //     single-consumption; the bridge's string body was not) so json() and
+  //     text() stay callable as often as the bridge shape allowed;
   //   - returns { ok, status, headers.get('etag'), json(), text() } — the guide's
-  //     exact shape, so err.status propagation survives the round-trip.
+  //     exact shape, so err.status propagation survives the round-trip. THE
+  //     ETAG DIVERGENCE, documented: Lane C strips validators from responses
+  //     (decision 31) and the island's own call sites never read etags (only
+  //     this headers.get shape mentions one) — the header returns null on the
+  //     HTTP path (a Lane B arm that carries one flows through unchanged); the
+  //     SHAPE stays, the VALUE is the documented divergence.
   window.hibanaFetch = async function (path, opts) {
     opts = opts || {}
     if (opts.signal && opts.signal.aborted) {
@@ -1955,24 +2025,18 @@ const DESKTOP_SHIM_JS = `// desktop-shim.js — the transport + toast + page-lif
     const method = (opts.method || 'GET').toUpperCase()
     let body = null
     if (opts.body != null) body = typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body)
-    const bridge = resolveBoundMethod('Request')
-    if (!bridge) {
-      const err = new Error('hibana desktop bridge not wired: window.go.desktop.API.Request / window.gohibana.api.Request are missing. The Go side must bind internal/ui API.Request(method, path, body) (guide §4.4).')
-      err.name = 'HibanaBridgeNotWired'
-      throw err
-    }
-    const res = await bridge(method, path, body)
-    if (res == null || typeof res.status !== 'number') {
-      const err = new Error('hibana desktop bridge returned a malformed response for ' + method + ' ' + path)
-      err.name = 'HibanaBridgeMalformed'
-      throw err
-    }
+    const init = { method: method, body: body }
+    if (opts.headers) init.headers = opts.headers
+    if (opts.cache) init.cache = opts.cache
+    if (opts.signal) init.signal = opts.signal
+    const res = await fetch(path, init)
+    const text = await res.text()
     return {
-      ok: res.status >= 200 && res.status < 300,
+      ok: res.ok,
       status: res.status,
-      headers: { get: (h) => (String(h).toLowerCase() === 'etag' ? (res.etag || null) : null) },
-      json: async () => JSON.parse(res.body),
-      text: async () => res.body,
+      headers: { get: (h) => (String(h).toLowerCase() === 'etag' ? res.headers.get('etag') : null) },
+      json: async () => JSON.parse(text),
+      text: async () => text,
     }
   }
 
@@ -3012,7 +3076,7 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       okBody: 'Your boards are saved on the Hibana cloud — they will not vanish.',
       uploaded: '{u} change(s) uploaded',
       noneWaiting: 'no changes were waiting — every edit saves live',
-      updated: '{n} board(s) updated from the cloud — the board shows them when you close this.',
+      updated: '{n} change(s) received from the cloud — the board shows them when you close this.',
       projectsNote: '{p} project(s) · {b} board(s) checked',
       okTime: 'last synced {t}',
       warnTitle: 'Synced — some changes still uploading',
@@ -3023,7 +3087,30 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       notWired: 'The desktop bridge is not wired — restart the app.',
       retry: 'Try again',
       done: 'Done',
-      close: 'Close'
+      close: 'Close',
+      // S14 (spec §8.5) — the sheet's data sections + the quiet line.
+      detailsTitle: 'Sync details',
+      lastSync: 'Last synced {t}',
+      neverSynced: 'Never synced yet',
+      areaKanban: 'Kanban',
+      areaTodo: 'To-do',
+      areaNotes: 'Notes',
+      areaIdeas: 'Ideas',
+      cards: 'cards',
+      todoItems: 'tasks',
+      noteItems: 'notes',
+      ideaItems: 'ideas',
+      waiting: '{n} waiting',
+      heldTitle: 'Waiting to send',
+      heldNote: 'These changes are saved on this computer and upload automatically — they will not vanish.',
+      deadTitle: "Couldn't sync",
+      conflictsTitle: 'Needs your attention',
+      conflictDeleted: 'Deleted on the server while edited here.',
+      restore: 'Restore as new',
+      discard: 'Discard',
+      lineSaved: 'Everything is saved',
+      lineWaiting: '{n} change(s) waiting to send',
+      lineOffline: 'Offline — changes are saved on this computer'
     },
     fa: {
       btn: 'همگام‌سازی',
@@ -3036,7 +3123,7 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       okBody: 'تخته‌های شما در ابر هیبانا ذخیره شده‌اند — از بین نمی‌روند.',
       uploaded: '{u} تغییر بارگذاری شد',
       noneWaiting: 'تغییر منتظری نبود — هر ویرایش زنده ذخیره می‌شود',
-      updated: '{n} تخته از ابر هیبانا به‌روزرسانی شد — با بستن این پنجره نمایش به‌روز می‌شود.',
+      updated: '{n} تغییر از ابر هیبانا دریافت شد — با بستن این پنجره نمایش به‌روز می‌شود.',
       projectsNote: '{p} پروژه · {b} تخته بررسی شد',
       okTime: 'آخرین همگام‌سازی {t}',
       warnTitle: 'همگام شد — چند تغییر هنوز در حال بارگذاری است',
@@ -3047,7 +3134,30 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       notWired: 'پل دسکتاپ وصل نیست — برنامه را دوباره باز کنید.',
       retry: 'تلاش دوباره',
       done: 'انجام شد',
-      close: 'بستن'
+      close: 'بستن',
+      // S14 (spec §8.5) — the sheet's data sections + the quiet line.
+      detailsTitle: 'جزئیات همگام‌سازی',
+      lastSync: 'آخرین همگام‌سازی {t}',
+      neverSynced: 'هنوز همگام‌سازی نشده',
+      areaKanban: 'کانبان',
+      areaTodo: 'کارهای روزانه',
+      areaNotes: 'یادداشت‌ها',
+      areaIdeas: 'ایده‌ها',
+      cards: 'کارت',
+      todoItems: 'کار',
+      noteItems: 'یادداشت',
+      ideaItems: 'ایده',
+      waiting: '{n} در انتظار',
+      heldTitle: 'در انتظار ارسال',
+      heldNote: 'این تغییرات روی این رایانه ذخیره شده‌اند و به‌طور خودکار بارگذاری می‌شوند — از بین نمی‌روند.',
+      deadTitle: 'همگام‌سازی انجام نشد',
+      conflictsTitle: 'نیاز به توجه شما',
+      conflictDeleted: 'روی سرور حذف شده در حالی که اینجا ویرایش شده بود.',
+      restore: 'بازگردانی به‌عنوان جدید',
+      discard: 'دور انداختن',
+      lineSaved: 'همه‌چیز ذخیره شده',
+      lineWaiting: '{n} تغییر در انتظار ارسال',
+      lineOffline: 'آفلاین — تغییرات روی این رایانه ذخیره شدند'
     }
   }
 
@@ -3141,16 +3251,72 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       btn.classList.toggle('db-sync-running', roundRunning || anyCardSyncing)
     }
     var syncTracker = window.HibanaSyncState
+    // v-S16 (decision 60 — THE TRACKER RE-BASE ONTO THE OUTBOX): with writes
+    // flowing through the local API, the queued work lives in the outbox —
+    // the count badge, the quiet line and the per-card badges read BOTH
+    // sources (the tracker = the live legs; the outbox = the enqueued ops),
+    // refreshed by the hibana:outbox event (every local write, every drain
+    // round, every sheet action fires it).
+    var outboxCounts = { waiting: 0, failed: 0 }
+    var outboxCards = {}
+    function totalWaiting() {
+      var n = syncTracker ? syncTracker.count() : 0
+      return n + outboxCounts.waiting + outboxCounts.failed
+    }
+    function paintBadgeNodes(id, state) {
+      var chips = window.HibanaChips
+      if (!chips || !chips.syncBadgeHtml) return
+      var sel = document.querySelectorAll('[data-sync-badge="' + id + '"]')
+      for (var i = 0; i < sel.length; i++) sel[i].outerHTML = chips.syncBadgeHtml(id, state, false)
+      var det = document.querySelectorAll('[data-sync-badge-detail="' + id + '"]')
+      for (var j = 0; j < det.length; j++) det[j].outerHTML = chips.syncBadgeDetailHtml(id, state, false, null)
+    }
+    function applyOutbox(snap) {
+      if (!snap) return
+      outboxCounts.waiting = snap.waiting || 0
+      outboxCounts.failed = snap.failed || 0
+      outboxCards = {}
+      var cards = snap.cards || []
+      for (var i = 0; i < cards.length; i++) outboxCards[cards[i].id] = cards[i].state
+      for (var id in outboxCards) paintBadgeNodes(id, outboxCards[id])
+      paintCount(totalWaiting())
+      updateLine()
+    }
+    var refreshOutbox = function () {
+      var m = resolveBoundMethod('OutboxStatus')
+      if (!m) return
+      Promise.resolve(m()).then(applyOutbox, function () {})
+    }
     if (syncTracker && typeof syncTracker.subscribe === 'function') {
-      paintCount(syncTracker.count())
+      paintCount(totalWaiting())
       anyCardSyncing = !!(syncTracker.hasSyncing && syncTracker.hasSyncing())
       paintSpin()
       syncTracker.subscribe(function (n) {
-        paintCount(n)
+        // A settle's own repaint may have overwritten an overlay badge —
+        // the re-assert below repaints the outbox's cards after it.
+        paintCount(totalWaiting())
         anyCardSyncing = !!(syncTracker.hasSyncing && syncTracker.hasSyncing())
         paintSpin()
+        updateLine() // the S14 quiet line follows the SAME source (one truth)
+        for (var id in outboxCards) paintBadgeNodes(id, outboxCards[id])
       })
     }
+    if (window.runtime && typeof window.runtime.EventsOn === 'function') {
+      window.runtime.EventsOn('hibana:outbox', function () { refreshOutbox() })
+    }
+    refreshOutbox()
+    // The overlay's failed pills have no tracker retry closure (the dead
+    // rows live in the OUTBOX) — clicking one opens the sheet where the
+    // Retry affordance actually lives. Delegated AFTER sync-state's own
+    // handler (a no-op for cards it does not know), the closest safe arm.
+    document.addEventListener('click', function (e) {
+      var pill = e.target && e.target.closest ? e.target.closest('[data-sync-retry]') : null
+      if (pill && outboxCards[pill.getAttribute('data-sync-retry')] === 'failed') {
+        e.preventDefault()
+        e.stopPropagation()
+        if (btn) btn.click()
+      }
+    })
     // v0.1.13 — the sound round's hero (the owner ask: "also in modal i want
     // syncing animation with icons and animation"): the living emblem above
     // the step rows. data-stage follows the round's ACTIVE step (connect /
@@ -3183,6 +3349,12 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       if (closeBtn) closeBtn.textContent = t('close')
       if (retryBtn) retryBtn.textContent = t('retry')
       if (doneBtn) doneBtn.textContent = t('done')
+      setText('db-sync-details-title', t('detailsTitle'))
+      setText('db-sync-held-title', t('heldTitle'))
+      setText('db-sync-held-note', t('heldNote'))
+      setText('db-sync-dead-title', t('deadTitle'))
+      setText('db-sync-conflicts-title', t('conflictsTitle'))
+      updateLine()
     }
 
     function setStep(name, state, note) {
@@ -3239,6 +3411,7 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       syncing = false
       roundRunning = false
       paintSpin()
+      paintStatus()
       if (!out || typeof out !== 'object') out = {}
       if (out.ok) {
         // Belt: the events may lag the promise (the same IPC, different lanes) —
@@ -3311,6 +3484,7 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       setStep('upload', 'pending')
       setStep('sync', 'pending')
       dlg.showModal()
+      paintStatus()
       run()
     }
 
@@ -3361,6 +3535,149 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       if (!needsReload) return
       needsReload = false
       location.reload()
+    })
+
+    // v-S14 (spec §8.5) — THE QUIET STATUS LINE: "Everything is saved" /
+    // "N change(s) waiting to send" / "Offline — changes are saved on this
+    // computer", from the SAME tracker the Sync button's count badge reads
+    // (one source: the button and the line can never disagree) +
+    // navigator.onLine. A fixed-height span (the CSS reserves the row slot),
+    // so no layout shift when the text changes.
+    var lineEl = document.getElementById('db-sync-line')
+    function lineText() {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return t('lineOffline')
+      var n = totalWaiting() // v-S16: the tracker + the outbox (one truth)
+      return n > 0 ? fmt('lineWaiting', { n: n }) : t('lineSaved')
+    }
+    function updateLine() {
+      if (!lineEl) return
+      lineEl.textContent = lineText()
+    }
+    if (lineEl) {
+      updateLine()
+      window.addEventListener('online', updateLine)
+      window.addEventListener('offline', updateLine)
+    }
+
+    // v-S14 (spec §8.5) — THE SYNC DETAILS: the sheet's data sections,
+    // painted from the Go SyncStatus binding (the last sync time, the
+    // per-area counts, the NAMED held operations, the dead operations with
+    // their Retry, and the "Needs your attention" conflicts with Restore as
+    // new / Discard). Painted on modal open, after every round, and after
+    // every action below. The three bindings resolve at CALL time like
+    // SyncNow (the v0.1.1 parse-time snapshot lesson).
+    var statusMethod = null
+    function paintStatus() {
+      if (refreshOutbox) refreshOutbox() // v-S16: sheet actions change the queue — the overlay follows
+      if (!statusMethod) statusMethod = resolveBoundMethod('SyncStatus')
+      if (!statusMethod) return
+      Promise.resolve(statusMethod()).then(function (st) {
+        if (!st || typeof st !== 'object') return
+        var details = document.getElementById('db-sync-details')
+        if (details) details.hidden = false
+        var last = document.getElementById('db-sync-last')
+        if (last) last.textContent = st.lastSyncAt ? fmt('lastSync', { t: timeStr(st.lastSyncAt) }) : t('neverSynced')
+        var areasEl = document.getElementById('db-sync-areas')
+        if (areasEl) {
+          var labels = { kanban: 'areaKanban', todo: 'areaTodo', notes: 'areaNotes', ideas: 'areaIdeas' }
+          var nouns = { kanban: 'cards', todo: 'todoItems', notes: 'noteItems', ideas: 'ideaItems' }
+          var rows = ''
+          var list = st.areas || []
+          for (var i = 0; i < list.length; i++) {
+            var a = list[i]
+            var text = a.rows + ' ' + t(nouns[a.area])
+            if (a.pending > 0) text += ' · ' + fmt('waiting', { n: a.pending })
+            rows += '<div class="db-sync-area"><span class="db-sync-area-name">' + esc(t(labels[a.area])) + '</span><span class="muted">' + esc(text) + '</span></div>'
+          }
+          areasEl.innerHTML = rows
+        }
+        var heldEl = document.getElementById('db-sync-held')
+        if (heldEl) {
+          var held = st.pendingOps || []
+          heldEl.hidden = held.length === 0
+          listOps('db-sync-held-list', held, false)
+        }
+        var deadEl = document.getElementById('db-sync-dead')
+        if (deadEl) {
+          var dead = st.deadOps || []
+          deadEl.hidden = dead.length === 0
+          listOps('db-sync-dead-list', dead, true)
+        }
+        var confEl = document.getElementById('db-sync-conflicts')
+        if (confEl) {
+          var conflicts = st.conflicts || []
+          confEl.hidden = conflicts.length === 0
+          var ul = document.getElementById('db-sync-conflicts-list')
+          if (ul) {
+            var html = ''
+            for (var j = 0; j < conflicts.length; j++) {
+              var c = conflicts[j]
+              var label = (c.title ? c.title : c.entity + ' ' + c.entityId)
+              html += '<li class="db-sync-op"><span class="db-sync-op-name">' + esc(label) + '</span>' +
+                '<span class="muted small">' + esc(t('conflictDeleted')) + '</span>' +
+                '<span class="db-sync-op-actions">' +
+                '<button type="button" class="btn small" data-sync-conflict="restore" data-sync-conflict-id="' + c.id + '">' + esc(t('restore')) + '</button> ' +
+                '<button type="button" class="btn ghost small" data-sync-conflict="discard" data-sync-conflict-id="' + c.id + '">' + esc(t('discard')) + '</button>' +
+                '</span></li>'
+            }
+            ul.innerHTML = html
+          }
+        }
+      }, function () { /* the binding rejected (not wired) — the sections stay hidden */ })
+    }
+    // listOps paints one op list; withRetry adds the Retry button (the dead
+    // list's affordance — the row revives and ships immediately Go-side).
+    function listOps(id, ops, withRetry) {
+      var ul = document.getElementById(id)
+      if (!ul) return
+      var html = ''
+      for (var i = 0; i < ops.length; i++) {
+        var o = ops[i]
+        var label = o.entity + ' ' + o.entityId
+        var note = o.lastError ? o.lastError : ''
+        html += '<li class="db-sync-op"><span class="db-sync-op-name">' + esc(label) + '</span>' +
+          (note ? '<span class="muted small">' + esc(note) + '</span>' : '') +
+          (withRetry ? '<span class="db-sync-op-actions"><button type="button" class="btn small" data-sync-retry-op="' + o.seq + '">' + esc(t('retry')) + '</button></span>' : '') +
+          '</li>'
+      }
+      ul.innerHTML = html
+    }
+    // esc keeps server-shaped strings (titles, errors) out of the markup.
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+      })
+    }
+    // The sheet's actions (delegated): Retry revives a dead op (it ships
+    // immediately Go-side — one drain round); Restore-as-new re-creates the
+    // conflicted item from the local copy with a NEW id (the create enqueues
+    // and ships — the visible round runs so the user sees it land); Discard
+    // drops the local copy. Every action refreshes the sheet.
+    document.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-sync-retry-op], [data-sync-conflict]') : null
+      if (!btn) return
+      if (btn.hasAttribute('data-sync-retry-op')) {
+        var seq = parseInt(btn.getAttribute('data-sync-retry-op'), 10)
+        var m = resolveBoundMethod('RetryOutboxOp')
+        if (m) Promise.resolve(m(seq)).then(paintStatus, paintStatus)
+        return
+      }
+      var action = btn.getAttribute('data-sync-conflict')
+      var cid = parseInt(btn.getAttribute('data-sync-conflict-id'), 10)
+      var m2 = resolveBoundMethod('ResolveConflictAction')
+      if (!m2) return
+      btn.disabled = true
+      Promise.resolve(m2(cid, action)).then(function () {
+        paintStatus()
+        if (action === 'restore') {
+          // The restored item ships NOW: the visible round (the steps re-run
+          // and the panel names the upload — the user sees the restore land).
+          if (!syncing) {
+            needsReload = true
+            run()
+          }
+        }
+      }, function () { btn.disabled = false; paintStatus() })
     })
 
     // Live language flips (i18n.js owns html[lang]) — relabel the surfaces.
@@ -3809,6 +4126,110 @@ const DESKTOP_SYNC_CSS = `/* desktop-sync.css — the manual sync modal's step r
 .db-toolbar #db-settings-button .icon {
   inline-size: 1.15rem;
   block-size: 1.15rem;
+}
+
+/* S14 (spec §8.5) — THE QUIET STATUS LINE: "Everything is saved" / "N
+   change(s) waiting to send" / "Offline — changes are saved on this
+   computer". A muted, fixed-height span beside the sync actions: the row
+   slot is reserved (min-block-size matches the twin buttons) so text
+   changes NEVER shift the toolbar layout. Logical properties only — RTL
+   mirrors for free. */
+.db-sync-line {
+  display: inline-block;
+  min-block-size: 2.35rem;
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.25;
+  padding-inline: 0.5rem;
+  max-inline-size: 26ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* S14 (spec §8.5) — THE SYNC DETAILS (the sheet's data sections): the last
+   sync line, the per-area counts, the NAMED held ops, the dead ops with
+   their Retry, and the "Needs your attention" conflicts with Restore as
+   new / Discard. Quiet, muted, stackable under the step rows — the sheet
+   never competes with the round's choreography (it sits under the panel). */
+.db-sync-details {
+  display: grid;
+  gap: 0.6rem;
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--border);
+  text-align: start;
+}
+.db-sync-details[hidden] { display: none; }
+.db-sync-details-title {
+  font-size: 0.92rem;
+  margin: 0;
+}
+.db-sync-last {
+  margin: 0;
+}
+.db-sync-areas {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+.db-sync-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+.db-sync-area-name { font-weight: 600; }
+.db-sync-section {
+  display: grid;
+  gap: 0.35rem;
+}
+.db-sync-section[hidden] { display: none; }
+.db-sync-section-title {
+  font-size: 0.85rem;
+  margin: 0;
+  margin-block-start: 0.35rem;
+}
+.db-sync-ops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.db-sync-op {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+.db-sync-op-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.db-sync-op .muted {
+  flex: 1 1 12ch;
+  overflow-wrap: anywhere;
+}
+.db-sync-op-actions {
+  margin-inline-start: auto;
+  display: inline-flex;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+}
+.db-sync-op-actions .btn { block-size: auto; }
+
+/* The dead list's Retry + the conflict actions paint in the app's own
+   button grammar (base.css) — nothing new, just placement. Dark follows
+   the variables for free. */
+@media (prefers-reduced-motion: reduce) {
+  /* The sheet is static text — nothing moves; the guard is explicit for
+     parity with the modal's own reduced-motion rules. */
+  .db-sync-details * { animation: none !important; transition: none !important; }
 }
 `
 
@@ -6521,6 +6942,23 @@ function verifyDist(outDir, fileMap, src) {
   if (!shimJs.includes("EventsOn('hibana:upload-progress'")) problems.push('js/desktop-shim.js: the hibana:upload-progress listener is missing')
   if (!shimJs.includes('lengthComputable: true')) problems.push('js/desktop-shim.js: the synthetic progress event must be lengthComputable (the uploader gates on it)')
 
+  // (1g) THE S17b ISLAND MIGRATION (spec §6.2's own retirement — the hibanaFetch
+  // FETCH dispatch): the transport is a REAL same-origin fetch() through the asset
+  // chain (the router is the asset-server's Handler fallback), the bridge's Request
+  // dispatch RETIRED. The tripwires: the real dispatch + the buffered body + the
+  // forwarded signal/cache, the RETIRED bridge call (resolveBoundMethod('Request')
+  // must be gone — the XHR proxy's Upload use is the resolver's one remaining
+  // consumer), and the kept pre-check + response shape (the documented etag
+  // divergence: the header reads the REAL response, null when Lane C strips it).
+  if (!shimJs.includes('const res = await fetch(path, init)')) problems.push('js/desktop-shim.js: hibanaFetch must ride a REAL same-origin fetch (the S17b island migration — spec §6.2)')
+  if (!shimJs.includes('const text = await res.text()')) problems.push('js/desktop-shim.js: the response body must be buffered once (json()/text() stay multi-call — the bridge shape)')
+  if (!shimJs.includes('init.signal = opts.signal')) problems.push('js/desktop-shim.js: opts.signal must forward to the real fetch (the web abort/retry semantics are the real contract since S17b)')
+  if (!shimJs.includes("init.cache = opts.cache")) problems.push('js/desktop-shim.js: opts.cache must forward to the real fetch (the callers\' always-fresh contract)')
+  if (shimJs.includes("resolveBoundMethod('Request')")) problems.push('js/desktop-shim.js: the bridge Request dispatch must be RETIRED (S17b — the island rides the router\'s HTTP path)')
+  if (shimJs.includes('HibanaBridgeNotWired')) problems.push('js/desktop-shim.js: the fetch path has no bridge — the HibanaBridgeNotWired error class is gone (S17b)')
+  if (!shimJs.includes("ab.name = 'AbortError'")) problems.push('js/desktop-shim.js: the already-aborted pre-check must keep the exact AbortError shape')
+  if (!shimJs.includes('json: async () => JSON.parse(text)')) problems.push('js/desktop-shim.js: the fetch-shaped response contract must stay ({ok, status, headers.get(etag), json(), text()})')
+
   // (1c) THE S232 CONFIRM MODAL (the round's desktop-owned addition): the shim must
   // OWN window.hibana.confirm — the island's five S210 call sites (devboard.js's
   // task-editor delete + label merge + the new label delete, board-page.js's
@@ -6698,6 +7136,22 @@ function verifyDist(outDir, fileMap, src) {
   const syncJs = fileMap['js/desktop-sync.js'] || ''
   if (!syncJs.includes("resolveBoundMethod('SyncNow')")) problems.push('js/desktop-sync.js: the button must resolve the Go SyncNow binding at CLICK time (the v0.1.1 parse-time snapshot lesson)')
   if (!syncJs.includes("EventsOn('hibana:sync-progress'")) problems.push('js/desktop-sync.js: the hibana:sync-progress step relay listener is missing')
+
+  // S14 (spec §8.5 — the Sync sheet's data surface + the quiet line): the
+  // details section, the three bindings, the status line, and their styles
+  // must survive every regeneration (the PW-H lesson: URL probes prove pages
+  // work — element tripwires prove affordances EXIST).
+  for (const kept of ['id="db-sync-details"', 'id="db-sync-last"', 'id="db-sync-areas"', 'id="db-sync-held-list"', 'id="db-sync-dead-list"', 'id="db-sync-conflicts-list"', 'id="db-sync-line"']) {
+    if (!indexHtml.includes(kept)) problems.push('index.html: the S14 sheet element is missing: ' + kept)
+  }
+  const s14Js = fileMap['js/desktop-sync.js'] || ''
+  for (const needle of ["resolveBoundMethod('SyncStatus')", "resolveBoundMethod('RetryOutboxOp')", "resolveBoundMethod('ResolveConflictAction')", 'function paintStatus', 'updateLine', 'data-sync-retry-op', 'data-sync-conflict', "resolveBoundMethod('OutboxStatus')", 'hibana:outbox', 'function totalWaiting', 'function applyOutbox', 'function paintBadgeNodes']) {
+    if (!s14Js.includes(needle)) problems.push('js/desktop-sync.js: the S14 sheet wiring is missing: ' + needle)
+  }
+  const s14Css = fileMap['css/desktop-sync.css'] || ''
+  for (const needle of ['.db-sync-line', '.db-sync-details', '.db-sync-ops', 'prefers-reduced-motion']) {
+    if (!s14Css.includes(needle)) problems.push('css/desktop-sync.css: the S14 sheet styles are missing: ' + needle)
+  }
   if (!syncJs.includes('db-sync-btn-label')) problems.push('js/desktop-sync.js: the visible Sync label localization hook is missing (the v0.1.8 labeled-button ask)')
   if (!syncJs.includes('they will not vanish.')) problems.push('js/desktop-sync.js: the EN "will not vanish" success copy is missing')
   if (!syncJs.includes('از بین نمی')) problems.push('js/desktop-sync.js: the FA "will not vanish" success copy is missing')
@@ -6710,7 +7164,7 @@ function verifyDist(outDir, fileMap, src) {
   // the label and WRAP. The old 60%-cap ellipsis cut every fact mid-word.
   if (!syncCss.includes('grid-template-columns: auto 1fr')) problems.push('css/desktop-sync.css: the step row must be the mark + (label, note) grid (the v0.1.15 complete-facts fix)')
   if (!syncCss.includes('overflow-wrap: anywhere')) problems.push('css/desktop-sync.css: the step note must wrap anywhere (the v0.1.15 complete-facts fix — an email must never stretch or clip the card)')
-  if (syncCss.includes('text-overflow: ellipsis')) problems.push('css/desktop-sync.css: the step note must NEVER ellipsize (the v0.1.15 complete-facts fix — the facts are the proof)')
+  if (/\.db-sync-note[^}]*text-overflow: ellipsis/.test(syncCss.replace(/\s+/g, ' '))) problems.push('css/desktop-sync.css: the step note must NEVER ellipsize (the v0.1.15 complete-facts fix — the facts are the proof; the S14 quiet line is a capped chip and MAY)')
   if (!fs.existsSync(path.join(outDir, 'css/desktop-sync.css'))) problems.push('css/desktop-sync.css: missing from dist')
 
   // The v0.1.9 sign-out round (the owner ask: "It must also have option of logout
@@ -6816,8 +7270,8 @@ function verifyDist(outDir, fileMap, src) {
   if (!fs.existsSync(path.join(outDir, 'css/desktop-refresh.css'))) problems.push('css/desktop-refresh.css: missing from dist')
   if (!syncJs.includes('out.pulled > 0')) problems.push('js/desktop-sync.js: the v0.1.12 pulled count must drive the ok panel\'s updated-boards fact + the close-time reload')
   if (!syncJs.includes("addEventListener('close'")) problems.push('js/desktop-sync.js: the native close listener (Done/Esc) must carry the pulled-boards reload')
-  if (!syncJs.includes('updated from the cloud')) problems.push('js/desktop-sync.js: the EN pulled-boards fact is missing')
-  if (!syncJs.includes('از ابر هیبانا به‌روزرسانی')) problems.push('js/desktop-sync.js: the FA pulled-boards fact is missing')
+  if (!syncJs.includes('received from the cloud')) problems.push('js/desktop-sync.js: the EN pulled-changes fact is missing (S14 re-record: the delta counts ROWS)')
+  if (!syncJs.includes('از ابر هیبانا دریافت شد')) problems.push('js/desktop-sync.js: the FA pulled-changes fact is missing (S14 re-record: the delta counts ROWS)')
 
   // The v0.1.13 sound round (the owner ask: "I want some sound engineering,
   // some modern, futurist and low-key sounds. for this: 1. when you login.

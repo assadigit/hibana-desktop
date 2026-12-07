@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -703,4 +704,88 @@ func TestLogoutWithoutSessionStore(t *testing.T) {
 	if err != nil || !res.OK {
 		t.Fatalf("logout without a session store must resolve ok: %v %+v", err, res)
 	}
+}
+
+// ---------------------------------------------------------------- Lane B ----
+
+// fakeLocalRegistry is the Lane B seam's test double (the S15 local API
+// registry shape): it owns exactly GET /api/projects and answers a marked
+// body; every OTHER request falls through.
+type fakeLocalRegistry struct {
+	hits atomic.Int64
+}
+
+func (f *fakeLocalRegistry) Lookup(r *http.Request) (http.Handler, bool) {
+	if r.Method == http.MethodGet && r.URL.Path == "/api/projects" {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			f.hits.Add(1)
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("ETag", `W/"local"`)
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte(`{"projects":[],"served":"local"}`))
+		}), true
+	}
+	return nil, false
+}
+
+// TestRequestLaneBFirst proves the bridge consults the registry BEFORE the
+// network: an owned request is answered in-process (the live server is
+// NEVER touched), an unowned one rides the client exactly as before.
+func TestRequestLaneBFirst(t *testing.T) {
+	a, _ := newBridge(t)
+
+	// Without a registry: everything stays live (the pre-S15 behavior).
+	resp, err := a.Request("GET", "/api/projects", "")
+	if err != nil || resp.Status != 200 || !strings.Contains(resp.Body, `"ok":true`) {
+		t.Fatalf("no registry: %+v %v", resp, err)
+	}
+
+	// With the registry: the owned GET answers LOCALLY — the server behind
+	// newBridge would answer {"ok":true}; the marked body proves otherwise.
+	reg := &fakeLocalRegistry{}
+	a.SetLocalAPI(reg)
+	resp, err = a.Request("GET", "/api/projects?sort=recent", "")
+	if err != nil {
+		t.Fatalf("local read: %v", err)
+	}
+	if resp.Status != 200 || !strings.Contains(resp.Body, `"served":"local"`) {
+		t.Fatalf("the owned request must answer from the registry: %+v", resp)
+	}
+	if resp.ETag != `W/"local"` {
+		t.Fatalf("the local validator must ride the bridge response: %q", resp.ETag)
+	}
+	if reg.hits.Load() != 1 {
+		t.Fatalf("the registry handler ran %d times, want 1", reg.hits.Load())
+	}
+
+	// An UNOWNED request still rides the live client.
+	resp, err = a.Request("GET", "/api/tags", "")
+	if err != nil || resp.Status != 200 || !strings.Contains(resp.Body, `"ok":true`) {
+		t.Fatalf("the unowned request must ride the client: %+v %v", resp, err)
+	}
+	if reg.hits.Load() != 1 {
+		t.Fatalf("the registry must not have been consulted for /api/tags")
+	}
+
+	// A local 404 (the server's own error shape) flows to the island as a
+	// status result, exactly like a live 404 does.
+	a.SetLocalAPI(&laneB404Registry{})
+	resp, err = a.Request("GET", "/api/projects", "")
+	if err != nil || resp.Status != 404 || !strings.Contains(resp.Body, "not_found") {
+		t.Fatalf("the local error shape must flow as a status: %+v %v", resp, err)
+	}
+}
+
+// laneB404Registry owns /api/projects and answers the server's 404 shape.
+type laneB404Registry struct{}
+
+func (l *laneB404Registry) Lookup(r *http.Request) (http.Handler, bool) {
+	if r.Method == http.MethodGet && r.URL.Path == "/api/projects" {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write([]byte(`{"error":"not_found"}`))
+		}), true
+	}
+	return nil, false
 }

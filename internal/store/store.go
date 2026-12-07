@@ -27,6 +27,11 @@ const gracePeriod = 7 * 24 * time.Hour
 // fixed-width, string-comparable shape.
 func nowISO() string { return time.Now().UTC().Format(isoLayout) }
 
+// NowISO is nowISO exported — the Lane B write handlers stamp with the same
+// canonical layout the mirror's writers use (the rebase rule compares these
+// strings lexicographically; a forked format would fork the comparison).
+func NowISO() string { return nowISO() }
+
 // Store is an open SQLite mirror. It is safe for concurrent use: reads go
 // through the database/sql pool (WAL lets readers run beside the writer) and all
 // writes are serialized by one mutex — modernc.org/sqlite allows a single writer
@@ -58,6 +63,13 @@ func Open(path string) (*Store, error) {
 	}
 	s := &Store{db: db}
 	if err := s.migrate(context.Background()); err != nil {
+		db.Close()
+		return nil, err
+	}
+	// The outbox crash sweep (S13): a row left 'inflight' by a killed process
+	// has an unknown outcome — replaying is safe now (idempotent creates, the
+	// S05 server contract), so boot requeues every one back to 'pending'.
+	if _, err := s.RequeueInflight(context.Background()); err != nil {
 		db.Close()
 		return nil, err
 	}

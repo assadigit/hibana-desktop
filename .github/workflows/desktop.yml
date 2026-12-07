@@ -28,6 +28,15 @@ env:
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
   WEB_REF: 53315f85          # the island pin (must match scripts/sync-island.mjs) — the S278 MCP v2 Phase-6 close ritual (web v0.4.1.65, byte-identical island to the S276 pin)
   WEB_VERSION: "0.4.1.65"   # the pin's package version (Release notes carry BOTH)
+  # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin.
+  # The island pin (53315f85/v0.4.1.65) PREDATES the desktop-sync server
+  # contract (the S04-S06 work merged at 5f3e9f14: idempotent client-id
+  # creates, sync_tombstones, GET /api/sync/changes). The outbox drain talks
+  # to the LIVE server shape, so its §14.3 scenario harness boots
+  # hibana-source at the deployed generation instead. Moves at the same
+  # deliberate re-pin ritual as WEB_REF (S13 pinned it at main cae1f1f6 =
+  # the OTP release v0.4.1.66, the version the scenarios were proven on).
+  SYNC_REF: cae1f1f6
 
 jobs:
   build:
@@ -321,7 +330,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35   # S18: the S10 battery + the airplane E2E round + two localnode boots
     steps:
       - uses: actions/checkout@v7
 
@@ -359,6 +368,41 @@ jobs:
           HIBANA_S10_SRC: ${{ runner.temp }}/hibana-source
           HIBANA_S10_OUT: ${{ runner.temp }}/probe-online-out
 
+      # S18 (spec §15A row S18 + §14.4 at the R2 gate): THE AIRPLANE-MODE E2E
+      # ROUND — the Kanban offline story through the REAL chain (localnode +
+      # the router + Lane B + the engine + the bridge + the sync loop) with
+      # the server killed mid-flight: the offline writes, the badges + the
+      # count + the quiet line + the Sync sheet, the offline banner on a
+      # gateway page, the reconnect drain, the 401 card + re-login resume,
+      # the 5xx dead-letter + Retry, and the FA/RTL pass. The R2 checklist's
+      # first box's own lane.
+      # THE SERVER PIN: SYNC_REF, not the lane's island pin — the E2E drives
+      # the sync ENGINE (the drain's idempotent creates, the delta endpoint)
+      # against the contract generation (the sync-scenarios lane's own pin).
+      # The island BYTES still ride the committed frontend/dist (production's
+      # own pairing: the pinned island pages against the live, newer server).
+      - name: Clone hibana-source at the sync-contract pin for the S18 E2E
+        run: |
+          git clone --quiet https://github.com/assadigit/hibana-source.git "$RUNNER_TEMP/hibana-source-sync"
+          git -C "$RUNNER_TEMP/hibana-source-sync" checkout --quiet "$SYNC_REF"
+          cd "$RUNNER_TEMP/hibana-source-sync" && bun install --frozen-lockfile
+
+      - name: The S18 airplane-mode E2E round (Playwright through the full offline chain)
+        run: go test -run '^TestS18AirplaneE2E$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_S18_PROBE: "1"
+          HIBANA_S18_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_S18_OUT: ${{ runner.temp }}/probe-airplane-out
+
+      - name: The S18 airplane E2E artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s18-airplane-evidence
+          path: ${{ runner.temp }}/probe-airplane-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Probe artifacts (results + screenshots)
         if: always()
         uses: actions/upload-artifact@v4
@@ -367,6 +411,53 @@ jobs:
           path: ${{ runner.temp }}/probe-online-out/
           retention-days: 7
           if-no-files-found: ignore
+
+  # S13 (spec §15A S13 + §14.3): THE SYNC-SCENARIO LANE — the outbox drain's
+  # exit checks against the LOCAL REAL SERVER: scripts/localnode boots
+  # hibana-source (plain Node, temp SQLite, seeded fixture user) at the
+  # SYNC-CONTRACT pin (SYNC_REF, NOT the island pin — the island predates the
+  # S04-S06 server contract; see the env block), and the gated Go harness
+  # (internal/sync TestS13SyncScenarios) drives the real engine through a
+  # fault-injecting proxy in front of it: scenario 4 (kill-after-commit →
+  # idempotent replay → exactly one row), scenario 10 (401 mid-drain →
+  # re-login → resume, nothing dropped), scenario 11 (429 next-window + 5xx
+  # dead-letter after 5 + Retry revive). Later scenarios join the same
+  # harness as their sessions land (S14: 1/3/5/6/7/13; S18: 2; S25: 9).
+  sync-scenarios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod   # honors the toolchain pin
+          cache: true
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24          # localnode's node:sqlite + engines floor
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      # The sync-contract generation (SYNC_REF): idempotent creates +
+      # tombstones + the delta endpoint. The island lanes keep WEB_REF.
+      - name: Clone hibana-source at the sync-contract pin
+        run: |
+          git clone --quiet https://github.com/assadigit/hibana-source.git "$RUNNER_TEMP/hibana-source"
+          git -C "$RUNNER_TEMP/hibana-source" checkout --quiet "$SYNC_REF"
+
+      - name: Frozen deps
+        run: bun install --frozen-lockfile
+        working-directory: ${{ runner.temp }}/hibana-source
+
+      - name: The S13+S14+S18 sync scenarios + the S15/S16/S17 differential batteries (4, 10, 11 — the drain; 1, 3, 5, 6, 7, 13 — the delta pull, conflicts, fallback; 2 — the S18 restart mid-way, the RequeueInflight sweep; the Lane B kanban reads + chrome vs the same server; the KANBAN WRITES live vs outbox+drain, the server state read back; the S17 REST FAMILIES live vs outbox+drain — sprints/strategies/categories/archives/screenshots/projects)
+        run: |
+          go test -run '^TestS13SyncScenarios$|^TestS14SyncScenarios$|^TestS18SyncScenarios$' ./internal/sync -v -count=1 -timeout 15m
+          go test -run '^TestS15DifferentialKanban$|^TestS16DifferentialWrites$|^TestS17DifferentialRest$' ./internal/localapi -v -count=1 -timeout 20m
+        env:
+          HIBANA_S13_SCENARIOS: "1"
+          HIBANA_S13_SRC: ${{ runner.temp }}/hibana-source
 
   # Tag-driven release (v0.x.y-desktop tags → both artifacts + checksums +
   # notes carrying BOTH versions — desktop semver + embedded web ref, WPP §7.5).

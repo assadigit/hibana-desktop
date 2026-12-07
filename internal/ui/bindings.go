@@ -35,6 +35,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -134,12 +135,24 @@ type API struct {
 	// emit so the live document flips without a reload). See theme.go.
 	theme themeState
 
+	// LANE B (S15): the local API registry — the SAME Lookup the router
+	// consults. When it owns a request (the kanban reads on a warm mirror,
+	// the cached chrome trio), Request answers from the mirror IN-PROCESS
+	// (local-first: the island's board render never waits on the network);
+	// anything else rides the live client exactly as before. nil = no
+	// registry wired (tests, or the mirror failed to open) — everything
+	// stays live.
+	local LocalLookup
+
 	// THE MANUAL SYNC ROUND (S217 — v0.1.6): single-flight state + the two
 	// hooks (runner + transition relay). See sync.go.
 	syncMu   sync.Mutex
 	syncBusy atomic.Bool
 	syncRun  func(ctx context.Context, emit hibanasync.Emit) (hibanasync.RoundOutcome, error)
 	syncEmit func(step, state, detail string)
+	// S14: the sheet's engine (SyncStatus / RetryOutboxOp /
+	// ResolveConflictAction ride it — one engine, one truth). See sync.go.
+	syncEngine *hibanasync.Engine
 
 	// THE UPLOAD ROUND (guide §5.4 — the M4 ask, the owner's dogfood:
 	// "it doesn't show whether it was successful or not"): the progress
@@ -198,6 +211,16 @@ func New(c *api.Client, version, webRef string) *API {
 // shell; auth.MemStore in tests). Optional: without it Login works but the
 // session dies with the process.
 func (a *API) SetSessionStore(s auth.Store) { a.store = s }
+
+// LocalLookup is the Lane B seam the bridge consults (the router's own
+// LocalAPI shape — one registry, two dispatch points).
+type LocalLookup interface {
+	Lookup(r *http.Request) (http.Handler, bool)
+}
+
+// SetLocalAPI wires the Lane B registry (internal/localapi over the
+// mirror). Optional: nil keeps every island call live.
+func (a *API) SetLocalAPI(l LocalLookup) { a.local = l }
 
 // SetOnLogin wires the post-login hook (the shell kicks a fresh sync round
 // so the mirror fills immediately). Runs after the auth state flips and the
@@ -568,11 +591,14 @@ func (a *API) AppInfo() AppInfo {
 	return AppInfo{Version: a.version, WebRef: a.webRef}
 }
 
-// Request is the ONE transport method the island calls (window.hibanaFetch →
-// window.gohibana.api.Request). It executes an API call with the Go-side
-// session/Origin machinery and returns the wire result. Validation failures
-// return a Go error — Wails surfaces it as a rejected JS promise, which the
-// shim converts to a thrown error exactly like a failed fetch.
+// Request is the in-process transport binding the island's hibanaFetch rode
+// BEFORE the S17b island migration (window.hibanaFetch → window.gohibana.api.
+// Request — retired: the island rides the router's same-origin HTTP path now,
+// spec §6.2's own retirement). The binding STAYS: it executes an API call with
+// the Go-side session/Origin machinery and returns the wire result (its own
+// tests + any legacy caller). Validation failures return a Go error — Wails
+// surfaces it as a rejected JS promise, which the old shim converted to a
+// thrown error exactly like a failed fetch.
 //
 // THE INTERACTIVE TRANSPORT IS ALWAYS FRESH (the S215 dogfood lesson): the
 // bridge shares ONE client with the pull engine, whose §8 cheap-poll seeds
@@ -603,6 +629,33 @@ func (a *API) Request(method, path, body string) (BridgeResponse, error) {
 	var bodyBytes []byte
 	if body != "" {
 		bodyBytes = []byte(body)
+	}
+	// LANE B FIRST (S15): one registry, the same Lookup the router consults.
+	// A local hit answers from the mirror in-process — the response shape is
+	// the server's exact JSON by differential contract, so the island's
+	// parsing (and its err.status branching) keeps working unchanged. The
+	// shim never sends HX-Request or q= on the kanban reads, and the
+	// registry's ownership rules mirror that (see internal/localapi).
+	if a.local != nil {
+		// http.NewRequest splits a "path?query" string itself — the
+		// island passes the query inside the path argument.
+		req, rerr := http.NewRequest(method, path, nil)
+		if rerr == nil {
+			if h, ok := a.local.Lookup(req); ok {
+				rec := httptest.NewRecorder()
+				h.ServeHTTP(rec, req)
+				if rec.Code == http.StatusOK {
+					return BridgeResponse{
+						Status: rec.Code,
+						Body:   rec.Body.String(),
+						ETag:   rec.Header().Get("ETag"),
+					}, nil
+				}
+				// A local non-200 is the server's own error shape (the
+				// 404s the island already branches on) — surface it.
+				return BridgeResponse{Status: rec.Code, Body: rec.Body.String()}, nil
+			}
+		}
 	}
 	resp, err := a.client.RequestFresh(context.Background(), method, path, bodyBytes)
 	if err == nil {

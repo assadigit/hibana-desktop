@@ -329,8 +329,8 @@ func TestOutboxFIFOAttemptsDrop(t *testing.T) {
 	}
 
 	for i, op := range []string{"create_task", "patch_task", "delete_task"} {
-		if err := s.Enqueue(ctx, op, "dev_task", fmt.Sprintf("id-%d", i+1), `{"x":1}`, "ik-"+op); err != nil {
-			t.Fatalf("Enqueue %s: %v", op, err)
+		if err := s.EnqueueOutbox(ctx, OutboxOp{Op: op, Entity: "dev_task", EntityID: fmt.Sprintf("id-%d", i+1), Payload: `{"x":1}`, ClientID: "ik-" + op}); err != nil {
+			t.Fatalf("EnqueueOutbox %s: %v", op, err)
 		}
 	}
 
@@ -339,11 +339,17 @@ func TestOutboxFIFOAttemptsDrop(t *testing.T) {
 	if err != nil || !ok {
 		t.Fatalf("NextOutbox #1 = (%v, %v, %v)", e, ok, err)
 	}
-	if e.Seq != 1 || e.Op != "create_task" || e.Entity != "dev_task" || e.ID != "id-1" {
+	if e.Seq != 1 || e.Op != "create_task" || e.Entity != "dev_task" || e.EntityID != "id-1" {
 		t.Fatalf("entry #1 = %+v, want seq 1 create_task dev_task id-1", e)
 	}
-	if e.IdempotencyKey == nil || *e.IdempotencyKey != "ik-create_task" {
-		t.Fatalf("idempotency key = %v, want ik-create_task", e.IdempotencyKey)
+	if e.ClientID == nil || *e.ClientID != "ik-create_task" {
+		t.Fatalf("client id = %v, want ik-create_task", e.ClientID)
+	}
+	if e.BaseUpdatedAt != nil {
+		t.Fatalf("base_updated_at = %v, want nil on this entry", e.BaseUpdatedAt)
+	}
+	if e.State != "pending" {
+		t.Fatalf("state = %q, want pending", e.State)
 	}
 	if e.Attempts != 0 || e.LastError != nil {
 		t.Fatalf("fresh entry has attempts=%d lastError=%v, want 0/nil", e.Attempts, e.LastError)
@@ -392,9 +398,9 @@ func TestOutboxFIFOAttemptsDrop(t *testing.T) {
 	}
 
 	// Enqueue after a drop keeps minting seqs FIFO-style; an empty
-	// idempotency key stores NULL.
-	if err := s.Enqueue(ctx, "upload_shot", "screenshot", "sh-1", `{"b64":"…"}`, ""); err != nil {
-		t.Fatalf("Enqueue shot: %v", err)
+	// client id stores NULL.
+	if err := s.EnqueueOutbox(ctx, OutboxOp{Op: "upload_shot", Entity: "screenshot", EntityID: "sh-1", Payload: `{"b64":"…"}`}); err != nil {
+		t.Fatalf("EnqueueOutbox shot: %v", err)
 	}
 	e5, _, err := s.NextOutbox(ctx)
 	if err != nil {
@@ -418,8 +424,8 @@ func TestOutboxFIFOAttemptsDrop(t *testing.T) {
 	// Dead-letter shape: an entry that keeps failing stays queued with
 	// attempts ≥ OutboxMaxAttempts and last_error set — still visible to
 	// NextOutbox (and OutboxLen) until the engine decides to drop it.
-	if err := s.Enqueue(ctx, "patch_task", "dev_task", "id-9", `{}`, "ik-9"); err != nil {
-		t.Fatalf("Enqueue doomed: %v", err)
+	if err := s.EnqueueOutbox(ctx, OutboxOp{Op: "patch_task", Entity: "dev_task", EntityID: "id-9", Payload: `{}`, ClientID: "ik-9"}); err != nil {
+		t.Fatalf("EnqueueOutbox doomed: %v", err)
 	}
 	doomed, ok, err := s.NextOutbox(ctx)
 	if err != nil || !ok {
@@ -817,7 +823,7 @@ func TestResetAccount(t *testing.T) {
 	if err := s.ReplaceBoard(ctx, pid, p, tasks[1:2], sprints, cats, tags, nil, projCats, nil, nil); err != nil {
 		t.Fatalf("ReplaceBoard shrink: %v", err)
 	}
-	if err := s.Enqueue(ctx, "create", "task", "t-z", `{"title":"Z"}`, ""); err != nil {
+	if err := s.EnqueueOutbox(ctx, OutboxOp{Op: "create", Entity: "task", EntityID: "t-z", Payload: `{"title":"Z"}`}); err != nil {
 		t.Fatalf("Enqueue: %v", err)
 	}
 	for k, v := range map[string]string{
