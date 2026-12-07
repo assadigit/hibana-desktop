@@ -216,6 +216,15 @@ boots the contract generation).
 Still open from the §14.3 list: scenario 9 (the media lane, S25),
 scenario 12 (scale, S29).
 
+S19's note (the To-do reads' lane): the sadhana family's four READS are
+now Lane B (the board JSON + the archive JSON + the focus/rename
+fragments — the me-cache ctx, decision 80); the To-do sync scenarios
+(2-8) stay S20/S21's own — the WRITES + the outbox entities build on the
+reads' ownership frame, and the recurrence parity test is S21's. The
+chrome trio now captures on login + every cadence round (decision 82 —
+the probe's find; the me cache is the ctx source, so its freshness is
+now the To-do lane's own contract).
+
 ~~The outbox drain rules (§8.3)~~ — **done, S13**: the drain's state vocabulary,
 status rules, coalescing and backoff live in `internal/sync/outbox.go` +
 `internal/store/outbox_v2.go` (the exit checks: scenarios 4, 10, 11 green on the

@@ -1136,3 +1136,55 @@ navigation-tolerant (the language event's own reload races the resolution;
 the PATCH itself landed). The ladder: v0.1.70 (the R2 release) → v0.1.71
 (the belt) → v0.1.72 (the widened purge) → v0.1.73 (the tolerance) — CI green
 at every head, releases/latest = v0.1.73-desktop with all three assets.
+
+## Session S19 — TO-DO PART 1: the sadhana bundle + the To-do Lane B reads (2026-12-07)
+
+Session S19 of the desktop port (spec §15A row S19). The package: the
+sadhana.html bundling (the island pin's re-pin to cae1f1f6), the four
+Lane B reads (the board JSON, the archive JSON, the focus fragment, the
+rename fragment), the differential battery, and the offline page probe —
+all green locally (twice consecutively for the battery + the probe) + the
+CI lanes wired. hibana-source READ-ONLY all session (no server bug found
+— the one real bug was desktop-side: the chrome-capture gap).
+
+## What happened
+
+1. Health check: CI green at the inherited head 5049012 (run 47894732003);
+   vet linux+windows; -race 14 packages; the island checksum gate (58 files
+   @ 53315f85); the Go SDK + bun + pw-browsers re-provisioned (/tmp wiped).
+2. THE BUNDLE: sync-island.mjs's S19 ops — the strip set (the web chrome +
+   the PWA chrome + the FAB stack + the 19 shared sheets → the ONE
+   board-bundle.css), the desktop-owned chain (theme→shim→audio→login +
+   the gate + the Kanban back link), the page's own 4 files, TWO
+   boot-contract seams (the login redirect + the theme clobber), the
+   verifyDist drift gates (the banned list + the kept marks + the asset
+   drift gate + the 10-fetch tripwire). The pin moved to cae1f1f6 (the
+   measured drift: the i18n trio only — every seam patch held; the S267
+   dict patch dropped out; the twins moved together). The serving lanes:
+   ui.SadhanaMiddleware + the router's /to-do-list dispatch.
+3. THE READS: sadhana.go + sadhana_render.go + sadhana_fragments.go — the
+   board JSON (loadAll verbatim), the archive JSON, the focusZone
+   fragment (the full render stack ported string-for-string incl. the
+   repo's own Jalali chain + the Intl noteDate port), the rename form;
+   the ownership laws (decision 80); the htmx arms deliberately unowned.
+4. THE BATTERY: TestS19DifferentialTodo — the JSON arms deep-compared
+   (the SETS rule, decision 81), the fragments BYTE-EXACT q1-4, the FA arm,
+   the 400 arms, the htmx + cold fall-through arms; the S15 fall-through
+   re-pointed to /api/settings. Green twice consecutively + -race on the
+   whole package; the CI sync-scenarios lane wired.
+5. THE PROBE: TestS19TodoProbe + probe-todo.mjs (16 checks) — the login
+   gate, the quadrants through the real chain, THE OFFLINE RELOAD (the
+   server dead — the offline screenshot BYTE-IDENTICAL to the online one
+   by md5), the archive overlay offline, the FA/RTL + dark passes, zero
+   page errors. THE REAL FIND: the chrome me-cache never landed after
+   login (RefreshChrome's only live caller was the manual SyncRound) —
+   fixed in main.go (the login + the cadence round capture the trio;
+   decision 82).
+6. Docs: PARITY rows 97/276/278/279/285 ticked; RECON §22; SYNC §7; the
+   S19 PROGRESS row + decisions 80-82 + the header; the S20 next-session
+   prompt.
+
+VERIFIED: vet linux+windows + go test -race ALL GREEN at the final tree;
+the S19 battery + the probe green twice consecutively locally; the island
+checksum gate 63 files @ cae1f1f6. CI at the pushed head (the sync-scenarios
+lane + the probe lane wired with the S19 rows).

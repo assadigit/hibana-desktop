@@ -1350,12 +1350,115 @@ the gateway boundary; TestStaleKeepAliveRetry pins the two-generation
 same-port shape). The general law: any client that holds a keep-alive pool
 across an upstream outage needs a replay belt for idempotent requests —
 Go's transport's own retry covers only errors-before-first-byte.
+## §22. The S19 To-do facts (the pin's move, the fragment port, the chrome-capture gap the probe caught)
+
+### 22.1 THE PIN MOVED ONTO THE SYNC-CONTRACT GENERATION — the island pin and SYNC_REF now coincide
+
+The S19 re-pin moved the island 53315f85/v0.4.1.65 → cae1f1f6/v0.4.1.66
+(the S285 OTP password-recovery release). The drifted bytes under the two
+pins were measured before the move: the i18n trio (i18n-en v119 + the 5
+auth.recover* keys, i18n v172 with the lazy i18n-fa v113 injector literal,
+i18n-fa v113) + the page <script> tags that reference them (board/sprint/
+sadhana — 2 lines each) + recover.html + sw.js (neither island-pinned);
+devboard.js/board-page.js/sprint-page.js are byte-identical across the
+pins, so every SEAM_PATCHES held unchanged. The S267 settings.copyCode
+dict patch dropped out naturally — the v119 dictionary carries the key
+(the patch's own idempotent branch). FIRST: the two pins now coincide —
+the island rides the same generation the sync lanes prove against; the
+SYNC_REF name + its own ritual stay so a future island re-pin that
+outpaces the verified contract generation stays a deliberate move, never
+a silent drift.
+
+### 22.2 THE SADHANA EMBED — the native-fetch page and its TWO boot-contract seams
+
+sadhana-page.js speaks NATIVE fetch() at 10 sites (its api() helper + 9
+direct) — a native Response contract, unlike devboard.js's bridge-shaped
+call sites. Since S17b a same-origin fetch('/api/…') from an island page
+reaches the ROUTER, so NO transport seam patches were needed — the native
+contract IS the transport (the verifyDist gate pins the 10-site count as
+the tripwire). TWO boot-contract seams patch the copies: the unauthed-boot
+`location.href='/login.html'` redirect neutralized (the island's own
+login gate owns the unauthed boot — a navigation would hand the login to
+the online-only gateway page and bypass the gate entirely), and the
+init-time `applyTheme(PREFS.theme==='claude-dark')` neutralized (it reads
+the WEB's localStorage key + the OS-scheme fallback and would CLOBBER
+desktop-theme.js's pre-paint — the Go meta row is the one source of
+truth). The FAB capture stack is stripped (its handlers live in the
+stripped app.js — dead chrome; the desktop's own capture affordances land
+at S27/S28), as is the inline localStorage theme script, the PWA chrome
+(favicon.ico/manifest/theme-color), and the 19 shared sheet links (the
+ONE board-bundle.css insert — sadhana-board.css stays the page's own LAST
+sheet, the web page's own cascade).
+
+### 22.3 THE FRAGMENT PORT — the byte-exact grammar and the two non-trivial ports
+
+The focus + rename fragments are BYTE-EXACT against the server (the
+battery's rule 6). The byte-parity grammar the port had to learn: JS
+template conditionals leave their LITERAL spaces behind when the arm is
+empty — `class="task-status-dot status-${tone} ${isCurrent?'is-current':''}"`
+renders `status-info ` (a trailing space) and the presets render
+`value="tom"  hidden` (two). The empty-string interpolation points are
+byte contracts, not noise. The two non-trivial ports: the Jalali
+conversion — the FIRST port attempt used a different formulation of the
+algorithm (the `days := 355666 + 365*gy…` arithmetic) and produced 17 دی
+for a 16 آذر date; the fix was porting the REPO'S OWN jalCal/g2d/d2g/d2j
+chain verbatim (the parity source is always the repo's own file, not the
+algorithm family it came from). And noteDate — the Intl.DateTimeFormat
+port (en-US "Dec 7, 2026, 8:18 PM" / fa-IR "۱۶ آذر ۱۴۰۵، ۲۰:۱۸" with
+the Persian calendar + digits; the unknown-zone constructor throw → the
+ISO-slice catch arm preserved).
+
+### 22.4 THE BATTERY'S SETS RULE — the ORDER-BY-less scan's rowid artifact
+
+GET /api/sadhana's tasks-by-quadrant arrays have NO ORDER BY in the
+server (quadrants.ts iterates loadAll's `SELECT *` directly), so the wire
+order is SQLite's rowid scan artifact — NOT derivable from the mirror's
+delta-apply order. The page's own renderer sorts (pinned → position,
+sadhana-page.js:553-558), so the wire order is not a contract: the
+battery normalizes those arrays (and only those) to id-sorted SETS — the
+documented extension of the normalizer's rule 4. Every other array stays
+ordered (the updates window is created_at DESC, id DESC; the archive's
+cleared list is cleared_at DESC).
+
+### 22.5 THE CHROME-CAPTURE GAP the probe caught — the me cache never landed after login
+
+The probe's offline phase served 503s: the Lane B ownership gate read
+meCache:false. Root cause: RefreshChrome's only live caller was SyncRound
+(the manual Sync button) — the post-login pull and the cadence loop never
+captured the chrome trio, so the me cache stayed EMPTY until the first
+manual Sync. Pre-S19 this was invisible (the Kanban reads gate only on
+MirrorWarm); the To-do family's render ctx gates on the me cache too (the
+lang/tz source), so the To-do page offline right after login answered the
+server's 503 instead of the mirror. THE FIX (desktop-side; hibana-source
+untouched): main.go's SetOnLogin captures the trio after the pull, and
+the syncLoop's cadence round refreshes it (SyncRound's own tail — three
+best-effort GETs; a failed capture keeps the old copy by the doctrine).
+The diagnosis path — the harness's /mirror-state route + the probe's
+mirror-state diagnostic line — is the pattern for the next offline story
+whose first question is always "what does the ownership gate read?".
+
+### 22.6 THE BOUNDARIES THIS SESSION RECORDS (S20/S21 build on them)
+
+- The board route's server-side resetDueRecurring side effect is S21's
+  port (spec row S21: "recurrence port and its parity test"); S19's reads
+  serve the mirror as-is. The fixtures never trigger a due reset (no
+  completed recurring task), so the battery's shapes stay honest — the
+  recurrence rows land with S21's own parity test.
+- The To-do WRITES (tasks/quadrants/journal/updates/recur-history) are
+  S20's package — the reads' ownership rules (decision 80) are the frame
+  the writes plug into.
+- The sadhana page's own language follows the me cache (the chrome trio's
+  round freshness) — the html tag + the data-i18n labels flip live off
+  the Go pref (the stamping + __hibanaMe), the inline dictionary + the
+  board JSON's lang field settle at the next round (the SyncNow drove it
+  in the probe). The chrome-cache freshness model, documented once here.
 
 ## Next sections
 
-§21 is whatever S18's release-gate R2 surface raises. §9 fed S08's F1
+§23 is whatever S20's To-do-writes surface raises. §9 fed S08's F1
 build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded
 S10's; §13 recorded S11's; §14 recorded S12's; §15 recorded S13's;
 §16 recorded S14's; §17 recorded S15's; §18 recorded S16's; §19
-recorded S17's; §20 recorded S17b's.
+recorded S17's; §20 recorded S17b's; §21 recorded S18's; §22 recorded
+S19's.
 

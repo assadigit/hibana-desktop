@@ -94,7 +94,7 @@ offline endpoint families wait for their own sessions.
 |---|---|---|---|
 | GET /app | AUTH/ONLINE | The authenticated shell → Dashboard (requireAuth + assets). | probe-online:dashboard |
 | GET /kanban | OFFLINE | The bundled board entry (requireAuth-gated, loginNext preserved). | offline probe (S18) |
-| GET /to-do-list | OFFLINE | The bundled to-do board (sadhana.html). | offline probe (S19) |
+| GET /to-do-list | OFFLINE | The bundled to-do board (sadhana.html). | Done (S19: TestS19TodoProbe — the page through the REAL chain: the island's document lane (/to-do-list + /to-do-list.html + /sadhana.html aliases, the ui.SadhanaMiddleware + the Lane A dispatch), the login gate round-trip, the quadrants through the real chain, THE OFFLINE RELOAD with the server DEAD (the island doc + the mirror-served board — the offline screenshot BYTE-IDENTICAL to the online one), the archive overlay offline, the FA/RTL + dark passes; green twice-consecutively locally + the CI probe lane) |
 | GET /signup · /confirm | ONLINE | Signup + confirmation pages through the gateway. | probe-online:signup |
 | GET /register · /verify · /register.html · /verify.html | n/a | 301 redirects to /signup · /confirm (kept for old links). | — |
 | GET /timeline · /timeline.html | n/a | 301 redirect to /reports.html (activity merged into Reports). | — |
@@ -273,16 +273,16 @@ offline endpoint families wait for their own sessions.
 | GET | /api/reports/activity | src/routes/reports.ts:134 | ONLINE | gateway (Lane D) | probe-online:reports | Done (S10: the reports page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
 | GET | /api/reports/heatmap | src/routes/reports.ts:188 | ONLINE | gateway (Lane D) | probe-online:reports | Done (S10: the reports page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
 | GET | /api/reports/summary | src/routes/reports.ts:48 | ONLINE | gateway (Lane D) | probe-online:reports | Done (S10: the reports page family live through the real gateway chain; this endpoint rides the same Lane C/D transport proven byte-exact by the S07/S08 batteries — bodies, multipart, Origin, Set-Cookie, streaming) |
-| GET | /api/sadhana | src/routes/sadhana/quadrants.ts:25 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Not started |
+| GET | /api/sadhana | src/routes/sadhana/quadrants.ts:25 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Done (S19: TestS19DifferentialTodo — the S15 harness against the real localnode at SYNC_REF, green twice-consecutively locally + on the CI sync-scenarios lane) — the JSON arm: the whole-board payload deep-compared (objects unordered, the tasks-by-quadrant SETS rule — the documented normalizer extension); the htmx zone arm deliberately NOT owned (the S15 htmx-arm law) |
 | DELETE | /api/sadhana/archive | src/routes/sadhana/archive.ts:26 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Not started |
-| GET | /api/sadhana/archive | src/routes/sadhana/archive.ts:47 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Not started |
-| GET | /api/sadhana/focus/:q | src/routes/sadhana/quadrants.ts:212 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Not started |
+| GET | /api/sadhana/archive | src/routes/sadhana/archive.ts:47 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Done (S19: TestS19DifferentialTodo — the S15 harness against the real localnode at SYNC_REF, green twice-consecutively locally + on the CI sync-scenarios lane) — the JSON arm: the totals + the counts + the cleared list + the recurring log; the page's offline archive overlay proven in TestS19TodoProbe |
+| GET | /api/sadhana/focus/:q | src/routes/sadhana/quadrants.ts:212 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Done (S19: TestS19DifferentialTodo — the S15 harness against the real localnode at SYNC_REF, green twice-consecutively locally + on the CI sync-scenarios lane) — the focusZone fragment BYTE-EXACT (the render stack ported string-for-string incl. the repo's own Jalali conversion + the Intl noteDate port), q1-4 + the FA arm |
 | DELETE | /api/sadhana/notes/:id | src/routes/sadhana/notes.ts:82 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Not started |
 | PATCH | /api/sadhana/quadrants/:q | src/routes/sadhana/quadrants.ts:158 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Not started |
 | POST | /api/sadhana/quadrants/:q | src/routes/sadhana/quadrants.ts:136 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Not started |
 | POST | /api/sadhana/quadrants/reorder | src/routes/sadhana/quadrants.ts:117 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Not started |
 | DELETE | /api/sadhana/recur-history/:taskId | src/routes/sadhana/tasks.ts:286 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Not started |
-| GET | /api/sadhana/rename/:q | src/routes/sadhana/quadrants.ts:95 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Not started |
+| GET | /api/sadhana/rename/:q | src/routes/sadhana/quadrants.ts:95 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Done (S19: TestS19DifferentialTodo — the S15 harness against the real localnode at SYNC_REF, green twice-consecutively locally + on the CI sync-scenarios lane) — the rename form fragment BYTE-EXACT (the quadrant metadata read), q1-4 + the FA arm + the 400 arms |
 | POST | /api/sadhana/tasks | src/routes/sadhana/tasks.ts:25 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Not started |
 | DELETE | /api/sadhana/tasks/:id | src/routes/sadhana/tasks.ts:213 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Not started |
 | PATCH | /api/sadhana/tasks/:id | src/routes/sadhana/tasks.ts:76 | OFFLINE | localapi · todo | diff:todo (S19/S20/S21) | Not started |
