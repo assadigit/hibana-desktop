@@ -522,7 +522,7 @@ func TestSyncOnceTombstonesGoneProjects(t *testing.T) {
 
 func TestRefreshProjectsMirrorsFullRows(t *testing.T) {
         f := newSyncFake()
-        f.bodies["/api/projects"] = `{"projects":[{"id":"p1","user_id":"u1","title":"SportSignal","description":"d","type":"personal","status":"operational","sort_order":0,"latest_note":"note","reminders_enabled":0,"created_at":"2026-01-01T00:00:00.000Z","updated_at":"2026-01-02T00:00:00.000Z","logo_path":"x.webp","tags":["a"]},{"id":"gone","user_id":"u1","title":"Old","type":"personal","status":"spark","sort_order":0,"latest_note":"","reminders_enabled":0,"created_at":"2026-01-01T00:00:00.000Z","updated_at":"2026-01-01T00:00:00.000Z","deleted_at":"2026-01-03T00:00:00.000Z","tags":[]}]}`
+        f.bodies["/api/projects"] = `{"projects":[{"id":"p1","user_id":"u1","title":"SportSignal","description":"d","type":"personal","status":"operational","sort_order":0,"latest_note":"note","reminders_enabled":0,"created_at":"2026-01-01T00:00:00.000Z","updated_at":"2026-01-02T00:00:00.000Z","logo_path":"x.webp","tags":[{"id":"g1","user_id":"u1","name":"a","color":"#111111","usage_count":0,"created_at":"2026-01-01T00:00:00.000Z"}]},{"id":"gone","user_id":"u1","title":"Old","type":"personal","status":"spark","sort_order":0,"latest_note":"","reminders_enabled":0,"created_at":"2026-01-01T00:00:00.000Z","updated_at":"2026-01-01T00:00:00.000Z","deleted_at":"2026-01-03T00:00:00.000Z","tags":[]}]}`
         eng, st, done := newEngine(t, f)
         defer done()
         n, err := eng.RefreshProjects(context.Background())

@@ -120,6 +120,9 @@ func (e *Engine) PullAll(ctx context.Context) ([]ScopePull, []error) {
 	var v1Errs []error
 	for _, scope := range SyncScopes {
 		res, err := e.pullDelta(ctx, scope)
+		if scope == "projects" && err == nil {
+			e.markPulled(ctx) // the delta cadence's pull landed — Lane B's warm gate opens
+		}
 		if errors.Is(err, errDelta404) {
 			err = nil
 			switch scope {

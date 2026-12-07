@@ -57,6 +57,7 @@ func (e *Engine) RefreshProjects(ctx context.Context) (int, error) {
 			if merr != nil {
 				return 0, merr
 			}
+			e.markPulled(ctx) // a 304 means the mirror already matches the list
 			return len(n), nil
 		}
 		return 0, err
@@ -67,6 +68,7 @@ func (e *Engine) RefreshProjects(ctx context.Context) (int, error) {
 		}
 	}
 	_ = e.store.SetMeta(ctx, metaProjectsPull, e.now().UTC().Format(time.RFC3339Nano))
+	e.markPulled(ctx) // the v1 cadence's pull landed — Lane B's warm gate opens
 	return len(list), nil
 }
 
@@ -180,5 +182,8 @@ func (e *Engine) SyncOnce(ctx context.Context) (boardsPulled int, errs []error) 
 			boardsPulled++
 		}
 	}
+	// The chrome trio rides every cadence round (best-effort: a failure
+	// keeps the old cache and never fails the boards' verdict).
+	_ = e.RefreshChrome(ctx)
 	return boardsPulled, errs
 }

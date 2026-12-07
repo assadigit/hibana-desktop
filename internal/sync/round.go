@@ -138,6 +138,10 @@ func (e *Engine) SyncRound(ctx context.Context, emit Emit) (RoundOutcome, error)
 	}
 	emitStep(emit, StepConnect, StateDone, detail)
 
+	// The chrome trio rides the round while the session is proven
+	// (best-effort by construction — internal/sync/chrome.go).
+	_ = e.RefreshChrome(ctx)
+
 	// ---- upload: drain the outbox (the §10 push rules) ----
 	emitStep(emit, StepUpload, StateActive, "")
 	drain, derr := e.Drain(ctx)
