@@ -502,11 +502,13 @@ func mustJar(t *testing.T) *cookiejar.Jar {
 // outage+recovery leaves the proxy pool's keep-alive connections pointing at
 // the DEAD process. The next idempotent GET lands on one, the write goes
 // into the kernel buffer, the read answers EOF/RST — and Go's transport will
-// not replay a request whose bytes were already sent. The gateway's GET
-// retry-once (the api.Client's own GET doctrine applied at the boundary)
-// must answer the REVIVED server, never the offline page. The regression
-// shape: request #1 opens the keep-alive, the upstream dies, a NEW upstream
-// binds the SAME port (the revive), request #2 rides the stale connection.
+// not replay a request whose bytes were already sent. The gateway's belt —
+// purge the idle pool, then retry once — must answer the REVIVED server,
+// never the offline page, EVEN when the outage stranded several connections
+// (the offline stage's seventeen page loads pool many: a plain retry-once
+// burns only the one it lands on). The regression shape: two warm-up GETs
+// strand two keep-alives, the upstream dies, a NEW upstream binds the SAME
+// port, the next GET answers the revived server.
 func TestStaleKeepAliveRetry(t *testing.T) {
 	// A fixed port the two upstream generations share.
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -532,11 +534,6 @@ func TestStaleKeepAliveRetry(t *testing.T) {
 
 	up1 := serve("<html>first</html>")
 	base := up1.URL
-	up1.Close() // the listener + its conns die; the proxy's pool keeps the stale one
-	time.Sleep(150 * time.Millisecond)
-
-	up2 := serve("<html>revived</html>")
-	t.Cleanup(up2.Close)
 
 	jar, err := cookiejar.New(nil)
 	if err != nil {
@@ -547,8 +544,26 @@ func TestStaleKeepAliveRetry(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Request #1 rides the pool's stale connection: the first Do answers a
-	// transport error, the retry answers the revived server.
+	// Strand TWO keep-alives in THE proxy under test's own pool.
+	for i := 0; i < 2; i++ {
+		reqW := httptest.NewRequest(http.MethodGet, fmt.Sprintf("/warm-%d", i), nil)
+		recW := httptest.NewRecorder()
+		p.ServeHTTP(recW, reqW)
+		if recW.Code != http.StatusOK {
+			t.Fatalf("warm-up %d: %d %s", i, recW.Code, recW.Body.String())
+		}
+	}
+	time.Sleep(250 * time.Millisecond) // let both settle into the pool
+
+	up1.Close() // the listener + its conns die; the proxy's pool keeps the stale pair
+	time.Sleep(150 * time.Millisecond)
+
+	up2 := serve("<html>revived</html>")
+	t.Cleanup(up2.Close)
+
+	// The next GET: the first Do lands on a stale connection (a transport
+	// error), the belt purges the pool's remaining stale connections, the
+	// retry rides a fresh one to the REVIVED server.
 	req := httptest.NewRequest(http.MethodGet, "/app", nil)
 	rec := httptest.NewRecorder()
 	p.ServeHTTP(rec, req)
@@ -559,8 +574,8 @@ func TestStaleKeepAliveRetry(t *testing.T) {
 		t.Fatalf("the body must come from the revived upstream: %s", rec.Body.String())
 	}
 
-	// A genuinely dead upstream still answers the offline verdict (the retry
-	// adds one attempt, never a fake success).
+	// A genuinely dead upstream still answers the offline verdict (the belt
+	// adds one purged attempt, never a fake success).
 	up2.Close()
 	time.Sleep(150 * time.Millisecond)
 	req2 := httptest.NewRequest(http.MethodGet, "/app", nil)
