@@ -1073,3 +1073,53 @@ THE MIGRATION (commit 53462d8, ONE COMMIT): the shim's hibanaFetch rides a REAL 
 VERIFIED: vet linux+windows + go test -race ALL GREEN; the S13+S14 scenarios + the S15/S16/S17 differential batteries green on the real localnode (SYNC_REF cae1f1f6); ALL 16 PROBES GREEN on the migrated island (667 checks); CI at 53462d8 ALL GREEN incl. the Windows build lane's G1+F1 smoke (the first real Windows boot of the migrated island) + the update-path test.
 
 Docs: PROGRESS (S17 + S17b rows Done, decisions 74–75, the S17b risks closed), RECON §20, this worklog, the S18 next-session prompt.
+
+## S18 — RELEASE GATE R2 (2026-12-07)
+
+Health check: CI green at the inherited head b51f1fa (run 47844275178);
+go vet linux+windows PASS; go test -race ./... 14 packages ALL GREEN; island
+checksum gate OK (58 files @ 53315f85 — the pin UNCHANGED all session); the
+Go SDK re-provisioned (/tmp wiped; 1.27.2); bun install + pw browsers
+re-provisioned; the S13+S14 scenarios + the S15/S16/S17 batteries re-proven
+green BEFORE any change.
+
+The package, in order:
+
+1. SCENARIO 2 (the restart mid-way) — scenarios_test.go's fault proxy grows
+   scriptHang (a parked request: no forward, no answer — the row
+   'inflight'); scenarios_s18_test.go rides the S13 harness's localnode
+   gate: the offline writes through the REAL Lane B (create/edit/reorder/
+   complete/delete), a REAL store.Close mid-send, the reopen IS store.Open
+   (the RequeueInflight sweep), NOTHING LOST, the reconnect FIFO drain, the
+   server truth read back. Race-clean; the S13+S14 batteries green on the
+   extended harness.
+2. THE AIRPLANE-MODE E2E ROUND — internal/loopback s18_test.go +
+   scripts/probe-airplane.mjs (34 checks): the full production stack on one
+   origin (the real localnode, the real router/Lane B/engine/bridge + the
+   syncLoop; the /wails blobs synthesized: a generic binding dispatcher
+   over the REAL bridge + a live-handshake event relay), the offline
+   writes with the server DEAD, the badges/line/sheet/banner EN+FA, the
+   reconnect drain, the 401 card + re-login resume, the 5xx dead-letter +
+   Retry, the FA/RTL pass. Green 5x consecutively locally + ON CI.
+3. THE THREE REAL FINDS, root-caused + fixed: the badge vocabulary
+   (OutboxCards said 'waiting' — the renderer fell it to the SYNCED look;
+   now 'pending'); the round serializer (roundMu on PullAll/Drain — the
+   concurrent-pull lost update; TestRoundSerialization pins it); the E2E's
+   server pin (SYNC_REF not the island pin — the wire trace showed
+   /api/sync/changes 404ing at the island pin: no delta endpoint, no
+   idempotent creates, the patch on the client id 404ing as 'gone
+   server-side').
+4. The S10 lane flake recurred once (stageDeadSession — the S13-recorded
+   class) and exposed the artifact-upload '?' bug (the failure shot's
+   name) — fixed the name; the flake did not recur on the re-run.
+5. The PARITY walk (row 9 + 224/225/227 ticked with evidence; row 226's
+   reclassification executed; row 264 the honest grey) + the PROGRESS/
+   RECON §21/SYNC §7 updates + decisions 76-78.
+6. THE C4 GATE: the version lockstep verified (the surfaces consistent at
+   0.1.68 on full-port; the ladder at v0.1.69; the merge's release =
+   v0.1.70-desktop) → the merge (--no-ff, the R2 message) → the
+   autorelease → the GET /releases/latest confirmation (the installer +
+   the portable zip + the checksums).
+
+hibana-source: READ-ONLY all session (no source worklog row — desktop-side
+only, per the plan).

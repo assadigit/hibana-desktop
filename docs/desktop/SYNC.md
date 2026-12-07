@@ -200,8 +200,21 @@ with these additions the write path owns:
   dep FK guard, the orphan sweeps, the reorder overlay and the archive-done
   project keep hold the pre-drain state together.
 
-Still open from the §14.3 list: scenario 2 (the restart mid-way, S18),
-scenario 9 (the media lane, S25), scenario 12 (scale, S29).
+~~Scenario 2 (the restart mid-way)~~ — **done, S18**: TestS18SyncScenarios
+(internal/sync scenarios_s18_test.go, the S13 harness's localnode gate): the
+offline writes through the REAL Lane B, a REAL store close mid-send (the
+row 'inflight'), the boot's RequeueInflight sweep, the reconnect FIFO
+drain, the server truth read back — nothing lost.
+
+The S18 airplane E2E round (TestS18AirplaneE2E, the R2 checklist's first
+box) drives the engine's whole story through the REAL chain — the offline
+writes, the drain, the 401 re-login resume, the 5xx dead-letter + Retry —
+against a localnode booted AT SYNC_REF (decision 76: the island pin's
+server predates the whole sync contract; the E2E's engine-driving harness
+boots the contract generation).
+
+Still open from the §14.3 list: scenario 9 (the media lane, S25),
+scenario 12 (scale, S29).
 
 ~~The outbox drain rules (§8.3)~~ — **done, S13**: the drain's state vocabulary,
 status rules, coalescing and backoff live in `internal/sync/outbox.go` +

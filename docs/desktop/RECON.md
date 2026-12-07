@@ -1269,6 +1269,69 @@ comment-only hunks.
   json() is JSON.parse(text) — neither gates on Content-Type (verified
   in the installed sources).
 
+## §21. The S18 airplane-round facts (the pin, the serializer, the badge vocabulary — the round's own finds)
+
+### 21.1 THE E2E'S SERVER PIN — the wire trace's lesson
+
+The first CI runs of the airplane E2E dropped the complete-op as 'gone
+server-side (404)' while every local run was green. The decisive instrument
+was the harness's own logging ladder (the round verdicts, then the fault
+proxy's [s18wire] log — every forwarded method+path+status): the CI trace
+showed `GET /api/sync/changes -> 404` — the probe lane's localnode clone
+rides WEB_REF (the island pin 53315f85), whose server PREDATES the whole
+S04–S06 desktop-sync contract. No delta endpoint (the v1 fallback answered
+every pull — the '2 projects / partial mirror' shapes), and no idempotent
+client-id creates: the offline create's outbox op drained to a server that
+minted its OWN uuid, so the follow-up patch on the client id answered 404
+and the drain dropped it. The local runs were green only because the sibling
+checkout IS the SYNC_REF generation. The E2E now boots its own localnode at
+SYNC_REF (decision 76): a harness that drives the SYNC ENGINE boots the
+contract generation; the island BYTES still ride the committed pin —
+production's own pairing.
+
+### 21.2 THE ROUND SERIALIZER — the concurrent-pull lost update
+
+The E2E's done-lane check caught the completed card transiently back in
+In Progress (the CI screenshot confirmed it) while the server held it done.
+Root cause: the shell runs two round sources concurrently BY DESIGN (the
+cadence syncLoop + the manual SyncRound), and a cadence PullAll that
+fetched its delta pages a beat BEFORE a manual round's drain+pull could
+commit those stale pages AFTER the fresh pull applied — an older row over a
+newer local one. The serializer (engine.go's roundMu over PullAll + Drain)
+makes both interleavings converge; the serialization pin
+(TestRoundSerialization) holds it. NOTE the deeper fix that was NOT taken:
+the row-level newer-wins in the delta upsert — the blind ON CONFLICT DO
+UPDATE remains; the serializer prevents the interleaving that exposes it,
+and a future multi-source world (more round sources than two) would want
+the upsert guard too.
+
+### 21.3 THE BADGE VOCABULARY — the cross-boundary word
+
+OutboxCards' snapshot said Cards[].state = 'waiting' while chip-render.js's
+badge vocabulary is pending/syncing/failed/synced — the renderer's
+normalization fell the unknown word through to the SYNCED look. An
+offline-queued card painted as confirmed-synced: the exact lie the badges
+exist to prevent, invisible to every mock-backed probe (the fleet mocks
+the states with the renderer's own words) and only catchable by the REAL
+round. The Go side now speaks the renderer's word ('pending'). The
+general law: a cross-boundary enum follows the CONSUMER's vocabulary.
+
+### 21.4 THE E2E HARNESS'S OWN TRAPS (recorded for every future E2E)
+
+- The synthesized Wails runtime's event poll MUST be a live subscription,
+  never a history replay (since<0 = the handshake): replaying re-fired the
+  OLD hibana:auth-required on every page reload — the login gate reopened
+  over a live session (the trap the first run caught; the Wails runtime
+  never replays).
+- The fault proxy's upstream-unreachable must die at TRANSPORT level, never
+  answer a 502 — a 502 rides the drain's 5xx ladder (dead-letter, not
+  hold) and the gateway page misses the offline-banner contract.
+- A probe's DOM-order card mapping is a timing surface: the ids[0]/ids[1]
+  assumptions in the airplane probe hold for the fixture board's render
+  order, but the CI's slower boots reshuffle them — the E2E's assertions
+  ride the board's CONTENT (the created card's title, the done lane's
+  census), never raw positional indexes where avoidable.
+
 ## Next sections
 
 §21 is whatever S18's release-gate R2 surface raises. §9 fed S08's F1
