@@ -227,6 +227,22 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
         }
 
         resp, err := p.client.Do(req)
+        if err != nil && (r.Method == http.MethodGet || r.Method == http.MethodHead) && req.Body == nil {
+                // THE STALE KEEP-ALIVE BELT (S18, the stageDeadSession root cause): a
+                // server outage+recovery leaves the pool's keep-alive connections
+                // pointing at the DEAD process — the next idempotent GET lands on one,
+                // the write goes into the kernel buffer, the read answers RST/EOF, and
+                // Go's transport will NOT replay a request whose bytes were already
+                // sent. The one-retry on a fresh connection is the api.Client's own
+                // GET doctrine ("the 3s deadline + ONE retry") applied at the gateway:
+                // the page fetch answers the revived server instead of the offline
+                // page. A GENUINELY dead upstream retries once and fails the same
+                // way — the offline verdict still lands.
+                resp2, err2 := p.client.Do(req)
+                if err2 == nil {
+                        resp, err = resp2, nil
+                }
+        }
         if err != nil {
                 // A body refused by the size cap is a 413, not an offline condition.
                 var mbe *http.MaxBytesError

@@ -16,8 +16,10 @@ package gateway
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"mime/multipart"
+	"net"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
@@ -493,4 +495,78 @@ func mustJar(t *testing.T) *cookiejar.Jar {
 		t.Fatal(err)
 	}
 	return jar
+}
+
+
+// TestStaleKeepAliveRetry (S18 — the stageDeadSession root cause): a server
+// outage+recovery leaves the proxy pool's keep-alive connections pointing at
+// the DEAD process. The next idempotent GET lands on one, the write goes
+// into the kernel buffer, the read answers EOF/RST — and Go's transport will
+// not replay a request whose bytes were already sent. The gateway's GET
+// retry-once (the api.Client's own GET doctrine applied at the boundary)
+// must answer the REVIVED server, never the offline page. The regression
+// shape: request #1 opens the keep-alive, the upstream dies, a NEW upstream
+// binds the SAME port (the revive), request #2 rides the stale connection.
+func TestStaleKeepAliveRetry(t *testing.T) {
+	// A fixed port the two upstream generations share.
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	port := ln.Addr().(*net.TCPAddr).Port
+	ln.Close()
+
+	serve := func(body string) *httptest.Server {
+		l, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+		if err != nil {
+			t.Fatalf("bind: %v", err)
+		}
+		srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte(body))
+		}))
+		srv.Listener = l
+		srv.Start()
+		return srv
+	}
+
+	up1 := serve("<html>first</html>")
+	base := up1.URL
+	up1.Close() // the listener + its conns die; the proxy's pool keeps the stale one
+	time.Sleep(150 * time.Millisecond)
+
+	up2 := serve("<html>revived</html>")
+	t.Cleanup(up2.Close)
+
+	jar, err := cookiejar.New(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := NewProxy(base, jar, base)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Request #1 rides the pool's stale connection: the first Do answers a
+	// transport error, the retry answers the revived server.
+	req := httptest.NewRequest(http.MethodGet, "/app", nil)
+	rec := httptest.NewRecorder()
+	p.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("the stale keep-alive must not answer the offline page — want 200 from the revived upstream, got %d %s", rec.Code, rec.Body.String())
+	}
+	if !strings.Contains(rec.Body.String(), "revived") {
+		t.Fatalf("the body must come from the revived upstream: %s", rec.Body.String())
+	}
+
+	// A genuinely dead upstream still answers the offline verdict (the retry
+	// adds one attempt, never a fake success).
+	up2.Close()
+	time.Sleep(150 * time.Millisecond)
+	req2 := httptest.NewRequest(http.MethodGet, "/app", nil)
+	rec2 := httptest.NewRecorder()
+	p.ServeHTTP(rec2, req2)
+	if rec2.Code != http.StatusServiceUnavailable {
+		t.Fatalf("a dead upstream must still answer the offline contract, got %d", rec2.Code)
+	}
 }
