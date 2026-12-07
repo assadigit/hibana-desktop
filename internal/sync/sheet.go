@@ -169,6 +169,82 @@ func (e *Engine) SheetStatus(ctx context.Context) (SheetStatus, error) {
 	return out, nil
 }
 
+// OutboxCard is one board card's queued-work state (the tracker re-base's
+// overlay — decision 60: with writes flowing through the outbox, the
+// per-card badges read the QUEUE's truth, not the live-edit tracker alone).
+type OutboxCard struct {
+	ID    string `json:"id"`
+	State string `json:"state"` // waiting | failed
+}
+
+// OutboxSnapshot is the outbox-changed event's payload shape: the standing
+// ops' counts (waiting = pending + inflight; failed = dead — the Retry list)
+// plus the BOARD cards those ops own (the devtask family's items: the
+// task-addressed verbs and composites, the links' task parts, and every id
+// a queued reorder restates). Non-card families (labels, sprints,
+// strategies, projects) count toward the numbers but own no card — their
+// surfaces are the sheet's.
+type OutboxSnapshot struct {
+	Waiting int          `json:"waiting"`
+	Failed  int          `json:"failed"`
+	Cards   []OutboxCard `json:"cards"`
+}
+
+// OutboxCards builds the snapshot (one listing read; the mapping is pure).
+func (e *Engine) OutboxCards(ctx context.Context) (OutboxSnapshot, error) {
+	rows, err := e.store.ListOutbox(ctx, store.OutboxStatePending, store.OutboxStateInflight, store.OutboxStateDead)
+	if err != nil {
+		return OutboxSnapshot{}, fmt.Errorf("sync: outbox cards: %w", err)
+	}
+	var out OutboxSnapshot
+	add := func(id, state string) {
+		if id == "" {
+			return
+		}
+		out.Cards = append(out.Cards, OutboxCard{ID: id, State: state})
+	}
+	for _, r := range rows {
+		state := "waiting"
+		if r.State == store.OutboxStateDead {
+			state = "failed"
+			out.Failed++
+		} else {
+			out.Waiting++
+		}
+		family, verb, ok := splitEntityFamily(r.Entity)
+		if !ok {
+			continue
+		}
+		switch family {
+		case "devtask":
+			switch verb {
+			case "create", "patch", "delete":
+				add(r.EntityID, state) // the item's own address
+			case "reorder":
+				var body struct {
+					IDs []string `json:"ids"`
+				}
+				if err := json.Unmarshal([]byte(r.Payload), &body); err == nil {
+					for _, id := range body.IDs {
+						add(id, state)
+					}
+				}
+			}
+		case "devtask.tag", "devtask.dep":
+			// The link families: the ADD verbs carry the BARE task id; the
+			// REMOVE verbs the "taskId:…" composite (the task part maps).
+			if strings.Contains(r.EntityID, ":") {
+				if a, _, ok := splitID(r.EntityID); ok {
+					add(a, state)
+				}
+			} else {
+				add(r.EntityID, state)
+			}
+		}
+	}
+	return out, nil
+}
+
 // RetryOp revives one dead outbox row (the sheet's Retry button —
 // RetryOutbox: attempts → 0, state → pending, scars cleared).
 func (e *Engine) RetryOp(ctx context.Context, seq int64) error {

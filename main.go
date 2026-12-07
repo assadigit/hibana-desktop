@@ -411,6 +411,14 @@ func main() {
         bridge.SetSyncEngine(engine)
         // S15: the bridge's Lane B consult (local-first reads).
         bridge.SetLocalAPI(localAPI)
+        // S16 (decision 60 — the tracker re-base): every local write enqueues
+        // outbox work — the hibana:outbox event tells the badge overlay (the
+        // count + the line + the per-card badges) to repaint from the queue.
+        localAPI.SetOnWrite(func() {
+                if c, ok := appCtxVal.Load().(context.Context); ok {
+                        wailsruntime.EventsEmit(c, "hibana:outbox")
+                }
+        })
         bridge.SetSyncRun(func(ctx context.Context, emit sync.Emit) (sync.RoundOutcome, error) {
                 out, err := engine.SyncRound(ctx, emit)
                 if out.Code == sync.OutcomeSession {
@@ -429,11 +437,21 @@ func main() {
                         }
                 }
                 go func() {
-                        pulled, errs := engine.SyncOnce(syncCtx)
+                        pulls, errs := engine.PullAll(syncCtx)
                         for _, e := range errs {
                                 log.Printf("hibana sync: %v", e)
                         }
-                        log.Printf("hibana sync: post-login pull done (boards pulled: %d)", pulled)
+                        // S16 (RECON §17.5): the post-login pull rides the DELTA cadence
+                        // (PullAll — tombstones + conflicts are the drain's world); the
+                        // logged count is the ROWS that moved (the wording contract).
+                        rows := 0
+                        for _, p := range pulls {
+                                rows += p.Upserted + p.Deleted
+                                if p.Fallback {
+                                        rows += p.FallbackBoards
+                                }
+                        }
+                        log.Printf("hibana sync: post-login pull done (rows pulled: %d)", rows)
                 }()
         })
         bridge.SetOnAuthLost(func(reason string) {
@@ -1039,7 +1057,19 @@ func syncLoop(ctx context.Context, engine *sync.Engine, bridge *ui.API) {
         drainTimer := time.NewTimer(time.Hour)
         drainTimer.Stop()
         round := func() {
-                pulled, errs := engine.SyncOnce(ctx)
+                // S16 (RECON §17.5, closing the S14 cadence claim): the
+                // cadence rides the DELTA path (PullAll — the shared 404
+                // fallback included), not the v1 SyncOnce. The logged count
+                // is the ROWS that moved (the wording contract: pulled =
+                // rows, never boards).
+                pulls, errs := engine.PullAll(ctx)
+                rows := 0
+                for _, p := range pulls {
+                        rows += p.Upserted + p.Deleted
+                        if p.Fallback {
+                                rows += p.FallbackBoards
+                        }
+                }
                 for _, err := range errs {
                         var se *api.StatusError
                         if errors.As(err, &se) && se.Status == http.StatusUnauthorized {
@@ -1051,8 +1081,15 @@ func syncLoop(ctx context.Context, engine *sync.Engine, bridge *ui.API) {
                 if err != nil {
                         log.Printf("hibana sync: drain: %v", err)
                 }
-                if res.Done > 0 || res.Dropped > 0 || res.Held > 0 || res.Dead > 0 {
-                        log.Printf("hibana sync: round done (boards pulled: %d, outbox done/dropped/held/dead: %d/%d/%d/%d)", pulled, res.Done, res.Dropped, res.Held, res.Dead)
+                if rows > 0 || res.Done > 0 || res.Dropped > 0 || res.Held > 0 || res.Dead > 0 {
+                        log.Printf("hibana sync: round done (rows pulled: %d, outbox done/dropped/held/dead: %d/%d/%d/%d)", rows, res.Done, res.Dropped, res.Held, res.Dead)
+                }
+                // The S16 outbox event: a round that drained anything moved
+                // queued work (shipped → the cards go back to synced).
+                if res.Done > 0 || res.Dropped > 0 || res.Dead > 0 {
+                        if c, ok := appCtxVal.Load().(context.Context); ok {
+                                wailsruntime.EventsEmit(c, "hibana:outbox")
+                        }
                 }
                 // The §8.3 backoff: a round that left work held arms the next
                 // drain early (the ladder), never faster than the verdicts say.
@@ -1073,6 +1110,11 @@ func syncLoop(ctx context.Context, engine *sync.Engine, bridge *ui.API) {
                         if res, err := engine.Drain(ctx); err == nil {
                                 if res.Done > 0 || res.Held > 0 || res.Dead > 0 {
                                         log.Printf("hibana sync: backoff drain (done/held/dead: %d/%d/%d)", res.Done, res.Held, res.Dead)
+                                }
+                                if res.Done > 0 || res.Dropped > 0 || res.Dead > 0 {
+                                        if c, ok := appCtxVal.Load().(context.Context); ok {
+                                                wailsruntime.EventsEmit(c, "hibana:outbox")
+                                        }
                                 }
                                 if d := engine.NextDrainDelay(ctx, res); d > 0 {
                                         drainTimer.Reset(d)

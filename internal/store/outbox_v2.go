@@ -184,16 +184,11 @@ func (s *Store) EnqueueCoalesced(ctx context.Context, op OutboxOp) error {
 	if !ok {
 		return fmt.Errorf("store: enqueue %q: entity must be <family>.<verb>", op.Entity)
 	}
-	if verb == "create" {
-		if op.ClientID == "" {
-			return fmt.Errorf("store: enqueue %s: creates must carry a client-generated id", op.Entity)
-		}
-		if op.EntityID == "" {
-			op.EntityID = op.ClientID // the item's canonical address
-		}
-		if !payloadCarriesID(op.Payload, op.ClientID) {
-			return fmt.Errorf("store: enqueue %s: the payload must carry the client id as \"id\"", op.Entity)
-		}
+	if err := validateEnqueue(op, family, verb); err != nil {
+		return err
+	}
+	if verb == "create" && op.EntityID == "" {
+		op.EntityID = op.ClientID // the item's canonical address
 	}
 
 	s.writeMu.Lock()
@@ -203,15 +198,46 @@ func (s *Store) EnqueueCoalesced(ctx context.Context, op OutboxOp) error {
 		return err
 	}
 	defer tx.Rollback() // no-op after a successful Commit
+	canceled, err := coalesceTx(ctx, tx, op, family, verb)
+	if err != nil {
+		return err
+	}
+	if !canceled {
+		if err := insertOutboxTx(ctx, tx, op); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
 
+// validateEnqueue is the v2 enqueue contract (the create-must-carry-id rule).
+func validateEnqueue(op OutboxOp, family, verb string) error {
+	if verb == "create" {
+		if op.ClientID == "" {
+			return fmt.Errorf("store: enqueue %s: creates must carry a client-generated id", op.Entity)
+		}
+		if !payloadCarriesID(op.Payload, op.ClientID) {
+			return fmt.Errorf("store: enqueue %s: the payload must carry the client id as \"id\"", op.Entity)
+		}
+	}
+	return nil
+}
+
+// coalesceTx runs the §8.3 coalescing rules over the outbox INSIDE a caller's
+// transaction (writeMu held by the caller — EnqueueCoalesced or one of the
+// S16 write cores, whose mirror applies + enqueue must land atomically).
+// A "delete" of a never-synced item returns canceled=true: the caller drops
+// the op entirely (the whole family was moot).
+func coalesceTx(ctx context.Context, tx *sql.Tx, op OutboxOp, family, verb string) (canceled bool, err error) {
 	switch verb {
 	case "delete":
 		// create → … → delete of a never-synced item cancels out. The create
 		// still being queued (dead-lettered included — a dead create is just
 		// as un-landed) means the item never reached the server; every queued
 		// op of its family is moot. Sub-resource rows (tag/dep links) carry
-		// composite entity_ids and never match — they stay (the S16 write
-		// path owns canceling them; a stray one drains to a 404 and drops).
+		// composite entity_ids and never match — the S16 write cores cancel
+		// them for their own items (cancelDevTaskSubOps); a stray one drains
+		// to a 404 and drops.
 		var createSeq sql.NullInt64
 		err := tx.QueryRowContext(ctx,
 			`SELECT seq FROM outbox WHERE entity = ? AND entity_id = ? LIMIT 1`,
@@ -220,14 +246,14 @@ func (s *Store) EnqueueCoalesced(ctx context.Context, op OutboxOp) error {
 		case err == sql.ErrNoRows:
 			// already-synced item (or never created here) — a real delete
 		case err != nil:
-			return fmt.Errorf("store: coalesce delete lookup: %w", err)
+			return false, fmt.Errorf("store: coalesce delete lookup: %w", err)
 		default:
 			if _, err := tx.ExecContext(ctx,
 				`DELETE FROM outbox WHERE entity LIKE ? AND entity_id = ?`,
 				family+".%", op.EntityID); err != nil {
-				return fmt.Errorf("store: coalesce cancel %s %s: %w", family, op.EntityID, err)
+				return false, fmt.Errorf("store: coalesce cancel %s %s: %w", family, op.EntityID, err)
 			}
-			return tx.Commit() // the delete itself is NOT enqueued — canceled out
+			return true, nil // the delete itself is NOT enqueued — canceled out
 		}
 
 	case "patch":
@@ -254,13 +280,13 @@ func (s *Store) EnqueueCoalesced(ctx context.Context, op OutboxOp) error {
 				if _, err := tx.ExecContext(ctx,
 					`UPDATE outbox SET payload = ?, base_updated_at = ? WHERE seq = ?`,
 					merged, base, lastSeq); err != nil {
-					return fmt.Errorf("store: coalesce patch merge %s %s: %w", family, op.EntityID, err)
+					return false, fmt.Errorf("store: coalesce patch merge %s %s: %w", family, op.EntityID, err)
 				}
-				return tx.Commit()
+				return true, nil // merged — nothing appends
 			}
 			// Unmergeable payloads (not both JSON objects) — append instead.
 		} else if err != nil && err != sql.ErrNoRows {
-			return fmt.Errorf("store: coalesce patch lookup: %w", err)
+			return false, fmt.Errorf("store: coalesce patch lookup: %w", err)
 		}
 
 	case "reorder", "set":
@@ -273,14 +299,51 @@ func (s *Store) EnqueueCoalesced(ctx context.Context, op OutboxOp) error {
 		if _, err := tx.ExecContext(ctx,
 			`DELETE FROM outbox WHERE entity = ? AND entity_id = ?`,
 			op.Entity, op.EntityID); err != nil {
-			return fmt.Errorf("store: coalesce %s collapse: %w", verb, err)
+			return false, fmt.Errorf("store: coalesce %s collapse: %w", verb, err)
 		}
 	}
+	return false, nil
+}
 
-	if err := insertOutboxTx(ctx, tx, op); err != nil {
-		return err
+// cancelDevTaskSubOps is the S16 write path's half of the delete-cancel
+// contract (the S13 note: composite entity_ids never match the family
+// cancel): a task leaving the board makes its queued link ops moot — the
+// tag adds/removes and dep adds/removes addressed to it. THREE address
+// shapes matter: the bare task id (the tag/dep ADD verbs), the "T:…"
+// composites (the REMOVE verbs), and the BLOCKER-side dep adds — their
+// entity_id is the BLOCKED task but the payload's blocker_id names the
+// deleted one; when the delete cancels a never-synced create, that op
+// would drain to a 400 (ownedTask fails on the never-created blocker) and
+// a 400 holds + STOPS every round — the queue would wedge. Dep adds
+// referencing a SERVER-known task ship before the delete in FIFO and the
+// cascade cleans them server-side, but canceling them loses nothing (the
+// delete's cascade removes the edge anyway). UUIDs contain no colons, so
+// the LIKE arms cannot cross-match. Runs INSIDE the caller's transaction.
+func cancelDevTaskSubOps(ctx context.Context, tx *sql.Tx, taskID string) error {
+	// 'devtask.%.%' matches ONLY the sub-resource families (devtask.tag.* /
+	// devtask.dep.*) — the item's own create/patch/delete ops (ONE dot)
+	// stay for the family cancel to rule on (the create→delete cancel-out
+	// must see the create to cancel BOTH).
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM outbox WHERE entity LIKE 'devtask.%.%' AND (
+                   entity_id = ? OR entity_id LIKE ? OR entity_id LIKE ?)`,
+		taskID, escapeLike(taskID)+":%", "%:"+escapeLike(taskID)); err != nil {
+		return fmt.Errorf("store: cancel sub-ops %s: %w", taskID, err)
 	}
-	return tx.Commit()
+	// The blocker-side dep adds: the payload names the deleted task.
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM outbox WHERE entity = 'devtask.dep.add' AND json_extract(payload, '$.blocker_id') = ?`,
+		taskID); err != nil {
+		return fmt.Errorf("store: cancel blocker-side deps %s: %w", taskID, err)
+	}
+	return nil
+}
+
+// escapeLike neutralizes a literal for a LIKE pattern (uuids never carry %
+// or _, but the belt is one line).
+func escapeLike(s string) string {
+	r := strings.NewReplacer("%", "\\%", "_", "\\_")
+	return r.Replace(s)
 }
 
 // insertOutboxTx is the shared plain INSERT (EnqueueOutbox's shape, the

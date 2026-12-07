@@ -129,6 +129,21 @@ func (a *API) SyncStatus() (hibanasync.SheetStatus, error) {
 	return e.SheetStatus(ctx)
 }
 
+// OutboxStatus is the tracker re-base's binding (decision 60, S16): the
+// standing outbox work as one snapshot — the waiting/failed op counts plus
+// the BOARD CARDS the queued devtask-family ops own. The quiet line, the
+// Sync button's count badge and the per-card badges repaint from it (the
+// JS overlay in desktop-sync.js), refreshed by the hibana:outbox event.
+func (a *API) OutboxStatus() (hibanasync.OutboxSnapshot, error) {
+	e := a.syncEngineLocked()
+	if e == nil {
+		return hibanasync.OutboxSnapshot{}, fmt.Errorf("bridge: sync sheet: not wired")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	return e.OutboxCards(ctx)
+}
+
 // RetryOutboxOp revives one dead op (the sheet's Retry button).
 func (a *API) RetryOutboxOp(seq int64) error {
 	e := a.syncEngineLocked()

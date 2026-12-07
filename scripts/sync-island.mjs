@@ -3225,17 +3225,72 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       btn.classList.toggle('db-sync-running', roundRunning || anyCardSyncing)
     }
     var syncTracker = window.HibanaSyncState
+    // v-S16 (decision 60 — THE TRACKER RE-BASE ONTO THE OUTBOX): with writes
+    // flowing through the local API, the queued work lives in the outbox —
+    // the count badge, the quiet line and the per-card badges read BOTH
+    // sources (the tracker = the live legs; the outbox = the enqueued ops),
+    // refreshed by the hibana:outbox event (every local write, every drain
+    // round, every sheet action fires it).
+    var outboxCounts = { waiting: 0, failed: 0 }
+    var outboxCards = {}
+    function totalWaiting() {
+      var n = syncTracker ? syncTracker.count() : 0
+      return n + outboxCounts.waiting + outboxCounts.failed
+    }
+    function paintBadgeNodes(id, state) {
+      var chips = window.HibanaChips
+      if (!chips || !chips.syncBadgeHtml) return
+      var sel = document.querySelectorAll('[data-sync-badge="' + id + '"]')
+      for (var i = 0; i < sel.length; i++) sel[i].outerHTML = chips.syncBadgeHtml(id, state, false)
+      var det = document.querySelectorAll('[data-sync-badge-detail="' + id + '"]')
+      for (var j = 0; j < det.length; j++) det[j].outerHTML = chips.syncBadgeDetailHtml(id, state, false, null)
+    }
+    function applyOutbox(snap) {
+      if (!snap) return
+      outboxCounts.waiting = snap.waiting || 0
+      outboxCounts.failed = snap.failed || 0
+      outboxCards = {}
+      var cards = snap.cards || []
+      for (var i = 0; i < cards.length; i++) outboxCards[cards[i].id] = cards[i].state
+      for (var id in outboxCards) paintBadgeNodes(id, outboxCards[id])
+      paintCount(totalWaiting())
+      updateLine()
+    }
+    var refreshOutbox = function () {
+      var m = resolveBoundMethod('OutboxStatus')
+      if (!m) return
+      Promise.resolve(m()).then(applyOutbox, function () {})
+    }
     if (syncTracker && typeof syncTracker.subscribe === 'function') {
-      paintCount(syncTracker.count())
+      paintCount(totalWaiting())
       anyCardSyncing = !!(syncTracker.hasSyncing && syncTracker.hasSyncing())
       paintSpin()
       syncTracker.subscribe(function (n) {
-        paintCount(n)
+        // A settle's own repaint may have overwritten an overlay badge —
+        // the re-assert below repaints the outbox's cards after it.
+        paintCount(totalWaiting())
         anyCardSyncing = !!(syncTracker.hasSyncing && syncTracker.hasSyncing())
         paintSpin()
         updateLine() // the S14 quiet line follows the SAME source (one truth)
+        for (var id in outboxCards) paintBadgeNodes(id, outboxCards[id])
       })
     }
+    if (window.runtime && typeof window.runtime.EventsOn === 'function') {
+      window.runtime.EventsOn('hibana:outbox', function () { refreshOutbox() })
+    }
+    refreshOutbox()
+    // The overlay's failed pills have no tracker retry closure (the dead
+    // rows live in the OUTBOX) — clicking one opens the sheet where the
+    // Retry affordance actually lives. Delegated AFTER sync-state's own
+    // handler (a no-op for cards it does not know), the closest safe arm.
+    document.addEventListener('click', function (e) {
+      var pill = e.target && e.target.closest ? e.target.closest('[data-sync-retry]') : null
+      if (pill && outboxCards[pill.getAttribute('data-sync-retry')] === 'failed') {
+        e.preventDefault()
+        e.stopPropagation()
+        if (btn) btn.click()
+      }
+    })
     // v0.1.13 — the sound round's hero (the owner ask: "also in modal i want
     // syncing animation with icons and animation"): the living emblem above
     // the step rows. data-stage follows the round's ACTIVE step (connect /
@@ -3465,7 +3520,7 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
     var lineEl = document.getElementById('db-sync-line')
     function lineText() {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return t('lineOffline')
-      var n = syncTracker ? syncTracker.count() : 0
+      var n = totalWaiting() // v-S16: the tracker + the outbox (one truth)
       return n > 0 ? fmt('lineWaiting', { n: n }) : t('lineSaved')
     }
     function updateLine() {
@@ -3487,6 +3542,7 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
     // SyncNow (the v0.1.1 parse-time snapshot lesson).
     var statusMethod = null
     function paintStatus() {
+      if (refreshOutbox) refreshOutbox() // v-S16: sheet actions change the queue — the overlay follows
       if (!statusMethod) statusMethod = resolveBoundMethod('SyncStatus')
       if (!statusMethod) return
       Promise.resolve(statusMethod()).then(function (st) {
@@ -7046,7 +7102,7 @@ function verifyDist(outDir, fileMap, src) {
     if (!indexHtml.includes(kept)) problems.push('index.html: the S14 sheet element is missing: ' + kept)
   }
   const s14Js = fileMap['js/desktop-sync.js'] || ''
-  for (const needle of ["resolveBoundMethod('SyncStatus')", "resolveBoundMethod('RetryOutboxOp')", "resolveBoundMethod('ResolveConflictAction')", 'function paintStatus', 'updateLine', 'data-sync-retry-op', 'data-sync-conflict']) {
+  for (const needle of ["resolveBoundMethod('SyncStatus')", "resolveBoundMethod('RetryOutboxOp')", "resolveBoundMethod('ResolveConflictAction')", 'function paintStatus', 'updateLine', 'data-sync-retry-op', 'data-sync-conflict', "resolveBoundMethod('OutboxStatus')", 'hibana:outbox', 'function totalWaiting', 'function applyOutbox', 'function paintBadgeNodes']) {
     if (!s14Js.includes(needle)) problems.push('js/desktop-sync.js: the S14 sheet wiring is missing: ' + needle)
   }
   const s14Css = fileMap['css/desktop-sync.css'] || ''

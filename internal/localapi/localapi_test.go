@@ -164,10 +164,11 @@ func TestRegistryOwnershipRules(t *testing.T) {
 	s := seedMirror(t)
 	reg := New(s)
 
-	// Owned: the kanban reads + the chrome paths (once cached).
+	// Owned: the kanban reads + the chrome paths (once cached) + the S16
+	// write surface (GET /api/tags's JSON arm among them — PARITY row 326).
 	for _, target := range []string{
 		"/api/projects", "/api/projects?sort=recent", "/api/projects/p1/devboard",
-		"/api/projects/p1/devboard?lean=1",
+		"/api/projects/p1/devboard?lean=1", "/api/tags",
 	} {
 		if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, target, nil)); !ok {
 			t.Errorf("GET %s: want owned, got not-owned", target)
@@ -179,8 +180,8 @@ func TestRegistryOwnershipRules(t *testing.T) {
 	notOwned := []struct{ method, target string }{
 		{http.MethodPost, "/api/projects"},
 		{http.MethodDelete, "/api/projects/p1/devboard"},
-		{http.MethodGet, "/api/tags"},        // S16's row
 		{http.MethodGet, "/api/projects/p1"}, // S17's question (RECON §17)
+		{http.MethodGet, "/api/projects/p1/archives"}, // S17's row (the shelf)
 		{http.MethodGet, "/api/projects//devboard"},
 		{http.MethodGet, "/api/projects/p1/other/devboard"},
 	}

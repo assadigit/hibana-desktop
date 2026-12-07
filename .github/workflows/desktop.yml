@@ -416,10 +416,10 @@ jobs:
         run: bun install --frozen-lockfile
         working-directory: ${{ runner.temp }}/hibana-source
 
-      - name: The S13+S14 sync scenarios + the S15 differential contract battery (4, 10, 11 — the drain; 1, 3, 5, 6, 7, 13 — the delta pull, conflicts, fallback; the Lane B kanban reads + chrome vs the same server)
+      - name: The S13+S14 sync scenarios + the S15/S16 differential batteries (4, 10, 11 — the drain; 1, 3, 5, 6, 7, 13 — the delta pull, conflicts, fallback; the Lane B kanban reads + chrome vs the same server; the KANBAN WRITES live vs outbox+drain, the server state read back)
         run: |
           go test -run '^TestS13SyncScenarios$|^TestS14SyncScenarios$' ./internal/sync -v -count=1 -timeout 15m
-          go test -run '^TestS15DifferentialKanban$' ./internal/localapi -v -count=1 -timeout 15m
+          go test -run '^TestS15DifferentialKanban$|^TestS16DifferentialWrites$' ./internal/localapi -v -count=1 -timeout 15m
         env:
           HIBANA_S13_SCENARIOS: "1"
           HIBANA_S13_SRC: ${{ runner.temp }}/hibana-source

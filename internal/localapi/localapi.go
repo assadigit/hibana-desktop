@@ -41,7 +41,8 @@ import (
 // Registry implements router.LocalAPI — the one Lane B lookup both dispatch
 // points consult.
 type Registry struct {
-	store *store.Store
+	store   *store.Store
+	onWrite func() // the outbox-changed hook (SetOnWrite — the shell wires the hibana:outbox event)
 }
 
 // New builds the Lane B registry over the mirror.
@@ -70,7 +71,7 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 		}
 		return reg.lookupBoard(r, id)
 	}
-	return nil, false
+	return reg.lookupWrites(r, path)
 }
 
 // lookupList owns GET /api/projects only for the JSON arm of a warm mirror.

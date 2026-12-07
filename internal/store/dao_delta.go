@@ -3,26 +3,26 @@ package store
 // The delta-page apply (S14 — SYNC.md §3–§4 + spec §8.4): ONE page of
 // GET /api/sync/changes lands in ONE SQLite transaction, in this order:
 //
-//	upserts  the delta collections in parent-first order (projects before
-//	         strategies before sprints before dev_tasks — the v4-era tables
-//	         still carry their FKs, so children must not arrive before
-//	         parents; defer_foreign_keys=ON is the belt for same-page
-//	         ordering the order cannot express);
-//	sets     the whole-table families, replaced set-by-set — a local row
-//	         with an UNSYNCED OUTBOX ENTRY is PRESERVED (spec §8.4: never
-//	         overwrite a row that has an unsynced outbox entry), and the
-//	         served rows insert with ON CONFLICT DO NOTHING so a preserved
-//	         row is never clobbered (the next pull after the op drains
-//	         reconciles);
-//	tombs    the tombstone phase per SYNC.md §4 (newer-upsert-wins,
-//	         soft-deleted rows stay, unmirrored entities ignored, the
-//	         delete-vs-edit conflict rule);
-//	aging    local trash rows older than the server's own 7-day retention
-//	         are swept (SYNC.md §4's design note, the "age out" option);
-//	state    on the FINAL page (next_cursor null) the scope's watermark
-//	         (cursor = the pull's server_time) lands IN THIS transaction —
-//	         SYNC.md §3's "store server_time as the new watermark only
-//	         after the whole page set is applied".
+//      upserts  the delta collections in parent-first order (projects before
+//               strategies before sprints before dev_tasks — the v4-era tables
+//               still carry their FKs, so children must not arrive before
+//               parents; defer_foreign_keys=ON is the belt for same-page
+//               ordering the order cannot express);
+//      sets     the whole-table families, replaced set-by-set — a local row
+//               with an UNSYNCED OUTBOX ENTRY is PRESERVED (spec §8.4: never
+//               overwrite a row that has an unsynced outbox entry), and the
+//               served rows insert with ON CONFLICT DO NOTHING so a preserved
+//               row is never clobbered (the next pull after the op drains
+//               reconciles);
+//      tombs    the tombstone phase per SYNC.md §4 (newer-upsert-wins,
+//               soft-deleted rows stay, unmirrored entities ignored, the
+//               delete-vs-edit conflict rule);
+//      aging    local trash rows older than the server's own 7-day retention
+//               are swept (SYNC.md §4's design note, the "age out" option);
+//      state    on the FINAL page (next_cursor null) the scope's watermark
+//               (cursor = the pull's server_time) lands IN THIS transaction —
+//               SYNC.md §3's "store server_time as the new watermark only
+//               after the whole page set is applied".
 //
 // The outbox seam (the §8.4 rule) is checked at apply time, in the same
 // transaction: the dirty map is read from the outbox INSIDE the tx, so the
@@ -183,6 +183,22 @@ var wholeSingletonFamily = map[string]string{
 	"tags": "tag", "categories": "category", "screenshots": "screenshot",
 	"project_archives": "archive", "spark_folders": "spark_folder",
 }
+
+// The S16 verb classes for the whole-set seam (the S14 risk note: "the
+// precise per-op cancelation when a write lands is the S16 write path's own
+// job"). A whole-set replace used to PRESERVE only — but a queued op whose
+// local truth is a row's ABSENCE must also cancel the served set's copy, or
+// every pull between enqueue and drain resurrects what the user deleted.
+var (
+	// liveVerbs: the op leaves the row present locally — the local copy
+	// stands until the op drains (the original preserve).
+	liveVerbs = map[string]bool{"create": true, "patch": true, "add": true,
+		"set": true, "start": true, "pause": true, "resume": true,
+		"finish": true, "reopen": true, "revive": true, "restore-project": true}
+	// goneVerbs: the op's local truth is the row's absence — the served row
+	// must NOT land (the cancelation).
+	goneVerbs = map[string]bool{"delete": true, "merge": true, "remove": true, "restore": true}
+)
 
 // ---------------------------------------------------------------------------
 // The dirty map — the outbox read inside the apply transaction.
@@ -357,6 +373,7 @@ func (s *Store) ApplyDeltaPage(ctx context.Context, scope, serverTime string, pa
 	if err != nil {
 		return nil, err
 	}
+	rules := buildSetRules(dirty) // the S16 verb-aware seam rules (one walk)
 
 	res := &DeltaApplyResult{}
 
@@ -406,10 +423,32 @@ func (s *Store) ApplyDeltaPage(ctx context.Context, scope, serverTime string, pa
 				res.ChangedOnServer = append(res.ChangedOnServer, entityLabel(table, id))
 				continue
 			}
+			// The S16 reorder overlay (pre-capture): a project with a queued
+			// reorder restates that list's WHOLE order — the local sort_order
+			// is the newer truth, so the fresh row's other fields land but the
+			// local order stands (the rebase spirit, scoped to the one column
+			// the queued op owns; both the plain upsert and the rebase path
+			// below re-apply the held order).
+			var heldSort *int64
+			if table == "dev_tasks" {
+				if proj, _ := row["project_id"].(string); proj != "" && rules.reorderProjs[proj] {
+					var held int64
+					if err := tx.QueryRowContext(ctx,
+						`SELECT sort_order FROM dev_tasks WHERE id = ?`, id).Scan(&held); err == nil {
+						heldSort = &held
+					}
+				}
+			}
 			if err := upsertRowTx(ctx, tx, table, cols, pk, row); err != nil {
 				return nil, err
 			}
 			res.Upserted++
+			if heldSort != nil {
+				if _, err := tx.ExecContext(ctx,
+					`UPDATE dev_tasks SET sort_order = ? WHERE id = ?`, *heldSort, id); err != nil {
+					return nil, fmt.Errorf("store: delta apply: reorder overlay: %w", err)
+				}
+			}
 			if table == "dev_tasks" {
 				// The mirror-only effective-deadline triple is derived data
 				// the delta never serves; a task row that just moved has
@@ -418,7 +457,7 @@ func (s *Store) ApplyDeltaPage(ctx context.Context, scope, serverTime string, pa
 				// re-populates them; the Lane B read side (S15) re-derives).
 				if _, err := tx.ExecContext(ctx,
 					`UPDATE dev_tasks SET effective_due_at = NULL, effective_due_source = NULL, effective_due_origin_at = NULL
-					 WHERE id = ?`, id); err != nil {
+                                         WHERE id = ?`, id); err != nil {
 					return nil, fmt.Errorf("store: delta apply: clear effective deadlines: %w", err)
 				}
 			}
@@ -461,10 +500,10 @@ func (s *Store) ApplyDeltaPage(ctx context.Context, scope, serverTime string, pa
 	if final {
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO sync_state (scope, cursor, last_server_time, last_success_at)
-			 VALUES (?, ?, ?, ?)
-			 ON CONFLICT(scope) DO UPDATE SET cursor = excluded.cursor,
-			   last_server_time = excluded.last_server_time,
-			   last_success_at = excluded.last_success_at`,
+                         VALUES (?, ?, ?, ?)
+                         ON CONFLICT(scope) DO UPDATE SET cursor = excluded.cursor,
+                           last_server_time = excluded.last_server_time,
+                           last_success_at = excluded.last_success_at`,
 			scope, serverTime, serverTime, nowISO()); err != nil {
 			return nil, fmt.Errorf("store: delta apply: watermark %s: %w", scope, err)
 		}
@@ -509,98 +548,383 @@ func (s *Store) CountRows(ctx context.Context, table string) (int64, error) {
 // The whole-set replace with the preserve rules (the §8.4 seam for sets).
 // ---------------------------------------------------------------------------
 
-// replaceWholeSetTx: DELETE the local set EXCEPT the rows an unsynced op
-// owns, then INSERT the served rows with ON CONFLICT DO NOTHING (preserved
-// rows stand; the op drains and the next pull reconciles).
-func replaceWholeSetTx(ctx context.Context, tx *sql.Tx, set wholeSet, rows []map[string]any, dirty map[string]map[string]dirtyEntry) error {
-	table := set.table
-	var preserved []string // singleton ids to keep
-	var preservedProjects []string
-	var preservedPairs []string // "a:b" composite keys to keep
-	var preservedDeps []string  // "blocked:blocker" keys to keep
-	if family, ok := wholeSingletonFamily[table]; ok {
-		for id := range dirty[family] {
-			preserved = append(preserved, id)
-			if i := strings.IndexByte(id, ':'); i > 0 {
-				preserved = append(preserved, id[i+1:]) // the archive family's "projectId:archiveId" tail
-			}
-		}
-	}
-	switch table {
-	case "project_categories":
-		// A queued set/add for project P owns P's whole local set.
-		for family, byID := range dirty {
-			if family != "project.categories" && family != "project.category" {
-				continue
-			}
-			for _, e := range byID {
-				preservedProjects = append(preservedProjects, e.id)
-				if pid, ok := payloadKey(e.payload, "project_id"); ok {
-					preservedProjects = append(preservedProjects, pid)
+// setRules is the S16 verb-aware whole-set seam: per-table keep and exclude
+// lists computed from the dirty map once per apply.
+//
+//	keepIDs / excludeIDs        singleton rows by id (live verbs keep the
+//	                             local copy; gone verbs cancel the served one)
+//	keepProjects                project-scoped keeps (project_categories'
+//	                             set/add verbs; project_archives' queued
+//	                             archive-done sweeps)
+//	keepPairs / excludePairs    composite link keys ("taskId:tagId" —
+//	                             removes cancel; the project.tag family keeps)
+//	keepTasks                   task-scoped keeps (the tag/dep ADD verbs'
+//	                             bare task ids; creates/patches whose payload
+//	                             carries a tags array — the replace-set rides
+//	                             the op, so the task's local link set stands)
+//	keepTagIDs                  merge targets (the retargeted links stand)
+type setRules struct {
+	keepIDs      []string
+	excludeIDs   []string
+	keepProjects []string
+	keepPairs    []string
+	excludePairs []string
+	keepTasks    []string
+	keepTagIDs   []string
+	tagGoneIDs   []string // the tags a queued delete/merge removes (the sweep's removal set)
+	reorderProjs map[string]bool
+}
+
+// buildSetRules walks the dirty map once, classifying every standing op by
+// verb (the liveVerbs/goneVerbs tables) into the per-table rule lists.
+func buildSetRules(dirty map[string]map[string]dirtyEntry) setRules {
+	var r setRules
+	r.reorderProjs = map[string]bool{}
+	for family, byID := range dirty {
+		for id, e := range byID {
+			live := liveVerbs[e.verb]
+			gone := goneVerbs[e.verb]
+			switch family {
+			case "tag":
+				// The singleton keep/cancel — plus the tag family's two
+				// link-level side rules: a MERGE's target owns the
+				// retargeted links (keepTagIDs — the dirty map keys by
+				// FAMILY, and tag.merge splits to family "tag", verb
+				// "merge"), and every gone tag (a delete or a merge
+				// source) joins the sweep's removal set (its served links
+				// are removals, never placeholders).
+				if live {
+					r.keepIDs = append(r.keepIDs, id)
+				}
+				if gone {
+					r.excludeIDs = append(r.excludeIDs, id)
+					r.tagGoneIDs = append(r.tagGoneIDs, id)
+					if e.verb == "merge" {
+						if into, ok := payloadKey(e.payload, "into"); ok {
+							r.keepTagIDs = append(r.keepTagIDs, into)
+						}
+					}
+				}
+			case "category", "screenshot", "spark_folder", "archive":
+				// The other singleton families: keep the local row a live
+				// op owns; cancel the served row a gone op deletes.
+				// Singleton families: keep the local row a live op owns;
+				// cancel the served row a gone op deletes/merges away.
+				if live {
+					r.keepIDs = append(r.keepIDs, id)
+					if i := strings.IndexByte(id, ':'); i > 0 {
+						r.keepIDs = append(r.keepIDs, id[i+1:]) // the archive family's composite tail
+					}
+				}
+				if gone {
+					r.excludeIDs = append(r.excludeIDs, id)
+					if i := strings.IndexByte(id, ':'); i > 0 {
+						r.excludeIDs = append(r.excludeIDs, id[i+1:])
+					}
+				}
+			case "project.categories", "project.category":
+				// A queued set/add for project P owns P's whole local set.
+				if live {
+					r.keepProjects = append(r.keepProjects, id)
+					if pid, ok := payloadKey(e.payload, "project_id"); ok {
+						r.keepProjects = append(r.keepProjects, pid)
+					}
+				}
+			case "project.tag":
+				if live && strings.Contains(id, ":") {
+					r.keepPairs = append(r.keepPairs, id)
+				}
+			case "devtask.tag":
+				// The real vocabulary (the S13 route table): tag.ADD carries
+				// the BARE task id (the payload drains find-or-create by
+				// name); tag.REMOVE carries the "taskId:tagId" composite.
+				if live && !strings.Contains(id, ":") {
+					r.keepTasks = append(r.keepTasks, id)
+				}
+				if gone && strings.Contains(id, ":") {
+					r.excludePairs = append(r.excludePairs, id)
+				}
+			case "devtask.dep":
+				if live && !strings.Contains(id, ":") {
+					r.keepTasks = append(r.keepTasks, id)
+				}
+				if gone && strings.Contains(id, ":") {
+					r.excludePairs = append(r.excludePairs, id)
+				}
+			case "devtask":
+				switch e.verb {
+				case "create", "patch":
+					// A create/patch whose payload carries a tags array
+					// rides the replace-set server-side — the task's local
+					// link set is the truth until the op drains.
+					if _, ok := payloadKey(e.payload, "tags"); ok {
+						r.keepTasks = append(r.keepTasks, id)
+					}
+				case "archive-done":
+					// The queued sweep owns the project's new archive rows
+					// (the served set predates the move).
+					r.keepProjects = append(r.keepProjects, id)
+				case "reorder":
+					r.reorderProjs[id] = true
 				}
 			}
 		}
-	case "project_tags":
-		for _, e := range dirty["project.tag"] {
-			preservedPairs = append(preservedPairs, e.id)
-		}
-	case "dev_task_tags":
-		for _, e := range dirty["devtask.tag"] {
-			if strings.Contains(e.id, ":") {
-				preservedPairs = append(preservedPairs, e.id) // "taskId:tagId"
-			}
-		}
-	case "dev_task_deps":
-		for _, e := range dirty["devtask.dep"] {
-			if strings.Contains(e.id, ":") {
-				preservedDeps = append(preservedDeps, e.id) // "blockedId:blockerId"
-			}
-		}
 	}
+	return r
+}
 
+// replaceWholeSetTx: DELETE the local set EXCEPT the rows an unsynced op
+// owns (the keep rules below), drop the served rows an unsynced op's
+// ABSENCE owns (the exclude rules), then INSERT the surviving served rows
+// with ON CONFLICT DO NOTHING (kept rows stand; the op drains and the next
+// pull reconciles).
+func replaceWholeSetTx(ctx context.Context, tx *sql.Tx, set wholeSet, rows []map[string]any, dirty map[string]map[string]dirtyEntry) error {
+	table := set.table
+	rules := buildSetRules(dirty)
+
+	// The DELETE: keep every row the queued ops own —
+	//   singleton tables: the id a live op addresses;
+	//   project_categories: the whole set of a project with a queued set/add;
+	//   project_archives: the rows of a project with a queued archive-done;
+	//   the link tables: the composite pairs (keepPairs), the TASKS whose
+	//     whole local link set a queued tag/dep add or a tags-carrying
+	//     create/patch owns (keepTasks), and the merge targets' pairs
+	//     (keepTagIDs — the retargeted links).
+	keepWhere, keepArgs := keepWhereFor(table, rules)
+	var err error
 	switch {
-	case len(preserved) > 0:
-		holders := make([]string, len(preserved))
-		for i := range preserved {
-			holders[i] = "?"
-		}
-		if _, err := tx.ExecContext(ctx,
-			`DELETE FROM `+table+` WHERE id NOT IN (`+strings.Join(holders, ", ")+`)`,
-			anyArgs(preserved)...); err != nil {
-			return fmt.Errorf("store: delta apply: replace %s: delete: %w", table, err)
-		}
-	case len(preservedProjects) > 0:
-		holders := make([]string, len(preservedProjects))
-		for i := range preservedProjects {
-			holders[i] = "?"
-		}
-		if _, err := tx.ExecContext(ctx,
-			`DELETE FROM `+table+` WHERE project_id NOT IN (`+strings.Join(holders, ", ")+`)`,
-			anyArgs(preservedProjects)...); err != nil {
-			return fmt.Errorf("store: delta apply: replace %s: delete: %w", table, err)
-		}
-	case table == "dev_task_tags" && len(preservedPairs) > 0:
-		if err := deleteComposite(ctx, tx, table, `task_id || ':' || tag_id`, preservedPairs); err != nil {
-			return err
-		}
-	case table == "project_tags" && len(preservedPairs) > 0:
-		if err := deleteComposite(ctx, tx, table, `project_id || ':' || tag_id`, preservedPairs); err != nil {
-			return err
-		}
-	case table == "dev_task_deps" && len(preservedDeps) > 0:
-		if err := deleteComposite(ctx, tx, table, `blocked_task_id || ':' || blocker_task_id`, preservedDeps); err != nil {
-			return err
-		}
+	case keepWhere != "":
+		_, err = tx.ExecContext(ctx, `DELETE FROM `+table+` WHERE NOT (`+keepWhere+`)`, keepArgs...)
 	default:
-		if _, err := tx.ExecContext(ctx, `DELETE FROM `+table); err != nil {
-			return fmt.Errorf("store: delta apply: replace %s: delete: %w", table, err)
-		}
+		_, err = tx.ExecContext(ctx, `DELETE FROM `+table)
+	}
+	if err != nil {
+		return fmt.Errorf("store: delta apply: replace %s: delete: %w", table, err)
 	}
 
 	for _, row := range rows {
+		// The gone-verb cancelation: a queued delete/merge/remove owns the
+		// row's absence — the served copy must not land.
+		if id, ok := row["id"].(string); ok && idExcluded(rules.excludeIDs, id) {
+			continue
+		}
+		switch table {
+		case "dev_task_tags":
+			task, _ := row["task_id"].(string)
+			tag, _ := row["tag_id"].(string)
+			if pairExcluded(rules.excludePairs, task+":"+tag) {
+				continue
+			}
+		case "project_tags":
+			pid, _ := row["project_id"].(string)
+			tag, _ := row["tag_id"].(string)
+			if pairExcluded(rules.excludePairs, pid+":"+tag) {
+				continue
+			}
+		case "dev_task_deps":
+			blocker, _ := row["blocker_task_id"].(string)
+			blocked, _ := row["blocked_task_id"].(string)
+			if pairExcluded(rules.excludePairs, blocked+":"+blocker) {
+				continue
+			}
+			// The FK guard (S16): the mirror's dev_task_deps carries REAL
+			// foreign keys — a served edge whose end is absent locally (the
+			// task left in a queued delete/clear-done) would defer to COMMIT
+			// and fail the whole page apply. Filter at insert; the cascade
+			// self-heals once the op drains.
+			if err := insertDepGuardedTx(ctx, tx, row, blocker, blocked); err != nil {
+				return err
+			}
+			continue
+		}
 		if err := insertSetRowTx(ctx, tx, table, set.cols, set.pk, row); err != nil {
 			return err
 		}
+	}
+
+	// The orphan sweep (S16): rows whose task or tag left the mirror
+	// (queued deletes/clear-done swept the task; merged tags were excluded
+	// from the tags set) are invisible to every joined read — sweep them so
+	// the mirror never holds links to absent rows between drain and pull.
+	// EXCEPTION: a link whose TASK has a queued tag.add is OWNED by that op
+	// (the link drains find-or-create BY NAME — the local tag row is only
+	// the client-minted placeholder for it); sweeping it would drop the
+	// user's label until the drain + the next pull re-create it. The op
+	// owns the link even when its placeholder tag row did not survive the
+	// tags set replace (the server's own row lands after the op ships).
+	if table == "dev_task_tags" {
+		var marks []string
+		var args []any
+		for _, task := range rules.keepTasks {
+			marks = append(marks, "?")
+			args = append(args, task)
+		}
+		keepArm := "1 = 1"
+		if len(marks) > 0 {
+			keepArm = "task_id NOT IN (" + strings.Join(marks, ", ") + ")"
+		}
+		// A gone tag's links are removals (a queued delete or merge owns
+		// their absence) — they sweep even when the task's links have a
+		// queued owner.
+		goneArm := "1 = 0"
+		var goneArgs []any
+		if len(rules.tagGoneIDs) > 0 {
+			var goneMarks []string
+			for _, g := range rules.tagGoneIDs {
+				goneMarks = append(goneMarks, "?")
+				goneArgs = append(goneArgs, g)
+			}
+			goneArm = "tag_id IN (" + strings.Join(goneMarks, ", ") + ")"
+		}
+		if _, err := tx.ExecContext(ctx,
+			`DELETE FROM dev_task_tags WHERE task_id NOT IN (SELECT id FROM dev_tasks)
+                           OR (tag_id NOT IN (SELECT id FROM tags) AND (`+keepArm+` OR `+goneArm+`))`,
+			append(args, goneArgs...)...); err != nil {
+			return fmt.Errorf("store: delta apply: sweep dev_task_tags: %w", err)
+		}
+	}
+	if table == "project_tags" {
+		if _, err := tx.ExecContext(ctx,
+			`DELETE FROM project_tags WHERE project_id NOT IN (SELECT id FROM projects)
+                           OR tag_id NOT IN (SELECT id FROM tags)`); err != nil {
+			return fmt.Errorf("store: delta apply: sweep project_tags: %w", err)
+		}
+	}
+	return nil
+}
+
+// keepWhereFor builds the DELETE's keep predicate + args for one table from
+// the rules ("" = the plain full replace). The keep is a disjunction: a row
+// stands when ANY queued op owns it.
+func keepWhereFor(table string, r setRules) (string, []any) {
+	inList := func(vals []string) (string, []any) {
+		holders := make([]string, len(vals))
+		args := make([]any, len(vals))
+		for i, v := range vals {
+			holders[i] = "?"
+			args[i] = v
+		}
+		return strings.Join(holders, ", "), args
+	}
+	// project_archives carries BOTH keep shapes: the singleton id keep (the
+	// archive family's own verbs) and the project-scoped keep (a queued
+	// archive-done sweep owns the project's new rows) — both arms must join
+	// into one disjunction, so it is checked BEFORE the singleton branch.
+	if table == "project_archives" {
+		var arms []string
+		var args []any
+		if len(r.keepIDs) > 0 {
+			l, a := inList(r.keepIDs)
+			arms = append(arms, `id IN (`+l+`)`)
+			args = append(args, a...)
+		}
+		if len(r.keepProjects) > 0 {
+			l, a := inList(r.keepProjects)
+			arms = append(arms, `project_id IN (`+l+`)`)
+			args = append(args, a...)
+		}
+		if len(arms) > 0 {
+			return strings.Join(arms, " OR "), args
+		}
+		return "", nil
+	}
+	if _, ok := wholeSingletonFamily[table]; ok {
+		if len(r.keepIDs) > 0 {
+			l, args := inList(r.keepIDs)
+			return `id IN (` + l + `)`, args
+		}
+		return "", nil
+	}
+	switch table {
+	case "project_categories":
+		if len(r.keepProjects) > 0 {
+			l, args := inList(r.keepProjects)
+			return `project_id IN (` + l + `)`, args
+		}
+	case "project_tags":
+		var arms []string
+		var args []any
+		if len(r.keepPairs) > 0 {
+			l, a := inList(r.keepPairs)
+			arms = append(arms, `(project_id || ':' || tag_id) IN (`+l+`)`)
+			args = append(args, a...)
+		}
+		if len(r.keepTagIDs) > 0 {
+			l, a := inList(r.keepTagIDs)
+			arms = append(arms, `tag_id IN (`+l+`)`)
+			args = append(args, a...)
+		}
+		if len(arms) > 0 {
+			return strings.Join(arms, " OR "), args
+		}
+	case "dev_task_tags":
+		var arms []string
+		var args []any
+		if len(r.keepPairs) > 0 {
+			l, a := inList(r.keepPairs)
+			arms = append(arms, `(task_id || ':' || tag_id) IN (`+l+`)`)
+			args = append(args, a...)
+		}
+		if len(r.keepTasks) > 0 {
+			l, a := inList(r.keepTasks)
+			arms = append(arms, `task_id IN (`+l+`)`)
+			args = append(args, a...)
+		}
+		if len(r.keepTagIDs) > 0 {
+			l, a := inList(r.keepTagIDs)
+			arms = append(arms, `tag_id IN (`+l+`)`)
+			args = append(args, a...)
+		}
+		if len(arms) > 0 {
+			return strings.Join(arms, " OR "), args
+		}
+	case "dev_task_deps":
+		var arms []string
+		var args []any
+		if len(r.keepPairs) > 0 {
+			l, a := inList(r.keepPairs)
+			arms = append(arms, `(blocked_task_id || ':' || blocker_task_id) IN (`+l+`)`)
+			args = append(args, a...)
+		}
+		if len(r.keepTasks) > 0 {
+			l, a := inList(r.keepTasks)
+			arms = append(arms, `blocked_task_id IN (`+l+`) OR blocker_task_id IN (`+l+`)`)
+			args = append(args, a...)
+			args = append(args, a...)
+		}
+		if len(arms) > 0 {
+			return strings.Join(arms, " OR "), args
+		}
+	}
+	return "", nil
+}
+
+func idExcluded(ids []string, id string) bool {
+	for _, x := range ids {
+		if x == id {
+			return true
+		}
+	}
+	return false
+}
+
+func pairExcluded(pairs []string, pair string) bool {
+	for _, x := range pairs {
+		if x == pair {
+			return true
+		}
+	}
+	return false
+}
+
+// insertDepGuardedTx inserts a dev_task_deps row only when BOTH ends exist
+// locally (the FK guard).
+func insertDepGuardedTx(ctx context.Context, tx *sql.Tx, row map[string]any, blocker, blocked string) error {
+	q := `INSERT INTO dev_task_deps (blocker_task_id, blocked_task_id, created_at)
+              SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM dev_tasks WHERE id = ?) AND EXISTS (SELECT 1 FROM dev_tasks WHERE id = ?)`
+	if _, err := tx.ExecContext(ctx, q, bindVal(row["blocker_task_id"]), bindVal(row["blocked_task_id"]),
+		bindVal(row["created_at"]), blocker, blocked); err != nil {
+		return fmt.Errorf("store: delta apply: set row dev_task_deps: %w", err)
 	}
 	return nil
 }
