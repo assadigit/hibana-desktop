@@ -1046,3 +1046,18 @@ this sandbox. The seed's release notes carry the annotated tag's message
 verbatim (the existing lane mechanism).
 
 **Next (S02):** Recon A → `docs/desktop/RECON.md` §1–6 per the spec row.
+
+## S17 (2026-12-07) — Kanban rest: the REST families + the differential battery (the island migration split to S17b)
+
+Health check first: CI green at the inherited head 7b619b2 (run 47738719899); go vet linux+windows PASS; go test -race 14/14 packages; island checksum gate OK (58 files @ 53315f85); the Go SDK re-provisioned (/tmp wiped; 1.27.2 the pinned toolchain); bun install + pw browsers re-provisioned; the S13–S16 batteries re-proven green before any change.
+
+THE PACKAGE (full-port 67f2303 + the CI lane at e068e52, both pushed, CI green):
+- internal/store write_kanban2.go: the sprint family (create/patch/start/pause/resume/finish/reopen/delete at the server's own guards — the one-draft rule, the one-active window, the day-granular overlap check with the zero-day exception, the auto-close at the day boundary, the ended_at⇔status lock-step, the label-snapshot archive move, the unassign stamp + the snapshot rename), the strategies, the categories (the 16-tile pairs, the soft archive, the hard delete's cascade, the per-project whole-set PUT, the S152 find-or-reuse), the archives (restore-as-new with a fresh client id), the screenshots' metadata arms, the project family.
+- internal/localapi kanban_rest.go: the handlers + the zod grammars + the Lookup arms; GET /api/projects/:id reclassified ONLINE (decision 66, unregistered); the ownership pins re-based; the fall-through probe re-pointed at the sadhana board; pathFor gains project.note.
+- internal/localapi difftest_rest_test.go: the S17 differential battery, 6 arms, GREEN on the real server; the CI sync-scenarios lane runs it.
+
+THE BATTERY'S FIVE FINDS (root-caused, fixed, recorded as RECON §19 + decisions 71–72): the sprint replay's 200; THE CATEGORY ID-WINDOW SPLIT (the 400-wedge class — the set now splits server-known/client-born halves, and a never-synced category's delete cancels the family incl. the add ops); the restore's null-tags payload; the archive-arm lookup ordering; the missing project.note route.
+
+THE SPLIT (decision 73): the island migration did not start — the row's second half is S17b (the sizing rule; the probe fleet's mock re-point is the bulk of that work). 14/15 probes green at the final tree; probe-harddelete's 304 arm is S17b's first root-cause task.
+
+Docs: PROGRESS (S17 row Partly done + S17b row + decisions 71–73 + risks), RECON §19, PARITY (35 S17 rows Done + the :id reclassification), SYNC §7, this worklog, the S17b next-session prompt.

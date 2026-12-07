@@ -1165,9 +1165,56 @@ moved (Upserted + Deleted + the fallback's live-200 boards) — the
 wording contract held when the round's own SyncRound wording moved
 (§16.4), and the loop now speaks the same language.
 
+## §19. The S17 Kanban-rest facts (the id-window split's second shape, the battery's five finds)
+
+### 19.1 THE CATEGORY ID-WINDOW — the 400-wedge class, the categories' own grammar
+
+The S16 label window (§18.1) was a silent 404-drop; the categories' window is
+WORSE: a project.categories.set whose ids reference client-born categories
+(their create still queued) drains to a **400 invalid_input that HOLDS +
+STOPS every round** — the queue wedges forever (a 400 is not in the drain's
+drop vocabulary). The write path closes it in the set's own shape: the
+server-known half ships through the PUT; the client-born half ships through
+the S152 find-or-reuse route BY NAME (POST /api/projects/:id/categories —
+idempotent by name, the exact property the bare create lacks — the server's
+own arm answers the idempotency). And the DELETE of a never-synced category
+cancels the whole family INCLUDING the project.category.add ops addressed to
+the same client id — their by-name find-or-reuse would RE-CREATE the row
+server-side (the battery caught exactly this leak: the deleted category
+resurrected with a fresh server uuid).
+
+### 19.2 The battery's other four finds (all root-caused, none normalized away)
+
+- The sprint create's replay answered 201, not the S05 contract's 200 — the
+  result struct lacked the Duplicate flag (the devtask core had it; the
+  sprint core was written without).
+- The archive restore's label snapshot marshaled `tags: null` when the
+  snapshot carried no labels — zod's `.optional()` accepts an ABSENT key but
+  a JSON null fails the whole parse (a 400 at drain, the wedge class again).
+- The lookupRest grammar: the categories' /archive suffix arm was
+  unreachable — the bare-id guard (`strings.Contains(rest, "/")`) rejected
+  the suffixed shape BEFORE the suffix check ran. Suffix arms come FIRST.
+- pathFor lacked project.note (the S13 route table's one gap — the note arm
+  dead-lettered as unroutable).
+
+### 19.3 GET /api/projects/:id — reclassified ONLINE (decision 66 executed)
+
+The registry deliberately does not register the path; the PARITY row now
+records the ONLINE class with the reason (four unmirrored tables in
+loadDetail — RECON §17.6). The S15 fall-through probe moved to the sadhana
+board (GET /api/sadhana — an S19+ row, the JSON arm).
+
+### 19.4 The probe fleet at the S17 tree
+
+14/15 island probes green. probe-harddelete's 304-count arm reads
+`live200s:1, skips304s:0` (the boot pull never counted) + one
+waitForFunction timeout — S17b's first task is the root-cause (the probe
+mocks the bridge entirely and never runs the S17 Go code — probably
+pre-existing or the known sandbox-load class; unverified, recorded).
+
 ## Next sections
 
-§19 is whatever S17's Kanban-rest surface raises. §9 fed S08's F1
+§20 is whatever S17b's island-migration surface raises. §9 fed S08's F1
 build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded
 S10's; §13 recorded S11's; §14 recorded S12's; §15 recorded S13's;
 §16 recorded S14's; §17 recorded S15's; §18 recorded S16's.

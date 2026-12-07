@@ -170,7 +170,16 @@ before the first pull).
 - The response shape above is v1. Any future additive field will ride the same
   JSON — clients ignore unknown keys.
 
-## 7. What S13/S14 owned — and S16's handover
+## 7. What S13/S14 owned — and S16/S17's handover
+
+S17 (the Kanban REST families) extends the same write-path laws with one
+addition the battery caught (RECON §19.1): **the category id-window split**
+— a whole-set op (project.categories.set) carrying client-born ids never
+drains the PUT (the bare category create mints a server uuid); the set ships
+the server-known half through the PUT + the client-born half through the S152
+find-or-reuse BY NAME, and a never-synced category's delete cancels the whole
+family incl. the add ops. The archives' restore rides devtask.create with a
+FRESH client id (Restore-as-new, the S14 precedent).
 
 S13/S14 built the outbox v2, the drain, the delta pull, the conflicts table
 and the sync-status UI with ZERO production enqueuers. S16 (the Kanban
