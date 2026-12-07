@@ -1123,3 +1123,16 @@ The package, in order:
 
 hibana-source: READ-ONLY all session (no source worklog row — desktop-side
 only, per the plan).
+
+The gate's tail (post-release hardening, both branches): the stageDeadSession
+flake recurred on the v0.1.70 TAG RUN — root-caused as THE STALE KEEP-ALIVE
+BELT class (the gateway proxy's pooled connections to the killed server;
+each idempotent GET burns one; the offline stage's 17 page loads had pooled
+several — two cache-busted attempts both missed): the proxy now purges the
+idle pool + retries once on a transport error (TestStaleKeepAliveRetry pins
+the two-generation same-port shape; a genuinely dead upstream still answers
+the offline contract). The airplane probe's SetLanguage evaluate became
+navigation-tolerant (the language event's own reload races the resolution;
+the PATCH itself landed). The ladder: v0.1.70 (the R2 release) → v0.1.71
+(the belt) → v0.1.72 (the widened purge) → v0.1.73 (the tolerance) — CI green
+at every head, releases/latest = v0.1.73-desktop with all three assets.
