@@ -253,6 +253,108 @@ func pathFor(entry *store.OutboxEntry) (string, error) {
 		}
 		return "/api/projects/" + proj + "/archives/" + aid, nil
 
+	// ---- the To-do family (S20; entity names = the sync_tombstones
+	// vocabulary, decision 54's deltaTableFamily precedent) ----
+	case "sadhana_task.create":
+		return "/api/sadhana/tasks", nil // the client id rides the payload (idempotent replay)
+	case "sadhana_task.quickadd":
+		// The quadrant quick-add's OWN route (quadrants.ts:136): its INSERT
+		// differs from POST /tasks (recur_last = today at insert, no tags), so
+		// the op drains to the same route the local handler owns.
+		q, ok := parentOf(entry, "quadrant")
+		if !ok {
+			return "", fmt.Errorf("sync: %s %s: payload carries no quadrant", e, id)
+		}
+		return "/api/sadhana/quadrants/" + q, nil
+	case "sadhana_task.patch", "sadhana_task.delete":
+		return "/api/sadhana/tasks/" + id, nil
+	case "sadhana_task.complete", "sadhana_task.uncomplete", "sadhana_task.move", "sadhana_task.restore":
+		return "/api/sadhana/tasks/" + id + "/" + strings.TrimPrefix(e, "sadhana_task."), nil
+	case "sadhana_task.hard":
+		return "/api/sadhana/tasks/" + id + "/hard", nil
+	case "sadhana_task.reorder":
+		return "/api/sadhana/tasks/reorder", nil // entity_id = the quadrant; payload {quadrant, ids}
+	case "sadhana_task.legacy":
+		return "/api/sadhana/tasks/" + id + "/notes/legacy", nil
+
+	// ---- the To-do journal (sadhana_updates; two route families share the
+	// table — the /notes arm the standalone page drives, the /updates arm
+	// the legacy htmx journal — so the verbs stay separate) ----
+	case "sadhana_update.create":
+		parent, ok := parentOf(entry, "task_id")
+		if !ok {
+			return "", fmt.Errorf("sync: %s %s: payload carries no task_id", e, id)
+		}
+		return "/api/sadhana/tasks/" + parent + "/notes", nil
+	case "sadhana_update.log":
+		parent, ok := parentOf(entry, "task_id")
+		if !ok {
+			return "", fmt.Errorf("sync: %s %s: payload carries no task_id", e, id)
+		}
+		return "/api/sadhana/tasks/" + parent + "/updates", nil
+	case "sadhana_update.patch":
+		return "/api/sadhana/updates/" + id, nil
+	case "sadhana_update.delete":
+		return "/api/sadhana/notes/" + id, nil // the standalone page's delete arm
+	case "sadhana_update.remove":
+		return "/api/sadhana/updates/" + id, nil // the legacy journal's delete arm
+
+	// ---- the To-do quadrants (names/style + the order) ----
+	case "sadhana_quadrant.patch", "sadhana_quadrant.reset":
+		// Both arms ride the SAME route — the server branches on the body
+		// (renameSchema's name:null restore-default); the verbs differ so the
+		// whole-set seam can tell LIVE (patch) from GONE (reset).
+		return "/api/sadhana/quadrants/" + id, nil
+	case "sadhana_quadrant.reorder":
+		return "/api/sadhana/quadrants/reorder", nil // entity_id = the marker's name; payload {ids}
+
+	// ---- the To-do archive purge + the recurrence-history clear ----
+	case "sadhana_archive.clear":
+		return "/api/sadhana/archive", nil // entity_id = the cleared list ("cleared")
+	case "sadhana_recur.clear":
+		return "/api/sadhana/recur-history/" + id, nil // entity_id = the task
+
+	// ---- the quick/sticky notes (S22; entity names = the
+	// sync_tombstones vocabulary, deltaTableFamily's quick_notes map) ----
+	case "quick_note.create":
+		return "/api/notes", nil // the client id rides the payload (idempotent replay)
+	case "quick_note.patch", "quick_note.delete":
+		return "/api/notes/" + id, nil
+	case "quick_note.restore":
+		return "/api/notes/" + id + "/restore", nil
+	case "quick_note.move":
+		return "/api/notes/" + id + "/move", nil // payload {target}
+	case "quick_note.reorder":
+		return "/api/notes/reorder", nil // entity_id = the notebook ("notebook"); payload {ids}
+
+	// ---- the vault (S23; entity names = the sync_tombstones vocabulary,
+	// deltaTableFamily's note_folders/vault_notes maps) ----
+	case "note_folder.create":
+		return "/api/vault/folders", nil // the client id rides the payload (idempotent replay)
+	case "note_folder.patch", "note_folder.delete":
+		return "/api/vault/folders/" + id, nil
+	case "vault_note.create":
+		return "/api/vault/notes", nil // the client id rides the payload (idempotent replay)
+	case "vault_note.patch", "vault_note.delete":
+		return "/api/vault/notes/" + id, nil
+	case "vault_note.restore":
+		return "/api/vault/notes/" + id + "/restore", nil
+	case "vault_note.purge":
+		return "/api/vault/notes/" + id + "/purge", nil
+	case "vault_note.reorder":
+		return "/api/vault/notes/reorder", nil // entity_id = the list ("notes"); payload {ids}
+
+	// ---- the spark folders (S24; the WHOLE-TABLE family — decision 86's
+	// seam rules own the pull side; no BaseUpdatedAt exists (no
+	// updated_at column on 0037+0056+0063 — the whole-table reason),
+	// the LWW-base law's whole-table corollary, RECON §27) ----
+	case "spark_folder.create":
+		return "/api/projects/sparks/folders", nil // the client id rides the payload (idempotent replay)
+	case "spark_folder.patch", "spark_folder.delete":
+		return "/api/projects/sparks/folders/" + id, nil
+	case "spark_folder.banner.delete":
+		return "/api/projects/sparks/folders/" + id + "/banner", nil
+
 	// ---- screenshots (metadata; the offline UPLOAD queue is S25's media
 	// lane — its multipart choreography cannot ride this JSON path) ----
 	case "screenshot.patch":

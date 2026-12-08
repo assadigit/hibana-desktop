@@ -1196,6 +1196,12 @@ window.__hibanaDictEN = {
       'auth.emailResetLink': 'Email me a reset link',
       'auth.setPassword': 'Set password',
       'auth.newPassword': 'New password',
+      // Password recovery (0076) — /recover.html, the 6-digit code channel
+      'auth.recoverYourPassword': 'Recover your password',
+      'auth.recoverEmailMe': 'Email me a code',
+      'auth.recoverHint': 'If the address exists, a 6-digit code arrives within a minute — it expires in 15 minutes.',
+      'auth.recoverPreferLink': 'Prefer a one-time email link?',
+      'auth.recoverUseLink': 'Use the reset link instead',
       'auth.captcha': 'Human check',
       'auth.captchaPlaceholder': 'Answer',
       'auth.captchaRefresh': 'New question',

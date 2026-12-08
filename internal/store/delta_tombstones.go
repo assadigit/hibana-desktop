@@ -201,18 +201,38 @@ func applyTombstonesTx(ctx context.Context, tx *sql.Tx, tombstones []DeltaTombst
 	return processed, deleted, conflicts, nil
 }
 
+// noStampTables carry NO updated_at column (the WHOLE-TABLE families —
+// spark_folders, 0037+0056+0063: the reason they are whole-table is that no
+// trustworthy stamp exists). The S24 find: the tombstone reader crashed
+// ("no such column: updated_at") on the first server-side spark-folder
+// delete. Their rows have no own moment — the sequencer reads "" (an
+// absent row reads exists=false), so a server tombstone ALWAYS wins over
+// whatever local row a queued op still owns; decision 86's verb-aware
+// whole-set seam owns the pre-drain protection instead.
+var noStampTables = map[string]bool{
+	"spark_folders": true,
+}
+
 // localRowStampTx reads the row's own moment: COALESCE(deleted_at,
 // updated_at) with a string max when both exist (soft-delete families) or
 // updated_at otherwise (updated_at is nullable on the kanban tables).
 func localRowStampTx(ctx context.Context, tx *sql.Tx, table, id string) (stamp string, exists bool, err error) {
 	var q string
-	if softDeleteTables[table] {
+	switch {
+	case noStampTables[table]:
+		q = `SELECT '' FROM ` + table + ` WHERE id = ?`
+	case softDeleteTables[table]:
 		q = `SELECT COALESCE(deleted_at, ''), COALESCE(updated_at, '') FROM ` + table + ` WHERE id = ?`
-	} else {
+	default:
 		q = `SELECT '', COALESCE(updated_at, '') FROM ` + table + ` WHERE id = ?`
 	}
 	var deletedAt, updatedAt string
-	rerr := tx.QueryRowContext(ctx, q, id).Scan(&deletedAt, &updatedAt)
+	var rerr error
+	if noStampTables[table] {
+		rerr = tx.QueryRowContext(ctx, q, id).Scan(&deletedAt) // "" — no own moment
+	} else {
+		rerr = tx.QueryRowContext(ctx, q, id).Scan(&deletedAt, &updatedAt)
+	}
 	if rerr == sql.ErrNoRows {
 		return "", false, nil
 	}

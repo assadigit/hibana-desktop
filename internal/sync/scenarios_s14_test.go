@@ -857,8 +857,8 @@ func TestS14SyncScenarios(t *testing.T) {
 		}
 		t.Cleanup(func() { mirror.Close() })
 		var versions int
-		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`, []any{}, &versions); err != nil || versions != 6 {
-			t.Fatalf("the v4 file must land at v6: %d (err %v)", versions, err)
+		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`, []any{}, &versions); err != nil || versions != 7 {
+			t.Fatalf("the v4 file must land at v7 (v6 + the S25 media_queue v7): %d (err %v)", versions, err)
 		}
 
 		c, err := api.New(proxy.URL)

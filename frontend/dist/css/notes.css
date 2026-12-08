@@ -1,0 +1,1591 @@
+/* notes.css — Notes Vault (0057, S53): the Obsidian-inspired long-form knowledge base
+   at /notes. Three panes — folder tree | note cards | editor — that each scroll
+   independently under the sticky topbar. All colors ride the semantic tokens
+   (variables.css); dark theme comes free. Logical properties throughout, so the
+   whole layout mirrors for FA/RTL with zero extra rules.
+
+   Design language (from the owner's 3 Obsidian references):
+   - calm near-white surfaces, hairline dividers, NO heavy cards-in-cards
+   - the ACTIVE note reads as "open" (accent-tinted fill + inline-start bar)
+   - tag pills everywhere (cards, tree, editor meta row)
+   - a writing-first editor: borderless title, generous padding, quiet chrome
+   - a status bar that makes writing feel alive (words · chars · save state) */
+
+/* ── frame ───────────────────────────────────────────────────────────────────── */
+
+.vault-shell {
+  padding: 0;
+  max-inline-size: none;
+  height: calc(100dvh - var(--topbar-h, 3.4rem));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.vault {
+  flex: 1;
+  display: grid;
+  grid-template-columns: var(--vault-tree-w, 16.5rem) var(--vault-list-w, 21rem) minmax(0, 1fr);
+  min-height: 0;
+  background: var(--bg);
+}
+
+.vault-tree,
+.vault-list,
+.vault-editor {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* quiet per-pane scrollbars (Webkit) — thin, token-colored, hover-emphasis
+   (S200/HLTH-6: .vault-tag-pop dropped from the selector groups — the vault's
+   tag UI renders as .vault-tag-chip rows now; the class had zero references) */
+.vault-tree::-webkit-scrollbar,
+.vault-list::-webkit-scrollbar,
+.vault-editor::-webkit-scrollbar { width: 8px; }
+.vault-tree::-webkit-scrollbar-thumb,
+.vault-list::-webkit-scrollbar-thumb,
+.vault-editor::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.vault-tree::-webkit-scrollbar-thumb:hover,
+.vault-list::-webkit-scrollbar-thumb:hover,
+.vault-editor::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+
+.vault-tree { border-inline-end: 1px solid var(--line); background: var(--bg-soft); }
+.vault-list { border-inline-end: 1px solid var(--line); background: var(--bg); }
+.vault-editor { background: var(--card); }
+
+/* ── left pane: tree ─────────────────────────────────────────────────────────── */
+
+.vault-tree-inner { padding: 0.75rem 0.625rem 1.5rem; }
+
+.vault-sec {
+  margin-block: 0.25rem;
+  padding: 0.375rem 0.5rem 0.25rem;
+}
+
+/* S155: the vault section heads (Folders / Tags) join the EYEBROW rung — 12px/500,
+   +0.03em, secondary ink, SENTENCE CASE (the S105-era 0.6875rem/700/uppercase
+   micro-label register is superseded by the spec's group-label row). */
+.vault-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.375rem 0.3125rem;
+  font-size: var(--text-eyebrow-size);
+  font-weight: var(--text-eyebrow-weight);
+  letter-spacing: var(--text-eyebrow-tracking);
+  text-transform: none;
+  color: var(--muted);
+}
+/* S105: the section head is now a COLLAPSIBLE button (Folders / Tags) — chevron
+   rotates open/closed exactly like the folder twisties below it. */
+button.vault-sec-head {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  /* S106 fix (caught in live QA): this rule used `font: inherit` + explicit
+     text-transform/letter-spacing inherits — a shorthand RESET that clobbered
+     every typographic longhand of the base .vault-sec-head rule above (the
+     heads rendered 16px/400/no-uppercase since S105 instead of the designed
+     0.6875rem/700/uppercase/0.08em label). Buttons only need the FAMILY — the
+     size/weight/transform/spacing must flow from the base rule. */
+  font-family: inherit;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+button.vault-sec-head:hover { color: var(--text); }
+.vault-sec-tw { display: inline-grid; place-items: center; inline-size: 0.875rem; flex: none; }
+.vault-sec-tw .icon { inline-size: 0.625rem; transition: transform 0.15s ease; }
+.vault-sec-head[aria-expanded='false'] .vault-sec-tw .icon { transform: rotate(-90deg); }
+.vault-sec-head .vault-sec-count { margin-inline-start: auto; }
+.vault-sec-add {
+  margin-inline-start: auto;
+  /* S197 (the touch+optical audit): the old 1.5rem box (24px, + global button
+     padding inflating it to 32×24) sat far under the app's own 40px coarse floor
+     with NO hit ring — the worst offender on the vault tree. 2rem + padding:0
+     pins the exact 32px box (the S195 close-pair register); coarse pointers get
+     the full 40px. */
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.vault-sec-add:hover { background: var(--accent-soft); color: var(--accent); }
+/* S197: the + is a CROSSING glyph (no vertex mass to lean on — the S195 lesson):
+   at the inherited 1.1em ≈ 17.6px the 1.8 stroke renders 1.32px effective. Pin
+   the icon size to the box (1.05rem) and fork the stroke to the crossing-glyph
+   optical 2.1 → 1.47px effective — solid and clickable, not a hairline. */
+.vault-sec-add .icon { inline-size: 1.05rem; block-size: 1.05rem; stroke-width: 2.1; }
+/* S197: the tap law wins on touch (the S43 doctrine) — the section head grows
+   to the app's documented 40px floor, icon to the S195 1.25rem register. */
+@media (pointer: coarse) {
+  .vault-sec-add { inline-size: 2.5rem; block-size: 2.5rem; }
+  .vault-sec-add .icon { inline-size: 1.25rem; block-size: 1.25rem; }
+}
+
+/* S105: a NOTE nested under its folder (Obsidian-style tree row). Muted note glyph,
+   one-line ellipsized title, same hover/current language as the folder rows. */
+.vault-note-row { display: flex; min-inline-size: 0; }
+.vault-note {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  padding: 0.25rem 0.5rem 0.25rem 0.375rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: start;
+  cursor: pointer;
+}
+.vault-note .icon { inline-size: 0.8125rem; block-size: 0.8125rem; flex: none; opacity: 0.75; }
+.vault-note-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vault-note:hover { background: var(--accent-soft); color: var(--text); }
+.vault-note[aria-current='true'] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; } /* S204: accent-as-text → ink */
+
+.vault-quick {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  padding: 0.4375rem 0.5rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  text-align: start;
+}
+.vault-quick .icon { flex: none; color: var(--muted); }
+.vault-quick:hover { background: var(--bg-soft); }
+.vault-quick:hover .icon { color: var(--accent); }
+.vault-quick[aria-current='true'] {
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--accent); /* mirrored by RTL automatically? no — inset x is physical; see rtl note below */
+}
+[dir='rtl'] .vault-quick[aria-current='true'] { box-shadow: inset -2px 0 0 var(--accent); }
+.vault-quick[aria-current='true'] .icon { color: var(--accent); }
+.vault-quick.is-danger[aria-current='true'] { background: var(--danger-soft); box-shadow: inset 2px 0 0 var(--danger); }
+[dir='rtl'] .vault-quick.is-danger[aria-current='true'] { box-shadow: inset -2px 0 0 var(--danger); }
+
+/* count pill (shared by quick links + folder rows) */
+.vault-n {
+  margin-inline-start: auto;
+  min-inline-size: 1.375rem;
+  padding: 0 0.375rem;
+  border-radius: 99px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.375rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.vault-quick[aria-current='true'] .vault-n,
+.vault-folder[aria-current='true'] .vault-n { background: var(--card); color: var(--accent-ink); } /* S204: accent-as-text → ink */
+
+/* folder tree rows */
+.vault-folder {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  inline-size: 100%;
+  padding: 0.375rem 0.5rem 0.375rem 0.125rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  text-align: start;
+}
+.vault-folder:hover { background: var(--bg-soft); }
+.vault-folder[aria-current='true'] { background: var(--accent-soft); font-weight: 600; }
+.vault-folder-name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+  /* S155: the H3 register — nav items (the vault folder names are the notes
+     sidebar's nav layer) weigh 500; the S106 700 bold register is superseded
+     (hierarchy rides the ink rungs: names/folders primary, section heads
+     secondary). The aria-current emphasis below stays 600. */
+  font-weight: var(--text-h3-weight);
+}
+.vault-folder .icon { flex: none; color: var(--muted); }
+.vault-folder[aria-current='true'] .icon { color: var(--accent); }
+.vault-tw {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.375rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 6px;
+}
+.vault-tw:hover { color: var(--accent); background: var(--accent-soft); }
+.vault-tw .icon { inline-size: 0.875rem; transition: transform 0.15s ease; }
+.vault-tw[aria-expanded='true'] .icon { transform: rotate(90deg); }
+.vault-tw.spacer { visibility: hidden; pointer-events: none; }
+
+.vault-kebab {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  display: none; /* revealed on row hover / focus-within — quiet chrome */
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.vault-folder:hover .vault-kebab,
+.vault-quick:hover .vault-kebab,
+.vault-kebab:focus-visible { display: grid; }
+.vault-kebab:hover { background: var(--bg-soft); color: var(--text); }
+@media (hover: none) {
+  .vault-kebab { display: grid; opacity: 0.75; }
+}
+
+/* the row's menu pop (shared for folders + notes) */
+.vault-pop {
+  position: fixed;
+  z-index: 70;
+  min-inline-size: 11rem;
+  padding: 0.25rem;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 10px 30px rgba(38, 33, 24, 0.16);
+}
+.vault-pop-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  padding: 0.4375rem 0.625rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  text-align: start;
+}
+.vault-pop-item .icon { color: var(--muted); }
+.vault-pop-item:hover { background: var(--bg-soft); }
+.vault-pop-item.is-danger { color: var(--danger); }
+.vault-pop-item.is-danger .icon { color: var(--danger); }
+.vault-pop-item.is-danger:hover { background: var(--danger-soft); }
+.vault-pop-sep { height: 1px; margin: 0.25rem 0.375rem; background: var(--line); }
+
+/* tags section */
+.vault-tags { display: flex; flex-wrap: wrap; gap: 0.375rem; padding: 0.25rem 0.375rem; }
+.vault-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.125rem 0.5625rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.vault-tag-chip:hover { border-color: var(--accent); color: var(--accent-ink); } /* S204: accent-as-text → ink */
+.vault-tag-chip[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; } /* S204: accent-as-text → ink */
+.vault-tag-chip .vault-n { min-inline-size: auto; background: transparent; padding: 0; }
+
+/* new-folder inline form */
+.vault-newfolder {
+  display: flex;
+  gap: 0.375rem;
+  padding: 0.25rem 0.375rem;
+}
+.vault-newfolder input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0.3125rem 0.5625rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+.vault-newfolder input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+
+/* ── middle pane: list ───────────────────────────────────────────────────────── */
+
+.vault-list-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 0.875rem 0.875rem 0.625rem;
+  background: var(--bg);
+  border-block-end: 1px solid var(--line);
+}
+.vault-list-title-row { display: flex; align-items: center; gap: 0.5rem; margin-block-end: 0.625rem; }
+.vault-burger {
+  display: none; /* mobile only — opens the tree drawer */
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+.vault-list-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+}
+.vault-list-count { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+
+.vault-search { position: relative; margin-block-end: 0.5rem; }
+.vault-search .icon {
+  position: absolute;
+  inset-inline-start: 0.6875rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.vault-search input {
+  inline-size: 100%;
+  padding: 0.4375rem 2rem 0.4375rem 2.125rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+[dir='rtl'] .vault-search input { padding: 0.4375rem 2.125rem 0.4375rem 2rem; }
+.vault-search input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+.vault-search-clear {
+  position: absolute;
+  inset-inline-end: 0.3125rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  display: none;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.vault-search-clear:hover { color: var(--text); background: var(--bg-soft); }
+.vault-search input:not(:placeholder-shown) ~ .vault-search-clear { display: grid; }
+
+.vault-list-tools { display: flex; align-items: center; gap: 0.5rem; }
+/* S186 (the CTA rule): the vault's page-level primary rides the SHARED grammar —
+   the bare-button tokens (--cta fill + --btn-text ink + --radius-sm + the label
+   weight), not locally written hexes. It stays this page's ONE primary on desktop;
+   on phones the header copy retires (below) and the empty-state twin + the global
+   FAB carry creation until the first note exists. */
+.vault-new {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.4375rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--cta);
+  color: var(--btn-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: var(--text-label-weight);
+  cursor: pointer;
+}
+.vault-new:hover { background: var(--cta-hover); }
+/* S186 (the owner's revised CTA block — mobile): the header "New note" button
+   retires under 768px (the empty-state twin is the page's only primary while the
+   vault is empty; once notes exist the global floating "+" is the only creation
+   entry on phones) and the sort dropdown takes the row's full width. Desktop keeps
+   the header button as the page primary. The FAB itself is an app-shell element —
+   exempt from the one-primary count, always visible. */
+@media (max-width: 768px) {
+  .vault-list-tools { flex-wrap: wrap; }
+  .vault-list-tools .vault-new { display: none; }
+  .vault-list-tools .vault-sort { flex: 1 1 auto; min-inline-size: 0; }
+}
+.vault-sort {
+  padding: 0.3125rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+/* note cards */
+.vault-cards { padding: 0.5rem; display: flex; flex-direction: column; gap: 0.375rem; }
+
+.vault-card {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  padding: 0.625rem 0.6875rem 0.5625rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.vault-card:hover { background: var(--bg-soft); }
+.vault-card[aria-current='true'] {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  box-shadow: inset 2.5px 0 0 var(--accent);
+}
+[dir='rtl'] .vault-card[aria-current='true'] { box-shadow: inset -2.5px 0 0 var(--accent); }
+
+.vault-card-date {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.vault-card-star { margin-inline-start: auto; color: #d4a72c; display: inline-flex; }
+.vault-card-title {
+  margin: 0.1875rem 0 0.125rem;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+}
+.vault-card-title.is-untitled { color: var(--muted); font-style: italic; font-weight: 500; }
+.vault-card-excerpt {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  unicode-bidi: plaintext;
+}
+.vault-card-meta { display: flex; align-items: center; gap: 0.3125rem; margin-block-start: 0.4375rem; flex-wrap: wrap; }
+.vault-pill {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 8rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 99px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vault-pill.is-inline { border: 1px dashed var(--line-strong); background: transparent; }
+.vault-card-words { margin-inline-start: auto; color: var(--muted); font-size: 0.6875rem; font-variant-numeric: tabular-nums; }
+
+/* trash cards carry their actions inline */
+.vault-card-trash { display: flex; gap: 0.375rem; margin-block-start: 0.4375rem; }
+.vault-card-trash button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.3125rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.vault-card-trash button:hover { border-color: var(--accent); color: var(--accent); }
+.vault-card-trash .is-danger:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+
+/* loading skeletons (S52 pattern) */
+.vault-sk { padding: 0.5rem; display: flex; flex-direction: column; gap: 0.375rem; }
+.vault-sk-card { padding: 0.625rem 0.6875rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.vault-sk-line { height: 0.625rem; border-radius: 99px; }
+
+/* empty state */
+.vault-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--muted);
+}
+.vault-empty .icon { inline-size: 2rem; block-size: 2rem; color: var(--line-strong); }
+.vault-empty b { color: var(--text); font-size: 0.9375rem; }
+.vault-empty p { margin: 0; font-size: 0.8125rem; max-inline-size: 26ch; }
+
+/* ── right pane: editor ──────────────────────────────────────────────────────── */
+
+.vault-ed-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  padding: 2rem;
+  text-align: center;
+}
+.vault-ed-empty .icon { inline-size: 2.5rem; block-size: 2.5rem; color: var(--line-strong); }
+.vault-ed-empty b { color: var(--text); font-size: 1rem; }
+
+.vault-ed { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+
+.vault-ed-head {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.625rem 0.875rem;
+  /* S88 (owner: the note content container sits too far from the left sidebar —
+     pull the editor's whole left rhythm in ~15px). LOGICAL property so RTL mirrors. */
+  padding-inline-start: 0.375rem;
+  border-block-end: 1px solid var(--line);
+  background: var(--card);
+}
+.vault-ed-back {
+  display: none; /* mobile: editor overlays the list */
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+.vault-crumb {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.vault-crumb .icon { inline-size: 0.75rem; flex: none; opacity: 0.7; }
+.vault-crumb span { overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
+.vault-crumb .vault-crumb-leaf { color: var(--accent-ink); font-weight: 600; } /* S204: accent-as-text → ink */
+.vault-crumb button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  padding: 0.125rem 0.25rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.vault-crumb button:hover { color: var(--accent-ink); background: var(--accent-soft); } /* S204: accent-as-text → ink */
+
+.vault-ed-actions { display: flex; align-items: center; gap: 0.25rem; }
+.vault-iconbtn {
+  inline-size: 2rem;
+  block-size: 2rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.vault-iconbtn:hover { background: var(--bg-soft); color: var(--text); }
+.vault-iconbtn[aria-pressed='true'] { color: #d4a72c; background: rgba(212, 167, 44, 0.12); }
+
+.vault-ed-titlewrap { padding: 0.875rem 1.25rem 0.25rem; }
+.vault-ed-title {
+  inline-size: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  padding: 0.125rem 0;
+}
+.vault-ed-title:focus { outline: none; box-shadow: inset 0 -2px 0 var(--accent-soft); }
+.vault-ed-title::placeholder { color: var(--line-strong); }
+
+/* meta row: tags editor + updated stamp */
+.vault-ed-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0.375rem 1.25rem 0.625rem;
+  padding-inline-start: 0.375rem; /* S88: aligned with the tightened editor rhythm */
+}
+.vault-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5625rem;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent-ink); /* S204: accent-as-text → ink */
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.vault-meta-pill button {
+  display: grid;
+  place-items: center;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+.vault-meta-pill button:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.vault-meta-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5625rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.vault-meta-add:hover { color: var(--accent); border-color: var(--accent); }
+.vault-meta-add form { display: inline-flex; }
+.vault-meta-add input {
+  inline-size: 7rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.75rem;
+  padding: 0;
+}
+.vault-meta-add input:focus { outline: none; }
+.vault-ed-stamp { margin-inline-start: auto; color: var(--muted); font-size: 0.6875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* toolbar + mode toggle */
+.vault-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  flex-wrap: wrap;
+  padding: 0.4375rem 1rem;
+  padding-inline-start: 0.375rem; /* S88: the tightened sidebar-side rhythm */
+  border-block: 1px solid var(--line);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+.vault-tb {
+  min-inline-size: 1.875rem;
+  block-size: 1.875rem;
+  display: grid;
+  place-items: center;
+  padding: 0 0.375rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.vault-tb:hover { background: var(--bg-soft); color: var(--text); }
+.vault-tb-sep { inline-size: 1px; block-size: 1.25rem; margin: 0 0.375rem; background: var(--line-strong); }
+.vault-modes {
+  margin-inline-start: auto;
+  display: inline-flex;
+  padding: 0.125rem;
+  gap: 0.125rem;
+  border-radius: 10px;
+  background: var(--bg-soft);
+}
+.vault-mode {
+  padding: 0.25rem 0.6875rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.vault-mode[aria-pressed='true'] { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(38, 33, 24, 0.12); }
+
+/* editor body: split panes */
+.vault-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.vault-body[data-mode='edit'] { grid-template-columns: 1fr; }
+.vault-body[data-mode='edit'] .vault-preview { display: none; }
+.vault-body[data-mode='read'] { grid-template-columns: 1fr; }
+.vault-body[data-mode='read'] .vault-src { display: none; }
+.vault-body[data-mode='read'] .vault-preview { border-inline-start: 0; padding-inline: clamp(1.25rem, 5vw, 4rem); }
+
+.vault-src {
+  /* S84: the three body surfaces are EXPLICITLY placed (grid-area). With auto
+     placement, the live-overlay (explicit 1/1) claims the cell FIRST and the
+     auto-placement cursor pushes the textarea into a second row — the covers
+     render above the text, disconnected (the misplaced-checkbox bug). Explicit
+     1/1 on BOTH the textarea and the overlay STACKS them in the same cell. */
+  grid-area: 1 / 1;
+  border: 0;
+  resize: none;
+  padding: 1rem 1.25rem 2.5rem;
+  padding-inline-start: 0.375rem; /* S88: content hugs the sidebar edge (was 1.25rem) */
+  background: var(--card);
+  color: var(--text);
+  font-family: var(--font-mono, ui-monospace, 'SF Mono', Menlo, monospace);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  min-height: 0;
+}
+.vault-src:focus { outline: none; }
+/* FA source text reads better in the sans stack + slight size bump (Vazir covers Latin too) */
+[dir='rtl'] .vault-src { font-family: var(--font-sans); font-size: 0.9375rem; }
+
+.vault-preview {
+  grid-area: 1 / 2; /* S84: split mode's second column (read mode joins 1/1 below) */
+  padding: 1rem 1.5rem 2.5rem;
+  border-inline-start: 1px solid var(--line);
+  background: var(--bg);
+  overflow-y: auto;
+  min-height: 0;
+}
+/* S84: read mode is single-column — the preview joins cell 1/1 */
+.vault-body[data-mode='read'] .vault-preview { grid-area: 1 / 1; }
+/* S135: the content measure rode 46rem → min(62rem, 90%) — owner report: the
+   rendered note sat as a 736px column centered inside a ~1255px pane (~260px of
+   dead gutter per side); 62rem (992px) landed in the then-requested 900–1000px
+   band, the 90% arm keeping a proportional breathing inset on medium panes.
+   S155 SUPERSEDES the 992px band: the owner's typography spec caps
+   paragraph-length text at ≈55–68 characters per line ("relevant for the
+   Notes/Canvas views") — min(68ch, 90%) is that cap in the app family, ≈600px,
+   so the line length reads comfortably without the eye losing the line end.
+   The md-live overlay tracks the TEXTAREA geometry and the outline is a
+   full-width sticky bar, so neither moves with this measure. */
+.vault-preview .markdown-body { max-inline-size: min(68ch, 90%); margin-inline: auto; } /* S155 prose measure — was min(62rem, 90%) */
+.vault-preview .markdown-body h1:first-child,
+.vault-preview .markdown-body h2:first-child { margin-block-start: 0; }
+
+/* status bar */
+.vault-status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.3125rem 0.875rem;
+  border-block-start: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+.vault-status .icon { inline-size: 0.875rem; block-size: 0.875rem; }
+.vault-save { display: inline-flex; align-items: center; gap: 0.25rem; }
+.vault-save[data-state='saving'] { color: var(--accent-ink); } /* S204: accent-as-text → ink */
+.vault-save[data-state='saved'] { color: var(--ok); }
+.vault-save[data-state='error'] { color: var(--err); }
+.vault-status-words { margin-inline-start: auto; }
+
+/* S200 (HLTH-6): the "move-to-folder dialog rows" block (.vault-move-list /
+   .vault-move-row ×5) deleted — the move dialog renders folder rows with its
+   current classes; zero references across HTML/JS/e2e. */
+
+/* ── responsive ──────────────────────────────────────────────────────────────── */
+
+/* narrow desktop: slimmer tree + list */
+@media (max-width: 1180px) {
+  .vault { grid-template-columns: 14rem 18.5rem minmax(0, 1fr); }
+}
+
+/* tablet portrait and below: tree becomes a drawer, list is the home pane */
+@media (max-width: 940px) {
+  .vault { grid-template-columns: minmax(0, 1fr); }
+  .vault-tree {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 55;
+    inline-size: min(17.5rem, 84vw);
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    box-shadow: 0 0 40px rgba(38, 33, 24, 0.18);
+    background: var(--bg-soft);
+  }
+  /* RTL: inline-start anchors the RIGHT edge already — only the slide direction flips
+     (translateX is physical): hide off-RIGHT instead of off-LEFT. */
+  [dir='rtl'] .vault-tree { transform: translateX(105%); }
+  .vault-tree[data-open='true'] { transform: translateX(0); }
+  .vault-burger { display: grid; }
+  .vault-list { border-inline-end: 0; }
+  .vault-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 54;
+    background: rgba(38, 33, 24, 0.32);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .vault-scrim[data-open='true'] { opacity: 1; pointer-events: auto; }
+
+  /* the editor becomes a full-screen slide-over */
+  .vault-editor {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    transform: translateX(103%);
+    transition: transform 0.22s ease;
+    background: var(--card);
+  }
+  [dir='rtl'] .vault-editor { transform: translateX(-103%); }
+  .vault-editor[data-open='true'] { transform: translateX(0); }
+  .vault-ed-back { display: grid; }
+  .vault-ed-title { font-size: 1.25rem; }
+  .vault-ed-titlewrap { padding-inline: 0.875rem; }
+  .vault-ed-meta { padding-inline: 0.875rem; }
+  .vault-toolbar { padding-inline: 0.625rem; }
+  .vault-src { padding: 0.875rem 0.875rem 2.5rem; }
+  .vault-preview { padding: 0.875rem 1rem 2.5rem; }
+  /* editing on a phone: split view is cramped — default the mode toggle to Edit,
+     the user can still pick Split/Read explicitly (JS writes the pref). */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vault-tree, .vault-editor, .vault-scrim, .vault-tw .icon { transition: none; }
+}
+
+/* ── print: the open note prints like a document ─────────────────────────────── */
+@media print {
+  .vault-tree, .vault-list, .vault-toolbar, .vault-ed-head, .vault-ed-meta, .vault-status { display: none !important; }
+  .vault-shell { height: auto; overflow: visible; }
+  .vault { display: block; }
+  .vault-body { display: block; }
+  .vault-src { display: none; }
+  [data-vault-md-live] { display: none !important; } /* S84: the live covers print never */
+  .vault-preview { border: 0; overflow: visible; }
+}\n
+/* ══════════════ S54 POLISH BATCH ═══════════════════════════════════════════════ */
+
+/* Card hover: a 1px lift + hairline tint — the list reads alive without noise. */
+.vault-card { transition: background 0.14s ease, border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease; }
+.vault-card:not([aria-current='true']):hover {
+  background: var(--bg-soft);
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 10px -6px rgba(38, 33, 24, 0.18);
+}
+.vault-card:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Star pop — the toggle (and the card star) bounce once when it turns on. */
+@keyframes vault-star-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.45) rotate(-8deg); }
+  100% { transform: scale(1); }
+}
+.vault-iconbtn[data-vault-star][aria-pressed='true'] .icon,
+.vault-card-star .icon { animation: vault-star-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* Editor title: the focus underline grows from center (a quiet writing signal). */
+.vault-ed-title { position: relative; }
+.vault-ed-title::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.22s ease;
+}
+.vault-ed-title:focus::after { transform: scaleX(1); }
+.vault-ed-title:focus { box-shadow: none; }
+
+/* Save-state chip: a live dot with a soft pulse while saving, green settle on saved. */
+/* The chip only exists while there is something to say — idle state is fully quiet. */
+.vault-save:empty { display: none; }
+.vault-save { transition: color 0.2s ease; }
+.vault-save::before { content: ''; display: inline-block; inline-size: 0.4375rem; block-size: 0.4375rem; border-radius: 50%; background: currentColor; margin-inline-end: 0.3125rem; vertical-align: 0.0625rem; }
+.vault-save[data-state='saving']::before { animation: vault-save-pulse 0.9s ease-in-out infinite; }
+@keyframes vault-save-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.72); }
+}
+
+/* Breadcrumb separators + leaf (S54: all crumbs are buttons now; the leaf keeps its
+   accent weight). The .icon-sep chevrons shrink + dim between crumbs. */
+.vault-crumb .icon-sep { display: inline-flex; align-items: center; }
+.vault-crumb .icon-sep .icon { inline-size: 0.65rem; block-size: 0.65rem; opacity: 0.55; }
+.vault-crumb button.vault-crumb-leaf { color: var(--accent-ink); font-weight: 600; } /* S204: accent-as-text → ink */
+.vault-crumb button.vault-crumb-leaf:hover { background: var(--accent-soft); }
+
+/* Preview typography — the reading pane earns its "Reading" name: styled quotes,
+   code islands with surfaces, calmer heading rhythm, tappable-looking links. */
+.vault-preview .markdown-body { line-height: 1.75; }
+.vault-preview .markdown-body h1, .vault-preview .markdown-body h2, .vault-preview .markdown-body h3 {
+  letter-spacing: -0.01em;
+  margin-block: 1.4em 0.5em;
+  scroll-margin-block-start: 5rem;
+}
+.vault-preview .markdown-body blockquote {
+  margin: 1em 0;
+  padding: 0.55em 1em;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--accent-soft);
+  color: var(--muted);
+  font-style: italic;
+}
+[dir='rtl'] .vault-preview .markdown-body blockquote { border-radius: 10px 0 0 10px; }
+.vault-preview .markdown-body pre {
+  margin: 1em 0;
+  padding: 0.875rem 1rem;
+  border-radius: 12px;
+  background: var(--code-panel-bg);
+  border: 1px solid var(--code-border);
+  overflow-x: auto;
+  direction: ltr;
+  text-align: start;
+  color: var(--code-panel-fg);
+  font-family: var(--font-mono, ui-monospace, 'SF Mono', Menlo, monospace);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 3px rgb(30 20 10 / 0.06);
+}
+/* S83 (owner request — "code parts must look different: fonts, colors, size, like
+   Notion/Obsidian"): the old inline-code style was a barely-there bg-soft chip in the
+   BODY font — nothing about it said "code". Now: the mono stack, the rust --code-fg
+   (AA on --code-bg), a real size step down, and the fenced panel goes dark-panel —
+   the visual grammar of every code surface the owner knows. */
+.vault-preview .markdown-body code {
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 6px;
+  padding: 0.12em 0.4em;
+  color: var(--code-fg);
+  font-family: var(--font-mono, ui-monospace, 'SF Mono', Menlo, monospace);
+  font-size: 0.82em;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: break-spaces;
+}
+.vault-preview .markdown-body pre code { background: transparent; border: 0; padding: 0; font-size: inherit; color: inherit; font-weight: 400; white-space: pre; }
+/* S88: fenced blocks ride the .md-code panel (mono + tokens + copy, defined in
+   quicknotes.css) — neutralize the older bare-pre panel styling inside it. */
+.vault-preview .markdown-body .md-code pre { background: transparent; border: 0; border-radius: 0; padding: 0.55rem 0.75rem 0.65rem; margin: 0; }
+.vault-preview .markdown-body .md-code pre code { font-family: var(--font-mono); font-size: 0.85em; }
+.vault-preview .markdown-body .md-code { margin: 0.45em 0; }
+.vault-preview .markdown-body a { color: var(--link, var(--accent-ink)); text-decoration-thickness: 1px; text-underline-offset: 3px; } /* S204: the fallback joins the ink register */
+.vault-preview .markdown-body a:hover { text-decoration-thickness: 2px; }
+.vault-preview .markdown-body hr { border: 0; border-block-start: 1px solid var(--line-strong); margin-block: 1.75em; }
+.vault-preview .markdown-body li { margin-block: 0.2em; }
+.vault-preview .markdown-body li::marker { color: var(--accent-ink); } /* S204: accent-as-text → ink */
+
+/* S83 (owner request — the Note Editor's Checklist): task-list rows drop the bullet,
+ * the box is a real 18px control (AA focus ring, hover lift), and a done task's text
+ * fades + strikes — the Notion grammar. The box is a <button> in the live preview
+ * (clicking flips the source line) and a <span> in static server renders. */
+.vault-preview .markdown-body li.md-task { list-style: none; display: flex; align-items: flex-start; gap: 0.55em; margin-block: 0.3em; }
+.vault-preview .markdown-body li.md-task::marker { content: ''; }
+.md-check {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin-block-start: 0.18em;
+  border-radius: 5px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--card);
+  display: inline-grid;
+  place-items: center;
+  color: transparent;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+button.md-check { cursor: pointer; padding: 0; font: inherit; }
+button.md-check:hover { border-color: var(--accent); transform: scale(1.06); }
+button.md-check:active { transform: scale(0.94); }
+button.md-check:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.md-check.is-on { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast, #fff); }
+.md-check.is-on::before { content: '';  inline-size: 0.55rem; block-size: 0.3rem; border-inline-start: 2px solid currentColor; border-block-end: 2px solid currentColor; transform: translateY(-1px) rotate(-45deg); }
+.md-task-txt { flex: 1; min-inline-size: 0; }
+li.md-task.is-done .md-task-txt { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--muted); }
+
+/* ══ S84 — LIVE CHECKBOXES IN THE EDITING SURFACE (the owner's "it should be a
+   clickable and nicely checkbox"): the overlay covers the textarea's grid cell
+   (grid-area 1/1 — the SAME cell, zero layout impact) and paints one control
+   EXACTLY over each raw `- [ ]` marker: opaque card background (the syntax is
+   covered, not deleted), the .md-check visual grammar, hover lift, focus ring,
+   done fill + checkmark. pointer-events pass through everywhere except the
+   controls themselves. ══ */
+[data-vault-md-live] {
+  grid-area: 1 / 1;
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.vault-body[data-mode='read'] [data-vault-md-live],
+[data-vault-md-live][hidden] { display: none; }
+[data-vault-md-live-in] { position: absolute; inset: 0; will-change: transform; }
+.md-live-check {
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: var(--card); /* opaque: the raw marker underneath is covered, not deleted */
+  cursor: pointer;
+  pointer-events: auto;
+  font: inherit;
+  color: inherit;
+}
+.md-live-check .md-live-box {
+  position: absolute;
+  top: calc(50% - 0.5625rem);
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border-radius: 5px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--card);
+  display: inline-grid;
+  place-items: center;
+  color: transparent;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+.md-live-check:hover .md-live-box { border-color: var(--accent); transform: scale(1.06); }
+.md-live-check:active .md-live-box { transform: scale(0.94); }
+.md-live-check:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.md-live-check.is-on .md-live-box { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast, #fff); }
+.md-live-check.is-on .md-live-box::before {
+  content: '';
+  inline-size: 0.55rem;
+  block-size: 0.3rem;
+  border-inline-start: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: translateY(-1px) rotate(-45deg);
+}
+/* caret on the line: the cover lifts — the raw syntax you are editing shows */
+.md-live-check.is-raw { display: none; }
+/* ── S88 — LIVE CODE IN THE EDITING SURFACE (the owner's "code must appear
+   differently IN the editor"): the same mirror-measured overlay that paints pretty
+   checkboxes now also paints (a) INLINE-CODE CHIPS — an opaque mono chip with < >
+   tag glyphs at its edges exactly over the `…` region (the raw backticks are
+   covered, not deleted) and (b) CODE-BLOCK PANELS — the preview's own .md-code
+   panel (lang chip + token colors + copy button) over the whole ```…``` block.
+   Caret/selection on the covered range lifts the cover (is-raw) — the raw syntax
+   you are editing is the thing you see. ── */
+.md-live-ic.is-raw,
+.md-live-code.is-raw { display: none; }
+.md-live-ic {
+  position: absolute;
+  display: inline-flex; align-items: center; gap: 1px;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 5px;
+  color: var(--code-fg);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  line-height: 1.2;
+  overflow: hidden;
+  pointer-events: none;   /* passive cover: clicks/caret fall through to the textarea */
+  box-sizing: border-box;
+  padding: 0 0.2rem;
+}
+.md-live-ic .md-ic-tag {
+  font-style: normal;
+  font-size: 0.75em;
+  font-weight: 700;
+  color: var(--accent-ink); /* S204: accent-as-text → ink (the # tag glyph is text) */
+  opacity: 0.85;
+  flex: none;
+  line-height: 1;
+}
+.md-live-ic .md-ic-txt {
+  overflow: hidden; text-overflow: clip; white-space: nowrap;
+  min-inline-size: 0;
+}
+.md-live-code {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;                 /* the panel is a cover, not a control… */
+  margin: 0;
+  box-shadow: 0 1px 6px rgb(30 20 10 / 0.08);
+}
+.md-live-code .md-code-copy { pointer-events: auto; }  /* …except its copy button */
+.md-live-code .md-code pre code { overflow: hidden; }  /* geometry stays truthful to the raw block */
+@media (prefers-reduced-motion: reduce) {
+  .md-live-check .md-live-box { transition: none; }
+}
+
+/* Empty states: the icon sits in a soft accent circle (matches .empty-state-icon
+   patterns elsewhere) and the CTA row centers. */
+.vault-empty .empty-state-icon,
+.vault-ed-empty .empty-state-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.vault-empty .empty-state-icon .icon,
+.vault-ed-empty .empty-state-icon .icon { inline-size: 1.5rem; block-size: 1.5rem; color: var(--accent); }
+.vault-empty { align-items: center; }
+.vault-empty [data-vault-import] { justify-content: center; }
+
+/* S83 — the honest load-failed panel (vs. the fake "No notes yet" empty state):
+   warm amber accent instead of the calm accent-teal so the state is instantly
+   distinguishable, the icon circle pulses once to draw the eye to the Retry CTA. */
+.vault-load-failed .empty-state-icon { background: color-mix(in srgb, var(--warn, #b45309) 14%, transparent); color: var(--warn, #b45309); animation: vault-fail-pulse 2.4s ease 0.4s 1; }
+.vault-load-failed .empty-state-icon .icon { color: inherit; }
+.vault-load-failed b { color: var(--warn, #b45309); }
+@keyframes vault-fail-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+/* S83 — the tree's offline row (bootstrap fetch failed): muted, compact, tappable
+   as a whole (data-vault-retry rides it); hover lifts it like every quick view. */
+.vault-tree-offline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+  padding: 0.35rem 0.55rem;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--warn, #b45309);
+  cursor: pointer;
+  border: 1px dashed color-mix(in srgb, var(--warn, #b45309) 45%, transparent);
+  background: color-mix(in srgb, var(--warn, #b45309) 6%, transparent);
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.vault-tree-offline .icon { inline-size: 0.95rem; block-size: 0.95rem; flex: none; }
+.vault-tree-offline:hover, .vault-tree-offline:focus-visible {
+  background: color-mix(in srgb, var(--warn, #b45309) 12%, transparent);
+  border-color: var(--warn, #b45309);
+  outline: none;
+}
+
+/* Tag chips: hover gets the accent ring; pills on cards get a soft fill. */
+.vault-tag-chip { transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease; }
+.vault-pill { background: color-mix(in srgb, var(--accent) 7%, transparent); border: 1px solid transparent; }
+.vault-pill.is-inline { background: transparent; border-color: var(--line-strong); }
+
+/* Toolbar buttons: pressed feedback + focus ring (they were outline-less). */
+.vault-tb { transition: background 0.12s ease, color 0.12s ease; }
+.vault-tb:active { transform: translateY(0.5px); }
+.vault-tb:focus-visible, .vault-mode:focus-visible, .vault-quick:focus-visible,
+.vault-folder:focus-visible, .vault-tag-chip:focus-visible, .vault-card-trash button:focus-visible,
+.vault-tw:focus-visible, .vault-kebab:focus-visible, .vault-pop-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Reduced motion: the pop/pulse/lift animations go flat; transitions stay (they're
+   sub-perceptual), the movement ones don't. */
+@media (prefers-reduced-motion: reduce) {
+  .vault-card { transition: background 0.14s ease, border-color 0.14s ease; transform: none; }
+  .vault-iconbtn[data-vault-star][aria-pressed='true'] .icon,
+  .vault-card-star .icon { animation: none; }
+  .vault-save[data-state='saving']::before { animation: none; }
+  .vault-ed-title::after { transition: none; }
+}
+
+/* ════════════════ S55 polish batch ═════════════════════════════════════════ */
+
+/* Count pills: a touch more presence — the pill reads as a chip, not bare text,
+   and on row hover it warms toward the accent so the eye tracks counts while
+   scanning the tree. */
+.vault-n {
+  border: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.vault-quick:hover .vault-n,
+.vault-folder:hover .vault-n {
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-soft));
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+/* Editor source pane: accent caret + soft accent selection — typing in a long
+   note should feel deliberate. */
+.vault-src { caret-color: var(--accent); }
+.vault-src::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* Preview selection matches the editor's tint so copy highlights agree. */
+.vault-preview ::selection, .markdown-body[data-vault-preview-body] ::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* List header: the hard border becomes a two-stop fade so cards sliding under
+   the sticky head dissolve instead of clipping against a rule. */
+.vault-list-head {
+  border-block-end: 0;
+  box-shadow: 0 1px 0 var(--line), 0 0.5rem 0.75rem -0.5rem color-mix(in srgb, var(--bg-soft) 92%, transparent);
+}
+
+/* Card date row: the star rides inline-end with a warm amber fill on hover of
+   the card (it was flat gold on both states — a hovered card warms it up). */
+.vault-card:hover .vault-card-star { color: #e0a92e; }
+.vault-card-star .icon { filter: drop-shadow(0 1px 1px rgba(212, 167, 44, 0.25)); }
+
+/* Word-count chip: subtle separator dot rhythm in the meta row. */
+.vault-card-words { color: var(--muted); font-variant-numeric: tabular-nums; }
+.vault-card-words::before { content: '·'; margin-inline-end: 0.3125rem; opacity: 0.6; }
+
+/* Tree toggle chevron: rotates with the open state instead of just flipping
+   color — the affordance reads at a glance. RTL collapsed points left (scaleX
+   flip); open is "down" in both directions (rotate 90 of the right-pointing
+   glyph — and of the flipped one the transform fully replaces, not composes). */
+.vault-tw .icon { transition: transform 0.16s ease; }
+.vault-tw[aria-expanded='true'] .icon { transform: rotate(90deg); }
+[dir='rtl'] .vault-tw .icon { transform: scaleX(-1); }
+[dir='rtl'] .vault-tw[aria-expanded='true'] .icon { transform: rotate(90deg); }
+
+/* Empty-state: the icon circles get a faint ring so they hold their shape on
+   soft backgrounds (matches the import CTA buttons' ghost outline). */
+.empty-state-icon {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent) inset,
+              0 6px 14px -8px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* Import CTAs: lift on hover like the primary vault-new button. */
+.vault-meta-add { transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease; }
+.vault-meta-add:hover { transform: translateY(-1px); }
+
+/* ════════════════ S56: heading outline ("On this page") ════════════════════ */
+
+/* The outline nav rides INSIDE the preview pane (edit-mode hides it for free).
+   Collapsed: only the header row; open: the heading list under it. Sticky at the
+   top of the pane so it stays reachable in long notes. */
+.vault-outline {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: -1rem -1.5rem 1.125rem; /* stretch over the pane's own padding */
+  padding: 0.5rem 1.5rem 0.5rem 1.5rem;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-block-end: 1px dashed var(--line);
+}
+.vault-outline-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  inline-size: 100%;
+  padding: 0.25rem 0.125rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: start;
+}
+.vault-outline-head:hover { color: var(--text); background: var(--bg-soft); }
+.vault-outline-head .icon { inline-size: 0.95rem; block-size: 0.95rem; }
+.vault-outline-caret { margin-inline-start: auto; transition: transform 0.16s ease; }
+.vault-outline[data-open='true'] .vault-outline-caret { transform: rotate(180deg); }
+.vault-outline-list {
+  margin: 0;
+  padding: 0.25rem 0 0.375rem;
+  list-style: none;
+}
+.vault-outline[data-open='false'] .vault-outline-list { display: none; }
+/* long notes: the list scrolls within itself (quiet scrollbar, same as the panes),
+   and JS keeps the ACTIVE item in view — a 40-heading outline stays navigable */
+.vault-outline-list {
+  max-block-size: min(38vh, 21rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.vault-outline-list::-webkit-scrollbar { width: 6px; }
+.vault-outline-list::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 99px; }
+.vault-outline-item button {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4375rem;
+  inline-size: 100%;
+  padding: 0.1875rem 0.5rem;
+  border: 0;
+  border-radius: 7px;
+  border-inline-start: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-align: start;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+.vault-outline-item button:hover { color: var(--text); background: var(--bg-soft); }
+.vault-outline-item button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+/* indent by heading level (2–3 only; h1 sits flush) */
+.vault-outline-item.is-l2 button { padding-inline-start: 1.25rem; }
+.vault-outline-item.is-l3 button { padding-inline-start: 2rem; font-size: 0.78125rem; }
+/* the section you're reading: accent text + a left rail tick */
+.vault-outline-item.is-active button {
+  color: var(--accent-ink); /* S204: accent-as-text → ink */
+  border-inline-start-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  font-weight: 600;
+}
+/* reduced motion: no smooth-caret spin */
+@media (prefers-reduced-motion: reduce) {
+  .vault-outline-caret { transition: none; }
+}
+/* S59b — live current-section label in the COLLAPSED head (dropdown "current value"):
+   muted, un-truncated-source, ellipsized to whatever space the title leaves; hidden
+   while open (the item highlight already shows position). */
+.vault-outline-now {
+  margin-inline-start: 0.375rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-inline-size: 46%;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.72rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.vault-outline[data-open='true'] .vault-outline-now { display: none; }
+/* mobile: the preview pane's padding is slimmer — match the outline stretch */
+@media (max-width: 940px) {
+  .vault-outline { margin: -0.875rem -1rem 0.875rem; padding: 0.4375rem 1rem; }
+  /* collapsed-by-default head on phones: give the live label more of the row (the
+     "On this page" title truncates instead — the label is the useful half) */
+  .vault-outline-now { max-inline-size: 56%; }
+  .vault-outline-head > span:first-of-type { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* read mode: the pane widens its inline padding (clamp) — the outline stretches to match */
+.vault-body[data-mode='read'] .vault-outline {
+  margin-inline: calc(clamp(1.25rem, 5vw, 4rem) * -1);
+  padding-inline: clamp(1.25rem, 5vw, 4rem);
+}
+
+/* ═══ S63: jump-to-match flash ═════════════════════════════════════════════════
+   The palette's vault deep link (#n=<id>&q=<term>) opens the note and wraps the
+   first body hit in a temporary <mark class="vault-jump"> that scrolls into view,
+   pulses once, then unwraps itself — find → open → SEE where it hit. */
+.vault-jump {
+  color: inherit;
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 4px;
+  padding: 0 0.08em;
+  animation: vault-jump-pulse 0.7s ease 1;
+}
+@keyframes vault-jump-pulse {
+  0% { background: color-mix(in srgb, var(--accent) 60%, transparent); }
+  100% { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vault-jump { animation: none; }
+}
+
+/* ═══ S63: print — Ctrl+P on an open note prints the NOTE, not the app ═════════
+   The tree, list, toolbar, status row, actions, and page chrome drop out; the
+   printed form is always the rendered markdown (a textarea prints clamped to its
+   box, so edit/split collapse to the preview). Scoped here: notes.css loads only
+   on the vault page. */
+@media print {
+  .topbar, .rail, .rail-panel, .mobile-nav, .vault-tree, .vault-list, .vault-scrim,
+  .vault-toolbar, .vault-status, .vault-ed-actions, .vault-ed-back,
+  .vault-ed-meta, .vault-modes, .vault-outline { display: none !important; }
+  /* S88: the rail's gutter leaves with it — printed pages start at the paper edge. */
+  body:has([data-nav]) { padding-inline-start: 0; }
+  .vault, .vault-editor, .vault-body { display: block !important; height: auto !important; overflow: visible !important; }
+  .vault-editor[data-open] { display: block !important; }
+  .vault-src { display: none !important; }
+  .vault-preview { display: block !important; block-size: auto !important; }
+  .vault-ed { block-size: auto; }
+  .vault-ed-titlewrap { border: 0; padding: 0; }
+  .vault-ed-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    border: 0;
+    padding: 0;
+    color: #000;
+    -webkit-text-fill-color: #000;
+  }
+  .markdown-body { color: #000; }
+  .markdown-body a { color: #000; text-decoration: underline; }
+}
+
+/* ════════════════ S67: reading-time chip on the card ════════════════════════
+   The S63 reader-head estimate, surfaced where the list is scanned. Sits AFTER
+   the word count at the meta row's inline end — muted like the words, but with
+   the clock glyph + a hairline ring so it reads as a chip, not more text. The
+   card-hover language warms it slightly (same affordance as the amber star). */
+.vault-card-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  flex: none;
+  padding: 0.05rem 0.45rem;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.vault-card-read .icon { width: 0.7rem; height: 0.7rem; flex: none; opacity: 0.75; }
+.vault-card:hover .vault-card-read {
+  color: color-mix(in srgb, var(--muted) 72%, var(--accent));
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+}
+/* In the trash view the words span is REPLACED by the restore/purge buttons —
+   the chip keeps its end-of-row seat via its own margin (words' auto-margin is
+   gone there). */
+.vault-card-trash ~ .vault-card-read { margin-inline-start: auto; }
+
+/* ── S86 (0059): emoji on folders + notes, and the drag-reorder affordances ───── */
+/* The folder's picked emoji takes the default glyph's exact seat (flex item before
+   the name) so the row rhythm is untouched; sized between the svg icon and the text. */
+.vault-folder-emoji,
+.vault-card-emoji {
+  font-size: 1rem;
+  line-height: 1;
+  flex: none;
+  /* a hair wider than the svg glyphs so multi-codepoint emojis never clip */
+  min-inline-size: 1.25rem;
+  text-align: center;
+}
+.vault-folder-emoji { font-size: 0.95rem; }
+/* The card title keeps its clamp; the emoji sits inline before the text. */
+.vault-card-emoji { margin-inline-end: 0.25rem; }
+
+/* The editor's emoji chip — a quiet smiley until set, then it IS the emoji. */
+.vault-ed-titlewrap { display: flex; align-items: center; gap: 0.5rem; }
+.vault-ed-titlewrap .vault-ed-title { flex: 1; min-inline-size: 0; }
+.vault-ed-emoji {
+  flex: none;
+  inline-size: 2.1rem;
+  block-size: 2.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+.vault-ed-emoji:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.vault-ed-emoji:active { transform: scale(0.94); }
+.vault-ed-emoji:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.vault-ed-emoji.is-set { border-style: solid; font-size: 1.15rem; }
+.vault-ed-emoji[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+/* The toolbar's Ask-AI button — same vault-tb chassis, accent-tinted so it reads as
+   the AI affordance without shouting (the wand's purple family). */
+.vault-tb-ai { color: #8B7AB8; }
+html[data-theme='claude-dark'] .vault-tb-ai { color: #C4B5E0; }
+.vault-tb-ai:hover { background: rgb(139 122 184 / 0.14); color: inherit; }
+.vault-tb-ai[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+/* Drag-reorder: the lifted card dims + tilts; a subtle grab cursor advertises the
+   affordance on hover (desktop). touch-drag.js arms the touch path on long-press. */
+.vault-card[draggable] { cursor: grab; }
+.vault-card[draggable]:active { cursor: grabbing; }
+.vault-card-dragging {
+  opacity: 0.55;
+  transform: scale(0.985) rotate(-0.35deg);
+  border-color: var(--accent);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.16);
+}

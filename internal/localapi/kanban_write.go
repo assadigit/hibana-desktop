@@ -100,6 +100,9 @@ func errResult(code store.WriteCode) writeResult {
 		return writeResult{http.StatusNotFound, `{"error":"task_not_found"}`}
 	case store.WriteFolderNotFound:
 		return writeResult{http.StatusNotFound, `{"error":"folder_not_found"}`}
+	case store.WriteProjectNotFound:
+		// STATUS_BY_CODE: project_not_found rides 400 (errors.ts:135).
+		return writeResult{http.StatusBadRequest, `{"error":"project_not_found"}`}
 	case store.WriteShotNotFound:
 		return writeResult{http.StatusNotFound, `{"error":"shot_not_found"}`}
 	case store.WriteAlreadyArchived:

@@ -40,6 +40,8 @@ func NowISO() string { return nowISO() }
 type Store struct {
 	db      *sql.DB
 	writeMu sync.Mutex
+	mediaMu sync.Mutex  // the media file layer's wiring lock (SetMediaDir)
+	media   *mediaFiles // nil until SetMediaDir — the S25 media lane's file half
 }
 
 // Open opens (creating if needed) the SQLite mirror at path and brings its

@@ -37,6 +37,26 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// the live auth state + the runtime tags onto the sprint document's own
 	// bytes — same recipe as /kanban, minus the rewrite.
 	sprint := bridge.SprintMiddleware(media)
+	// THE S19 SADHANA LANE (spec §15A row S19): the To-do board is the THIRD
+	// island document — the /to-do-list canonical route + its aliases
+	// (the server's own /to-do-list.html 301 + the raw /sadhana.html)
+	// rewrite onto the island doc, exactly the /kanban alias grammar.
+	sadhana := bridge.SadhanaMiddleware(media)
+	// THE S22 NOTES LANE (spec §15A row S22): the Notes page is the FOURTH
+	// island document — the web's own extensionless /notes route (the live
+	// server 307s it to /notes.html) + the raw /notes.html both serve the
+	// island doc (the query — e.g. ?new=1, #n=<id> deep links — rides
+	// through untouched; the vault controller reads it).
+	notes := bridge.NotesMiddleware(media)
+	// THE S24 SPARKS LANES (spec §15A row S24): the Ideas area joins the
+	// island — the shelf page (sparks.html — the web's own extensionless
+	// /sparks route 307s to sparks.html on the live server; both serve the
+	// island doc; the ?folder=/?q= deep-links ride through untouched —
+	// sparks-page.js reads them) and the LEAN detail page (spark.html —
+	// project-scoped via ?id=<uuid>; the unknown-id honest empty state is
+	// the page's own #spark-notfound).
+	sparksshelf := bridge.SparksMiddleware(media)
+	sparkdetail := bridge.SparkDetailMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
 			r.URL.Path = "/"
@@ -45,6 +65,26 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 		}
 		if r.URL.Path == "/sprint.html" {
 			sprint.ServeHTTP(w, r)
+			return
+		}
+		if p := r.URL.Path; p == "/to-do-list" || p == "/to-do-list.html" || p == "/sadhana.html" {
+			r.URL.Path = "/sadhana.html"
+			sadhana.ServeHTTP(w, r)
+			return
+		}
+		if p := r.URL.Path; p == "/notes" || p == "/notes.html" {
+			r.URL.Path = "/notes.html"
+			notes.ServeHTTP(w, r)
+			return
+		}
+		if p := r.URL.Path; p == "/sparks" || p == "/sparks.html" {
+			r.URL.Path = "/sparks.html"
+			sparksshelf.ServeHTTP(w, r)
+			return
+		}
+		if p := r.URL.Path; p == "/spark" || p == "/spark.html" {
+			r.URL.Path = "/spark.html"
+			sparkdetail.ServeHTTP(w, r)
 			return
 		}
 		root.ServeHTTP(w, r)

@@ -20,3 +20,4 @@ build/windows/info.json
 build/windows/wails.exe.manifest
 frontend/wailsjs/
 g1-artifacts/
+desktop

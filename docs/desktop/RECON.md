@@ -1350,12 +1350,790 @@ the gateway boundary; TestStaleKeepAliveRetry pins the two-generation
 same-port shape). The general law: any client that holds a keep-alive pool
 across an upstream outage needs a replay belt for idempotent requests —
 Go's transport's own retry covers only errors-before-first-byte.
+## §22. The S19 To-do facts (the pin's move, the fragment port, the chrome-capture gap the probe caught)
+
+### 22.1 THE PIN MOVED ONTO THE SYNC-CONTRACT GENERATION — the island pin and SYNC_REF now coincide
+
+The S19 re-pin moved the island 53315f85/v0.4.1.65 → cae1f1f6/v0.4.1.66
+(the S285 OTP password-recovery release). The drifted bytes under the two
+pins were measured before the move: the i18n trio (i18n-en v119 + the 5
+auth.recover* keys, i18n v172 with the lazy i18n-fa v113 injector literal,
+i18n-fa v113) + the page <script> tags that reference them (board/sprint/
+sadhana — 2 lines each) + recover.html + sw.js (neither island-pinned);
+devboard.js/board-page.js/sprint-page.js are byte-identical across the
+pins, so every SEAM_PATCHES held unchanged. The S267 settings.copyCode
+dict patch dropped out naturally — the v119 dictionary carries the key
+(the patch's own idempotent branch). FIRST: the two pins now coincide —
+the island rides the same generation the sync lanes prove against; the
+SYNC_REF name + its own ritual stay so a future island re-pin that
+outpaces the verified contract generation stays a deliberate move, never
+a silent drift.
+
+### 22.2 THE SADHANA EMBED — the native-fetch page and its TWO boot-contract seams
+
+sadhana-page.js speaks NATIVE fetch() at 10 sites (its api() helper + 9
+direct) — a native Response contract, unlike devboard.js's bridge-shaped
+call sites. Since S17b a same-origin fetch('/api/…') from an island page
+reaches the ROUTER, so NO transport seam patches were needed — the native
+contract IS the transport (the verifyDist gate pins the 10-site count as
+the tripwire). TWO boot-contract seams patch the copies: the unauthed-boot
+`location.href='/login.html'` redirect neutralized (the island's own
+login gate owns the unauthed boot — a navigation would hand the login to
+the online-only gateway page and bypass the gate entirely), and the
+init-time `applyTheme(PREFS.theme==='claude-dark')` neutralized (it reads
+the WEB's localStorage key + the OS-scheme fallback and would CLOBBER
+desktop-theme.js's pre-paint — the Go meta row is the one source of
+truth). The FAB capture stack is stripped (its handlers live in the
+stripped app.js — dead chrome; the desktop's own capture affordances land
+at S27/S28), as is the inline localStorage theme script, the PWA chrome
+(favicon.ico/manifest/theme-color), and the 19 shared sheet links (the
+ONE board-bundle.css insert — sadhana-board.css stays the page's own LAST
+sheet, the web page's own cascade).
+
+### 22.3 THE FRAGMENT PORT — the byte-exact grammar and the two non-trivial ports
+
+The focus + rename fragments are BYTE-EXACT against the server (the
+battery's rule 6). The byte-parity grammar the port had to learn: JS
+template conditionals leave their LITERAL spaces behind when the arm is
+empty — `class="task-status-dot status-${tone} ${isCurrent?'is-current':''}"`
+renders `status-info ` (a trailing space) and the presets render
+`value="tom"  hidden` (two). The empty-string interpolation points are
+byte contracts, not noise. The two non-trivial ports: the Jalali
+conversion — the FIRST port attempt used a different formulation of the
+algorithm (the `days := 355666 + 365*gy…` arithmetic) and produced 17 دی
+for a 16 آذر date; the fix was porting the REPO'S OWN jalCal/g2d/d2g/d2j
+chain verbatim (the parity source is always the repo's own file, not the
+algorithm family it came from). And noteDate — the Intl.DateTimeFormat
+port (en-US "Dec 7, 2026, 8:18 PM" / fa-IR "۱۶ آذر ۱۴۰۵، ۲۰:۱۸" with
+the Persian calendar + digits; the unknown-zone constructor throw → the
+ISO-slice catch arm preserved).
+
+### 22.4 THE BATTERY'S SETS RULE — the ORDER-BY-less scan's rowid artifact
+
+GET /api/sadhana's tasks-by-quadrant arrays have NO ORDER BY in the
+server (quadrants.ts iterates loadAll's `SELECT *` directly), so the wire
+order is SQLite's rowid scan artifact — NOT derivable from the mirror's
+delta-apply order. The page's own renderer sorts (pinned → position,
+sadhana-page.js:553-558), so the wire order is not a contract: the
+battery normalizes those arrays (and only those) to id-sorted SETS — the
+documented extension of the normalizer's rule 4. Every other array stays
+ordered (the updates window is created_at DESC, id DESC; the archive's
+cleared list is cleared_at DESC).
+
+### 22.5 THE CHROME-CAPTURE GAP the probe caught — the me cache never landed after login
+
+The probe's offline phase served 503s: the Lane B ownership gate read
+meCache:false. Root cause: RefreshChrome's only live caller was SyncRound
+(the manual Sync button) — the post-login pull and the cadence loop never
+captured the chrome trio, so the me cache stayed EMPTY until the first
+manual Sync. Pre-S19 this was invisible (the Kanban reads gate only on
+MirrorWarm); the To-do family's render ctx gates on the me cache too (the
+lang/tz source), so the To-do page offline right after login answered the
+server's 503 instead of the mirror. THE FIX (desktop-side; hibana-source
+untouched): main.go's SetOnLogin captures the trio after the pull, and
+the syncLoop's cadence round refreshes it (SyncRound's own tail — three
+best-effort GETs; a failed capture keeps the old copy by the doctrine).
+The diagnosis path — the harness's /mirror-state route + the probe's
+mirror-state diagnostic line — is the pattern for the next offline story
+whose first question is always "what does the ownership gate read?".
+
+### 22.6 THE BOUNDARIES THIS SESSION RECORDS (S20/S21 build on them)
+
+- The board route's server-side resetDueRecurring side effect is S21's
+  port (spec row S21: "recurrence port and its parity test"); S19's reads
+  serve the mirror as-is. The fixtures never trigger a due reset (no
+  completed recurring task), so the battery's shapes stay honest — the
+  recurrence rows land with S21's own parity test.
+- The To-do WRITES (tasks/quadrants/journal/updates/recur-history) are
+  S20's package — the reads' ownership rules (decision 80) are the frame
+  the writes plug into.
+- The sadhana page's own language follows the me cache (the chrome trio's
+  round freshness) — the html tag + the data-i18n labels flip live off
+  the Go pref (the stamping + __hibanaMe), the inline dictionary + the
+  board JSON's lang field settle at the next round (the SyncNow drove it
+  in the probe). The chrome-cache freshness model, documented once here.
+
+## §23. The S20 To-do-write facts (the overlay's grammar, the seam's switch-on, the clock-dependent find)
+
+### 23.1 THE OUTBOX VOCABULARY'S TO-DO KINDS — the sync_tombstones entity names, one family per table
+
+The S12 schema's deltaTableFamily map had already named "sadhana_tasks" →
+"sadhana_task" — the S20 outbox vocabulary adopts the same names (decision
+54's vocabulary): sadhana_task.* (create/quickadd/patch/complete/uncomplete/
+move/reorder/delete/hard/restore/legacy), sadhana_update.* (create/log/patch/
+delete/remove), sadhana_quadrant.* (patch/reset/reorder),
+sadhana_archive.clear, sadhana_recur.clear. TWO route families share the
+sadhana_updates TABLE — the /notes arm the standalone page drives and the
+/updates arm the legacy htmx journal — so the verbs stay separate
+(create/log, delete/remove) and pathFor maps each to its own route; the
+coalescing's family rules (the create→delete cancel-out, the patch merge)
+match on the FAMILY, so the two route arms cancel and merge with each other
+correctly. The quick-add (POST /quadrants/:q) drains to its OWN route, not
+POST /tasks: its INSERT differs (recur_last = today at insert, no tags), and
+the S05 byte-truth is that the two routes create differently-shaped rows.
+
+### 23.2 THE OVERLAY'S GRAMMAR — resolved fields, the superRefine guard, the residual op
+
+The tag lesson's sadhana root (decision 84): the overlay must merge the
+patch's RESOLVED column set (the same resolution the mirror UPDATE ran),
+not the raw body — a patch carrying recurring=true without recur_type
+resolves recur_type='daily' at UPDATE, and the overlaid create must carry
+that resolution or the server's create superRefine rejects it (a 400 HOLDS
+and STOPS every round — the wedge class). pinned/progress have no
+createTaskSchema counterpart (zod strips unknown keys silently — a blind
+overlay would LOSE the user's pin) and ride a residual patch op carrying
+only those fields.
+
+### 23.3 THE SEAM'S SWITCH-ON — the whole-set note came due
+
+dao_delta.go's own comment ("the todo/notes whole families: plain replace —
+their offline write verbs are S19+ families; the generic seam switches on
+the moment those families exist") was the S20 contract. The rules that
+landed (decision 86): the journal's live verbs keep the local note row
+against the whole-set replace (a pre-drain pull can no longer drop an
+unsynced note); the delete verbs cancel the served row (no resurrect of a
+deleted note); a tags-carrying create owns the task's local tag rows;
+a queued complete owns the task's local recur-history rows while a queued
+clear owns their absence (the dirty map's LAST-OP rule decides when both
+stand — the clear wins, the user cleared the log after completing); the
+quadrant patch/reset keep/cancel the names row; the quadrant reorder owns
+the marker row; the archive clear owns the cleared tasks' DELTA absence
+(served cleared_at rows skip — a pre-drain pull cannot resurrect the purge);
+a task reorder owns the quadrant's positions (heldPosition — the dev_tasks
+grammar's twin). The sadhana_tags/updates/recur_history orphan sweeps join
+the dev_task_tags sweep (a served set can re-land rows of an absent task).
+
+### 23.4 THE CLOCK-DEPENDENT FIND — noteDate's fa-IR hour
+
+The S20 battery's FA fragment arm caught a latent S19 bug: the fa-IR short
+time is H:mm — the HOUR carries NO leading zero ('۰:۴۰', not '۰۰:۴۰'; ICU's
+own pattern). The S19 port padded it; every prior green run happened at a
+two-digit hour, so the byte-exact comparison could never see the divergence.
+THE LESSON (joins §22.3's byte-parity grammar): a fragment whose bytes
+depend on the clock is only honestly proven by a run at the vulnerable hour
+(or a clock-fixed fixture) — the battery fleet runs often enough that the
+class surfaces, which is exactly why the batteries exist.
+
+### 23.5 THE FRAGMENT PORT'S TWO QUIRKS (the edit form + the journal)
+
+editFormHtml's port met two byte-parity quirks beyond §22.3's grammar: the
+recurOpts' selected conditional (the literal space before the empty arm
+renders `<option value="weekly" >`), and the WEEKDAYS table's FA order (the
+Persian week starts Saturday — the numbers stay Mon=0…Sun=6, the ARRAY order
+differs per language). The activeDays computation ports the JS quirk
+Number('') === 0: an EMPTY recur_config part (''.split(',') = ['']) marks
+day 0 (Mon) active — the recurring fixture (daily, config '') renders its
+Monday button active on the server, and the port must agree. The journal
+fragment needed the arrow-right icon added to the render stack's table (the
+S19 focus/rename fragments never used it) and the {title} fill through the
+tv() vars (the map key is the NAME — 'title' — not the '{title}' literal).
+
+### 23.6 THE BOUNDARIES THIS SESSION RECORDS (S21 builds on them)
+
+- The recurrence port (resetDueRecurring) is S21's — RECON §22.6's boundary
+  held: the S20 write paths perform no reset of their own; the scenario
+  battery's recurring complete lands within its window so the server-side
+  board load resets nothing either (a write-side reset would race S21's
+  parity test).
+- The To-do UI probes (the offline write story through the PAGE — EN/FA/
+  dark) and the offline end-to-end are S21's package; S20 proved the write
+  PATH (the real Lane B through the router) and the sync story end to end.
+- The conflict/tombstone scenarios (4-8's remaining arms) are S21's — S20
+  delivered 2 + 3 for the To-do.
+
+## §24. The S21 recurrence-port facts (the idempotence law, the parity harness's own seeds, the three finds)
+
+### 24.1 THE IDEMPOTENCE LAW — the server STAMPS, the local twin stamps, and NO outbox op ever
+
+The §9.4 question ("think through what a LOCAL reset does to the mirror's
+updated_at vs the server's — the server's resetDueRecurring stamps or not —
+CHECK IT in the source first and mirror exactly") was checked in the source,
+not assumed: sadhana.ts:144's UPDATE carries updated_at = now — the server
+STAMPS every reset. The local twin stamps too (mirroring exactly), and the
+reset enqueues NO outbox op: the server performs the same deterministic
+reset itself (every board load, quadrants.ts:27, + the daily 03:17 UTC cron,
+index.ts:134), so the two resets write the SAME values (done=0, recur_last =
+the user's-tz today) and converge by construction — a served, non-dirty row
+REPLACES the local row (dao_delta's plain upsert has no LWW compare), and
+the post-pull pass immediately re-opens whatever the server has not caught
+up to. A queued op would fight the server's own reset instead. Scenario 8
+pins the whole round: the post-pull reset (ZERO ops) → the offline board
+load → the second simulated day → the server's own board-load reset → the
+pull CONVERGES the two (same values, no conflicts, no ops ever).
+
+### 24.2 THE WIRING'S ONE MISS — the login flow's first pull precedes its chrome capture
+
+The post-pull reset reads its tz from the me cache. SyncRound captures the
+chrome BEFORE its pull (round.go's connect step), and the syncLoop's rounds
+ride SyncRound — but main.go's SetOnLogin (decision 82) pulls FIRST and
+captures the chrome after, so the very FIRST post-login pull skips the
+reset (no honest tz yet). The miss is covered twice: the board-load pass
+runs on the very next To-do page open (the user's own act), and every
+cadence round's pull re-runs the reset. Recorded, not re-wired — changing
+the login order is decision 82's own territory.
+
+### 24.3 THE PARITY HARNESS'S OWN SEEDS — recur_last is not writable through the API
+
+The parity battery needs controlled recur_last dates; no route writes them
+(the create sets today; the complete RESTAMPS recur_last = ctx.today —
+tasks.ts:142, the "clock restamp" the S20 port already carried; nothing
+else moves it). The harness therefore seeds through the REAL create API and
+then direct-stamps the recur fields on the localnode's SQLite file (WAL,
+busy_timeout — the seed-admin direct-insert pattern), copying the rows
+byte-identical into the mirror. The TODAY oracle is the probe row: each
+side's reset stamps its own todayIn(tz) onto it, and the two stamps must
+agree (one bounded retry absorbs a midnight-in-tz crossing between the two
+loads — §23.4's clock lesson applied to dates). The run genuinely straddled
+the date line: America/New_York and Pacific/Pago_Pago answered 2026-12-07
+while UTC, Asia/Tehran and Pacific/Kiritimati answered 2026-12-08 — six
+timezone arms, 41 + 5×19 fixtures, all green.
+
+### 24.4 THE DELTA'S INVISIBILITY LAW — a direct stamp that does not move updated_at never arrives
+
+The airplane round's first run caught its own harness bug: stamping the
+SERVER's row recur_last=yesterday WITHOUT moving updated_at left the row
+invisible to the delta (updated_at > since filters it out — the pull had
+already served that row's complete-era stamp). A REAL day-pass write moves
+updated_at (the complete verb's own restamp does), so the harness stamp
+moves it too. The general lesson for every future harness: direct DB seeds
+that must REACH the mirror through a pull have to move updated_at; seeds
+read by a local pass (the board load) do not.
+
+### 24.5 THE TWO LOCAL FINDS (both fixed)
+
+(1) THE S20 PARSER'S NULL ARM: sdDeadlinish rejected the explicit JSON null
+(fuzzy/due_date/due_time: null → 400 invalid_input) while the server's zod
+.nullable() accepts the clear arm — and the page's edit modal ALWAYS sends
+the three nulls when a task carries none, so EVERY page-driven edit 400'd
+at Lane B while the live server accepted the very same body (the S20
+battery drove the API directly and never sent the nulls; the S21 probe's
+edit arm caught it on its first run). Fixed at the root (the
+OptField{Present, IsNull} arm the write cores already honored) + the
+regression pinned in the S20 battery. (2) THE RESTORE'S ROW→BODY GRAMMAR:
+the conflict's local copy is the mirror ROW (SQLite's recurring 0/1 INTEGER)
+— createTaskSchema's toBool coerces the '1'/'0' STRINGS but passes raw
+numbers through, so an uncoerced Restore-as-new 400s at drain and WEDGES
+the queue. restorePayload now runs the row→create-body coercion (the
+decision-84 overlay grammar at its restore root, recur_type's 'daily' guard
+included); the S14 devtask restore never hit it (its row shape is
+create-compatible).
+
+### 24.6 THE UPSTREAM FIND (recorded, not fixed — the read-only law)
+
+The web's own sadhana-page.js references `undoTimer` without declaring it
+(public/js/sadhana-page.js:1043): showUndoToast throws
+"ReferenceError: undoTimer is not defined" on EVERY To-do delete, on the
+LIVE WEB too — the data path survives (softDel's api() call precedes the
+throw), but the undo toast never paints. The S21 delete arm caught it; the
+probe carries the one NAMED allowance (zero-page-errors excepts exactly
+that message) that retires when the web fix lands. The honest fix is one
+word in hibana-source (`let undoTimer`) — the next source session's call,
+not S21's (the read-only exemption was scoped to resetDueRecurring bugs,
+and resetDueRecurring itself was found clean — the port held on every arm).
+
+### 24.7 THE BADGE-CHROME INTERPRETATION — the To-do page has no badge surfaces of its own
+
+The bundled sadhana page (the web page's own design, kept by the S19
+strip) carries no Sync button, quiet line, or per-card badges — the sync
+chrome lives on the Kanban surfaces (desktop-sync.js + sync-state.js).
+The S21 probes therefore assert the badge story through the REAL bindings
+(OutboxStatus / SyncStatus — the same source the app-level badges paint
+from): the waiting counts climb per offline write, the sheet's To-do area
+carries the pending count, and the reconnect round drives them to zero.
+Recorded as the honest reading of "the sync badges' four states" for a
+page without badge chrome of its own.
+
+## §25. The S22 Notes-part-1 facts (the boot-clean page, the delta mootness, the moot-family corner, the both-ops restore)
+
+### 25.1 THE PAGE'S BOOT IS CLEAN — and the reveal gate is the anchor problem
+
+The S22 recon's own check (the prompt's watch-out (b)): notes-page.js's
+boot carries NEITHER sadhana boot-contract seam — no login redirect, no
+theme clobber (grep-verified @ the pin: zero `location.href='/login.html'`,
+zero `applyTheme`, zero `hibana-theme` reads). TWO structural differences
+from sadhana.html instead: (a) the page declares
+`<html lang="en" data-hibana-reveal="gated">` — whose ONLY reader is the
+STRIPPED app.js (notes-page.js reveals unconditionally) — so the embed
+strips the gated tag and re-inserts the PLAIN `<html lang="en">`, because
+internal/ui's InjectShellState anchors on that exact tag: without the swap
+the live auth/theme/lang stamp would never take and the gate would paint
+over a LIVE session (the S249 lesson). (b) The S105 asset guardian + the
+page-loader veil are KEPT (page-owned, degrade-safe — the embedded assets
+never 404; notes-page.js SELF-REVEALS: revealPage hides #hibana-page-loader
+directly + fires hibana:page-ready, no app.js needed).
+
+### 25.2 THE CASCADE MOVE — notes.css mid-cascade, audited
+
+On the web page, notes.css?v=22 sits at position 9 of 21 sheets (between
+quicknotes.css and to-do-list.css), NOT last. The island replaces the 19
+shared links with the ONE board-bundle and links notes.css + magic-wand.css
+AFTER it — moving notes.css past the 10 sheets that follow it on the web.
+Audited collision-free: notes.css's selectors are the .vault-*/.qa-ro-check/
+.empty-state-icon namespaces; the sheets it passes carry .qa-/.note-card/
+.vault rules either under HIGHER-specificity prefixes
+(claude-dark-theme.css's html[data-theme=…] rules — position-independent)
+or as selectors notes.css itself never defines (.qa-addrow/.qa-title-row/
+.modal .qa-sketch/.note-card.is-note-done in to-do-list/polish-batch/misc)
+— no equal-specificity selector+property pair exists. The web's own build
+comment (scripts/build.mjs:90) blesses the reading: "notes.css … a feature
+sheet like the rest; specificity is selector-based, not order-based".
+The verifyDist cascade gate pins the shape (bundle → manrope →
+desktop-login → notes.css → magic-wand.css).
+
+### 25.3 THE LAZY EDGE — emoji-data.js, a PRE-EXISTING gap closed
+
+The notes walk's lazy graph edge: emoji-picker.js injects /js/emoji-data.js
+?v=1 on FIRST OPEN (49KB; window.hibanaEmojiData). The S22 manifest adds
+it — and with it closes a PRE-EXISTING gap: the board/sprint/sadhana
+pickers' first open 404'd the data file on the island since S19 (the pages
+carry emoji-picker.js but the lazy data file was never in the manifest;
+invisible to every probe because none opens a picker). The verifyDist gate
+pins the file + the window.hibanaEmojiData contract.
+
+### 25.4 quick_notes IS DELTA — the S16 seam note's notes half is MOOT
+
+The wholeSets registry (dao_delta.go) carries NO notes-scope collection
+(SYNC.md §2: the notes scope is quick_notes + note_folders + vault_notes,
+ALL delta). The S16 seam note ("the todo/notes whole families: plain
+replace — the generic seam switches on the moment those families exist")
+came due for TODO in S20 (decision 86) — the NOTES half is MOOT: there is
+nothing to switch on. The §8.4 dirty-row protection + the rebase own the
+pull side through deltaTableFamily's "quick_notes" → "quick_note" map
+(already present since S12). S23's vault lane needs no seam work either.
+
+### 25.5 THE MOOT-FAMILY CORNER + THE BOTH-OPS RESTORE (the probe's find)
+
+The probe's delete/restore arm caught a real design gap, not a test
+artifact: create → delete → restore ALL before any drain. The delete's
+cancel-out (§8.3: a never-synced item's whole family is moot) removes the
+queued create — correctly — but the user's RESTORE then enqueues a bare
+restore op for a note the server has NEVER SEEN: it drains to a 404, drops
+(gone server-side), and the mirror's restored row GHOSTS locally forever
+(the pull never removes an unserved row; every later edit queues patches
+that 404-drop). THE FIX (decision 93): the restore re-enqueues a CREATE —
+rebuilt from the mirror row, the note's own id (the S05 replay belt) —
+whenever no quick_note.create is queued. Convergence in every
+interleaving is pinned in the battery + the probe: the moot family rebirths
+(the item texts survive; a list's done flags reset — the raw draft is not
+recoverable, the recorded cost), the server-known trashed row un-trashes
+(the create replays duplicate, the restore lands), the queued create ships
+FIFO. The restore op's honest 404-drop on the reborn-live note is surfaced
+in the round's message — never silent.
+
+### 25.6 THE UNAUTHED-BOOT PRELOAD WART (upstream, recorded)
+
+The web's own S105 asset guardian fires the __hibanaVaultBoot preload
+(notes.html's first-head script) at PARSE time — before ANY auth guard
+could run — and stores the fetch promise with NO catch: an UNAUTHENTICATED
+/notes load rejects it ("Error: boot 401") as an unhandled rejection
+before notes-page.js's later await attaches its catch. The live web never
+serves /notes unauthenticated (the shell redirects), so the wart is
+invisible there; the desktop's unauthed-gate boot (the login card paints
+over the page) exposes it. The probe carries the ONE named allowance
+(/^Error: boot 401$/ — the S21 undoTimer pattern) and the wart is recorded
+for the next source session (the fix: a .catch on the stored promise).
+
+### 25.7 THE SURFACE LAW + THE TRANSPORT PROBE (decision 94)
+
+The notes page carries NO quick-notes surface of its own: the #notebook
+widget + the FAB quick-note modal are app.js-owned dashboard/whiteboard
+chrome (stripped from every island page), and the capture FAB awaits
+S27/S28. The probe drives the /api/notes family through the page's own
+TRANSPORT — a same-origin fetch INSIDE the page (the exact wire the web
+pages use; the exact wire the S27/S28 capture window will ride) — proving
+Lane B serves the family with the server dead, the badge story through the
+real OutboxStatus/SyncStatus bindings (the §24.7 interpretation extended).
+The archive fragment's rows carry the CONTENT excerpt, not the title (the
+S65 design) — the probe's first assertion missed it (title-based) and was
+corrected to the real contract.
+
+### 25.8 THE PROCESS RECORD — the recycle + the push law
+
+ONE sandbox recycle hit mid-session with the first two milestones committed
+LOCALLY but NOT pushed: both were lost and rebuilt from the session record
+(~40 minutes; every root-cause fix from the first pass pre-baked — the
+rebuild's battery went green on its FIRST run). The C1 law (commit + PUSH
+after every logical step) was violated once and the cost was paid; every
+subsequent milestone was pushed the moment it went green, and the SECOND
+recycle (during M5) cost nothing but the environment rebuild. Recorded as
+the session's own lesson: the push is part of the step, not an
+afterthought.
+
+## §26. The S23 Notes-part-2 facts (the vault lane, the LWW-base law, the queued-restore-wins round)
+
+### 26.1 THE VAULT'S OWNERSHIP FRAME — no isHtmx branch anywhere
+
+Every /api/vault/* route is pure JSON or text (the page's own controller
+drives native fetch — notes-page.js has zero htmx attributes on vault
+calls), so NO HX-Request arm exists to fall through: ownership is
+unconditional on a WARM mirror, and no arm needs the me-cache (no ctx
+render anywhere in the family — the export.md is a byte generation, not a
+render). The S22 quicknotes-DELETE precedent, generalized to the whole
+family.
+
+### 26.2 THE LWW-BASE LAW (the scenarios' find — a law for every future family)
+
+The §8.4 rebase ("changed on server") fires ONLY when the queued patch op
+carries a base_updated_at (dao_delta.go: `entry.verb == "patch" &&
+entry.base != nil && updated > *entry.base`); a patch op enqueued WITHOUT a
+base is silently SkippedDirty — the flag never fires and the conflict
+story is invisible. The sadhana cores set BaseUpdatedAt from the start
+(write_sadhana.go:488); the first S23 scenario run caught the vault cores
+omitting it. THE LAW: every patch/delete op carries the row's own
+updated_at at act time (pre-UPDATE — the delete's base is the pre-trash
+stamp), read in the same transaction as the guard.
+
+### 26.3 THE STARRED RESIDUAL (the duplicate + the both-ops restore)
+
+createNoteSchema carries no starred, but the duplicate route copies it and
+the mirror row keeps it — a create op alone would land the server's twin
+with starred=0 and the pull would flip the local star off. The duplicate
+AND the both-ops restore therefore enqueue a residual vault_note.patch
+{starred:true} FIFO behind the create (BaseUpdatedAt = the row's stamp).
+The S22 quick-note restore accepted the analogous loss (the done flags —
+decision 93's recorded cost); the vault closes it because the residual is
+six lines and the star is user-visible state.
+
+### 26.4 THE RESTORE-AS-NEW folderId/parentId COERCION (the alias approach)
+
+The conflict's local copy carries the mirror ROW's snake_case columns
+while the vault create schemas speak camelCase — an uncoerced restore
+lands UNFILED/rooted. coerceRestoreCreateBody now adds folderId/parentId
+as ALIASES beside the originals (decision 89's field-scoped coercion at
+its vault root): the vault create routes accept the camelCase key, the
+projects family still accepts folder_id, and zod strips the unknown twin
+server-side — family-agnostic by construction, no family switch needed.
+
+### 26.5 THE FOLDER DELETE'S QUEUED-OP SWEEP
+
+The local subtree delete must keep the outbox convergent: (a) every
+queued note_folder op for a subtree id dies — the server re-runs the whole
+subtree delete through the ROOT op, and a never-synced root implies a
+never-synced subtree (the wire guards forbid a server-known child under a
+never-synced parent: every create/move validates the parent server-side);
+(b) every queued vault_note create/patch payload whose folderId points
+into the subtree is REWRITTEN to null — a stale folderId would 404-drop
+the whole op at drain (folder_not_found) and lose the user's note. The
+root's own delete op ships only when the root has no queued create (the
+cancel-out semantics).
+
+### 26.6 THE IMPORTS' DECOMPOSITION
+
+Both imports decompose into per-note vault_note.create ops (client ids,
+the S05 replay belt) + the find-or-create folder's own note_folder.create
+when the folder is new. The mirror is the find-or-create's truth
+(server-known folders are in the mirror post-pull), and the dedupe runs
+against the LOCAL live titles exactly like the server's own route. The
+LIVE import's re-run after the drain answers created:0/skipped:N — the
+same dedupe against the same rows, the wire-shape parity for free.
+
+### 26.7 THE PURGE'S COALESCE CLASS + THE QUEUED-RESTORE-WINS ROUND (scenario 8)
+
+vault_note.purge rides the delete-class cancel-out (a never-synced note's
+purge cancels its whole family and ships nothing). The notes area's own
+scenario 8 (the recurrence scenario is To-do's) pins the trash/purge
+round: a locally-queued both-ops restore (delete + rebuilt create +
+restore) against another client's purge — the pull's tombstone removes
+the row (the dirty map's LAST entry for the id is the restore verb —
+neither "patch" nor "delete", so the row goes and the OPS SURVIVE), and
+the drain CONVERGES with the user's restore winning: the rebuilt create
+REBIRTHS the note server-side under its own id, the stale delete/restore
+ops 404-drop honestly, the pull re-serves the reborn row. The
+never-lose-your-idea law, pinned end to end (the entry ordering is
+deterministic: seq order, the restore op is the family's last).
+
+### 26.8 THE PROBE'S OWN LESSONS
+
+(a) THE SAVE-CHIP POLL: the editor's 'saved' state lives 2200ms; a
+page.$ + getAttribute POLL PAIR can step over the whole window on a
+loaded box (two CDP round-trips ≈ the window) — the flake the first two
+runs hit. The fix: ONE atomic page.evaluate per beat + the saved→idle
+fallback ('idle' observed AFTER 'dirty' can only mean the save landed —
+'error' is sticky and has no timer). (b) THE PERSISTED VIEW: the page's
+view selection rides localStorage — a probe that leaves the view on Trash
+must return to the All-notes smart view before asserting list surfaces
+after a reload (two checks caught it). (c) THE S105 NOTE INDEX renders
+nested note rows only under EXPANDED folders — the tree check clicks the
+twisty first. (d) THE POST-SYNC-RELOAD RACE (the follow-up health-check
+session's CI find — a LAW for every probe step that follows a sync-sheet
+close): a round whose drain PULLED rows arms the pulled-boards reload
+verdict (out.pulled>0), and the sheet's ANY close (the Done button, Esc,
+the S233 corner ✕ — the dialog's close event listener) honors it with
+location.reload(); an evaluate fired right after the close dies with
+'Execution context was destroyed' when it races that navigation
+teardown. The S18 airplane probe's FA-pass SetLanguage hit it once, at the
+S23 final head (a 40ms window; the same app code passed the airplane
+step at every S23 milestone head M1-M3 — a rare timing race, not a
+regression; the app behaves BY DESIGN — desktop-sync.js's
+close listener is the S233 reflex itself). The fix is the file's own
+#db-sync-done tolerance pattern WITH verification: RETRY the evaluate on
+the settled page (SetLanguage is idempotent — a re-flip on the fresh
+document is a no-op), never swallow (the destroyed context may have
+dropped the call entirely); the following goto + dir=rtl check stays the
+flip's own end-to-end proof.
+
+### 26.9 THE TEXT-CLASS PORTS (one definition, the store side)
+
+The vault's JS-semantics helpers (the \s class as a Trim cutset AND an
+RE2 class body, the UTF-16-unit caps, normalizeTags, sanitizeIcon, the
+heading strip, the UTF-16 length) live in internal/store/vaulttext.go —
+ONE definition; the localapi read ports alias it (the write cores and
+the excerpt/normalizer ports can never drift apart). Go's \s is
+ASCII-only and strings.TrimSpace is unicode.IsSpace — neither is the JS
+class, and the parity is byte-level. The bootstrap's tag-index sort
+(folders.ts:100's localeCompare) is pinned to BYTE order: the pinned
+corpus's tags are ASCII where the two orders agree; the non-ASCII
+collation corner (CLDR's Arabic interleaving) is recorded here, not
+silently approximated.
+
+## §27. The S24 Ideas-part-1 facts (the fall-through law, the links degradation, the noStamp class, the htmx keep)
+
+### 27.1 THE FALL-THROUGH LAW — a declining arm is never a final answer
+
+The battery's central find (root-caused from a misleading symptom): the
+folder-view fragment rendered the bar + the head but NO card, while the
+mirror row was proven correctly filed (`folder_id` matched exactly — the
+DBG diagnostics printed it). The cause was never in the fragment walk:
+`Registry.Lookup`'s first `switch` did `return reg.lookupList(r)` —
+returning the DECLINE (`nil, false`) as the whole Lookup's answer. GET
+/api/projects's htmx arm could therefore never reach the later families
+(`lookupSparks` sat below in the chain, unreachable) — the spark shelf
+rode Lane C and the LIVE server answered with its own lagged state (it had
+not seen the local filing; the server's mirror of the moment predated the
+PATCH). The fix is the fall-through law: every case returns only when it
+OWNS; a decline falls to the next family. The same fix applied to the
+chrome + devboard cases (they shared the switch's return shape). The
+lesson generalizes to every future family registration: the dispatch
+chain's order is a courtesy, never a gate.
+
+### 27.2 THE HTMX KEEP — the one bundled page that rides the web's own htmx
+
+sparks.html's #spark-shelf carries hx-get/hx-trigger (the 30s poll + the
+load) and sparks-page.js's reloadShelf() is window.htmx.ajax — htmx is a
+REAL page dependency, so the S22/S23 strip law (htmx = web chrome) got its
+first exception: the embed KEEPS /vendor/htmx.min.js (added to the island
+manifest, the pin's own bytes) and strips only idiomorph (sparks carries
+zero hx-morph attributes). htmx's issueAjax runs same-origin through the
+WebView fetch stack → the ROUTER → Lane B (the S17b transport law), so the
+POLL ITSELF serves from the mirror offline — the probe proves it (the
+offline shelf renders through the page's own htmx). spark.html (the lean
+page) carries NO htmx: its own hx- attributes are zero (the links list is
+a Lane C surface). The CLAIM is gated on status=spark
+(parseListParams-based): the dashboard's other list fragments keep the
+S15 law and ride Lane C — PARITY's projects row now carries the exception
+annotation.
+
+### 27.3 THE LINKS DEGRADATION — no mirrored links table, by design
+
+The mirror carries NO links table (links are a Lane C row — the lean
+page's links list rides the gateway; PARITY rows 252-254's own class).
+The server's search spans links (label/url LIKE) and the presence counts
+links per idea; the local twin degrades: the search's links subquery
+became the no-op `(1=0)` arm (the OR chain keeps its shape — the mirrored
+families (title/desc/tags/folder-name) carry the match offline), and the
+link presence/hit badges drop offline (the images count stands; the links
+row catches up on the next online render). Recorded here so S25's media
+lane can revisit if the links list ever becomes mirrored.
+
+### 27.4 THE noStampTables CLASS — the whole-table families' tombstone read
+
+The session's cross-cutting find: the first server-side spark-folder
+delete CRASHED every scope's pull — `store: tombstone read spark_folders:
+SQL logic error: no such column: updated_at`. spark_folders carries NO
+updated_at column (0037+0056+0063 — the reason it is a WHOLE-TABLE family
+in the first place), and delta_tombstones.go's localRowStampTx read it
+blindly. The fix is the noStampTables class: those rows have no own
+moment, the sequencer reads "" (an absent row reads exists=false), so a
+server tombstone ALWAYS wins over whatever local row a queued op still
+owns — decision 86's verb-aware whole-set seam owns the pre-drain
+protection instead. The class is open for every future whole-table family.
+
+### 27.5 THE IDEAS SWEEP + THE QUEUED-OP SWEEP (§26.5's spark twin)
+
+DeleteSparkFolder carries both sweeps in ONE transaction: (a) THE IDEAS
+SWEEP — the folder's sparks STAMP back to unfiled (`folder_id = NULL` +
+`updated_at` — the source's own behavior, RECON §6.7 gap 9's fix, so a
+deleted folder never leaves ghosts); (b) THE QUEUED-OP SWEEP — every
+queued spark_folder op for the id dies, and every queued project.create/
+patch payload whose folder_id points at the folder is REWRITTEN to null
+(a stale folder_id would 404-drop the whole op at drain —
+folder_not_found — and lose the user's idea; the battery's outbox arm
+proves the rewrite). The delete's own op ships only when no create is
+queued (the §26.5 cancel-out: a never-synced folder's whole family is
+moot) — the battery's drain-before-delete sequence exists BECAUSE of this
+law (the never-synced create would have silently cancelled the delete).
+
+### 27.6 THE BATTERY'S OWN LESSONS (assertion hygiene)
+
+Three test-side finds, recorded for every future battery: (a) the
+mustReadS DOUBLE-READ — a second mustReadS(rec) on a drained recorder
+reads empty (the response body is consumed once); the search assertions
+panicked on `[:600]` of an empty string — single-read into a variable
+everywhere; (b) the OUTBOX READ ORDER — the outbox assertions must run
+PRE-delete (the delete's queued-op sweep removes the patch row BY DESIGN
+— reading post-delete would assert a ghost); (c) the VIEW SCOPE — the
+views (list/sticky/kanban) render only under a folder scope (the no-param
+arm is the folder-grid HOME, S40); the probe's bar check had the same
+shape (the grid home carries no bar BY DESIGN — enter through the
+All-ideas card first).
+
+### 27.7 THE UPSTREAM WARTS (record-only, the read-only law)
+
+TWO recorded at the pin, joining the S21/S22 pair: (a) THE FOLDER-CHIP
+ICON — helpers.ts:866 calls icon('folder', 'icon') but the pin's icon()
+has NO 'folder' case, so the web renders the DEFAULT circle glyph in the
+bar's home chip; the port matches it byte-for-byte (a desktop-side "fix"
+would fork the render). It retires with a web-side case addition. (b) THE
+GATE'S TITLE REWRITE — the login gate's own script rewrites
+document.title to its card brand ("Sign in — Hibana"); the served doc is
+still the island's own bytes (assert by shape — the shelf + the search +
+the htmx tag in ONE document — never by title).
 
 ## Next sections
 
-§21 is whatever S18's release-gate R2 surface raises. §9 fed S08's F1
-build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded
-S10's; §13 recorded S11's; §14 recorded S12's; §15 recorded S13's;
-§16 recorded S14's; §17 recorded S15's; §18 recorded S16's; §19
-recorded S17's; §20 recorded S17b's.
+§23 recorded S20's To-do-writes facts; §24 recorded S21's recurrence-port
+facts; §25 recorded S22's Notes-part-1 facts; §26 recorded S23's
+Notes-part-2 (vault) facts. §9 fed S08's F1 build; §10 recorded the F1
+facts; §11 recorded S09's; §12 recorded S10's; §13 recorded S11's; §14
+recorded S12's; §15 recorded S13's; §16 recorded S14's; §17 recorded
+S15's; §18 recorded S16's; §19 recorded S17's; §20 recorded S17b's; §21
+recorded S18's; §22 recorded S19's; §23 recorded S20's; §24 recorded
+S21's; §25 recorded S22's; §26 recorded S23's.
 
+
+
+## §28. The S25 media-lane facts (the queue's own table, the instant-thumbnail law, the middleware consult)
+
+### 28.1 THE QUEUE IS NOT THE OUTBOX — the S17 carve-out made structural
+
+media_queue (migration v7, additive-only) carries kind/target/body/
+file_path/file_bytes/attempts/last_error/created_at/state — the outbox's
+vocabulary on a table of its own. The reason is physical: the outbox drains
+JSON bodies (pathFor + outboxBody ride the JSON Request seam), but an
+upload's payload is base64 IMAGE BYTES that live on disk under
+<data>/media/queue/ — the drain reads the file, re-wraps the validated body
+(mediaBodyWithBytes swaps only the dataBase64 field), and ships the route's
+own request. DrainMedia is a SEPARATE round inside the SAME roundMu
+serializer (decision 77 — SyncRound runs it after the JSON outbox; the
+syncLoop's cadence round does the same), restating the drain grammar:
+2xx → drop + the KNOWN bytes land in the cache (cacheDrainedUpload — the
+instant thumbnail's after-life); transport → hold + stop (an offline
+stretch never kills queued bytes); 401 → the relogin hook once + one retry;
+404 → drop (the folder/project gone server-side); 429 → hold for the next
+60s window; 5xx ×5 → dead-letter + Retry (the sheet's media arm rides
+RetryMediaQueue). The banner PUT + the screenshot POST never map in
+pathFor — the JSON path's unmapped screenshot entity stays unmapped.
+
+### 28.2 THE INSTANT-BANNER RENDER LAW (the shelf's own gate)
+
+sparkFoldersWithCounts stamps a QUEUED banner swap as a banner: a folder
+whose banner_path is NULL (it lands only after the drain + the pull) but
+whose media_queue row is pending renders its banner <img> — the banner/file
+GET serves the queued bytes through the cache key banner:<folderID>
+(written at enqueue). Without the law the shelf repaints the bannerless
+header until the next online render — the exact "it doesn't show the
+thumbnail" class the M4 round was built to kill. The post-drain story:
+cacheDrainedUpload re-writes the KNOWN bytes + the pull's whole-table
+spark_folders replace lands banner_path — the same <img> src answers either
+way, so the render never flips.
+
+### 28.3 THE MEDIA MIDDLEWARE'S LANE B CONSULT (the /api/media/* serve lane)
+
+MediaMiddleware wrapped the whole document chain for /api/media/* BEFORE
+S25 — a cached/queued copy could never answer because the middleware
+proxied straight to the wire (the 502 the offline probe caught; the probe's
+shot file GET was the tell). The fix: the middleware consults the SAME
+Lookup the router runs FIRST (a.local — the bridge's own registry wiring,
+the s18 harness law); a Lane B hit serves the cached/queued bytes, a miss
+rides the live proxy exactly as before (the 404/502 shapes the island's
+SHOT_RETRY_ATTR tile self-heal already handles). The same ordering law bit
+the lane's own dispatch: the /banner/file arm must match BEFORE the bare
+/banner arm (decision 72's suffix-arms-first law — the earlier order
+trimmed "/banner" off a "/banner/file" path and declined on the
+slash-carrying remainder; the S24 probe never caught it because the banner
+file GET was never owned before S25).
+
+### 28.4 THE OutboxCards MEDIA FOLD (the sheet's whole-truth law)
+
+The snapshot's Waiting/Failed numbers are the JSON outbox's own; the new
+media field carries the media queue's pending+inflight+dead count (a dead
+media row counts into Failed too — the sheet's Retry owns it). The probe's
+"media=1/media=2" arms read it; the JS overlay's quiet line can carry the
+same truth when the sheet grows its media arm (S26's tidy candidate). The
+fold is a listing read + a pure map — no cross-table transaction, so the
+two counts can transiently disagree mid-write (the writeMu-serialized
+enqueues make the window one op wide; the sheet repaints on the next
+hibana:outbox event, and both tables' writes fire it).
+
+### 28.5 THE PROBE'S PNG (a real one, not the sniff's twin)
+
+The battery's twin payload (the 8-byte magic + junk) passes the server's
+sniff (it reads only the leading 8 bytes) but never DECODES — Chromium
+rejects it and naturalWidth stays 0, so the probe's render checks fail on
+a payload the battery happily proved. The probe ships a REAL 1×1 PNG
+(IHDR + IDAT + IEND); the sniff-vs-decode gap is now recorded so no
+future probe re-falls into it. The crop dialog's own canvas round
+(sparks-page.js's bannerInput → hibanaImageCrop.openCrop → the fetch PUT)
+stays the acceptance manual's arm on a real machine — the probe drives the
+page's own TRANSPORT PUT with the cropped payload's exact shape, the same
+wire the battery proves Go-side (the recorded honest fallback, decision
+106's own note).
+
+### 28.6 THE S24-SPECIFIED FA/RTL + DARK PASSES RIDE probe-media TOO
+
+The row's "Notes and Ideas FA/RTL/dark probes" half is served: the probe's
+FA pass (the real SetLanguage → dir=rtl + the FA labels + the REAL data)
+and the dark pass (the real SetTheme → claude-dark) run inside the media
+probe's round — the S24 probe's own passes stand unchanged (its 38 checks
+re-ran green beside the media lane's arms in the same CI lane).
+
+## §29. The S26 release-gate facts (the sweep's own verdict list, the parity walk's stragglers, the gate's laws)
+
+### 29.1 THE GATE'S OWN SWEEP RUNNER (one head, one verdict list, ×2)
+
+scripts/ run under the sandbox (not committed to the repo — the gate's own
+tooling, kept with the session's scripts): PART A the sync-scenarios lane's
+whole set (S13+S14+S18+S20+S21+S23 batteries + the S25 media twin, scenario 9)
+· PART B all ten differential batteries · PART C the seven area probes as the
+CI probe lane runs them (S10 online, S18 airplane, S19 todo, S21 todoair,
+S22 notes, S24 sparks, S25 media — each with its own env gate exported) ·
+PART D the island probe fleet + the media standalone ×2. The run#1 lesson:
+a skipped probe exits 0 with `--- SKIP:` lines — the runner must grep for
+SKIP after every pass (an unexported env gate reads as green to `go test`
+itself; the CI lane never hit this because its workflow spells the env out).
+The verdict list + timeline live under /tmp/s26-sweep/run*/; the ×2 rule is
+two full consecutive ALL-GREEN runs.
+
+### 29.2 THE PARITY WALK'S FINAL LEDGER (R3)
+
+249 Done · 17 n/a (server-side rows — never app surfaces) · 1 Partly (D3:
+the existing sections all Done, the Hotkeys section waits for S27-S28 by
+the plan's own tier) · 1 Not started (D5 hotkeys — S27/S28's own package).
+The three named stragglers were ALREADY ticked with their sessions' evidence
+(decision 66's row at S18; the gallery GET /api/media row at S10 with the
+S25 cache-lane reclassification; the links list's Lane C class at S24) —
+the honest greys the walk found were the STALE ones: D2/D6 (shipped at
+S14/S18 without their tick), the AUTH pair, GET /api/sync/changes, and 15
+n/a rows still reading "Not started". All re-ticked with evidence.
+
+### 29.3 DECISION 107 — THE projects/reorder ROW RETIRED (the S18 grey closed)
+
+S18 left POST /api/projects/reorder grey ("the island's board never calls
+it — the projects PAGE's own drag surface"). R3 executes the decision-66
+precedent: the row reclassifies ONLINE (a Lane D row's action through the
+real gateway chain — probe-online:projects already drives the drag), the
+OFFLINE class was wrong (a projects-list row is not a bundled-page surface;
+the mirror carries no folders drag surface), and the outbox's project.reorder
+routing stays ahead of the handler BY DESIGN (never enqueued — no local
+write path exists for it). Mode counts: OFFLINE 121 · ONLINE 96.
+
+### 29.4 THE GATE'S OWN LAWS (re-stated for the merge ritual)
+
+(a) NEVER merge red — every lane green at the EXACT head being merged (the
+sweep runs at the head, then the merge commit itself is docs-only above it;
+the CI lanes run at the merged head and the C4 checkpoint confirms). (b) The
+release tag lands on the merged main (the tag lane's trigger is the tag; the
+autorelease cuts it on the merge push). (c) The notes carry BOTH versions —
+the desktop semver + the island pin (WEB_REF/WEB_VERSION in lockstep, the
+DT-1 twins law). (d) The merge is the ONE exception to the full-port law:
+after it, the next sessions' work happens on full-port as before.

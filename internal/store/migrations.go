@@ -43,6 +43,11 @@ type migration struct {
 //	v6 — S14: the project_tags mirror home (SYNC.md §2's kanban whole-table
 //	     family, decision 26 — the delta pull's apply target; schema.go's
 //	     mirrorSchemaV6). Additive only.
+//	v7 — S25: the offline upload queue's own table (media_queue — the media
+//	     lane's LOCAL-ONLY store: kind/target/body/file_path/attempts/state,
+//	     the outbox's vocabulary on a table of its own because the upload's
+//	     bytes are files, not JSON payload columns; schema_v7.go's
+//	     mediaQueueSchemaV7). Additive only.
 var migrations = []migration{
 	{version: 1, sql: mirrorSchemaV1},
 	{version: 2, sql: localSchemaV2},
@@ -50,6 +55,7 @@ var migrations = []migration{
 	{version: 4, sql: mirrorSchemaV4},
 	{version: 5, sql: mirrorSchemaV5},
 	{version: 6, sql: mirrorSchemaV6},
+	{version: 7, sql: mediaQueueSchemaV7},
 }
 
 // migrationsTableDDL is the local bookkeeping table (see migrations above).

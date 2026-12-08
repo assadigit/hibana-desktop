@@ -178,6 +178,51 @@ func (a *API) SprintMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/sprint.html")
 }
 
+// SadhanaMiddleware serves the S19-embedded To-do board document
+// (/sadhana.html — the /to-do-list page, the To-do area's own island surface)
+// with the same live-auth + Wails-runtime injections as the kanban and sprint
+// lanes. Same recipe, same fail-visible login gate (the S249 lesson applies
+// word for word: without the lane the gate paints over a live session and
+// every bridge call dies unwired). The router's Lane A dispatch points the
+// canonical /to-do-list route and its /to-do-list.html + /sadhana.html
+// aliases at this lane (the sadhana twin of the /kanban alias set).
+func (a *API) SadhanaMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/sadhana.html")
+}
+
+// NotesMiddleware serves the S22-embedded Notes document (/notes.html — the
+// vault 3-pane page, the Notes area's own island surface) with the same
+// live-auth + Wails-runtime injections as the kanban/sprint/sadhana lanes
+// (the S249 lesson: without the lane the embedded login gate paints over a
+// LIVE session and every bridge call dies "not wired" — the S22 embed strips
+// the reveal-gated <html> tag down to the plain `<html lang="en">` anchor
+// precisely so InjectShellState's rewrite takes). The router's Lane A
+// dispatch points the web's own extensionless /notes route and the raw
+// /notes.html at this lane.
+func (a *API) NotesMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/notes.html")
+}
+
+// SparksMiddleware serves the S24-embedded Ideas shelf document (sparks.html)
+// with the same live-auth + Wails-runtime injections as the kanban/sprint/
+// sadhana/notes lanes (the S249 lesson applies word for word: without the lane
+// the embedded login gate paints over a LIVE session and every bridge call
+// dies unwired). The router's Lane A dispatch points the web's own
+// extensionless /sparks route and the raw /sparks.html at this lane; the
+// ?folder=/?q= deep-links ride through untouched (sparks-page.js reads them
+// during parse).
+func (a *API) SparksMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/sparks.html")
+}
+
+// SparkDetailMiddleware serves the S24-embedded LEAN idea detail document
+// (spark.html — project-scoped via ?id=<uuid>) with the same live-auth +
+// Wails-runtime injections; the unknown-id honest empty state is the page's
+// own #spark-notfound (never a fake offline boot).
+func (a *API) SparkDetailMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/spark.html")
+}
+
 func (a *API) indexMiddleware(next http.Handler, injectWailsRuntime bool, docPaths ...string) http.Handler {
 	docs := make(map[string]struct{}, len(docPaths))
 	for _, p := range docPaths {

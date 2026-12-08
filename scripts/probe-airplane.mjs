@@ -342,11 +342,24 @@ const main = async () => {
   // --------------------------------------------- 7. THE FA/RTL PASS
   // The real SetLanguage binding flips the account to fa; the reload
   // re-stamps the document (dir=rtl) and the FA copy paints.
-  // The language flip rides the REAL binding; the island's own language
-  // event can trigger a reload that races this evaluate's resolution — the
-  // PATCH already landed server-side (the 200 on the wire), so a destroyed
-  // context here is cosmetic: the goto below re-establishes the page.
-  try { await page.evaluate(() => window.go.desktop.API.SetLanguage('fa')) } catch (e) { /* the flip landed; the reload raced the evaluate */ }
+  // THE RACE (the CI flake at the S23 final head): the Retry-land round
+  // armed the pulled-boards reload verdict (the drain that landed the
+  // retried op also pulled rows — out.pulled>0), and the corner ✕ close
+  // above honors it (the S233 reflex: location.reload() on the dialog's
+  // close event). The SetLanguage evaluate below then races that
+  // navigation teardown and Playwright dies with 'Execution context was
+  // destroyed' — the evaluate may or may not have run before the context
+  // went away. RETRY it on the settled page instead of swallowing
+  // (SetLanguage is idempotent — a fresh flip on the new document is a
+  // no-op); the goto's dir=rtl check below stays the flip's own proof.
+  // The same tolerance the #db-sync-done click below already carries.
+  let langSet = false
+  for (let i = 0; i < 3 && !langSet; i++) {
+    try {
+      await page.evaluate(() => window.go.desktop.API.SetLanguage('fa'))
+      langSet = true
+    } catch (e) { await settle(1200) /* the post-sync reload raced the evaluate */ }
+  }
   await settle(600)
   await page.goto(BASE + '/kanban', { waitUntil: 'load' })
   await inPage(() => document.documentElement.getAttribute('dir') === 'rtl', 10000)

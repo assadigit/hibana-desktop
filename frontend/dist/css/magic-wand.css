@@ -1,0 +1,223 @@
+/* magic-wand.css — Magic Button (idea §1, green-lit).
+   A focus-triggered floating wand + popover. RTL-safe via logical properties; theme-aware
+   via the app's data-theme + CSS vars. No DOM restructuring of the editable surfaces
+   themselves (zero risk to htmx swap targets / existing layouts). */
+
+:root {
+  --mw-accent: #8B7AB8;        /* Session 24e (user request): pastel purple — was warm brown #6b4f3a */
+  --mw-accent-ink: #ffffff;
+  --mw-radius: 10px;
+  --mw-shadow: 0 4px 14px rgba(80, 60, 130, .18), 0 1px 3px rgba(80, 60, 130, .10);
+}
+
+/* The floating wand button — appears at the focused field's top-end corner. */
+.magic-wand {
+  position: fixed;
+  z-index: 60;
+  inline-size: 30px;
+  block-size: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--mw-accent) 60%, transparent);
+  border-radius: 8px;
+  background: var(--mw-accent);
+  color: var(--mw-accent-ink);
+  cursor: pointer;
+  box-shadow: var(--mw-shadow);
+  transition: transform .08s ease, opacity .12s ease;
+  opacity: 1;
+}
+.magic-wand:hover { transform: translateY(-1px); }
+.magic-wand:focus-visible { outline: 2px solid var(--mw-accent); outline-offset: 2px; }
+.magic-wand[hidden] { display: none; }
+.magic-wand[aria-busy="true"] { cursor: progress; opacity: .7; }
+/* S78 (touch reach): the focus-reveal path puts this button under thumbs — 30px is
+   under every touch guideline. On coarse pointers it grows to a 40px target
+   (positionWand clamps inside the viewport, so the growth is safe at edges). The
+   icon scales with it (SVG strokes stay crisp — vector). */
+@media (hover: none) {
+  .magic-wand {
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 10px;
+  }
+  .magic-wand svg { width: 20px; height: 20px; }
+}
+.magic-wand[aria-busy="true"] .mw-spin { animation: mw-spin .8s linear infinite; transform-origin: 50% 50%; }
+.magic-wand .mw-idle { display: block; }
+.magic-wand .mw-spin { display: none; }
+.magic-wand[aria-busy="true"] .mw-idle { display: none; }
+.magic-wand[aria-busy="true"] .mw-spin { display: block; }
+@keyframes mw-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .magic-wand, .magic-wand:hover { transition: none; transform: none; }
+  .magic-wand[aria-busy="true"] .mw-spin { animation: none; }
+}
+
+/* The action popover. */
+.magic-popover {
+  position: fixed;
+  z-index: 61;
+  min-inline-size: 220px;
+  max-inline-size: min(92vw, 420px);
+  background: #F5F0FA;        /* Session 24e: pastel purple-tinted surface */
+  color: #2b2418;
+  border: 1px solid color-mix(in srgb, var(--mw-accent) 35%, transparent);
+  border-radius: var(--mw-radius);
+  box-shadow: var(--mw-shadow);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.magic-popover h3 {
+  margin: 0;
+  font-size: .82rem;
+  font-weight: 600;
+  color: inherit;
+  opacity: .85;
+}
+/* Active-model badge (idea §2 — Settings-driven model choice). Short label only; the
+   full picker is on the Settings page. */
+.magic-model-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .72rem;
+  opacity: .75;
+  flex-wrap: wrap;
+}
+.magic-model-badge .magic-model-label { text-transform: uppercase; letter-spacing: .04em; }
+.magic-model-badge code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .72rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--mw-accent) 12%, transparent);
+}
+.magic-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.magic-actions button {
+  flex: 1 1 auto;
+  min-inline-size: 5.5rem;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--mw-accent) 40%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+  transition: background .1s ease;
+}
+.magic-actions button:hover { background: color-mix(in srgb, var(--mw-accent) 14%, transparent); }
+.magic-actions button[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* Preview: original vs suggestion, side by side on wide screens, stacked on narrow. */
+.magic-preview { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 640px) { .magic-preview { grid-template-columns: 1fr 1fr; } }
+.magic-pane { display: flex; flex-direction: column; gap: 3px; }
+.magic-pane .magic-pane-label {
+  font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; opacity: .6;
+}
+.magic-pane .magic-pane-body {
+  border: 1px solid color-mix(in srgb, var(--mw-accent) 25%, transparent);
+  border-radius: 8px;
+  padding: 8px;
+  font-size: .85rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-block-size: 180px;
+  overflow-y: auto;
+  /* S117 (styling): the quiet-scrollbar dialect (layout.css S98 recipe) — the
+     AI polish panes scrolled on the platform-default bar. */
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
+  background: color-mix(in srgb, var(--mw-accent) 6%, transparent);
+}
+.magic-pane .magic-pane-body::-webkit-scrollbar { inline-size: 5px; }
+.magic-pane .magic-pane-body::-webkit-scrollbar-track { background: transparent; }
+.magic-pane .magic-pane-body::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 45%, transparent); border-radius: 999px; }
+.magic-pane .magic-pane-body::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--muted) 70%, transparent); }
+.magic-pane-suggestion .magic-pane-body { border-color: color-mix(in srgb, var(--mw-accent) 55%, transparent); }
+
+.magic-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.magic-foot button {
+  padding: 6px 12px; border-radius: 8px; font-size: .85rem; cursor: pointer; border: 1px solid transparent;
+}
+.magic-apply { background: var(--mw-accent); color: var(--mw-accent-ink); }
+.magic-discard { background: transparent; color: inherit; border-color: color-mix(in srgb, var(--mw-accent) 40%, transparent); }
+
+.magic-backdrop {
+  position: fixed; inset: 0; z-index: 59; background: transparent;
+}
+
+/* S86: the Ask-AI instruction panel — the popover swaps its actions row for a
+   textarea + counter + Run/Back. Wider than the action popover (a real instruction
+   needs room), clamped to the viewport on phones. The magic-ask action button gets
+   a subtle accent emphasis — it is the open-ended path (the other two are fixed). */
+.magic-popover.is-prompt { max-inline-size: min(94vw, 34rem); }
+.magic-actions button.magic-ask { border-style: dashed; }
+.magic-prompt-ta {
+  resize: vertical;
+  min-block-size: 5.2rem;
+  max-block-size: 12rem;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--mw-accent) 40%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mw-accent) 6%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.magic-prompt-ta:focus-visible {
+  outline: 2px solid var(--mw-accent);
+  outline-offset: 1px;
+  border-color: var(--mw-accent);
+}
+.magic-prompt-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.magic-prompt-count {
+  font-size: .7rem;
+  opacity: .6;
+  font-variant-numeric: tabular-nums;
+}
+.magic-prompt-btns { gap: 6px; }
+.magic-prompt-btns button {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: .85rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.magic-prompt-btns .magic-run {
+  background: var(--mw-accent);
+  color: var(--mw-accent-ink);
+  min-inline-size: 4.5rem;
+}
+.magic-prompt-btns .magic-back {
+  background: transparent;
+  color: inherit;
+  border-color: color-mix(in srgb, var(--mw-accent) 40%, transparent);
+}
+.magic-prompt-btns button[disabled] { opacity: .5; cursor: not-allowed; }
+.magic-prompt-hint {
+  margin: 0;
+  font-size: .7rem;
+  line-height: 1.5;
+  opacity: .6;
+}
+/* The working indicator when the custom panel (no .magic-actions row) is running —
+   the actions-row variant keeps its inline append; this one sits under the buttons. */
+.is-prompt .magic-working {
+  font-size: .78rem;
+  opacity: .75;
+}

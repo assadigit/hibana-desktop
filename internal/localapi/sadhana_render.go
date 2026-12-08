@@ -1,0 +1,498 @@
+package localapi
+
+// sadhana_render.go — the S19 fragment render port: the server's own
+// template functions (render.ts + fragments.ts + sadhana-task-controls.ts
+// + sadhana-helpers.ts + lib/html.ts + lib/jalali.ts), ported
+// STRING-FOR-STRING so the fragments are byte-identical to the server's
+// (the differential battery's rule 6: HTML bodies compare byte-exact).
+//
+// The fragment set S19 owns:
+//   - GET /api/sadhana/rename/:q  (quadrants.ts:95 — the rename form)
+//   - GET /api/sadhana/focus/:q   (fragments.ts:124 — focusZone, the
+//     full-screen quadrant view incl. the task cards)
+//
+// The htmx zone fragment (boardZoneHtml) is NOT ported: its consumers are
+// web-page surfaces (the dashboard's sadhana zone) that ride Lane C — the
+// S15 htmx-arm law (decision 80).
+
+import (
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+
+	"hibana/desktop/internal/store"
+)
+
+// ---------------------------------------------------------------- the constants
+
+// quadrant is one QUADRANTS row (services/sadhana.ts).
+type quadrant struct {
+	ID         int
+	Icon       string // the default emoji (JSON + the native <select> picker)
+	Glyph      string // the outline icon id (the board header)
+	SubtitleEn string
+	SubtitleFa string
+	NameEn     string
+	NameFa     string
+}
+
+// quadrantsAll is QUADRANTS (the array order = the board grid order).
+var quadrantsAll = []quadrant{
+	{ID: 1, Icon: "⚙️", Glyph: "gear", SubtitleEn: "Must-do daily necessities", SubtitleFa: "کارهای روزانهٔ ضروری", NameEn: "Today", NameFa: "امروز"},
+	{ID: 3, Icon: "🚨", Glyph: "bell", SubtitleEn: "Strategic with tight deadlines", SubtitleFa: "استراتژیک با مهلت نزدیک", NameEn: "Urgent & High Value", NameFa: "فوری و باارزش"},
+	{ID: 2, Icon: "🏔️", Glyph: "mountain", SubtitleEn: "High value, open horizon", SubtitleFa: "باارزش، افق باز", NameEn: "Strategic", NameFa: "استراتژیک"},
+	{ID: 4, Icon: "🍃", Glyph: "leaf", SubtitleEn: "Personal, heart matters", SubtitleFa: "شخصی، دغدغهٔ دل", NameEn: "Personal & Sentimental", NameFa: "شخصی و احساسی"},
+}
+
+// defaultQuadrantOrder is DEFAULT_QUADRANT_ORDER (migration 0026's own).
+var defaultQuadrantOrder = []int{1, 3, 2, 4}
+
+// parseQuadrantOrder is parseQuadrantOrder (services/sadhana.ts): the
+// comma-split ids filtered to 1-4 with duplicates dropped; a non-complete
+// set falls back to the default.
+func parseQuadrantOrder(raw string) []int {
+	seen := map[int]bool{}
+	var ids []int
+	for _, part := range strings.Split(raw, ",") {
+		n, err := strconv.Atoi(strings.TrimSpace(part))
+		if err != nil || n < 1 || n > 4 || seen[n] {
+			continue
+		}
+		seen[n] = true
+		ids = append(ids, n)
+	}
+	if len(ids) == 4 {
+		return ids
+	}
+	return append([]int(nil), defaultQuadrantOrder...)
+}
+
+// orderedQuadrants is orderedQuadrants (services/sadhana.ts) over the
+// QUADRANTS set + the parsed order.
+func orderedQuadrants(order []int) []quadrant {
+	var out []quadrant
+	for _, id := range order {
+		for _, q := range quadrantsAll {
+			if q.ID == id {
+				out = append(out, q)
+				break
+			}
+		}
+	}
+	return out
+}
+
+// sdTag is one TAGS row (services/sadhana.ts).
+type sdTag struct {
+	ID, En, Fa, Icon string
+}
+
+// sadhanaTags is TAGS (the fixed five-chip vocabulary).
+var sadhanaTags = []sdTag{
+	{"w", "Work", "کار", "💼"},
+	{"p", "Personal", "شخصی", "🏠"},
+	{"sg", "Self-Growth", "رشد فردی", "📈"},
+	{"so", "Social", "اجتماعی", "🤝"},
+	{"h", "Health", "سلامت", "💪"},
+}
+
+// glyphIDs is QUADRANT_GLYPHS (lib/html.ts): the SVG glyph ids a quadrant
+// icon_id can hold; anything else renders as the emoji text.
+var glyphIDs = map[string]bool{
+	"gear": true, "target": true, "star": true, "heart": true, "flag": true,
+	"folder-plus": true, "calendar": true, "book": true, "idea": true,
+	"bell": true, "mountain": true, "leaf": true,
+}
+
+// fuzzyLabel is FUZZY_LABEL (sadhana-helpers.ts) — the fuzzy deadline
+// vocabulary (ordered for the picker's presets markup).
+var fuzzyLabel = []struct{ ID, En, Fa string }{
+	{"tom", "Until tomorrow", "تا فردا"},
+	{"48h", "Within 48 hours", "تا ۴۸ ساعت دیگر"},
+	{"week", "This week", "این هفته"},
+	{"mon", "This month", "این ماه"},
+	{"3mo", "Next 3 months", "سه ماه آینده"},
+	{"6mo", "Next 6 months", "شش ماه آینده"},
+	{"ny", "By the new year", "تا سال نو"},
+}
+
+// ---------------------------------------------------------------- the primitives
+
+// esc is lib/http.ts's esc — the exact five-entity mapping (NOT Go's
+// html.EscapeString: Go emits &#34; for the double quote, the server &quot;).
+func esc(s string) string {
+	r := strings.NewReplacer(
+		"&", "&amp;",
+		"<", "&lt;",
+		">", "&gt;",
+		`"`, "&quot;",
+		"'", "&#39;",
+	)
+	return r.Replace(s)
+}
+
+// t is trL (lib/i18n.ts): en or the fa body (never a third locale).
+func t(lang, en, fa string) string {
+	if lang == "fa" {
+		return fa
+	}
+	return en
+}
+
+// faDigits converts Latin digits to Persian (lib/jalali.ts).
+func faDigits(s string) string {
+	r := strings.NewReplacer(
+		"0", "۰", "1", "۱", "2", "۲", "3", "۳", "4", "۴",
+		"5", "۵", "6", "۶", "7", "۷", "8", "۸", "9", "۹",
+	)
+	return r.Replace(s)
+}
+
+// num is the sadhanaTaskControls' num10: the count in the lang's digits.
+func num10(lang string, n int) string {
+	s := strconv.Itoa(n)
+	if lang == "fa" {
+		return faDigits(s)
+	}
+	return s
+}
+
+// icon is lib/html.ts's icon — the inline SVG set (24×24, stroke =
+// currentColor). The bodies are the server's own, verbatim.
+func icon(name string) string {
+	body := iconBody(name)
+	return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">` + body + `</svg>`
+}
+
+// iconCls is icon(name, cls) — the two-cls call sites (icon('x') carries
+// the plain class; the 'icon' suffix call sites name it explicitly).
+func iconCls(name, cls string) string {
+	return `<svg class="` + cls + `" viewBox="0 0 24 24" aria-hidden="true">` + iconBody(name) + `</svg>`
+}
+
+func iconBody(name string) string {
+	switch name {
+	case "check":
+		return `<rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M7.4 12.4l3 3 6.2-6.2"/>`
+	case "unchecked":
+		return `<rect x="4.5" y="4.5" width="15" height="15" rx="3"/>`
+	case "x":
+		return `<path d="M6 6l12 12M18 6L6 18"/>`
+	case "plus":
+		return `<path d="M12 5v14M5 12h14"/>`
+	case "calendar":
+		return `<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>`
+	case "clock":
+		return `<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>`
+	case "alert":
+		return `<path d="M12 3.5 2.8 19.5h18.4L12 3.5Z"/><path d="M12 10v4.5M12 17.4v.3"/>`
+	case "repeat":
+		return `<path d="M17 2.5 21 6.5l-4 4M3.5 11V9a4 4 0 0 1 4-4h13.5M7 21.5 3 17.5l4-4M20.5 13v2a4 4 0 0 1-4 4H3"/>`
+	case "pin":
+		return `<path d="M12 17v4M8.5 3.5h7l-.8 7.2 2.8 2.8v1.5H6.5v-1.5l2.8-2.8-.8-7.2Z"/>`
+	case "pencil":
+		return `<path d="M4 20l4.5-1L19.5 8a2 2 0 0 0-2.8-2.8L6.5 15.5 4 20Z"/><path d="M13.5 6.5l3.5 3.5"/>`
+	case "flag":
+		return `<path d="M6 21V4"/><path d="M6 4h12l-2.6 4 2.6 4H6"/>`
+	case "trash":
+		return `<path d="M4 7h16M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M6.5 7l1 12.5A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7"/><path d="M10 11v6M14 11v6"/>`
+	case "more-h":
+		return `<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>`
+	case "clipboard":
+		return `<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3.5A.5.5 0 0 1 9.5 3h5a.5.5 0 0 1 .5.5V4M9 9.5h6M9 13.5h6M9 17.5h4"/>`
+	case "target":
+		return `<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="1"/>`
+	case "gear":
+		return `<circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.8M12 18.7v2.8M2.5 12h2.8M18.7 12h2.8M5.3 5.3l2 2M16.7 16.7l2 2M18.7 5.3l-2 2M7.3 16.7l-2 2"/>`
+	case "bell":
+		return `<path d="M18 8.5a6 6 0 0 0-12 0c0 6.5-2.5 7.8-2.5 9h17c0-1.2-2.5-2.5-2.5-9"/><path d="M10 21a2 2 0 0 0 4 0"/>`
+	case "mountain":
+		return `<path d="M3.5 20h17L14 5.5l-3.5 6L8.2 8.3 3.5 20Z"/>`
+	case "leaf":
+		return `<path d="M4.5 19.5C4.5 10 10 4.5 19.5 4.5c0 9.5-5.5 15-15 15Z"/><path d="M4.5 19.5c4.5-7.5 9-12 13.5-13.5"/>`
+	case "arrow-right":
+		return `<path d="M4.5 12h15M13.5 6l6 6-6 6"/>`
+	// The S22 quick-notes fragments' icons (lib/html.ts @ the pin).
+	case "link":
+		return `<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.2-1.2"/>`
+	case "archive":
+		return `<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M10 9.5v3h4v-3"/>`
+	case "list-check":
+		return `<path d="M3.5 6h2M3.5 12h2M3.5 18h2"/><path d="M9 6h11M9 12h11M9 18h7"/>`
+	case "book":
+		return `<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z"/><path d="M4 5.5v16M8 7h8M8 11h8"/>`
+	}
+	return ""
+}
+
+// quadrantGlyph is lib/html.ts's quadrantGlyph: the glyph id renders the
+// SVG; 'none' renders nothing; anything else (an emoji) renders the span.
+func quadrantGlyph(iconID *string, fallbackEmoji string) string {
+	id := ""
+	if iconID != nil {
+		id = *iconID
+	}
+	if id == "none" {
+		return ""
+	}
+	if id != "" && glyphIDs[id] {
+		return icon(id)
+	}
+	return `<span class="quadrant-emoji">` + esc(firstNonEmpty(id, fallbackEmoji)) + `</span>`
+}
+
+func firstNonEmpty(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
+
+// ---------------------------------------------------------------- the dates
+
+// todayIn is todayIn (services/sadhana.ts): 'YYYY-MM-DD' in the IANA
+// timezone, UTC on a shape-invalid name (the JS try/catch's fallback).
+// THE MOVED HOME (S21, spec §9.4): the port now lives in the store
+// (store.TodayIn) so the sync engine's post-pull recurrence pass and this
+// render ctx share ONE twin — this is the delegation.
+func todayIn(tz string) string { return store.TodayIn(tz) }
+
+// jMonthNames is J_MONTHS_FA (lib/jalali.ts).
+var jMonthNames = []string{"فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"}
+
+// gMonthAbbr is the en-US medium date style's month names (Dec 7, 2026).
+var gMonthAbbr = []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
+
+// jalaliBreaks is jalaali-js's breaks table (lib/jalali.ts).
+var jalaliBreaks = []int{-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178}
+
+// idiv is the JS ~~(a/b) truncating division; imod is its mod.
+func idiv(a, b int) int { return a / b }
+func imod(a, b int) int { return a - a/b*b }
+
+// jalCalResult is jalCal's return.
+type jalCalResult struct{ leap, gy, march int }
+
+// jalCal is jalCal (lib/jalali.ts) — the leap-year + March-equinox table
+// walk, verbatim.
+func jalCal(jy int) jalCalResult {
+	bl := len(jalaliBreaks)
+	gy := jy + 621
+	leapJ := -14
+	jp := jalaliBreaks[0]
+	jm := 0
+	jump := 0
+	for i := 1; i < bl; i++ {
+		jm = jalaliBreaks[i]
+		jump = jm - jp
+		if jy < jm {
+			break
+		}
+		leapJ = leapJ + idiv(jump, 33)*8 + idiv(imod(jump, 33), 4)
+		jp = jm
+	}
+	n := jy - jp
+	leapJ = leapJ + idiv(n, 33)*8 + idiv(imod(n, 33)+3, 4)
+	if imod(jump, 33) == 4 && jump-n == 4 {
+		leapJ++
+	}
+	leapG := idiv(gy, 4) - idiv((idiv(gy, 100)+1)*3, 4) - 150
+	march := 20 + leapJ - leapG
+	if jump-n < 6 {
+		n = n - jump + idiv(jump+4, 33)*33
+	}
+	leap := imod(imod(n+1, 33)-1, 4)
+	if leap == -1 {
+		leap = 4
+	}
+	return jalCalResult{leap, gy, march}
+}
+
+// g2d is g2d (lib/jalali.ts) — Gregorian → Julian Day Number.
+func g2d(gy, gm, gd int) int {
+	d := idiv((gy+idiv(gm-8, 6)+100100)*1461, 4) + idiv(153*imod(gm+9, 12)+2, 5) + gd - 34840408
+	d = d - idiv(idiv(gy+100100+idiv(gm-8, 6), 100)*3, 4) + 752
+	return d
+}
+
+// d2g is d2g (lib/jalali.ts) — Julian Day Number → Gregorian.
+func d2g(jdn int) (gy, gm, gd int) {
+	j := 4*jdn + 139361631
+	j = j + idiv(idiv(4*jdn+183187720, 146097)*3, 4)*4 - 3908
+	i := idiv(imod(j, 1461), 4)*5 + 308
+	gd = idiv(imod(i, 153), 5) + 1
+	gm = imod(idiv(i, 153), 12) + 1
+	gy = idiv(j, 1461) - 100100 + idiv(8-gm, 6)
+	return
+}
+
+// d2j is d2j (lib/jalali.ts) — Julian Day Number → Jalali.
+func d2j(jdn int) (jy, jm, jd int) {
+	gy, _, _ := d2g(jdn)
+	jy = gy - 621
+	r := jalCal(jy)
+	jdn1f := g2d(gy, 3, r.march)
+	k := jdn - jdn1f
+	if k >= 0 {
+		if k <= 185 {
+			jm = 1 + idiv(k, 31)
+			jd = imod(k, 31) + 1
+			return
+		}
+		k -= 186
+	} else {
+		jy--
+		k += 179
+		if r.leap == 1 {
+			k++
+		}
+	}
+	jm = 7 + idiv(k, 30)
+	jd = imod(k, 30) + 1
+	return
+}
+
+// toJalali is toJalali (lib/jalali.ts): Gregorian (1-based) → Jalali.
+func toJalali(gy, gm, gd int) (jy, jm, jd int) {
+	return d2j(g2d(gy, gm, gd))
+}
+
+// formatDate is formatDate (lib/jalali.ts): 'YYYY/MM/DD' (Gregorian) or the
+// Jalali equivalent, Persian digits for fa.
+func formatDate(iso, cal, lang string) string {
+	gy, _ := strconv.Atoi(iso[0:4])
+	gm, _ := strconv.Atoi(iso[5:7])
+	gd, _ := strconv.Atoi(iso[8:10])
+	s := fmt.Sprintf("%d/%02d/%02d", gy, gm, gd)
+	if cal == "shamsi" {
+		jy, jm, jd := toJalali(gy, gm, gd)
+		s = fmt.Sprintf("%d/%02d/%02d", jy, jm, jd)
+	}
+	if lang == "fa" {
+		return faDigits(s)
+	}
+	return s
+}
+
+// noteDate is sadhana-task-controls.ts's noteDate — the Intl.DateTimeFormat
+// port: 'en-US' medium date + short time ("Dec 7, 2026, 8:18 PM") or the
+// fa-IR Persian-calendar form ("۱۶ آذر ۱۴۰۵، ۲۰:۱۸") in the given tz. A
+// parse failure (or an unknown zone — the JS constructor's throw) answers
+// the catch arm: the ISO stamp's first 16 chars with a space for the T.
+func noteDate(iso, lang, tz string) string {
+	stamp, err := time.Parse(time.RFC3339, iso)
+	if err != nil {
+		return isoFallback(iso)
+	}
+	loc, lerr := time.LoadLocation(tz)
+	if lerr != nil {
+		return isoFallback(iso)
+	}
+	stamp = stamp.In(loc)
+	if lang == "fa" {
+		jy, jm, jd := toJalali(stamp.Year(), int(stamp.Month()), stamp.Day())
+		// The fa-IR short time is H:mm — the HOUR carries NO leading
+		// zero (ICU's own pattern; "۰:۴۰", not "۰۰:۴۰"). The S19
+		// battery caught the padded port: it only diverges when the
+		// local hour is single-digit, so the S19 session's two-digit
+		// hours masked it.
+		return faDigits(fmt.Sprintf("%d %s %d، %d:%02d", jd, jMonthNames[jm-1], jy, stamp.Hour(), stamp.Minute()))
+	}
+	h := stamp.Hour()
+	ampm := "AM"
+	h12 := h % 12
+	if h12 == 0 {
+		h12 = 12
+	}
+	if h >= 12 {
+		ampm = "PM"
+	}
+	return fmt.Sprintf("%s %d, %d, %d:%02d %s", gMonthAbbr[int(stamp.Month())-1], stamp.Day(), stamp.Year(), h12, stamp.Minute(), ampm)
+}
+
+// isoFallback is the JS catch arm: iso.slice(0, 16).replace('T', ' ').
+func isoFallback(iso string) string {
+	if len(iso) >= 16 {
+		return strings.Replace(iso[:16], "T", " ", 1)
+	}
+	return iso
+}
+
+// ---------------------------------------------------------------- the JSON bits
+
+// jsonStr marshals one JSON string value.
+func jsonStr(s string) string {
+	b, _ := json.Marshal(s)
+	return string(b)
+}
+
+// boolJSON renders a JSON boolean.
+func boolJSON(b bool) string {
+	if b {
+		return "true"
+	}
+	return "false"
+}
+
+// nullStr is the ?? ” coalescing: NULL → "", the value otherwise.
+func nullStr(ns sql.NullString) string {
+	if ns.Valid {
+		return ns.String
+	}
+	return ""
+}
+
+// nullStrPtr lifts a NULLable column to *string (nil = NULL).
+func nullStrPtr(ns sql.NullString) *string {
+	if ns.Valid {
+		s := ns.String
+		return &s
+	}
+	return nil
+}
+
+// jsonUnmarshal is the shared decode helper (the me cache's body).
+func jsonUnmarshal(body string, v any) error {
+	return json.Unmarshal([]byte(body), v)
+}
+
+// serveJSONNoETag writes a 200 JSON body the archive route's shape: no
+// validator (the server's bare c.json — the samples' header set).
+func serveJSONNoETag(w http.ResponseWriter, body string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "private, no-cache")
+	w.WriteHeader(200)
+	_, _ = w.Write([]byte(body))
+}
+
+// serveHTML writes a 200 fragment the routes' shape: text/html with the
+// charset + private, no-cache (the samples' pinned headers).
+func serveHTML(w http.ResponseWriter, body string) {
+	w.Header().Set("Content-Type", "text/html; charset=UTF-8")
+	w.Header().Set("Cache-Control", "private, no-cache")
+	w.WriteHeader(200)
+	_, _ = w.Write([]byte(body))
+}
+
+// ---------------------------------------------------------------- the naming
+
+// sdQName is qName (render.ts:30): the custom name or the built-in
+// localized, over the loadAll data.
+func sdQName(d *sdBoardData, q quadrant, lang string) string {
+	if n, has := d.names[int64(q.ID)]; has {
+		return n
+	}
+	if lang == "fa" {
+		return q.NameFa
+	}
+	return q.NameEn
+}
+
+// sdQNameLang is qName with an explicit lang (the quads' name_en/name_fa).
+func sdQNameLang(d *sdBoardData, q quadrant, lang string) string {
+	return sdQName(d, q, lang)
+}

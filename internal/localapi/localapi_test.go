@@ -51,6 +51,13 @@ func seedMirror(t *testing.T) *store.Store {
 	      created_at, updated_at, deleted_at, pinned_at, cover_shot_id)
 	      VALUES ('p1','u-1','Board One','d','personal','developing',0,'',NULL,NULL,NULL,NULL,0,NULL,NULL,
 	      '2026-01-01T00:00:00.000Z','2026-01-02T00:00:00.000Z',NULL,NULL,NULL)`)
+	// S24: a LIVE SPARK row — the LEAN page's detail arm (the isLiveSpark
+	// gate owns ONLY these; p1's project detail keeps decision 66's class).
+	exec(`INSERT INTO projects (id, user_id, title, description, type, status, sort_order, latest_note,
+	      progress_percent, archived_state, client_name, due_date, reminders_enabled, folder_id, logo_path,
+	      created_at, updated_at, deleted_at, pinned_at, cover_shot_id)
+	      VALUES ('sp1','u-1','Spark One','sd','personal','spark',0,'',NULL,NULL,NULL,NULL,0,NULL,NULL,
+	      '2026-01-01T00:00:00.000Z','2026-01-02T00:00:00.000Z',NULL,NULL,NULL)`)
 	// A trashed project: the board read must 404 it (getOwnedProject's
 	// deleted_at IS NULL); the list must exclude it.
 	exec(`INSERT INTO projects (id, user_id, title, description, type, status, sort_order, latest_note,
@@ -186,7 +193,7 @@ func TestRegistryOwnershipRules(t *testing.T) {
 	// construction through Lane C), unknown paths, the htmx arm, the
 	// search arm.
 	notOwned := []struct{ method, target string }{
-		{http.MethodGet, "/api/projects/p1"}, // decision 66: the detail row is ONLINE (RECON §17.6 — four unmirrored tables)
+		{http.MethodGet, "/api/projects/p1"}, // decision 66: a PROJECT row's detail stays ONLINE (RECON §17.6 — four unmirrored tables); S24 owns only sparks
 		{http.MethodDelete, "/api/projects/p1/devboard"},
 		{http.MethodGet, "/api/projects//devboard"},
 		{http.MethodGet, "/api/projects/p1/other/devboard"},
@@ -430,9 +437,9 @@ func TestProjectsListArms(t *testing.T) {
 		t.Errorf("recent arm: %+v", got.Projects)
 	}
 
-	// The spark shelf: an empty but present list (the fixture has no live
-	// sparks — the foreign/trashed rows must never leak).
-	if got := get("/api/projects?status=spark"); len(got.Projects) != 0 {
+	// The spark shelf: exactly the one live spark (sp1 — the S24 fixture);
+	// the foreign/trashed rows must never leak.
+	if got := get("/api/projects?status=spark"); len(got.Projects) != 1 || got.Projects[0].ID != "sp1" {
 		t.Errorf("spark arm: %+v", got.Projects)
 	}
 

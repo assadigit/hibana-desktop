@@ -216,6 +216,70 @@ boots the contract generation).
 Still open from the §14.3 list: scenario 9 (the media lane, S25),
 scenario 12 (scale, S29).
 
+S19's note (the To-do reads' lane): the sadhana family's four READS are
+now Lane B (the board JSON + the archive JSON + the focus/rename
+fragments — the me-cache ctx, decision 80); the chrome trio now captures
+on login + every cadence round (decision 82 — the probe's find; the me
+cache is the ctx source, so its freshness is now the To-do lane's own
+contract).
+
+~~The To-do scenarios (2-8) stay S20/S21's own~~ — **scenarios 2 + 3 are
+done, S20**: TestS20TodoScenarios (internal/sync scenarios_s20_test.go,
+the S18 harness's extension): the offline To-do writes through the REAL
+Lane B (create/edit/reorder/complete/delete), the restart mid-way (the
+fault-hang + the real store close with the head 'inflight' + the
+RequeueInflight reopen), the reconnect FIFO drain, the server truth read
+back, and the reconnect server-equals-local with the badges reaching
+zero. The outbox's To-do vocabulary (S20): sadhana_task.* / sadhana_update.*
+/ sadhana_quadrant.* / sadhana_archive.clear / sadhana_recur.clear —
+decision 54's addressing, the coalescing's create→delete cancel-out +
+the id-window overlay (decision 84) + the sub-op cancelation's payload
+shape (decision 85) + the seam's S20 rules (decision 86, RECON §23.3).
+~~Scenarios 4-8's remaining arms~~ — **done, S21**: TestS21TodoScenarios
+(internal/sync scenarios_s21_test.go, the S20 harness's extension): 4 the
+duplicate-safety kill-after-commit on a To-do create (hold → the
+idempotent replay → exactly one row), 5 the same-field LWW conflict (the
+rebase + the drain settle), 6 delete-vs-edit both directions with
+Restore-as-new/Discard, 7 the tombstone propagation (the task + its
+journal note). Scenario 8 (the recurrence parity, §9.4) is S21's own
+round: the post-pull reset re-opens a due task with ZERO ops, the offline
+board load, the second simulated day, the server's own board-load reset,
+and the pull CONVERGES the two resets — plus the table-driven PARITY
+BATTERY against the real server (TestS21RecurrenceParity, six timezone
+arms) and the loop-driven E2E round (TestS21TodoAirplaneE2E — the 401
+mid-drain, the dead-letter Retry, and the post-pull reset through the
+real cadence loop). The §9.4 port itself: store/recurrence.go (the
+§24 RECON facts), wired at the board read + after every pull.
+
+S22's note (the quick/sticky notes lane): the /api/notes family is now
+Lane B — the list JSON + the archive/attach fragments (decision 80's
+frame; the htmx widget arms ride Lane C per the S15/S19/S20 law, EXCEPT
+the DELETE whose route has no isHtmx branch) — and the writes ride the
+quick_note.* vocabulary (create/patch/delete/restore/reorder/move +
+pathFor; decisions 91-93: the item-content-patch law, the move's one-op
+shape, the both-ops restore). quick_notes is a DELTA family — the S16
+seam note's notes half is MOOT (no whole-table collection exists in the
+notes scope; RECON §25.4), and the §8.4 dirty protection + rebase own the
+pull side through the existing deltaTableFamily map.
+
+S23's note (the notebook/vault lane): the /api/vault family is now Lane B
+(bootstrap, the card list, the note read, export.md, the note lifecycle,
+the folder CRUD, the two imports) — every arm owned unconditionally on a
+warm mirror (NO vault route carries an isHtmx branch; RECON §26.1). The
+writes ride the note_folder.* + vault_note.* vocabulary
+(create/patch/delete + vault_note.restore/purge/reorder + pathFor; the
+purge joins the delete-class cancel-out). note_folders + vault_notes are
+DELTA families — no seam work (RECON §25.4's mootness carried to the
+vault lane). The S23 laws: THE LWW-BASE LAW (every patch/delete op
+carries the row's updated_at at act time — RECON §26.2), the starred
+residual (§26.3), the restore-as-new camelCase alias coercion (§26.4),
+the folder delete's queued-op sweep (§26.5), the imports' per-note create
+decomposition (§26.6), and THE QUEUED-RESTORE-WINS ROUND (scenario 8:
+a queued both-ops restore against another client's purge rebirths the
+note — §26.7). The notes scenarios (2-8 for the notes area) are DONE,
+S23: TestS23NotesScenarios (the S20/S21 harness's extension over the
+vault family, green twice consecutively).
+
 ~~The outbox drain rules (§8.3)~~ — **done, S13**: the drain's state vocabulary,
 status rules, coalescing and backoff live in `internal/sync/outbox.go` +
 `internal/store/outbox_v2.go` (the exit checks: scenarios 4, 10, 11 green on the
@@ -242,6 +306,18 @@ body; foreign id → 409 `id_conflict`; absent id → byte-identical) is specifi
 spec §8.2.2 and pinned by the S05 battery — this endpoint is its read-side
 complement: the create the outbox replays is the create the delta serves.
 
+**S24 (the Ideas part 1) note:** the ideas scope's writes landed — the
+spark-folder family's outbox vocabulary (spark_folder.create/.patch/.delete/
+.banner.delete) + pathFor; the LWW-base law's WHOLE-TABLE corollary
+(decision 102): spark_folders carries no updated_at (the whole-table
+reason), so no BaseUpdatedAt exists — the §8.4 protection rides decision
+86's verb-aware whole-set seam (dao_delta's preserve, classifying
+spark_folder since S12); delta_tombstones.go's noStampTables class owns the
+tombstone read (a server tombstone always wins — the sequencer reads "").
+The SPARK-ROW ops (project.create/patch/delete) keep the law (S17's
+PatchProject). The banner-row DELETE rides Lane B; the banner UPLOAD's
+object-store bytes are S25's media lane.
+
 ---
 
 *Server implementation: `hibana-source` `src/routes/sync.ts` +
@@ -249,3 +325,20 @@ complement: the create the outbox replays is the create the delta serves.
 `src/tests/sync-changes-s06.test.ts` (35 tests, both adapters). The deployed
 endpoint's behavior is byte-pinned by that battery — this document and the battery
 change together or not at all.*
+
+### S25's note — the media queue rides its own table (the whole-truth corollary)
+
+The offline image queue is NOT outbox rows: media_queue (migration v7) is
+its own table with its own drain pass (DrainMedia, inside the same round
+serializer, after the JSON outbox — SyncRound and the cadence loop both run
+it). The §8.3 coalescing rules do not apply (an upload is whole-state —
+two queued banner swaps for one folder are two rows, the drain ships both,
+the server's last-writer-wins is the object store's own); the dead-letter
+ceiling (5 attempts) and the Retry semantics are the outbox's own
+vocabulary restated. The pull REPLACES the whole-table families
+(screenshots, spark_folders.banner_path) exactly as before — the queue's
+rows are the only local truth for an un-drained upload, and the instant
+thumbnail (the queued bytes served through the cache lane) swaps for the
+server's own record through the drain + the next pull. OutboxStatus's
+snapshot now carries a media field (the queue's pending/inflight/dead
+count) — the sheet's and the probe's "queued work" reads the WHOLE truth.

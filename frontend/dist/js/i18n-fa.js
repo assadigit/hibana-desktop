@@ -1187,6 +1187,12 @@ window.__hibanaDictFA = {
       'auth.emailResetLink': 'لینک بازیابی را ایمیل کنید',
       'auth.setPassword': 'تنظیم رمز عبور',
       'auth.newPassword': 'رمز عبور جدید',
+      // Password recovery (0076) — /recover.html, the 6-digit code channel
+      'auth.recoverYourPassword': 'بازیابی رمز عبور با کد',
+      'auth.recoverEmailMe': 'کد بازیابی را ایمیل کنید',
+      'auth.recoverHint': 'اگر آدرس وجود داشته باشد، کد شش‌رقمی ظرف یک دقیقه ارسال می‌شود — تا ۱۵ دقیقه اعتبار دارد.',
+      'auth.recoverPreferLink': 'لینک یک‌بارمصرف را ترجیح می‌دهید؟',
+      'auth.recoverUseLink': 'از لینک بازیابی استفاده کنید',
       'auth.captcha': 'تأیید انسان بودن',
       'auth.captchaPlaceholder': 'پاسخ',
       'auth.captchaRefresh': 'سؤال جدید',

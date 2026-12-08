@@ -1,3 +1,256 @@
+# Worklog S23 — the notebook/vault lane (2026-12-08)
+
+Session S23 of the desktop port (spec §15A row S23 — NOTES PART 2). The
+package: the vault's read family (bootstrap, the card list with every
+view/sort/filter, the note read, the export.md download), the write family
+(12 cores — the note lifecycle incl. the both-ops restore's vault twin,
+the folder CRUD with both cycle rejections, the two copy-never-move
+imports), the 8-arm differential battery, the notes scenarios 2-8, and
+the probe's vault arms (69 checks) — all green, both exit checks met.
+Every milestone pushed the moment it went green (the S22 lesson held —
+four pushes, zero lost work).
+
+THE FIND of the session: THE LWW-BASE LAW — the vault cores shipped patch
+ops without BaseUpdatedAt, and the §8.4 rebase silently skips the
+changed-on-server flag without a base; the scenarios' first run caught it
+and the fix is now a recorded law for every future write family
+(decision 95 + RECON §26.2). The other S23 laws: the starred residual
+(96), the folder delete's queued-op sweep (97), the queued-restore-wins
+round (98), the camelCase alias coercion (99).
+
+The probe's own finds: the save-chip poll must be ATOMIC (the 'saved'
+state lives 2200ms; a page.$ + getAttribute pair can step over the whole
+window on a loaded box) + the persisted-view quirk (the view rides
+localStorage — return to All-notes before asserting list surfaces after a
+reload). Both root-caused, never worked around.
+
+VERIFIED: the battery + the scenarios + the probe green TWICE
+CONSECUTIVELY against the real localnode at SYNC_REF; vet linux/windows +
+go test -race all 14 packages green at the final tree; the island
+checksum gate 69 files @ cae1f1f6; hibana-source main verified unmoved
+(READ-ONLY all session). CI at the pushed head (the probe lane renamed
+S22+S23 + the sync-scenarios + localapi lanes grown the S23 tests).
+
+ADDENDUM (the follow-up health-check session, same day): the close-out's
+CI line did not survive contact with the first FULL run — `f193d69`'s
+probe lane ran RED (the S18 airplane E2E's FA-pass SetLanguage evaluate
+racing the S233 post-sync reload the corner ✕ close fires when a
+Retry-land drain pulled rows; the airplane step also blocked the
+S19/S21/S22+S23 probe steps, so the notes probe never ran at that head —
+the build + localnode + sync-scenarios lanes were green). Root-caused
+(desktop-sync.js's close listener honors the pulled-boards verdict BY
+DESIGN; the PROBE raced it — a 40ms window; the same app code passed
+the airplane step at every S23 milestone head M1-M3, so a rare timing
+race, not a regression) and fixed
+in `a49055b`: the evaluate RETRIES on the settled page (SetLanguage is
+idempotent; the goto's dir=rtl check stays the flip's proof — the
+#db-sync-done tolerance pattern with verification, RECON §26.8 (d));
+GREEN ×2 CONSECUTIVELY locally (35 checks, 65.0s + 64.0s). The
+follow-up session re-verified at `a49055b`: vet linux+windows, `go test
+-race ./...` all 14 packages, the island checksum gate (69 files @
+cae1f1f6), the S23 exit checks fresh (TestS23NotesScenarios PASS +
+TestS23DifferentialNotesVault PASS vs the real localnode at SYNC_REF),
+hibana-source main still unmoved at cae1f1f6, and CI green on the pushed
+head. The honest intermediate-head CI history (the expected Retry-arm
+churn at M1-M3, the YAML colon at M4) is recorded in the S23 ledger row.
+
+---
+
+# Worklog S22 — the quick/sticky notes lane (2026-12-08)
+
+Session S22 of the desktop port (spec §15A row S22 — NOTES PART 1). The
+package: the notes.html island embed (the fourth page document, 63→69
+files), the quick/sticky notes Lane B (13 endpoints — the reads + the
+writes + the full markdown render stack), the 10-arm differential battery,
+and the 41-check offline probe — all green, both exit checks met. One real
+design gap found + fixed (the moot-family corner → the both-ops restore);
+one upstream web wart found + recorded (the unauthed-boot preload
+rejection); the pre-existing lazy emoji-data gap closed as a side effect.
+ONE sandbox recycle hit mid-session with two milestones local-only — both
+lost + rebuilt from the record; every later milestone pushed the moment it
+went green (the C1 lesson paid in full).
+
+## What happened
+
+1. Health check: CI green at 952be89 (run 47968236722); vet linux+windows;
+   -race 14 packages ALL GREEN; the island gate OK (63 files @ cae1f1f6);
+   source verified unmoved at cae1f1f6.
+2. The recon: quicknotes.ts + quicknotes-cores.ts + quicknotes-helpers.ts
+   (the 13 routes, the zod grammars, the shared cores, the fragment
+   templates); notes.html's graph (21 sheets, 19 scripts, the S105
+   guardian, the reveal gate); the items' storage shape (content JSON, no
+   satellite table); the transport law (the widget is htmx = the ONLINE
+   dashboard's; the direct arms are JSON); the icon set's gaps (4 new
+   glyphs in the shared iconBody).
+3. THE BUNDLE: the manifest + NOTES strip/insert ops + the serving lanes
+   (ui.NotesMiddleware + LaneA) + the verifyDist gates; the cascade audit
+   (notes.css mid-cascade — RECON §25.2); the reveal-gate swap (the
+   InjectShellState anchor — §25.1).
+4. THE READS + THE WRITES + THE BATTERY: 9 store cores (the
+   item-content-patch law — decision 91; the move's one-op shape —
+   decision 92; the id-window overlay), the render stack (the full
+   markdown.ts port), the handlers (the zod grammars + the htmx law), the
+   outbox vocabulary + pathFor. The battery's 10 arms green twice
+   consecutively; three first-pass build bugs fixed at the root (the
+   bare-POST dispatch fallthrough, the note_date NULL scan, the slash
+   guard).
+5. THE PROBE: 41 checks — and the two finds: the moot-family corner (the
+   both-ops restore — decision 93) + the unauthed-boot preload wart (the
+   named allowance — RECON §25.6). One flake root-caused to the
+   revive-timing arm (the reconnect now retries the manual round once).
+6. THE RECYCLE: after M1+M2-M4 were committed locally but NOT pushed, the
+   sandbox recycled — both lost. Rebuilt from the session record with
+   every fix pre-baked (the battery went green on the rebuild's FIRST
+   run); M1+M2-M4 re-landed as 4457788 + c8d306e; M5 landed as e205cc2
+   after the SECOND recycle (which cost nothing — everything was pushed).
+7. The docs: PROGRESS (the S22 row + decisions 91-94), RECON §25, SYNC
+   §7's S22 note, PARITY (row 13 + the 13 endpoint rows), the CI lanes
+   (the probe lane 45→50m + the battery in the sync-scenarios lane).
+
+## Verification
+
+vet linux+windows + go test -race ALL GREEN at the final tree; the battery
+green twice consecutively + re-proven after the both-ops change; the probe
+41 checks green twice consecutively + 6 more runs after the hardening; the
+island checksum gate 69 files @ cae1f1f6 (deterministic, the existing 63
+byte-identical); CI green at 4457788 + c8d306e, e205cc2 in flight at the
+docs commit.
+
+---
+
+# Worklog S21 — the recurrence port (2026-12-08)
+
+Session S21 of the desktop port (spec §15A row S21 — TO-DO PART 3). The
+package: resetDueRecurring ported exactly + its parity battery (six timezone
+arms against the real localnode), the two wiring homes (the board read +
+after every pull), scenarios 4-8 for the To-do, the probe's write arms
+(EN/FA/dark), and the airplane round — all green. Two local bugs found +
+fixed + pinned (the S20 parser's null arm; the restore's row→body grammar);
+one genuine upstream web bug found + recorded (the undeclared undoTimer).
+hibana-source READ-ONLY all session (verified unmoved at cae1f1f6;
+resetDueRecurring itself was found CLEAN — the read-only exemption never
+triggered).
+
+## What happened
+
+1. Health check: CI green at e81cbc7 (run 48007900444); vet linux+windows;
+   -race 14 packages ALL GREEN; the island checksum gate OK (63 files @
+   cae1f1f6); the Go SDK re-provisioned (1.27.2, /tmp wiped); bun install;
+   pw browsers re-provisioned.
+2. The recon: services/sadhana.ts's resetDueRecurring chain (todayIn's IANA
+   shape test + the Intl fallback; recurringDue's pure grammar — the empty
+   CSV's Number('')===0 Monday quirk, the JS Number() decimal/exponent/hex
+   parsing, the 'YYYY-MM' month compare, the NaN arms); the call sites
+   (the board load + the 03:17 cron); THE STAMP VERIFIED (sadhana.ts:144
+   carries updated_at = now — the server STAMPS every reset); the delta
+   apply's merge (a served non-dirty row REPLACES the local one — no LWW
+   compare on the plain upsert path).
+3. internal/store/recurrence.go — the port (TodayIn moved here from localapi
+   as the ONE shared twin; RecurringDue; ResetDueRecurring — ONE transaction,
+   the SELECT gate verbatim incl. the no-cleared_at law, the UPDATE with the
+   stamp, NO outbox op). The wiring: serveSadhanaBoard's reset before
+   loadSadhanaAll + Engine.PullAll's post-pull pass (inside the round
+   serializer; the me cache the tz source).
+4. The batteries: TestRecurringDueGrammar + TestResetDueRecurringCore
+   (always-on, 50+ grammar arms + the core's gates); TestS21RecurrenceParity
+   (six tz arms, the probe-row today oracle, the API-created + direct-stamped
+   + byte-identical-copied fixtures); TestS21TodoScenarios (4-8, the
+   recurrence idempotence round as scenario 8).
+5. The probes: probe-todo.mjs's write arms (the offline create/edit/
+   complete/delete through the page, the recurrence reopen at the board
+   load, the reconnect round — 34 checks); the airplane round
+   (TestS21TodoAirplaneE2E + probe-todoair.mjs: the 401 mid-drain, the
+   dead-letter Retry, the loop's post-pull reset — 18 checks).
+6. THE FINDS: the S20 parser's null arm (the page's edit modal always sends
+   the deadline nulls — every page-driven edit 400'd at Lane B; fixed at
+   the root + pinned in the S20 battery); the restore's row→body coercion
+   (scenario 6's wedge class); the upstream undoTimer (recorded; the
+   probe's named allowance). The airplane arm's own harness lesson: a
+   direct DB stamp that must reach the mirror through a pull has to move
+   updated_at (RECON §24.4).
+7. CI: the sync-scenarios lane grows the two S21 batteries; the probe lane
+   grows the airplane round (35→45m). All green at every pushed head.
+
+## Credentials used, not stored.
+
+## Status
+
+Done and verified: the four exit checks (the parity test green; scenarios
+2-8 for the To-do green; the UI probes EN/FA/dark green; the offline
+end-to-end green). Not verified: the Windows-side runtime (no Windows host
+in the sandbox; the Windows CI lane green). The undoTimer web fix is the
+next source session's call.
+
+# Worklog S20 — the To-do writes (2026-12-08)
+
+Session S20 of the desktop port (spec §15A row S20). The package: the To-do
+WRITE path end to end — the store write cores, the outbox's To-do entities,
+the id-window overlay, the sub-op cancelation, the whole-set seam's S20
+rules, the handlers + the two fragment arms, the differential write battery
+and the scenarios-2+3 battery — all green twice consecutively against the
+real localnode at SYNC_REF. hibana-source READ-ONLY all session (verified
+unmoved at cae1f1f6). A latent S19 fragment bug (the fa-IR hour padding)
+found by the battery + fixed.
+
+## What happened
+
+1. Health check: CI green at c9f147e + 9be9d1b (run 47921357776); vet
+   linux+windows; -race 14 packages ALL GREEN; the island checksum gate OK
+   (63 files @ cae1f1f6); the Go SDK re-provisioned (1.27.2); bun install;
+   hibana-source main verified unmoved (the S285 OTP row the only landing
+   since S18 — its desktop half already paid at S19's pin move).
+2. The writes' recon: tasks.ts + notes.ts + quadrants.ts + archive.ts against
+   the samples' write arms; the S05 client-id/tombstone contracts they carry;
+   the S16/S17 write-core pattern. KEY VERIFICATION: the bundled page speaks
+   PURE JSON (17 write call sites through its api() helper — zero htmx), and
+   the server PRESERVES the client id on every sadhana create.
+3. internal/store/write_sadhana.go — 19 write cores (each ONE transaction):
+   the task lifecycle, the journal's two route arms, the legacy clear, the
+   quadrants, the purge, the recurrence-history clear. The id-window overlay
+   with the superRefine guard + the residual pinned/progress op; the sub-op
+   cancelation's payload shape (only the never-shipped + hard-deleted sweep).
+4. internal/sync/outbox.go pathFor's To-do kinds + the quickadd/note create
+   belts + the clear-verb collapse; dao_delta.go's seam switch-on (the
+   journal keep/exclude, the tags/history keeps, the quadrant/marker keeps,
+   the archive-clear delta skip, the heldPosition overlay, the orphan
+   sweeps).
+5. internal/localapi/sadhana_write.go — the zod grammars field-for-field
+   (toEnDigits, the toBool strings, renameSchema's required-nullable name),
+   the htmx-vs-JSON decision (decision 83), the edit + updates fragments
+   byte-exact (the arrow-right icon + the {title} fill + the Number('')===0
+   day-0 quirk ported).
+6. The batteries: TestS20DifferentialTodoWrites (11 arms) +
+   TestS20TodoScenarios (scenarios 2+3) + the store battery (16 tests) —
+   green TWICE consecUTIVELY; the full CI-lane suite (37 localapi subtests +
+   12 sync subtests) green; vet linux+windows + -race clean.
+7. THE S19 FIND: noteDate's fa-IR short time had a zero-padded hour (ICU's
+   pattern is H:mm — '۰:۴۰' not '۰۰:۴۰'); only visible at single-digit
+   hours — every prior run's clock masked it. Fixed in sadhana_render.go;
+   the lesson recorded (RECON §23.4).
+8. Docs: PARITY's 23 remaining diff:todo rows ticked; PROGRESS's S20 row +
+   decisions 83-86; RECON §23; SYNC §7's scenario note; the S21 prompt.
+
+## Verification
+
+- TestS20DifferentialTodoWrites: green twice consecutively (the real
+  localnode at SYNC_REF, the drain, the server state read back).
+- TestS20TodoScenarios: scenarios 2 + 3 green twice.
+- The full gated suite (S13/S14/S18/S20 sync + S15/S16/S17/S19/S20 localapi):
+  all green locally.
+- go vet linux + GOOS=windows; go test -race ./... — 14 packages clean.
+- The store battery (16 tests) green.
+- NOT verified: the Windows runtime (no Windows host — the CI Windows lane
+  builds it); the page-level offline write story (S21's UI probes).
+
+## Notes
+
+- The htmx write arms stay Lane C (decision 83) — the page never sends them.
+- The overlay's honest record: the S05 contract means the 404-window class
+  cannot arise through FIFO; the overlay closes the dead-create corner
+  (decision 84).
+- The recurrence boundary held (RECON §22.6): no write-side reset; S21's
+  parity test owns it.
+
 # Worklog S16 — the Kanban writes (2026-12-07)
 
 Session S16 of the desktop port (spec §15A row S16). The package: the cadence
@@ -1136,3 +1389,214 @@ navigation-tolerant (the language event's own reload races the resolution;
 the PATCH itself landed). The ladder: v0.1.70 (the R2 release) → v0.1.71
 (the belt) → v0.1.72 (the widened purge) → v0.1.73 (the tolerance) — CI green
 at every head, releases/latest = v0.1.73-desktop with all three assets.
+
+## Session S19 — TO-DO PART 1: the sadhana bundle + the To-do Lane B reads (2026-12-07)
+
+Session S19 of the desktop port (spec §15A row S19). The package: the
+sadhana.html bundling (the island pin's re-pin to cae1f1f6), the four
+Lane B reads (the board JSON, the archive JSON, the focus fragment, the
+rename fragment), the differential battery, and the offline page probe —
+all green locally (twice consecutively for the battery + the probe) + the
+CI lanes wired. hibana-source READ-ONLY all session (no server bug found
+— the one real bug was desktop-side: the chrome-capture gap).
+
+## What happened
+
+1. Health check: CI green at the inherited head 5049012 (run 47894732003);
+   vet linux+windows; -race 14 packages; the island checksum gate (58 files
+   @ 53315f85); the Go SDK + bun + pw-browsers re-provisioned (/tmp wiped).
+2. THE BUNDLE: sync-island.mjs's S19 ops — the strip set (the web chrome +
+   the PWA chrome + the FAB stack + the 19 shared sheets → the ONE
+   board-bundle.css), the desktop-owned chain (theme→shim→audio→login +
+   the gate + the Kanban back link), the page's own 4 files, TWO
+   boot-contract seams (the login redirect + the theme clobber), the
+   verifyDist drift gates (the banned list + the kept marks + the asset
+   drift gate + the 10-fetch tripwire). The pin moved to cae1f1f6 (the
+   measured drift: the i18n trio only — every seam patch held; the S267
+   dict patch dropped out; the twins moved together). The serving lanes:
+   ui.SadhanaMiddleware + the router's /to-do-list dispatch.
+3. THE READS: sadhana.go + sadhana_render.go + sadhana_fragments.go — the
+   board JSON (loadAll verbatim), the archive JSON, the focusZone
+   fragment (the full render stack ported string-for-string incl. the
+   repo's own Jalali chain + the Intl noteDate port), the rename form;
+   the ownership laws (decision 80); the htmx arms deliberately unowned.
+4. THE BATTERY: TestS19DifferentialTodo — the JSON arms deep-compared
+   (the SETS rule, decision 81), the fragments BYTE-EXACT q1-4, the FA arm,
+   the 400 arms, the htmx + cold fall-through arms; the S15 fall-through
+   re-pointed to /api/settings. Green twice consecutively + -race on the
+   whole package; the CI sync-scenarios lane wired.
+5. THE PROBE: TestS19TodoProbe + probe-todo.mjs (16 checks) — the login
+   gate, the quadrants through the real chain, THE OFFLINE RELOAD (the
+   server dead — the offline screenshot BYTE-IDENTICAL to the online one
+   by md5), the archive overlay offline, the FA/RTL + dark passes, zero
+   page errors. THE REAL FIND: the chrome me-cache never landed after
+   login (RefreshChrome's only live caller was the manual SyncRound) —
+   fixed in main.go (the login + the cadence round capture the trio;
+   decision 82).
+6. Docs: PARITY rows 97/276/278/279/285 ticked; RECON §22; SYNC §7; the
+   S19 PROGRESS row + decisions 80-82 + the header; the S20 next-session
+   prompt.
+
+VERIFIED: vet linux+windows + go test -race ALL GREEN at the final tree;
+the S19 battery + the probe green twice consecutively locally; the island
+checksum gate 63 files @ cae1f1f6. CI at the pushed head (the sync-scenarios
+lane + the probe lane wired with the S19 rows).
+
+## Session S24 — Ideas part 1: the sparks/spark bundle + the ideas Lane B (2026-12-08)
+
+Session S24 of the desktop port (spec §15A row S24). The package: the
+sparks.html + spark.html bundling (the island's 7th+8th docs, 69→75 files),
+the ideas Lane B (the spark-shelf fragment + the folders list + the
+duplicate-check + the spark detail + the folder writes with the ideas
+sweep), the 8-arm differential battery, and the offline probe — all green
+(battery ×2, probe 38 checks ×2). hibana-source READ-ONLY all session.
+
+### What happened
+
+1. Health check: CI green at the inherited head 5eca0d0; vet linux+windows;
+   -race 14 packages; the island checksum gate (69 files @ cae1f1f6,
+   byte-identical); /tmp re-provisioned (Go 1.27.2, bun, pw-browsers);
+   hibana-source main verified unmoved.
+2. M1 THE BUNDLE (3ff72d3): the two page embeds — the S22 strip discipline
+   + THE HTMX KEEP (the ONE bundled page that keeps /vendor/htmx.min.js;
+   spark.html carries none) + the serving lanes + the verifyDist gates;
+   the island 69→75 (the 69 byte-identical).
+3. M2 THE READS (a0547fe): sparks.go + sparks_render.go — the shelf
+   fragment's full walk (byte-exact render ports: CAT_PAIRS, folderPair,
+   timeAgo, hlSpark, the badges), the folders list, the duplicate-check,
+   the spark detail (the isLiveSpark gate).
+4. M3 THE WRITES (6ad1c9e + 10358e9): write_sparks.go + sparks_write.go —
+   the folder CRUD cores + the banner-row delete; pathFor's
+   spark_folder.* vocabulary.
+5. M4 THE BATTERY (02eb9b1): TestS24DifferentialIdeas GREEN ×2 — THE
+   FALL-THROUGH LAW (decision 100), THE LINKS DEGRADATION + THE
+   noStampTables CLASS (decision 102), the ideas sweep + the queued-op
+   sweep (decision 103) — RECON §27.
+6. M5 THE PROBE (6af6f2d): probe-sparks.mjs + s24_test.go — 38 checks
+   GREEN ×2 through the real chain; the CI probe + battery lanes wired.
+7. Docs: the PARITY ticks (rows 11 + 12 + the 7 endpoint rows + the
+   projects row's exception annotation), RECON §27, SYNC §7's S24 note,
+   PROGRESS decisions 100-103 + the S24 ledger row, this worklog, the
+   S25 next-session prompt.
+
+VERIFIED: the battery + the probe green twice consecutively; vet
+linux+windows + -race all green; CI at the pushed heads (the probe lane +
+the battery lane ride the same SYNC_REF pin).
+
+
+## Session S25 — Media part 1: the offline upload queue + the cache + the cap (2026-12-08)
+
+Session S25 of the desktop port (spec §15A row S25). Done this session: the
+ledger REPAIR (the S24 close-out had accidentally dropped 30 PROGRESS ledger
+rows — restored byte-identical from the parent, pushed 0bb4966), the Go half
+of the media lane (M1-M3: migration v7 media_queue + the store's
+enqueue/lifecycle/cap + the server-identical validation + DrainMedia + the
+Lane B arms — the banner PUT, the screenshot POST, the two file GETs; M4:
+TestS25DifferentialMedia + TestS25MediaScenarios — scenario 9 green). The
+offline PROBE splits to S25b (the sizing rule — recorded, never shrunk).
+hibana-source READ-ONLY all session.
+
+### What happened
+
+1. Health check: CI green at dc66633 (all 4 lanes); vet linux+windows;
+   -race 14 packages; the island gate 75 files @ cae1f1f6 byte-identical;
+   /tmp re-provisioned (Go 1.27.2, pw-browsers); bun install in the source.
+2. THE REPAIR (0bb4966): the S24 close-out's PROGRESS.md lost rows S02-S30
+   (the table went 31→1; the S01 row truncated + carried pasted prompt
+   text). Restored from the parent 5eca0d0 byte-identical, the S24 row
+   re-recorded as the close-out's own record.
+3. M1-M3 (ccbb0f4): migration v7 (media_queue); internal/store/media.go +
+   media_validate.go (the server's own grammar: the 5 MB cap + the mime
+   list + the sniff for screenshots; the 3.5 MB + image/(png|jpeg|webp)
+   for banners); internal/sync/media.go (DrainMedia — the round serializer
+   holds it; the outbox grammar restated); localapi/media_lane.go (the
+   Lane B arms; sparks_write's PUT decline now falls through); SyncRound +
+   the syncLoop + main.go's SetMediaDir wiring; the store battery green.
+4. M4 (9f79e11): TestS25DifferentialMedia (the grammar parity verdicts +
+   the offline attach → drain → the server state read back + the banner
+   round) + TestS25MediaScenarios (scenario 9: the restart mid-way's media
+   twin + the instant thumbnail + the cap) — both green against the real
+   localnode at SYNC_REF; vet + -race all green.
+
+VERIFIED: the store battery + both media batteries green locally against
+the real localnode; vet linux+windows + -race all 14 packages green at
+every pushed head. NOT VERIFIED: the offline probe (S25b's own).
+
+
+## Session S25 — addendum: the offline probe landed (M5, the split retired)
+
+The S25b sizing split (drafted in the first close-out) never shipped: the
+budget recovered and the probe landed in the same session.
+
+1. M5 (15a6847): scripts/probe-media.mjs — 24 checks GREEN ×2 consecutively
+   through the real chain: the login round-trip, the offline banner PUT
+   through the page's own transport riding the MEDIA QUEUE, THE INSTANT
+   THUMBNAIL offline (naturalWidth > 0 with the server DEAD — the
+   banner/file GET serves the QUEUED bytes), the folder view's banner <img>
+   (the instant-banner render law), the offline screenshot attach (201 +
+   the minted id), the queued shot's own file GET, the reconnect round
+   (SyncNow ships BOTH queues; the outbox AND the media queue reach zero;
+   the server truth reads back — the shot row + the banner's live bytes),
+   the FA/RTL + dark passes, ZERO page errors.
+2. THREE real root-causes on the way: (1) the OutboxCards media fold (the
+   snapshot's new media field carries the queue's count — the whole-truth
+   law); (2) sparkFoldersWithCounts' instant-banner law (a queued swap
+   renders its banner <img> — banner_path lands only after the drain +
+   pull); (3) the MediaMiddleware's Lane B consult (the /api/media/*
+   serve lane asks the registry before the wire — the 502 the probe
+   caught) + the /banner/file-before-/banner suffix-order fix (decision
+   72's law, the lane's own ordering bug) + the s25 harness's
+   SetLocalAPI wiring (the s18 law).
+3. The probe's PNG: a REAL 1×1 PNG (the battery's twin sniff payload never
+   decodes — naturalWidth 0; RECON §28.5 records the gap).
+4. The desktop.yml S25 probe lane + the artifacts step wired; the PARITY
+   media rows ticked (the banner PUT + the two file GETs + the POST — the
+   S24 carve-outs retired); RECON §28; SYNC §7's S25 note; the ledger row
+   → Done.
+
+VERIFIED: the probe 24 checks ×2 consecutive; the battery + scenario 9
+re-green after every fix; vet linux+windows + -race all green at every
+pushed head. The FA/RTL/dark passes rode the media probe's round.
+
+## Session S26 — RELEASE GATE R3: the sweep + the walk + the merge + the release (2026-12-08)
+
+Session S26 of the desktop port (spec §15A row S26 — the third release
+gate). The package in one line: all four offline areas proven end to end
+at ONE head, the PARITY ledger walked to its final shape, the merge to
+main, the release published.
+
+1. Health check (§16A A): CI green at a2b6950 (run 48151581055); vet
+   linux+windows + -race all 14 packages green; island gate OK (75 files
+   @ cae1f1f6/v0.4.1.66); /tmp re-provisioned from a full sandbox wipe
+   (Go SDK 1.27.2 → /tmp/go-sdk, pw-browsers, bun install). Source
+   READ-ONLY all session — cae1f1f6 verified unmoved (the twins
+   together).
+2. THE SCENARIO SWEEP (the gate's own runner, scripts/s26-sweep.sh):
+   PART A the whole scenario set (1,2,3,4,5,6,7,10,11,13 + the To-do
+   arms 2-8 + the notes arms 2-8 + trash/purge) + scenario 9's media
+   twin; PART B all ten differential batteries; PART C the seven area
+   probes as the CI lane runs them; PART D the island probe fleet + the
+   media standalone ×2. RUN#1R + RUN#2: ALL GREEN ×2 CONSECUTIVE
+   (28 PASS / 0 FAIL each, real screenshots per round).
+   THE FIND: decision 108 — a skipped probe reads as green (go test
+   exits 0 on a SKIP; the runner must export the env gate exactly like
+   the CI lane and grep for `--- SKIP:` after every pass). Run#1's
+   Parts C/D "passed" in ~1s each on unexported gates; root-caused and
+   re-run properly (1R), then ×2 (run2).
+3. THE PARITY WALK: 249 Done · 17 n/a · 1 Partly (D3 — the Hotkeys
+   section is S27-S28's own row) · 1 Not started (D5 — same tier).
+   Decision 107 retired the last grey (projects/reorder → ONLINE, the
+   decision-66 precedent); the stale stragglers re-ticked with their
+   sessions' real evidence (D2, D6, the AUTH pair, the delta feed, the
+   15 n/a rows re-worded). Mode counts: OFFLINE 121 · ONLINE 96.
+4. THE MERGE + THE RELEASE (C4): the R3 merge (--no-ff, the message
+   carrying BOTH versions) → the autorelease cut the tag
+   v0.1.75-desktop → the Release confirmed (installer + portable zip +
+   checksums + the both-versions notes). The R3 checklist's third box
+   carries the exact URLs + sizes.
+
+VERIFIED: the sweep ×2 (the verdict lists above); the walk (every row
+opened); the merge + release (the URLs answered the new version exactly
+like the S01 baseline). NOT VERIFIED: the Windows runtime itself (no
+Windows host — the Windows CI lane at the merged head is the record,
+the smoke + the update-path test ran there green).

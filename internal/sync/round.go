@@ -166,6 +166,30 @@ func (e *Engine) SyncRound(ctx context.Context, emit Emit) (RoundOutcome, error)
 		}
 	}
 
+	// ---- upload: the MEDIA queue's own round (S25 — §9.3 + scenario 9) ----
+	// The offline upload queue drains INSIDE the round serializer (roundMu
+	// is held by SyncRound itself), AFTER the JSON outbox: a queued
+	// screenshot's project create ships first, and the banner PUT is
+	// idempotent whole-state, so the order carries no risk. The verdict
+	// folds into the same step (Uploaded counts both tables' landed work).
+	media, merr := e.DrainMedia(ctx)
+	if merr != nil {
+		emitStep(emit, StepUpload, StateFailed, merr.Error())
+		out.Message = merr.Error()
+		return out.with(OutcomeError), nil
+	}
+	out.Uploaded += media.Done
+	if media.Done > 0 {
+		emitStep(emit, StepUpload, StateDone, fmt.Sprintf("%d upload(s) shipped (%d change(s))", media.Done, drain.Done))
+	}
+	if media.LastErr != nil {
+		var se *api.StatusError
+		if errors.As(media.LastErr, &se) && se.Status == http.StatusUnauthorized {
+			emitStep(emit, StepUpload, StateFailed, "session expired")
+			return out.with(OutcomeSession), nil
+		}
+	}
+
 	// ---- sync: the delta pull (S14) + the v1 fallback -----------------
 	// PullAll walks GET /api/sync/changes per scope (the five scopes,
 	// the watermark advancing only after a fully-applied pull); a 404

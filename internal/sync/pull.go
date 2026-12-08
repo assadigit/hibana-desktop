@@ -147,7 +147,53 @@ func (e *Engine) PullAll(ctx context.Context) ([]ScopePull, []error) {
 			errs = append(errs, err)
 		}
 	}
+	// §9.4's "after every pull" half: the To-do recurrence reset re-runs
+	// once the todo scope's pull completed (still INSIDE the round
+	// serializer — never mid-drain, decision 77).
+	e.postPullRecurrenceReset(ctx, out)
 	return out, errs
+}
+
+// postPullRecurrenceReset is §9.4's "after every pull" half: once a pull
+// round completed the todo scope (pages applied OR a 304 — a new local day
+// can make tasks due even when the server sent nothing, and a served row can
+// carry a done=1 the server has not reset yet), the local resetDueRecurring
+// pass re-runs against the mirror. Best-effort by design: a failed reset
+// never fails the pull — the board load owns the primary pass, and the next
+// round retries this one. The reset enqueues NO outbox op (the idempotence
+// law, store/recurrence.go's file comment): the server performs the same
+// deterministic reset itself.
+func (e *Engine) postPullRecurrenceReset(ctx context.Context, pulls []ScopePull) {
+	for _, p := range pulls {
+		if p.Scope == "todo" && (p.Applied || p.NotModified) {
+			e.resetDueRecurringBestEffort(ctx)
+			return
+		}
+	}
+}
+
+// resetDueRecurringBestEffort runs the local recurrence reset with the me
+// cache's timezone (the same ctx source the board read derives its tz from —
+// decision 80; no me cache means no honest tz, and the pass is skipped until
+// the chrome capture lands it).
+func (e *Engine) resetDueRecurringBestEffort(ctx context.Context) {
+	user, ok, err := e.store.MirrorUserID(ctx)
+	if err != nil || !ok {
+		return
+	}
+	entry, ok, err := e.store.GetChrome(ctx, "me")
+	if err != nil || !ok {
+		return // no me cache — no honest tz (the board read's gate agrees)
+	}
+	var me struct {
+		User struct {
+			Timezone string `json:"timezone"`
+		} `json:"user"`
+	}
+	if err := json.Unmarshal([]byte(entry.Body), &me); err != nil {
+		return
+	}
+	_, _ = e.store.ResetDueRecurring(ctx, user, store.TodayIn(me.User.Timezone), store.NowISO())
 }
 
 // pullDelta does one scope's pull (the §3 protocol):
@@ -349,16 +395,56 @@ func restoreFamily(entity string) string {
 }
 
 // restorePayload rewrites the local copy's id to the fresh client id (the
-// create contract: the payload carries the id the row will wear).
+// create contract: the payload carries the id the row will wear) — and runs
+// the row→create-body coercion (the local copy is the mirror ROW plus the
+// overlaid edit; the drained create must never 400-and-wedge on a
+// row-vs-body quirk).
 func restorePayload(localPayload, newID string) (string, error) {
 	var body map[string]any
 	if err := json.Unmarshal([]byte(localPayload), &body); err != nil {
 		return "", fmt.Errorf("local copy is not JSON: %w", err)
 	}
 	body["id"] = newID
+	coerceRestoreCreateBody(body)
 	b, err := json.Marshal(body)
 	if err != nil {
 		return "", err
 	}
 	return string(b), nil
+}
+
+// coerceRestoreCreateBody applies the per-family row→create-body coercions
+// (decision 84's overlay grammar, at its restore root — the S21 scenario
+// battery caught the quirk). The conflict's local copy carries the mirror
+// row's columns: the sadhana family's `recurring` is a 0/1 INTEGER (SQLite
+// booleans) while createTaskSchema wants a BOOLEAN — toBool coerces the
+// '1'/'0' STRINGS but passes raw numbers through, so an uncoerced restore
+// 400s at drain and WEDGES the queue. And a recurring create without a
+// recur_type 400s at the server's superRefine (the same wedge class the
+// overlay guards) — the 'daily' default resolves it exactly like the
+// id-window overlay does. The coercion is FIELD-scoped (`recurring` is the
+// sadhana family's own column; no other restore family carries it).
+func coerceRestoreCreateBody(body map[string]any) {
+	if n, ok := body["recurring"].(float64); ok {
+		body["recurring"] = n != 0
+	}
+	if rec, _ := body["recurring"].(bool); rec {
+		if rt, ok := body["recur_type"].(string); !ok || rt == "" {
+			body["recur_type"] = "daily"
+		}
+	}
+	// The vault families (S23): the conflict's local copy carries the
+	// mirror row's snake_case columns while the vault create schemas
+	// speak camelCase (folderId/parentId) — the ALIAS rides beside the
+	// original so every family keeps its own accepted spelling (the
+	// projects family still accepts folder_id; zod strips the unknown
+	// twin server-side). Without the alias a vault restore lands
+	// unfiled/rooted — decision 89's field-scoped coercion, the vault
+	// root.
+	if fid, ok := body["folder_id"].(string); ok && fid != "" {
+		body["folderId"] = fid
+	}
+	if pid, ok := body["parent_id"].(string); ok && pid != "" {
+		body["parentId"] = pid
+	}
 }
