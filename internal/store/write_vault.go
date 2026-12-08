@@ -580,7 +580,9 @@ func (s *Store) PatchVaultNote(ctx context.Context, userID, noteID string, in Vn
 			if err != nil {
 				return VnWriteResult{}, err
 			}
-			op := OutboxOp{Op: "PATCH", Entity: "vault_note.patch", EntityID: noteID, Payload: string(payload)}
+			// The residual rides the row's own base (the LWW contract — the
+			// rebase compares the served updated_at against it).
+			op := OutboxOp{Op: "PATCH", Entity: "vault_note.patch", EntityID: noteID, Payload: string(payload), BaseUpdatedAt: n.UpdatedAt}
 			if err := insertOutboxTx(ctx, tx, op); err != nil {
 				return VnWriteResult{}, err
 			}
@@ -590,7 +592,7 @@ func (s *Store) PatchVaultNote(ctx context.Context, userID, noteID string, in Vn
 		if err != nil {
 			return VnWriteResult{}, err
 		}
-		op := OutboxOp{Op: "PATCH", Entity: "vault_note.patch", EntityID: noteID, Payload: string(payload)}
+		op := OutboxOp{Op: "PATCH", Entity: "vault_note.patch", EntityID: noteID, Payload: string(payload), BaseUpdatedAt: n.UpdatedAt}
 		canceled, err := coalesceTx(ctx, tx, op, "vault_note", "patch")
 		if err != nil {
 			return VnWriteResult{}, err
@@ -805,21 +807,25 @@ func (s *Store) DeleteVaultNote(ctx context.Context, userID, noteID, now string)
 	}
 	defer tx.Rollback()
 
-	var deletedAt sql.NullString
+	var deletedAt, baseAt sql.NullString
 	err = tx.QueryRowContext(ctx,
-		`SELECT deleted_at FROM vault_notes WHERE id = ? AND user_id = ?`, noteID, userID).Scan(&deletedAt)
+		`SELECT deleted_at, updated_at FROM vault_notes WHERE id = ? AND user_id = ?`, noteID, userID).Scan(&deletedAt, &baseAt)
 	if err == sql.ErrNoRows || (err == nil && deletedAt.Valid) {
 		return VnWriteResult{OK: false, Code: WriteNotFound}, nil
 	}
 	if err != nil {
 		return VnWriteResult{}, err
 	}
+	base := ""
+	if baseAt.Valid {
+		base = baseAt.String
+	}
 	if _, err := tx.ExecContext(ctx,
 		`UPDATE vault_notes SET deleted_at = ?, updated_at = ? WHERE id = ? AND user_id = ?`,
 		now, now, noteID, userID); err != nil {
 		return VnWriteResult{}, fmt.Errorf("store: vault note delete: %w", err)
 	}
-	op := OutboxOp{Op: "DELETE", Entity: "vault_note.delete", EntityID: noteID}
+	op := OutboxOp{Op: "DELETE", Entity: "vault_note.delete", EntityID: noteID, BaseUpdatedAt: base}
 	canceled, err := coalesceTx(ctx, tx, op, "vault_note", "delete")
 	if err != nil {
 		return VnWriteResult{}, err
@@ -867,7 +873,10 @@ func (s *Store) RestoreVaultNote(ctx context.Context, userID, noteID, now string
 	if n == 0 {
 		return VnWriteResult{OK: false, Code: WriteNotFound}, nil
 	}
-	// The both-ops belt: re-enqueue the create when none is queued.
+	// The both-ops belt: re-enqueue the create when none is queued (the
+	// starred residual rides behind it — the duplicate's symmetric twin: the
+	// create schema carries no starred, and the pull would otherwise flip the
+	// local star off after the rebirth).
 	if _, queued, qerr := queuedVnCreateTx(ctx, tx, noteID); qerr != nil {
 		return VnWriteResult{}, qerr
 	} else if !queued {
@@ -890,6 +899,16 @@ func (s *Store) RestoreVaultNote(ctx context.Context, userID, noteID, now string
 			}
 			if ierr := insertOutboxTx(ctx, tx, cop); ierr != nil {
 				return VnWriteResult{}, ierr
+			}
+			if row.Starred == 1 {
+				residual, rerr2 := json.Marshal(map[string]any{"starred": true})
+				if rerr2 != nil {
+					return VnWriteResult{}, rerr2
+				}
+				rop := OutboxOp{Op: "PATCH", Entity: "vault_note.patch", EntityID: noteID, Payload: string(residual), BaseUpdatedAt: row.UpdatedAt}
+				if ierr := insertOutboxTx(ctx, tx, rop); ierr != nil {
+					return VnWriteResult{}, ierr
+				}
 			}
 		}
 	}
@@ -1040,6 +1059,11 @@ func (s *Store) PatchVaultFolder(ctx context.Context, userID, folderID string, i
 	if !ok {
 		return VnWriteResult{OK: false, Code: WriteNotFound}, nil
 	}
+	var folderBase string
+	if err := tx.QueryRowContext(ctx,
+		`SELECT COALESCE(updated_at,'') FROM note_folders WHERE id = ? AND user_id = ?`, folderID, userID).Scan(&folderBase); err != nil {
+		return VnWriteResult{}, err
+	}
 	if in.ParentID.Present && !in.ParentID.IsNull {
 		if in.ParentID.Value == folderID {
 			return VnWriteResult{OK: false, Code: WriteCycle}, nil
@@ -1114,7 +1138,7 @@ func (s *Store) PatchVaultFolder(ctx context.Context, userID, folderID string, i
 			if err != nil {
 				return VnWriteResult{}, err
 			}
-			op := OutboxOp{Op: "PATCH", Entity: "note_folder.patch", EntityID: folderID, Payload: string(payload)}
+			op := OutboxOp{Op: "PATCH", Entity: "note_folder.patch", EntityID: folderID, Payload: string(payload), BaseUpdatedAt: folderBase}
 			if err := insertOutboxTx(ctx, tx, op); err != nil {
 				return VnWriteResult{}, err
 			}
@@ -1142,7 +1166,7 @@ func (s *Store) PatchVaultFolder(ctx context.Context, userID, folderID string, i
 		if err != nil {
 			return VnWriteResult{}, err
 		}
-		op := OutboxOp{Op: "PATCH", Entity: "note_folder.patch", EntityID: folderID, Payload: string(payload)}
+		op := OutboxOp{Op: "PATCH", Entity: "note_folder.patch", EntityID: folderID, Payload: string(payload), BaseUpdatedAt: folderBase}
 		canceled, err := coalesceTx(ctx, tx, op, "note_folder", "patch")
 		if err != nil {
 			return VnWriteResult{}, err

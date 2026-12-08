@@ -433,4 +433,18 @@ func coerceRestoreCreateBody(body map[string]any) {
 			body["recur_type"] = "daily"
 		}
 	}
+	// The vault families (S23): the conflict's local copy carries the
+	// mirror row's snake_case columns while the vault create schemas
+	// speak camelCase (folderId/parentId) — the ALIAS rides beside the
+	// original so every family keeps its own accepted spelling (the
+	// projects family still accepts folder_id; zod strips the unknown
+	// twin server-side). Without the alias a vault restore lands
+	// unfiled/rooted — decision 89's field-scoped coercion, the vault
+	// root.
+	if fid, ok := body["folder_id"].(string); ok && fid != "" {
+		body["folderId"] = fid
+	}
+	if pid, ok := body["parent_id"].(string); ok && pid != "" {
+		body["parentId"] = pid
+	}
 }
