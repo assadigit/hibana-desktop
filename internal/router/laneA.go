@@ -48,6 +48,15 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// island doc (the query — e.g. ?new=1, #n=<id> deep links — rides
 	// through untouched; the vault controller reads it).
 	notes := bridge.NotesMiddleware(media)
+	// THE S24 SPARKS LANES (spec §15A row S24): the Ideas area joins the
+	// island — the shelf page (sparks.html — the web's own extensionless
+	// /sparks route 307s to sparks.html on the live server; both serve the
+	// island doc; the ?folder=/?q= deep-links ride through untouched —
+	// sparks-page.js reads them) and the LEAN detail page (spark.html —
+	// project-scoped via ?id=<uuid>; the unknown-id honest empty state is
+	// the page's own #spark-notfound).
+	sparksshelf := bridge.SparksMiddleware(media)
+	sparkdetail := bridge.SparkDetailMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
 			r.URL.Path = "/"
@@ -66,6 +75,16 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 		if p := r.URL.Path; p == "/notes" || p == "/notes.html" {
 			r.URL.Path = "/notes.html"
 			notes.ServeHTTP(w, r)
+			return
+		}
+		if p := r.URL.Path; p == "/sparks" || p == "/sparks.html" {
+			r.URL.Path = "/sparks.html"
+			sparksshelf.ServeHTTP(w, r)
+			return
+		}
+		if p := r.URL.Path; p == "/spark" || p == "/spark.html" {
+			r.URL.Path = "/spark.html"
+			sparkdetail.ServeHTTP(w, r)
 			return
 		}
 		root.ServeHTTP(w, r)
