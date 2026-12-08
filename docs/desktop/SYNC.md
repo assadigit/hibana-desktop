@@ -306,6 +306,18 @@ body; foreign id → 409 `id_conflict`; absent id → byte-identical) is specifi
 spec §8.2.2 and pinned by the S05 battery — this endpoint is its read-side
 complement: the create the outbox replays is the create the delta serves.
 
+**S24 (the Ideas part 1) note:** the ideas scope's writes landed — the
+spark-folder family's outbox vocabulary (spark_folder.create/.patch/.delete/
+.banner.delete) + pathFor; the LWW-base law's WHOLE-TABLE corollary
+(decision 102): spark_folders carries no updated_at (the whole-table
+reason), so no BaseUpdatedAt exists — the §8.4 protection rides decision
+86's verb-aware whole-set seam (dao_delta's preserve, classifying
+spark_folder since S12); delta_tombstones.go's noStampTables class owns the
+tombstone read (a server tombstone always wins — the sequencer reads "").
+The SPARK-ROW ops (project.create/patch/delete) keep the law (S17's
+PatchProject). The banner-row DELETE rides Lane B; the banner UPLOAD's
+object-store bytes are S25's media lane.
+
 ---
 
 *Server implementation: `hibana-source` `src/routes/sync.ts` +

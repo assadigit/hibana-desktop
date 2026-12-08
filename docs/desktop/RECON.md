@@ -1886,6 +1886,109 @@ corpus's tags are ASCII where the two orders agree; the non-ASCII
 collation corner (CLDR's Arabic interleaving) is recorded here, not
 silently approximated.
 
+## §27. The S24 Ideas-part-1 facts (the fall-through law, the links degradation, the noStamp class, the htmx keep)
+
+### 27.1 THE FALL-THROUGH LAW — a declining arm is never a final answer
+
+The battery's central find (root-caused from a misleading symptom): the
+folder-view fragment rendered the bar + the head but NO card, while the
+mirror row was proven correctly filed (`folder_id` matched exactly — the
+DBG diagnostics printed it). The cause was never in the fragment walk:
+`Registry.Lookup`'s first `switch` did `return reg.lookupList(r)` —
+returning the DECLINE (`nil, false`) as the whole Lookup's answer. GET
+/api/projects's htmx arm could therefore never reach the later families
+(`lookupSparks` sat below in the chain, unreachable) — the spark shelf
+rode Lane C and the LIVE server answered with its own lagged state (it had
+not seen the local filing; the server's mirror of the moment predated the
+PATCH). The fix is the fall-through law: every case returns only when it
+OWNS; a decline falls to the next family. The same fix applied to the
+chrome + devboard cases (they shared the switch's return shape). The
+lesson generalizes to every future family registration: the dispatch
+chain's order is a courtesy, never a gate.
+
+### 27.2 THE HTMX KEEP — the one bundled page that rides the web's own htmx
+
+sparks.html's #spark-shelf carries hx-get/hx-trigger (the 30s poll + the
+load) and sparks-page.js's reloadShelf() is window.htmx.ajax — htmx is a
+REAL page dependency, so the S22/S23 strip law (htmx = web chrome) got its
+first exception: the embed KEEPS /vendor/htmx.min.js (added to the island
+manifest, the pin's own bytes) and strips only idiomorph (sparks carries
+zero hx-morph attributes). htmx's issueAjax runs same-origin through the
+WebView fetch stack → the ROUTER → Lane B (the S17b transport law), so the
+POLL ITSELF serves from the mirror offline — the probe proves it (the
+offline shelf renders through the page's own htmx). spark.html (the lean
+page) carries NO htmx: its own hx- attributes are zero (the links list is
+a Lane C surface). The CLAIM is gated on status=spark
+(parseListParams-based): the dashboard's other list fragments keep the
+S15 law and ride Lane C — PARITY's projects row now carries the exception
+annotation.
+
+### 27.3 THE LINKS DEGRADATION — no mirrored links table, by design
+
+The mirror carries NO links table (links are a Lane C row — the lean
+page's links list rides the gateway; PARITY rows 252-254's own class).
+The server's search spans links (label/url LIKE) and the presence counts
+links per idea; the local twin degrades: the search's links subquery
+became the no-op `(1=0)` arm (the OR chain keeps its shape — the mirrored
+families (title/desc/tags/folder-name) carry the match offline), and the
+link presence/hit badges drop offline (the images count stands; the links
+row catches up on the next online render). Recorded here so S25's media
+lane can revisit if the links list ever becomes mirrored.
+
+### 27.4 THE noStampTables CLASS — the whole-table families' tombstone read
+
+The session's cross-cutting find: the first server-side spark-folder
+delete CRASHED every scope's pull — `store: tombstone read spark_folders:
+SQL logic error: no such column: updated_at`. spark_folders carries NO
+updated_at column (0037+0056+0063 — the reason it is a WHOLE-TABLE family
+in the first place), and delta_tombstones.go's localRowStampTx read it
+blindly. The fix is the noStampTables class: those rows have no own
+moment, the sequencer reads "" (an absent row reads exists=false), so a
+server tombstone ALWAYS wins over whatever local row a queued op still
+owns — decision 86's verb-aware whole-set seam owns the pre-drain
+protection instead. The class is open for every future whole-table family.
+
+### 27.5 THE IDEAS SWEEP + THE QUEUED-OP SWEEP (§26.5's spark twin)
+
+DeleteSparkFolder carries both sweeps in ONE transaction: (a) THE IDEAS
+SWEEP — the folder's sparks STAMP back to unfiled (`folder_id = NULL` +
+`updated_at` — the source's own behavior, RECON §6.7 gap 9's fix, so a
+deleted folder never leaves ghosts); (b) THE QUEUED-OP SWEEP — every
+queued spark_folder op for the id dies, and every queued project.create/
+patch payload whose folder_id points at the folder is REWRITTEN to null
+(a stale folder_id would 404-drop the whole op at drain —
+folder_not_found — and lose the user's idea; the battery's outbox arm
+proves the rewrite). The delete's own op ships only when no create is
+queued (the §26.5 cancel-out: a never-synced folder's whole family is
+moot) — the battery's drain-before-delete sequence exists BECAUSE of this
+law (the never-synced create would have silently cancelled the delete).
+
+### 27.6 THE BATTERY'S OWN LESSONS (assertion hygiene)
+
+Three test-side finds, recorded for every future battery: (a) the
+mustReadS DOUBLE-READ — a second mustReadS(rec) on a drained recorder
+reads empty (the response body is consumed once); the search assertions
+panicked on `[:600]` of an empty string — single-read into a variable
+everywhere; (b) the OUTBOX READ ORDER — the outbox assertions must run
+PRE-delete (the delete's queued-op sweep removes the patch row BY DESIGN
+— reading post-delete would assert a ghost); (c) the VIEW SCOPE — the
+views (list/sticky/kanban) render only under a folder scope (the no-param
+arm is the folder-grid HOME, S40); the probe's bar check had the same
+shape (the grid home carries no bar BY DESIGN — enter through the
+All-ideas card first).
+
+### 27.7 THE UPSTREAM WARTS (record-only, the read-only law)
+
+TWO recorded at the pin, joining the S21/S22 pair: (a) THE FOLDER-CHIP
+ICON — helpers.ts:866 calls icon('folder', 'icon') but the pin's icon()
+has NO 'folder' case, so the web renders the DEFAULT circle glyph in the
+bar's home chip; the port matches it byte-for-byte (a desktop-side "fix"
+would fork the render). It retires with a web-side case addition. (b) THE
+GATE'S TITLE REWRITE — the login gate's own script rewrites
+document.title to its card brand ("Sign in — Hibana"); the served doc is
+still the island's own bytes (assert by shape — the shelf + the search +
+the htmx tag in ONE document — never by title).
+
 ## Next sections
 
 §23 recorded S20's To-do-writes facts; §24 recorded S21's recurrence-port

@@ -1441,3 +1441,44 @@ VERIFIED: vet linux+windows + go test -race ALL GREEN at the final tree;
 the S19 battery + the probe green twice consecutively locally; the island
 checksum gate 63 files @ cae1f1f6. CI at the pushed head (the sync-scenarios
 lane + the probe lane wired with the S19 rows).
+
+## Session S24 — Ideas part 1: the sparks/spark bundle + the ideas Lane B (2026-12-08)
+
+Session S24 of the desktop port (spec §15A row S24). The package: the
+sparks.html + spark.html bundling (the island's 7th+8th docs, 69→75 files),
+the ideas Lane B (the spark-shelf fragment + the folders list + the
+duplicate-check + the spark detail + the folder writes with the ideas
+sweep), the 8-arm differential battery, and the offline probe — all green
+(battery ×2, probe 38 checks ×2). hibana-source READ-ONLY all session.
+
+### What happened
+
+1. Health check: CI green at the inherited head 5eca0d0; vet linux+windows;
+   -race 14 packages; the island checksum gate (69 files @ cae1f1f6,
+   byte-identical); /tmp re-provisioned (Go 1.27.2, bun, pw-browsers);
+   hibana-source main verified unmoved.
+2. M1 THE BUNDLE (3ff72d3): the two page embeds — the S22 strip discipline
+   + THE HTMX KEEP (the ONE bundled page that keeps /vendor/htmx.min.js;
+   spark.html carries none) + the serving lanes + the verifyDist gates;
+   the island 69→75 (the 69 byte-identical).
+3. M2 THE READS (a0547fe): sparks.go + sparks_render.go — the shelf
+   fragment's full walk (byte-exact render ports: CAT_PAIRS, folderPair,
+   timeAgo, hlSpark, the badges), the folders list, the duplicate-check,
+   the spark detail (the isLiveSpark gate).
+4. M3 THE WRITES (6ad1c9e + 10358e9): write_sparks.go + sparks_write.go —
+   the folder CRUD cores + the banner-row delete; pathFor's
+   spark_folder.* vocabulary.
+5. M4 THE BATTERY (02eb9b1): TestS24DifferentialIdeas GREEN ×2 — THE
+   FALL-THROUGH LAW (decision 100), THE LINKS DEGRADATION + THE
+   noStampTables CLASS (decision 102), the ideas sweep + the queued-op
+   sweep (decision 103) — RECON §27.
+6. M5 THE PROBE (6af6f2d): probe-sparks.mjs + s24_test.go — 38 checks
+   GREEN ×2 through the real chain; the CI probe + battery lanes wired.
+7. Docs: the PARITY ticks (rows 11 + 12 + the 7 endpoint rows + the
+   projects row's exception annotation), RECON §27, SYNC §7's S24 note,
+   PROGRESS decisions 100-103 + the S24 ledger row, this worklog, the
+   S25 next-session prompt.
+
+VERIFIED: the battery + the probe green twice consecutively; vet
+linux+windows + -race all green; CI at the pushed heads (the probe lane +
+the battery lane ride the same SYNC_REF pin).
