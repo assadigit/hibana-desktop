@@ -2000,3 +2000,89 @@ S15's; §18 recorded S16's; §19 recorded S17's; §20 recorded S17b's; §21
 recorded S18's; §22 recorded S19's; §23 recorded S20's; §24 recorded
 S21's; §25 recorded S22's; §26 recorded S23's.
 
+
+
+## §28. The S25 media-lane facts (the queue's own table, the instant-thumbnail law, the middleware consult)
+
+### 28.1 THE QUEUE IS NOT THE OUTBOX — the S17 carve-out made structural
+
+media_queue (migration v7, additive-only) carries kind/target/body/
+file_path/file_bytes/attempts/last_error/created_at/state — the outbox's
+vocabulary on a table of its own. The reason is physical: the outbox drains
+JSON bodies (pathFor + outboxBody ride the JSON Request seam), but an
+upload's payload is base64 IMAGE BYTES that live on disk under
+<data>/media/queue/ — the drain reads the file, re-wraps the validated body
+(mediaBodyWithBytes swaps only the dataBase64 field), and ships the route's
+own request. DrainMedia is a SEPARATE round inside the SAME roundMu
+serializer (decision 77 — SyncRound runs it after the JSON outbox; the
+syncLoop's cadence round does the same), restating the drain grammar:
+2xx → drop + the KNOWN bytes land in the cache (cacheDrainedUpload — the
+instant thumbnail's after-life); transport → hold + stop (an offline
+stretch never kills queued bytes); 401 → the relogin hook once + one retry;
+404 → drop (the folder/project gone server-side); 429 → hold for the next
+60s window; 5xx ×5 → dead-letter + Retry (the sheet's media arm rides
+RetryMediaQueue). The banner PUT + the screenshot POST never map in
+pathFor — the JSON path's unmapped screenshot entity stays unmapped.
+
+### 28.2 THE INSTANT-BANNER RENDER LAW (the shelf's own gate)
+
+sparkFoldersWithCounts stamps a QUEUED banner swap as a banner: a folder
+whose banner_path is NULL (it lands only after the drain + the pull) but
+whose media_queue row is pending renders its banner <img> — the banner/file
+GET serves the queued bytes through the cache key banner:<folderID>
+(written at enqueue). Without the law the shelf repaints the bannerless
+header until the next online render — the exact "it doesn't show the
+thumbnail" class the M4 round was built to kill. The post-drain story:
+cacheDrainedUpload re-writes the KNOWN bytes + the pull's whole-table
+spark_folders replace lands banner_path — the same <img> src answers either
+way, so the render never flips.
+
+### 28.3 THE MEDIA MIDDLEWARE'S LANE B CONSULT (the /api/media/* serve lane)
+
+MediaMiddleware wrapped the whole document chain for /api/media/* BEFORE
+S25 — a cached/queued copy could never answer because the middleware
+proxied straight to the wire (the 502 the offline probe caught; the probe's
+shot file GET was the tell). The fix: the middleware consults the SAME
+Lookup the router runs FIRST (a.local — the bridge's own registry wiring,
+the s18 harness law); a Lane B hit serves the cached/queued bytes, a miss
+rides the live proxy exactly as before (the 404/502 shapes the island's
+SHOT_RETRY_ATTR tile self-heal already handles). The same ordering law bit
+the lane's own dispatch: the /banner/file arm must match BEFORE the bare
+/banner arm (decision 72's suffix-arms-first law — the earlier order
+trimmed "/banner" off a "/banner/file" path and declined on the
+slash-carrying remainder; the S24 probe never caught it because the banner
+file GET was never owned before S25).
+
+### 28.4 THE OutboxCards MEDIA FOLD (the sheet's whole-truth law)
+
+The snapshot's Waiting/Failed numbers are the JSON outbox's own; the new
+media field carries the media queue's pending+inflight+dead count (a dead
+media row counts into Failed too — the sheet's Retry owns it). The probe's
+"media=1/media=2" arms read it; the JS overlay's quiet line can carry the
+same truth when the sheet grows its media arm (S26's tidy candidate). The
+fold is a listing read + a pure map — no cross-table transaction, so the
+two counts can transiently disagree mid-write (the writeMu-serialized
+enqueues make the window one op wide; the sheet repaints on the next
+hibana:outbox event, and both tables' writes fire it).
+
+### 28.5 THE PROBE'S PNG (a real one, not the sniff's twin)
+
+The battery's twin payload (the 8-byte magic + junk) passes the server's
+sniff (it reads only the leading 8 bytes) but never DECODES — Chromium
+rejects it and naturalWidth stays 0, so the probe's render checks fail on
+a payload the battery happily proved. The probe ships a REAL 1×1 PNG
+(IHDR + IDAT + IEND); the sniff-vs-decode gap is now recorded so no
+future probe re-falls into it. The crop dialog's own canvas round
+(sparks-page.js's bannerInput → hibanaImageCrop.openCrop → the fetch PUT)
+stays the acceptance manual's arm on a real machine — the probe drives the
+page's own TRANSPORT PUT with the cropped payload's exact shape, the same
+wire the battery proves Go-side (the recorded honest fallback, decision
+106's own note).
+
+### 28.6 THE S24-SPECIFIED FA/RTL + DARK PASSES RIDE probe-media TOO
+
+The row's "Notes and Ideas FA/RTL/dark probes" half is served: the probe's
+FA pass (the real SetLanguage → dir=rtl + the FA labels + the REAL data)
+and the dark pass (the real SetTheme → claude-dark) run inside the media
+probe's round — the S24 probe's own passes stand unchanged (its 38 checks
+re-ran green beside the media lane's arms in the same CI lane).

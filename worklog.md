@@ -1482,3 +1482,78 @@ sweep), the 8-arm differential battery, and the offline probe — all green
 VERIFIED: the battery + the probe green twice consecutively; vet
 linux+windows + -race all green; CI at the pushed heads (the probe lane +
 the battery lane ride the same SYNC_REF pin).
+
+
+## Session S25 — Media part 1: the offline upload queue + the cache + the cap (2026-12-08)
+
+Session S25 of the desktop port (spec §15A row S25). Done this session: the
+ledger REPAIR (the S24 close-out had accidentally dropped 30 PROGRESS ledger
+rows — restored byte-identical from the parent, pushed 0bb4966), the Go half
+of the media lane (M1-M3: migration v7 media_queue + the store's
+enqueue/lifecycle/cap + the server-identical validation + DrainMedia + the
+Lane B arms — the banner PUT, the screenshot POST, the two file GETs; M4:
+TestS25DifferentialMedia + TestS25MediaScenarios — scenario 9 green). The
+offline PROBE splits to S25b (the sizing rule — recorded, never shrunk).
+hibana-source READ-ONLY all session.
+
+### What happened
+
+1. Health check: CI green at dc66633 (all 4 lanes); vet linux+windows;
+   -race 14 packages; the island gate 75 files @ cae1f1f6 byte-identical;
+   /tmp re-provisioned (Go 1.27.2, pw-browsers); bun install in the source.
+2. THE REPAIR (0bb4966): the S24 close-out's PROGRESS.md lost rows S02-S30
+   (the table went 31→1; the S01 row truncated + carried pasted prompt
+   text). Restored from the parent 5eca0d0 byte-identical, the S24 row
+   re-recorded as the close-out's own record.
+3. M1-M3 (ccbb0f4): migration v7 (media_queue); internal/store/media.go +
+   media_validate.go (the server's own grammar: the 5 MB cap + the mime
+   list + the sniff for screenshots; the 3.5 MB + image/(png|jpeg|webp)
+   for banners); internal/sync/media.go (DrainMedia — the round serializer
+   holds it; the outbox grammar restated); localapi/media_lane.go (the
+   Lane B arms; sparks_write's PUT decline now falls through); SyncRound +
+   the syncLoop + main.go's SetMediaDir wiring; the store battery green.
+4. M4 (9f79e11): TestS25DifferentialMedia (the grammar parity verdicts +
+   the offline attach → drain → the server state read back + the banner
+   round) + TestS25MediaScenarios (scenario 9: the restart mid-way's media
+   twin + the instant thumbnail + the cap) — both green against the real
+   localnode at SYNC_REF; vet + -race all green.
+
+VERIFIED: the store battery + both media batteries green locally against
+the real localnode; vet linux+windows + -race all 14 packages green at
+every pushed head. NOT VERIFIED: the offline probe (S25b's own).
+
+
+## Session S25 — addendum: the offline probe landed (M5, the split retired)
+
+The S25b sizing split (drafted in the first close-out) never shipped: the
+budget recovered and the probe landed in the same session.
+
+1. M5 (15a6847): scripts/probe-media.mjs — 24 checks GREEN ×2 consecutively
+   through the real chain: the login round-trip, the offline banner PUT
+   through the page's own transport riding the MEDIA QUEUE, THE INSTANT
+   THUMBNAIL offline (naturalWidth > 0 with the server DEAD — the
+   banner/file GET serves the QUEUED bytes), the folder view's banner <img>
+   (the instant-banner render law), the offline screenshot attach (201 +
+   the minted id), the queued shot's own file GET, the reconnect round
+   (SyncNow ships BOTH queues; the outbox AND the media queue reach zero;
+   the server truth reads back — the shot row + the banner's live bytes),
+   the FA/RTL + dark passes, ZERO page errors.
+2. THREE real root-causes on the way: (1) the OutboxCards media fold (the
+   snapshot's new media field carries the queue's count — the whole-truth
+   law); (2) sparkFoldersWithCounts' instant-banner law (a queued swap
+   renders its banner <img> — banner_path lands only after the drain +
+   pull); (3) the MediaMiddleware's Lane B consult (the /api/media/*
+   serve lane asks the registry before the wire — the 502 the probe
+   caught) + the /banner/file-before-/banner suffix-order fix (decision
+   72's law, the lane's own ordering bug) + the s25 harness's
+   SetLocalAPI wiring (the s18 law).
+3. The probe's PNG: a REAL 1×1 PNG (the battery's twin sniff payload never
+   decodes — naturalWidth 0; RECON §28.5 records the gap).
+4. The desktop.yml S25 probe lane + the artifacts step wired; the PARITY
+   media rows ticked (the banner PUT + the two file GETs + the POST — the
+   S24 carve-outs retired); RECON §28; SYNC §7's S25 note; the ledger row
+   → Done.
+
+VERIFIED: the probe 24 checks ×2 consecutive; the battery + scenario 9
+re-green after every fix; vet linux+windows + -race all green at every
+pushed head. The FA/RTL/dark passes rode the media probe's round.

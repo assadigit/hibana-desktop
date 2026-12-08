@@ -325,3 +325,20 @@ object-store bytes are S25's media lane.
 `src/tests/sync-changes-s06.test.ts` (35 tests, both adapters). The deployed
 endpoint's behavior is byte-pinned by that battery — this document and the battery
 change together or not at all.*
+
+### S25's note — the media queue rides its own table (the whole-truth corollary)
+
+The offline image queue is NOT outbox rows: media_queue (migration v7) is
+its own table with its own drain pass (DrainMedia, inside the same round
+serializer, after the JSON outbox — SyncRound and the cadence loop both run
+it). The §8.3 coalescing rules do not apply (an upload is whole-state —
+two queued banner swaps for one folder are two rows, the drain ships both,
+the server's last-writer-wins is the object store's own); the dead-letter
+ceiling (5 attempts) and the Retry semantics are the outbox's own
+vocabulary restated. The pull REPLACES the whole-table families
+(screenshots, spark_folders.banner_path) exactly as before — the queue's
+rows are the only local truth for an un-drained upload, and the instant
+thumbnail (the queued bytes served through the cache lane) swaps for the
+server's own record through the drain + the next pull. OutboxStatus's
+snapshot now carries a media field (the queue's pending/inflight/dead
+count) — the sheet's and the probe's "queued work" reads the WHOLE truth.
