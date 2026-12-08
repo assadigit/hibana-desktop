@@ -1600,3 +1600,24 @@ opened); the merge + release (the URLs answered the new version exactly
 like the S01 baseline). NOT VERIFIED: the Windows runtime itself (no
 Windows host — the Windows CI lane at the merged head is the record,
 the smoke + the update-path test ran there green).
+
+## Session S26 — addendum: the C4+C4b record (the merge + the release)
+
+The merge (1ff120a) resolved the R2-era topology: main's hardening ladder
+(the keep-alive belt + the navigation tolerance + the v0.1.7x ladder) met
+full-port's S19-S26; the one code conflict (probe-airplane's SetLanguage
+arm) took full-port's S23-hardened retry — the exact shape the ×2 sweep
+proved green. A real trap fixed in the same push: the bare `desktop`
+.gitignore entry root-anchored (d7eb9e4) — it silently ignored NEW files
+under docs/desktop/ (the S29/S30 ACCEPTANCE/OWNER-STEPS/FINAL-REPORT trap).
+
+The push fired the autorelease → the tag v0.1.75-desktop at the bump fd70fce
+→ the tag lane 48167981643 ALL FIVE JOBS GREEN (build incl. the Windows
+G1+F1 smoke + the update-path test; probe = the four areas' e2e at the
+merged head; localnode; sync-scenarios; release) → the Release confirmed:
+installer 10,987,979 + portable zip 9,372,480 + checksums 266 bytes, all
+uploaded; the title "Hibana 0.1.75 (island @ cae1f1f6)"; the notes carry
+BOTH versions; /releases/latest answers v0.1.75-desktop.
+
+VERIFIED: everything above by the live API + the run's job list. The
+Windows runtime itself stays the CI lane's record (no host here).
