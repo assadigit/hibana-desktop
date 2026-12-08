@@ -251,6 +251,19 @@ mid-drain, the dead-letter Retry, and the post-pull reset through the
 real cadence loop). The §9.4 port itself: store/recurrence.go (the
 §24 RECON facts), wired at the board read + after every pull.
 
+S22's note (the quick/sticky notes lane): the /api/notes family is now
+Lane B — the list JSON + the archive/attach fragments (decision 80's
+frame; the htmx widget arms ride Lane C per the S15/S19/S20 law, EXCEPT
+the DELETE whose route has no isHtmx branch) — and the writes ride the
+quick_note.* vocabulary (create/patch/delete/restore/reorder/move +
+pathFor; decisions 91-93: the item-content-patch law, the move's one-op
+shape, the both-ops restore). quick_notes is a DELTA family — the S16
+seam note's notes half is MOOT (no whole-table collection exists in the
+notes scope; RECON §25.4), and the §8.4 dirty protection + rebase own the
+pull side through the existing deltaTableFamily map. The notes scenarios
+(2-8 for the notes area) ride S23's vault lane (the S23 battery extends
+the harness once the vault family lands).
+
 ~~The outbox drain rules (§8.3)~~ — **done, S13**: the drain's state vocabulary,
 status rules, coalescing and backoff live in `internal/sync/outbox.go` +
 `internal/store/outbox_v2.go` (the exit checks: scenarios 4, 10, 11 green on the

@@ -1643,11 +1643,128 @@ carries the pending count, and the reconnect round drives them to zero.
 Recorded as the honest reading of "the sync badges' four states" for a
 page without badge chrome of its own.
 
+## §25. The S22 Notes-part-1 facts (the boot-clean page, the delta mootness, the moot-family corner, the both-ops restore)
+
+### 25.1 THE PAGE'S BOOT IS CLEAN — and the reveal gate is the anchor problem
+
+The S22 recon's own check (the prompt's watch-out (b)): notes-page.js's
+boot carries NEITHER sadhana boot-contract seam — no login redirect, no
+theme clobber (grep-verified @ the pin: zero `location.href='/login.html'`,
+zero `applyTheme`, zero `hibana-theme` reads). TWO structural differences
+from sadhana.html instead: (a) the page declares
+`<html lang="en" data-hibana-reveal="gated">` — whose ONLY reader is the
+STRIPPED app.js (notes-page.js reveals unconditionally) — so the embed
+strips the gated tag and re-inserts the PLAIN `<html lang="en">`, because
+internal/ui's InjectShellState anchors on that exact tag: without the swap
+the live auth/theme/lang stamp would never take and the gate would paint
+over a LIVE session (the S249 lesson). (b) The S105 asset guardian + the
+page-loader veil are KEPT (page-owned, degrade-safe — the embedded assets
+never 404; notes-page.js SELF-REVEALS: revealPage hides #hibana-page-loader
+directly + fires hibana:page-ready, no app.js needed).
+
+### 25.2 THE CASCADE MOVE — notes.css mid-cascade, audited
+
+On the web page, notes.css?v=22 sits at position 9 of 21 sheets (between
+quicknotes.css and to-do-list.css), NOT last. The island replaces the 19
+shared links with the ONE board-bundle and links notes.css + magic-wand.css
+AFTER it — moving notes.css past the 10 sheets that follow it on the web.
+Audited collision-free: notes.css's selectors are the .vault-*/.qa-ro-check/
+.empty-state-icon namespaces; the sheets it passes carry .qa-/.note-card/
+.vault rules either under HIGHER-specificity prefixes
+(claude-dark-theme.css's html[data-theme=…] rules — position-independent)
+or as selectors notes.css itself never defines (.qa-addrow/.qa-title-row/
+.modal .qa-sketch/.note-card.is-note-done in to-do-list/polish-batch/misc)
+— no equal-specificity selector+property pair exists. The web's own build
+comment (scripts/build.mjs:90) blesses the reading: "notes.css … a feature
+sheet like the rest; specificity is selector-based, not order-based".
+The verifyDist cascade gate pins the shape (bundle → manrope →
+desktop-login → notes.css → magic-wand.css).
+
+### 25.3 THE LAZY EDGE — emoji-data.js, a PRE-EXISTING gap closed
+
+The notes walk's lazy graph edge: emoji-picker.js injects /js/emoji-data.js
+?v=1 on FIRST OPEN (49KB; window.hibanaEmojiData). The S22 manifest adds
+it — and with it closes a PRE-EXISTING gap: the board/sprint/sadhana
+pickers' first open 404'd the data file on the island since S19 (the pages
+carry emoji-picker.js but the lazy data file was never in the manifest;
+invisible to every probe because none opens a picker). The verifyDist gate
+pins the file + the window.hibanaEmojiData contract.
+
+### 25.4 quick_notes IS DELTA — the S16 seam note's notes half is MOOT
+
+The wholeSets registry (dao_delta.go) carries NO notes-scope collection
+(SYNC.md §2: the notes scope is quick_notes + note_folders + vault_notes,
+ALL delta). The S16 seam note ("the todo/notes whole families: plain
+replace — the generic seam switches on the moment those families exist")
+came due for TODO in S20 (decision 86) — the NOTES half is MOOT: there is
+nothing to switch on. The §8.4 dirty-row protection + the rebase own the
+pull side through deltaTableFamily's "quick_notes" → "quick_note" map
+(already present since S12). S23's vault lane needs no seam work either.
+
+### 25.5 THE MOOT-FAMILY CORNER + THE BOTH-OPS RESTORE (the probe's find)
+
+The probe's delete/restore arm caught a real design gap, not a test
+artifact: create → delete → restore ALL before any drain. The delete's
+cancel-out (§8.3: a never-synced item's whole family is moot) removes the
+queued create — correctly — but the user's RESTORE then enqueues a bare
+restore op for a note the server has NEVER SEEN: it drains to a 404, drops
+(gone server-side), and the mirror's restored row GHOSTS locally forever
+(the pull never removes an unserved row; every later edit queues patches
+that 404-drop). THE FIX (decision 93): the restore re-enqueues a CREATE —
+rebuilt from the mirror row, the note's own id (the S05 replay belt) —
+whenever no quick_note.create is queued. Convergence in every
+interleaving is pinned in the battery + the probe: the moot family rebirths
+(the item texts survive; a list's done flags reset — the raw draft is not
+recoverable, the recorded cost), the server-known trashed row un-trashes
+(the create replays duplicate, the restore lands), the queued create ships
+FIFO. The restore op's honest 404-drop on the reborn-live note is surfaced
+in the round's message — never silent.
+
+### 25.6 THE UNAUTHED-BOOT PRELOAD WART (upstream, recorded)
+
+The web's own S105 asset guardian fires the __hibanaVaultBoot preload
+(notes.html's first-head script) at PARSE time — before ANY auth guard
+could run — and stores the fetch promise with NO catch: an UNAUTHENTICATED
+/notes load rejects it ("Error: boot 401") as an unhandled rejection
+before notes-page.js's later await attaches its catch. The live web never
+serves /notes unauthenticated (the shell redirects), so the wart is
+invisible there; the desktop's unauthed-gate boot (the login card paints
+over the page) exposes it. The probe carries the ONE named allowance
+(/^Error: boot 401$/ — the S21 undoTimer pattern) and the wart is recorded
+for the next source session (the fix: a .catch on the stored promise).
+
+### 25.7 THE SURFACE LAW + THE TRANSPORT PROBE (decision 94)
+
+The notes page carries NO quick-notes surface of its own: the #notebook
+widget + the FAB quick-note modal are app.js-owned dashboard/whiteboard
+chrome (stripped from every island page), and the capture FAB awaits
+S27/S28. The probe drives the /api/notes family through the page's own
+TRANSPORT — a same-origin fetch INSIDE the page (the exact wire the web
+pages use; the exact wire the S27/S28 capture window will ride) — proving
+Lane B serves the family with the server dead, the badge story through the
+real OutboxStatus/SyncStatus bindings (the §24.7 interpretation extended).
+The archive fragment's rows carry the CONTENT excerpt, not the title (the
+S65 design) — the probe's first assertion missed it (title-based) and was
+corrected to the real contract.
+
+### 25.8 THE PROCESS RECORD — the recycle + the push law
+
+ONE sandbox recycle hit mid-session with the first two milestones committed
+LOCALLY but NOT pushed: both were lost and rebuilt from the session record
+(~40 minutes; every root-cause fix from the first pass pre-baked — the
+rebuild's battery went green on its FIRST run). The C1 law (commit + PUSH
+after every logical step) was violated once and the cost was paid; every
+subsequent milestone was pushed the moment it went green, and the SECOND
+recycle (during M5) cost nothing but the environment rebuild. Recorded as
+the session's own lesson: the push is part of the step, not an
+afterthought.
+
 ## Next sections
 
 §23 recorded S20's To-do-writes facts; §24 recorded S21's recurrence-port
-facts. §9 fed S08's F1 build; §10 recorded the F1 facts; §11 recorded
-S09's; §12 recorded S10's; §13 recorded S11's; §14 recorded S12's; §15
-recorded S13's; §16 recorded S14's; §17 recorded S15's; §18 recorded
-S16's; §19 recorded S17's; §20 recorded S17b's; §21 recorded S18's; §22
-recorded S19's; §23 recorded S20's; §24 recorded S21's.
+facts; §25 recorded S22's Notes-part-1 facts. §9 fed S08's F1 build; §10
+recorded the F1 facts; §11 recorded S09's; §12 recorded S10's; §13
+recorded S11's; §14 recorded S12's; §15 recorded S13's; §16 recorded
+S14's; §17 recorded S15's; §18 recorded S16's; §19 recorded S17's; §20
+recorded S17b's; §21 recorded S18's; §22 recorded S19's; §23 recorded
+S20's; §24 recorded S21's; §25 recorded S22's.

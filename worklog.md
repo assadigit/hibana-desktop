@@ -1,3 +1,65 @@
+# Worklog S22 — the quick/sticky notes lane (2026-12-08)
+
+Session S22 of the desktop port (spec §15A row S22 — NOTES PART 1). The
+package: the notes.html island embed (the fourth page document, 63→69
+files), the quick/sticky notes Lane B (13 endpoints — the reads + the
+writes + the full markdown render stack), the 10-arm differential battery,
+and the 41-check offline probe — all green, both exit checks met. One real
+design gap found + fixed (the moot-family corner → the both-ops restore);
+one upstream web wart found + recorded (the unauthed-boot preload
+rejection); the pre-existing lazy emoji-data gap closed as a side effect.
+ONE sandbox recycle hit mid-session with two milestones local-only — both
+lost + rebuilt from the record; every later milestone pushed the moment it
+went green (the C1 lesson paid in full).
+
+## What happened
+
+1. Health check: CI green at 952be89 (run 47968236722); vet linux+windows;
+   -race 14 packages ALL GREEN; the island gate OK (63 files @ cae1f1f6);
+   source verified unmoved at cae1f1f6.
+2. The recon: quicknotes.ts + quicknotes-cores.ts + quicknotes-helpers.ts
+   (the 13 routes, the zod grammars, the shared cores, the fragment
+   templates); notes.html's graph (21 sheets, 19 scripts, the S105
+   guardian, the reveal gate); the items' storage shape (content JSON, no
+   satellite table); the transport law (the widget is htmx = the ONLINE
+   dashboard's; the direct arms are JSON); the icon set's gaps (4 new
+   glyphs in the shared iconBody).
+3. THE BUNDLE: the manifest + NOTES strip/insert ops + the serving lanes
+   (ui.NotesMiddleware + LaneA) + the verifyDist gates; the cascade audit
+   (notes.css mid-cascade — RECON §25.2); the reveal-gate swap (the
+   InjectShellState anchor — §25.1).
+4. THE READS + THE WRITES + THE BATTERY: 9 store cores (the
+   item-content-patch law — decision 91; the move's one-op shape —
+   decision 92; the id-window overlay), the render stack (the full
+   markdown.ts port), the handlers (the zod grammars + the htmx law), the
+   outbox vocabulary + pathFor. The battery's 10 arms green twice
+   consecutively; three first-pass build bugs fixed at the root (the
+   bare-POST dispatch fallthrough, the note_date NULL scan, the slash
+   guard).
+5. THE PROBE: 41 checks — and the two finds: the moot-family corner (the
+   both-ops restore — decision 93) + the unauthed-boot preload wart (the
+   named allowance — RECON §25.6). One flake root-caused to the
+   revive-timing arm (the reconnect now retries the manual round once).
+6. THE RECYCLE: after M1+M2-M4 were committed locally but NOT pushed, the
+   sandbox recycled — both lost. Rebuilt from the session record with
+   every fix pre-baked (the battery went green on the rebuild's FIRST
+   run); M1+M2-M4 re-landed as 4457788 + c8d306e; M5 landed as e205cc2
+   after the SECOND recycle (which cost nothing — everything was pushed).
+7. The docs: PROGRESS (the S22 row + decisions 91-94), RECON §25, SYNC
+   §7's S22 note, PARITY (row 13 + the 13 endpoint rows), the CI lanes
+   (the probe lane 45→50m + the battery in the sync-scenarios lane).
+
+## Verification
+
+vet linux+windows + go test -race ALL GREEN at the final tree; the battery
+green twice consecutively + re-proven after the both-ops change; the probe
+41 checks green twice consecutively + 6 more runs after the hardening; the
+island checksum gate 69 files @ cae1f1f6 (deterministic, the existing 63
+byte-identical); CI green at 4457788 + c8d306e, e205cc2 in flight at the
+docs commit.
+
+---
+
 # Worklog S21 — the recurrence port (2026-12-08)
 
 Session S21 of the desktop port (spec §15A row S21 — TO-DO PART 3). The
