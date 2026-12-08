@@ -58,19 +58,27 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 		return nil, false
 	}
 	path := r.URL.Path
-	switch {
-	case path == "/api/projects" && r.Method == http.MethodGet:
-		return reg.lookupList(r)
-	case path == "/api/nav" && r.Method == http.MethodGet,
-		path == "/api/auth/me" && r.Method == http.MethodGet,
-		path == "/api/notifications" && r.Method == http.MethodGet:
-		return reg.lookupChrome(r, chromeNames[path])
-	case strings.HasPrefix(path, "/api/projects/") && strings.HasSuffix(path, "/devboard") && r.Method == http.MethodGet:
-		id := strings.TrimPrefix(strings.TrimSuffix(path, "/devboard"), "/api/projects/")
-		if id == "" || strings.Contains(id, "/") {
-			return nil, false // a malformed id rides the server (its 404 is the contract)
+	// THE FALL-THROUGH LAW (S24's find): a declining arm (nil,false) is NOT
+	// a final answer — the chain below gets its turn. The old switch
+	// returned lookupList's decline directly, so GET /api/projects's htmx
+	// arm could never reach the later families (the S24 spark shelf was
+	// unreachable and rode Lane C — the live server answered with its own
+	// lagged state). Every case now returns only when it OWNS.
+	if path == "/api/projects" && r.Method == http.MethodGet {
+		if h, ok := reg.lookupList(r); ok {
+			return h, true
 		}
-		return reg.lookupBoard(r, id)
+	}
+	if h, ok := reg.lookupChrome(r, chromeNames[path]); ok && isChromePath(path) && r.Method == http.MethodGet {
+		return h, true
+	}
+	if strings.HasPrefix(path, "/api/projects/") && strings.HasSuffix(path, "/devboard") && r.Method == http.MethodGet {
+		id := strings.TrimPrefix(strings.TrimSuffix(path, "/devboard"), "/api/projects/")
+		if id != "" && !strings.Contains(id, "/") {
+			if h, ok := reg.lookupBoard(r, id); ok {
+				return h, true
+			}
+		}
 	}
 	if h, ok := reg.lookupWrites(r, path); ok {
 		return h, true
@@ -96,7 +104,15 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	if h, ok := reg.lookupSparks(r, path); ok {
 		return h, true // the S24 ideas reads (the spark shelf fragment + folders + dup-check + the spark detail)
 	}
+	if h, ok := reg.lookupSparksWrites(r, path); ok {
+		return h, true // the S24 spark-folder writes (the folder lifecycle + the banner row)
+	}
 	return reg.lookupRest(r, path)
+}
+
+// isChromePath answers whether path is one of the three chrome endpoints.
+func isChromePath(path string) bool {
+	return path == "/api/nav" || path == "/api/auth/me" || path == "/api/notifications"
 }
 
 // lookupList owns GET /api/projects only for the JSON arm of a warm mirror.

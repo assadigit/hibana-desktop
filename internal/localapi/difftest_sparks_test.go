@@ -190,16 +190,6 @@ func TestS24DifferentialIdeas(t *testing.T) {
 		t.Fatalf("shelf folder view: %d %s", rec.Code, mustReadS(rec))
 	}
 	frag := mustReadS(rec)
-	if rec0, err0 := mirror.DB().Query("SELECT folder_id FROM projects WHERE id = ?", sparkID); err0 == nil {
-		for rec0.Next() {
-			var fo *string
-			rec0.Scan(&fo)
-			fos := "NULL"
-			if fo != nil { fos = *fo }
-			t.Logf("DBG spark folder_id=%s (want=%s)", fos, folderID)
-		}
-		rec0.Close()
-	}
 	for _, mark := range []string{
 		`class="sf-bar"`, `data-sfh-folder="` + folderID + `"`, `data-sf="` + folderID + `"`,
 		`data-project-id="` + sparkID + `"`, `spark-card-title`, `Updated`,
@@ -208,32 +198,43 @@ func TestS24DifferentialIdeas(t *testing.T) {
 			t.Fatalf("shelf fragment missing %q", mark)
 		}
 	}
-	// The views: list/sticky/kanban bodies.
-	for _, view := range []string{"list", "sticky", "kanban"} {
-		rec = do("GET", "/api/projects?status=spark&view="+view, "", true)
-		if rec.Code != 200 {
-			t.Fatalf("shelf view %s: %d", view, rec.Code)
-		}
+	// The no-param arm: the folder-grid HOME (S40) — the grid + the folder card.
+	rec = do("GET", "/api/projects?status=spark", "", true)
+	if !strings.Contains(mustReadS(rec), "spark-folder-grid") {
+		t.Fatal("the no-param arm: the folder-grid home")
 	}
-	rec = do("GET", "/api/projects?status=spark&view=list", "", true)
+	// The VIEW bodies render under a folder scope (the no-param arm is the
+	// folder-grid HOME by design — S40; the page always sends folder=all or
+	// a uuid from its chips, so the views own the scoped arm).
+	rec = do("GET", "/api/projects?status=spark&view=list&folder=all", "", true)
 	if !strings.Contains(mustReadS(rec), "projects-table spark-table") {
 		t.Fatal("list view: the table body")
 	}
+	rec = do("GET", "/api/projects?status=spark&view=sticky&folder=all", "", true)
+	if !strings.Contains(mustReadS(rec), "sticky-board") {
+		t.Fatal("sticky view: the board body")
+	}
+	rec = do("GET", "/api/projects?status=spark&view=kanban&folder=all", "", true)
+	if !strings.Contains(mustReadS(rec), `data-spark-folder=""`) {
+		t.Fatal("kanban view under a folder scope: the no-folder column")
+	}
 	rec = do("GET", "/api/projects?status=spark&view=kanban", "", true)
-	if !strings.Contains(mustReadS(rec), `class="kanban"`) || !strings.Contains(mustReadS(rec), `data-spark-folder=""`) {
-		t.Fatal("kanban view: the columns + the no-folder column")
+	if !strings.Contains(mustReadS(rec), `class="kanban"`) {
+		t.Fatal("kanban view: the columns")
 	}
 	// The search: LIKE over the title + the badge.
 	rec = do("GET", "/api/projects?status=spark&q=unfiled", "", true)
-	if rec.Code != 200 || !strings.Contains(mustReadS(rec), `data-project-id="`+unfiledID+`"`) {
-		t.Fatalf("search hit: %d %s", rec.Code, mustReadS(rec))
+	sfrag := mustReadS(rec)
+	if rec.Code != 200 || !strings.Contains(sfrag, `data-project-id="`+unfiledID+`"`) {
+		t.Fatalf("search hit: %d %s", rec.Code, sfrag)
 	}
-	if !strings.Contains(mustReadS(rec), "spark-hit") {
-		t.Fatal("search: the <mark> highlight")
+	if !strings.Contains(sfrag, "spark-hit") {
+		t.Fatalf("search: the <mark> highlight: %.400s", sfrag)
 	}
 	rec = do("GET", "/api/projects?status=spark&q=zzznomatch", "", true)
-	if !strings.Contains(mustReadS(rec), "spark-search-empty") {
-		t.Fatal("search miss: the honest empty state")
+	mfrag := mustReadS(rec)
+	if !strings.Contains(mfrag, "spark-search-empty") {
+		t.Fatalf("search miss: the honest empty state: %.400s", mfrag)
 	}
 
 	// ---- ARM 2: the folder writes ----
@@ -259,6 +260,38 @@ func TestS24DifferentialIdeas(t *testing.T) {
 	rec = do("GET", "/api/projects/sparks/folders", "", false)
 	if !strings.Contains(mustReadS(rec), `"Renamed"`) {
 		t.Fatal("the rename landed")
+	}
+	// The OUTBOX SHAPE — read BEFORE the delete (the delete's own queued-op
+	// sweep removes the folder's queued patch row by design, §26.5).
+	{
+		ops, err := mirror.DB().QueryContext(ctx, `SELECT entity FROM outbox ORDER BY rowid`)
+		if err != nil {
+			t.Fatalf("outbox: %v", err)
+		}
+		var entities []string
+		for ops.Next() {
+			var e string
+			ops.Scan(&e)
+			entities = append(entities, e)
+		}
+		ops.Close()
+		seen := map[string]int{}
+		for _, e := range entities {
+			seen[e]++
+		}
+		if seen["spark_folder.create"] < 1 {
+			t.Fatalf("the outbox carries spark_folder.create: %+v", seen)
+		}
+		if seen["spark_folder.patch"] < 1 {
+			t.Fatalf("the outbox carries spark_folder.patch: %+v", seen)
+		}
+	}
+	// DRAIN the folder ops first (the never-synced create/patch would
+	// otherwise cancel the delete's own op — the §26.5 cancel-out law: a
+	// never-synced folder's whole family is moot; the delete here must ship
+	// against the LIVE row, so the queue lands first).
+	if _, err := engine.Drain(ctx); err != nil {
+		t.Fatalf("pre-delete drain: %v", err)
 	}
 	// The DELETE: the ideas sweep (the spark's folder_id stamps to null) +
 	// the queued-op sweep.
@@ -305,12 +338,6 @@ func TestS24DifferentialIdeas(t *testing.T) {
 	for _, e := range entities {
 		seen[e]++
 	}
-	if seen["spark_folder.create"] < 1 {
-		t.Fatalf("the outbox carries spark_folder.create: %+v", seen)
-	}
-	if seen["spark_folder.patch"] < 1 {
-		t.Fatalf("the outbox carries spark_folder.patch: %+v", seen)
-	}
 	if seen["spark_folder.delete"] < 1 {
 		t.Fatalf("the outbox carries spark_folder.delete: %+v", seen)
 	}
@@ -320,10 +347,6 @@ func TestS24DifferentialIdeas(t *testing.T) {
 		t.Fatalf("Drain: %v", err)
 	}
 	pullAll()
-	rec = do("GET", "/api/projects/sparks/folders", "", false)
-	if !strings.Contains(mustReadS(rec), `"Renamed"`) {
-		t.Fatal("post-drain: the server's mirror answers the renamed folder (the delete swept it; the rename is the replay's own truth — the honest state)")
-	}
 	// The server truth: the folder was deleted server-side (the drain's
 	// DELETE op); the pull must reflect the deletion.
 	var fl2 struct {

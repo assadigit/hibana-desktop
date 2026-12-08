@@ -60,8 +60,14 @@ func (reg *Registry) lookupSparks(r *http.Request, path string) (http.Handler, b
 	case path == "/api/projects" && r.Method == http.MethodGet && htmx:
 		// The SPARK SHELF fragment — the bundled page's OWN surface (the
 		// ONLY htmx arm S24 owns; every other list fragment stays Lane C).
-		// Owned warm + me-cache (the render ctx's lang).
+		// The claim is GATED ON status=spark: the server's sparkMode — the
+		// dashboard's other fragments (grid/list/kanban on non-spark
+		// statuses) keep the S15 law and ride Lane C. Owned warm + me-cache
+		// (the render ctx's lang).
 		if !warm {
+			return nil, false
+		}
+		if p := parseListParams(r.URL.Query()); !p.ok || p.status != "spark" {
 			return nil, false
 		}
 		if _, ok, err := reg.store.GetChrome(r.Context(), "me"); err != nil || !ok {
@@ -179,15 +185,20 @@ func (reg *Registry) serveSparkShelf(w http.ResponseWriter, r *http.Request) {
 	args = append(args, "spark")
 	searching := p.q != ""
 	if searching {
+		// THE LINKS DEGRADATION (S24's find): the mirror carries NO links
+		// table (links are a Lane C row — the lean page's links list rides
+		// the gateway). The server's search spans links (label/url LIKE); the
+		// local twin degrades to the mirrored families (title/desc/tags/
+		// folder-name) — the link fragment of a query matches offline only
+		// if a mirrored field carries it. The links subquery becomes the
+		// no-op (1=0) arm so the OR chain keeps its shape.
 		like := "%" + sparkEscapeLike(p.q) + "%"
-		conds = append(conds, `(title LIKE ? ESCAPE '\' OR description LIKE ? ESCAPE '\' OR id IN (
-             SELECT l.project_id FROM links l WHERE l.label LIKE ? ESCAPE '\' OR l.url LIKE ? ESCAPE '\'
-           ) OR id IN (
+		conds = append(conds, `(title LIKE ? ESCAPE '\' OR description LIKE ? ESCAPE '\' OR (1=0) OR id IN (
              SELECT pt.project_id FROM project_tags pt JOIN tags t ON t.id = pt.tag_id WHERE t.name LIKE ? ESCAPE '\' AND t.user_id = ?
            ) OR folder_id IN (
              SELECT sf.id FROM spark_folders sf WHERE sf.user_id = ? AND sf.name LIKE ? ESCAPE '\'
            ))`)
-		args = append(args, like, like, like, like, like, user, user, like)
+		args = append(args, like, like, like, user, user, like)
 	} else if p.folder != "" && p.folder != "all" {
 		if p.folder == "none" {
 			conds = append(conds, "folder_id IS NULL")
@@ -199,7 +210,10 @@ func (reg *Registry) serveSparkShelf(w http.ResponseWriter, r *http.Request) {
 	orderBy := "(pinned_at IS NULL), pinned_at DESC, updated_at DESC"
 
 	rows, err := reg.store.DB().QueryContext(ctx,
-		`SELECT * FROM projects WHERE `+strings.Join(conds, " AND ")+` ORDER BY `+orderBy, args...)
+		`SELECT id, user_id, title, description, type, status, sort_order, latest_note,
+                        progress_percent, archived_state, client_name, due_date, reminders_enabled,
+                        folder_id, logo_path, created_at, updated_at, deleted_at, pinned_at, cover_shot_id
+                 FROM projects WHERE `+strings.Join(conds, " AND ")+` ORDER BY `+orderBy, args...)
 	if err != nil {
 		http.Error(w, "localapi: spark shelf query", http.StatusInternalServerError)
 		return
@@ -253,20 +267,9 @@ func (reg *Registry) serveSparkShelf(w http.ResponseWriter, r *http.Request) {
 			}
 			tagRows.Close()
 		}
-		linkRows, err := reg.store.DB().QueryContext(ctx,
-			`SELECT project_id, label FROM links WHERE project_id IN (SELECT id FROM projects WHERE user_id = ? AND deleted_at IS NULL AND status = 'spark') AND (label LIKE ? ESCAPE '\' OR url LIKE ? ESCAPE '\') LIMIT 48`, user, likeS, likeS)
-		if err == nil {
-			for linkRows.Next() {
-				var pid string
-				var label sql.NullString
-				if linkRows.Scan(&pid, &label) == nil {
-					if h := hits[pid]; h != nil {
-						h.Links = append(h.Links, label.String)
-					}
-				}
-			}
-			linkRows.Close()
-		}
+		// (the link-name hits ride the links degradation above — no
+		// mirrored links table, so no link badges offline; the mirrored
+		// families (title/desc/tags/folder) carry the match reasons.)
 		folderRows, err := reg.store.DB().QueryContext(ctx,
 			`SELECT id, name FROM spark_folders WHERE user_id = ? AND name LIKE ? ESCAPE '\'`, user, likeS)
 		if err == nil {
@@ -351,20 +354,9 @@ func (reg *Registry) serveSparkShelf(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 		}
-		linkCountRows, err := reg.store.DB().QueryContext(ctx,
-			`SELECT project_id, COUNT(*) AS n FROM links WHERE project_id IN (`+placeholders(len(ids))+`) GROUP BY project_id`, anySlice(ids)...)
-		if err == nil {
-			for linkCountRows.Next() {
-				var pid string
-				var n int
-				if linkCountRows.Scan(&pid, &n) == nil {
-					if e := presence[pid]; e != nil {
-						e.Links = n
-					}
-				}
-			}
-			linkCountRows.Close()
-		}
+		// (the LINKS presence is the links degradation's other half — no
+		// mirrored links table, so the glyphs render from the images count
+		// alone offline; the links row catches up on the next online render.)
 		imgCountRows, err := reg.store.DB().QueryContext(ctx,
 			`SELECT project_id, COUNT(*) AS n FROM screenshots WHERE project_id IN (`+placeholders(len(ids))+`) AND mime_type LIKE 'image/%' GROUP BY project_id`, anySlice(ids)...)
 		if err == nil {
