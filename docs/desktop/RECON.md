@@ -1759,12 +1759,125 @@ recycle (during M5) cost nothing but the environment rebuild. Recorded as
 the session's own lesson: the push is part of the step, not an
 afterthought.
 
+## §26. The S23 Notes-part-2 facts (the vault lane, the LWW-base law, the queued-restore-wins round)
+
+### 26.1 THE VAULT'S OWNERSHIP FRAME — no isHtmx branch anywhere
+
+Every /api/vault/* route is pure JSON or text (the page's own controller
+drives native fetch — notes-page.js has zero htmx attributes on vault
+calls), so NO HX-Request arm exists to fall through: ownership is
+unconditional on a WARM mirror, and no arm needs the me-cache (no ctx
+render anywhere in the family — the export.md is a byte generation, not a
+render). The S22 quicknotes-DELETE precedent, generalized to the whole
+family.
+
+### 26.2 THE LWW-BASE LAW (the scenarios' find — a law for every future family)
+
+The §8.4 rebase ("changed on server") fires ONLY when the queued patch op
+carries a base_updated_at (dao_delta.go: `entry.verb == "patch" &&
+entry.base != nil && updated > *entry.base`); a patch op enqueued WITHOUT a
+base is silently SkippedDirty — the flag never fires and the conflict
+story is invisible. The sadhana cores set BaseUpdatedAt from the start
+(write_sadhana.go:488); the first S23 scenario run caught the vault cores
+omitting it. THE LAW: every patch/delete op carries the row's own
+updated_at at act time (pre-UPDATE — the delete's base is the pre-trash
+stamp), read in the same transaction as the guard.
+
+### 26.3 THE STARRED RESIDUAL (the duplicate + the both-ops restore)
+
+createNoteSchema carries no starred, but the duplicate route copies it and
+the mirror row keeps it — a create op alone would land the server's twin
+with starred=0 and the pull would flip the local star off. The duplicate
+AND the both-ops restore therefore enqueue a residual vault_note.patch
+{starred:true} FIFO behind the create (BaseUpdatedAt = the row's stamp).
+The S22 quick-note restore accepted the analogous loss (the done flags —
+decision 93's recorded cost); the vault closes it because the residual is
+six lines and the star is user-visible state.
+
+### 26.4 THE RESTORE-AS-NEW folderId/parentId COERCION (the alias approach)
+
+The conflict's local copy carries the mirror ROW's snake_case columns
+while the vault create schemas speak camelCase — an uncoerced restore
+lands UNFILED/rooted. coerceRestoreCreateBody now adds folderId/parentId
+as ALIASES beside the originals (decision 89's field-scoped coercion at
+its vault root): the vault create routes accept the camelCase key, the
+projects family still accepts folder_id, and zod strips the unknown twin
+server-side — family-agnostic by construction, no family switch needed.
+
+### 26.5 THE FOLDER DELETE'S QUEUED-OP SWEEP
+
+The local subtree delete must keep the outbox convergent: (a) every
+queued note_folder op for a subtree id dies — the server re-runs the whole
+subtree delete through the ROOT op, and a never-synced root implies a
+never-synced subtree (the wire guards forbid a server-known child under a
+never-synced parent: every create/move validates the parent server-side);
+(b) every queued vault_note create/patch payload whose folderId points
+into the subtree is REWRITTEN to null — a stale folderId would 404-drop
+the whole op at drain (folder_not_found) and lose the user's note. The
+root's own delete op ships only when the root has no queued create (the
+cancel-out semantics).
+
+### 26.6 THE IMPORTS' DECOMPOSITION
+
+Both imports decompose into per-note vault_note.create ops (client ids,
+the S05 replay belt) + the find-or-create folder's own note_folder.create
+when the folder is new. The mirror is the find-or-create's truth
+(server-known folders are in the mirror post-pull), and the dedupe runs
+against the LOCAL live titles exactly like the server's own route. The
+LIVE import's re-run after the drain answers created:0/skipped:N — the
+same dedupe against the same rows, the wire-shape parity for free.
+
+### 26.7 THE PURGE'S COALESCE CLASS + THE QUEUED-RESTORE-WINS ROUND (scenario 8)
+
+vault_note.purge rides the delete-class cancel-out (a never-synced note's
+purge cancels its whole family and ships nothing). The notes area's own
+scenario 8 (the recurrence scenario is To-do's) pins the trash/purge
+round: a locally-queued both-ops restore (delete + rebuilt create +
+restore) against another client's purge — the pull's tombstone removes
+the row (the dirty map's LAST entry for the id is the restore verb —
+neither "patch" nor "delete", so the row goes and the OPS SURVIVE), and
+the drain CONVERGES with the user's restore winning: the rebuilt create
+REBIRTHS the note server-side under its own id, the stale delete/restore
+ops 404-drop honestly, the pull re-serves the reborn row. The
+never-lose-your-idea law, pinned end to end (the entry ordering is
+deterministic: seq order, the restore op is the family's last).
+
+### 26.8 THE PROBE'S OWN LESSONS
+
+(a) THE SAVE-CHIP POLL: the editor's 'saved' state lives 2200ms; a
+page.$ + getAttribute POLL PAIR can step over the whole window on a
+loaded box (two CDP round-trips ≈ the window) — the flake the first two
+runs hit. The fix: ONE atomic page.evaluate per beat + the saved→idle
+fallback ('idle' observed AFTER 'dirty' can only mean the save landed —
+'error' is sticky and has no timer). (b) THE PERSISTED VIEW: the page's
+view selection rides localStorage — a probe that leaves the view on Trash
+must return to the All-notes smart view before asserting list surfaces
+after a reload (two checks caught it). (c) THE S105 NOTE INDEX renders
+nested note rows only under EXPANDED folders — the tree check clicks the
+twisty first.
+
+### 26.9 THE TEXT-CLASS PORTS (one definition, the store side)
+
+The vault's JS-semantics helpers (the \s class as a Trim cutset AND an
+RE2 class body, the UTF-16-unit caps, normalizeTags, sanitizeIcon, the
+heading strip, the UTF-16 length) live in internal/store/vaulttext.go —
+ONE definition; the localapi read ports alias it (the write cores and
+the excerpt/normalizer ports can never drift apart). Go's \s is
+ASCII-only and strings.TrimSpace is unicode.IsSpace — neither is the JS
+class, and the parity is byte-level. The bootstrap's tag-index sort
+(folders.ts:100's localeCompare) is pinned to BYTE order: the pinned
+corpus's tags are ASCII where the two orders agree; the non-ASCII
+collation corner (CLDR's Arabic interleaving) is recorded here, not
+silently approximated.
+
 ## Next sections
 
 §23 recorded S20's To-do-writes facts; §24 recorded S21's recurrence-port
-facts; §25 recorded S22's Notes-part-1 facts. §9 fed S08's F1 build; §10
-recorded the F1 facts; §11 recorded S09's; §12 recorded S10's; §13
-recorded S11's; §14 recorded S12's; §15 recorded S13's; §16 recorded
-S14's; §17 recorded S15's; §18 recorded S16's; §19 recorded S17's; §20
-recorded S17b's; §21 recorded S18's; §22 recorded S19's; §23 recorded
-S20's; §24 recorded S21's; §25 recorded S22's.
+facts; §25 recorded S22's Notes-part-1 facts; §26 recorded S23's
+Notes-part-2 (vault) facts. §9 fed S08's F1 build; §10 recorded the F1
+facts; §11 recorded S09's; §12 recorded S10's; §13 recorded S11's; §14
+recorded S12's; §15 recorded S13's; §16 recorded S14's; §17 recorded
+S15's; §18 recorded S16's; §19 recorded S17's; §20 recorded S17b's; §21
+recorded S18's; §22 recorded S19's; §23 recorded S20's; §24 recorded
+S21's; §25 recorded S22's; §26 recorded S23's.
+

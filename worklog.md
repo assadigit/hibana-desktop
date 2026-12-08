@@ -1,3 +1,38 @@
+# Worklog S23 — the notebook/vault lane (2026-12-08)
+
+Session S23 of the desktop port (spec §15A row S23 — NOTES PART 2). The
+package: the vault's read family (bootstrap, the card list with every
+view/sort/filter, the note read, the export.md download), the write family
+(12 cores — the note lifecycle incl. the both-ops restore's vault twin,
+the folder CRUD with both cycle rejections, the two copy-never-move
+imports), the 8-arm differential battery, the notes scenarios 2-8, and
+the probe's vault arms (69 checks) — all green, both exit checks met.
+Every milestone pushed the moment it went green (the S22 lesson held —
+four pushes, zero lost work).
+
+THE FIND of the session: THE LWW-BASE LAW — the vault cores shipped patch
+ops without BaseUpdatedAt, and the §8.4 rebase silently skips the
+changed-on-server flag without a base; the scenarios' first run caught it
+and the fix is now a recorded law for every future write family
+(decision 95 + RECON §26.2). The other S23 laws: the starred residual
+(96), the folder delete's queued-op sweep (97), the queued-restore-wins
+round (98), the camelCase alias coercion (99).
+
+The probe's own finds: the save-chip poll must be ATOMIC (the 'saved'
+state lives 2200ms; a page.$ + getAttribute pair can step over the whole
+window on a loaded box) + the persisted-view quirk (the view rides
+localStorage — return to All-notes before asserting list surfaces after a
+reload). Both root-caused, never worked around.
+
+VERIFIED: the battery + the scenarios + the probe green TWICE
+CONSECUTIVELY against the real localnode at SYNC_REF; vet linux/windows +
+go test -race all 14 packages green at the final tree; the island
+checksum gate 69 files @ cae1f1f6; hibana-source main verified unmoved
+(READ-ONLY all session). CI at the pushed head (the probe lane renamed
+S22+S23 + the sync-scenarios + localapi lanes grown the S23 tests).
+
+---
+
 # Worklog S22 — the quick/sticky notes lane (2026-12-08)
 
 Session S22 of the desktop port (spec §15A row S22 — NOTES PART 1). The

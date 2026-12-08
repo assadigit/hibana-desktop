@@ -260,9 +260,25 @@ pathFor; decisions 91-93: the item-content-patch law, the move's one-op
 shape, the both-ops restore). quick_notes is a DELTA family — the S16
 seam note's notes half is MOOT (no whole-table collection exists in the
 notes scope; RECON §25.4), and the §8.4 dirty protection + rebase own the
-pull side through the existing deltaTableFamily map. The notes scenarios
-(2-8 for the notes area) ride S23's vault lane (the S23 battery extends
-the harness once the vault family lands).
+pull side through the existing deltaTableFamily map.
+
+S23's note (the notebook/vault lane): the /api/vault family is now Lane B
+(bootstrap, the card list, the note read, export.md, the note lifecycle,
+the folder CRUD, the two imports) — every arm owned unconditionally on a
+warm mirror (NO vault route carries an isHtmx branch; RECON §26.1). The
+writes ride the note_folder.* + vault_note.* vocabulary
+(create/patch/delete + vault_note.restore/purge/reorder + pathFor; the
+purge joins the delete-class cancel-out). note_folders + vault_notes are
+DELTA families — no seam work (RECON §25.4's mootness carried to the
+vault lane). The S23 laws: THE LWW-BASE LAW (every patch/delete op
+carries the row's updated_at at act time — RECON §26.2), the starred
+residual (§26.3), the restore-as-new camelCase alias coercion (§26.4),
+the folder delete's queued-op sweep (§26.5), the imports' per-note create
+decomposition (§26.6), and THE QUEUED-RESTORE-WINS ROUND (scenario 8:
+a queued both-ops restore against another client's purge rebirths the
+note — §26.7). The notes scenarios (2-8 for the notes area) are DONE,
+S23: TestS23NotesScenarios (the S20/S21 harness's extension over the
+vault family, green twice consecutively).
 
 ~~The outbox drain rules (§8.3)~~ — **done, S13**: the drain's state vocabulary,
 status rules, coalescing and backoff live in `internal/sync/outbox.go` +
