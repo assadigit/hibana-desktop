@@ -33,17 +33,17 @@
 package localapi
 
 import (
-	"net/http"
-	"strings"
+        "net/http"
+        "strings"
 
-	"hibana/desktop/internal/store"
+        "hibana/desktop/internal/store"
 )
 
 // Registry implements router.LocalAPI — the one Lane B lookup both dispatch
 // points consult.
 type Registry struct {
-	store   *store.Store
-	onWrite func() // the outbox-changed hook (SetOnWrite — the shell wires the hibana:outbox event)
+        store   *store.Store
+        onWrite func() // the outbox-changed hook (SetOnWrite — the shell wires the hibana:outbox event)
 }
 
 // New builds the Lane B registry over the mirror.
@@ -54,66 +54,69 @@ func New(s *store.Store) *Registry { return &Registry{store: s} }
 // request-shaped: the list's htmx/search arms and the mirror's warm state
 // decide it (see the package comment).
 func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
-	if reg == nil || reg.store == nil || r.URL == nil {
-		return nil, false
-	}
-	path := r.URL.Path
-	switch {
-	case path == "/api/projects" && r.Method == http.MethodGet:
-		return reg.lookupList(r)
-	case path == "/api/nav" && r.Method == http.MethodGet,
-		path == "/api/auth/me" && r.Method == http.MethodGet,
-		path == "/api/notifications" && r.Method == http.MethodGet:
-		return reg.lookupChrome(r, chromeNames[path])
-	case strings.HasPrefix(path, "/api/projects/") && strings.HasSuffix(path, "/devboard") && r.Method == http.MethodGet:
-		id := strings.TrimPrefix(strings.TrimSuffix(path, "/devboard"), "/api/projects/")
-		if id == "" || strings.Contains(id, "/") {
-			return nil, false // a malformed id rides the server (its 404 is the contract)
-		}
-		return reg.lookupBoard(r, id)
-	}
-	if h, ok := reg.lookupWrites(r, path); ok {
-		return h, true
-	}
-	if h, ok := reg.lookupSadhana(r, path); ok {
-		return h, true // the S19 To-do reads (board JSON, archive JSON, focus, rename)
-	}
-	return reg.lookupRest(r, path)
+        if reg == nil || reg.store == nil || r.URL == nil {
+                return nil, false
+        }
+        path := r.URL.Path
+        switch {
+        case path == "/api/projects" && r.Method == http.MethodGet:
+                return reg.lookupList(r)
+        case path == "/api/nav" && r.Method == http.MethodGet,
+                path == "/api/auth/me" && r.Method == http.MethodGet,
+                path == "/api/notifications" && r.Method == http.MethodGet:
+                return reg.lookupChrome(r, chromeNames[path])
+        case strings.HasPrefix(path, "/api/projects/") && strings.HasSuffix(path, "/devboard") && r.Method == http.MethodGet:
+                id := strings.TrimPrefix(strings.TrimSuffix(path, "/devboard"), "/api/projects/")
+                if id == "" || strings.Contains(id, "/") {
+                        return nil, false // a malformed id rides the server (its 404 is the contract)
+                }
+                return reg.lookupBoard(r, id)
+        }
+        if h, ok := reg.lookupWrites(r, path); ok {
+                return h, true
+        }
+        if h, ok := reg.lookupSadhana(r, path); ok {
+                return h, true // the S19 To-do reads (board JSON, archive JSON, focus, rename)
+        }
+        if h, ok := reg.lookupSadhanaWrites(r, path); ok {
+                return h, true // the S20 To-do writes + the edit/updates fragments
+        }
+        return reg.lookupRest(r, path)
 }
 
 // lookupList owns GET /api/projects only for the JSON arm of a warm mirror.
 func (reg *Registry) lookupList(r *http.Request) (http.Handler, bool) {
-	if r.Header.Get("HX-Request") != "" {
-		return nil, false // the htmx fragment arm is a web-page surface (Lane C)
-	}
-	// The q arm rides the PARSE, not the raw param: a VALID q (≤200 chars)
-	// is the search arm (FTS / spark LIKE — online); an INVALID one fails
-	// the server's whole-query parse, which serves the DEFAULT arm — owned.
-	if p := parseListParams(r.URL.Query()); p.ok && p.q != "" {
-		return nil, false
-	}
-	if !reg.store.MirrorWarm(r.Context()) {
-		return nil, false // cold mirror — the live server is the only honest source
-	}
-	return http.HandlerFunc(reg.serveProjectsList), true
+        if r.Header.Get("HX-Request") != "" {
+                return nil, false // the htmx fragment arm is a web-page surface (Lane C)
+        }
+        // The q arm rides the PARSE, not the raw param: a VALID q (≤200 chars)
+        // is the search arm (FTS / spark LIKE — online); an INVALID one fails
+        // the server's whole-query parse, which serves the DEFAULT arm — owned.
+        if p := parseListParams(r.URL.Query()); p.ok && p.q != "" {
+                return nil, false
+        }
+        if !reg.store.MirrorWarm(r.Context()) {
+                return nil, false // cold mirror — the live server is the only honest source
+        }
+        return http.HandlerFunc(reg.serveProjectsList), true
 }
 
 // lookupBoard owns GET /api/projects/:id/devboard on a warm mirror.
 func (reg *Registry) lookupBoard(r *http.Request, projectID string) (http.Handler, bool) {
-	if !reg.store.MirrorWarm(r.Context()) {
-		return nil, false
-	}
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		reg.serveDevboard(w, r, projectID)
-	}), true
+        if !reg.store.MirrorWarm(r.Context()) {
+                return nil, false
+        }
+        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+                reg.serveDevboard(w, r, projectID)
+        }), true
 }
 
 // lookupChrome owns a chrome endpoint exactly when a cached copy exists.
 func (reg *Registry) lookupChrome(r *http.Request, name string) (http.Handler, bool) {
-	if _, ok, err := reg.store.GetChrome(r.Context(), name); err != nil || !ok {
-		return nil, false
-	}
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		reg.serveChrome(w, r, name)
-	}), true
+        if _, ok, err := reg.store.GetChrome(r.Context(), name); err != nil || !ok {
+                return nil, false
+        }
+        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+                reg.serveChrome(w, r, name)
+        }), true
 }
