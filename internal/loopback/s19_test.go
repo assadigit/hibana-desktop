@@ -267,6 +267,13 @@ func TestS19TodoProbe(t *testing.T) {
 				return
 			}
 			_ = enc.Encode(st)
+		case "OutboxStatus":
+			ob, oerr := bridge.OutboxStatus()
+			if oerr != nil {
+				fail(oerr)
+				return
+			}
+			_ = enc.Encode(ob)
 		default:
 			http.Error(w, "unknown bridge method "+method, http.StatusNotFound)
 		}
@@ -328,6 +335,23 @@ func TestS19TodoProbe(t *testing.T) {
 			_, meOK, _ := mirror.GetChrome(context.Background(), "me")
 			w.Header().Set("Content-Type", "application/json")
 			_ = json.NewEncoder(w).Encode(map[string]any{"user": user, "userSet": uok, "warm": warm, "meCache": meOK})
+		case "/stamp-recur":
+			// test-only (S21): the recurrence reset's page-load proof —
+			// the harness stamps the mirror's recurring fixture to DUE
+			// (done=1 + recur_last=yesterday; the user's zone is UTC),
+			// exactly the day-pass the parity battery simulates. The next
+			// OFFLINE board load must re-open the task through the real
+			// Lane B read.
+			yd := time.Now().UTC().AddDate(0, 0, -1).Format("2006-01-02")
+			res, serr := mirror.DB().ExecContext(context.Background(),
+				`UPDATE sadhana_tasks SET done = 1, recur_last = ? WHERE title = ? AND deleted_at IS NULL`, yd, "LN recurring to-do")
+			w.Header().Set("Content-Type", "application/json")
+			if serr != nil {
+				_ = json.NewEncoder(w).Encode(map[string]any{"ok": false, "error": serr.Error()})
+				return
+			}
+			n, _ := res.RowsAffected()
+			_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "stamped": n, "recurLast": yd})
 		case "/revive":
 			if up.isRunning() {
 				http.Error(w, "already running", http.StatusConflict)

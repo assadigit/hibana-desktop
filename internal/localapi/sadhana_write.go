@@ -380,8 +380,17 @@ func sdDeadlinish(m map[string]jsonRaw, b *store.SdTaskCreateBody, patch *store.
 			return store.OptField{}, true
 		}
 		var s *string
-		if err := sdUnmarshal(raw, &s); err != nil || s == nil {
+		if err := sdUnmarshal(raw, &s); err != nil {
 			return store.OptField{}, false
+		}
+		if s == nil {
+			// The nullable-clear arm (zod's .nullable()): an explicit null is a
+			// VALID value — it clears the column. The S21 probe's edit arm caught
+			// the miss: the page's edit modal always sends fuzzy: null (and the
+			// deadline nulls) when a task carries none, so every page-driven edit
+			// 400'd at Lane B while the live server accepted the very same body
+			// (the S20 battery drove the API directly and never sent the nulls).
+			return store.OptField{Present: true, IsNull: true}, true
 		}
 		if *s == "" {
 			return store.OptField{}, false // the regexes/enum never match empty

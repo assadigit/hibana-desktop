@@ -10,27 +10,27 @@ package localapi
 //
 // The battery's own arms, each ending with drainAll + the outbox-empty check:
 //
-//	the task lifecycle      create (the overlay proof: the follow-up patch
-//	                        rides the queued create — ONE op), patch, the
-//	                        pinned/progress residual, complete/uncomplete,
-//	                        move, reorder, soft-delete/restore, hard-delete;
-//	the journal             the /notes create (the text+ts echo), the edit,
-//	                        the delete, the /updates twins, the legacy clear;
-//	the quadrants           rename/style (the upsert + preserve semantics),
-//	                        the restore-default, the quadrant reorder;
-//	the clears              the archive purge (the count + the server truth),
-//	                        the recurrence-history clear;
-//	the id-window arm       create → patch → delete before the drain: the
-//	                        family cancels and the server NEVER sees the task;
-//	the fragment arms       GET /tasks/:id/edit + GET /tasks/:id/updates,
-//	                        byte-exact live vs local (the S19 rule 6), EN and
-//	                        the FA arm (the settings flip + the chrome
-//	                        re-capture — decision 82's freshness model);
-//	the response parity     every arm's local response status + key set is
-//	                        the samples' pin (todo.json's write arms);
-//	the htmx arms           the HX-Request write variants ride Lane C (the
-//	                        S15/S19 law — the page never sends them);
-//	the cold mirror         a cold store falls through to the live server.
+//      the task lifecycle      create (the overlay proof: the follow-up patch
+//                              rides the queued create — ONE op), patch, the
+//                              pinned/progress residual, complete/uncomplete,
+//                              move, reorder, soft-delete/restore, hard-delete;
+//      the journal             the /notes create (the text+ts echo), the edit,
+//                              the delete, the /updates twins, the legacy clear;
+//      the quadrants           rename/style (the upsert + preserve semantics),
+//                              the restore-default, the quadrant reorder;
+//      the clears              the archive purge (the count + the server truth),
+//                              the recurrence-history clear;
+//      the id-window arm       create → patch → delete before the drain: the
+//                              family cancels and the server NEVER sees the task;
+//      the fragment arms       GET /tasks/:id/edit + GET /tasks/:id/updates,
+//                              byte-exact live vs local (the S19 rule 6), EN and
+//                              the FA arm (the settings flip + the chrome
+//                              re-capture — decision 82's freshness model);
+//      the response parity     every arm's local response status + key set is
+//                              the samples' pin (todo.json's write arms);
+//      the htmx arms           the HX-Request write variants ride Lane C (the
+//                              S15/S19 law — the page never sends them);
+//      the cold mirror         a cold store falls through to the live server.
 //
 // Gate: the shared S13 harness gate (HIBANA_S13_SCENARIOS=1 + HIBANA_S13_SRC).
 
@@ -208,6 +208,17 @@ func TestS20DifferentialTodoWrites(t *testing.T) {
 			t.Fatalf("the overlay's ops: %+v", rows)
 		}
 
+		// THE PAGE MODAL'S NULLS-CLEAR BODY (the S21 probe's find, pinned):
+		// the edit dialog always sends fuzzy: null + the deadline nulls when
+		// a task carries none — zod's .nullable() accepts them (the clear
+		// arm); the S20 parser rejected the explicit null (every page-driven
+		// edit 400'd at Lane B while the live server accepted the same body).
+		mustLocal(t, http.MethodPatch, "/api/sadhana/tasks/"+id,
+			`{"title":"S20 write battery task (edited)","recurring":false,"recur_type":null,"recur_config":"","fuzzy":null,"due_date":null,"due_time":null}`, http.StatusOK)
+		if rows, _ = mirror.ListOutbox(ctx, store.OutboxStatePending); len(rows) != 2 {
+			t.Fatalf("the nulls-clear patch must merge into the queued create's overlay (still 2 ops): %+v", rows)
+		}
+
 		// MOVE + REORDER the quadrant (the reorder carries the client id —
 		// the server's ownedIds filter accepts it after the create lands).
 		mustLocal(t, http.MethodPost, "/api/sadhana/tasks/"+id+"/move", `{"quadrant":3}`, http.StatusOK)
@@ -224,8 +235,10 @@ func TestS20DifferentialTodoWrites(t *testing.T) {
 		if row["quadrant"] != float64(3) || row["pinned"] != true || row["progress"] != "in_progress" {
 			t.Fatalf("the server truth: %+v", row)
 		}
-		if row["fuzzy"] != "week" || row["done"] != false {
-			t.Fatalf("the server truth (fuzzy/done): %+v", row)
+		// fuzzy: the nulls-clear arm cleared the earlier patch's "week" —
+		// the clear landing server-side is that arm's own truth.
+		if row["fuzzy"] != "" || row["done"] != false {
+			t.Fatalf("the server truth (fuzzy cleared by the nulls arm/done): %+v", row)
 		}
 		tags, _ := row["tags"].([]any)
 		if len(tags) != 2 {
