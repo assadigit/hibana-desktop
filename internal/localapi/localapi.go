@@ -90,6 +90,9 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
         if h, ok := reg.lookupVault(r, path); ok {
                 return h, true // the S23 vault reads (bootstrap, cards, the note, export.md)
         }
+        if h, ok := reg.lookupVaultWrites(r, path); ok {
+                return h, true // the S23 vault writes (the note/folder lifecycle + the imports)
+        }
         return reg.lookupRest(r, path)
 }
 

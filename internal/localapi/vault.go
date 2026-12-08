@@ -44,8 +44,9 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"unicode/utf16"
 	"unicode/utf8"
+
+	"hibana/desktop/internal/store"
 )
 
 // ---------------------------------------------------------------- the Lookup arm
@@ -97,43 +98,20 @@ func pathSuffix(rest, suffix string) (string, bool) {
 }
 
 // ---------------------------------------------------------------- the JS text helpers
+// (ONE definition, the store side — internal/store/vaulttext.go; the vault
+// read ports alias it so the write cores and the excerpt/normalizer ports
+// can never drift apart.)
 
-// jsWsClass is JS's \s class (ES WhiteSpace + LineTerminator) as an RE2
-// character-class body — Go's \s is ASCII-only, and the excerpt/trim/
-// word-count ports must match the server on every character class.
-const jsWsClass = `\t\n\v\f\r \x{00a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}`
+// jsWsClass is JS's \s class as an RE2 character-class body (store.JsWsClass).
+const jsWsClass = store.JsWsClass
 
-// jsWhitespace is the same class as a Go cutset (for strings.Trim).
-const jsWhitespace = "\t\n\v\f\r " +
-	"\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a" +
-	"\u2028\u2029\u202f\u205f\u3000\ufeff"
-
-// jsTrimSpace is String.prototype.trim(): both ends, the JS class only.
-func jsTrimSpace(s string) string { return strings.Trim(s, jsWhitespace) }
-
-// jsTrimEnd is String.prototype.trimEnd() (excerptOf's tail cut).
-func jsTrimEnd(s string) string { return strings.TrimRight(s, jsWhitespace) }
-
-// jsRunesCap is JS slice(0, n) on a UTF-16 string: BMP characters count one
-// per rune; astral pairs count two (the vault's titles/bodies cap at UTF-16
-// units — NOTE_TITLE_LIMIT 300 / NOTE_BODY_LIMIT 200000 / the excerpt's 160).
-func jsRunesCap(s string, n int) string {
-	if n < 0 {
-		return ""
-	}
-	units := 0
-	for i, r := range s {
-		w := utf16.RuneLen(r)
-		if w < 0 {
-			w = 1 // an unpaired surrogate — JS counts its lone unit
-		}
-		if units+w > n {
-			return s[:i]
-		}
-		units += w
-	}
-	return s
-}
+// jsTrimSpace / jsTrimEnd / jsRunesCap: String.prototype.trim / trimEnd and
+// the UTF-16-unit slice cap — the store twins (vaulttext.go).
+var (
+	jsTrimSpace = store.JSTrimSpace
+	jsTrimEnd   = store.JSTrimEnd
+	jsRunesCap  = store.JSRunesCap
+)
 
 // ---------------------------------------------------------------- toCard's ports (helpers.ts)
 
@@ -189,85 +167,6 @@ func vaultWordCount(content string) int {
 // semantics (both consume the prefix; '##x' can never match: the prefix
 // class excludes #).
 var vaultInlineTagRe = regexp.MustCompile(`(?:^|[^#\w\x{0600}-\x{06FF}])#([\w\x{0600}-\x{06FF}][\w\x{0600}-\x{06FF}/-]*)`)
-
-// vaultNormalizeTags is normalizeTags (helpers.ts:85): trim, drop empties +
-// case-insensitive duplicates, cap 24, re-join ", ".
-func vaultNormalizeTags(raw string) string {
-	seen := map[string]bool{}
-	var out []string
-	for _, t := range strings.Split(raw, ",") {
-		tag := strings.TrimPrefix(jsTrimSpace(t), "#")
-		if tag == "" {
-			continue
-		}
-		key := strings.ToLower(tag)
-		if seen[key] {
-			continue
-		}
-		seen[key] = true
-		out = append(out, tag)
-		if len(out) >= 24 {
-			break
-		}
-	}
-	return strings.Join(out, ", ")
-}
-
-// vaultSanitizeIcon is sanitizeIcon (helpers.ts:57): one emoji cluster, no
-// control chars, the invisible-noise twins stripped (ZWJ kept — structural
-// for family emojis); pasted prose answers NULL (the route stores no icon).
-func vaultSanitizeIcon(raw *string) *string {
-	if raw == nil {
-		return nil
-	}
-	var b strings.Builder
-	for _, r := range *raw {
-		if r <= 0x1f || r == 0x7f {
-			continue // control chars (newlines included)
-		}
-		switch r {
-		case 0x200b, 0x200c, 0x200e, 0x200f, 0x2028, 0x2029, 0xfeff:
-			continue // ZWSP/ZWNJ/LRM/RLM/LS/PS/BOM — the invisible-noise twins
-		}
-		b.WriteRune(r)
-	}
-	s := jsTrimSpace(b.String())
-	if s == "" {
-		return nil
-	}
-	// Grapheme-ish guard: the code points that carry visible glyphs (ZWJ,
-	// variation selectors and keycap merges are joiners, not glyphs).
-	cps := []rune(s)
-	joiner := func(cp rune) bool { return cp == 0x200d || cp == 0xfe0f || cp == 0x20e3 }
-	heavy := 0
-	for _, cp := range cps {
-		if !joiner(cp) {
-			heavy++
-		}
-	}
-	if heavy > 4 || len(cps) > 24 {
-		return nil
-	}
-	hasMerge := false
-	for _, cp := range cps {
-		if cp == 0xfe0f || cp == 0x20e3 {
-			hasMerge = true
-		}
-	}
-	for _, cp := range cps {
-		if joiner(cp) {
-			continue
-		}
-		if (cp >= 0x41 && cp <= 0x5a) || (cp >= 0x61 && cp <= 0x7a) {
-			return nil // ASCII letters never appear in an emoji cluster
-		}
-		if cp >= 0x30 && cp <= 0x39 && !hasMerge {
-			return nil // a lone digit is prose; keycap digits keep their merge points
-		}
-	}
-	v := s
-	return &v
-}
 
 // ---------------------------------------------------------------- the wire rows
 

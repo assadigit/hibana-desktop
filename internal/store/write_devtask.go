@@ -124,6 +124,7 @@ const (
         WriteTaskNotFound         WriteCode = "task_not_found"         // 404 (the screenshot pin)
         WriteFolderNotFound       WriteCode = "folder_not_found"       // 404 (the project patch)
         WriteProjectNotFound      WriteCode = "project_not_found"      // 400 (STATUS_BY_CODE — the S22 quick-notes attach guard)
+        WriteParentNotFound       WriteCode = "parent_not_found"        // 400 (STATUS_BY_CODE — the S23 vault folder guards)
         WriteShotNotFound         WriteCode = "shot_not_found"         // 404 (the cover guard)
         WriteAlreadyArchived      WriteCode = "already_archived"       // 409
 

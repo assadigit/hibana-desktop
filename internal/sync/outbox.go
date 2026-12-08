@@ -327,6 +327,23 @@ func pathFor(entry *store.OutboxEntry) (string, error) {
         case "quick_note.reorder":
                 return "/api/notes/reorder", nil // entity_id = the notebook ("notebook"); payload {ids}
 
+        // ---- the vault (S23; entity names = the sync_tombstones vocabulary,
+        // deltaTableFamily's note_folders/vault_notes maps) ----
+        case "note_folder.create":
+                return "/api/vault/folders", nil // the client id rides the payload (idempotent replay)
+        case "note_folder.patch", "note_folder.delete":
+                return "/api/vault/folders/" + id, nil
+        case "vault_note.create":
+                return "/api/vault/notes", nil // the client id rides the payload (idempotent replay)
+        case "vault_note.patch", "vault_note.delete":
+                return "/api/vault/notes/" + id, nil
+        case "vault_note.restore":
+                return "/api/vault/notes/" + id + "/restore", nil
+        case "vault_note.purge":
+                return "/api/vault/notes/" + id + "/purge", nil
+        case "vault_note.reorder":
+                return "/api/vault/notes/reorder", nil // entity_id = the list ("notes"); payload {ids}
+
         // ---- screenshots (metadata; the offline UPLOAD queue is S25's media
         // lane — its multipart choreography cannot ride this JSON path) ----
         case "screenshot.patch":

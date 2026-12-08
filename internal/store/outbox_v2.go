@@ -232,7 +232,11 @@ func validateEnqueue(op OutboxOp, family, verb string) error {
 // the op entirely (the whole family was moot).
 func coalesceTx(ctx context.Context, tx *sql.Tx, op OutboxOp, family, verb string) (canceled bool, err error) {
         switch verb {
-        case "delete":
+        case "delete", "purge":
+                // "purge" (S23's vault_note.purge) rides the delete class: a
+                // never-synced item's hard delete cancels its whole family and
+                // ships nothing — the server never saw the row, and its own
+                // tombstone write happens when a REAL purge op drains.
                 // create → … → delete of a never-synced item cancels out. The create
                 // still being queued (dead-lettered included — a dead create is just
                 // as un-landed) means the item never reached the server; every queued
