@@ -20,10 +20,11 @@ import (
         "encoding/json"
         "fmt"
         "net/http"
-        "regexp"
         "strconv"
         "strings"
         "time"
+
+        "hibana/desktop/internal/store"
 )
 
 // ---------------------------------------------------------------- the constants
@@ -244,23 +245,12 @@ func firstNonEmpty(a, b string) string {
 
 // ---------------------------------------------------------------- the dates
 
-// tzShapeRe is todayIn's IANA shape test (services/sadhana.ts):
-// /^[A-Za-z_+-]+\/[A-Za-z_+-]+$/ — anything else falls back to UTC.
-var tzShapeRe = regexp.MustCompile(`^[A-Za-z_+-]+/[A-Za-z_+-]+$`)
-
 // todayIn is todayIn (services/sadhana.ts): 'YYYY-MM-DD' in the IANA
 // timezone, UTC on a shape-invalid name (the JS try/catch's fallback).
-func todayIn(tz string) string {
-        if tz != "" && tzShapeRe.MatchString(tz) {
-                if loc, err := time.LoadLocation(tz); err == nil {
-                        return time.Now().In(loc).Format("2006-01-02")
-                }
-                // A shape-valid but unknown zone: the JS Intl constructor throws and
-                // the catch answers the UTC stamp — the same fallback here.
-                return time.Now().UTC().Format("2006-01-02")
-        }
-        return time.Now().UTC().Format("2006-01-02")
-}
+// THE MOVED HOME (S21, spec §9.4): the port now lives in the store
+// (store.TodayIn) so the sync engine's post-pull recurrence pass and this
+// render ctx share ONE twin — this is the delegation.
+func todayIn(tz string) string { return store.TodayIn(tz) }
 
 // jMonthNames is J_MONTHS_FA (lib/jalali.ts).
 var jMonthNames = []string{"فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"}

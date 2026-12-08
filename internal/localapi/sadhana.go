@@ -21,11 +21,10 @@ package localapi
 // owned whenever warm (their ONLY arm — the spec's own lane assignment
 // for the To-do family, row S19's "focus, quadrant metadata").
 //
-// The board route's server-side resetDueRecurring side effect is S21's
-// port (spec row S21: "recurrence port and its parity test"); S19's reads
-// serve the mirror as-is (the fixture battery's shapes never trigger a due
-// reset — no completed recurring task exists in the fixtures), and the
-// boundary is recorded in RECON §22.
+// The board route's server-side resetDueRecurring side effect is OWNED since
+// S21 (spec §9.4): serveSadhanaBoard runs the local twin (store.
+// ResetDueRecurring) BEFORE loadSadhanaAll, exactly where the server runs it
+// (quadrants.ts:27) — the boundary RECON §22.6 recorded is closed.
 
 import (
 	"context"
@@ -170,8 +169,8 @@ type sdTask struct {
 }
 
 const sdTaskCols = `id, user_id, quadrant, title, emoji, fuzzy, due_date, due_time, done, deleted_at,
-	pinned, cleared_at, position, progress, note, recurring, recur_type, recur_config, recur_last,
-	created_at, updated_at`
+        pinned, cleared_at, position, progress, note, recurring, recur_type, recur_config, recur_last,
+        created_at, updated_at`
 
 func scanSdTask(sc interface{ Scan(...any) error }) (sdTask, error) {
 	var t sdTask
@@ -193,7 +192,7 @@ type sdNote struct {
 	TaskID    string
 	Text      string
 	CreatedAt string
-	Total     int  // cnt — the per-task window total (the non-legacy rows carry it)
+	Total     int // cnt — the per-task window total (the non-legacy rows carry it)
 	Legacy    bool
 }
 
@@ -396,6 +395,15 @@ func (reg *Registry) serveSadhanaBoard(w http.ResponseWriter, r *http.Request) {
 		notFound(w)
 		return
 	}
+	// The board-load recurrence reset (quadrants.ts:27 — the reset runs
+	// BEFORE loadAll, on the user's own timezone via the ctx): the S21
+	// port (spec §9.4). The server's route awaits its reset before
+	// reading, so the local twin does too — an error is the board's own
+	// 500, mirroring the server's Hono error arm.
+	if _, err := reg.store.ResetDueRecurring(ctx, user, bctx.today, store.NowISO()); err != nil {
+		http.Error(w, "localapi: sadhana recurrence reset", http.StatusInternalServerError)
+		return
+	}
 	d, err := loadSadhanaAll(ctx, reg.store.DB(), user)
 	if err != nil {
 		http.Error(w, "localapi: sadhana board", http.StatusInternalServerError)
@@ -506,7 +514,7 @@ func buildSadhanaBoardJSON(d *sdBoardData, c sadhanaCtx, order []int) string {
 	return b.String()
 }
 
-// sdTaskJSON is one tasks-by-quadrant row (quadrants.ts:35-56 — the ?? ''
+// sdTaskJSON is one tasks-by-quadrant row (quadrants.ts:35-56 — the ?? ”
 // coalescing on every nullable field; done/pinned/recur as booleans).
 func sdTaskJSON(t sdTask, d *sdBoardData) string {
 	var b strings.Builder
@@ -745,4 +753,3 @@ func nameFor(names map[int64]string, q quadrant, lang string) string {
 
 // ensure the store import is used (the registry's typed field).
 var _ = func() *store.Store { return nil }
-
