@@ -177,8 +177,8 @@ func TestS25MediaScenarios(t *testing.T) {
 	}
 }
 
-func apiNew(base string) (*api.Client, error) { return api.New(base) }
-func storeOpen(path string) (*store.Store, error) { return store.Open(path) }
+func apiNew(base string) (*api.Client, error)       { return api.New(base) }
+func storeOpen(path string) (*store.Store, error)   { return store.Open(path) }
 func localapiNew(m *store.Store) *localapi.Registry { return localapi.New(m) }
 func c0Request(c *api.Client, ctx context.Context, method, path string) (int, string) {
 	resp, err := c.Request(ctx, method, path, nil)
