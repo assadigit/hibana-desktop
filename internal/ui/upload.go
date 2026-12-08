@@ -126,6 +126,13 @@ func (a *API) Upload(callID, method, path, body string, headers map[string]strin
 // malformed-path rejections as the bridge, the response's Content-Type +
 // Cache-Control forwarded verbatim, non-200s passed through as-is (the
 // island's SHOT_RETRY_ATTR tile self-heals transient failures).
+//
+// THE S25 MEDIA CACHE CONSULT (Lane B FIRST): a cached copy (the queued
+// upload's own bytes — the instant thumbnail — or the last fetched original)
+// answers from the machine, never the wire; a Lane B MISS (no cached copy)
+// rides the live proxy exactly as before (the S15 ownership shape: the
+// registry declines, the proxy answers — a 404 stays a 404, a dead server
+// keeps the 502 the tile's self-heal already handles).
 func (a *API) MediaMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
@@ -135,6 +142,16 @@ func (a *API) MediaMiddleware(next http.Handler) http.Handler {
 		if !strings.HasPrefix(r.URL.Path, "/api/media/") {
 			next.ServeHTTP(w, r)
 			return
+		}
+		// LANE B FIRST (the cache lane): the registry owns the media file
+		// GET when a copy exists (the S25 cache consult — the same Lookup
+		// the router's Lane B runs; its handler owns the queued + cached
+		// bytes and writes the serve headers itself).
+		if a.local != nil {
+			if h, ok := a.local.Lookup(r); ok {
+				h.ServeHTTP(w, r)
+				return
+			}
 		}
 		if strings.Contains(r.URL.Path, "..") || strings.Contains(r.URL.Path, "://") || strings.ContainsAny(r.URL.Path, "\x00\r\n") {
 			http.Error(w, "malformed media path", http.StatusBadRequest)

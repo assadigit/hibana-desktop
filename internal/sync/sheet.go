@@ -185,9 +185,14 @@ type OutboxCard struct {
 // strategies, projects) count toward the numbers but own no card — their
 // surfaces are the sheet's.
 type OutboxSnapshot struct {
-	Waiting int          `json:"waiting"`
-	Failed  int          `json:"failed"`
-	Cards   []OutboxCard `json:"cards"`
+	Waiting int `json:"waiting"`
+	Failed  int `json:"failed"`
+	// Media is the S25 upload queue's own pending+inflight+dead count (the
+	// offline image queue rides a table of its own — the JSON outbox's
+	// counts alone would hide it; the probe + the sheet's quiet line read
+	// the one honest "queued work" truth).
+	Media  int          `json:"media"`
+	Cards  []OutboxCard `json:"cards"`
 }
 
 // OutboxCards builds the snapshot (one listing read; the mapping is pure).
@@ -244,6 +249,19 @@ func (e *Engine) OutboxCards(ctx context.Context) (OutboxSnapshot, error) {
 				}
 			} else {
 				add(r.EntityID, state)
+			}
+		}
+	}
+	// THE S25 MEDIA QUEUE's own count (the offline upload queue rides its
+	// own table — decision 104): the snapshot's Waiting/Failed numbers stay
+	// the JSON outbox's own; the Media field carries the queued uploads so
+	// the probe + the sheet see the WHOLE queued-work truth. A dead media
+	// row counts into Failed as well (the sheet's Retry owns it).
+	if mrows, merr := e.store.ListMediaQueue(ctx, store.MediaQueueStatePending, store.MediaQueueStateInflight, store.MediaQueueStateDead); merr == nil {
+		for _, mr := range mrows {
+			out.Media++
+			if mr.State == store.MediaQueueStateDead {
+				out.Failed++
 			}
 		}
 	}

@@ -40,10 +40,24 @@ import (
 
 // lookupMediaLane owns the S25 surface. Called from Lookup's chain (after
 // lookupSparksWrites — the banner PUT arm is THIS lane's, so the earlier
-// arm's decline must fall through here).
+// arm's decline must fall through here). The /banner/file arm is matched
+// BEFORE the bare /banner arm (decision 72's suffix-arms-first law — a
+// "/banner" prefix would also trim a "/banner/file" path and leave a
+// slash-carrying decline).
 func (reg *Registry) lookupMediaLane(r *http.Request, path string) (http.Handler, bool) {
 	warm := reg.store.MirrorWarm(r.Context())
 	if r.Header.Get("HX-Request") != "" {
+		return nil, false
+	}
+	// The banner FILE GET: /api/projects/sparks/folders/:id/banner/file
+	if strings.HasPrefix(path, "/api/projects/sparks/folders/") && strings.HasSuffix(path, "/banner/file") {
+		id := strings.TrimSuffix(strings.TrimPrefix(path, "/api/projects/sparks/folders/"), "/banner/file")
+		if id == "" || strings.Contains(id, "/") || !warm {
+			return nil, false
+		}
+		if r.Method == http.MethodGet {
+			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { reg.serveBannerFile(w, r, id) }), true
+		}
 		return nil, false
 	}
 	// The banner PUT: /api/projects/sparks/folders/:id/banner
@@ -54,17 +68,6 @@ func (reg *Registry) lookupMediaLane(r *http.Request, path string) (http.Handler
 		}
 		if r.Method == http.MethodPut && warm {
 			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { reg.serveBannerPut(w, r, id) }), true
-		}
-		// The banner FILE GET: /api/projects/sparks/folders/:id/banner/file
-		return nil, false
-	}
-	if strings.HasPrefix(path, "/api/projects/sparks/folders/") && strings.HasSuffix(path, "/banner/file") {
-		id := strings.TrimSuffix(strings.TrimPrefix(path, "/api/projects/sparks/folders/"), "/banner/file")
-		if id == "" || strings.Contains(id, "/") || !warm {
-			return nil, false
-		}
-		if r.Method == http.MethodGet {
-			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { reg.serveBannerFile(w, r, id) }), true
 		}
 		return nil, false
 	}

@@ -330,7 +330,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 50   # S18+S21+S22: the S10 battery + two airplane E2E rounds + the To-do + Notes probes + two localnode boots
+    timeout-minutes: 50   # S18+S21+S22+S24+S25: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media probes + two localnode boots
     steps:
       - uses: actions/checkout@v7
 
@@ -508,6 +508,34 @@ jobs:
         with:
           name: s24-sparks-evidence
           path: ${{ runner.temp }}/probe-sparks-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # S25 (spec §15A row S25): THE MEDIA PAGE PROBE — the media lane
+      # through the real chain with the server killed: the offline banner
+      # PUT through the page's own transport rides the MEDIA QUEUE (Lane
+      # B's queue arm), THE INSTANT THUMBNAIL offline (the banner/file GET
+      # serves the QUEUED bytes — naturalWidth > 0 with the server DEAD),
+      # the folder view's banner <img> (the instant-banner render law), the
+      # offline screenshot attach (the uploader's own wire — the 201 + the
+      # minted id), the queued shot's own file GET, the reconnect round
+      # (SyncNow ships BOTH queues — the JSON outbox + the media round; the
+      # server truth reads back: the shot row + the banner's live bytes),
+      # and the FA/RTL + dark passes. The same SYNC_REF server pin as the
+      # rounds above (decision 76 — the same clone serves every round).
+      - name: The S25 Media page probe (Playwright through the real offline chain)
+        run: go test -run '^TestS25MediaProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_S25_PROBE: "1"
+          HIBANA_S25_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_S25_OUT: ${{ runner.temp }}/probe-media-out
+
+      - name: The S25 Media probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s25-media-evidence
+          path: ${{ runner.temp }}/probe-media-out/
           retention-days: 7
           if-no-files-found: ignore
 

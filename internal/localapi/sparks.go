@@ -457,6 +457,15 @@ func (reg *Registry) sparkFoldersWithCounts(ctx context.Context, user string) ([
 		if err := rows.Scan(&f.ID, &f.Name, &f.Icon, &f.ColorFill, &f.ColorText, &f.BannerPath, &f.SortOrder, &f.CreatedAt, &f.N); err != nil {
 			return nil, 0, err
 		}
+		// THE S25 INSTANT-BANNER LAW: a folder whose banner swap is QUEUED
+		// (the row's banner_path lands only after the drain + pull) still
+		// renders its banner <img> — the queued bytes serve through the
+		// banner/file GET lane (the media queue is a banner the moment the
+		// user picks it; the shelf never repaints post-drain otherwise).
+		if (f.BannerPath == nil || *f.BannerPath == "") && reg.store.MediaQueueHas(ctx, "banner", f.ID) {
+			queued := "queued:" + f.ID
+			f.BannerPath = &queued
+		}
 		out = append(out, f)
 	}
 	if err := rows.Err(); err != nil {
