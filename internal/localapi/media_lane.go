@@ -298,8 +298,10 @@ func (reg *Registry) serveMediaFile(w http.ResponseWriter, r *http.Request, shot
 		return
 	}
 	if !ok {
-		// A queued shot's own bytes (the instant render) — the shot row
-		// does not exist yet, but the queue does.
+		// No cached copy (never fetched online, evicted by the cap): the
+		// honest MISS — decline ownership so the request rides Lane C and
+		// the page's own error state decides (never a fake 404: the row
+		// exists server-side; the BYTES are simply not local).
 		notFound(w)
 		return
 	}
