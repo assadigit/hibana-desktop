@@ -2086,3 +2086,54 @@ FA pass (the real SetLanguage → dir=rtl + the FA labels + the REAL data)
 and the dark pass (the real SetTheme → claude-dark) run inside the media
 probe's round — the S24 probe's own passes stand unchanged (its 38 checks
 re-ran green beside the media lane's arms in the same CI lane).
+
+## §29. The S26 release-gate facts (the sweep's own verdict list, the parity walk's stragglers, the gate's laws)
+
+### 29.1 THE GATE'S OWN SWEEP RUNNER (one head, one verdict list, ×2)
+
+scripts/ run under the sandbox (not committed to the repo — the gate's own
+tooling, kept with the session's scripts): PART A the sync-scenarios lane's
+whole set (S13+S14+S18+S20+S21+S23 batteries + the S25 media twin, scenario 9)
+· PART B all ten differential batteries · PART C the seven area probes as the
+CI probe lane runs them (S10 online, S18 airplane, S19 todo, S21 todoair,
+S22 notes, S24 sparks, S25 media — each with its own env gate exported) ·
+PART D the island probe fleet + the media standalone ×2. The run#1 lesson:
+a skipped probe exits 0 with `--- SKIP:` lines — the runner must grep for
+SKIP after every pass (an unexported env gate reads as green to `go test`
+itself; the CI lane never hit this because its workflow spells the env out).
+The verdict list + timeline live under /tmp/s26-sweep/run*/; the ×2 rule is
+two full consecutive ALL-GREEN runs.
+
+### 29.2 THE PARITY WALK'S FINAL LEDGER (R3)
+
+249 Done · 17 n/a (server-side rows — never app surfaces) · 1 Partly (D3:
+the existing sections all Done, the Hotkeys section waits for S27-S28 by
+the plan's own tier) · 1 Not started (D5 hotkeys — S27/S28's own package).
+The three named stragglers were ALREADY ticked with their sessions' evidence
+(decision 66's row at S18; the gallery GET /api/media row at S10 with the
+S25 cache-lane reclassification; the links list's Lane C class at S24) —
+the honest greys the walk found were the STALE ones: D2/D6 (shipped at
+S14/S18 without their tick), the AUTH pair, GET /api/sync/changes, and 15
+n/a rows still reading "Not started". All re-ticked with evidence.
+
+### 29.3 DECISION 107 — THE projects/reorder ROW RETIRED (the S18 grey closed)
+
+S18 left POST /api/projects/reorder grey ("the island's board never calls
+it — the projects PAGE's own drag surface"). R3 executes the decision-66
+precedent: the row reclassifies ONLINE (a Lane D row's action through the
+real gateway chain — probe-online:projects already drives the drag), the
+OFFLINE class was wrong (a projects-list row is not a bundled-page surface;
+the mirror carries no folders drag surface), and the outbox's project.reorder
+routing stays ahead of the handler BY DESIGN (never enqueued — no local
+write path exists for it). Mode counts: OFFLINE 121 · ONLINE 96.
+
+### 29.4 THE GATE'S OWN LAWS (re-stated for the merge ritual)
+
+(a) NEVER merge red — every lane green at the EXACT head being merged (the
+sweep runs at the head, then the merge commit itself is docs-only above it;
+the CI lanes run at the merged head and the C4 checkpoint confirms). (b) The
+release tag lands on the merged main (the tag lane's trigger is the tag; the
+autorelease cuts it on the merge push). (c) The notes carry BOTH versions —
+the desktop semver + the island pin (WEB_REF/WEB_VERSION in lockstep, the
+DT-1 twins law). (d) The merge is the ONE exception to the full-port law:
+after it, the next sessions' work happens on full-port as before.

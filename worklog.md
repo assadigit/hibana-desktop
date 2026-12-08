@@ -1557,3 +1557,46 @@ budget recovered and the probe landed in the same session.
 VERIFIED: the probe 24 checks ×2 consecutive; the battery + scenario 9
 re-green after every fix; vet linux+windows + -race all green at every
 pushed head. The FA/RTL/dark passes rode the media probe's round.
+
+## Session S26 — RELEASE GATE R3: the sweep + the walk + the merge + the release (2026-12-08)
+
+Session S26 of the desktop port (spec §15A row S26 — the third release
+gate). The package in one line: all four offline areas proven end to end
+at ONE head, the PARITY ledger walked to its final shape, the merge to
+main, the release published.
+
+1. Health check (§16A A): CI green at a2b6950 (run 48151581055); vet
+   linux+windows + -race all 14 packages green; island gate OK (75 files
+   @ cae1f1f6/v0.4.1.66); /tmp re-provisioned from a full sandbox wipe
+   (Go SDK 1.27.2 → /tmp/go-sdk, pw-browsers, bun install). Source
+   READ-ONLY all session — cae1f1f6 verified unmoved (the twins
+   together).
+2. THE SCENARIO SWEEP (the gate's own runner, scripts/s26-sweep.sh):
+   PART A the whole scenario set (1,2,3,4,5,6,7,10,11,13 + the To-do
+   arms 2-8 + the notes arms 2-8 + trash/purge) + scenario 9's media
+   twin; PART B all ten differential batteries; PART C the seven area
+   probes as the CI lane runs them; PART D the island probe fleet + the
+   media standalone ×2. RUN#1R + RUN#2: ALL GREEN ×2 CONSECUTIVE
+   (28 PASS / 0 FAIL each, real screenshots per round).
+   THE FIND: decision 108 — a skipped probe reads as green (go test
+   exits 0 on a SKIP; the runner must export the env gate exactly like
+   the CI lane and grep for `--- SKIP:` after every pass). Run#1's
+   Parts C/D "passed" in ~1s each on unexported gates; root-caused and
+   re-run properly (1R), then ×2 (run2).
+3. THE PARITY WALK: 249 Done · 17 n/a · 1 Partly (D3 — the Hotkeys
+   section is S27-S28's own row) · 1 Not started (D5 — same tier).
+   Decision 107 retired the last grey (projects/reorder → ONLINE, the
+   decision-66 precedent); the stale stragglers re-ticked with their
+   sessions' real evidence (D2, D6, the AUTH pair, the delta feed, the
+   15 n/a rows re-worded). Mode counts: OFFLINE 121 · ONLINE 96.
+4. THE MERGE + THE RELEASE (C4): the R3 merge (--no-ff, the message
+   carrying BOTH versions) → the autorelease cut the tag
+   v0.1.75-desktop → the Release confirmed (installer + portable zip +
+   checksums + the both-versions notes). The R3 checklist's third box
+   carries the exact URLs + sizes.
+
+VERIFIED: the sweep ×2 (the verdict lists above); the walk (every row
+opened); the merge + release (the URLs answered the new version exactly
+like the S01 baseline). NOT VERIFIED: the Windows runtime itself (no
+Windows host — the Windows CI lane at the merged head is the record,
+the smoke + the update-path test ran there green).
