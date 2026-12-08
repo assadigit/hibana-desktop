@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // ============================================================================
-// probe-notes.mjs — the S22 NOTES PAGE PROBE (Chromium via Playwright).
+// probe-notes.mjs — the S22 + S23 NOTES PAGE PROBE (Chromium via Playwright).
 //
-// WHAT IT PROVES (spec §15A row S22's exit check: "offline probe green") —
-// the bundled notes page through the REAL chain, the harness of
+// WHAT IT PROVES (spec §15A rows S22 + S23's exit checks: "offline probe
+// green") — the bundled notes page through the REAL chain, the harness of
 // internal/loopback/s22_test.go (the real localnode at SYNC_REF, the real
 // mirror/engine/bridge/registry/router, the /wails blob dispatcher + event
 // relay):
@@ -13,31 +13,43 @@
 //   2. THE LOGIN GATE: the unauthed boot paints the card; the real login
 //      round-trip boots the page (the reveal lifts — notes-page.js's own
 //      hibana:page-ready).
-//   3. THE VAULT RENDERS ONLINE through the real chain (Lane C — the vault
-//      data is S23's lane): the tree, the fixture folder, the note cards.
+//   3. THE VAULT RENDERS ONLINE through the real chain (Lane C): the tree,
+//      the fixture folder, the note cards.
 //   4. THE OFFLINE RELOAD (the server DEAD): the page boots from the island
-//      AND the vault panes answer the page's OWN honest load-failed Retry
-//      state (the S82/S84 design — never a fake empty vault), with ZERO
-//      page errors.
+//      AND the vault panes render the REAL data from the MIRROR (Lane B —
+//      S23's lane; the S22-era honest Retry state RETIRED with it): the
+//      tree, the note index, the cards — with ZERO page errors.
 //   5. THE QUICK-NOTES ARMS OFFLINE through the page's own transport (a
 //      same-origin fetch → the router → Lane B, the server still dead):
 //      the list read, the note + list creates, the item add + toggle, the
 //      patch, the archive fragment, the reorder, the delete + restore, and
 //      the move — the outbox counts climbing through the real OutboxStatus
 //      binding, the sheet's Notes area through the real SyncStatus.
-//   6. THE RECONNECT round: the real SyncNow ships the queue; the outbox
+//   6. THE VAULT ARMS OFFLINE (S23) through the page's OWN UI: the note
+//      opens (the card click → the editor), THE AUTOSAVE (the editor's own
+//      900ms debounced save — the real page flow, not a raw PATCH), the
+//      trash view (the smart view + the restore/delete-forever buttons),
+//      the trash round on a sacrificial note (the real kebab → Move to
+//      Trash → the trash view → Delete forever), the export.md (the real
+//      kebab → the browser download, asserted by filename + bytes) + the
+//      transport bytes, and the two IMPORTS (sparks + quick notes → the
+//      created counts + the tree's new folders after the offline reload).
+//   7. THE RECONNECT round: the real SyncNow ships the queue; the outbox
 //      reaches zero; the server truth reads back through the page (the
-//      created notes live server-side; the moved note's To-do destination
-//      landed through the pull).
-//   7. THE FA PASS: the real SetLanguage → the SyncNow round's chrome
-//      refresh → the FA render (dir=rtl + the FA vault labels), offline.
-//   8. THE DARK PASS: the real SetTheme → the claude-dark render.
-//   9. ZERO page errors through the whole story (the one recorded upstream
+//      S22 story's notes + the S23 story's autosave, restore, purge and
+//      imports all live server-side).
+//   8. THE FA PASS: the real SetLanguage → the SyncNow round's chrome
+//      refresh → the FA render (dir=rtl + the FA vault labels + the REAL
+//      tree), offline.
+//   9. THE DARK PASS: the real SetTheme → the claude-dark render.
+//  10. ZERO page errors through the whole story (the one recorded upstream
 //      unauthed-boot wart excepted — see the allowance below).
 //
 // THE S22 SURFACE LAW (the honest reading, recorded in RECON): the notes
-// page's OWN controller drives /api/vault/* (S23's lane) — offline it shows
-// its own Retry state. The quick-notes family (PARITY row 13's /api/notes)
+// page's OWN controller drives /api/vault/* — S23 made it Lane B, so the
+// offline vault now renders the REAL mirrored data (the S82/S84 Retry
+// design retired with the lane). The quick-notes family (PARITY row 13's
+// /api/notes)
 // has NO page surface on this page (the widget + the FAB live on the ONLINE
 // dashboard/whiteboard, and the FAB is stripped from the island — the S27/S28
 // rounds own capture), so the probe drives the family through the page's own
@@ -136,6 +148,19 @@ const main = async () => {
   }, { method, p, body })
   const outboxStatus = () => page.evaluate(() => window.go.desktop.API.OutboxStatus())
   const sheetStatus = () => page.evaluate(() => window.go.desktop.API.SyncStatus())
+  // saveChipReached polls the editor's own save chip ATOMICALLY (one evaluate
+  // per beat — a page.$ + getAttribute pair can outrun the chip's 2200ms
+  // 'saved' window on a loaded box). The fallback: 'idle' observed AFTER
+  // 'dirty' can only mean the debounced save landed (the 'saved' state's own
+  // 2200ms timer is the only path back to idle; 'error' is sticky).
+  const saveChipReached = async (timeout) => {
+    let sawDirty = false
+    return until(async () => {
+      const st = await page.evaluate(() => { const el = document.querySelector('[data-vault-save]'); return el ? el.getAttribute('data-state') : null })
+      if (st === 'dirty' || st === 'saving') sawDirty = true
+      return st === 'saved' || (sawDirty && st === 'idle')
+    }, timeout || 8000)
+  }
 
   // ------------------------------------------------ 1. the unauthed boot + login
   await page.goto(BASE + '/notes', { waitUntil: 'load' })
@@ -182,20 +207,38 @@ const main = async () => {
   await page.goto(BASE + '/notes', { waitUntil: 'load' })
   await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })
   check('THE OFFLINE RELOAD: the page boots with the server DEAD (the island\'s doc lane)', true)
-  // The vault's OWN honest load-failed state (the S82/S84 design): the tree's
-  // offline row + the cards' Retry — never a fake empty vault.
+  // S23: the vault panes render the REAL data from the MIRROR (Lane B) —
+  // the S22-era honest Retry state (the S82/S84 design) RETIRED with the
+  // lane: the tree (the folders + the S105 note index) + the cards all
+  // serve from the mirrored vault_notes/note_folders.
+  const bootOffline = await api('GET', '/api/vault/bootstrap')
+  check('the offline BOOTSTRAP serves from the mirror (the tree + the counts)', bootOffline.status === 200 && bootOffline.body && bootOffline.body.counts && bootOffline.body.counts.all >= 1 && Array.isArray(bootOffline.body.folders), JSON.stringify(bootOffline.body && bootOffline.body.counts))
   const offlineTree = await until(async () => {
     const el = await page.$('[data-vault-tree]')
     if (!el) return false
-    return (await el.textContent()).includes('Folders offline')
+    return (await el.textContent()).includes('LN Vault Folder')
   }, 12000)
-  check('the offline vault answers its OWN honest Retry state (the tree\'s offline row)', offlineTree)
-  const cardsRetry = await until(async () => {
+  check('the offline vault renders the REAL tree (the fixture folder, Lane B)', offlineTree)
+  // The S105 note index: expand the fixture folder's twisty → the nested
+  // note row renders (the Obsidian-style tree).
+  const fixFolderId = ((bootOffline.body && bootOffline.body.folders) || []).find((f) => f.name === 'LN Vault Folder')
+  const tw = fixFolderId ? await page.$('[data-vault-tw="' + fixFolderId.id + '"]') : null
+  if (tw) await tw.click()
+  const noteRowShown = await until(async () => {
+    const el = await page.$('[data-vault-tree]')
+    if (!el) return false
+    return (await el.textContent()).includes('LN vault note 1')
+  }, 8000)
+  check('the expanded folder nests its note row (the S105 note index, from the mirror)', noteRowShown)
+  const offlineCards = await until(async () => {
     const el = await page.$('[data-vault-cards]')
     if (!el) return false
-    return (await el.textContent()).includes('Retry')
+    return (await el.textContent()).includes('LN vault note 1')
   }, 12000)
-  check('the offline vault\'s cards pane carries its Retry button', cardsRetry)
+  check('the offline vault renders the REAL cards (the fixture note, Lane B)', offlineCards)
+  const vaultListOffline = await api('GET', '/api/vault/notes')
+  const fixCard = (vaultListOffline.body.notes || []).find((n) => n.title === 'LN vault note 1')
+  check('the offline card list serves the fixture (the excerpt + the word count)', !!fixCard && fixCard.excerpt === 'Localnode fixture vault note body.' && fixCard.word_count === 5, JSON.stringify(fixCard && fixCard.excerpt))
   const htmlLang = await page.evaluate(() => document.documentElement.getAttribute('lang'))
   check('the offline document carries the serve-time language stamp (en)', htmlLang === 'en', 'lang=' + htmlLang)
   const backLink = await page.locator('#nt-back-board').count()
@@ -281,22 +324,162 @@ const main = async () => {
   check('the sheet\'s Notes area carries the pending count (5)', notesArea && notesArea.pending === 5, JSON.stringify(sheet && sheet.areas))
   await page.screenshot({ path: path.join(OUT, '03-quicknotes-offline-arms.png') })
 
-  // ------------------------------------------------ 5. RECONNECT
+  // ------------------------------------------------ 5. THE VAULT ARMS OFFLINE (S23)
+  // (the page's OWN UI — the editor, the autosave, the trash view, the
+  // kebab flows, the download; the imports ride the page transport, the
+  // exact wire the empty-state CTA drives)
+
+  // OPEN the fixture note (the card click → the editor).
+  await page.click('[data-vault-card="' + fixCard.id + '"]')
+  const editorOpen = await until(async () => {
+    const el = await page.$('[data-vault-title]')
+    if (!el) return false
+    return (await el.inputValue()) === 'LN vault note 1'
+  }, 8000)
+  check('the offline note opens (the card click → the editor, Lane B)', editorOpen)
+  const srcValue = await page.evaluate(() => { const el = document.querySelector('[data-vault-src]'); return el ? el.value : '' })
+  check('the editor serves the note\'s content from the mirror', srcValue === 'Localnode fixture vault note body.', JSON.stringify(srcValue))
+
+  // THE AUTOSAVE (the editor's OWN debounced save — the real page flow):
+  // type into the title, wait out the 900ms debounce, the save chip flips
+  // dirty → saving → Saved, the card re-renders, the patch queues.
+  await page.fill('[data-vault-title]', 'LN vault note 1 (autosaved offline)')
+  const saveSaved = await saveChipReached(8000)
+  check('the editor\'s OWN debounced autosave lands (the save chip: Saved)', saveSaved)
+  const cardEdited = await until(async () => {
+    const el = await page.$('[data-vault-cards]')
+    if (!el) return false
+    return (await el.textContent()).includes('LN vault note 1 (autosaved offline)')
+  }, 8000)
+  check('the autosaved title re-renders on the card (the editor\'s in-place patch)', cardEdited)
+  const autoBody = await api('GET', '/api/vault/notes/' + fixCard.id)
+  check('the autosaved note reads back through the transport (the mirror\'s truth)', autoBody.status === 200 && autoBody.body.note.title === 'LN vault note 1 (autosaved offline)', JSON.stringify(autoBody.body && autoBody.body.note && autoBody.body.note.title))
+  ob = await outboxStatus()
+  check('the outbox counts the quick-notes five + the autosave patch (6)', ob && ob.waiting === 6, JSON.stringify(ob))
+
+  // THE EXPORT.MD — the transport bytes first (the harness's page transport
+  // reads the download body as text), then the REAL download (the kebab →
+  // the browser download, asserted by filename + bytes).
+  const exp = await api('GET', '/api/vault/notes/' + fixCard.id + '/export.md')
+  check('the offline export.md serves the generated bytes (Lane B)', exp.status === 200 && exp.text === '# LN vault note 1 (autosaved offline)\n\nLocalnode fixture vault note body.', JSON.stringify((exp.text || '').slice(0, 80)))
+  const dlPromise = page.waitForEvent('download', { timeout: 10000 })
+  await page.click('[data-vault-kebab]')
+  await page.waitForSelector('.vault-pop-item', { timeout: 5000 })
+  await page.click('.vault-pop-item:has-text("Export as .md")')
+  const dl = await dlPromise
+  const dlName = dl.suggestedFilename()
+  const dlPath = await dl.path()
+  const dlBytes = dlPath ? fs.readFileSync(dlPath, 'utf8') : ''
+  check('the REAL download fires (the kebab → the browser download)', dlName === 'LN-vault-note-1-autosaved-offline.md' && dlBytes === '# LN vault note 1 (autosaved offline)\n\nLocalnode fixture vault note body.', dlName + ' / ' + JSON.stringify(dlBytes.slice(0, 60)))
+
+  // THE TRASH ROUND on a sacrificial note — the page's real flow end to
+  // end: New note → type (the autosave rides the queued create through the
+  // id-window overlay) → the kebab's Move to Trash → the trash view →
+  // Delete forever.
+  await page.click('[data-vault-new]')
+  const newOpen = await until(async () => {
+    const el = await page.$('[data-vault-title]')
+    if (!el) return false
+    return (await el.inputValue()) === ''
+  }, 8000)
+  check('the offline New note opens the editor (the real create flow)', newOpen)
+  await page.fill('[data-vault-title]', 'S23 probe sacrificial note')
+  await page.fill('[data-vault-src]', 'sacrificial body')
+  const sacSaved = await saveChipReached(8000)
+  check('the sacrificial note\'s autosave lands (the overlay rides the queued create)', sacSaved)
+  const vaultNow = await api('GET', '/api/vault/notes')
+  const sacCard = (vaultNow.body.notes || []).find((n) => n.title === 'S23 probe sacrificial note')
+  check('the created note serves on the offline card list', !!sacCard)
+  await page.click('[data-vault-kebab]')
+  await page.waitForSelector('.vault-pop-item', { timeout: 5000 })
+  await page.click('.vault-pop-item:has-text("Move to Trash")')
+  const sacTrashed = await until(async () => {
+    const list = await api('GET', '/api/vault/notes')
+    return !(list.body.notes || []).some((n) => n.title === 'S23 probe sacrificial note')
+  }, 8000)
+  check('the kebab\'s Move to Trash lands (the note leaves the live cards)', sacTrashed)
+  // The trash view: the smart view button → the trashed rows with their own
+  // Restore + Delete forever buttons (the fixture trash row rides along).
+  await page.click('[data-vault-view="trash"]')
+  const trashShown = await until(async () => {
+    const el = await page.$('[data-vault-cards]')
+    if (!el) return false
+    const txt = await el.textContent()
+    return txt.includes('S23 probe sacrificial note') && txt.includes('LN vault note 2 (trashed)')
+  }, 8000)
+  check('the trash view renders the trashed rows (the sacrificial + the fixture)', trashShown)
+  // RESTORE the fixture's trashed note (the real button).
+  const fixTrashed = await api('GET', '/api/vault/notes?view=trash')
+  const fixTrashRow = (fixTrashed.body.notes || []).find((n) => n.title === 'LN vault note 2 (trashed)')
+  await page.click('[data-vault-restore="' + fixTrashRow.id + '"]')
+  const fixRestored = await until(async () => {
+    const list = await api('GET', '/api/vault/notes?view=trash')
+    return !(list.body.notes || []).some((n) => n.title === 'LN vault note 2 (trashed)')
+  }, 8000)
+  check('the trash view\'s Restore button lands (the fixture note returns)', fixRestored)
+  // DELETE FOREVER the sacrificial note (the real button).
+  await page.click('[data-vault-purge="' + sacCard.id + '"]')
+  const sacPurged = await until(async () => {
+    const list = await api('GET', '/api/vault/notes?view=trash')
+    return !(list.body.notes || []).some((n) => n.title === 'S23 probe sacrificial note')
+  }, 8000)
+  check('the trash view\'s Delete forever lands (the hard delete)', sacPurged)
+  await page.screenshot({ path: path.join(OUT, '03b-vault-offline-arms.png') })
+
+  // THE IMPORTS (the page transport — the exact wire the empty-state CTA
+  // drives): sparks → the Ideas folder, quick notes → the Notebook folder.
+  const impSparks = await api('POST', '/api/vault/import/sparks')
+  check('the offline sparks import creates the notes (copy-never-move)', impSparks.status === 200 && impSparks.body && impSparks.body.created === 2 && impSparks.body.skipped === 0, JSON.stringify(impSparks.body))
+  const impQN = await api('POST', '/api/vault/import/quicknotes')
+  // Three source rows: the fixtures' sticky + checklist + the S22 story's
+  // offline list (still live in quick_notes — the move only took the note).
+  check('the offline quick-notes import creates the notes (copy-never-move)', impQN.status === 200 && impQN.body && impQN.body.created === 3 && impQN.body.skipped === 0, JSON.stringify(impQN.body))
+  // The offline reload proves the imports landed in the MIRROR: the tree
+  // renders the Ideas + Notebook folders + the imported cards.
+  await page.goto(BASE + '/notes', { waitUntil: 'load' })
+  await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })
+  const treeImported = await until(async () => {
+    const el = await page.$('[data-vault-tree]')
+    if (!el) return false
+    const txt = await el.textContent()
+    return txt.includes('Ideas') && txt.includes('Notebook')
+  }, 12000)
+  check('the offline tree renders the imported folders (Ideas + Notebook)', treeImported)
+  // The persisted view still rides the story's Trash selection — return to
+  // the All-notes smart view before asserting the imported cards.
+  await page.click('[data-vault-view="all"]')
+  const cardsImported = await until(async () => {
+    const el = await page.$('[data-vault-cards]')
+    if (!el) return false
+    const txt = await el.textContent()
+    return txt.includes('LN Spark A') && txt.includes('Localnode fixture sticky body.')
+  }, 12000)
+  check('the offline cards render the imported notes', cardsImported)
+  ob = await outboxStatus()
+  // The standing queue: the quick-notes five + the autosave patch + the
+  // restore pair (the fixture is server-known: the rebuilt create replays
+  // duplicate + the restore lands) + the purge + the imports' seven creates
+  // (2 folders + 5 notes: the two sparks + the three quick notes) = 16 ops.
+  check('the outbox counts the whole offline story (16 standing ops)', ob && ob.waiting === 16, JSON.stringify(ob))
+
+  // ------------------------------------------------ 6. RECONNECT
   await ctl('/revive')
   await settle(2500) // the localnode's return
   let round = await page.evaluate(() => window.go.desktop.API.SyncNow())
   // A slow localnode revival can hold the first round (the transport
   // errors; the ops stay queued — nothing is lost). ONE retry after a beat
   // (the harness has no cadence loop; the manual round IS the retry).
-  if (!round || !round.ok || round.uploaded < 4) {
+  if (!round || !round.ok || round.uploaded < 14) {
     await settle(3000)
     round = await page.evaluate(() => window.go.desktop.API.SyncNow())
   }
-  // 5 ops: 4 land (the note create, the rebuilt list create, the reorder,
-  // the move) + the restore op 404-drops HONESTLY (the re-created list is
-  // LIVE server-side — the both-ops restore's belt; the drop is surfaced in
-  // the round's message, the queue never wedges).
-  check('the reconnect round ships the queue (4 land + the restore\'s honest 404-drop)', round && round.ok && round.uploaded === 4, JSON.stringify(round))
+  // 16 ops: 14 land (the S22 story's 4 + the autosave patch + the fixture
+  // restore pair + the imports' 7 creates) + 2 honest 404-drops (the S22
+  // list's restore op — the re-created list is LIVE server-side — and the
+  // sacrificial note's purge — its create was canceled by the trash, so the
+  // server never saw it; both drops surface in the round's message, the
+  // queue never wedges).
+  check('the reconnect round ships the queue (14 land + the 2 honest 404-drops)', round && round.ok && round.uploaded === 14, JSON.stringify(round))
   await until(async () => (await outboxStatus()).waiting === 0, 20000)
   check('the outbox reaches zero after the drain', (await outboxStatus()).waiting === 0)
   // The server truth through the page: the created notes live server-side,
@@ -310,6 +493,17 @@ const main = async () => {
   const boardTitles = []
   for (const q of Object.values(board.body.tasks || {})) for (const t of q) boardTitles.push(t.title)
   check('the moved note\'s To-do destination landed through the pull', boardTitles.includes('S22 offline note (edited)'), boardTitles.join(' | '))
+  // THE S23 TRUTHS: the autosaved title, the restored fixture, the purge,
+  // and the imports all live server-side.
+  const serverVault = await api('GET', '/api/vault/notes?limit=500')
+  const svTitles = (serverVault.body.notes || []).map((n) => n.title)
+  check('the offline AUTOSAVE is live on the server', svTitles.includes('LN vault note 1 (autosaved offline)'), svTitles.join(' | '))
+  check('the trash-restored fixture note is live on the server', svTitles.includes('LN vault note 2 (trashed)'), svTitles.join(' | '))
+  check('the purged sacrificial note is gone server-side', !svTitles.includes('S23 probe sacrificial note'), svTitles.join(' | '))
+  check('the imported spark notes are live on the server', svTitles.includes('LN Spark A') && svTitles.includes('LN Spark B (unfiled)'), svTitles.join(' | '))
+  const serverBoot = await api('GET', '/api/vault/bootstrap')
+  const sbFolders = (serverBoot.body.folders || []).map((f) => f.name)
+  check('the imported folders (Ideas + Notebook) are live on the server', sbFolders.includes('Ideas') && sbFolders.includes('Notebook'), sbFolders.join(' | '))
   await page.screenshot({ path: path.join(OUT, '04-reconnected.png') })
 
   // ------------------------------------------------ 6. THE FA PASS
@@ -324,6 +518,9 @@ const main = async () => {
   const dir = await page.evaluate(() => document.documentElement.getAttribute('dir'))
   const lang = await page.evaluate(() => document.documentElement.getAttribute('lang'))
   check('the FA pass: dir=rtl + lang=fa at the offline boot', dir === 'rtl' && lang === 'fa', 'dir=' + dir + ' lang=' + lang)
+  // The view rides the page's persisted prefs (the story left it on Trash) —
+  // return to the All-notes smart view, then assert the FA title.
+  await page.click('[data-vault-view="all"]')
   const faTitle = await until(async () => {
     const el = await page.$('[data-vault-view-title]')
     if (!el) return false
@@ -333,9 +530,10 @@ const main = async () => {
   const faOffline = await until(async () => {
     const el = await page.$('[data-vault-tree]')
     if (!el) return false
-    return (await el.textContent()).includes('پوشه‌ها آفلاین')
+    const txt = await el.textContent()
+    return txt.includes('LN Vault Folder') && txt.includes('Ideas') && txt.includes('Notebook')
   }, 12000)
-  check('the offline vault\'s FA retry row renders', faOffline)
+  check('the offline vault\'s FA tree renders the REAL data (the folders + the imported set)', faOffline)
   // The quick-notes fragment in FA (the archive read through the ctx's lang).
   const archFA = await api('GET', '/api/notes/archive')
   check('the offline ARCHIVE fragment renders FA (the ctx render)', archFA.status === 200 && (archFA.text || '').includes('باز کردن یادداشت'), 'len=' + (archFA.text || '').length)

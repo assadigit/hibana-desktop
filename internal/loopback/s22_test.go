@@ -1,11 +1,13 @@
 package loopback
 
-// s22_test.go — THE S22 NOTES PAGE PROBE HARNESS (spec §15A row S22's exit
-// check: "offline probe green"): the bundled notes page through the REAL
-// chain, with the server killed — the page boots from the island (Lane A),
-// the vault panes answer the page's own honest Retry state (the vault data
-// is S23's lane — it rides Lane C), the quick-notes family serves from the
-// MIRROR (Lane B) through the page's own transport, and the FA/RTL + dark
+// s22_test.go — THE S22 + S23 NOTES PAGE PROBE HARNESS (spec §15A rows S22 +
+// S23's exit checks: "offline probe green"): the bundled notes page through
+// the REAL chain, with the server killed — the page boots from the island
+// (Lane A), the vault panes render the REAL mirrored data (Lane B — S23's
+// lane; the S22-era honest Retry state retired with it), the quick-notes
+// family serves from the MIRROR (Lane B) through the page's own transport,
+// the S23 vault arms ride the page's OWN UI (the editor + the autosave +
+// the trash view + the kebab download + the imports), and the FA/RTL + dark
 // passes ride the real bindings.
 //
 // THE STACK (the s19 harness's own pieces — the leaner story): the real
