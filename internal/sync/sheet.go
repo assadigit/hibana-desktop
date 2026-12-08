@@ -191,8 +191,8 @@ type OutboxSnapshot struct {
 	// offline image queue rides a table of its own — the JSON outbox's
 	// counts alone would hide it; the probe + the sheet's quiet line read
 	// the one honest "queued work" truth).
-	Media  int          `json:"media"`
-	Cards  []OutboxCard `json:"cards"`
+	Media int          `json:"media"`
+	Cards []OutboxCard `json:"cards"`
 }
 
 // OutboxCards builds the snapshot (one listing read; the mapping is pure).
