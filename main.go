@@ -63,7 +63,7 @@ import (
 //      wails build -platform windows/amd64 -ldflags \
 //        "-s -w -X main.Version=0.1.4 -X main.WebRef=e6661c8"
 var (
-        Version = "0.1.75-dev"
+        Version = "0.1.76-dev"
         WebRef  = "unpinned"
 )
 
