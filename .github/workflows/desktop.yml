@@ -330,7 +330,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 45   # S18+S21: the S10 battery + two airplane E2E rounds + the To-do probe + two localnode boots
+    timeout-minutes: 50   # S18+S21+S22: the S10 battery + two airplane E2E rounds + the To-do + Notes probes + two localnode boots
     steps:
       - uses: actions/checkout@v7
 
@@ -450,6 +450,32 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # S22 (spec §15A row S22 + §14.4): THE NOTES PAGE PROBE — the bundled
+      # notes page through the real chain with the server killed: the login
+      # gate round-trip, the online vault render (Lane C — S23's lane), THE
+      # OFFLINE RELOAD (the island doc + the vault's own honest Retry state),
+      # THE QUICK-NOTES ARMS through the page's own transport (Lane B: the
+      # list read, the note/list creates, the items, the patch, the archive
+      # fragment, the reorder, the delete/restore — the moot-family corner's
+      # both-ops restore — and the move), the reconnect round, and the
+      # FA/RTL + dark passes. The same SYNC_REF server pin as the rounds
+      # above (decision 76 — the same clone serves every round).
+      - name: The S22 Notes page probe (Playwright through the real offline chain)
+        run: go test -run '^TestS22NotesProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_S22_PROBE: "1"
+          HIBANA_S22_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_S22_OUT: ${{ runner.temp }}/probe-notes-out
+
+      - name: The S22 Notes probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s22-notes-evidence
+          path: ${{ runner.temp }}/probe-notes-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Probe artifacts (results + screenshots)
         if: always()
         uses: actions/upload-artifact@v4
@@ -501,7 +527,7 @@ jobs:
       - name: The S13+S14+S18+S20 sync scenarios + the S15/S16/S17/S19/S20 differential batteries (4, 10, 11 — the drain; 1, 3, 5, 6, 7, 13 — the delta pull, conflicts, fallback; 2 — the S18 restart mid-way + the S20 To-do twin, the RequeueInflight sweep; the Lane B kanban reads + chrome vs the same server; the KANBAN WRITES live vs outbox+drain, the server state read back; the S17 REST FAMILIES live vs outbox+drain — sprints/strategies/categories/archives/screenshots/projects; the S19 TO-DO READS — the board + archive JSON, the focus + rename fragments byte-exact, EN + the FA arm; the S20 TO-DO WRITES — the task lifecycle + journal + quadrants + clears through the outbox+drain, the server state read back, the edit + updates fragments byte-exact EN/FA, scenarios 2+3 for the To-do; the S21 arms — scenarios 4-8 for the To-do (the kill-after-commit duplicate-safety, the same-field LWW rebase, delete-vs-edit + Restore/Discard, the tombstone propagation, THE RECURRENCE IDEMPOTENCE ROUND) + the S21 RECURRENCE PARITY battery (6 timezone arms, the resetDueRecurring port vs the real server))
         run: |
           go test -run '^TestS13SyncScenarios$|^TestS14SyncScenarios$|^TestS18SyncScenarios$|^TestS20TodoScenarios$|^TestS21TodoScenarios$' ./internal/sync -v -count=1 -timeout 15m
-          go test -run '^TestS15DifferentialKanban$|^TestS16DifferentialWrites$|^TestS17DifferentialRest$|^TestS19DifferentialTodo$|^TestS20DifferentialTodoWrites$|^TestS21RecurrenceParity$' ./internal/localapi -v -count=1 -timeout 20m
+          go test -run '^TestS15DifferentialKanban$|^TestS16DifferentialWrites$|^TestS17DifferentialRest$|^TestS19DifferentialTodo$|^TestS20DifferentialTodoWrites$|^TestS21RecurrenceParity$|^TestS22DifferentialNotesQuick$' ./internal/localapi -v -count=1 -timeout 20m
         env:
           HIBANA_S13_SCENARIOS: "1"
           HIBANA_S13_SRC: ${{ runner.temp }}/hibana-source

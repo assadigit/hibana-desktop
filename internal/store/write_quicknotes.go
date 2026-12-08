@@ -659,6 +659,26 @@ func (s *Store) DeleteQuickNote(ctx context.Context, userID, noteID, now string)
 // RestoreQuickNote is the POST /api/notes/:id/restore core
 // (restoreStickyCore, cores.ts:147): the changes-count verdict — only a
 // trashed row restores; anything else is not_found.
+//
+// THE BOTH-OPS RESTORE (the S22 probe's find — the moot-family corner): a
+// create → delete → restore ALL before any drain leaves the delete's
+// cancel-out having mooted the family (the create never reached the
+// server), so a bare restore op would drain to a 404 and the note would
+// ghost locally forever. The restore therefore ALSO re-enqueues a CREATE
+// (rebuilt from the mirror row, carrying the note's own id — the S05
+// idempotent-replay belt) whenever no quick_note.create is still queued for
+// the id. Every interleaving converges:
+//
+//	family moot (the cancel fired): the rebuilt create LANDS (the note is
+//	  reborn server-side, the item texts survive; a list's done flags reset
+//	  — the raw draft is not recoverable, recorded) and the restore op
+//	  404-drops (the note is live — the drop is the honest surfacing);
+//	server-known + trashed (the delete drained): the create REPLAYS
+//	  duplicate (the trashed row still exists — 200, stays trashed) and the
+//	  restore op UN-TRASHES it;
+//	create still queued: the queued create ships the note, the restore op
+//	  follows in FIFO and un-trashes nothing (404-drop) — or un-trashes
+//	  when a delete op sits between them.
 func (s *Store) RestoreQuickNote(ctx context.Context, userID, noteID, now string) (SdWriteResult, error) {
 	s.writeMu.Lock()
 	defer s.writeMu.Unlock()
@@ -676,6 +696,56 @@ func (s *Store) RestoreQuickNote(ctx context.Context, userID, noteID, now string
 	n, _ := res.RowsAffected()
 	if n == 0 {
 		return SdWriteResult{OK: false, Code: WriteNotFound}, nil
+	}
+	// The both-ops belt: re-enqueue the create when none is queued.
+	if _, queued, qerr := queuedQuickNoteCreateTx(ctx, tx, noteID); qerr != nil {
+		return SdWriteResult{}, qerr
+	} else if !queued {
+		var row struct {
+			Kind      string
+			Title     string
+			Content   string
+			ProjectID sql.NullString
+			Color     string
+			NoteDate  sql.NullString
+			Sticky    int64
+		}
+		if serr := tx.QueryRowContext(ctx,
+			`SELECT kind, title, content, project_id, color, note_date, sticky FROM quick_notes WHERE id = ? AND user_id = ?`,
+			noteID, userID).Scan(&row.Kind, &row.Title, &row.Content, &row.ProjectID, &row.Color, &row.NoteDate, &row.Sticky); serr != nil {
+			return SdWriteResult{}, serr
+		}
+		in := QnCreateInput{ID: noteID, Kind: row.Kind, Title: row.Title, Content: row.Content, Sticky: row.Sticky == 1}
+		if row.ProjectID.Valid {
+			v := row.ProjectID.String
+			in.ProjectID = &v
+		}
+		if row.Color != "" {
+			v := row.Color
+			in.Color = &v
+		}
+		if row.NoteDate.Valid {
+			v := row.NoteDate.String
+			in.NoteDate = &v
+		}
+		if row.Kind == "list" {
+			// The create route splits content by lines and mints its own
+			// item ids — the stored items JSON must ride as the re-joined
+			// TEXTS (the done flags reset; the raw draft is not recoverable
+			// — the recorded corner's cost).
+			var lines []string
+			for _, it := range qnParseItems(row.Content) {
+				lines = append(lines, it.T)
+			}
+			in.Content = strings.Join(lines, "\n")
+		}
+		cop := OutboxOp{Op: "POST", Entity: "quick_note.create", EntityID: noteID, ClientID: noteID, Payload: qnCreatePayload(in, noteID, row.Content)}
+		if verr := validateEnqueue(cop, "quick_note", "create"); verr != nil {
+			return SdWriteResult{}, verr
+		}
+		if ierr := insertOutboxTx(ctx, tx, cop); ierr != nil {
+			return SdWriteResult{}, ierr
+		}
 	}
 	op := OutboxOp{Op: "POST", Entity: "quick_note.restore", EntityID: noteID}
 	if err := insertOutboxTx(ctx, tx, op); err != nil {
