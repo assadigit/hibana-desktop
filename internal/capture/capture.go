@@ -213,3 +213,16 @@ func SizeMeta(s Size) string {
 // wails' own bridge rides, but carrying only this one word, never the
 // wails runtime itself).
 const CloseMessage = "capture:close"
+
+// Shell is the native capture window seam: Open shows the window on a
+// target from any goroutine (the hotkey handler); Stop ends the window
+// thread (the app shutdown path). The Windows build returns the real
+// native shell; every other build returns nil (the desktop app is
+// Windows-only — the Linux builds are the test ladder).
+type Shell interface {
+	// Run creates the hidden window + its WebView2 and pumps the message
+	// loop until Stop (call in a goroutine).
+	Run() error
+	Open(t Target, k Kind)
+	Stop()
+}

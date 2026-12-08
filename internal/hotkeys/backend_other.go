@@ -27,3 +27,10 @@ func (s *StubBackend) Unregister(id int) {}
 
 // SetDispatch is a no-op (nothing will ever dispatch).
 func (s *StubBackend) SetDispatch(fn func(id int)) {}
+
+// Stop is a no-op (no loop was ever started).
+func (s *StubBackend) Stop() {}
+
+// Run is the honest no-loop: it blocks never (nothing registers off
+// Windows), and answers the loop's own exit shape.
+func (s *StubBackend) Run() error { return fmt.Errorf("hotkeys: no RegisterHotKey loop off Windows") }
