@@ -1854,7 +1854,23 @@ view selection rides localStorage — a probe that leaves the view on Trash
 must return to the All-notes smart view before asserting list surfaces
 after a reload (two checks caught it). (c) THE S105 NOTE INDEX renders
 nested note rows only under EXPANDED folders — the tree check clicks the
-twisty first.
+twisty first. (d) THE POST-SYNC-RELOAD RACE (the follow-up health-check
+session's CI find — a LAW for every probe step that follows a sync-sheet
+close): a round whose drain PULLED rows arms the pulled-boards reload
+verdict (out.pulled>0), and the sheet's ANY close (the Done button, Esc,
+the S233 corner ✕ — the dialog's close event listener) honors it with
+location.reload(); an evaluate fired right after the close dies with
+'Execution context was destroyed' when it races that navigation
+teardown. The S18 airplane probe's FA-pass SetLanguage hit it once, at the
+S23 final head (a 40ms window; the same app code passed the airplane
+step at every S23 milestone head M1-M3 — a rare timing race, not a
+regression; the app behaves BY DESIGN — desktop-sync.js's
+close listener is the S233 reflex itself). The fix is the file's own
+#db-sync-done tolerance pattern WITH verification: RETRY the evaluate on
+the settled page (SetLanguage is idempotent — a re-flip on the fresh
+document is a no-op), never swallow (the destroyed context may have
+dropped the call entirely); the following goto + dir=rtl check stays the
+flip's own end-to-end proof.
 
 ### 26.9 THE TEXT-CLASS PORTS (one definition, the store side)
 

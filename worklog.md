@@ -31,6 +31,29 @@ checksum gate 69 files @ cae1f1f6; hibana-source main verified unmoved
 (READ-ONLY all session). CI at the pushed head (the probe lane renamed
 S22+S23 + the sync-scenarios + localapi lanes grown the S23 tests).
 
+ADDENDUM (the follow-up health-check session, same day): the close-out's
+CI line did not survive contact with the first FULL run — `f193d69`'s
+probe lane ran RED (the S18 airplane E2E's FA-pass SetLanguage evaluate
+racing the S233 post-sync reload the corner ✕ close fires when a
+Retry-land drain pulled rows; the airplane step also blocked the
+S19/S21/S22+S23 probe steps, so the notes probe never ran at that head —
+the build + localnode + sync-scenarios lanes were green). Root-caused
+(desktop-sync.js's close listener honors the pulled-boards verdict BY
+DESIGN; the PROBE raced it — a 40ms window; the same app code passed
+the airplane step at every S23 milestone head M1-M3, so a rare timing
+race, not a regression) and fixed
+in `a49055b`: the evaluate RETRIES on the settled page (SetLanguage is
+idempotent; the goto's dir=rtl check stays the flip's proof — the
+#db-sync-done tolerance pattern with verification, RECON §26.8 (d));
+GREEN ×2 CONSECUTIVELY locally (35 checks, 65.0s + 64.0s). The
+follow-up session re-verified at `a49055b`: vet linux+windows, `go test
+-race ./...` all 14 packages, the island checksum gate (69 files @
+cae1f1f6), the S23 exit checks fresh (TestS23NotesScenarios PASS +
+TestS23DifferentialNotesVault PASS vs the real localnode at SYNC_REF),
+hibana-source main still unmoved at cae1f1f6, and CI green on the pushed
+head. The honest intermediate-head CI history (the expected Retry-arm
+churn at M1-M3, the YAML colon at M4) is recorded in the S23 ledger row.
+
 ---
 
 # Worklog S22 — the quick/sticky notes lane (2026-12-08)
