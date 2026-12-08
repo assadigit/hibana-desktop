@@ -362,6 +362,19 @@ const JS_FILES = [
   'js/i18n-fa.js',         // v113 (the S19 re-pin @ cae1f1f6 — the FA twin of the auth.recover* family) — the LAZY FA dictionary (i18n.js's injector) + the sync.* FA labels + the UI-redesign FA keys + db.view.* FA (S238) + the S242-S247 feature keys + the st.* strategies keys + S258's st.filteredBy/st.filterReset + db.moveTo/db.movedTo + the evergreen/invites/v1-MCP FA keys + the MCP v2 Phase-4 FA keys (the verb-matrix + Activity + undo families, written Persian, parity) + the auth.recover* FA pair
   'js/image-resize.js',    // v1 — the LAZY ≤1600px WebP prepare pass (devboard.js:307-319)
   'vendor/jalaali.min.js', // Jalali dates for FA (devboard.js calOf)
+  // S22 (the Notes part-1 embed — spec §15A row S22): the notes page's own
+  // files. notes-page.js is the vault controller — a fetch()-driven rich
+  // client (its own api() helper at notes-page.js:231 — a native Response
+  // contract, the sadhana-page.js class), so it needs ZERO seam patches:
+  // a same-origin fetch reaches the ROUTER since S17b. It MOUNTS through
+  // window.__hibanaPage (the shim's consumer) + self-reveals its veil
+  // (revealPage hides #hibana-page-loader directly — no app.js needed) +
+  // stamps data-hibana-booted itself (the S83 watchdog signal). Its
+  // /api/vault/* reads ride Lane C until S23 (the vault data lane — the
+  // page's own honest load-failed Retry panels offline).
+  'js/magic-wand.js',      // v17 — the hover wand (Polish/Translate popover over [data-magic] surfaces; the vault editor's Ask-AI button opens it — notes-page.js:2042 window.hibanaMagicWand.openFor). Self-contained; its POST /api/ai/text rides Lane C (online) and fails honestly offline (the wand's own error toast). KEPT: a real page feature, unlike the stripped shell chrome.
+  'js/notes-page.js',      // v24 — the Notes Vault controller (the 3-pane: the tree from /api/vault/bootstrap, the cards from /api/vault/notes, the editor with autosave; S23's lane). ZERO seam patches (native fetch).
+  'js/emoji-data.js',      // v1 — the LAZY 49KB emoji library emoji-picker.js injects on first open (emoji-picker.js:29 '/js/emoji-data.js?v=1' → window.hibanaEmojiData). NEW to the manifest with S22: the notes walk's lazy edge (the i18n-fa precedent — the embedded asset server must serve the lazy paths); this also closes the PRE-EXISTING gap where the board/sprint/sadhana pickers' first open 404'd the data file on the island.
 ]
 
 // The login gate's photo panel + corner brand (v0.1.2 — the owner ask: "Use the same
@@ -402,7 +415,30 @@ const SADHANA_OWN_CSS = [
   'css/sadhana-board.css',  // v27 — the To-do board's own sheet (the quadrant grid, the cards, the zen overlay, the modals, the archive overlay) — kept as the page's own LAST stylesheet
 ]
 
-const COPY_MANIFEST = [...CSS_SHEETS, ...FONT_CSS, ...FONT_FILES, ...JS_FILES, ...LOGIN_ASSETS, ...EMPTY_STATE_ICONS, ...SADHANA_OWN_CSS]
+// S22 (the Notes part-1 embed): the notes page's OWN sheets + scripts. The
+// page links the SAME 19 shared sheets as board/sprint/sadhana (verified @
+// pin — same ?v= numbers) PLUS its two feature sheets, and its own two
+// scripts beside the shared i18n trio. The CASCADE NOTE: on the web page,
+// notes.css?v=22 sits at position 9 of 21 (between quicknotes.css and
+// to-do-list.css), NOT last — the island replaces the 19 shared links with
+// the ONE board-bundle and links notes.css + magic-wand.css AFTER it, which
+// moves notes.css past the 10 sheets that follow it on the web. Verified
+// collision-free (the S22 selector audit): notes.css's selectors are the
+// .vault-*/.qa-ro-check/.empty-state-icon namespaces; the sheets it moves
+// past carry .qa-/.note-card/.vault rules either under HIGHER-specificity
+// prefixes (claude-dark-theme.css's html[data-theme=…] vault/note rules —
+// position-independent) or as selectors notes.css itself never defines
+// (.qa-addrow/.qa-title-row/.modal .qa-sketch/.note-card.is-note-done in
+// to-do-list/polish-batch/misc) — no equal-specificity selector+property
+// pair exists. The web's own build comment (scripts/build.mjs:90) blesses
+// the reading: "notes.css … a feature sheet like the rest; specificity is
+// selector-based, not order-based".
+const NOTES_OWN_CSS = [
+  'css/notes.css',        // v22 — the Notes Vault 3-pane (tree | cards | editor) — the page's own feature sheet
+  'css/magic-wand.css',   // v7 — the hover wand popover (the vault editor's Ask-AI twin rides it) — the web page's LAST sheet, kept last here too
+]
+
+const COPY_MANIFEST = [...CSS_SHEETS, ...FONT_CSS, ...FONT_FILES, ...JS_FILES, ...LOGIN_ASSETS, ...EMPTY_STATE_ICONS, ...SADHANA_OWN_CSS, ...NOTES_OWN_CSS]
 
 // ---------------------------------------------------------------------------
 // KNOWN-REMAINS (documented, deliberate). S256/DT-5 PRUNE: items 1, 3 and 4 of the
@@ -2040,6 +2076,283 @@ function generateSadhanaHtml(html) {
     const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
     lines.splice(insertAt, 0, insert)
     log.push('inserted: [sadhana] ' + op.name)
+  }
+  return { html: lines.join('\n'), log }
+}
+
+
+// ---------------------------------------------------------------------------
+// S22 (spec §15A row S22): the NOTES embed — the /notes page joins the
+// island alongside index.html (board) + sprint.html + sadhana.html. The page
+// is the NOTES area's own surface: the S22 package owns the quick/sticky
+// notes Lane B (/api/notes — the family the notes-quick parity rows name);
+// the page's OWN controller (notes-page.js — the vault 3-pane) drives
+// /api/vault/* which rides Lane C until S23 (the vault data lane), so
+// offline the vault panes answer the page's own honest load-failed Retry
+// state (the S82/S84 design — never a fake empty vault).
+//
+// THE STRIP DISCIPLINE (the sadhana pattern, adapted to this page's own
+// head — verified @ the S22 pin cae1f1f6):
+//   - the page carries NO PWA chrome (no favicon/manifest/theme-color links
+//     to strip — unlike sadhana.html); the icon.svg favicon is still INSERTED;
+//   - the 21 SHARED sheet links (the board's 19 + notes.css + magic-wand.css
+//     — notes.css sits at web position 9 of 21) → the ONE board-bundle link
+//     + the page's own two sheets AFTER it (the cascade audit: NOTES_OWN_CSS
+//     above);
+//   - the WEB SHELL scripts (16 tags): htmx + idiomorph + alpine (the vault
+//     page has ZERO hx-/x-data attributes of its own — the widget fragments
+//     they serve live on the online dashboard/whiteboard), boot.js (the
+//     web's pre-paint theme/width/lang boot — desktop-theme.js + the shim
+//     own it here), queue.js (the web offline queue), app.js (the shell —
+//     the FAB, the toast chrome, the 401 guard), hib-init.js, touch-drag.js,
+//     nav.js (the shim re-owns __hibanaPage), command-palette.js,
+//     mobile-nav.js, zen-mode.js, micro-interactions.js, go-to.js,
+//     install-prompt.js, resume.js;
+//   - the [data-nav] rail mount (nav.js is stripped);
+//   - the FAB capture stack (dead chrome — data-fab-toggle's handler lives
+//     in the stripped app.js; the desktop's own capture affordances land at
+//     S27/S28 per the S19 note);
+//   - the reveal-gate attribute on the <html> tag (its ONLY reader is the
+//     stripped app.js — notes-page.js reveals unconditionally) so the Go
+//     shell's InjectShellState anchor (<html lang="en"> — internal/ui's
+//     authinject.go) matches: without the swap the gate would paint over a
+//     LIVE session (the S249 lesson).
+// WHAT IS KEPT (page-owned, deliberately):
+//   - the S105 ASSET GUARDIAN (the inline first-head script): the
+//     __hibanaVaultBoot preload (a real perf feature the page consumes), the
+//     stylesheet heal + the bounded script-error reload (a corrupt-install
+//     belt), and the veil hold/release handshake — all degrade-safe on the
+//     island (the embedded assets never 404);
+//   - the page-loader div + the skip link: notes-page.js SELF-REVEALS
+//     (revealPage hides the veil directly + fires hibana:page-ready — the
+//     S84 belt), so the loader never traps;
+//   - magic-wand.js + notes-page.js + emoji-picker.js + the i18n trio.
+// WHAT IS INSERTED (desktop-owned): the icon.svg favicon, the board-bundle
+// link, desktop-login.css, the theme→shim→audio→login block (before
+// magic-wand.js — the head's first KEPT script), the login gate (the board's
+// own gate with the theme floater — SADHANA_LOGIN_GATE), and the Kanban back
+// link (the page's own rail is stripped; the vault's title row is a flex row
+// — a ghost button rides it cleanly).
+// ---------------------------------------------------------------------------
+const NOTES_STRIP_LINES = [
+  // The reveal-gated <html> tag (notes.html:12 @ the S22 pin) — swapped for
+  // the plain tag (the doctype-anchored insert below) so the Go shell's
+  // auth/theme/lang injection anchor matches.
+  { name: 'strip the reveal-gated <html> tag (the plain tag is re-inserted at the doctype)', cite: 'notes.html:12 — data-hibana-reveal is app.js-only (stripped); InjectShellState anchors on the plain tag', line: '<html lang="en" data-hibana-reveal="gated">' },
+  // The 21 SHARED stylesheet links (notes.html:160-181 @ the S22 pin — the
+  // board's 19 in the same order, with notes.css at position 9 and
+  // magic-wand.css at 21) → the ONE /css/board-bundle.css?v=3 insert + the
+  // page's own two sheets. A web-side sheet bump makes these MISS and the
+  // sync fails loudly (re-record here, then re-run).
+  { name: 'strip css/variables.css', cite: 'notes.html:160 (sheet 1 of 21)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
+  { name: 'strip css/base.css', cite: 'notes.html:161 (sheet 2 of 21)', line: '  <link rel="stylesheet" href="/css/base.css?v=14">' },
+  { name: 'strip css/layout.css', cite: 'notes.html:162 (sheet 3 of 21)', line: '  <link rel="stylesheet" href="/css/layout.css?v=67">' },
+  { name: 'strip css/dashboard.css', cite: 'notes.html:163 (sheet 4 of 21)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=43">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'notes.html:164 (sheet 5 of 21)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=25">' },
+  { name: 'strip css/components.css', cite: 'notes.html:165 (sheet 6 of 21)', line: '  <link rel="stylesheet" href="/css/components.css?v=10">' },
+  { name: 'strip css/canvas.css', cite: 'notes.html:166 (sheet 7 of 21)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=11">' },
+  { name: 'strip css/quicknotes.css', cite: 'notes.html:167 (sheet 8 of 21)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=51">' },
+  { name: 'strip css/notes.css (re-linked after the bundle)', cite: 'notes.html:169 (sheet 9 of 21 — the page\'s own feature sheet)', line: '  <link rel="stylesheet" href="/css/notes.css?v=22">' },
+  { name: 'strip css/to-do-list.css', cite: 'notes.html:170 (sheet 10 of 21)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
+  { name: 'strip css/polish-ui.css', cite: 'notes.html:171 (sheet 11 of 21)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=39">' },
+  { name: 'strip css/calendar.css', cite: 'notes.html:172 (sheet 12 of 21)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=10">' },
+  { name: 'strip css/notifications.css', cite: 'notes.html:173 (sheet 13 of 21)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/polish-batch.css', cite: 'notes.html:174 (sheet 14 of 21)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
+  { name: 'strip css/project-header.css', cite: 'notes.html:175 (sheet 15 of 21)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
+  { name: 'strip css/devboard.css', cite: 'notes.html:176 (sheet 16 of 21)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=48">' },
+  { name: 'strip css/misc.css', cite: 'notes.html:177 (sheet 17 of 21)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/themes.css', cite: 'notes.html:178 (sheet 18 of 21)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
+  { name: 'strip css/claude-dark-theme.css', cite: 'notes.html:179 (sheet 19 of 21)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
+  { name: 'strip css/rtl.css', cite: 'notes.html:180 (sheet 20 of 21 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
+  { name: 'strip css/magic-wand.css (re-linked after the bundle)', cite: 'notes.html:181 (sheet 21 of 21 — the page\'s own last sheet)', line: '  <link rel="stylesheet" href="/css/magic-wand.css?v=7">' },
+  // The WEB SHELL scripts (notes.html:183-201 @ the S22 pin). KEPT between
+  // them: magic-wand.js (189), i18n-en.js (199), i18n.js (200) — the head's
+  // first kept script is magic-wand.js, the desktop chain's anchor.
+  { name: 'strip vendor/htmx.min.js (the vault page has zero hx- attributes — the widget fragments are the online dashboard\'s)', cite: 'notes.html:183', line: '  <script src="/vendor/htmx.min.js" defer></script>' },
+  { name: 'strip vendor/idiomorph-ext.min.js (htmx morph swap — the widget arms ride Lane C)', cite: 'notes.html:184', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
+  { name: 'strip js/boot.js (the web pre-paint boot — desktop-theme.js + the shim own it here)', cite: 'notes.html:185', line: '  <script src="/js/boot.js?v=7"></script>' },
+  { name: 'strip vendor/alpine.min.js (the vault page has zero x-data attributes)', cite: 'notes.html:186', line: '  <script src="/vendor/alpine.min.js" defer></script>' },
+  { name: 'strip js/queue.js (the web offline queue — the desktop sync owns the semantics)', cite: 'notes.html:187', line: '  <script src="/js/queue.js?v=3" defer></script>' },
+  { name: 'strip js/app.js (the web shell — the FAB + toast chrome + the 401 guard)', cite: 'notes.html:188 (same v222 tag board.html strips)', line: '  <script src="/js/app.js?v=222" defer></script>' },
+  { name: 'strip js/hib-init.js', cite: 'notes.html:190', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/touch-drag.js (touch long-press — irrelevant on desktop)', cite: 'notes.html:191', line: '  <script src="/js/touch-drag.js?v=2" defer></script>' },
+  { name: 'strip js/nav.js (the web rail — its __hibanaPage consumer is re-owned by desktop-shim.js)', cite: 'notes.html:192', line: '  <script src="/js/nav.js?v=45" defer></script>' },
+  { name: 'strip js/command-palette.js', cite: 'notes.html:193', line: '  <script src="/js/command-palette.js?v=19" defer></script>' },
+  { name: 'strip js/mobile-nav.js', cite: 'notes.html:194', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
+  { name: 'strip js/zen-mode.js (Ctrl+. zen — shell chrome)', cite: 'notes.html:195', line: '  <script src="/js/zen-mode.js?v=1" defer></script>' },
+  { name: 'strip js/micro-interactions.js (task-pop animations — shell chrome)', cite: 'notes.html:196', line: '  <script src="/js/micro-interactions.js?v=1" defer></script>' },
+  { name: 'strip js/go-to.js', cite: 'notes.html:197', line: '  <script src="/js/go-to.js?v=3" defer></script>' },
+  { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'notes.html:198', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
+  { name: 'strip js/resume.js (the dashboard "continue where you left off" strip — a dashboard surface)', cite: 'notes.html:201', line: '  <script src="/js/resume.js?v=15" defer></script>' },
+  // The nav rail mount point (notes.html:207 — nav.js is stripped).
+  { name: 'strip <div data-nav> block', cite: 'notes.html:207', line: '  <div data-nav></div>' },
+]
+
+// Multi-line blocks removed by exact-string find (each must match EXACTLY once).
+const NOTES_STRIP_BLOCKS = [
+  {
+    // The unified capture FAB (notes.html:283-317 @ the S22 pin). The toggle's
+    // handler (data-fab-toggle) and all three capture buttons live in the
+    // STRIPPED app.js — the whole stack is dead chrome on the island (the
+    // S19 sadhana strip's own reasoning; the desktop's capture affordances
+    // land with the S27/S28 hotkey rounds, writing through S22's Lane B).
+    name: 'strip the fab-stack capture chooser (app.js-owned chrome)',
+    cite: 'notes.html:283-317; the S22 strip — the S27/S28 rounds own capture',
+    find: `  <!-- S186 (the owner's CTA round): the global floating "+" joins the notes
+       page — an app-shell element (exempt from the one-primary-per-view count,
+       always visible, carrying the shared primary style: the solid teal circle
+       + white glyph). Its quick-add set is the canonical capture trio — idea /
+       project / note — so creation never depends on the header/empty-state
+       page CTAs. -->
+<div class="fab-stack" data-fab>
+    <div class="fab-menu" data-fab-menu hidden role="menu">
+      <!-- S46.2 (owner: "3 options — new note, new idea, new project" on every page's +).
+           Was "New Task" (data-taskadd-open, a dashboard-specific quadrant composer);
+           the quadrant cards still carry their own ＋ add buttons, so the FAB is now
+           the canonical cross-surface capture set: idea / project / note. -->
+      <button type="button" class="fab-item" data-quickadd-open role="menuitem" aria-label="New idea" data-i18n-title="fab.idea" title="New idea">
+        <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4.2 12.6c.9.7 1.2 1.6 1.2 2.4h6c0-.8.3-1.7 1.2-2.4A7 7 0 0 0 12 2Z"/></svg></span>
+        <span data-i18n="fab.idea">New idea</span>
+      </button>
+      <button type="button" class="fab-item" data-projectquickadd role="menuitem" aria-label="New project" data-i18n-title="fab.project" title="New project">
+        <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M12 11v4M10 13h4"/></svg></span>
+        <span data-i18n="fab.project">New project</span>
+      </button>
+      <!-- S54: the vault joins the canonical capture set — idea / project / long note /
+           quick note. Lands on /notes?new=1 (soft-nav), which boots a fresh note. -->
+      <a class="fab-item" href="/notes.html?new=1" role="menuitem" aria-label="New note" data-i18n-title="fab.vault" title="New note">
+        <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 5h9l5 5v9a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6.5A1.5 1.5 0 0 1 5.5 5Z"/><path d="M8 12h8M8 15.5h5"/></svg></span>
+        <span data-i18n="fab.vault">New note</span>
+      </a>
+      <button type="button" class="fab-item" data-notequickadd role="menuitem" aria-label="New quick note" data-i18n-title="fab.note" title="New quick note">
+        <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 5h9l5 5v9a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6.5A1.5 1.5 0 0 1 5.5 5Z"/><path d="M8 12h8M8 15.5h5"/></svg></span>
+        <span data-i18n="fab.note">Quick note</span>
+      </button>
+    </div>
+    <button class="fab" data-fab-toggle type="button" aria-expanded="false" aria-label="New" data-i18n-title="fab.new" title="New">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>`,
+  },
+]
+
+// The desktop-owned inserts (anchor-based, the sadhana discipline).
+const NOTES_INSERTS = [
+  {
+    // The plain <html> tag (the reveal-gated original was stripped) — the Go
+    // shell's InjectShellState anchor (authinject.go's htmlOpenTag).
+    name: 'insert the plain <html lang="en"> tag after the doctype (the injection anchor)',
+    anchor: '<!doctype html>',
+    insert: '<html lang="en">',
+    position: 'after',
+  },
+  {
+    // The favicon (notes.html carries none of its own — the island favicon
+    // is the generated icon.svg).
+    name: 'insert the /icon.svg favicon link after the viewport meta (notes page)',
+    anchor: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    insert: '  <link rel="icon" type="image/svg+xml" href="/icon.svg">',
+    position: 'after',
+  },
+  {
+    // The ONE shared-sheet bundle link, where the 21 sheets sat (right before
+    // the manrope font sheet — the first <link> that survives the strip).
+    name: 'insert the /css/board-bundle.css link before the manrope font sheet (notes page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=3">',
+    position: 'before',
+  },
+  {
+    // The login gate's styles (the board/sprint/sadhana pattern).
+    name: 'insert /css/desktop-login.css after the manrope font sheet (notes page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    position: 'after',
+  },
+  {
+    // The page's OWN two sheets, after the login css (the cascade: the
+    // bundle's 19 parts, then the desktop sheets, then notes.css, then
+    // magic-wand.css LAST — the web page's own last-sheet shape).
+    name: 'insert the page\'s own sheets (notes.css + magic-wand.css) after desktop-login.css',
+    anchor: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    insert: '  <link rel="stylesheet" href="/css/notes.css?v=22">\n  <link rel="stylesheet" href="/css/magic-wand.css?v=7">',
+    position: 'after',
+  },
+  {
+    // The desktop-owned script block BEFORE the head's first KEPT script
+    // (magic-wand.js?v=17). The theme script must be FIRST (pre-paint), then
+    // the shim (transport + page lifecycle + toast), then audio, then the
+    // login gate controller — all blocking, ahead of every deferred script.
+    name: 'insert the desktop-owned script block (theme + shim + audio + login) before magic-wand.js (notes page)',
+    anchor: '<script src="/js/magic-wand.js?v=17" defer></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-login.js"></script>',
+    position: 'before',
+  },
+  {
+    // The login gate markup — the board's own gate (with the theme floater
+    // pre-embedded — SADHANA_LOGIN_GATE), after the body tag.
+    name: 'insert the login gate markup after <body> (notes page)',
+    anchor: '<body>',
+    insert: '__NOTES_GATE__',
+    position: 'after',
+  },
+  {
+    // The Kanban back link — the page's own rail is stripped, and the board
+    // is the desktop app's home surface (the S19 sd-back-board precedent);
+    // the vault's title row is a flex row (notes.css:359), so a ghost button
+    // rides it cleanly as the row's first child. The label + aria ride the
+    // pin's own nav.kanban key (i18n-en.js:7).
+    name: 'insert the Kanban back link at the vault title row\'s head (notes page)',
+    anchor: '          <div class="vault-list-title-row">',
+    insert: `      <!-- S22: the desktop-owned back affordance — the page's own rail is
+           stripped (the web chrome); the board is the app's home surface. -->
+      <a class="btn ghost small" id="nt-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
+    position: 'after',
+  },
+]
+
+// The notes gate is the board's own gate with the theme floater — the SAME
+// constant the sadhana page rides (one gate, one floater discipline).
+const NOTES_LOGIN_GATE = SADHANA_LOGIN_GATE
+
+function generateNotesHtml(html) {
+  const lines = html.split('\n')
+  const log = []
+  // Strip: the one-line ops (exact trimmed-line matches).
+  for (const op of NOTES_STRIP_LINES) {
+    const hits = lines.filter((l) => l.trim() === op.line.trim())
+    if (hits.length !== 1) {
+      fail('NOTES HTML op "' + op.name + '" (' + op.cite + ') matched ' + hits.length +
+        ' lines (expected exactly 1) at ref ' + PIN_REF + ' — notes.html drifted; re-record the op in sync-island.mjs (guide §3.3.4).')
+    }
+    const idx = lines.findIndex((l) => l.trim() === op.line.trim())
+    lines.splice(idx, 1)
+    log.push('stripped : [notes] ' + op.name)
+  }
+  // Strip: the multi-line blocks (exact-string find, exactly once).
+  for (const op of NOTES_STRIP_BLOCKS) {
+    const n = lines.join('\n').split(op.find).length - 1
+    if (n !== 1) {
+      fail('NOTES HTML op "' + op.name + '" (' + op.cite + ') matched ' + n +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — notes.html drifted; re-record the block op in sync-island.mjs.')
+    }
+    const joined = lines.join('\n').replace(op.find, '')
+    lines.length = 0
+    lines.push(...joined.split('\n'))
+    log.push('stripped : [notes] ' + op.name)
+  }
+  // Insert: the anchor-based ops (after the strips, so the anchors are the
+  // post-strip lines; each anchor must be unique).
+  for (const op of NOTES_INSERTS) {
+    const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
+    if (hits.length !== 1) {
+      fail('NOTES HTML op "' + op.name + '": anchor found ' + hits.length +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — notes.html drifted; re-record the anchor in sync-island.mjs.')
+    }
+    const insert = op.insert === '__NOTES_GATE__' ? NOTES_LOGIN_GATE : op.insert
+    const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
+    lines.splice(insertAt, 0, insert)
+    log.push('inserted: [notes] ' + op.name)
   }
   return { html: lines.join('\n'), log }
 }
@@ -7520,6 +7833,131 @@ function verifyDist(outDir, fileMap, src) {
       if (!sdPageJs.includes('S19 island seam: desktop-theme.js owns the pre-paint theme')) problems.push('js/sadhana-page.js: the theme seam marker missing')
     }
   }
+
+  // (2n) THE S22 NOTES EMBED (spec §15A row S22): the /notes page joins the
+  // island — the same discipline as the sadhana gates, with the notes page's
+  // own shape: the KEPT guardian + veil (the page self-reveals), the KEPT
+  // wand + vault controller, the plain <html> tag (the reveal attr swapped
+  // for the Go shell's injection anchor), and the vault's own two sheets
+  // AFTER the bundle + the login css (the audited cascade move).
+  {
+    const notesHtml = fileMap['notes.html'] || ''
+    if (!notesHtml) {
+      problems.push('notes.html: missing from dist (the S22 Notes embed — spec §15A row S22)')
+    } else {
+      // (a) NO stripped chrome remains: the web shell scripts, the 21
+      // individual shared-sheet links, the nav mount, the FAB stack, and
+      // the reveal-gated html tag.
+      const banned = [
+        '/vendor/htmx.min.js', '/vendor/idiomorph-ext.min.js', '/vendor/alpine.min.js',
+        '/js/boot.js', '/js/queue.js', '/js/app.js', '/js/hib-init.js', '/js/touch-drag.js',
+        '/js/nav.js', '/js/command-palette.js', '/js/mobile-nav.js', '/js/zen-mode.js',
+        '/js/micro-interactions.js', '/js/go-to.js', '/js/install-prompt.js', '/js/resume.js',
+        '<div data-nav>', 'class="fab-stack"', 'data-fab-toggle', 'data-notequickadd',
+        'data-hibana-reveal',
+        '/css/variables.css', '/css/base.css', '/css/layout.css', '/css/dashboard.css',
+        '/css/dashboard-todo.css', '/css/components.css', '/css/canvas.css',
+        '/css/quicknotes.css', '/css/to-do-list.css', '/css/polish-ui.css',
+        '/css/calendar.css', '/css/notifications.css', '/css/polish-batch.css',
+        '/css/project-header.css', '/css/devboard.css', '/css/misc.css',
+        '/css/themes.css', '/css/claude-dark-theme.css', '/css/rtl.css',
+      ]
+      for (const b of banned) {
+        if (notesHtml.includes(b)) problems.push('notes.html: still references stripped chrome: "' + b + '"')
+      }
+      // (b) THE KEPT MARKS: the page's own chain + tags (the exact ?v=
+      // numbers @ the S22 pin — a web-side bump fails here first, the
+      // honest drift tripwire) + the KEPT page-owned boot (the S105
+      // guardian incl. the vault preload, the veil div the page
+      // self-reveals, the skip link) + the desktop-owned inserts.
+      const kept = [
+        '<html lang="en">',
+        'window.__hibanaVaultBoot = fetch(\'/api/vault/bootstrap\', { credentials: \'same-origin\' })',
+        'id="hibana-page-loader"',
+        'data-i18n="a11y.skipToMain"',
+        '<script src="/js/magic-wand.js?v=17" defer></script>',
+        '<script src="/js/i18n-en.js?v=119" defer></script>',
+        '<script src="/js/i18n.js?v=172" defer></script>',
+        '<script src="/js/emoji-picker.js?v=4" defer></script>',
+        '<script src="/js/notes-page.js?v=24" defer></script>',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=3">',
+        '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+        '<link rel="stylesheet" href="/css/notes.css?v=22">',
+        '<link rel="stylesheet" href="/css/magic-wand.css?v=7">',
+        'data-vault-tree', 'data-vault-cards', 'data-vault-editor', 'data-vault-sort',
+        'data-vault-new', 'data-vault-search', 'shell-flush vault-shell',
+        // the desktop-owned inserts
+        'rel="icon" type="image/svg+xml" href="/icon.svg"',
+        'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
+        'class="theme-floater"',
+        'id="nt-back-board"', 'href="/kanban"', 'data-i18n="nav.kanban"',
+      ]
+      for (const k of kept) {
+        if (!notesHtml.includes(k)) problems.push('notes.html: the S22 embed is missing "' + k + '"')
+      }
+      // (c) the desktop-owned blocking chain order: theme → shim → audio →
+      // login BEFORE the head's first kept script (magic-wand.js).
+      const ntThemeIdx = notesHtml.indexOf('/js/desktop-theme.js')
+      const ntShimIdx = notesHtml.indexOf('/js/desktop-shim.js')
+      const ntAudioIdx = notesHtml.indexOf('/js/desktop-audio.js')
+      const ntLoginIdx = notesHtml.indexOf('/js/desktop-login.js')
+      const ntFirstKeptIdx = notesHtml.indexOf('/js/magic-wand.js?v=17')
+      if (!(ntThemeIdx !== -1 && ntShimIdx !== -1 && ntAudioIdx !== -1 && ntLoginIdx !== -1 && ntFirstKeptIdx !== -1 &&
+          ntThemeIdx < ntShimIdx && ntShimIdx < ntAudioIdx && ntAudioIdx < ntLoginIdx && ntLoginIdx < ntFirstKeptIdx)) {
+        problems.push('notes.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-login.js → magic-wand.js order broken (got indices ' + ntThemeIdx + '/' + ntShimIdx + '/' + ntAudioIdx + '/' + ntLoginIdx + '/' + ntFirstKeptIdx + ')')
+      }
+      // (d) THE CSS CASCADE SHAPE: the ONE bundle link BEFORE the manrope
+      // sheet; the login css after manrope; the page's own two sheets after
+      // that (notes.css then magic-wand.css — the web page's own last-sheet
+      // shape; the mid-cascade move is the audited NOTES_OWN_CSS note).
+      const ntBundleIdx = notesHtml.indexOf('/css/board-bundle.css?v=3')
+      const ntManropeIdx = notesHtml.indexOf('/vendor/manrope/font-face.css')
+      const ntLoginCssIdx = notesHtml.indexOf('/css/desktop-login.css?v=3')
+      const ntNotesCssIdx = notesHtml.indexOf('/css/notes.css?v=22')
+      const ntWandCssIdx = notesHtml.indexOf('/css/magic-wand.css?v=7')
+      if (!(ntBundleIdx !== -1 && ntManropeIdx !== -1 && ntLoginCssIdx !== -1 && ntNotesCssIdx !== -1 && ntWandCssIdx !== -1 &&
+          ntBundleIdx < ntManropeIdx && ntManropeIdx < ntLoginCssIdx && ntLoginCssIdx < ntNotesCssIdx && ntNotesCssIdx < ntWandCssIdx)) {
+        problems.push('notes.html: the CSS cascade shape broken — bundle → manrope → desktop-login → notes.css → magic-wand.css (got indices ' + ntBundleIdx + '/' + ntManropeIdx + '/' + ntLoginCssIdx + '/' + ntNotesCssIdx + '/' + ntWandCssIdx + ')')
+      }
+      // (e) THE ASSET DRIFT GATE (spec §9.1): every local href/src in the
+      // generated page must resolve under dist. The exempted ROUTE hrefs:
+      // /kanban (the island's own doc-lane alias — Lane A, not an FS file),
+      // /calendar.html (the date chip's deep link — an ONLINE page through
+      // Lane D by design), and /api/vault/bootstrap (the guardian's preload
+      // — an API route, not an asset).
+      const refReNt = /(?:href|src)="([^"]+)"/g
+      let mNt
+      while ((mNt = refReNt.exec(notesHtml)) !== null) {
+        const ref = mNt[1]
+        if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:') || ref.startsWith('#')) continue
+        const clean = ref.replace(/[?#].*$/, '')
+        if (clean === '' || clean === '/') continue
+        if (clean === '/kanban' || clean === '/calendar.html' || clean === '/api/vault/bootstrap') continue
+        if (!fs.existsSync(path.join(outDir, clean))) problems.push('notes.html references missing dist file: ' + clean)
+      }
+      // (f) the page's own JS is parseable + carries NO boot-contract seam
+      // (the S22 recon's own check: notes-page.js's boot is CLEAN of both
+      // sadhana classes — no login redirect, no theme clobber; a future pin
+      // bump that introduces either class fails HERE so the seam gets
+      // recorded) + the native-fetch tripwire: the page speaks NATIVE fetch
+      // (2 real sites @ the pin — the api() helper + the export fetch — plus
+      // the header comment's "fetch()-driven" mention; the count includes
+      // it, matching the sadhana gate's own pattern). The vault's own
+      // localStorage stores (the draft + the view prefs) are the page's own
+      // web stores — the no-storage rule governs the DESKTOP-owned files.
+      const ntPageJs = readDistText(outDir, 'js/notes-page.js')
+      const ntFetchCount = (ntPageJs.match(/\bfetch\(/g) || []).length
+      if (ntFetchCount !== 3) problems.push('js/notes-page.js: expected 3 fetch( matches @ the pin (the api() helper + the export fetch + the header comment — no hibanaFetch rewrites, the router is the transport), found ' + ntFetchCount + ' — re-record the count at the next notes-page.js bump')
+      if (ntPageJs.includes("location.href='/login.html'")) problems.push('js/notes-page.js: a login redirect appeared (the S22 pin was clean — record the seam or re-check; the island login gate owns the boot)')
+      if (ntPageJs.includes('applyTheme')) problems.push('js/notes-page.js: a theme clobber appeared (the S22 pin was clean — record the seam or re-check; desktop-theme.js owns the pre-paint)')
+      // (g) THE LAZY EDGE: emoji-picker.js's first-open data load must
+      // resolve on the island (the i18n-fa precedent — the S22 manifest
+      // addition that also closes the board/sprint/sadhana picker gap).
+      if (!fs.existsSync(path.join(outDir, 'js/emoji-data.js'))) problems.push('js/emoji-data.js: missing from dist (emoji-picker.js lazy-loads it on first open — the notes walk\'s lazy edge)')
+      const emojiData = readDistText(outDir, 'js/emoji-data.js')
+      if (!emojiData.includes('window.hibanaEmojiData')) problems.push('js/emoji-data.js: the window.hibanaEmojiData global is missing (the picker\'s data contract)')
+    }
+  }
   // The login gate (guide §5.5): the markup + both desktop-owned files must be
   // exactly what this script generates — a hand-edit anywhere in the chain fails here.
   for (const kept of ['id="login-gate"', 'id="login-gate-form"', 'class="auth-split"', 'class="auth-visual"', 'class="auth-form"', 'src="/logo-dark.png"', 'data-i18n="auth.welcomeBack"', 'data-i18n="auth.signIn"', 'rel="icon" type="image/svg+xml" href="/icon.svg"', 'css/desktop-login.css',
@@ -8240,6 +8678,7 @@ function main() {
   const boardHtmlRaw = gitShow(src, PIN_REF, 'board.html')
   const sprintHtmlRaw = gitShow(src, PIN_REF, 'sprint.html') // S235: the sprint timeline page joins the island
   const sadhanaHtmlRaw = gitShow(src, PIN_REF, 'sadhana.html') // S19: the To-do page joins the island
+  const notesHtmlRaw = gitShow(src, PIN_REF, 'notes.html') // S22: the Notes page joins the island
 
   // Patchable files as utf8 strings (the patches are exact recorded replaces).
   // css/board-bundle.css joins the utf8 map VERBATIM (no patches — S256: the
@@ -8262,6 +8701,12 @@ function main() {
   // native fetch is the transport since S17b).
   const sadhanaAdapted = generateSadhanaHtml(sadhanaHtmlRaw.toString('utf8'))
   fileMap['sadhana.html'] = sadhanaAdapted.html
+
+  // S22: the notes page adaptation (the strip discipline + the desktop-owned
+  // chain + the Kanban back link; the vault controller + the wand + the
+  // guardian stay VERBATIM — native fetch is the transport since S17b).
+  const notesAdapted = generateNotesHtml(notesHtmlRaw.toString('utf8'))
+  fileMap['notes.html'] = notesAdapted.html
 
   // The seam patches (guide §4.1/§4.2) — copies only, never the source.
   const patchLog = applySeamPatches(fileMap)
@@ -8316,9 +8761,10 @@ function main() {
   for (const line of adapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of sprintAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of sadhanaAdapted.log) process.stdout.write('  ' + line + '\n')
+  for (const line of notesAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of patchLog) process.stdout.write('  ' + line + '\n')
-  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + icon.svg + web-ref.json\n')
-  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), node --check\n')
+  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + icon.svg + web-ref.json\n')
+  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), node --check\n')
   process.stdout.write('  checksums: ' + Object.keys(hashes).length + ' files -> ' + path.relative(REPO_ROOT, checksPath) + '\n')
   process.stdout.write('[sync-island] DONE. Island pinned at ' + PIN_REF + ' @ v' + PIN_PACKAGE_VERSION + '.\n')
 }

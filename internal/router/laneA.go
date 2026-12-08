@@ -42,6 +42,12 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// (the server's own /to-do-list.html 301 + the raw /sadhana.html)
 	// rewrite onto the island doc, exactly the /kanban alias grammar.
 	sadhana := bridge.SadhanaMiddleware(media)
+	// THE S22 NOTES LANE (spec §15A row S22): the Notes page is the FOURTH
+	// island document — the web's own extensionless /notes route (the live
+	// server 307s it to /notes.html) + the raw /notes.html both serve the
+	// island doc (the query — e.g. ?new=1, #n=<id> deep links — rides
+	// through untouched; the vault controller reads it).
+	notes := bridge.NotesMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
 			r.URL.Path = "/"
@@ -55,6 +61,11 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 		if p := r.URL.Path; p == "/to-do-list" || p == "/to-do-list.html" || p == "/sadhana.html" {
 			r.URL.Path = "/sadhana.html"
 			sadhana.ServeHTTP(w, r)
+			return
+		}
+		if p := r.URL.Path; p == "/notes" || p == "/notes.html" {
+			r.URL.Path = "/notes.html"
+			notes.ServeHTTP(w, r)
 			return
 		}
 		root.ServeHTTP(w, r)

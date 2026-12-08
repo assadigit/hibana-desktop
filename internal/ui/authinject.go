@@ -190,6 +190,19 @@ func (a *API) SadhanaMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/sadhana.html")
 }
 
+// NotesMiddleware serves the S22-embedded Notes document (/notes.html — the
+// vault 3-pane page, the Notes area's own island surface) with the same
+// live-auth + Wails-runtime injections as the kanban/sprint/sadhana lanes
+// (the S249 lesson: without the lane the embedded login gate paints over a
+// LIVE session and every bridge call dies "not wired" — the S22 embed strips
+// the reveal-gated <html> tag down to the plain `<html lang="en">` anchor
+// precisely so InjectShellState's rewrite takes). The router's Lane A
+// dispatch points the web's own extensionless /notes route and the raw
+// /notes.html at this lane.
+func (a *API) NotesMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/notes.html")
+}
+
 func (a *API) indexMiddleware(next http.Handler, injectWailsRuntime bool, docPaths ...string) http.Handler {
 	docs := make(map[string]struct{}, len(docPaths))
 	for _, p := range docPaths {
