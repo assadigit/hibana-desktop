@@ -100,10 +100,15 @@ const main = async () => {
   const inPage = (fn, timeout, label) =>
     page.waitForFunction(fn, null, { timeout: timeout || 8000 }).then(() => true, () => false)
   // until: a probe-side async predicate poll (can await page.evaluate helpers).
+  // until(): resolves with the OBSERVED value when fn() returns a truthy
+  // result (the captured-value pattern — RECON §26.8's one-atomic-evaluate
+  // law): a later fresh re-read can hit a stale repaint on a loaded runner
+  // (the CI flake the S26 tail root-caused); the poll's own observation is
+  // the truth it waited for.
   const until = async (fn, timeout) => {
     const deadline = Date.now() + (timeout || 8000)
     while (Date.now() < deadline) {
-      try { if (await fn()) return true } catch {}
+      try { const v = await fn(); if (v !== false) return v } catch {}
       await new Promise((r) => setTimeout(r, 200))
     }
     return false
@@ -166,8 +171,8 @@ const main = async () => {
   await page.click('[data-db-save]')
   await inPage(() => document.querySelectorAll('.pd-task').length === 3, 8000)
   check('the offline CREATE lands on the board (Lane B, server dead)', true, 'cards=' + (await cardCount()))
-  await until(async () => (await countBadge()) === 1, 8000)
-  check('the Sync button count badge reads 1 after the create', (await countBadge()) === 1, 'badge=' + (await countBadge()))
+  const badgeSeen1 = await until(async () => { const b = await countBadge(); return b === 1 ? b : false }, 8000)
+  check('the Sync button count badge reads 1 after the create', badgeSeen1 === 1, 'badge=' + badgeSeen1)
   await until(async () => /waiting to send/.test(await lineText()), 8000)
   check('the quiet line flips to N change(s) waiting to send', /waiting to send/.test(await lineText()), JSON.stringify(await lineText()))
 
@@ -179,8 +184,8 @@ const main = async () => {
   await page.waitForSelector('textarea[name="title"]', { timeout: 5000 })
   await page.fill('textarea[name="title"]', 'LN task A (edited in airplane mode)')
   await page.click('[data-db-save]')
-  await until(async () => (await countBadge()) === 2, 8000)
-  check('the offline EDIT queues (count badge 2)', (await countBadge()) === 2, 'badge=' + (await countBadge()))
+  const badgeSeen2 = await until(async () => { const b = await countBadge(); return b === 2 ? b : false }, 8000)
+  check('the offline EDIT queues (count badge 2)', badgeSeen2 === 2, 'badge=' + badgeSeen2)
 
   // COMPLETE the fixture card B (the Move-to done row — the real move write).
   const ids2 = await cardIds()
@@ -188,8 +193,8 @@ const main = async () => {
   await bWrap.locator('[data-menu-open]').click()
   await bWrap.locator('[data-db-move-menu]').click()
   await bWrap.locator('[data-db-move-to="done"]').click()
-  await until(async () => (await countBadge()) === 3, 8000)
-  check('the offline COMPLETE (move to done) queues (count badge 3)', (await countBadge()) === 3, 'badge=' + (await countBadge()))
+  const badgeSeen3 = await until(async () => { const b = await countBadge(); return b === 3 ? b : false }, 8000)
+  check('the offline COMPLETE (move to done) queues (count badge 3)', badgeSeen3 === 3, 'badge=' + badgeSeen3)
 
   // DELETE the server-known fixture card A (the ⋯ Delete + the confirm) —
   // a REAL delete op: A already lives server-side, so the family never
@@ -202,8 +207,8 @@ const main = async () => {
   await page.click('#db-del-ok')
   await inPage(() => document.querySelectorAll('.pd-task').length === 2, 8000)
   check('the offline DELETE removes the card from the board', true, 'cards=' + (await cardCount()))
-  await until(async () => (await countBadge()) === 4, 8000)
-  check('four ops queued (create, edit, complete, delete)', (await countBadge()) === 4, 'badge=' + (await countBadge()))
+  const badgeSeen4 = await until(async () => { const b = await countBadge(); return b === 4 ? b : false }, 8000)
+  check('four ops queued (create, edit, complete, delete)', badgeSeen4 === 4, 'badge=' + badgeSeen4)
   const waitPills = await waitingBadges()
   check('the per-card waiting badges render on the touched cards', waitPills >= 2, 'waiting badges=' + waitPills)
 
@@ -252,8 +257,8 @@ const main = async () => {
   await inPage(() => !window.__probeMarker, 12000)
   check('closing the ok modal reloads the island (the post-sync reflex)', true)
   await inPage(() => document.querySelectorAll('.pd-task').length >= 2, 12000)
-  await until(async () => (await countBadge()) === 0, 8000)
-  check('the count badge reaches zero after the drain', (await countBadge()) === 0, 'badge=' + (await countBadge()))
+  const badgeSeen5 = await until(async () => { const b = await countBadge(); return b === 0 ? b : false }, 8000)
+  check('the count badge reaches zero after the drain', badgeSeen5 === 0, 'badge=' + badgeSeen5)
   await until(async () => /Everything is saved/.test(await lineText()), 8000)
   check('the quiet line returns to Everything is saved', true)
   await until(async () => (await titles()).some((t) => /S18 airplane offline card/.test(t)), 10000)
@@ -279,8 +284,8 @@ const main = async () => {
   await page.waitForSelector('textarea[name="title"]', { timeout: 5000 })
   await page.fill('textarea[name="title"]', 'LN task B (re-connected after 401)')
   await page.click('[data-db-save]')
-  await until(async () => (await countBadge()) === 1, 8000)
-  check('the scenario-10 write queues (count badge 1)', (await countBadge()) === 1)
+  const badgeSeen6 = await until(async () => { const b = await countBadge(); return b === 1 ? b : false }, 8000)
+  check('the scenario-10 write queues (count badge 1)', badgeSeen6 === 1, 'badge=' + badgeSeen6)
   await ctl('/offline', { method: 'PATCH', path: '/api/devtasks/' + ids3[1], n: 1 })
   await ctl('/kill-sessions')
   // The loop's round (≤20s) → the pull 401 → NotifyAuthLost → the card.
@@ -291,8 +296,8 @@ const main = async () => {
   await page.fill('#login-gate-password', PASSWORD)
   await page.click('#login-gate-submit')
   // The AwaitRelogin seam wakes on the login → the drain retries the op.
-  await until(async () => (await countBadge()) === 0, 45000)
-  check('the re-login resumes the drain — the badge reaches zero (nothing dropped)', (await countBadge()) === 0, 'badge=' + (await countBadge()))
+  const badgeSeen7 = await until(async () => { const b = await countBadge(); return b === 0 ? b : false }, 45000)
+  check('the re-login resumes the drain — the badge reaches zero (nothing dropped)', badgeSeen7 === 0, 'badge=' + badgeSeen7)
   // The card's own reload reflex re-boots the authed document (the fresh
   // navigation is the same trip; a stuck gate here would be a finding).
   await settle(1200)
@@ -311,8 +316,8 @@ const main = async () => {
   await page.waitForSelector('textarea[name="title"]', { timeout: 5000 })
   await page.fill('textarea[name="title"]', 'LN task B (dead-lettered then retried)')
   await page.click('[data-db-save]')
-  await until(async () => (await countBadge()) === 1, 8000)
-  check('the scenario-11 write queues (count badge 1)', (await countBadge()) === 1, 'badge=' + (await countBadge()))
+  const badgeSeen8 = await until(async () => { const b = await countBadge(); return b === 1 ? b : false }, 8000)
+  check('the scenario-11 write queues (count badge 1)', badgeSeen8 === 1, 'badge=' + badgeSeen8)
   await ctl('/inject', { method: 'PATCH', path: '/api/devtasks/' + editTarget, status: 500, n: 5 })
   await page.click('#db-sync-button')
   // Five 500s → dead-letter (the loop's rounds + the backoff ladder drive

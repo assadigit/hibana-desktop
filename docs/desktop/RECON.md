@@ -2137,3 +2137,22 @@ autorelease cuts it on the merge push). (c) The notes carry BOTH versions —
 the desktop semver + the island pin (WEB_REF/WEB_VERSION in lockstep, the
 DT-1 twins law). (d) The merge is the ONE exception to the full-port law:
 after it, the next sessions' work happens on full-port as before.
+
+### 29.5 THE S26 TAIL'S FLAKE ROOT-CAUSE — the captured-value pattern (the badge repaint race)
+
+The v0.1.76 tag run's probe job failed ONE check (the S18 airplane probe's
+"the offline COMPLETE (move to done) queues (count badge 3)"): the until()
+poll provably saw badge==3, but the check's FRESH countBadge() re-reads then
+hit a STALE REPAINT (the DOM badge showed 2 while four ops were queued —
+badge=4 read 4.4s later in the same log; the probe passed 3/3 locally on the
+same bytes). The class: on a loaded runner, the hibana:outbox repaint can
+land out of order relative to a read that raced it — a fresh re-read after
+a poll is NOT the same observation. The fix is the captured-value pattern:
+until() now returns the OBSERVED value (the poll's own read — the truth it
+waitired for); every badge check asserts that captured value. Two traps on
+the way, recorded for every future probe: (a) the predicate must return the
+VALUE, never a bare boolean (`true === 3` is always false in strict JS);
+(b) the guard must be `v !== false`, never truthiness — badge==0 is a
+legitimate observed value and `if (v)` swallows it (the zero-sites failed
+5/5 in a row before the guard flip). The same law generalizes: a check
+asserts what its poll observed, never a re-read.
