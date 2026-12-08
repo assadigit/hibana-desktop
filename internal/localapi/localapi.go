@@ -107,6 +107,9 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	if h, ok := reg.lookupSparksWrites(r, path); ok {
 		return h, true // the S24 spark-folder writes (the folder lifecycle + the banner row)
 	}
+	if h, ok := reg.lookupMediaLane(r, path); ok {
+		return h, true // the S25 media lane (the banner PUT + the screenshot POST + the two file GETs)
+	}
 	return reg.lookupRest(r, path)
 }
 

@@ -150,7 +150,10 @@ func (reg *Registry) lookupSparksWrites(r *http.Request, path string) (http.Hand
 			if r.Method == http.MethodDelete {
 				return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { reg.sfServeBannerDelete(w, r, id) }), true
 			}
-			return nil, false // PUT stays ONLINE — the object-store bytes are S25's media lane
+			// PUT (the banner BYTES) + GET (the banner file) fall through to
+			// the S25 media lane's own arm — the fall-through law (a decline
+			// is never a final answer).
+			return nil, false
 		}
 		if rest == "" || strings.Contains(rest, "/") || !warm {
 			return nil, false
