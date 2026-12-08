@@ -81,6 +81,12 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
         if h, ok := reg.lookupSadhanaWrites(r, path); ok {
                 return h, true // the S20 To-do writes + the edit/updates fragments
         }
+        if h, ok := reg.lookupQuickNotes(r, path); ok {
+                return h, true // the S22 quick-notes reads (list JSON, archive/attach fragments)
+        }
+        if h, ok := reg.lookupQuickNotesWrites(r, path); ok {
+                return h, true // the S22 quick-notes writes (the note/list lifecycle + items)
+        }
         return reg.lookupRest(r, path)
 }
 

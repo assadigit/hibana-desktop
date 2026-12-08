@@ -314,6 +314,19 @@ func pathFor(entry *store.OutboxEntry) (string, error) {
         case "sadhana_recur.clear":
                 return "/api/sadhana/recur-history/" + id, nil // entity_id = the task
 
+        // ---- the quick/sticky notes (S22; entity names = the
+        // sync_tombstones vocabulary, deltaTableFamily's quick_notes map) ----
+        case "quick_note.create":
+                return "/api/notes", nil // the client id rides the payload (idempotent replay)
+        case "quick_note.patch", "quick_note.delete":
+                return "/api/notes/" + id, nil
+        case "quick_note.restore":
+                return "/api/notes/" + id + "/restore", nil
+        case "quick_note.move":
+                return "/api/notes/" + id + "/move", nil // payload {target}
+        case "quick_note.reorder":
+                return "/api/notes/reorder", nil // entity_id = the notebook ("notebook"); payload {ids}
+
         // ---- screenshots (metadata; the offline UPLOAD queue is S25's media
         // lane — its multipart choreography cannot ride this JSON path) ----
         case "screenshot.patch":

@@ -216,6 +216,15 @@ func iconBody(name string) string {
                 return `<path d="M4.5 19.5C4.5 10 10 4.5 19.5 4.5c0 9.5-5.5 15-15 15Z"/><path d="M4.5 19.5c4.5-7.5 9-12 13.5-13.5"/>`
         case "arrow-right":
                 return `<path d="M4.5 12h15M13.5 6l6 6-6 6"/>`
+        // The S22 quick-notes fragments' icons (lib/html.ts @ the pin).
+        case "link":
+                return `<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.2-1.2"/>`
+        case "archive":
+                return `<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M10 9.5v3h4v-3"/>`
+        case "list-check":
+                return `<path d="M3.5 6h2M3.5 12h2M3.5 18h2"/><path d="M9 6h11M9 12h11M9 18h7"/>`
+        case "book":
+                return `<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z"/><path d="M4 5.5v16M8 7h8M8 11h8"/>`
         }
         return ""
 }
