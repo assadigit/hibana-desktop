@@ -16,7 +16,31 @@ import (
 	"hibana/desktop/internal/store"
 )
 
-var emojiTokenRe = regexp.MustCompile(`^[\p{Extended_Pictographic}\x{1F1E6}-\x{1F1FF}\x{1F3FB}-\x{1F3FF}\x{E0020}-\x{E007F}\x{200D}\x{FE0F}]{1,8}$`)
+// emojiTokenOK is EMOJI_TOKEN_RE (schemas.ts): 1-8 atoms from the pictographic
+// + component sets. Go's RE2 lacks \p{Extended_Pictographic}, so the class is
+// expressed as the code-point ranges the picker corpus covers (the emoji
+// pictographic blocks + the regional indicators + the skin tones + the tag
+// chars + ZWJ + VS16) — the same atoms, the same 1-8 bound.
+func emojiTokenOK(s string) bool {
+	n := 0
+	for _, r := range s {
+		switch {
+		case r == 0x200D || r == 0xFE0F:
+		case r >= 0x1F1E6 && r <= 0x1F1FF:
+		case r >= 0x1F3FB && r <= 0x1F3FF:
+		case r >= 0xE0020 && r <= 0xE007F:
+		case r >= 0x1F000 && r <= 0x1FAFF:
+		case r >= 0x2600 && r <= 0x27BF:
+		case r >= 0x2B00 && r <= 0x2BFF:
+		case r >= 0x1F900 && r <= 0x1F9FF:
+		default:
+			return false
+		}
+		n++
+	}
+	return n >= 1 && n <= 8
+}
+
 var hexColorRe = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
 // sfRawString decodes a RawMessage field as a present string.
@@ -66,7 +90,7 @@ func sfParseBody(m map[string]json.RawMessage) (sfBody, bool) {
 				return b, false
 			}
 			s = strings.TrimSpace(s)
-			if len(s) > 16 || !emojiTokenRe.MatchString(s) {
+			if len(s) > 16 || !emojiTokenOK(s) {
 				return b, false
 			}
 			b.Icon = &s
