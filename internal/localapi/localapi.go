@@ -87,6 +87,9 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
         if h, ok := reg.lookupQuickNotesWrites(r, path); ok {
                 return h, true // the S22 quick-notes writes (the note/list lifecycle + items)
         }
+        if h, ok := reg.lookupVault(r, path); ok {
+                return h, true // the S23 vault reads (bootstrap, cards, the note, export.md)
+        }
         return reg.lookupRest(r, path)
 }
 
