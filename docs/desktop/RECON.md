@@ -1541,12 +1541,113 @@ tv() vars (the map key is the NAME — 'title' — not the '{title}' literal).
 - The conflict/tombstone scenarios (4-8's remaining arms) are S21's — S20
   delivered 2 + 3 for the To-do.
 
+## §24. The S21 recurrence-port facts (the idempotence law, the parity harness's own seeds, the three finds)
+
+### 24.1 THE IDEMPOTENCE LAW — the server STAMPS, the local twin stamps, and NO outbox op ever
+
+The §9.4 question ("think through what a LOCAL reset does to the mirror's
+updated_at vs the server's — the server's resetDueRecurring stamps or not —
+CHECK IT in the source first and mirror exactly") was checked in the source,
+not assumed: sadhana.ts:144's UPDATE carries updated_at = now — the server
+STAMPS every reset. The local twin stamps too (mirroring exactly), and the
+reset enqueues NO outbox op: the server performs the same deterministic
+reset itself (every board load, quadrants.ts:27, + the daily 03:17 UTC cron,
+index.ts:134), so the two resets write the SAME values (done=0, recur_last =
+the user's-tz today) and converge by construction — a served, non-dirty row
+REPLACES the local row (dao_delta's plain upsert has no LWW compare), and
+the post-pull pass immediately re-opens whatever the server has not caught
+up to. A queued op would fight the server's own reset instead. Scenario 8
+pins the whole round: the post-pull reset (ZERO ops) → the offline board
+load → the second simulated day → the server's own board-load reset → the
+pull CONVERGES the two (same values, no conflicts, no ops ever).
+
+### 24.2 THE WIRING'S ONE MISS — the login flow's first pull precedes its chrome capture
+
+The post-pull reset reads its tz from the me cache. SyncRound captures the
+chrome BEFORE its pull (round.go's connect step), and the syncLoop's rounds
+ride SyncRound — but main.go's SetOnLogin (decision 82) pulls FIRST and
+captures the chrome after, so the very FIRST post-login pull skips the
+reset (no honest tz yet). The miss is covered twice: the board-load pass
+runs on the very next To-do page open (the user's own act), and every
+cadence round's pull re-runs the reset. Recorded, not re-wired — changing
+the login order is decision 82's own territory.
+
+### 24.3 THE PARITY HARNESS'S OWN SEEDS — recur_last is not writable through the API
+
+The parity battery needs controlled recur_last dates; no route writes them
+(the create sets today; the complete RESTAMPS recur_last = ctx.today —
+tasks.ts:142, the "clock restamp" the S20 port already carried; nothing
+else moves it). The harness therefore seeds through the REAL create API and
+then direct-stamps the recur fields on the localnode's SQLite file (WAL,
+busy_timeout — the seed-admin direct-insert pattern), copying the rows
+byte-identical into the mirror. The TODAY oracle is the probe row: each
+side's reset stamps its own todayIn(tz) onto it, and the two stamps must
+agree (one bounded retry absorbs a midnight-in-tz crossing between the two
+loads — §23.4's clock lesson applied to dates). The run genuinely straddled
+the date line: America/New_York and Pacific/Pago_Pago answered 2026-12-07
+while UTC, Asia/Tehran and Pacific/Kiritimati answered 2026-12-08 — six
+timezone arms, 41 + 5×19 fixtures, all green.
+
+### 24.4 THE DELTA'S INVISIBILITY LAW — a direct stamp that does not move updated_at never arrives
+
+The airplane round's first run caught its own harness bug: stamping the
+SERVER's row recur_last=yesterday WITHOUT moving updated_at left the row
+invisible to the delta (updated_at > since filters it out — the pull had
+already served that row's complete-era stamp). A REAL day-pass write moves
+updated_at (the complete verb's own restamp does), so the harness stamp
+moves it too. The general lesson for every future harness: direct DB seeds
+that must REACH the mirror through a pull have to move updated_at; seeds
+read by a local pass (the board load) do not.
+
+### 24.5 THE TWO LOCAL FINDS (both fixed)
+
+(1) THE S20 PARSER'S NULL ARM: sdDeadlinish rejected the explicit JSON null
+(fuzzy/due_date/due_time: null → 400 invalid_input) while the server's zod
+.nullable() accepts the clear arm — and the page's edit modal ALWAYS sends
+the three nulls when a task carries none, so EVERY page-driven edit 400'd
+at Lane B while the live server accepted the very same body (the S20
+battery drove the API directly and never sent the nulls; the S21 probe's
+edit arm caught it on its first run). Fixed at the root (the
+OptField{Present, IsNull} arm the write cores already honored) + the
+regression pinned in the S20 battery. (2) THE RESTORE'S ROW→BODY GRAMMAR:
+the conflict's local copy is the mirror ROW (SQLite's recurring 0/1 INTEGER)
+— createTaskSchema's toBool coerces the '1'/'0' STRINGS but passes raw
+numbers through, so an uncoerced Restore-as-new 400s at drain and WEDGES
+the queue. restorePayload now runs the row→create-body coercion (the
+decision-84 overlay grammar at its restore root, recur_type's 'daily' guard
+included); the S14 devtask restore never hit it (its row shape is
+create-compatible).
+
+### 24.6 THE UPSTREAM FIND (recorded, not fixed — the read-only law)
+
+The web's own sadhana-page.js references `undoTimer` without declaring it
+(public/js/sadhana-page.js:1043): showUndoToast throws
+"ReferenceError: undoTimer is not defined" on EVERY To-do delete, on the
+LIVE WEB too — the data path survives (softDel's api() call precedes the
+throw), but the undo toast never paints. The S21 delete arm caught it; the
+probe carries the one NAMED allowance (zero-page-errors excepts exactly
+that message) that retires when the web fix lands. The honest fix is one
+word in hibana-source (`let undoTimer`) — the next source session's call,
+not S21's (the read-only exemption was scoped to resetDueRecurring bugs,
+and resetDueRecurring itself was found clean — the port held on every arm).
+
+### 24.7 THE BADGE-CHROME INTERPRETATION — the To-do page has no badge surfaces of its own
+
+The bundled sadhana page (the web page's own design, kept by the S19
+strip) carries no Sync button, quiet line, or per-card badges — the sync
+chrome lives on the Kanban surfaces (desktop-sync.js + sync-state.js).
+The S21 probes therefore assert the badge story through the REAL bindings
+(OutboxStatus / SyncStatus — the same source the app-level badges paint
+from): the waiting counts climb per offline write, the sheet's To-do area
+carries the pending count, and the reconnect round drives them to zero.
+Recorded as the honest reading of "the sync badges' four states" for a
+page without badge chrome of its own.
+
 ## Next sections
 
-§23 is whatever S20's To-do-writes surface raises. §9 fed S08's F1
-build; §10 recorded the F1 facts; §11 recorded S09's; §12 recorded
-S10's; §13 recorded S11's; §14 recorded S12's; §15 recorded S13's;
-§16 recorded S14's; §17 recorded S15's; §18 recorded S16's; §19
-recorded S17's; §20 recorded S17b's; §21 recorded S18's; §22 recorded
-S19's.
-
+§23 recorded S20's To-do-writes facts; §24 recorded S21's recurrence-port
+facts. §9 fed S08's F1 build; §10 recorded the F1 facts; §11 recorded
+S09's; §12 recorded S10's; §13 recorded S11's; §14 recorded S12's; §15
+recorded S13's; §16 recorded S14's; §17 recorded S15's; §18 recorded
+S16's; §19 recorded S17's; §20 recorded S17b's; §21 recorded S18's; §22
+recorded S19's; §23 recorded S20's; §24 recorded S21's.

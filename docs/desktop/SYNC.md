@@ -235,9 +235,21 @@ zero. The outbox's To-do vocabulary (S20): sadhana_task.* / sadhana_update.*
 decision 54's addressing, the coalescing's create→delete cancel-out +
 the id-window overlay (decision 84) + the sub-op cancelation's payload
 shape (decision 85) + the seam's S20 rules (decision 86, RECON §23.3).
-Scenarios 4-8's remaining arms (the duplicate-safety kill-after-commit on
-a To-do create, the same-field conflict, delete-vs-edit, the tombstone
-propagation, the recurrence parity) are S21's package.
+~~Scenarios 4-8's remaining arms~~ — **done, S21**: TestS21TodoScenarios
+(internal/sync scenarios_s21_test.go, the S20 harness's extension): 4 the
+duplicate-safety kill-after-commit on a To-do create (hold → the
+idempotent replay → exactly one row), 5 the same-field LWW conflict (the
+rebase + the drain settle), 6 delete-vs-edit both directions with
+Restore-as-new/Discard, 7 the tombstone propagation (the task + its
+journal note). Scenario 8 (the recurrence parity, §9.4) is S21's own
+round: the post-pull reset re-opens a due task with ZERO ops, the offline
+board load, the second simulated day, the server's own board-load reset,
+and the pull CONVERGES the two resets — plus the table-driven PARITY
+BATTERY against the real server (TestS21RecurrenceParity, six timezone
+arms) and the loop-driven E2E round (TestS21TodoAirplaneE2E — the 401
+mid-drain, the dead-letter Retry, and the post-pull reset through the
+real cadence loop). The §9.4 port itself: store/recurrence.go (the
+§24 RECON facts), wired at the board read + after every pull.
 
 ~~The outbox drain rules (§8.3)~~ — **done, S13**: the drain's state vocabulary,
 status rules, coalescing and backoff live in `internal/sync/outbox.go` +

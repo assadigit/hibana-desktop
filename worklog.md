@@ -1,3 +1,66 @@
+# Worklog S21 — the recurrence port (2026-12-08)
+
+Session S21 of the desktop port (spec §15A row S21 — TO-DO PART 3). The
+package: resetDueRecurring ported exactly + its parity battery (six timezone
+arms against the real localnode), the two wiring homes (the board read +
+after every pull), scenarios 4-8 for the To-do, the probe's write arms
+(EN/FA/dark), and the airplane round — all green. Two local bugs found +
+fixed + pinned (the S20 parser's null arm; the restore's row→body grammar);
+one genuine upstream web bug found + recorded (the undeclared undoTimer).
+hibana-source READ-ONLY all session (verified unmoved at cae1f1f6;
+resetDueRecurring itself was found CLEAN — the read-only exemption never
+triggered).
+
+## What happened
+
+1. Health check: CI green at e81cbc7 (run 48007900444); vet linux+windows;
+   -race 14 packages ALL GREEN; the island checksum gate OK (63 files @
+   cae1f1f6); the Go SDK re-provisioned (1.27.2, /tmp wiped); bun install;
+   pw browsers re-provisioned.
+2. The recon: services/sadhana.ts's resetDueRecurring chain (todayIn's IANA
+   shape test + the Intl fallback; recurringDue's pure grammar — the empty
+   CSV's Number('')===0 Monday quirk, the JS Number() decimal/exponent/hex
+   parsing, the 'YYYY-MM' month compare, the NaN arms); the call sites
+   (the board load + the 03:17 cron); THE STAMP VERIFIED (sadhana.ts:144
+   carries updated_at = now — the server STAMPS every reset); the delta
+   apply's merge (a served non-dirty row REPLACES the local one — no LWW
+   compare on the plain upsert path).
+3. internal/store/recurrence.go — the port (TodayIn moved here from localapi
+   as the ONE shared twin; RecurringDue; ResetDueRecurring — ONE transaction,
+   the SELECT gate verbatim incl. the no-cleared_at law, the UPDATE with the
+   stamp, NO outbox op). The wiring: serveSadhanaBoard's reset before
+   loadSadhanaAll + Engine.PullAll's post-pull pass (inside the round
+   serializer; the me cache the tz source).
+4. The batteries: TestRecurringDueGrammar + TestResetDueRecurringCore
+   (always-on, 50+ grammar arms + the core's gates); TestS21RecurrenceParity
+   (six tz arms, the probe-row today oracle, the API-created + direct-stamped
+   + byte-identical-copied fixtures); TestS21TodoScenarios (4-8, the
+   recurrence idempotence round as scenario 8).
+5. The probes: probe-todo.mjs's write arms (the offline create/edit/
+   complete/delete through the page, the recurrence reopen at the board
+   load, the reconnect round — 34 checks); the airplane round
+   (TestS21TodoAirplaneE2E + probe-todoair.mjs: the 401 mid-drain, the
+   dead-letter Retry, the loop's post-pull reset — 18 checks).
+6. THE FINDS: the S20 parser's null arm (the page's edit modal always sends
+   the deadline nulls — every page-driven edit 400'd at Lane B; fixed at
+   the root + pinned in the S20 battery); the restore's row→body coercion
+   (scenario 6's wedge class); the upstream undoTimer (recorded; the
+   probe's named allowance). The airplane arm's own harness lesson: a
+   direct DB stamp that must reach the mirror through a pull has to move
+   updated_at (RECON §24.4).
+7. CI: the sync-scenarios lane grows the two S21 batteries; the probe lane
+   grows the airplane round (35→45m). All green at every pushed head.
+
+## Credentials used, not stored.
+
+## Status
+
+Done and verified: the four exit checks (the parity test green; scenarios
+2-8 for the To-do green; the UI probes EN/FA/dark green; the offline
+end-to-end green). Not verified: the Windows-side runtime (no Windows host
+in the sandbox; the Windows CI lane green). The undoTimer web fix is the
+next source session's call.
+
 # Worklog S20 — the To-do writes (2026-12-08)
 
 Session S20 of the desktop port (spec §15A row S20). The package: the To-do
