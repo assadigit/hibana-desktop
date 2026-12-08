@@ -1,3 +1,73 @@
+# Worklog S20 — the To-do writes (2026-12-08)
+
+Session S20 of the desktop port (spec §15A row S20). The package: the To-do
+WRITE path end to end — the store write cores, the outbox's To-do entities,
+the id-window overlay, the sub-op cancelation, the whole-set seam's S20
+rules, the handlers + the two fragment arms, the differential write battery
+and the scenarios-2+3 battery — all green twice consecutively against the
+real localnode at SYNC_REF. hibana-source READ-ONLY all session (verified
+unmoved at cae1f1f6). A latent S19 fragment bug (the fa-IR hour padding)
+found by the battery + fixed.
+
+## What happened
+
+1. Health check: CI green at c9f147e + 9be9d1b (run 47921357776); vet
+   linux+windows; -race 14 packages ALL GREEN; the island checksum gate OK
+   (63 files @ cae1f1f6); the Go SDK re-provisioned (1.27.2); bun install;
+   hibana-source main verified unmoved (the S285 OTP row the only landing
+   since S18 — its desktop half already paid at S19's pin move).
+2. The writes' recon: tasks.ts + notes.ts + quadrants.ts + archive.ts against
+   the samples' write arms; the S05 client-id/tombstone contracts they carry;
+   the S16/S17 write-core pattern. KEY VERIFICATION: the bundled page speaks
+   PURE JSON (17 write call sites through its api() helper — zero htmx), and
+   the server PRESERVES the client id on every sadhana create.
+3. internal/store/write_sadhana.go — 19 write cores (each ONE transaction):
+   the task lifecycle, the journal's two route arms, the legacy clear, the
+   quadrants, the purge, the recurrence-history clear. The id-window overlay
+   with the superRefine guard + the residual pinned/progress op; the sub-op
+   cancelation's payload shape (only the never-shipped + hard-deleted sweep).
+4. internal/sync/outbox.go pathFor's To-do kinds + the quickadd/note create
+   belts + the clear-verb collapse; dao_delta.go's seam switch-on (the
+   journal keep/exclude, the tags/history keeps, the quadrant/marker keeps,
+   the archive-clear delta skip, the heldPosition overlay, the orphan
+   sweeps).
+5. internal/localapi/sadhana_write.go — the zod grammars field-for-field
+   (toEnDigits, the toBool strings, renameSchema's required-nullable name),
+   the htmx-vs-JSON decision (decision 83), the edit + updates fragments
+   byte-exact (the arrow-right icon + the {title} fill + the Number('')===0
+   day-0 quirk ported).
+6. The batteries: TestS20DifferentialTodoWrites (11 arms) +
+   TestS20TodoScenarios (scenarios 2+3) + the store battery (16 tests) —
+   green TWICE consecUTIVELY; the full CI-lane suite (37 localapi subtests +
+   12 sync subtests) green; vet linux+windows + -race clean.
+7. THE S19 FIND: noteDate's fa-IR short time had a zero-padded hour (ICU's
+   pattern is H:mm — '۰:۴۰' not '۰۰:۴۰'); only visible at single-digit
+   hours — every prior run's clock masked it. Fixed in sadhana_render.go;
+   the lesson recorded (RECON §23.4).
+8. Docs: PARITY's 23 remaining diff:todo rows ticked; PROGRESS's S20 row +
+   decisions 83-86; RECON §23; SYNC §7's scenario note; the S21 prompt.
+
+## Verification
+
+- TestS20DifferentialTodoWrites: green twice consecutively (the real
+  localnode at SYNC_REF, the drain, the server state read back).
+- TestS20TodoScenarios: scenarios 2 + 3 green twice.
+- The full gated suite (S13/S14/S18/S20 sync + S15/S16/S17/S19/S20 localapi):
+  all green locally.
+- go vet linux + GOOS=windows; go test -race ./... — 14 packages clean.
+- The store battery (16 tests) green.
+- NOT verified: the Windows runtime (no Windows host — the CI Windows lane
+  builds it); the page-level offline write story (S21's UI probes).
+
+## Notes
+
+- The htmx write arms stay Lane C (decision 83) — the page never sends them.
+- The overlay's honest record: the S05 contract means the 404-window class
+  cannot arise through FIFO; the overlay closes the dead-create corner
+  (decision 84).
+- The recurrence boundary held (RECON §22.6): no write-side reset; S21's
+  parity test owns it.
+
 # Worklog S16 — the Kanban writes (2026-12-07)
 
 Session S16 of the desktop port (spec §15A row S16). The package: the cadence

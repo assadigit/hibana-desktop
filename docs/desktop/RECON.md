@@ -1453,6 +1453,94 @@ whose first question is always "what does the ownership gate read?".
   board JSON's lang field settle at the next round (the SyncNow drove it
   in the probe). The chrome-cache freshness model, documented once here.
 
+## §23. The S20 To-do-write facts (the overlay's grammar, the seam's switch-on, the clock-dependent find)
+
+### 23.1 THE OUTBOX VOCABULARY'S TO-DO KINDS — the sync_tombstones entity names, one family per table
+
+The S12 schema's deltaTableFamily map had already named "sadhana_tasks" →
+"sadhana_task" — the S20 outbox vocabulary adopts the same names (decision
+54's vocabulary): sadhana_task.* (create/quickadd/patch/complete/uncomplete/
+move/reorder/delete/hard/restore/legacy), sadhana_update.* (create/log/patch/
+delete/remove), sadhana_quadrant.* (patch/reset/reorder),
+sadhana_archive.clear, sadhana_recur.clear. TWO route families share the
+sadhana_updates TABLE — the /notes arm the standalone page drives and the
+/updates arm the legacy htmx journal — so the verbs stay separate
+(create/log, delete/remove) and pathFor maps each to its own route; the
+coalescing's family rules (the create→delete cancel-out, the patch merge)
+match on the FAMILY, so the two route arms cancel and merge with each other
+correctly. The quick-add (POST /quadrants/:q) drains to its OWN route, not
+POST /tasks: its INSERT differs (recur_last = today at insert, no tags), and
+the S05 byte-truth is that the two routes create differently-shaped rows.
+
+### 23.2 THE OVERLAY'S GRAMMAR — resolved fields, the superRefine guard, the residual op
+
+The tag lesson's sadhana root (decision 84): the overlay must merge the
+patch's RESOLVED column set (the same resolution the mirror UPDATE ran),
+not the raw body — a patch carrying recurring=true without recur_type
+resolves recur_type='daily' at UPDATE, and the overlaid create must carry
+that resolution or the server's create superRefine rejects it (a 400 HOLDS
+and STOPS every round — the wedge class). pinned/progress have no
+createTaskSchema counterpart (zod strips unknown keys silently — a blind
+overlay would LOSE the user's pin) and ride a residual patch op carrying
+only those fields.
+
+### 23.3 THE SEAM'S SWITCH-ON — the whole-set note came due
+
+dao_delta.go's own comment ("the todo/notes whole families: plain replace —
+their offline write verbs are S19+ families; the generic seam switches on
+the moment those families exist") was the S20 contract. The rules that
+landed (decision 86): the journal's live verbs keep the local note row
+against the whole-set replace (a pre-drain pull can no longer drop an
+unsynced note); the delete verbs cancel the served row (no resurrect of a
+deleted note); a tags-carrying create owns the task's local tag rows;
+a queued complete owns the task's local recur-history rows while a queued
+clear owns their absence (the dirty map's LAST-OP rule decides when both
+stand — the clear wins, the user cleared the log after completing); the
+quadrant patch/reset keep/cancel the names row; the quadrant reorder owns
+the marker row; the archive clear owns the cleared tasks' DELTA absence
+(served cleared_at rows skip — a pre-drain pull cannot resurrect the purge);
+a task reorder owns the quadrant's positions (heldPosition — the dev_tasks
+grammar's twin). The sadhana_tags/updates/recur_history orphan sweeps join
+the dev_task_tags sweep (a served set can re-land rows of an absent task).
+
+### 23.4 THE CLOCK-DEPENDENT FIND — noteDate's fa-IR hour
+
+The S20 battery's FA fragment arm caught a latent S19 bug: the fa-IR short
+time is H:mm — the HOUR carries NO leading zero ('۰:۴۰', not '۰۰:۴۰'; ICU's
+own pattern). The S19 port padded it; every prior green run happened at a
+two-digit hour, so the byte-exact comparison could never see the divergence.
+THE LESSON (joins §22.3's byte-parity grammar): a fragment whose bytes
+depend on the clock is only honestly proven by a run at the vulnerable hour
+(or a clock-fixed fixture) — the battery fleet runs often enough that the
+class surfaces, which is exactly why the batteries exist.
+
+### 23.5 THE FRAGMENT PORT'S TWO QUIRKS (the edit form + the journal)
+
+editFormHtml's port met two byte-parity quirks beyond §22.3's grammar: the
+recurOpts' selected conditional (the literal space before the empty arm
+renders `<option value="weekly" >`), and the WEEKDAYS table's FA order (the
+Persian week starts Saturday — the numbers stay Mon=0…Sun=6, the ARRAY order
+differs per language). The activeDays computation ports the JS quirk
+Number('') === 0: an EMPTY recur_config part (''.split(',') = ['']) marks
+day 0 (Mon) active — the recurring fixture (daily, config '') renders its
+Monday button active on the server, and the port must agree. The journal
+fragment needed the arrow-right icon added to the render stack's table (the
+S19 focus/rename fragments never used it) and the {title} fill through the
+tv() vars (the map key is the NAME — 'title' — not the '{title}' literal).
+
+### 23.6 THE BOUNDARIES THIS SESSION RECORDS (S21 builds on them)
+
+- The recurrence port (resetDueRecurring) is S21's — RECON §22.6's boundary
+  held: the S20 write paths perform no reset of their own; the scenario
+  battery's recurring complete lands within its window so the server-side
+  board load resets nothing either (a write-side reset would race S21's
+  parity test).
+- The To-do UI probes (the offline write story through the PAGE — EN/FA/
+  dark) and the offline end-to-end are S21's package; S20 proved the write
+  PATH (the real Lane B through the router) and the sync story end to end.
+- The conflict/tombstone scenarios (4-8's remaining arms) are S21's — S20
+  delivered 2 + 3 for the To-do.
+
 ## Next sections
 
 §23 is whatever S20's To-do-writes surface raises. §9 fed S08's F1

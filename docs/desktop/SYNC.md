@@ -218,12 +218,26 @@ scenario 12 (scale, S29).
 
 S19's note (the To-do reads' lane): the sadhana family's four READS are
 now Lane B (the board JSON + the archive JSON + the focus/rename
-fragments — the me-cache ctx, decision 80); the To-do sync scenarios
-(2-8) stay S20/S21's own — the WRITES + the outbox entities build on the
-reads' ownership frame, and the recurrence parity test is S21's. The
-chrome trio now captures on login + every cadence round (decision 82 —
-the probe's find; the me cache is the ctx source, so its freshness is
-now the To-do lane's own contract).
+fragments — the me-cache ctx, decision 80); the chrome trio now captures
+on login + every cadence round (decision 82 — the probe's find; the me
+cache is the ctx source, so its freshness is now the To-do lane's own
+contract).
+
+~~The To-do scenarios (2-8) stay S20/S21's own~~ — **scenarios 2 + 3 are
+done, S20**: TestS20TodoScenarios (internal/sync scenarios_s20_test.go,
+the S18 harness's extension): the offline To-do writes through the REAL
+Lane B (create/edit/reorder/complete/delete), the restart mid-way (the
+fault-hang + the real store close with the head 'inflight' + the
+RequeueInflight reopen), the reconnect FIFO drain, the server truth read
+back, and the reconnect server-equals-local with the badges reaching
+zero. The outbox's To-do vocabulary (S20): sadhana_task.* / sadhana_update.*
+/ sadhana_quadrant.* / sadhana_archive.clear / sadhana_recur.clear —
+decision 54's addressing, the coalescing's create→delete cancel-out +
+the id-window overlay (decision 84) + the sub-op cancelation's payload
+shape (decision 85) + the seam's S20 rules (decision 86, RECON §23.3).
+Scenarios 4-8's remaining arms (the duplicate-safety kill-after-commit on
+a To-do create, the same-field conflict, delete-vs-edit, the tombstone
+propagation, the recurrence parity) are S21's package.
 
 ~~The outbox drain rules (§8.3)~~ — **done, S13**: the drain's state vocabulary,
 status rules, coalescing and backoff live in `internal/sync/outbox.go` +
