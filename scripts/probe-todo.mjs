@@ -357,16 +357,15 @@ const main = async () => {
   await page.screenshot({ path: path.join(OUT, '05-board-offline-fa-dark.png') })
 
   // ------------------------------------------------ 6. zero page errors + wrap-up
-  // THE KNOWN-UPSTREAM ALLOWANCE (named, never silent — RECON §24): the web's
-  // own sadhana-page.js references `undoTimer` without declaring it
-  // (public/js/sadhana-page.js:1043 — showUndoToast throws
+  // THE ALLOWANCE RETIRED (S287/M3, the warts round — the fix landed web-side
+  // and the island re-pinned at b6e32f80): sadhana-page.js's showUndoToast
+  // used `undoTimer` UNDECLARED (public/js/sadhana-page.js:1043 — a
   // "ReferenceError: undoTimer is not defined" on EVERY To-do delete, on the
-  // LIVE WEB too; the data path survives, the undo toast never paints — a
-  // genuine web bug the S21 delete arm caught, recorded for the next source
-  // session; this allowance retires the day the web fix lands).
-  const KNOWN_PAGE_ERRORS = [/^ReferenceError: undoTimer is not defined$/]
-  const unexpectedErrors = pageErrors.filter((e) => !KNOWN_PAGE_ERRORS.some((re) => re.test(e)))
-  check('ZERO page errors through the whole story (the one recorded upstream undoTimer bug excepted)', unexpectedErrors.length === 0, unexpectedErrors.join(' | ').slice(0, 400))
+  // live web too; the data path survived, the undo toast never painted).
+  // The declaration landed in hibana-source b6e32f80 (v0.4.1.68); the probe
+  // now asserts a flat ZERO page errors.
+  const unexpectedErrors = pageErrors
+  check('ZERO page errors through the whole story (the S287 warts round retired the undoTimer allowance)', unexpectedErrors.length === 0, unexpectedErrors.join(' | ').slice(0, 400))
 
   await ctl('/revive') // the lane's hygiene: leave the upstream healthy
   await settle(1500)

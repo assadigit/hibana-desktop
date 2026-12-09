@@ -1618,18 +1618,24 @@ decision-84 overlay grammar at its restore root, recur_type's 'daily' guard
 included); the S14 devtask restore never hit it (its row shape is
 create-compatible).
 
-### 24.6 THE UPSTREAM FIND (recorded, not fixed — the read-only law)
+### 24.6 THE UPSTREAM FIND — RETIRED (S287/M3, the warts round; hibana-source b6e32f80/v0.4.1.68)
 
-The web's own sadhana-page.js references `undoTimer` without declaring it
-(public/js/sadhana-page.js:1043): showUndoToast throws
-"ReferenceError: undoTimer is not defined" on EVERY To-do delete, on the
-LIVE WEB too — the data path survives (softDel's api() call precedes the
-throw), but the undo toast never paints. The S21 delete arm caught it; the
-probe carries the one NAMED allowance (zero-page-errors excepts exactly
-that message) that retires when the web fix lands. The honest fix is one
-word in hibana-source (`let undoTimer`) — the next source session's call,
-not S21's (the read-only exemption was scoped to resetDueRecurring bugs,
-and resetDueRecurring itself was found clean — the port held on every arm).
+**[RETIRED 2026-12-10 — G16/RECON §24.6 closed]** The web's own sadhana-page.js
+referenced `undoTimer` without declaring it (public/js/sadhana-page.js:1043):
+showUndoToast threw "ReferenceError: undoTimer is not defined" on EVERY To-do
+delete, on the LIVE WEB too — the data path survived (softDel's api() call
+precedes the throw), but the undo toast never painted. The S21 delete arm
+caught it; the probe carried the one NAMED allowance (zero-page-errors excepted
+exactly that message). The fix (`let undoTimer`) landed web-side in
+hibana-source b6e32f80 (S287 — the M3 warts round, src/tests/
+s287-m3-warts-round.test.ts + sadhana.spec.ts's delete arm: the toast paints,
+zero page errors); the island re-pinned at that ref; the probe's allowance
+RETIRED (probe-todo.mjs now asserts a flat zero). The original record:
+
+The honest fix was one word in hibana-source (`let undoTimer`) — the next
+source session's call, not S21's (the read-only exemption was scoped to
+resetDueRecurring bugs, and resetDueRecurring itself was found clean — the
+port held on every arm).
 
 ### 24.7 THE BADGE-CHROME INTERPRETATION — the To-do page has no badge surfaces of its own
 
@@ -1977,17 +1983,37 @@ arm is the folder-grid HOME, S40); the probe's bar check had the same
 shape (the grid home carries no bar BY DESIGN — enter through the
 All-ideas card first).
 
-### 27.7 THE UPSTREAM WARTS (record-only, the read-only law)
+### 27.7 THE UPSTREAM WARTS — (a) RETIRED, (b) WAIVED (S287/M3; hibana-source b6e32f80/v0.4.1.68)
 
-TWO recorded at the pin, joining the S21/S22 pair: (a) THE FOLDER-CHIP
-ICON — helpers.ts:866 calls icon('folder', 'icon') but the pin's icon()
-has NO 'folder' case, so the web renders the DEFAULT circle glyph in the
-bar's home chip; the port matches it byte-for-byte (a desktop-side "fix"
-would fork the render). It retires with a web-side case addition. (b) THE
-GATE'S TITLE REWRITE — the login gate's own script rewrites
-document.title to its card brand ("Sign in — Hibana"); the served doc is
-still the island's own bytes (assert by shape — the shelf + the search +
-the htmx tag in ONE document — never by title).
+TWO recorded at the pin, joining the S21/S22 pair:
+
+(a) **THE FOLDER-CHIP ICON — RETIRED 2026-12-10 (G16/RECON §27.7(a)
+closed).** helpers.ts:866 called icon('folder', 'icon') but the pin's
+icon() had NO 'folder' case, so the web rendered the DEFAULT circle glyph
+in the bar's home chip; the port matched it byte-for-byte (a desktop-side
+"fix" would fork the render). The web-side case addition landed in
+hibana-source b6e32f80 (S287 — src/lib/html.ts, the one-stroke folder
+silhouette; src/tests/s287-m3-warts-round.test.ts + sparks.spec.ts's
+home-chip glyph arm — a folder path, not the default circle); the island
+re-pinned at that ref (no island byte of the icon — the render is
+server-side).
+
+(b) **THE GATE'S TITLE REWRITE — WAIVED after evaluation (the owner's
+want-it-all ask: evaluate a safe one-liner; if genuinely not one, record
+the explicit waiver).** The observed "Sign in — Hibana" title is the
+DESKTOP router's own §6.4 sign-in card's static <title>
+(internal/router/pages.go) — a Go-embedded desktop-native surface — and it
+is byte-parity with the WEB'S OWN login.html <title> (public/
+login.html:6). NOTHING in hibana-source rewrites a document.title at
+runtime on that flow (the web's unauthenticated page navigation lands on
+login.html with exactly this title), so there is NO web-side one-liner to
+fix; a desktop-side change (preserving the destination page's title in
+the card) would FORK the web's own behavior — the parity break the port
+law forbids (the desktop card already matches the web's login surface
+exactly). WAIVED as recorded parity, not a defect. The probe guidance
+stands: the served doc is still the island's own bytes (assert by shape
+— the shelf + the search + the htmx tag in ONE document — never by
+title).
 
 ## Next sections
 

@@ -33,9 +33,9 @@
 //      stage — it lands in the list AND owns its kanban.
 //
 // WHAT IT MUST NEVER OWN: no cookie/token handling, no storage of any kind,
-// no offline queueing (the outbox's project.create entity is M3's scope — a
-// create that LOOKS queued but is not would be a lie; offline surfaces the
-// unreachable line honestly).
+// no queue-less create posture (since S17 the create is Lane B's own —
+// the write core + the outbox's project.create entity own the offline
+// path; this file's unreachable line is the non-Lane-B failure belt).
 (function () {
   'use strict'
 

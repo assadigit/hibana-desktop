@@ -417,8 +417,11 @@ func TestSadhanaLaneCarriesTheRuntime(t *testing.T) {
                         `<title>To-do list — Hibana</title>`,
                         `id="matGrid"`,
                         `id="archiveBtn"`,
-                        // The page's own scripts, kept verbatim at the pin.
-                        `<script src="/js/sadhana-page.js?v=15" defer></script>`,
+                        // The page's own scripts, kept verbatim at the pin
+                        // (sadhana-page.js v16 — the S287/M3 warts-round
+                        // re-pin; the v15→v16 bump is the web's cache-bust
+                        // carrier for the undoTimer fix).
+                        `<script src="/js/sadhana-page.js?v=16" defer></script>`,
                         `<script src="/js/sadhana-data.js?v=1" defer></script>`,
                         // The desktop chain + the gate markup both live in sadhana.html.
                         `<script src="/js/desktop-shim.js"></script>`,
