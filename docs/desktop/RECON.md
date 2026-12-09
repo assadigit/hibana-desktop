@@ -2266,3 +2266,92 @@ that touches COM — WebView2 environments, controllers, clipboard,
 dialogs — initializes its apartment FIRST; a half-created COM bridge is
 process-global poison, and the symptom may land FAR from the cause (the
 wedged MAIN window in a LATER boot of the same test).
+
+## §31. The S28 hotkeys-part-2 facts (the settings section, the tray-hidden round, the real-window arm)
+
+### 31.1 THE CHIP-IS-THE-EDITOR LAW + the paint-order law
+
+The Hotkeys section's editable combo is the CHIP ITSELF: click → the
+listening pulse (aria-pressed + the accent shadow, prefers-reduced-motion
+stilled) → the NEXT modifier+key press builds the canonical string and
+applies instantly. The editor's grammar: a plain Tab cancels and lets the
+dialog's focus navigation live (breaking Tab inside a modal hurts
+accessibility — Esc is the cancel key the copy names); modifier-only
+presses wait for the full combo (the FIRST keydown of a held Ctrl is
+'Control' — treating it as a bad key would flame on every hold); a bare
+key paints the no-modifier line (the sheet's own rule — a plain key as a
+global hotkey would fire everywhere; the Go binding still accepts
+ParseCombo's full grammar, the sheet is the guard); the key map is
+ParseCombo's own set (A-Z, 0-9, F1-F12) — an unsupported key paints the
+bad-key line. THE PAINT-ORDER LAW (the probe's first-run catch):
+paintHotkeys repaints the chips AND resets the status line to the
+boot-report state, so a round's own verdict line (Saved / Back to the
+default) must paint AFTER the repaint — the first implementation painted
+before it and the probe watched the saved line vanish. The conflict line
+names the REFUSED combo (the one the user just pressed — Plain()'s own
+subject) while the chip repaints the OLD still-registered combo from the
+resolve's Combo field: the row and the line tell the two halves of the
+never-silent story. The chips are dir="ltr" — a Latin combo inside an
+FA/RTL sheet never bidi-scrambles.
+
+### 31.2 THE PERSISTED COMBOS + the never-blank row
+
+The combos survive restarts through the mirror meta rows
+hotkeys.quick_capture / hotkeys.sticky_note, stored in the CANONICAL
+STRING form — the settings sheet (SetHotkey persists Combo.String), the
+boot (hotkeys.BootSet parses), and the sheet's display all share the one
+vocabulary. BootSet's law: a present-but-corrupt row falls to the S13
+default with a log line — never a dead boot (the NormalizeTheme
+discipline). HotkeysState answers the DEFAULT combos even when not wired
+(registered:false) — the never-blank row: the sheet paints the defaults
+beside the honest not-active line (the loopback-gate honesty, decision
+111, carried into the UI). A failed rebind NEVER persists: the Manager's
+old-combo-stays contract plus the persist hook writing only on Set
+success.
+
+### 31.3 THE REAL-WINDOW ARM — the fire route, the window truth, the serve-time injection
+
+The one way a CI lane can press a REAL hotkey inside the REAL app: a
+CI-only loopback route (POST /__smoke/fire-hotkey — the HIBANA_SMOKE
+family's env gate, never set in a normal boot) that synthesizes the
+keybd_event press for the action's CURRENT registration (the Manager's
+Registrations() → the VK codes → down/up in scan order — the
+synthetic-key test's own recipe); the OS itself routes the press through
+RegisterHotKey → WM_HOTKEY → the Manager → the capture shell. The
+window truth: wails v2.17 has NO WindowIsVisible (module-verified — the
+runtime's window.go has Show/Hide but no visibility query), so the smoke
+reads the OS: FindWindowW by the app's own title ("Hibana Kanban", the
+options.Title string) + IsWindowVisible; the capture window's own fact
+rides capture.IsOpen (the hwnd atomics + IsWindowVisible on the window's
+own thread-safe state). The capture driver rides a SERVE-TIME injection
+into the router's /__capture page (HIBANA_SMOKE_CAPTURE_DRIVER): a
+buffered ResponseWriter wrapper that replays the status + headers
+verbatim and splices the <script> before </body> — the page const itself
+never changes (the S08 pages law), and the injection refuses any
+non-127.0.0.1 URL (an outside script can never ride the hook). The
+island driver's choreography across the OFFLINE window: the reports ride
+BUFFERED image beacons (a queue flushed whenever the fake upstream is
+alive; a failed flush retries) + a phase PLAN endpoint the harness
+advances — the driver never blocks on the dead server for anything it
+needs locally (the fire + the read-backs + the window-state are ALL
+loopback fetches; the kill only severs the upstream). THE WARM-MIRROR
+TRICK: the fake upstream answers GET /api/sync/changes with the empty
+first page per scope ({server_time, upserts:{}, tombstones:[],
+next_cursor:null}) — the projects scope's success stamps markPulled, the
+warm gate opens, and the capture's POST /api/projects rides LANE B (the
+mirror + the outbox) instead of Lane C — the offline write is the LOCAL
+truth from then on, and the reconnect drain ships the web's own
+quick-capture payload to the fake upstream (the server-truth receipt).
+
+### 31.4 THE STAGING MISS (the process lesson)
+
+The M4+M5 commit staged `frontend/dist/` but MISSED
+frontend/island.checksums.json — the file lives at frontend/, OUTSIDE the
+dist directory, so the pushed head carried the regenerated
+desktop-settings.js with the PRE-fix checksums and the CI checksum gate
+failed the diff at that head (fixed by the immediate 6cf762f commit). The
+lesson: the island regen always moves TWO trees — dist/ (the servable
+bytes) AND the checksums file one level up; the staging list must name
+them explicitly (the M3 commit did — the shortcut `git add frontend/dist/`
+is what missed it). The next re-pin checklist should grep the staged
+names for island.checksums.json before every push.
