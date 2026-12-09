@@ -665,7 +665,7 @@ jobs:
   # harness as their sessions land (S14: 1/3/5/6/7/13; S18: 2; S25: 9).
   sync-scenarios:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25  # the S29 scale step rides this lane too (S29)
     steps:
       - uses: actions/checkout@v7
 
@@ -696,6 +696,11 @@ jobs:
           go test -run '^TestS13SyncScenarios$|^TestS14SyncScenarios$|^TestS18SyncScenarios$|^TestS20TodoScenarios$|^TestS21TodoScenarios$|^TestS23NotesScenarios$' ./internal/sync -v -count=1 -timeout 15m
           go test -run '^TestS15DifferentialKanban$|^TestS16DifferentialWrites$|^TestS17DifferentialRest$|^TestS19DifferentialTodo$|^TestS20DifferentialTodoWrites$|^TestS21RecurrenceParity$|^TestS22DifferentialNotesQuick$|^TestS23DifferentialNotesVault$|^TestS24DifferentialIdeas$|^TestS25DifferentialMedia$' ./internal/localapi -v -count=1 -timeout 20m
           go test -run '^TestS25MediaScenarios$' ./internal/sync -v -count=1 -timeout 10m
+        env:
+          HIBANA_S13_SCENARIOS: "1"
+          HIBANA_S13_SRC: ${{ runner.temp }}/hibana-source
+      - name: The S29 scale scenario (scenario 12 — the performance budgets; every measurement logged, every budget asserted)
+        run: go test -run '^TestS29ScaleScenario$' ./internal/sync -v -count=1 -timeout 10m
         env:
           HIBANA_S13_SCENARIOS: "1"
           HIBANA_S13_SRC: ${{ runner.temp }}/hibana-source
