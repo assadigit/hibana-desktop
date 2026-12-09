@@ -1,3 +1,161 @@
+# Worklog S29 — hardening (2026-12-09)
+
+Session S29 of the desktop port (spec §15A row S29 — HARDENING). The
+package: the capture smoke's green (the lane's first task, inherited from
+the S28 span), scenario 12's scale harness with the performance budgets in
+docs/desktop/TESTING.md, the security review of the WHOLE full-port diff
+against §§4+13, the automated security battery (govulncheck + npm audit +
+the secrets scan) wired into CI, the log-redaction audit, and the DPAPI
+re-wrap.
+
+## What was built
+
+1. THE CAPTURE SMOKE'S GREEN (the inherited lane task — the chase this
+   session's span opened, runs 1–8 across eight commits): both remaining
+   questions were the SMOKE'S OWN CHOREOGRAPHY, never the product — the
+   spark-shelf read-back rode ?status=spark (the default view EXCLUDES
+   sparks, so the row could never appear) + THE WARM-GATE LAW (the
+   window-state route answers the app's own MirrorWarm fact; the island
+   driver's warm round POLLS until the gate opens, retrying SyncNow,
+   never firing into a cold mirror), and round 2's page navigated fine but
+   its driver home was the DEAD fake upstream (the never-die driver-home
+   fix: the capture driver rides its own localhost port that ignores the
+   kill arm; its reports still ride the fake upstream's buffered beacons);
+   the probe-todo outbox-count flake (the OPTIMISTIC DOM flip vs the
+   outbox commit — the count now polls with the probe's own until() law);
+   run 8's read-timing (the per-target beacon wait — the round-2 beacons
+   ride the CAPTURE driver's own buffered queue; waitForStickyReport,
+   phase+TARGET-aware, 60s bounded). **25/25 GREEN at d14fe9d** (CI run
+   48289360692: the real keybd_event fire both combos, the capture window
+   on the real OS chain, the focus law, the Saved ✓ state, the tray-hidden
+   fire, THE NEVER-RESTORE LAW, both drain payloads server-verified).
+2. THE DPAPI AT-REST WRAP (spec §13's own item; RECON §2 recorded the gap
+   — both secrets were 0600 plaintext): internal/dpapi — the wrap seam
+   (crypt32 CryptProtectData/CryptUnprotectData, current-user scope, UI
+   forbidden, no entropy secret of our own; no COM apartment — recorded
+   so nobody cargo-cults the §30 law there) + the `dpapi1:` container +
+   THE RE-WRAP MIGRATION (a legacy plaintext file re-wraps IN PLACE at
+   read time, idempotently; a failed swap keeps the secret readable) +
+   the honest non-Windows stub (plaintext passthrough — never a claim;
+   a wrapped file without a seam is refused with ErrUnavailable, never
+   misread). auth.FileStore + update.SaveToken/LoadToken ride the seam;
+   the corrupt-wrapped degradation is the dead-session/anonymous-fallback
+   laws. The windows lane runs the REAL DPAPI round-trip + the at-rest +
+   migration tests; the Linux lanes exercise the wrap logic through
+   SwapForTest.
+3. SCENARIO 12, THE SCALE HARNESS + THE BUDGETS: internal/sync/
+   scenarios_s29_test.go seeds 5,000 quick notes + 5,000 vault notes +
+   2,000 to-dos + 500 dev tasks directly into the localnode server's
+   SQLite (the s14 precedent; deterministic a29- ids) and measures through
+   the REAL paths: the cold pull (a fresh mirror's first PullAll — 30
+   delta pages, 12,523 rows, every table's count asserted so a fast
+   silent drop fails), the warm pull + THE CONVERGENCE PULL (the
+   recurrence re-stamp cycle settles: 19 rows then 0), the cold start
+   (the store reopened at rest + the boot reads through the REAL Lane B
+   registry — reg.Lookup, a Lookup-refused read FAILS: a scale budget
+   measures LOCAL reads), and the search/filter set (the anchored jump,
+   the vault q= LIKE search with the match count asserted, the starred
+   filter, the 2,000-task to-do board, the archive, the 500-task board,
+   the projects list). MEASURED: cold pull 0.86s, warm 25ms, convergence
+   13ms/0 rows, reopen ~1ms, every read 11µs–48ms. BUDGETS (asserted
+   in-test, ~10–35x margins): 30s / 10s / 5s / 2s / 2s. docs/desktop/
+   TESTING.md is created with the shape, the budget/measured table, the
+   breach meanings, and the reproduction command; desktop.yml grows the
+   sync-scenarios lane's own S29 step (job timeout 20→25 min).
+4. THE SECURITY BATTERY: govulncheck found 4 vulnerabilities AFFECTING
+   our code (GO-2026-6866 + GO-2026-6860 in x/net 0.56.0 at the router's
+   html surface; GO-2026-6859 + GO-2026-6809 in the go1.27.2 stdlib at the
+   update path) — ALL FIXED IN-SESSION: x/net → v0.62.0, toolchain →
+   go1.27.4 (go.mod), re-run CLEAN ("No vulnerabilities found"). npm
+   audit at the pin (the island's package.json, the lock generated on the
+   fly, READ-ONLY): 0 production vulnerabilities (the 15 dev-tooling
+   findings — vite/vitest/undici/brace-expansion — are hibana-source's
+   own build-time tree, upstream's business). THE SECRETS SCAN
+   (scripts/secrets-scan.mjs): gitleaks-style over BOTH scopes — every
+   added line of the full-port diff vs main AND every tracked file; the
+   owner's token families (ghp_/github_pat_/cfut_/hcw_/hcr_/ping slug/
+   the Telegram bot shape) + the classics; the explicit in-file allowlist
+   carries only the named test-fixture shapes (the shape-validator corpus,
+   the hostile-input fixtures, the decision-14 fixture identity —
+   VALUE-SCOPED). desktop.yml grows THE SECURITY LANE: govulncheck at the
+   PINNED v1.10.0 + the secrets scan + npm audit, on every push.
+5. THE HOTKEY QUEUE RACE — the 7cb80cf lane run root-caused (a REAL
+   pre-existing product bug the hardening session caught): Run() closed
+   `started` BEFORE the GetMessageW that lazily creates the thread's
+   message queue; a fast enqueue posted its wake into a QUEUE-LESS
+   thread — PostThreadMessageW fails, the failure was ignored, the ack
+   never came, the boot HUNG at Start (the run's whole red signature:
+   no hotkeys line, no main-window env, no OnDomReady, zero reports, the
+   300s timeout — the sync goroutine alive under it). FIXED: PeekMessageW
+   (PM_NOREMOVE) creates the queue BEFORE started closes (the race window
+   closed by construction) + the never-hang belt (a failing post retries
+   bounded, then errors — a dropped wake can never wedge the boot again).
+   The same race struck a17cfd1's update-path lane run (that head predates
+   the fix).
+6. THE SECURITY REVIEW OF THE WHOLE DIFF (§§4+13) — docs/desktop/
+   SECURITY.md is created: §13's own named deliverable carrying the threat
+   list, what is and is not protected, the GitHub-token rotation steps,
+   and the §13 item-by-item walk with every item ticked and its enforcing
+   mechanism named. THE LOG-REDACTION AUDIT (§13's "IDs and counts only"):
+   ZERO logging in the data layer (store/sync/router/gateway/loopback/
+   localapi/api/update/auth/capture/hotkeys — a grep-verified
+   architectural fact; the engine returns errors, the shell logs), all 80
+   shell sites walked — errors, counts, paths, preferences, the boot
+   sequence only; no cookies/tokens/passwords/bodies anywhere; the two
+   borderline classes (the account email as the app's identity display in
+   the LOCAL log; the bridge's method+path+status for FAILED calls only —
+   a search term can ride a path) recorded as conscious accepts.
+
+## What happened
+
+1. The rule-0 read (AGENTS.md both repos; source main verified unmoved at
+   cae1f1f6 all session — READ-ONLY held).
+2. The lane's inherited first task: verified the smoke's 25/25 green at
+   the pushed head from the CI artifact (the prior stretch's chase had
+   finished it; the docs catch-up is this entry).
+3. The health check: vet linux+windows PASS; go test -race ./... all 15
+   packages + root green; the island checksum gate OK (75 files @
+   cae1f1f6); the SDK re-provisioned at /tmp/go-sdk (1.27.2 first, then
+   1.27.4 when govulncheck mandated the bump).
+4. M1 DPAPI (7cb80cf) → M2 scale + TESTING.md + the CI step (de51f17) →
+   M3a the security bumps (ed44619) → M3b the secrets scan + the security
+   lane (a17cfd1) → the hotkey race fix (fe1d7b0) → the scanner
+   self-reference fix (7dc0854) — every milestone pushed the moment it
+   went green locally, the two CI reds (7cb80cf, a17cfd1) both
+   root-caused from their artifacts and fixed with the laws named.
+
+## Verification
+
+- go vet ./internal/... . (linux) + GOOS=windows go vet ./... — PASS at
+  every milestone (go1.27.4 from M3a on).
+- go test -race ./... — all 15 packages + root green at the review head.
+- The scale scenario: green twice locally (3.5s, 2.7s with the
+  convergence arm) + the sync-scenarios lane's new S29 step.
+- govulncheck ./... — "No vulnerabilities found" at the bumped pins.
+- npm audit at the pin — 0 production vulnerabilities.
+- The secrets scan — PASS on both scopes (after the self-reference fix).
+- The capture smoke — 25/25 on the windows build lane at d14fe9d.
+- The windows lane's own dpapi tests (the real OS round-trip + the
+  at-rest + the legacy migration) rode the build job's test step since
+  7cb80cf; the update-path test (build N → N+1 through the updater)
+  proved the DPAPI-wrapped session survives a real relaunch at de51f17.
+- The CI state at this entry's writing: the 7dc0854 head run in flight
+  (the docs ride this commit or the next).
+
+## Credentials used, not stored.
+
+## Status
+
+S29 DONE (the docs close-out commit carries this worklog, the PROGRESS
+row, RECON §32, SECURITY.md, TESTING.md, and the S30 NEXT-SESSION-PROMPT).
+The exit checks: the performance budgets recorded in TESTING.md ✓; the
+security tests green ✓ (the §13 battery + the new security lane + the
+race fix — the final CI green at the docs head is the last confirmation
+arm). S30 (Parity audit + the final release R4 — walk every PARITY row;
+RTL/Farsi/dark on all new screens; finish the docs; ACCEPTANCE.md +
+OWNER-STEPS.md if needed + FINAL-REPORT.md; the C4 merge + the Release)
+is the next row.
+
 # Worklog S28 — the hotkeys + the capture window, part 2 (2026-12-09)
 
 Session S28 of the desktop port (spec §15A row S28 — HOTKEYS PART 2). The

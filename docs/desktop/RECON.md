@@ -2355,3 +2355,97 @@ bytes) AND the checksums file one level up; the staging list must name
 them explicitly (the M3 commit did — the shortcut `git add frontend/dist/`
 is what missed it). The next re-pin checklist should grep the staged
 names for island.checksums.json before every push.
+
+---
+
+## §32. The S29 hardening facts (the DPAPI container, the scale numbers, the queue-must-exist race, the battery's own laws)
+
+### 32.1 THE DPAPI CONTAINER + THE RE-WRAP MIGRATION (spec §13's "a migration that re-wraps the existing file")
+
+Both stored secrets (session.bin + github-token) were 0600 plaintext since
+the M1 stand-in (§2's record). The S29 shape: `internal/dpapi` — one seam,
+build-tagged (crypt32 on Windows; the honest passthrough stub elsewhere —
+a wrapped file read without a seam is REFUSED with ErrUnavailable, never
+misread as a secret), one container (`dpapi1:` + the blob — self-describing
+so a stored file is always tellable from the legacy plaintext form), and
+the migration at READ time: a legacy file re-wraps IN PLACE, idempotently;
+a failed swap returns the secret WITH its error (the next successful save
+re-wraps — never a lost session for a deferred hardening). No COM
+apartment: CryptProtectData is a plain crypt32 call (recorded so nobody
+cargo-cults §30's CoInitializeEx law into this file). The windows lane
+runs the REAL round-trip + the at-rest + the legacy-migration tests; the
+Linux lanes exercise the wrap + migration LOGIC through dpapi.SwapForTest
+(the hotkeys fake-backend pattern). The update-path test (build N → N+1)
+proved the wrapped session survives a REAL relaunch at de51f17.
+
+### 32.2 THE SCALE NUMBERS (scenario 12; TESTING.md is the record)
+
+5,000 quick notes + 5,000 vault notes + 2,000 to-dos + 500 dev tasks (the
+spec's three numbers cover the notes area's TWO tables — the page rides the
+vault, the capture hotkey rides the quick notes — recorded so nobody
+re-derives the shape). Measured (CI-class Linux): the cold pull 0.86s / 30
+delta pages / 12,523 rows; the warm pull 25ms; THE CONVERGENCE PULL 13ms /
+0 rows — the warm pull's 19 moved rows are the after-pull recurrence
+re-stamp cycling EXACTLY ONCE (no re-stamp loop; the third pull proves it).
+The store reopens at ~1ms; every page read 11µs–48ms. The budgets
+(30s/10s/5s/2s/2s) are asserted in TestS29ScaleScenario — the sync package
+cannot import the router (the ui→sync cycle), so the reads ride
+reg.Lookup directly: a Lookup-refused read FAILS (a scale budget measures
+LOCAL reads, never a live proxy round trip).
+
+### 32.3 THE QUEUE-MUST-EXIST RACE (the 7cb80cf root-cause — a REAL product bug, pre-existing)
+
+backend_windows.go's Run() closed `started` BEFORE the GetMessageW that
+lazily creates the thread's message queue. An enqueue that won that window
+posted its wmUserCmd into a QUEUE-LESS thread: PostThreadMessageW fails
+(the message is dropped), the old code ignored the failure, the ack never
+came and the boot HUNG at hotkeyMgr.Start — no "global hotkeys active"
+line (Start never returned), no main-window WebView environment (the one
+env line in the log was the capture shell's own goroutine), no OnDomReady,
+no HIBANA_SMOKE_NAV navigation, ZERO smoke reports, the 300s timeout; the
+sync goroutine kept its 5-min rounds alive underneath (a wedged boot, not
+a crash). THE FIX: PeekMessageW(PM_NOREMOVE) — the canonical no-op that
+creates the queue — runs on the loop thread BEFORE started closes (the
+window is closed by construction), plus the never-hang belt on enqueue (a
+failing post retries 50×1ms then errors — a dropped wake can never wedge
+the boot again). The race struck twice in one day across two lanes (7cb80cf
+G1 smoke + a17cfd1 update-path) before the fix landed at fe1d7b0 — the
+rarity class of the recorded runner-timing flakes, but a structural bug
+with a structural fix.
+
+### 32.4 THE BATTERY'S OWN LAWS (the scanner)
+
+The secrets scanner's first CI run (a17cfd1's security lane) failed on
+ITS OWN pattern table — the table necessarily contains the literal shapes
+it scans for (the liar's paradox); the scanner now skips exactly one file
+(itself) in both scopes, with the reason in its header. The first LOCAL
+pass had hidden this because the scanner was still UNTRACKED — the tree
+scope reads git ls-files: run the scan AFTER staging (the untracked blind
+spot). The allowlist is explicit, in-file, VALUE-SCOPED for the fixture
+identity (never a file blanket).
+
+### 32.5 THE REDACTION AUDIT'S ARCHITECTURAL FACT
+
+ZERO log statements in the data layer — store, sync, router, gateway,
+loopback, localapi, api, update, auth, capture, hotkeys all return errors
+and never log (grep-verified at the review head). All 80 logging sites
+live in the shell (main.go + internal/ui + internal/tray): errors,
+counts, paths, preferences, the boot sequence. The DPAPI re-wrap is silent
+BY DESIGN under this law (the at-rest container is directly observable in
+the file). The two conscious accepts: the account email in three identity
+lines (the app's own display, local-only log), and the bridge's
+method+path+status for FAILED calls only (a search term can ride a path;
+bodies never do).
+
+### 32.6 THE SECURITY BUMPS' CALL SITES (the govulncheck record)
+
+The four findings were all AFFECTING code, not merely reachable:
+GO-2026-6866/GO-2026-6860 at internal/router/loopback.go's processIndexHTML
+(html.Render/html.Parse — the x/net 0.56.0 pair), GO-2026-6859 across the
+loopback/update/gateway/router http surfaces, GO-2026-6809 at
+update.Download's TLS verify — fixed by x/net v0.62.0 + toolchain
+go1.27.4. `go mod tidy` rode the requirements (x/sys, x/text) and promoted
+go-webview2 to the direct require block where it always belonged. The
+island's npm tree at the pin: 0 production vulnerabilities (the 15
+dev-tooling findings are hibana-source's own build-time tree — upstream,
+READ-ONLY).
