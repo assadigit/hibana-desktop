@@ -113,6 +113,106 @@ func TestRestoreWithoutStoredSessionIsQuiet(t *testing.T) {
 	}
 }
 
+// TestRestorePresumesLiveWhenTheTransportFails — THE D-01 OFFLINE ARM
+// (offline-1to1 Phase 0, G1): a stored token whose Me() probe dies at the
+// TRANSPORT level (the server is unreachable — no answer at all) comes back
+// PRESUMED-LIVE (nil identity, live=true, no error), and the stored token is
+// NOT cleared: the boot opens straight into the warm mirror and the 401
+// relogin path owns the token the moment a round can reach the server.
+func TestRestorePresumesLiveWhenTheTransportFails(t *testing.T) {
+	// A server that accepts the connection then kills it (hijack+close)
+	// for every request: the client sees a bare transport failure, never
+	// a status — the offline shape the S18 fault proxy produces with the
+	// upstream dead.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if hj, ok := w.(http.Hijacker); ok {
+			if conn, _, herr := hj.Hijack(); herr == nil {
+				_ = conn.Close()
+				return
+			}
+		}
+	}))
+	defer srv.Close()
+	c, _ := api.New(srv.URL)
+	fs := &FileStore{Path: filepath.Join(t.TempDir(), "session.bin")}
+	if err := fs.SaveSession("warm-token"); err != nil {
+		t.Fatal(err)
+	}
+	me, live, err := Restore(context.Background(), c, fs)
+	if err != nil {
+		t.Fatalf("the transport arm must not surface an error (presumed-live is the outcome, not a failure): %v", err)
+	}
+	if !live {
+		t.Fatal("a stored session offline must be PRESUMED-LIVE (live=true) — the login card must never block a warm mirror offline (G1)")
+	}
+	if me != nil {
+		t.Fatal("the presumed-live arm carries no live identity (nil) — the caller seeds from the chrome cache")
+	}
+	// The token survives the offline boot — presumed-live never clears it.
+	if tok, _ := fs.LoadSession(); tok != "warm-token" {
+		t.Fatalf("presumed-live must NOT clear the stored session: %q", tok)
+	}
+	// The token rode into the jar (the client is session-live for the
+	// offline boot — Lane B and the queued writes ride it).
+	if c.SessionToken() != "warm-token" {
+		t.Fatalf("jar token: %q", c.SessionToken())
+	}
+}
+
+// TestRestoreKeepsTheLoginCardWhenTheServerAnswersNon401 — the other side of
+// the honest semantics: a server that ANSWERS (5xx/429) is reachable and
+// merely failing; the session is unproven, the login card is the boot, and
+// the error surfaces. Presumed-live is the OFFLINE arm, never a
+// skip-the-check-forever arm.
+func TestRestoreKeepsTheLoginCardWhenTheServerAnswersNon401(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+		_, _ = w.Write([]byte(`{"error":"internal"}`))
+	}))
+	defer srv.Close()
+	c, _ := api.New(srv.URL)
+	fs := &FileStore{Path: filepath.Join(t.TempDir(), "session.bin")}
+	if err := fs.SaveSession("some-token"); err != nil {
+		t.Fatal(err)
+	}
+	me, live, err := Restore(context.Background(), c, fs)
+	if err == nil {
+		t.Fatal("a server-answered non-401 must surface its error")
+	}
+	if live || me != nil {
+		t.Fatalf("server answered non-401: me=%v live=%v — the login card is the honest boot", me, live)
+	}
+	// Not a 401 — the store is NOT cleared (the session may still be live).
+	if tok, _ := fs.LoadSession(); tok != "some-token" {
+		t.Fatalf("a non-401 answer must not clear the session: %q", tok)
+	}
+}
+
+// TestMeFromChromeBody — the presumed-live boot's identity seed: the
+// mirror's verbatim /api/auth/me capture parses back into the Me identity
+// (the language stamp + the bridge's AuthState user); a drifted or empty
+// body degrades to nil — never a fabricated identity.
+func TestMeFromChromeBody(t *testing.T) {
+	good := []byte(`{"user":{"id":"u1","username":"ali","email":"ali@example.com","role":"member","language_pref":"fa","calendar_pref":"gregorian"}}`)
+	me := MeFromChromeBody(good)
+	if me == nil {
+		t.Fatal("a real capture must parse into the identity")
+	}
+	if me.User.ID != "u1" || me.User.LanguagePref != "fa" || me.User.Email != "ali@example.com" {
+		t.Fatalf("identity fields: %+v", me.User)
+	}
+	for name, body := range map[string][]byte{
+		"empty":        {},
+		"not json":     []byte(`<!doctype html><html>`),
+		"not a me":     []byte(`{"error":"desktop_offline"}`),
+		"empty record": []byte(`{"user":{}}`),
+	} {
+		if got := MeFromChromeBody(body); got != nil {
+			t.Fatalf("%s: must degrade to nil, got %+v", name, got)
+		}
+	}
+}
+
 // TestFileStoreWrapAtRest — the S29 §13 law: on a wrappable platform the
 // session file at rest is WRAPPED (the plaintext never lands on disk), a
 // LEGACY plaintext file (every pre-S29 build) still reads AND re-wraps in

@@ -250,6 +250,30 @@ async function stagePages(ctx) {
   check('probe-online:rail: a gateway rail link navigates inside the app', dash.url().includes('/dashboard.html'))
   await shot(dash, 'dashboard')
 
+  // G2 (offline-1to1 Phase 0): the rail arm now CLICKS an island link. The
+  // wails.localhost handoff target does not resolve on a Linux probe box by
+  // design (and a redirect-follow target is not route-interceptable there —
+  // proven while building the arm), so the PROOF is the handoff's own 302:
+  // the To-do rail link's navigation must be answered by the loopback with
+  // Location: http://wails.localhost/to-do-list — the island origin, never
+  // the router's Lane D to the web page. The rail's To-do destination is a
+  // HARD page (nav.js's HARD_PAGES): the click is a REAL navigation, not a
+  // soft fetch. The failed follow-up to wails.localhost leaves the page on
+  // the browser's error screen — this arm is the dash page's last act.
+  const todoRail = dash.locator('[data-nav] a.rail-btn[href="/to-do-list"]')
+  const todoRailCount = await todoRail.count()
+  if (todoRailCount === 1) {
+    const [handoff] = await Promise.all([
+      dash.waitForResponse((r) => (r.headers()['location'] || '').startsWith('http://wails.localhost/'), { timeout: 15000 }),
+      todoRail.click(),
+    ])
+    check('probe-online:rail: the To-do rail link CLICKS through to the ISLAND origin (the loopback island handoff, online)',
+      handoff.headers()['location'] === 'http://wails.localhost/to-do-list', `Location=${handoff.headers()['location']}`)
+  } else {
+    check('probe-online:rail: the To-do rail link present for the click arm', false, `rail links=${todoRailCount}`)
+  }
+  await dash.close()
+
   // --- projects (§7 row 7) ---------------------------------------------------
   const proj = await ctx.newPage()
   await proj.goto(BASE + '/projects.html', { waitUntil: 'load' })
@@ -936,6 +960,28 @@ async function stageOffline(ctx) {
   await p.waitForSelector('#hibana-offline-banner.hib-on', { state: 'visible', timeout: 10000 })
   check('probe-online:offline-banner: a loaded page\'s failed fetch shows the offline banner (the 503 desktop_offline contract)', true, JSON.stringify(bannerFetch))
   await shot(p, 'offline-banner')
+
+  // G2 (offline-1to1 Phase 0) — the OFFLINE direction of the rail-click
+  // arm: with the upstream dead, the parked gateway page's To-do rail link
+  // must still hand back to the ISLAND area (the loopback's islandDocPaths
+  // handoff is local — it never consults the upstream): the 302 must point
+  // at wails.localhost/to-do-list, NEVER at the loopback's offline page (the
+  // pre-fix fallthrough: the path rode Lane D, the dead upstream answered
+  // 503, the offline page painted). The failed follow to the (unresolvable)
+  // island origin leaves the page on the browser's error screen — this is
+  // the parked page's last act before close.
+  const todoRailOffline = p.locator('[data-nav] a.rail-btn[href="/to-do-list"]')
+  const todoRailOfflineCount = await todoRailOffline.count()
+  if (todoRailOfflineCount === 1) {
+    const [handoff] = await Promise.all([
+      p.waitForResponse((r) => (r.headers()['location'] || '').startsWith('http://wails.localhost/'), { timeout: 15000 }),
+      todoRailOffline.click(),
+    ])
+    check('probe-online:rail-offline: the To-do rail link hands back to the ISLAND area with the server dead (never the offline page)',
+      handoff.headers()['location'] === 'http://wails.localhost/to-do-list', `Location=${handoff.headers()['location']}`)
+  } else {
+    check('probe-online:rail-offline: the To-do rail link present on the parked offline page', false, `rail links=${todoRailOfflineCount}`)
+  }
   await p.close()
 
   // Every online row + the 404: with the upstream dead, each navigation

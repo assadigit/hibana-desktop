@@ -300,16 +300,16 @@ const s18BlobRuntime = `window.go = { desktop: { API: {} } };
   for (var i = 0; i < METHODS.length; i++) {
     (function (m) {
       window.go.desktop.API[m] = function () {
-	var args = Array.prototype.slice.call(arguments);
-	return fetch('/__probe/go/' + m, {
+        var args = Array.prototype.slice.call(arguments);
+        return fetch('/__probe/go/' + m, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(args)
-	}).then(function (r) {
+        }).then(function (r) {
           return r.json().then(function (v) {
             if (v && typeof v === 'object' && v.__error) return Promise.reject(new Error(v.__error));
             return v;
           });
-	});
+        });
       };
     })(METHODS[i]);
   }
@@ -328,18 +328,169 @@ const s18BlobRuntime = `window.go = { desktop: { API: {} } };
     var since = -1; // the live-subscription handshake (never a replay of history)
     function tick() {
       fetch('/__probe/events?since=' + since).then(function (r) { return r.json(); }).then(function (batch) {
-	if (typeof batch.next === 'number') since = batch.next;
-	var list = batch.events || [];
-	for (var i = 0; i < list.length; i++) {
+        if (typeof batch.next === 'number') since = batch.next;
+        var list = batch.events || [];
+        for (var i = 0; i < list.length; i++) {
           var cbs = (window.__probeEvents || {})[list[i].name] || [];
           for (var j = 0; j < cbs.length; j++) { try { cbs[j](list[i].payload); } catch (e) {} }
-	}
+        }
       }).catch(function () {}).then(function () { setTimeout(tick, 250); });
     }
     tick();
   })();
 })();
 `
+
+// s18CallBridge binds the REAL ui.API's method list to the generic blob's
+// POST /__probe/go/<Method> shape — one builder so every app instance (the
+// first stack AND the offline-reboot stack) serves the same bridge surface.
+func s18CallBridge(bridge *ui.API) func(w http.ResponseWriter, method string, body []byte) {
+	return func(w http.ResponseWriter, method string, body []byte) {
+		var args []json.RawMessage
+		if len(body) > 0 {
+			if err := json.Unmarshal(body, &args); err != nil {
+				http.Error(w, "bad args json: "+err.Error(), http.StatusBadRequest)
+				return
+			}
+		}
+		argStr := func(i int) string {
+			var s string
+			if i < len(args) {
+				_ = json.Unmarshal(args[i], &s)
+			}
+			return s
+		}
+		argInt := func(i int) int64 {
+			var n int64
+			if i < len(args) {
+				_ = json.Unmarshal(args[i], &n)
+			}
+			return n
+		}
+		w.Header().Set("Content-Type", "application/json")
+		enc := json.NewEncoder(w)
+		fail := func(err error) { _ = enc.Encode(map[string]string{"__error": err.Error()}) }
+		switch method {
+		case "Login":
+			res, lerr := bridge.Login(argStr(0), argStr(1))
+			if lerr != nil {
+				fail(lerr)
+				return
+			}
+			_ = enc.Encode(res)
+		case "Logout":
+			res, lerr := bridge.Logout()
+			if lerr != nil {
+				fail(lerr)
+				return
+			}
+			_ = enc.Encode(res)
+		case "AuthState":
+			_ = enc.Encode(bridge.AuthState())
+		case "AppInfo":
+			_ = enc.Encode(bridge.AppInfo())
+		case "SetTheme":
+			res, terr := bridge.SetTheme(argStr(0))
+			if terr != nil {
+				fail(terr)
+				return
+			}
+			_ = enc.Encode(res)
+		case "SetLanguage":
+			res, lerr := bridge.SetLanguage(argStr(0))
+			if lerr != nil {
+				fail(lerr)
+				return
+			}
+			_ = enc.Encode(res)
+		case "SyncNow":
+			out, serr := bridge.SyncNow()
+			if serr != nil {
+				fail(serr)
+				return
+			}
+			_ = enc.Encode(out)
+		case "SyncStatus":
+			st, serr := bridge.SyncStatus()
+			if serr != nil {
+				fail(serr)
+				return
+			}
+			_ = enc.Encode(st)
+		case "OutboxStatus":
+			snap, serr := bridge.OutboxStatus()
+			if serr != nil {
+				fail(serr)
+				return
+			}
+			_ = enc.Encode(snap)
+		case "RetryOutboxOp":
+			if err := bridge.RetryOutboxOp(argInt(0)); err != nil {
+				fail(err)
+				return
+			}
+			_ = enc.Encode(nil)
+		case "ResolveConflictAction":
+			res, cerr := bridge.ResolveConflictAction(argInt(0), argStr(1))
+			if cerr != nil {
+				fail(cerr)
+				return
+			}
+			_ = enc.Encode(res)
+		default:
+			http.Error(w, "unknown bridge method "+method, http.StatusNotFound)
+		}
+	}
+}
+
+// s18AppServer is the app instance's HTTP shape (the asset-server form):
+// the wails blobs, the /__probe/go bridge routes, the events relay, and the
+// Lane A island dispatch — built per app instance so the offline-reboot
+// stack (D-01's arm) serves the SAME surface on its own origin.
+func s18AppServer(t *testing.T, bridge *ui.API, laneA http.Handler, hub *s18Hub) *httptest.Server {
+	t.Helper()
+	callBridge := s18CallBridge(bridge)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/wails/ipc.js":
+			w.Header().Set("Content-Type", "application/javascript")
+			w.Header().Set("Cache-Control", "no-store")
+			_, _ = w.Write([]byte(s18BlobIPC))
+			return
+		case r.URL.Path == "/wails/runtime.js":
+			w.Header().Set("Content-Type", "application/javascript")
+			w.Header().Set("Cache-Control", "no-store")
+			_, _ = w.Write([]byte(s18BlobRuntime))
+			return
+		case strings.HasPrefix(r.URL.Path, "/__probe/go/") && r.Method == http.MethodPost:
+			body, err := io.ReadAll(r.Body)
+			if err != nil {
+				http.Error(w, "read: "+err.Error(), http.StatusBadRequest)
+				return
+			}
+			callBridge(w, strings.TrimPrefix(r.URL.Path, "/__probe/go/"), body)
+			return
+		case r.URL.Path == "/__probe/events":
+			sinceQ := r.URL.Query().Get("since")
+			since, _ := strconv.ParseInt(sinceQ, 10, 64)
+			// since<0 is a fresh page's LIVE HANDSHAKE, not a replay request
+			// (see the inline note in the first stack — never a history
+			// replay that would re-fire old auth-required events).
+			if since < 0 {
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(map[string]any{"next": hub.cursor(), "events": []s18Event{}})
+				return
+			}
+			next, events := hub.since(since)
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]any{"next": next, "events": events})
+			return
+		}
+		laneA.ServeHTTP(w, r)
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
 
 // ---------------------------------------------------------------- the battery
 
@@ -522,150 +673,8 @@ func TestS18AirplaneE2E(t *testing.T) {
 	})
 	laneA := router.LaneA(bridge, asset)
 
-	// --- the binding bridge (the REAL ui.API over the generic blob) --------
-	callBridge := func(w http.ResponseWriter, method string, body []byte) {
-		var args []json.RawMessage
-		if len(body) > 0 {
-			if err := json.Unmarshal(body, &args); err != nil {
-				http.Error(w, "bad args json: "+err.Error(), http.StatusBadRequest)
-				return
-			}
-		}
-		argStr := func(i int) string {
-			var s string
-			if i < len(args) {
-				_ = json.Unmarshal(args[i], &s)
-			}
-			return s
-		}
-		argInt := func(i int) int64 {
-			var n int64
-			if i < len(args) {
-				_ = json.Unmarshal(args[i], &n)
-			}
-			return n
-		}
-		w.Header().Set("Content-Type", "application/json")
-		enc := json.NewEncoder(w)
-		fail := func(err error) { _ = enc.Encode(map[string]string{"__error": err.Error()}) }
-		switch method {
-		case "Login":
-			res, lerr := bridge.Login(argStr(0), argStr(1))
-			if lerr != nil {
-				fail(lerr)
-				return
-			}
-			_ = enc.Encode(res)
-		case "Logout":
-			res, lerr := bridge.Logout()
-			if lerr != nil {
-				fail(lerr)
-				return
-			}
-			_ = enc.Encode(res)
-		case "AuthState":
-			_ = enc.Encode(bridge.AuthState())
-		case "AppInfo":
-			_ = enc.Encode(bridge.AppInfo())
-		case "SetTheme":
-			res, terr := bridge.SetTheme(argStr(0))
-			if terr != nil {
-				fail(terr)
-				return
-			}
-			_ = enc.Encode(res)
-		case "SetLanguage":
-			res, lerr := bridge.SetLanguage(argStr(0))
-			if lerr != nil {
-				fail(lerr)
-				return
-			}
-			_ = enc.Encode(res)
-		case "SyncNow":
-			out, serr := bridge.SyncNow()
-			if serr != nil {
-				fail(serr)
-				return
-			}
-			_ = enc.Encode(out)
-		case "SyncStatus":
-			st, serr := bridge.SyncStatus()
-			if serr != nil {
-				fail(serr)
-				return
-			}
-			_ = enc.Encode(st)
-		case "OutboxStatus":
-			snap, serr := bridge.OutboxStatus()
-			if serr != nil {
-				fail(serr)
-				return
-			}
-			_ = enc.Encode(snap)
-		case "RetryOutboxOp":
-			if err := bridge.RetryOutboxOp(argInt(0)); err != nil {
-				fail(err)
-				return
-			}
-			_ = enc.Encode(nil)
-		case "ResolveConflictAction":
-			res, cerr := bridge.ResolveConflictAction(argInt(0), argStr(1))
-			if cerr != nil {
-				fail(cerr)
-				return
-			}
-			_ = enc.Encode(res)
-		default:
-			http.Error(w, "unknown bridge method "+method, http.StatusNotFound)
-		}
-	}
-
 	// --- the app server (the asset-server shape: blobs above LaneA) --------
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch {
-		case r.URL.Path == "/wails/ipc.js":
-			w.Header().Set("Content-Type", "application/javascript")
-			w.Header().Set("Cache-Control", "no-store")
-			_, _ = w.Write([]byte(s18BlobIPC))
-			return
-		case r.URL.Path == "/wails/runtime.js":
-			w.Header().Set("Content-Type", "application/javascript")
-			w.Header().Set("Cache-Control", "no-store")
-			_, _ = w.Write([]byte(s18BlobRuntime))
-			return
-		case strings.HasPrefix(r.URL.Path, "/__probe/go/") && r.Method == http.MethodPost:
-			body, err := io.ReadAll(r.Body)
-			if err != nil {
-				http.Error(w, "read: "+err.Error(), http.StatusBadRequest)
-				return
-			}
-			callBridge(w, strings.TrimPrefix(r.URL.Path, "/__probe/go/"), body)
-			return
-		case r.URL.Path == "/__probe/events":
-			sinceQ := r.URL.Query().Get("since")
-			since, _ := strconv.ParseInt(sinceQ, 10, 64)
-			// since<0 is a fresh page's LIVE HANDSHAKE, not a replay request:
-			// the Wails runtime never replays history to a new document, and
-			// replaying it would re-fire old hibana:auth-required events on
-			// every reload (the login gate reopening over a live session —
-			// the exact trap the first run caught). The handshake returns the
-			// current cursor with an empty batch; every later poll is live
-			// (a cursor of 0 is a REAL poll value — the page subscribed
-			// before any event fired, so "events after 0" is exactly its
-			// live window, never a replay).
-			if since < 0 {
-				w.Header().Set("Content-Type", "application/json")
-				_ = json.NewEncoder(w).Encode(map[string]any{"next": hub.cursor(), "events": []s18Event{}})
-				return
-			}
-			next, events := hub.since(since)
-			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(map[string]any{"next": next, "events": events})
-			return
-		}
-		laneA.ServeHTTP(w, r)
-	}))
-	t.Cleanup(srv.Close)
+	srv := s18AppServer(t, bridge, laneA, hub)
 
 	// --- the control route (test-only) -------------------------------------
 	ctl := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -726,6 +735,107 @@ func TestS18AirplaneE2E(t *testing.T) {
 			_ = db.Close()
 			time.Sleep(300 * time.Millisecond)
 			w.Write([]byte("sessions killed"))
+		case "/reboot":
+			// THE D-01 OFFLINE-BOOT ARM (offline-1to1 Phase 0, G1):
+			// a FRESH process's boot with the upstream dead — the
+			// exact main.go sequence on the SAME warm mirror: a
+			// fresh client against the (dead) fault proxy, the
+			// persisted session restored, auth.Restore's transport
+			// failure → PRESUMED-LIVE, the identity seeded from the
+			// mirror's chrome.me capture, the fresh bridge + engine
+			// + sync loop + router. The probe then opens the new
+			// origin and pins BOTH directions: the login card never
+			// blocks the warm mirror offline; a revoked token
+			// (revive + kill-sessions + a round) reopens the card.
+			syncCancel() // the old process is gone — its loop stops
+			tok := client.SessionToken()
+			if tok == "" {
+				http.Error(w, "no stored session to reboot from", http.StatusPreconditionRequired)
+				return
+			}
+			fs2 := &auth.FileStore{Path: filepath.Join(workDir, "reboot-session.bin")}
+			if err := fs2.SaveSession(tok); err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			client2, err := api.New(fProxy.URL)
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			me, live, rerr := auth.Restore(r.Context(), client2, fs2)
+			if rerr != nil {
+				t.Logf("[reboot] session restore: %v", rerr)
+			}
+			if !live {
+				http.Error(w, fmt.Sprintf("the offline reboot came back NOT presumed-live: me=%v live=%v", me, live), http.StatusInternalServerError)
+				return
+			}
+			if e, ok, cerr := mirror.GetChrome(r.Context(), "me"); cerr == nil && ok {
+				me = auth.MeFromChromeBody([]byte(e.Body))
+			}
+			t.Logf("[reboot] presumed-live boot (me=%+v) — opening into the mirror", me)
+
+			engine2 := hibanasync.New(client2, mirror)
+			bridge2 := ui.New(client2, "s18-e2e", "s18-test-ref")
+			bridge2.SetSessionStore(fs2)
+			bridge2.SetAuthed(me, live)
+			bridge2.SetSyncEngine(engine2)
+			bridge2.SetLocalAPI(reg)
+			bridge2.SetSyncRun(func(ctx context.Context, emit hibanasync.Emit) (hibanasync.RoundOutcome, error) {
+				out, err := engine2.SyncRound(ctx, emit)
+				t.Logf("[reboot-round] code=%s uploaded=%d pulled=%d msg=%q", out.Code, out.Uploaded, out.Pulled, out.Message)
+				if out.Code == hibanasync.OutcomeSession {
+					bridge2.NotifyAuthLost("sync-session")
+				}
+				return out, err
+			})
+			bridge2.SetSyncEmit(func(step, state, detail string) {
+				hub.emit("hibana:sync-progress", map[string]string{"step": step, "state": state, "detail": detail})
+			})
+			bridge2.SetOnAuthLost(func(reason string) { hub.emit("hibana:auth-required", reason) })
+			engine2.SetRelogin(func(ctx context.Context) error {
+				bridge2.NotifyAuthLost("outbox-401")
+				return bridge2.AwaitRelogin(ctx)
+			})
+
+			syncCtx2, cancel2 := context.WithCancel(ctx0)
+			t.Cleanup(cancel2)
+			go s18SyncLoop(syncCtx2, engine2, hub, func(f string, args ...any) { t.Logf("[reboot-round] "+f, args...) })
+
+			rt2, err := router.New(router.Options{
+				Client: client2,
+				Local:  reg,
+				Prefs:  func() (string, string) { return bridge2.ThemePref(), bridge2.LanguagePref() },
+				Login: func(ctx context.Context, login, password string) (bool, string) {
+					res, lerr := bridge2.Login(login, password)
+					if lerr != nil {
+						return false, lerr.Error()
+					}
+					return res.OK, res.Message
+				},
+			})
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			files2 := http.FileServer(http.FS(islandFS))
+			asset2 := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				p := strings.TrimPrefix(r.URL.Path, "/")
+				if p == "" {
+					files2.ServeHTTP(w, r)
+					return
+				}
+				if _, err := islandFS.Open(p); err == nil {
+					files2.ServeHTTP(w, r)
+					return
+				}
+				rt2.ServeHTTP(w, r)
+			})
+			laneA2 := router.LaneA(bridge2, asset2)
+			srv2 := s18AppServer(t, bridge2, laneA2, hub)
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]string{"base": srv2.URL})
 		default:
 			http.NotFound(w, r)
 		}

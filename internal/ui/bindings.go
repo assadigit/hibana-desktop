@@ -253,17 +253,22 @@ func (a *API) SetOnAuthLost(fn func(reason string)) { a.onAuthLose = fn }
 // validator drops that precede it.
 func (a *API) SetOnLogout(fn func() error) { a.onLogout = fn }
 
-// SetAuthed seeds the boot state (auth.Restore's outcome). me may be nil.
+// SetAuthed seeds the boot state (auth.Restore's outcome). me may be nil —
+// including on a PRESUMED-LIVE boot (D-01: transport error, live=true): the
+// authed stamp is what opens the app into the mirror; a nil identity (a cold
+// chrome cache) just means the i18n hook falls back to the island's own
+// language resolution until the first successful round.
 func (a *API) SetAuthed(me *api.Me, live bool) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	a.me = nil
-	if live && me != nil {
-		u := me.User
+	a.authed = false
+	if live {
 		a.authed = true
-		a.me = &u
-	} else {
-		a.authed = false
+		if me != nil {
+			u := me.User
+			a.me = &u
+		}
 	}
 	if a.store != nil {
 		a.lastPersisted = a.client.SessionToken()

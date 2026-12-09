@@ -17,8 +17,10 @@ package auth
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 
 	"hibana/desktop/internal/api"
@@ -102,12 +104,29 @@ func (f *FileStore) Clear() error {
 }
 
 // Restore loads a stored token into the client and validates it against the
-// API. Returns the identity + (true, nil) when the session is live; (nil,
-// false, nil) when there is no stored session or it is dead (the store is
-// cleared — a fresh login is needed, the login card opens); an error only
-// for real I/O/network trouble. The returned Me seeds the bridge's boot
-// snapshot (AuthState) so the login card's visibility resolves at first
-// paint and the island's language hook has the user's language_pref.
+// API. Three outcomes:
+//
+//   - (me, true, nil) — the session is LIVE: the identity read succeeded
+//     and seeds the bridge's boot snapshot (AuthState) so the login card's
+//     visibility resolves at first paint and the island's language hook has
+//     the user's language_pref.
+//   - (nil, false, nil) — no stored session, or a DEAD one (401 — the store
+//     is cleared, the login card opens).
+//   - (nil, true, nil) — PRESUMED-LIVE (D-01, offline-1to1 Phase 0): a
+//     stored token whose Me() probe failed at the TRANSPORT level (the
+//     network is gone — the server never answered). The session is treated
+//     as live until a round can prove otherwise: the boot opens straight
+//     into the mirror, the island pages stamp authed, and a dead token is
+//     caught by the existing 401 path (the relogin resume, S18) the moment
+//     a round reaches the server. The caller seeds the identity from the
+//     mirror's chrome.me cache (MeFromChromeBody) — best-effort, nil on a
+//     cold cache.
+//
+// A non-401 StatusError (the server ANSWERED but not with the identity —
+// 5xx, 429) stays (nil, false, err): the server is reachable and merely
+// failing, the check is unproven and the login card is the honest boot —
+// presumed-live is the offline arm, not a skip-the-check-forever arm. An
+// error is returned only for real I/O trouble on the store itself.
 func Restore(ctx context.Context, c *api.Client, s Store) (*api.Me, bool, error) {
 	tok, err := s.LoadSession()
 	if err != nil {
@@ -119,11 +138,41 @@ func Restore(ctx context.Context, c *api.Client, s Store) (*api.Me, bool, error)
 	c.SetSessionToken(tok)
 	me, err := c.Me(ctx)
 	if err != nil {
-		if se, ok := err.(*api.StatusError); ok && se.Status == 401 {
-			_ = s.Clear() // dead session — drop it so the login path runs
-			return nil, false, nil
+		if se, ok := err.(*api.StatusError); ok {
+			if se.Status == http.StatusUnauthorized {
+				_ = s.Clear() // dead session — drop it so the login path runs
+				return nil, false, nil
+			}
+			return nil, false, err // the server answered, not 401 — unproven
 		}
-		return nil, false, err
+		// TRANSPORT failure (no server answer): the stored session is
+		// presumed-live (D-01) — never cleared, never locked out of
+		// the warm mirror.
+		return nil, true, nil
 	}
 	return me, true, nil
+}
+
+// MeFromChromeBody parses the mirror's cached /api/auth/me body (the chrome
+// cache's verbatim capture) back into the Me identity — the presumed-live
+// boot's identity seed (D-01): the language stamp, the bridge's AuthState
+// user and the i18n hook all resolve from the last known identity when the
+// live read could not run. A nil return means "no parsable capture" (a cold
+// cache or a drifted body) — the boot then carries a nil identity: the auth
+// stamp is what opens the app, the i18n hook falls back to the island's own
+// resolution, and the first successful round refreshes the cache.
+func MeFromChromeBody(body []byte) *api.Me {
+	if len(body) == 0 {
+		return nil
+	}
+	var me api.Me
+	if err := json.Unmarshal(body, &me); err != nil {
+		return nil
+	}
+	if me.User.ID == "" && me.User.Email == "" {
+		// Not a me-shaped body (a drifted cache row) — never a fake
+		// identity.
+		return nil
+	}
+	return &me
 }

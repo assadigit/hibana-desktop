@@ -36,6 +36,8 @@ import (
         "strings"
         "testing"
 
+        "hibana/desktop/internal/api"
+
         xhtml "golang.org/x/net/html"
 )
 
@@ -144,6 +146,9 @@ func serveIsland(t *testing.T, a *API) http.Handler {
                 kanbanLane := a.KanbanIndexMiddleware(next)
                 sprintLane := a.SprintMiddleware(next)
                 sadhanaLane := a.SadhanaMiddleware(next)
+                notesLane := a.NotesMiddleware(next)
+                sparksLane := a.SparksMiddleware(next)
+                sparkLane := a.SparkDetailMiddleware(next)
                 return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
                         if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
                                 r.URL.Path = "/"
@@ -157,6 +162,25 @@ func serveIsland(t *testing.T, a *API) http.Handler {
                         if p := r.URL.Path; p == "/to-do-list" || p == "/to-do-list.html" || p == "/sadhana.html" {
                                 r.URL.Path = "/sadhana.html"
                                 sadhanaLane.ServeHTTP(w, r)
+                                return
+                        }
+                        // The S22/S24 lanes — the replica now mirrors the
+                        // production router's Lane A dispatch (laneA.go) so
+                        // the notes/sparks/spark documents test through their
+                        // real stamped lanes too.
+                        if p := r.URL.Path; p == "/notes" || p == "/notes.html" {
+                                r.URL.Path = "/notes.html"
+                                notesLane.ServeHTTP(w, r)
+                                return
+                        }
+                        if p := r.URL.Path; p == "/sparks" || p == "/sparks.html" {
+                                r.URL.Path = "/sparks.html"
+                                sparksLane.ServeHTTP(w, r)
+                                return
+                        }
+                        if p := r.URL.Path; p == "/spark" || p == "/spark.html" {
+                                r.URL.Path = "/spark.html"
+                                sparkLane.ServeHTTP(w, r)
                                 return
                         }
                         rootLane.ServeHTTP(w, r)
@@ -216,6 +240,47 @@ func TestKanbanLaneCarriesTheRuntime(t *testing.T) {
         rec = get(t, h, "/kanban")
         if !strings.Contains(rec.Body.String(), `data-desktop-authed="true"`) {
                 t.Fatal("/kanban must carry the live authed state after login")
+        }
+}
+
+// TestPresumedLiveBootStampsAuthed — THE D-01 OFFLINE-BOOT ARM (G1,
+// offline-1to1 Phase 0): a boot whose stored session could not be validated
+// (the transport died — no network) still stamps every served island page
+// `data-desktop-authed="true"`, so the login gate never paints over a warm
+// mirror offline. The identity may be nil (a cold chrome cache): the stamp is
+// what opens the app; AuthState reports authenticated with no user and the
+// i18n hook falls back to the island's own resolution.
+func TestPresumedLiveBootStampsAuthed(t *testing.T) {
+        c, _ := api.New("http://127.0.0.1:1") // nothing listens — the offline shape
+        a := New(c, "v", "r")
+        a.SetAuthed(nil, true) // auth.Restore's presumed-live outcome: me=nil, live=true
+
+        st := a.AuthState()
+        if !st.Authenticated {
+                t.Fatal("the presumed-live boot must report authenticated (the gate must never paint)")
+        }
+        if st.User != nil {
+                t.Fatalf("a cold-cache presumed-live boot carries no user: %+v", st.User)
+        }
+
+        h := serveIsland(t, a)
+        for _, path := range []string{"/kanban", "/sadhana.html", "/notes.html", "/sparks.html", "/sprint.html", "/spark.html"} {
+                rec := get(t, h, path)
+                if rec.Code != http.StatusOK {
+                        t.Fatalf("%s status %d", path, rec.Code)
+                }
+                if !strings.Contains(rec.Body.String(), `data-desktop-authed="true"`) {
+                        t.Fatalf("%s must stamp authed=true on the presumed-live boot (the login card must never block a warm mirror offline):\n%.200s", path, rec.Body.String())
+                }
+        }
+
+        // And the opposite direction on the SAME bridge: the auth-lost flip
+        // re-stamps the next serve "false" — a revoked token reopening the
+        // card when a round proves it (D-01's honest semantics).
+        a.NotifyAuthLost("test")
+        rec := get(t, h, "/kanban")
+        if !strings.Contains(rec.Body.String(), `data-desktop-authed="false"`) {
+                t.Fatal("after auth-lost the next serve must stamp authed=\"false\" (the card reopens)")
         }
 }
 
@@ -337,89 +402,89 @@ func TestSprintLaneCarriesTheRuntime(t *testing.T) {
 // login gate + desktop chain live in sadhana.html; without the lane the raw
 // file server would serve it verbatim.
 func TestSadhanaLaneCarriesTheRuntime(t *testing.T) {
-	_, _, a := loginFake(t)
-	h := serveIsland(t, a)
+        _, _, a := loginFake(t)
+        h := serveIsland(t, a)
 
-	// Unauthed first: the gate is SUPPOSED to show here (fresh session).
-	for _, path := range []string{"/to-do-list", "/to-do-list.html", "/sadhana.html"} {
-		rec := get(t, h, path)
-		if rec.Code != http.StatusOK {
-			t.Fatalf("%s status %d", path, rec.Code)
-		}
-		body := rec.Body.String()
-		for _, need := range []string{
-			// The To-do document itself — NOT the board (index.html).
-			`<title>To-do list — Hibana</title>`,
-			`id="matGrid"`,
-			`id="archiveBtn"`,
-			// The page's own scripts, kept verbatim at the pin.
-			`<script src="/js/sadhana-page.js?v=15" defer></script>`,
-			`<script src="/js/sadhana-data.js?v=1" defer></script>`,
-			// The desktop chain + the gate markup both live in sadhana.html.
-			`<script src="/js/desktop-shim.js"></script>`,
-			`<script src="/js/desktop-login.js"></script>`,
-			`class="login-gate auth-page auth-split-page"`,
-			// The S19 desktop-owned back affordance.
-			`id="sd-back-board"`,
-			// The fresh-session stamp.
-			`data-desktop-authed="false"`,
-			// The runtime tags the raw lane never carried.
-			`<script src="/wails/ipc.js"></script>`,
-			`<script src="/wails/runtime.js"></script>`,
-		} {
-			if !strings.Contains(body, need) {
-				t.Fatalf("%s missing %q (head: %.200s)", path, need, body)
-			}
-		}
-		if strings.Count(body, "/wails/ipc.js") != 1 || strings.Count(body, "/wails/runtime.js") != 1 {
-			t.Fatalf("%s must carry the runtime tags exactly once (got ipc=%d runtime=%d)",
-				path, strings.Count(body, "/wails/ipc.js"), strings.Count(body, "/wails/runtime.js"))
-		}
-		ipcAt := strings.Index(body, "/wails/ipc.js")
-		shimAt := strings.Index(body, "js/desktop-shim.js")
-		loginAt := strings.Index(body, "js/desktop-login.js")
-		if !(ipcAt < shimAt && shimAt < loginAt) {
-			t.Fatalf("%s runtime order broken: ipc@%d shim@%d login@%d", path, ipcAt, shimAt, loginAt)
-		}
-		if got := rec.Header().Get("Cache-Control"); got != "no-store" {
-			t.Fatalf("%s Cache-Control %q", path, got)
-		}
-		// The authed <html> stamp replaces the verbatim marker — the verbatim
-		// tag on the wire is how the S249 bug manifested.
-		if strings.Contains(body, "<html lang=\"en\">") {
-			t.Fatalf("%s was served VERBATIM — the shell state never landed (the S249 bug class)", path)
-		}
-	}
+        // Unauthed first: the gate is SUPPOSED to show here (fresh session).
+        for _, path := range []string{"/to-do-list", "/to-do-list.html", "/sadhana.html"} {
+                rec := get(t, h, path)
+                if rec.Code != http.StatusOK {
+                        t.Fatalf("%s status %d", path, rec.Code)
+                }
+                body := rec.Body.String()
+                for _, need := range []string{
+                        // The To-do document itself — NOT the board (index.html).
+                        `<title>To-do list — Hibana</title>`,
+                        `id="matGrid"`,
+                        `id="archiveBtn"`,
+                        // The page's own scripts, kept verbatim at the pin.
+                        `<script src="/js/sadhana-page.js?v=15" defer></script>`,
+                        `<script src="/js/sadhana-data.js?v=1" defer></script>`,
+                        // The desktop chain + the gate markup both live in sadhana.html.
+                        `<script src="/js/desktop-shim.js"></script>`,
+                        `<script src="/js/desktop-login.js"></script>`,
+                        `class="login-gate auth-page auth-split-page"`,
+                        // The S19 desktop-owned back affordance.
+                        `id="sd-back-board"`,
+                        // The fresh-session stamp.
+                        `data-desktop-authed="false"`,
+                        // The runtime tags the raw lane never carried.
+                        `<script src="/wails/ipc.js"></script>`,
+                        `<script src="/wails/runtime.js"></script>`,
+                } {
+                        if !strings.Contains(body, need) {
+                                t.Fatalf("%s missing %q (head: %.200s)", path, need, body)
+                        }
+                }
+                if strings.Count(body, "/wails/ipc.js") != 1 || strings.Count(body, "/wails/runtime.js") != 1 {
+                        t.Fatalf("%s must carry the runtime tags exactly once (got ipc=%d runtime=%d)",
+                                path, strings.Count(body, "/wails/ipc.js"), strings.Count(body, "/wails/runtime.js"))
+                }
+                ipcAt := strings.Index(body, "/wails/ipc.js")
+                shimAt := strings.Index(body, "js/desktop-shim.js")
+                loginAt := strings.Index(body, "js/desktop-login.js")
+                if !(ipcAt < shimAt && shimAt < loginAt) {
+                        t.Fatalf("%s runtime order broken: ipc@%d shim@%d login@%d", path, ipcAt, shimAt, loginAt)
+                }
+                if got := rec.Header().Get("Cache-Control"); got != "no-store" {
+                        t.Fatalf("%s Cache-Control %q", path, got)
+                }
+                // The authed <html> stamp replaces the verbatim marker — the verbatim
+                // tag on the wire is how the S249 bug manifested.
+                if strings.Contains(body, "<html lang=\"en\">") {
+                        t.Fatalf("%s was served VERBATIM — the shell state never landed (the S249 bug class)", path)
+                }
+        }
 
-	// The authed session: the same document, stamped authed (the gate must
-	// not paint over a live session).
-	if _, err := a.Login("user@example.com", "pw"); err != nil {
-		t.Fatalf("login: %v", err)
-	}
-	rec := get(t, h, "/to-do-list")
-	if rec.Code != http.StatusOK {
-		t.Fatalf("/to-do-list (authed) status %d", rec.Code)
-	}
-	authedBody := rec.Body.String()
-	if !strings.Contains(authedBody, `data-desktop-authed="true"`) {
-		t.Fatal("/to-do-list must carry the live authed state after login — the gate would paint over a live session")
-	}
-	if !strings.Contains(authedBody, `<title>To-do list — Hibana</title>`) {
-		t.Fatal("/to-do-list (authed) must still be the To-do document")
-	}
-	if strings.Count(authedBody, "/wails/ipc.js") != 1 {
-		t.Fatal("/to-do-list (authed) must not double the runtime tags")
-	}
-	// The board + sprint lanes still serve their own documents (no
-	// cross-contamination from the sadhana lane's path set).
-	rec = get(t, h, "/kanban")
-	if !strings.Contains(rec.Body.String(), `<script src="/js/board-page.js`) {
-		t.Fatal("/kanban must still serve the board document")
-	}
-	rec = get(t, h, "/sprint.html")
-	if !strings.Contains(rec.Body.String(), `<title>Sprints — Hibana</title>`) {
-		t.Fatal("/sprint.html must still serve the sprint document")
-	}
+        // The authed session: the same document, stamped authed (the gate must
+        // not paint over a live session).
+        if _, err := a.Login("user@example.com", "pw"); err != nil {
+                t.Fatalf("login: %v", err)
+        }
+        rec := get(t, h, "/to-do-list")
+        if rec.Code != http.StatusOK {
+                t.Fatalf("/to-do-list (authed) status %d", rec.Code)
+        }
+        authedBody := rec.Body.String()
+        if !strings.Contains(authedBody, `data-desktop-authed="true"`) {
+                t.Fatal("/to-do-list must carry the live authed state after login — the gate would paint over a live session")
+        }
+        if !strings.Contains(authedBody, `<title>To-do list — Hibana</title>`) {
+                t.Fatal("/to-do-list (authed) must still be the To-do document")
+        }
+        if strings.Count(authedBody, "/wails/ipc.js") != 1 {
+                t.Fatal("/to-do-list (authed) must not double the runtime tags")
+        }
+        // The board + sprint lanes still serve their own documents (no
+        // cross-contamination from the sadhana lane's path set).
+        rec = get(t, h, "/kanban")
+        if !strings.Contains(rec.Body.String(), `<script src="/js/board-page.js`) {
+                t.Fatal("/kanban must still serve the board document")
+        }
+        rec = get(t, h, "/sprint.html")
+        if !strings.Contains(rec.Body.String(), `<title>Sprints — Hibana</title>`) {
+                t.Fatal("/sprint.html must still serve the sprint document")
+        }
 }
 
 func TestIslandAssetsPassThrough(t *testing.T) {
