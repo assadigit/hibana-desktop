@@ -2449,3 +2449,69 @@ go-webview2 to the direct require block where it always belonged. The
 island's npm tree at the pin: 0 production vulnerabilities (the 15
 dev-tooling findings are hibana-source's own build-time tree — upstream,
 READ-ONLY).
+
+## §33. The S30 parity-audit facts (the final walk — the ledger, the re-run set, the FA/dark evidence, the exceptions)
+
+### 33.1 THE FINAL LEDGER
+
+301 table rows walked one by one: **280 Done · 20 n/a · 0 Partly · 0 Not
+started · 0 grey** — section A 30 Done + 2 n/a, the D-rows 6 Done, section B
+6 evidence-cited + 3 n/a, section C 238 Done + 15 n/a (the 253 endpoint
+rows exactly; the mode counts OFFLINE 121 · ONLINE 96 · AUTH 3 · EXCLUDED 18
+unchanged since the R3 walk + decision 107). Every Done row's citation was
+re-checked against the suite that produced it; the walk re-ran the suites
+locally (below) rather than trusting the record.
+
+### 33.2 THE RE-RUN SET (at 2f0a594, island pin cae1f1f6/v0.4.1.66, Go SDK 1.27.4)
+
+vet linux+windows PASS · `go test -race ./...` 16/16 · the six scenario
+batteries + ten differential batteries + the media scenarios + the scale
+scenario **18/18 PASS, 0 FAIL, 0 SKIP** · the localnode smoke 15/15 · the
+nine Go-driven probes all green with **0 `--- SKIP:` lines** (decision 108's
+grep law applied per probe): S10 87 · S18 35 · S19 34 · S21 18 · S22 69 ·
+S24 38 · S25 24 · S27 25 · S28 153 = **483 checks** · the fifteen legacy
+island probes (login, logout, settings, refresh, view, newproject, focus,
+harddelete, labels, soundfx, sprint, sprintdeadline, completefacts,
+uiredesign, syncsheet) green · govulncheck v1.10.0 "No vulnerabilities
+found" · the secrets scan PASS (both scopes) · npm audit 0 production
+findings at the pin · the island checksum gate OK (75 files) · gofmt -l =
+exactly the 34 recorded legacy files. The S29 scale numbers reproduced to
+the millisecond class: cold pull 877 ms / 12,523 rows / 30 pages · warm 25 ms
+· convergence 12 ms / 0 rows · reopen 1.16 ms · reads 12 µs–48 ms.
+
+### 33.3 THE STANDALONE-BINARY LESSON (probe-media)
+
+`node scripts/probe-media.mjs --src …` alone answers the harness env guard
+(`HIBANA_PROBE_BASE/HIBANA_PROBE_CONTROL/HIBANA_PROBE_STATE_FILE must be
+set`) and exits 1 — the S25 media probe is a HARNESS probe: its evidence
+class is `TestS25MediaProbe` (the Go harness boots the loopback + localnode
++ the state file), which this walk ran green (24/24, FA + dark artifacts).
+The guard line is the harness's own honesty, not a failure; recorded as
+decision 120 so no future walk misreads it.
+
+### 33.4 THE RTL/FA/DARK EVIDENCE (every new screen)
+
+The probes' own arms, re-run with artifacts kept: S18 `08-fa-rtl.png` (the
+Kanban airplane round) · S19 `04-board-offline-fa.png` +
+`05-board-offline-fa-dark.png` (To-do) · S22 `05-vault-offline-fa.png` +
+`06-vault-offline-fa-dark.png` (Notes) · S24 `04-shelf-fa.png` +
+`05-shelf-dark.png` (Ideas) · S25 `02-shelf-fa.png` + `03-shelf-dark.png`
+(Media) · S27 `03-capture-fa-rtl.png` + `04-capture-dark.png` (Capture) ·
+S28 `settings-fa-dark.png` (Settings incl. Hotkeys) — plus the S10 i18n
+checks (the serve-time lang/dir/theme stamping on the gateway pages). The
+dark screenshots verified as rendered content (100 % non-white pixels at
+1440×900), never blank frames.
+
+### 33.5 THE EXCEPTIONS, RE-VERIFIED
+
+Decision 107's row (POST /api/projects/reorder): the recorded-exception line
+stands verbatim on the row — ONLINE by design (the projects PAGE's own
+drag; the island's board never calls it; the outbox routing stays ahead of
+the handler BY DESIGN), evidence probe-online:projects re-run green this
+walk. The D5 tail line ("the interactive human round stays the S30
+ACCEPTANCE arm") is served: `docs/desktop/ACCEPTANCE.md` exists with
+§14.7's ten numbered steps, optional and non-blocking by the spec's own
+wording — the definition of done does not depend on it. The S18
+hover-reveal transient (the S29 risk record) did NOT recur: 35/35 clean in
+this walk's re-run; the record stands as evidence-classified, no structural
+fix warranted.

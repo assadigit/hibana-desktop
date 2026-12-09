@@ -1,11 +1,11 @@
 # hibana-desktop
 
 The **full Hibana Windows desktop client** — a Go + [Wails v2](https://wails.io) + WebView2 +
-`modernc.org/sqlite` application being built as a **1:1 port of the whole Hibana web app**
+`modernc.org/sqlite` application built as a **1:1 port of the whole Hibana web app**
 (same account, same data, same look, EN/FA). Four areas — **Kanban, To-do, Notes, Ideas** —
 work **fully offline, edits included**, and sync automatically when the internet returns;
-every other page works online inside the same window. Two global hotkeys give instant
-capture of an idea or a sticky note from anywhere in Windows.
+every other page works online inside the same window through the built-in gateway.
+Two global hotkeys give instant capture of an idea or a sticky note from anywhere in Windows.
 
 **The build plan:** `HIBANA-DESKTOP-SPEC.md` (repo root) — 30 work sessions (§15A),
 four release gates R1–R4, the ledger and verification record in
@@ -17,85 +17,119 @@ Kanban-only app at [`assadigit/hibana-kanban@95b66d6`](https://github.com/assadi
 — same app identity, same data folder, so the full app supersedes the Kanban-only app
 in place (the Kanban-only maintenance line lives on in hibana-kanban).
 
-## Status (at the seed, session S01)
+## Status (at the port's completion, session S30)
 
 | Milestone | State |
 |---|---|
-| The Kanban port (the seed this repo starts from) | **DONE + live** — everything hibana-kanban shipped through v0.1.66: login-first boot, the island board, pull sync + the outbox drain engine, tray, dark mode, EN/FA, settings, the per-card sync badges, the auto-updater, installer + portable zip |
-| **The full port** (spec §15A, S01–S30) | **IN PROGRESS** — S01 (baseline + repo split) done; see [`docs/desktop/PROGRESS.md`](docs/desktop/PROGRESS.md) for the ledger |
+| The Kanban port (the seed) | **DONE + live** — everything hibana-kanban shipped through v0.1.66 |
+| **The full port** (spec §15A, S01–S30) | **DONE** — all 30 packages Done in [`docs/desktop/PROGRESS.md`](docs/desktop/PROGRESS.md); the §14.8 definition of done met at session S30 |
+| Offline areas | **Kanban, To-do, Notes (quick + notebook), Ideas — fully offline, edits included**, with per-item sync badges, a Sync sheet, conflict handling ("Needs your attention") and automatic sync |
+| Desktop extras | **Both capture hotkeys** (Idea + sticky note, editable in Settings → Hotkeys), tray, start-with-Windows, EN/FA + light/dark |
+| Releases | R1 `v0.1.67-desktop` · R2 `v0.1.70-desktop` (ladder through v0.1.73) · R3 `v0.1.75-desktop` · R4 the final release (see [releases](https://github.com/assadigit/hibana-desktop/releases)) |
 
-The sections below describe the inherited Kanban codebase (still accurate for the
-seed; the port layers land per the spec).
+The owner-facing pages: [`docs/desktop/INSTALL.md`](docs/desktop/INSTALL.md) (install +
+first run), [`docs/desktop/ACCEPTANCE.md`](docs/desktop/ACCEPTANCE.md) (the optional
+5-minute eyeball round), [`docs/desktop/FINAL-REPORT.md`](docs/desktop/FINAL-REPORT.md)
+(the end-of-port report).
+
+## How the app works (the four-lane router)
+
+Every page is served by one in-process router (spec §6) with four lanes:
+
+- **Bundled offline pages** — the four areas' own web pages, shipped as the
+  checksummed *island* and served from the app itself; they read and write
+  through the **local API (Lane B)**, which mirrors the server's API
+  byte-for-byte (the differential batteries prove it against a real local
+  server on every push).
+- **Local API (Lane B)** — the offline areas' data lives in the local SQLite
+  mirror (schema v5+, the server's own DDL); writes land locally first and
+  enqueue into the **outbox**, which drains to the server in order with
+  duplicate-safety, retry, dead-letter and per-item status.
+- **Online API passthrough (Lane C)** — the live API endpoints, the Go side
+  owning the cookie jar and the trusted `Origin` stamp on writes.
+- **The gateway (Lane D)** — every other page of hibana.ir is fetched live and
+  rendered inside the window, byte-identical to the web: not an open proxy
+  (one configured base URL), `Set-Cookie` captured Go-side, admin/clipper
+  blocked, external links to the system browser, downloads/uploads supported.
+
+One **sync engine** ties the mirror to the cloud: delta pull
+(`/api/sync/changes`) with whole-table fallback, tombstones, last-writer-wins
+with a "Needs your attention" list for delete-vs-edit conflicts, and the
+5-minute cadence + the manual Sync button. Secrets (session, optional GitHub
+token) are DPAPI-wrapped at rest on Windows (`internal/dpapi`).
 
 ## Layout
 
 ```
-main.go                     bootstrap: window (1600×900, min 1100×720), single-instance,
-                            portable-mode data dir + mode.lock (the never-mix rule),
-                            embed.FS island, /kanban asset alias, the 5-minute pull loop,
-                            the close-to-tray contract (OnBeforeClose + the tray goroutine
-                            + the persisted ui.hide_on_close preference, S214), the theme
-                            wiring (the ui.theme meta row, the hibana:theme emit,
-                            the boot-frame background, S216), the manual-sync wiring (the
-                            hibana:sync-progress relay + the session-outcome card reopen,
-                            S217), the sign-out wiring (the onLogout mirror wipe with the
-                            device-pref keep-list, S221)
-theme_windows.go            the boot background: AppsUseLightTheme via pure advapi32
-                            syscalls — 'system' paints the frame before the WebView
-theme_other.go              the non-Windows stub (vet/test/cross-build from Linux)
-trayicon.go                 the embedded build/windows/icon.ico bytes the tray tile wears
-internal/tray/              the notification-area icon: pure user32/shell32 syscalls —
-                            + the Theme submenu (Light/Dark/Follow system, radio-checked)
-internal/ui/sync.go         the SyncNow binding: single-flight busy guard, the 10-minute
-                            deadline (the relogin cap), the transition relay
-internal/api/               the cloud client: cookie jar, Origin stamping on writes,
-                            ETag cheap-poll (If-None-Match), 3s+1-retry GET contract,
-                            rate-bucket pacing, typed board/task/project calls
-internal/auth/              login + session restore (FileStore; DPAPI at rest is spec §13)
-internal/store/             the SQLite mirror (modernc.org/sqlite — pure Go): DDL verbatim
-                            from the kanban data model, WAL + foreign_keys, outbox + meta +
-                            deletion-shadow tables, migration bookkeeping, ResetAccount
-internal/sync/              the engine: projects/board pulls → mirror; the outbox drain
-                            with the status-code table (401-relogin-once, 404/409 drop,
-                            429 window, 5xx ≤5 dead-letter, transport = hold)
-internal/ui/                the JS↔Go bridge: ONE bound Request method + the login surface
-                            + Logout + SetLanguage, method/path allow-lists, 7MB body cap,
-                            the IndexMiddleware that serves index.html with the live
-                            auth state + theme + language (zero-JS first paint, FOUC-free
-                            lang/dir)
-frontend/dist/              THE ISLAND — a checksum-pinned snapshot of the web /kanban
-                            board surface + the desktop-owned layers — all generated by
-                            scripts/sync-island.mjs. NEVER hand-edit; re-sync instead.
-scripts/sync-island.mjs     the island sync: content-addressed reads from hibana-source
-                            at the pinned ref, the strip list, the seam patches,
-                            checksums + --check drift mode
-cmd/acceptance/             the M1 acceptance round-trip (live, env-only credentials,
-                            self-cleaning throwaway project)
+main.go                     bootstrap: window, single-instance, portable-mode lock,
+                            the router mount, the sync loop, hotkeys wiring, tray,
+                            the close-to-tray contract, theme + language stamping
+internal/router/            the four-lane router + the blocklist + serve-time
+                            lang/dir/theme stamping for every lane
+internal/loopback/          the F1 loopback server (127.0.0.1, per-launch token) —
+                            the second origin the gateway pages and the capture
+                            window load from; also hosts the probe harnesses
+internal/gateway/           Lane D: proxy, downloads (Save-as), uploads, external
+                            links, the offline page, the sign-in card
+internal/localapi/          Lane B: the handler registry mirroring the server API,
+                            validators, the differential-test harness
+internal/store/             the SQLite mirror (modernc.org/sqlite): schema v5+,
+                            DAOs, outbox v2 (coalescing, client ids), conflicts,
+                            media queue + 500 MB LRU thumbnail cache
+internal/sync/              the engine: delta pull + fallback, tombstone apply,
+                            LWW merge, drain, media drain, the sync scenarios
+internal/api/               the cloud client: cookie jar, Origin stamping, ETag
+                            cheap-poll, retry/pacing
+internal/auth/              login + session restore (FileStore; DPAPI at rest)
+internal/dpapi/             the Windows DPAPI seam (dpapi1: container + the
+                            read-time re-wrap of legacy plaintext files)
+internal/hotkeys/           RegisterHotKey backend + pure layer + fakes
+internal/capture/            the quick-capture window page (Idea / sticky note),
+                            served at /__capture, write-through to local API
+internal/ui/                the JS↔Go bridge, login surface, settings sheet
+                            (Sync, Update, GitHub access, Account, Appearance,
+                            Hotkeys), sync sheet, theme, upload, hotkeys bindings
+internal/tray/  internal/quickaccess/  internal/update/  internal/winshell/
+                            tray + start-with-Windows + the GitHub-Releases
+                            updater (checksum-verified) + Windows shell bits
+frontend/dist/              THE ISLAND — the checksummed snapshot of the web
+                            pages (board, to-do, notes, sparks, spark, login…),
+                            generated by scripts/sync-island.mjs. NEVER hand-edit.
+scripts/sync-island.mjs     the island sync: content-addressed reads from
+                            hibana-source at the pinned ref + checksums + --check
+scripts/probe-*.mjs         the island probes (login, logout, settings, sync
+                            sheet, media, …) driven at the exact Wails boundary
+scripts/localnode.mjs        boots hibana-source on Node (temp SQLite, seeded
+                            user + fixtures) — the harness every Go suite uses
+scripts/secrets-scan.mjs    the secrets scanner (diff vs main + tracked tree)
 build/windows/              versioninfo + icon (wails build consumes these)
 installer/hibana.nsi        the NSIS installer spec (per-user, leaves-no-residue)
-scripts/make-portable.ps1   hibana.exe + docs/PORTABLE.md → hibana-portable-<ver>.zip
-.github/workflows/desktop.yml  the CI: island drift check, vet+test, dual artifact build,
-                            the tag-driven Release lane
+scripts/make-portable.ps1   hibana.exe → hibana-portable-<ver>.zip
+.github/workflows/desktop.yml       the CI: 5 lanes (build+smoke on windows-latest,
+                            probe, sync-scenarios, localnode, security) + the
+                            tag-driven Release lane
 .github/workflows/autorelease.yml  every push to main cuts the next patch release
 ```
 
 ## The island pin (the parity contract)
 
-`frontend/web-ref.json` records the sealed web ref this island was synced from —
-**`53315f85` / `v0.4.1.65`**. CI's `sync-island.mjs --check` FAILS if the island
-drifts from the pin; moving the island = bump the pin consts in the script, re-sync,
-release. Both versions (desktop semver + web ref) are stamped into the binary:
+`frontend/island.checksums.json` seals the embedded web snapshot.
+Current pin: **`cae1f1f6` / `v0.4.1.66`** (recorded in `scripts/sync-island.mjs`
+and mirrored in `desktop.yml`'s `WEB_REF`/`WEB_VERSION` — they move together).
+CI's `sync-island.mjs --check` FAILS if the island drifts from the pin; moving
+the island = bump the pin consts in the script, re-sync, release. Both versions
+(desktop semver + web ref) are stamped into the binary:
 
 ```bash
 wails build -platform windows/amd64 \
-  -ldflags "-s -w -X main.Version=0.1.66 -X main.WebRef=53315f85"
+  -ldflags "-s -w -X main.Version=0.1.76 -X main.WebRef=cae1f1f6"
 ```
 
 A plain-Go cross-build from Linux works too (the Windows target is cgo-free):
 
 ```bash
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
-  -ldflags "-s -w -X main.Version=0.1.66 -X main.WebRef=53315f85" -o hibana.exe .
+  -ldflags "-s -w -X main.Version=0.1.76 -X main.WebRef=cae1f1f6" -o hibana.exe .
 ```
 
 The canonical build host is Windows (or the CI's `windows-latest`) — `wails build`
@@ -104,28 +138,37 @@ adds the icon/VERSIONINFO resources and can emit the NSIS installer (`-nsis`).
 ## Tests
 
 ```bash
-go vet ./internal/... && go test ./internal/...     # the pure-Go core (runs anywhere)
-GOOS=windows go vet ./...                            # the full app, windows target
-node scripts/sync-island.mjs --ref 53315f85 --check   # the island drift gate
+export PATH=/tmp/go-sdk/bin:$PATH     # the pinned Go SDK (toolchain go1.27.4)
+go vet ./internal/... && GOOS=windows go vet ./...
+go test -race ./...                                     # the fast suite (all packages)
 
-# THE island probes (Chromium via the hibana-source checkout's playwright —
-# the mock bridge sits at the exact Wails boundary; every round has its own):
-node scripts/probe-login.mjs --src ../hibana-source        # the gate + the reload
-node scripts/probe-logout.mjs --src ../hibana-source       # the sign-out + the new account
-node scripts/probe-newproject.mjs --src ../hibana-source   # the live cloud create
-node scripts/probe-refresh.mjs --src ../hibana-source      # the pulled-truth reflex
-node scripts/probe-soundfx.mjs --src ../hibana-source      # the five synthesized cues
-node scripts/probe-completefacts.mjs --src ../hibana-source # the sync modal's full facts
-node scripts/probe-update.mjs --src ../hibana-source        # the auto-update round
-node scripts/probe-settings.mjs --src ../hibana-source      # the settings page
-node scripts/probe-uiredesign.mjs --src ../hibana-source    # the kanban UI redesign
-node scripts/probe-focus.mjs --src ../hibana-source         # the focus mode
-node scripts/probe-view.mjs --src ../hibana-source          # the task view sheet
-node scripts/probe-sprint.mjs --src ../hibana-source        # the sprint page + strategies
-node scripts/probe-sprintdeadline.mjs --src ../hibana-source
-node scripts/probe-labels.mjs --src ../hibana-source
-node scripts/probe-harddelete.mjs --src ../hibana-source
+# the gated suites (the CI lanes' own sets) — need a hibana-source checkout
+# bun-installed at the pin (bun install --frozen-lockfile):
+export HIBANA_S13_SCENARIOS=1 HIBANA_S13_SRC=../hibana-source
+go test -run '^TestS13SyncScenarios$|^TestS14SyncScenarios$|^TestS18SyncScenarios$|^TestS20TodoScenarios$|^TestS21TodoScenarios$|^TestS23NotesScenarios$' ./internal/sync -v -count=1 -timeout 15m
+go test -run '^TestS15DifferentialKanban$|^TestS16DifferentialWrites$|^TestS17DifferentialRest$|^TestS19DifferentialTodo$|^TestS20DifferentialTodoWrites$|^TestS21RecurrenceParity$|^TestS22DifferentialNotesQuick$|^TestS23DifferentialNotesVault$|^TestS24DifferentialIdeas$|^TestS25DifferentialMedia$' ./internal/localapi -v -count=1 -timeout 20m
+go test -run '^TestS25MediaScenarios$|^TestS29ScaleScenario$' ./internal/sync -v -count=1 -timeout 10m
+
+# the UI probes (Playwright chromium; PLAYWRIGHT_BROWSERS_PATH as you like) —
+# the S10 online round, the S18/S21 airplane E2E rounds, the S19 to-do, S22
+# notes, S24 ideas, S25 media, S27 capture and S28 settings probes:
+export PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers
+env HIBANA_S10_PROBE=1 HIBANA_S10_SRC=../hibana-source HIBANA_S10_OUT=/tmp/probe-s10-out \
+  go test -run '^TestS10OnlineProbes$' ./internal/loopback -v -count=1 -timeout 20m
+
+# the island probe fleet (the legacy Kanban surface, still green):
+node scripts/probe-login.mjs --src ../hibana-source
+node scripts/probe-logout.mjs --src ../hibana-source
+node scripts/probe-syncsheet.mjs --src ../hibana-source
+node scripts/probe-media.mjs --src ../hibana-source    # …and the rest of probe-*.mjs
+
+# the gates:
+node scripts/sync-island.mjs --ref cae1f1f6 --check    # the island drift gate
+node scripts/secrets-scan.mjs                          # the secrets scan
 ```
+
+Every gated probe run is grepped for `--- SKIP:` after a green pass (decision 108's
+law — a silently-skipped arm must never read as green).
 
 ## Hard rules (the builder's ten commandments)
 
@@ -137,5 +180,5 @@ node scripts/probe-harddelete.mjs --src ../hibana-source
 6. **Never mix data dirs** — installed vs portable locks at first launch.
 7. **M0 before desktop mutations** — the offline creates depend on the server contract (spec §8.2).
 8. **The web suite stays green** through anything shared.
-9. **Both versions on every release** — desktop semver + embedded web ref, in lockstep everywhere.
+9. **Both versions on every release** — desktop semver + embedded web ref, in lockstep everywhere (the tag, the `-X` stamps, wails.json, versioninfo.json, the desktop.yml dev placeholder, make-portable, the release notes).
 10. **The bridge is an API surface** — one Request method, allow-lists, validated inputs.

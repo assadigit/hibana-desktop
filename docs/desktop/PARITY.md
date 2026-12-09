@@ -17,6 +17,23 @@ already ships.
 
 Endpoint mode counts: AUTH 3 · EXCLUDED 18 · OFFLINE 121 · ONLINE 96 · n/a 15 (the R3 walk moved POST /api/projects/reorder OFFLINE→ONLINE, decision 107).
 
+**The S30 / R4 walk (2026-12-09):** the final audit — every row of every
+table re-verified against its cited evidence with the suites re-run at the
+code head 2f0a594 (vet linux+windows · `-race` 16/16 · the 18 scenario/
+differential/media/scale batteries, 0 FAIL 0 SKIP · the 9 Go-driven probes
+483/483 with 0 skipped arms · the localnode smoke 15/15 · the 15 legacy
+island probes · govulncheck/secrets-scan/npm-audit clean · the island gate
+75 files @ cae1f1f6 · the Windows arms cited to their five-green CI lanes).
+**Final ledger: 280 Done · 20 n/a · 0 Partly · 0 Not started · 0 grey**
+(A: 30+2 · D: 6 · B: 6 cited + 3 n/a · C: 238+15 = the 253 endpoint rows
+exactly). The two recorded exception lines re-verified: decision 107's
+row-281 reclassification note stands, and the one thing only Ali can do —
+the interactive human round — is served by `docs/desktop/ACCEPTANCE.md`
+(spec §14.7: optional, five minutes, not blocking). The RTL/Farsi/dark
+pass on every S19-S28 surface re-proven with kept artifacts (the probes'
+FA/RTL/dark arms + non-blank dark screenshots); the S18 hover-reveal
+transient did not recur (35/35 clean).
+
 **The S28 walk (2026-12-09):** the two D-rows the S26 walk left open by the
 plan's own tier both closed — D5 (hotkeys + capture: the USER layer landed,
 the real-window arm rides the windows lane) and D3's Hotkeys section (the

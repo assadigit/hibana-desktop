@@ -1,11 +1,10 @@
-# Hibana desktop — Install & first run (R1)
+# Hibana desktop — Install & first run (updated at R4)
 
-> The app at Release **R1** is a **strict superset** of the Kanban app: every
-> online page of hibana.ir works inside the window through the built-in
-> gateway, and the Kanban itself loads exactly as it always did. The offline
-> areas (editing the Kanban without internet, To-do, Notes, Ideas offline)
-> arrive in the next releases (R2-R3) — today they need the internet, same
-> as the web.
+> The finished app (Release **R4**) is the **full Hibana on Windows**: every
+> page of hibana.ir works inside the window through the built-in gateway, and
+> the four areas — **Kanban, To-do, Notes, Ideas** — work **fully offline,
+> edits included**, syncing automatically when the internet returns. Two
+> global hotkeys (Idea + sticky note) capture from anywhere in Windows.
 
 ## 1. Pick an artifact and install
 
@@ -49,18 +48,28 @@ re-enter). The old copy updates itself no further.
   session expires after 30 days of inactivity — then the sign-in card
   returns; signing back in takes one step).
 
-## 3. What works offline today, and what needs the internet
+## 3. What works offline, and what needs the internet
 
-- **Needs the internet:** everything except the Kanban's *view* — all the
-  pages above load live from the site. If the connection drops while you're
-  on one, the page shows the **offline banner** ("this page needs the
-  internet"); if you navigate to such a page with no connection, the
-  app shows its bundled **offline page** with buttons to the offline areas.
-  The connection coming back is enough — the pages recover on the next
-  click or reload.
-- **The Kanban board** loads embedded in the app, and a live session boots
-  straight to it; editing it offline is coming with R2 (for now, board
-  edits go to the server like the website does).
+- **Fully offline (edits included):** the four areas — **Kanban** (tasks,
+  labels, sprints, strategies, screenshots), **To-do** (recurrence, journal,
+  archive), **Notes** (quick/sticky notes + the notebook/vault) and **Ideas**
+  (sparks, folders, images). Everything you change offline is saved locally
+  first, shows a small waiting-to-send badge, and syncs by itself the moment
+  the internet returns (the **Sync** button forces it immediately). If the
+  cloud changed the same thing while you were offline, the item lands in the
+  Sync sheet's **Needs your attention** list — your edit is never silently
+  lost.
+- **Two capture hotkeys:** **Ctrl+Alt+H** (an instant Idea) and
+  **Ctrl+Alt+N** (an instant sticky note) work from anywhere in Windows,
+  online or offline; both can be changed in Settings → Desktop → Hotkeys.
+- **Needs the internet:** every other page (Dashboard, Projects, Calendar,
+  Canvas, Whiteboard, Gallery, Archive, Reports, Notifications, Clients,
+  Tasks, Settings) loads live from the site through the gateway. If the
+  connection drops while you're on one, the page shows the **offline
+  banner** ("this page needs the internet"); if you navigate to such a page
+  with no connection, the app shows its bundled **offline page** with
+  buttons to the offline areas. The connection coming back is enough — the
+  pages recover on the next click or reload.
 - **Nothing is lost** by going offline mid-session — nothing local is
   deleted; the next online round picks up where the site left off.
 
