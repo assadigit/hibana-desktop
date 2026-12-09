@@ -117,16 +117,26 @@ const ISLAND_DRIVER_JS = `
   window.__hibanaUpdateDriverLoaded = true
   var queue = []
   var flushing = false
+  var beaconRetries = 0
   function flush() {
     if (flushing || !queue.length) return
     flushing = true
     var item = queue[0]
     var img = new Image()
     var done = function () {
-      queue.shift(); flushing = false; flush()
+      queue.shift(); beaconRetries = 0; flushing = false; flush()
+    }
+    // A lost report beats a wedged queue: after 12 failed attempts of the
+    // same head, drop it (the harness's own deadline fails loudly on the
+    // missing phase — the honest shape) instead of retrying forever.
+    var again = function () {
+      flushing = false
+      beaconRetries++
+      if (beaconRetries > 12) { beaconRetries = 0; queue.shift(); flush(); return }
+      setTimeout(flush, 900)
     }
     img.onload = done
-    img.onerror = function () { flushing = false; setTimeout(flush, 900) }
+    img.onerror = again
     img.src = '${BASE}/_smoke/r?d=' + encodeURIComponent(JSON.stringify(item)) + '&t=' + Date.now()
   }
   function report(obj) {
@@ -351,10 +361,18 @@ const server = createServer((req, res) => {
     res.end(CAPTURE_DRIVER_JS)
     return
   }
+  // The drivers' report beacon. THE ACK IS A REAL 1x1 GIF, never a bare
+  // 204: an image response with ZERO decodable bytes fires onerror in
+  // Chromium EVEN THOUGH the request reached the server — the second lane
+  // run's wedged queue (one 'boot' report retried ~200×, the login report
+  // stuck behind it though the login itself SUCCEEDED, the app log's own
+  // post-login pull proves it) was exactly that. A real GIF makes onload
+  // fire + the queue advance.
   if (req.method === 'GET' && p === '/_smoke/r') {
     state.beacons++
     try { state.reports.push(JSON.parse(decodeURIComponent(u.searchParams.get('d') || ''))) } catch {}
-    res.writeHead(204); res.end()
+    res.writeHead(200, { 'Content-Type': 'image/gif', 'Cache-Control': 'no-store' })
+    res.end(Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64'))
     return
   }
   if (req.method === 'GET' && p === '/_smoke/plan') {
