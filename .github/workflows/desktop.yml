@@ -657,6 +657,45 @@ jobs:
   # hibana-source (plain Node, temp SQLite, seeded fixture user) at the
   # SYNC-CONTRACT pin (SYNC_REF, NOT the island pin — the island predates the
   # S04-S06 server contract; see the env block), and the gated Go harness
+  # THE SECURITY LANE (S29 — spec §13's dependencies law: govulncheck and npm
+  # audit in CI; the §15A row S29 battery wired durable). govulncheck at a
+  # PINNED version over the whole module; the secrets scan (scripts/secrets-scan.mjs)
+  # over the full-port diff vs main AND the tracked worktree; npm audit against
+  # the ISLAND's package.json at the pin (READ-ONLY: audit only — a finding in
+  # hibana-source's own tree is upstream's business, never fixed from here).
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the secrets scan diffs the port against origin/main
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod   # honors the toolchain pin
+          cache: true
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: govulncheck (pinned v1.10.0 — the S29 battery's scanner)
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          govulncheck ./...
+
+      - name: The secrets scan (the whole diff vs main + the tracked worktree)
+        run: node scripts/secrets-scan.mjs
+
+      - name: npm audit — the island's package.json at the pin (READ-ONLY, never fix upstream)
+        run: |
+          git clone --quiet https://github.com/assadigit/hibana-source.git "$RUNNER_TEMP/hibana-source"
+          git -C "$RUNNER_TEMP/hibana-source" checkout --quiet "$WEB_REF"
+          cd "$RUNNER_TEMP/hibana-source"
+          npm install --package-lock-only --ignore-scripts --no-audit
+          npm audit --omit=dev --audit-level=high
+
   # (internal/sync TestS13SyncScenarios) drives the real engine through a
   # fault-injecting proxy in front of it: scenario 4 (kill-after-commit →
   # idempotent replay → exactly one row), scenario 10 (401 mid-drain →
