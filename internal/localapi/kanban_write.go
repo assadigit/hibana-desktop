@@ -585,7 +585,7 @@ func parseIDList(m map[string]json.RawMessage, max int) ([]string, bool) {
 		return nil, false
 	}
 	for _, s := range *arr {
-		if s == "" || len(s) > 64 {
+		if s == "" || store.JSUtf16Len(s) > 64 {
 			return nil, false
 		}
 	}
@@ -640,7 +640,7 @@ func (reg *Registry) serveTaskTagAdd(w http.ResponseWriter, r *http.Request, tas
 		return
 	}
 	name, present, ok := trimmedString(m, "name")
-	if !ok || !present || name == "" || len(name) > 60 {
+	if !ok || !present || name == "" || store.JSUtf16Len(name) > 60 {
 		serveWriteJSON(w, errResult(store.WriteInvalidInput))
 		return
 	}
@@ -755,7 +755,7 @@ func reqStringField(m map[string]json.RawMessage, key string, max int) (string, 
 	if err := json.Unmarshal(raw, &s); err != nil || s == nil {
 		return "", false, false
 	}
-	if len(*s) > max {
+	if store.JSUtf16Len(*s) > max {
 		return "", false, false
 	}
 	return *s, true, true

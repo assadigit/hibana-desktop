@@ -246,6 +246,29 @@ func TestS20DifferentialTodoWrites(t *testing.T) {
 		}
 	})
 
+	// THE MAINTENANCE BUG REPORT ("you can't set Emojies for tasks"): the
+	// web's z.string().max(N) counts UTF-16 UNITS (JS String.length — an
+	// astral emoji counts 2, a Persian letter 1); the ported validators
+	// counted BYTES, so every multi-codepoint emoji the picker offers
+	// (VS16 pairs like ❤️, flags, keycaps, skin tones) and every Farsi
+	// limit cut in half byte-wise 400'd at Lane B while the real server
+	// accepted the same bodies. The fix rides store.JSUtf16Len; this arm
+	// pins the parity against the LIVE server on exactly those shapes.
+	t.Run("utf16_emoji_and_farsi_title_parity", func(t *testing.T) {
+		faTitle := strings.Repeat("ی", 250) // 250 UTF-16 units, 500 bytes
+		rec := mustLocal(t, http.MethodPost, "/api/sadhana/tasks",
+			`{"title":"`+faTitle+`","quadrant":4,"emoji":"❤️"}`, http.StatusCreated)
+		id, _ := dec(t, rec)["id"].(string)
+		// The page's own emoji flow: pickE PATCHes {emoji} alone (2 units,
+		// 8 bytes — the old byte check's rejection shape).
+		mustLocal(t, http.MethodPatch, "/api/sadhana/tasks/"+id, `{"emoji":"🇮🇷"}`, http.StatusOK)
+		drainAll(t)
+		row := byTitle(t, faTitle)
+		if row["emoji"] != "🇮🇷" {
+			t.Fatalf("the patched emoji must survive the drain onto the live board: %+v", row["emoji"])
+		}
+	})
+
 	t.Run("soft_delete_and_restore", func(t *testing.T) {
 		rec := mustLocal(t, http.MethodPost, "/api/sadhana/tasks",
 			`{"title":"S20 trash round-trip","quadrant":1}`, http.StatusCreated)

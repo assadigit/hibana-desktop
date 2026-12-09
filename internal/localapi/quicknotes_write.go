@@ -185,7 +185,7 @@ func parseQnCreate(m map[string]jsonRaw) (store.QnCreateInput, bool) {
 	}
 	if raw, present := m["title"]; present {
 		var s *string
-		if err := sdUnmarshal(raw, &s); err != nil || s == nil || len([]rune(*s)) > 120 {
+		if err := sdUnmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 120 {
 			return in, false
 		}
 		in.Title = *s
@@ -193,7 +193,7 @@ func parseQnCreate(m map[string]jsonRaw) (store.QnCreateInput, bool) {
 	in.Content = "" // z.string().max(20000).optional().default('')
 	if raw, present := m["content"]; present {
 		var s *string
-		if err := sdUnmarshal(raw, &s); err != nil || s == nil || len([]rune(*s)) > 20000 {
+		if err := sdUnmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 20000 {
 			return in, false
 		}
 		in.Content = *s
@@ -255,7 +255,7 @@ func parseQnPatch(m map[string]jsonRaw) (store.QnPatchInput, bool) {
 		if err := sdUnmarshal(raw, &s); err != nil || s == nil {
 			return store.OptField{}, false
 		}
-		if max > 0 && len([]rune(*s)) > max {
+		if max > 0 && store.JSUtf16Len(*s) > max {
 			return store.OptField{}, false
 		}
 		return store.OptField{Present: true, Value: *s}, true
@@ -491,7 +491,7 @@ func (reg *Registry) serveQnItemAdd(w http.ResponseWriter, r *http.Request, note
 	var text string
 	if raw, present := m["text"]; present {
 		var s *string
-		if err := sdUnmarshal(raw, &s); err != nil || s == nil || len(*s) < 1 || len([]rune(*s)) > 20000 {
+		if err := sdUnmarshal(raw, &s); err != nil || s == nil || len(*s) < 1 || store.JSUtf16Len(*s) > 20000 {
 			serveWriteJSON(w, errResult(store.WriteInvalidInput))
 			return
 		}

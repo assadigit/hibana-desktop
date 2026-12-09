@@ -78,7 +78,7 @@ func sfParseBody(m map[string]json.RawMessage) (sfBody, bool) {
 		return b, false
 	}
 	name = strings.TrimSpace(name)
-	if len(name) < 1 || len(name) > 50 {
+	if store.JSUtf16Len(name) < 1 || store.JSUtf16Len(name) > 50 {
 		return b, false
 	}
 	b.Name = name
@@ -90,7 +90,7 @@ func sfParseBody(m map[string]json.RawMessage) (sfBody, bool) {
 				return b, false
 			}
 			s = strings.TrimSpace(s)
-			if len(s) > 16 || !emojiTokenOK(s) {
+			if store.JSUtf16Len(s) > 16 || !emojiTokenOK(s) {
 				return b, false
 			}
 			b.Icon = &s

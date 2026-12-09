@@ -6085,6 +6085,10 @@ html[data-theme='claude-dark'] .toast.ok {
   z-index: 80;
   font-size: var(--fs-xl);
   background: var(--card);
+  /* S286: the button base rule's white --btn-text ink rides currentColor into
+     the sun/moon glyph — invisible on the light-mode card (the auth-page
+     round: white-on-white). The page's own text ink keeps both looks legible. */
+  color: var(--text);
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0.4rem 0.5rem;

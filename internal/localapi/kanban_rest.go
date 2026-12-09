@@ -44,7 +44,7 @@ func emojiField(m map[string]json.RawMessage, key string) (store.OptField, bool)
 		return f, ok
 	}
 	v := strings.TrimSpace(f.Value)
-	if len(v) == 0 || len(v) > 16 {
+	if len(v) == 0 || store.JSUtf16Len(v) > 16 {
 		return store.OptField{}, false
 	}
 	return store.OptField{Present: true, Value: v}, true
@@ -64,7 +64,7 @@ func parseSprintCreate(m map[string]json.RawMessage) (store.SprintCreateBody, bo
 	if !ok {
 		return b, false
 	}
-	if present && (name == "" || len(name) > 80) {
+	if present && (name == "" || store.JSUtf16Len(name) > 80) {
 		return b, false
 	}
 	b.Name = name
@@ -72,13 +72,13 @@ func parseSprintCreate(m map[string]json.RawMessage) (store.SprintCreateBody, bo
 	if !ok {
 		return b, false
 	}
-	if present && (version == "" || len(version) > 40) {
+	if present && (version == "" || store.JSUtf16Len(version) > 40) {
 		return b, false
 	}
 	b.Version = version
 	if raw, present := m["description"]; present {
 		var s *string
-		if err := json.Unmarshal(raw, &s); err != nil || s == nil || len(*s) > 100_000 {
+		if err := json.Unmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 100_000 {
 			return b, false
 		}
 		b.Description = *s
@@ -116,7 +116,7 @@ func parseSprintPatch(m map[string]json.RawMessage) (store.SprintPatchBody, bool
 	if !ok {
 		return b, false
 	}
-	if present && (name == "" || len(name) > 80) {
+	if present && (name == "" || store.JSUtf16Len(name) > 80) {
 		return b, false
 	}
 	b.Name = name
@@ -127,7 +127,7 @@ func parseSprintPatch(m map[string]json.RawMessage) (store.SprintPatchBody, bool
 	}
 	if raw, present := m["description"]; present {
 		var s *string
-		if err := json.Unmarshal(raw, &s); err != nil || s == nil || len(*s) > 100_000 {
+		if err := json.Unmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 100_000 {
 			return b, false
 		}
 		b.Description = store.OptField{Present: true, Value: *s}
@@ -157,7 +157,7 @@ func optFieldMax(m map[string]json.RawMessage, key string, max int) (store.OptFi
 		return f, ok
 	}
 	v := strings.TrimSpace(f.Value)
-	if v == "" || len(v) > max {
+	if v == "" || store.JSUtf16Len(v) > max {
 		return store.OptField{}, false
 	}
 	return store.OptField{Present: true, Value: v}, true
@@ -176,13 +176,13 @@ func parseStrategyCreate(m map[string]json.RawMessage) (store.StrategyCreateBody
 		b.ID = *s
 	}
 	name, present, ok := trimmedString(m, "name")
-	if !ok || !present || name == "" || len(name) > 80 {
+	if !ok || !present || name == "" || store.JSUtf16Len(name) > 80 {
 		return b, false
 	}
 	b.Name = name
 	if raw, present := m["description"]; present {
 		var s *string
-		if err := json.Unmarshal(raw, &s); err != nil || s == nil || len(*s) > 2000 {
+		if err := json.Unmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 2000 {
 			return b, false
 		}
 		b.Description = *s
@@ -205,14 +205,14 @@ func parseStrategyPatch(m map[string]json.RawMessage) (store.StrategyPatchBody, 
 	if !ok {
 		return b, false
 	}
-	if present && (name == "" || len(name) > 80) {
+	if present && (name == "" || store.JSUtf16Len(name) > 80) {
 		return b, false
 	}
 	b.Name = name
 	b.NamePresent = present
 	if raw, present := m["description"]; present {
 		var s *string
-		if err := json.Unmarshal(raw, &s); err != nil || s == nil || len(*s) > 2000 {
+		if err := json.Unmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 2000 {
 			return b, false
 		}
 		if s == nil {
@@ -259,7 +259,7 @@ func reqStringFieldMax(m map[string]json.RawMessage, key string, max int) (strin
 		return "", false, true
 	}
 	var s *string
-	if err := json.Unmarshal(raw, &s); err != nil || s == nil || len(*s) > max {
+	if err := json.Unmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > max {
 		return "", false, false
 	}
 	return *s, true, true
@@ -282,7 +282,7 @@ func parseProjectCreate(m map[string]json.RawMessage) (store.ProjectCreateBody, 
 	b.Title = title
 	if raw, present := m["description"]; present {
 		var s *string
-		if err := json.Unmarshal(raw, &s); err != nil || s == nil || len(*s) > 2000 {
+		if err := json.Unmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 2000 {
 			return b, false
 		}
 		b.Description = *s
@@ -366,7 +366,7 @@ func optStringMax(m map[string]json.RawMessage, key string, max int) (store.OptF
 	if !ok || !f.Present || f.IsNull {
 		return f, ok
 	}
-	if len(f.Value) > max {
+	if store.JSUtf16Len(f.Value) > max {
 		return store.OptField{}, false
 	}
 	return f, true
@@ -387,7 +387,7 @@ func parseProjectPatch(m map[string]json.RawMessage) (store.ProjectPatchBody, bo
 	b.TitlePresent = present
 	if raw, present := m["description"]; present {
 		var s *string
-		if err := json.Unmarshal(raw, &s); err != nil || s == nil || len(*s) > 2000 {
+		if err := json.Unmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 2000 {
 			return b, false
 		}
 		b.Description = store.OptField{Present: true, Value: *s}
@@ -466,7 +466,7 @@ func parseScreenshotPatch(m map[string]json.RawMessage) (store.ScreenshotPatchBo
 	var anyPresent bool
 	if raw, present := m["caption"]; present {
 		var s *string
-		if err := json.Unmarshal(raw, &s); err != nil || s == nil || len(*s) > 1000 {
+		if err := json.Unmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 1000 {
 			return b, false
 		}
 		b.Caption = store.OptField{Present: true, Value: *s}
@@ -939,7 +939,7 @@ func optionalStringNoTrim(m map[string]json.RawMessage, key string, max int) (st
 		return "", false, true
 	}
 	var s *string
-	if err := json.Unmarshal(raw, &s); err != nil || s == nil || len(*s) > max {
+	if err := json.Unmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > max {
 		return "", false, false
 	}
 	return *s, true, true

@@ -2561,3 +2561,41 @@ main's c49fd7f run stays red in the history as the recorded race (the
 harness fix rides full-port — scripts/localnode is test infrastructure,
 never shipped bytes; the v0.1.78-desktop release itself was cut from the
 2f2d953 tree whose own runs passed the stage).
+
+
+## §34. The M1 maintenance round (2026-12-10) — the three-bug report
+
+### 34.1 THE TASK-EMOJI BYTE-VS-UNIT CLASS (the desktop-side bug — decision 123)
+
+The report: "you can't set Emojies for tasks." The root cause is a PORTING CLASS, not
+one field: the web's Zod schemas bound strings in UTF-16 code units (JS
+String.prototype.length); the desktop's local validators ported the bounds as Go byte
+lengths. Consequences: every multi-codepoint emoji the shared picker offers (VS16
+pairs like ❤️ = 2 units/6 bytes, flags = 2 units/8 bytes, keycaps = 3 units/7 bytes,
+skin tones = 2 units/8 bytes) failed the local 400 — with a heart picked, the CREATE
+failed entirely (the quick-add modal's body carries the emoji; the report is literally
+the create dying), and the per-card PATCH painted optimistically then reverted at the
+next reload. The same class halved every Farsi limit (255 units of Farsi = 510 bytes).
+The vault area was already correct (its own JSUtf16Len helper, S22/S23); the fix
+adopted that helper at every remaining site: sadhana's three parse arms, the kanban
+sprint/strategy family, the sparks folders, the quick-notes rune approximation
+(rune-count accepts astral-heavy strings the web rejects — the reverse direction of
+the the same bug), and the store's quadrant-name gate + the tag-snapshot cap (whose
+byte slice could split a UTF-8 sequence mid-glyph). The teeth:
+internal/localapi/utf16_limits_test.go, the S20 battery's utf16 arm (vs the REAL
+server), and the S19 probe's two emoji arms.
+
+### 34.2 THE LOGIN FLOATER + THE QUADRANT FADE (the web-side pair — the island re-pin)
+
+Both verified broken on live hibana.ir in the sandbox before the fix (the floater:
+computed rgb(255,255,255) on rgb(255,255,255) in light mode; the fade: the plain
+--surface stop under every accent quadrant). The web fix (e0cbfc15, v0.4.1.67):
+components.css's .theme-floater carries color:var(--text) (the base button rule's
+white --btn-text rode currentColor into the glyph); sadhana-board.css's accent rule
+fades into the quadrant's own color-mix 20% wash. The island re-pin followed the
+maintenance path: the twins (PIN_REF/PIN_PACKAGE_VERSION + WEB_REF/WEB_VERSION) +
+SYNC_REF moved together; the sync's drift gate demanded the cache-bust ops be
+re-recorded first (components v11 ×4, sadhana-board v28 ×2, board-bundle v4 ×16) —
+the honest failure mode working exactly as designed. The S19 probe's new floater
+light-mode ink check went green only after the re-pin (it asserts the computed ink on
+the REAL gate page).

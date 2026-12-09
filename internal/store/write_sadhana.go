@@ -1320,7 +1320,7 @@ func (s *Store) PatchSadhanaQuadrant(ctx context.Context, userID string, quadran
 		trimmed := strings.TrimSpace(body.Name.Value)
 		name = &trimmed
 	}
-	if name != nil && (*name == "" || len(*name) > 60) {
+	if name != nil && (*name == "" || JSUtf16Len(*name) > 60) {
 		return SdWriteResult{OK: false, Code: WriteInvalidName}, nil // §6.27: empty heading rejected
 	}
 	var prevName, prevSub, prevIcon, prevAccent sql.NullString

@@ -1,3 +1,56 @@
+# Worklog M1 — the maintenance round: the owner's three-bug report (2026-12-10)
+
+The first maintenance session after the completed port (the START prompt's maintenance
+path: a bug report, an island re-pin, or a new feature). The owner reported three bugs
+in v0.1.78-desktop. All three root-caused; two live in the web's own bytes (verified
+broken on live hibana.ir too — the desktop merely exposed them), one is
+desktop-side.
+
+1. THE TASK EMOJI (desktop-side): "you can't set Emojies for tasks" — the port's
+   local validators ported the web's Zod `.max(N)` with Go BYTE length; the web counts
+   UTF-16 CODE UNITS (JS String.length). Every multi-codepoint emoji the shared
+   picker offers (VS16 pairs like ❤️ = 2 units / 6 bytes, flags, keycaps, skin tones)
+   400'd at Lane B — the create with a picked heart failed ENTIRELY, the per-card
+   PATCH painted optimistically then reverted at reload. The same class halved every
+   Farsi limit (a 255-unit Farsi title = 510 bytes). FIX: the JS-unit semantics via
+   store.JSUtf16Len at ~40 validator sites (sadhana ×3 arms, kanban sprint/strategy,
+   sparks folders, quick-notes' rune approximation, the store's quadrant-name gate +
+   the tag-snapshot cap whose byte slice could split UTF-8). Proven four ways:
+   internal/localapi/utf16_limits_test.go (the emoji/title/sprint cases), the S20
+   differential battery's new utf16_emoji_and_farsi_title_parity arm (vs the REAL
+   server at SYNC_REF), the S19 probe's two new emoji arms (the composer-chip picker
+   heart + the per-card flag PATCH that STICKS through the offline reload — the
+   coalescing law confirmed: the patch rides the queued create's overlay, ONE op),
+   and the full gates.
+2. THE LOGIN LIGHT-MODE TOGGLE (web-side): the sun SVG rendered white-on-white. The
+   web's own base `button { color: var(--btn-text)=#fff }` rides currentColor into
+   the floater's glyph — live-verified broken on hibana.ir. FIX (hibana-source
+   e0cbfc15 / v0.4.1.67): components.css's .theme-floater carries color:var(--text).
+3. THE COLORED-QUADRANT FADE (web-side): the To-do quadrant's bottom fade painted
+   plain --surface (a white strip under every accent quadrant). FIX (same web
+   commit): sadhana-board.css's accent rule fades into the quadrant's OWN 20% wash.
+
+THE ISLAND RE-PIN (the maintenance prompt's sanctioned path): the web fix landed on
+main (e0cbfc15, its own release workflow cut v0.4.1.67), the twins moved together —
+sync-island.mjs PIN_REF/PIN_PACKAGE_VERSION + desktop.yml WEB_REF/WEB_VERSION +
+SYNC_REF — and the sync honestly demanded the drifted ops be re-recorded first
+(components.css v11 ×4, sadhana-board.css v28 ×2, board-bundle.css v4 ×16 — the
+cache-bust law moved the sheet lines the ops patch). The re-sync verified every seam
+(75 files @ e0cbfc15/v0.4.1.67).
+
+VERIFICATION: go vet linux + GOOS=windows PASS; go test -race ./... 16/16 green;
+gofmt = the 34 legacy files (untouched); the island gate OK (75 files @ e0cbfc15);
+the S19 probe ALL 39 GREEN (0 '--- SKIP:' — now incl. the floater light-mode ink
+check, green only since the re-pin) and the S10 online probe 87/87 GREEN (0 SKIP).
+
+The user-facing release: full-port → main (the merge law) → the autorelease lane
+cuts v0.1.79-desktop.
+
+## Status
+
+M1 DONE (pending the release confirm recorded in PROGRESS.md). The next maintenance
+session starts from HIBANA-DESKTOP-START-PROMPT.md (the ledger has no open row).
+
 # Worklog S30 — the parity audit + the final release R4 (2026-12-09)
 
 Session S30 of the desktop port (spec §15A row S30 — the last package). The

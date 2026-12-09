@@ -124,6 +124,23 @@ const main = async () => {
   if (!gateHTML.includes('<title>To-do list — Hibana</title>')) {
     // The title check doubles as the Lane-A doc check below; a wrong document fails there.
   }
+  // THE GATE'S THEME FLOATER IN LIGHT MODE (the maintenance bug report's
+  // second arm): the base button rule inks buttons white (--btn-text) and the
+  // floater's glyph rides currentColor — white-on-white on the light-mode
+  // card until the S286 web fix (components.css color:var(--text)) rides the
+  // island. Force the light tokens and pin the computed ink.
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'))
+  await settle(200)
+  const floInk = await page.evaluate(() => {
+    const flo = document.querySelector('.theme-floater')
+    if (!flo) return null
+    const cs = getComputedStyle(flo)
+    const svg = flo.querySelector('.icon')
+    return { color: cs.color, bg: cs.backgroundColor, stroke: svg ? getComputedStyle(svg).stroke : null }
+  })
+  check('the login gate\'s theme floater is VISIBLE in light mode (the ink fix)', !!floInk && floInk.color !== 'rgb(255, 255, 255)' && floInk.stroke !== 'rgb(255, 255, 255)', JSON.stringify(floInk))
+  await page.evaluate(() => document.documentElement.removeAttribute('data-theme'))
+
   await page.fill('#login-gate-login', USER)
   await page.fill('#login-gate-password', PASSWORD)
   await page.click('#login-gate-submit')
@@ -188,10 +205,24 @@ const main = async () => {
 
   // CREATE — the quadrant quick-add (the fab → the textarea → Add).
   await page.click('#ab-1')
+  // THE EMOJI CHIP (the maintenance bug report): the composer's 📌 chip
+  // opens the shared full-library picker; pick the VS16 heart (2 UTF-16
+  // units / 6 BYTES — the exact rejection shape of the byte-based local
+  // validator the report walked: with the old check this create 400'd
+  // and the task never rendered at all).
+  await page.click('#ce-1')
+  await page.waitForSelector('#emoji-pop-q', { timeout: 5000 })
+  await page.fill('#emoji-pop-q', 'heart')
+  await page.click('.emoji-pop-em[data-emoji="❤️"]')
+  await settle(300)
+  check('the picker set the composer emoji chip to the VS16 heart',
+    (await page.locator('#ce-1').textContent()) === '❤️')
   await page.fill('#ti-1', 'S21 offline to-do')
   await page.click('#af-1 .btn-primary')
   await until(async () => (await cardTitles()).includes('S21 offline to-do'), 8000)
-  check('the offline CREATE renders through the page (Lane B, server dead)', (await cardTitles()).includes('S21 offline to-do'))
+  check('the offline CREATE (carrying the multi-codepoint emoji the old byte check rejected) renders through the page (Lane B, server dead)', (await cardTitles()).includes('S21 offline to-do'))
+  check('the created card paints its picked emoji',
+    (await page.locator('.task-card', { hasText: 'S21 offline to-do' }).locator('.t-emoji').textContent()) === '❤️')
   let ob = null
   await until(async () => ((ob = await outboxStatus()) && ob.waiting === 1), 8000)
   check('the outbox counts the create (waiting=1)', ob && ob.waiting === 1, JSON.stringify(ob))
@@ -224,6 +255,29 @@ const main = async () => {
   check('the offline DELETE removes the card from the board', true)
   await until(async () => ((ob = await outboxStatus()) && ob.waiting === 4), 8000)
   check('four ops queued (create, edit, complete, delete)', ob && ob.waiting === 4, JSON.stringify(ob))
+
+  // THE EMOJI STICK ARM (the maintenance bug report's other exact UX): the
+  // per-card emoji — openEP('task') → the shared picker → pickE's PATCH
+  // {emoji}. A flag is 2 UTF-16 units / 8 bytes: the old byte-based local
+  // validator 400'd the PATCH and the optimistic paint reverted at the
+  // next reload (the "it doesn't stick" shape); with the fix the write
+  // lands and survives the offline reload from the mirror.
+  // The picker needs a card that CARRIES an emoji glyph: the fixture tasks
+  // render an EMPTY .t-emoji span (zero-size — unclickable); the just-created
+  // card wears the picked ❤️.
+  const cardE = page.locator('.task-card', { hasText: 'S21 offline to-do' }).first()
+  await cardE.locator('.t-emoji').click()
+  await page.waitForSelector('#emoji-pop-q', { timeout: 5000 })
+  await page.fill('#emoji-pop-q', 'iran')
+  await page.click('.emoji-pop-em[data-emoji="🇮🇷"]')
+  await settle(500)
+  ob = await outboxStatus()
+  check('the per-card emoji PATCH coalesces into the queued create (ONE op — the outbox law)', ob && ob.waiting === 4, JSON.stringify(ob))
+  await page.goto(BASE + '/to-do-list', { waitUntil: 'load' })
+  await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })
+  await until(async () => (await quadrants()) === 4, 15000)
+  const stickEmoji = await page.locator('.task-card', { hasText: 'S21 offline to-do' }).first().locator('.t-emoji').textContent()
+  check('the patched emoji STICKS through the offline reload (the mirror row carries it)', stickEmoji === '🇮🇷', 'emoji=' + stickEmoji)
 
   // The sheet's own source (the real SyncStatus binding) names the To-do area.
   const sheet = await sheetStatus()
