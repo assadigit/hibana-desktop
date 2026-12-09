@@ -1,7 +1,9 @@
 package auth
 
 import (
+	"bytes"
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,6 +12,7 @@ import (
 	"testing"
 
 	"hibana/desktop/internal/api"
+	"hibana/desktop/internal/dpapi"
 )
 
 func TestFileStoreRoundTrip(t *testing.T) {
@@ -107,5 +110,92 @@ func TestRestoreWithoutStoredSessionIsQuiet(t *testing.T) {
 	me, live, err := Restore(context.Background(), c, fs)
 	if err != nil || live || me != nil {
 		t.Fatalf("empty store: me=%v live=%v err=%v", me, live, err)
+	}
+}
+
+// TestFileStoreWrapAtRest — the S29 §13 law: on a wrappable platform the
+// session file at rest is WRAPPED (the plaintext never lands on disk), a
+// LEGACY plaintext file (every pre-S29 build) still reads AND re-wraps in
+// place, and a corrupt wrapped file degrades to no-session (the login path
+// runs) instead of wedging the boot. Runs everywhere through the dpapi test
+// seam; the REAL DPAPI round-trip is internal/dpapi's windows test (the
+// windows CI lane).
+func TestFileStoreWrapAtRest(t *testing.T) {
+	// The fake carries a marker byte so a blob NOT minted by the fake (the
+	// corrupt-file arm below) genuinely fails to open — a bare XOR would
+	// "decrypt" anything and hide the degradation law.
+	fakeProtect := func(b []byte) ([]byte, error) {
+		out := make([]byte, 0, len(b)+1)
+		out = append(out, 0x01)
+		for _, c := range b {
+			out = append(out, c^0x5a)
+		}
+		return out, nil
+	}
+	fakeUnprotect := func(b []byte) ([]byte, error) {
+		if len(b) < 1 || b[0] != 0x01 {
+			return nil, errors.New("fake dpapi: not a fake-protected blob")
+		}
+		out := make([]byte, 0, len(b)-1)
+		for _, c := range b[1:] {
+			out = append(out, c^0x5a)
+		}
+		return out, nil
+	}
+	restore := dpapi.SwapForTest(fakeProtect, fakeUnprotect)
+	defer restore()
+
+	dir := t.TempDir()
+	fs := &FileStore{Path: filepath.Join(dir, "session.bin")}
+
+	// Save → the file at rest never carries the token bytes.
+	if err := fs.SaveSession("tok-wrap-1"); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(fs.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !dpapi.IsWrapped(raw) {
+		t.Fatalf("the session file must be wrapped at rest: %q", raw)
+	}
+	if bytes.Contains(raw, []byte("tok-wrap-1")) {
+		t.Fatal("the at-rest session file must not contain the plaintext token")
+	}
+	if tok, err := fs.LoadSession(); err != nil || tok != "tok-wrap-1" {
+		t.Fatalf("round-trip: %q %v", tok, err)
+	}
+
+	// The LEGACY plaintext file (pre-S29 form) reads + re-wraps in place.
+	legacy := filepath.Join(dir, "legacy", "session.bin")
+	if err := os.MkdirAll(filepath.Dir(legacy), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(legacy, []byte("legacy-session-tok"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	fs2 := &FileStore{Path: legacy}
+	if tok, err := fs2.LoadSession(); err != nil || tok != "legacy-session-tok" {
+		t.Fatalf("legacy read: %q %v", tok, err)
+	}
+	raw2, _ := os.ReadFile(legacy)
+	if !dpapi.IsWrapped(raw2) || bytes.Contains(raw2, []byte("legacy-session-tok")) {
+		t.Fatalf("the legacy file must be re-wrapped in place: %q", raw2)
+	}
+
+	// A corrupt wrapped file degrades to no-session — never a boot wedge.
+	corrupt := filepath.Join(dir, "corrupt", "session.bin")
+	if err := os.MkdirAll(filepath.Dir(corrupt), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(corrupt, append([]byte("dpapi1:"), []byte("garbage-not-a-blob")...), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	fs3 := &FileStore{Path: corrupt}
+	if tok, err := fs3.LoadSession(); err != nil || tok != "" {
+		t.Fatalf("corrupt wrapped file must degrade to no-session: %q %v", tok, err)
+	}
+	if _, err := os.Stat(corrupt); !os.IsNotExist(err) {
+		t.Fatal("the corrupt file must be cleared (the dead-session law)")
 	}
 }

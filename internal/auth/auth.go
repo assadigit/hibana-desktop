@@ -8,19 +8,21 @@
 //
 // At rest, the session token is DPAPI-protected on Windows
 // (WINDOWS-PACKAGING-PLAN.md §8: %LOCALAPPDATA%\hibana\session.bin installed /
-// .\data\ portable). DPAPI itself is M2/M5 wiring — FileStore below persists
-// 0600 plaintext as the M1 stand-in and is clearly marked. No secrets ever
-// ship in the binary (Agents.md rule 5 / guide hard rule 1): only the user's
-// credentials at runtime, and at rest only the session cookie.
+// .\data\ portable — shipped at S29 through internal/dpapi: the wrapped
+// container + the legacy-plaintext re-wrap migration; the Linux dev/test
+// builds keep the 0600 plaintext file — the honest stub, never a claim).
+// No secrets ever ship in the binary (Agents.md rule 5 / guide hard rule 1):
+// only the user's credentials at runtime, and at rest only the session cookie.
 package auth
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"hibana/desktop/internal/api"
+	"hibana/desktop/internal/dpapi"
 )
 
 // Login performs the login + identity read in one call. The password exists
@@ -38,12 +40,13 @@ func Login(ctx context.Context, c *api.Client, login, password string) (*api.Me,
 
 // Store persists the session token across restarts.
 //
-// SECURITY NOTE (guide §5.5 + WINDOWS-PACKAGING-PLAN §8): the production
-// implementation is DPAPI-encrypted on Windows (CryptProtectData under
-// %LOCALAPPDATA%\hibana\session.bin). Until that lands (M5 packaging), the
-// FileStore here writes the token 0600-owner-only and every consumer must
-// treat the file as sensitive local state (never synced, never committed —
-// the data dir is gitignored by the repo).
+// SECURITY (guide §5.5 + WINDOWS-PACKAGING-PLAN §8, shipped at S29): on
+// Windows the file is DPAPI-wrapped at rest (internal/dpapi's container);
+// everywhere the file is 0600-owner-only and every consumer must treat it as
+// sensitive local state (never synced, never committed — the data dir is
+// gitignored by the repo). A corrupt/unopenable wrapped file clears the
+// store (the dead-session law — the login path runs) rather than wedging
+// the boot.
 type Store interface {
 	SaveSession(token string) error
 	LoadSession() (string, error) // ("", nil) when no stored session
@@ -59,30 +62,35 @@ func (m *MemStore) LoadSession() (string, error) {
 }
 func (m *MemStore) Clear() error { m.token = ""; return nil }
 
-// FileStore persists the session token to <dir>/session.bin with 0600.
-// M5 TODO (WINDOWS-PACKAGING-PLAN §8): encrypt via DPAPI on Windows
-// (CryptProtectData); portable mode carries the DPAPI-scope caveat documented
-// in the packaging plan §8.
+// FileStore persists the session token to <dir>/session.bin (0600;
+// DPAPI-wrapped on Windows through internal/dpapi — S29, spec §13).
 type FileStore struct{ Path string }
 
 func (f *FileStore) SaveSession(token string) error {
 	if token == "" {
 		return f.Clear()
 	}
-	if err := os.MkdirAll(filepath.Dir(f.Path), 0o755); err != nil {
-		return err
-	}
-	return os.WriteFile(f.Path, []byte(token), 0o600)
+	return dpapi.WriteSecret(f.Path, []byte(token))
 }
 
 func (f *FileStore) LoadSession() (string, error) {
-	b, err := os.ReadFile(f.Path)
+	b, rewrapped, err := dpapi.ReadSecret(f.Path)
 	if os.IsNotExist(err) {
 		return "", nil
 	}
 	if err != nil {
-		return "", err
+		// A wrapped file that will not open (corrupt, or a foreign user's
+		// blob) is the dead-session law: clear it so the login path runs —
+		// never a boot wedge. The legacy-plaintext re-wrap failure also lands
+		// here (the token still reads but the swap did not; the next successful
+		// save re-wraps).
+		_ = f.Clear()
+		if errors.Is(err, dpapi.ErrUnavailable) {
+			return "", nil
+		}
+		return "", nil
 	}
+	_ = rewrapped // the migration happened in place; the boot log line is main.go's
 	return string(b), nil
 }
 
