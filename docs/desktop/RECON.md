@@ -1998,7 +1998,9 @@ facts; §11 recorded S09's; §12 recorded S10's; §13 recorded S11's; §14
 recorded S12's; §15 recorded S13's; §16 recorded S14's; §17 recorded
 S15's; §18 recorded S16's; §19 recorded S17's; §20 recorded S17b's; §21
 recorded S18's; §22 recorded S19's; §23 recorded S20's; §24 recorded
-S21's; §25 recorded S22's; §26 recorded S23's.
+S21's; §25 recorded S22's; §26 recorded S23's; §27 recorded S25's;
+§28 recorded S25's; §29 recorded S26's; §30 recorded S27's
+(hotkeys + capture).
 
 
 
@@ -2156,3 +2158,366 @@ VALUE, never a bare boolean (`true === 3` is always false in strict JS);
 legitimate observed value and `if (v)` swallows it (the zero-sites failed
 5/5 in a row before the guard flip). The same law generalizes: a check
 asserts what its poll observed, never a re-read.
+
+## §30. The S27 hotkeys + capture facts (the single-window truth, the thread laws, the two-tab law)
+
+### 30.1 THE SINGLE-WINDOW TRUTH — the capture window is its own native shell on wails' own stack
+
+wails v2.17.0 has NO second-window API (the runtime's window functions all
+address the one window; multi-window is a v3 feature). The capture window
+is therefore its OWN native shell riding the same stack wails itself
+rides: the tray's run_windows.go syscall recipe for the Win32 half
+(RegisterClassExW + CreateWindowExW + a locked-OS-thread message loop) and
+go-webview2's edge.Chromium (the module wails' own Windows frontend embeds
+its controller with — Embed → Navigate → Resize) for the WebView2 half.
+The window laws are all §10.1's own wording, implemented once: WS_POPUP
+frameless + WS_EX_TOPMOST + WS_EX_TOOLWINDOW (no taskbar) + WS_THICKFRAME
+(the resizable edge — the one size the window remembers, persisted through
+the mirror's meta table on WM_EXITSIZEMOVE); centered on the primary work
+area at every open (the position never persisted); THE FOCUS LAW —
+GetForegroundWindow captured BEFORE the open, SetForegroundWindow(prev) on
+close (the previous app gets focus back); THE PRE-CREATION LAW — the
+window + its WebView2 are created HIDDEN at app boot so the hotkey path
+never pays the environment spin-up, and every open re-navigates for a
+fresh box. The capture WebView2 gets its OWN user data folder
+(dataDir/capture-webview — two environments in one process each own their
+profile).
+
+### 30.2 THE THREAD LAWS — RegisterHotKey's queue and the WebView2 apartment
+
+Two thread laws shaped both packages. (a) RegisterHotKey posts WM_HOTKEY to
+the queue of the THREAD that registered (hWnd=NULL semantics): registering
+from an arbitrary goroutine would leave the messages unpumped forever —
+internal/hotkeys' backend owns ONE dedicated loop thread and Register/
+Unregister queue a command + wake the loop with a private window message +
+wait for the ack, so a registration can never land on an unpumped thread;
+the dispatch fires OFF-thread (the app's handler must never block the
+pump). (b) WebView2 COM objects belong to their creating thread's
+apartment: Open/Stop marshal to the window thread through the same
+command-queue pattern (WM_APP wake messages), and Stop uses
+PostThreadMessageW(WM_QUIT) — PostMessage(hwnd, WM_QUIT) is not a valid
+quit carrier. The SAME marshal pattern serves both packages (the hotkeys
+backend's queue is the capture window's own law, restated).
+
+### 30.3 THE WRITE-THROUGH + THE TWO-TAB LAW — no second write path, no bridge in the capture page
+
+The capture page speaks the web's own quick-capture payloads VERBATIM (the
+source read at app.js:683 for the idea {id, title, description,
+status:'spark'} → POST /api/projects; app.js:1293 + :2107 for the sticky
+{kind:'note', content} / {kind:'list', title:'', content} → POST /api/notes)
+over the same wire the web pages use (RECON §25.7's own pointer): a
+same-origin fetch through the F1 loopback → the router → Lane B → the
+EXISTING S17/S22 cores. The capture adds no handler, no core, no outbox
+verb — the probe proves the write-through by reading the SERVER TRUTH
+back from the live localnode after the reconnect drain. THE TWO-TAB LAW
+(the probe's honest reading): the capture page is a loopback-origin page
+and NEVER carries the wails bridge (window.go does not exist in it — the
+same law as the gateway pages; the /wails runtime blobs answer only at the
+asset-server origin), so the probe drives the app's own surfaces in two
+tabs: the ISLAND tab (/sparks — the login round-trip, the outbox reads,
+the real SyncNow) and the CAPTURE tab (the exact page the native window
+loads). THE ONE-KEY CYCLE (decision 110): Tab cycles the three surfaces —
+idea → sticky note → sticky checklist → idea — one key covering §10.1's
+"one-key toggle between Idea and Sticky note" AND Ctrl+Alt+N's
+"(note/checklist toggle)"; the chips render every state and are clickable.
+
+### 30.4 THE SYNTHETIC-KEY TEST + the probe's own first-run lesson
+
+The Windows-only synthetic-key test (synthetic_windows_test.go) runs the
+REAL OS chain in the windows build lane's own `go test ./internal/...`:
+RegisterHotKey on the loop thread + a keybd_event Ctrl+Alt+H sequence —
+the OS itself routes the press through its hotkey table and the Manager's
+handler must fire. Its honest limit is pre-recorded: keybd_event feeds
+the session's input queue, and on a runner without an interactive input
+path the sequence may never arrive — in that case the test SKIPs with the
+reason (the spec's own "recorded as not verified" arm), never a pass
+claim; the registration itself is asserted green before the key sequence.
+The probe's own first-run lesson: the one red was the PROBE's own
+case-sensitive regex (the empty guard itself worked — err:true + the
+right message); the RECON §29.5 captured-value law held everywhere else on
+the first run. TWO typed-nil-class traps caught in the hotkeys wrapper
+before they could ever reach production: (a) the typed-nil error — a
+helper returning *RegistrationError crossed into the error interface as a
+non-nil typed nil ("Set: <nil>"); (b) the MOD_NOREPEAT conflict key — the
+PHYSICAL combo (the plain modifier mask) identifies a registration on both
+backends, never the raw flags (the fake's twin of the OS verdict).
+
+### 30.5 THE COM LAW — the live CI catch (the CoInitialize apartment + the wedged second boot)
+
+The update-path test at the S27 close-out head caught a REAL product bug
+the Linux ladder never could: the capture window's shell created its
+WebView2 environment on a thread whose COM apartment was never
+initialized, and the runtime refused the whole creation —
+"[WebView2] Environment creation failed … CoInitialize has not been
+called" — EVERY boot, on the runner AND in production (the capture window
+never worked; the S28 runtime surface had been recorded as untested, and
+it was in fact broken). The failure also POISONED THE PROCESS in the
+update-path's SECOND boot: the main window's own wails environment then
+never completed, the relaunched exe's DOM never went ready, and the
+round-2 driver never ran (the update-path test's first-ever S27-era red:
+8/10 — root-caused to this, not a flake: the same "[WebView2 Error]"
+line is visible in the GREEN b873226 run's G1 smoke stdout, where the
+runtime's internal retry happened to deliver through the stuck Embed
+loop's pump). THE FIX: CoInitializeEx(0, COINIT_APARTMENTTHREADED) at the
+top of the shell's Run — the documented requirement for the thread that
+hosts a WebView2 controller; S_FALSE (the apartment already exists) is
+tolerated. THE GENERAL LAW for every future native surface: any thread
+that touches COM — WebView2 environments, controllers, clipboard,
+dialogs — initializes its apartment FIRST; a half-created COM bridge is
+process-global poison, and the symptom may land FAR from the cause (the
+wedged MAIN window in a LATER boot of the same test).
+
+## §31. The S28 hotkeys-part-2 facts (the settings section, the tray-hidden round, the real-window arm)
+
+### 31.1 THE CHIP-IS-THE-EDITOR LAW + the paint-order law
+
+The Hotkeys section's editable combo is the CHIP ITSELF: click → the
+listening pulse (aria-pressed + the accent shadow, prefers-reduced-motion
+stilled) → the NEXT modifier+key press builds the canonical string and
+applies instantly. The editor's grammar: a plain Tab cancels and lets the
+dialog's focus navigation live (breaking Tab inside a modal hurts
+accessibility — Esc is the cancel key the copy names); modifier-only
+presses wait for the full combo (the FIRST keydown of a held Ctrl is
+'Control' — treating it as a bad key would flame on every hold); a bare
+key paints the no-modifier line (the sheet's own rule — a plain key as a
+global hotkey would fire everywhere; the Go binding still accepts
+ParseCombo's full grammar, the sheet is the guard); the key map is
+ParseCombo's own set (A-Z, 0-9, F1-F12) — an unsupported key paints the
+bad-key line. THE PAINT-ORDER LAW (the probe's first-run catch):
+paintHotkeys repaints the chips AND resets the status line to the
+boot-report state, so a round's own verdict line (Saved / Back to the
+default) must paint AFTER the repaint — the first implementation painted
+before it and the probe watched the saved line vanish. The conflict line
+names the REFUSED combo (the one the user just pressed — Plain()'s own
+subject) while the chip repaints the OLD still-registered combo from the
+resolve's Combo field: the row and the line tell the two halves of the
+never-silent story. The chips are dir="ltr" — a Latin combo inside an
+FA/RTL sheet never bidi-scrambles.
+
+### 31.2 THE PERSISTED COMBOS + the never-blank row
+
+The combos survive restarts through the mirror meta rows
+hotkeys.quick_capture / hotkeys.sticky_note, stored in the CANONICAL
+STRING form — the settings sheet (SetHotkey persists Combo.String), the
+boot (hotkeys.BootSet parses), and the sheet's display all share the one
+vocabulary. BootSet's law: a present-but-corrupt row falls to the S13
+default with a log line — never a dead boot (the NormalizeTheme
+discipline). HotkeysState answers the DEFAULT combos even when not wired
+(registered:false) — the never-blank row: the sheet paints the defaults
+beside the honest not-active line (the loopback-gate honesty, decision
+111, carried into the UI). A failed rebind NEVER persists: the Manager's
+old-combo-stays contract plus the persist hook writing only on Set
+success.
+
+### 31.3 THE REAL-WINDOW ARM — the fire route, the window truth, the serve-time injection
+
+The one way a CI lane can press a REAL hotkey inside the REAL app: a
+CI-only loopback route (POST /__smoke/fire-hotkey — the HIBANA_SMOKE
+family's env gate, never set in a normal boot) that synthesizes the
+keybd_event press for the action's CURRENT registration (the Manager's
+Registrations() → the VK codes → down/up in scan order — the
+synthetic-key test's own recipe); the OS itself routes the press through
+RegisterHotKey → WM_HOTKEY → the Manager → the capture shell. The
+window truth: wails v2.17 has NO WindowIsVisible (module-verified — the
+runtime's window.go has Show/Hide but no visibility query), so the smoke
+reads the OS: FindWindowW by the app's own title ("Hibana Kanban", the
+options.Title string) + IsWindowVisible; the capture window's own fact
+rides capture.IsOpen (the hwnd atomics + IsWindowVisible on the window's
+own thread-safe state). The capture driver rides a SERVE-TIME injection
+into the router's /__capture page (HIBANA_SMOKE_CAPTURE_DRIVER): a
+buffered ResponseWriter wrapper that replays the status + headers
+verbatim and splices the <script> before </body> — the page const itself
+never changes (the S08 pages law), and the injection refuses any
+non-127.0.0.1 URL (an outside script can never ride the hook). The
+island driver's choreography across the OFFLINE window: the reports ride
+BUFFERED image beacons (a queue flushed whenever the fake upstream is
+alive; a failed flush retries) + a phase PLAN endpoint the harness
+advances — the driver never blocks on the dead server for anything it
+needs locally (the fire + the read-backs + the window-state are ALL
+loopback fetches; the kill only severs the upstream). THE WARM-MIRROR
+TRICK: the fake upstream answers GET /api/sync/changes with the empty
+first page per scope ({server_time, upserts:{}, tombstones:[],
+next_cursor:null}) — the projects scope's success stamps markPulled, the
+warm gate opens, and the capture's POST /api/projects rides LANE B (the
+mirror + the outbox) instead of Lane C — the offline write is the LOCAL
+truth from then on, and the reconnect drain ships the web's own
+quick-capture payload to the fake upstream (the server-truth receipt).
+
+### 31.4 THE STAGING MISS (the process lesson)
+
+The M4+M5 commit staged `frontend/dist/` but MISSED
+frontend/island.checksums.json — the file lives at frontend/, OUTSIDE the
+dist directory, so the pushed head carried the regenerated
+desktop-settings.js with the PRE-fix checksums and the CI checksum gate
+failed the diff at that head (fixed by the immediate 6cf762f commit). The
+lesson: the island regen always moves TWO trees — dist/ (the servable
+bytes) AND the checksums file one level up; the staging list must name
+them explicitly (the M3 commit did — the shortcut `git add frontend/dist/`
+is what missed it). The next re-pin checklist should grep the staged
+names for island.checksums.json before every push.
+
+---
+
+## §32. The S29 hardening facts (the DPAPI container, the scale numbers, the queue-must-exist race, the battery's own laws)
+
+### 32.1 THE DPAPI CONTAINER + THE RE-WRAP MIGRATION (spec §13's "a migration that re-wraps the existing file")
+
+Both stored secrets (session.bin + github-token) were 0600 plaintext since
+the M1 stand-in (§2's record). The S29 shape: `internal/dpapi` — one seam,
+build-tagged (crypt32 on Windows; the honest passthrough stub elsewhere —
+a wrapped file read without a seam is REFUSED with ErrUnavailable, never
+misread as a secret), one container (`dpapi1:` + the blob — self-describing
+so a stored file is always tellable from the legacy plaintext form), and
+the migration at READ time: a legacy file re-wraps IN PLACE, idempotently;
+a failed swap returns the secret WITH its error (the next successful save
+re-wraps — never a lost session for a deferred hardening). No COM
+apartment: CryptProtectData is a plain crypt32 call (recorded so nobody
+cargo-cults §30's CoInitializeEx law into this file). The windows lane
+runs the REAL round-trip + the at-rest + the legacy-migration tests; the
+Linux lanes exercise the wrap + migration LOGIC through dpapi.SwapForTest
+(the hotkeys fake-backend pattern). The update-path test (build N → N+1)
+proved the wrapped session survives a REAL relaunch at de51f17.
+
+### 32.2 THE SCALE NUMBERS (scenario 12; TESTING.md is the record)
+
+5,000 quick notes + 5,000 vault notes + 2,000 to-dos + 500 dev tasks (the
+spec's three numbers cover the notes area's TWO tables — the page rides the
+vault, the capture hotkey rides the quick notes — recorded so nobody
+re-derives the shape). Measured (CI-class Linux): the cold pull 0.86s / 30
+delta pages / 12,523 rows; the warm pull 25ms; THE CONVERGENCE PULL 13ms /
+0 rows — the warm pull's 19 moved rows are the after-pull recurrence
+re-stamp cycling EXACTLY ONCE (no re-stamp loop; the third pull proves it).
+The store reopens at ~1ms; every page read 11µs–48ms. The budgets
+(30s/10s/5s/2s/2s) are asserted in TestS29ScaleScenario — the sync package
+cannot import the router (the ui→sync cycle), so the reads ride
+reg.Lookup directly: a Lookup-refused read FAILS (a scale budget measures
+LOCAL reads, never a live proxy round trip).
+
+### 32.3 THE QUEUE-MUST-EXIST RACE (the 7cb80cf root-cause — a REAL product bug, pre-existing)
+
+backend_windows.go's Run() closed `started` BEFORE the GetMessageW that
+lazily creates the thread's message queue. An enqueue that won that window
+posted its wmUserCmd into a QUEUE-LESS thread: PostThreadMessageW fails
+(the message is dropped), the old code ignored the failure, the ack never
+came and the boot HUNG at hotkeyMgr.Start — no "global hotkeys active"
+line (Start never returned), no main-window WebView environment (the one
+env line in the log was the capture shell's own goroutine), no OnDomReady,
+no HIBANA_SMOKE_NAV navigation, ZERO smoke reports, the 300s timeout; the
+sync goroutine kept its 5-min rounds alive underneath (a wedged boot, not
+a crash). THE FIX: PeekMessageW(PM_NOREMOVE) — the canonical no-op that
+creates the queue — runs on the loop thread BEFORE started closes (the
+window is closed by construction), plus the never-hang belt on enqueue (a
+failing post retries 50×1ms then errors — a dropped wake can never wedge
+the boot again). The race struck twice in one day across two lanes (7cb80cf
+G1 smoke + a17cfd1 update-path) before the fix landed at fe1d7b0 — the
+rarity class of the recorded runner-timing flakes, but a structural bug
+with a structural fix.
+
+### 32.4 THE BATTERY'S OWN LAWS (the scanner)
+
+The secrets scanner's first CI run (a17cfd1's security lane) failed on
+ITS OWN pattern table — the table necessarily contains the literal shapes
+it scans for (the liar's paradox); the scanner now skips exactly one file
+(itself) in both scopes, with the reason in its header. The first LOCAL
+pass had hidden this because the scanner was still UNTRACKED — the tree
+scope reads git ls-files: run the scan AFTER staging (the untracked blind
+spot). The allowlist is explicit, in-file, VALUE-SCOPED for the fixture
+identity (never a file blanket).
+
+### 32.5 THE REDACTION AUDIT'S ARCHITECTURAL FACT
+
+ZERO log statements in the data layer — store, sync, router, gateway,
+loopback, localapi, api, update, auth, capture, hotkeys all return errors
+and never log (grep-verified at the review head). All 80 logging sites
+live in the shell (main.go + internal/ui + internal/tray): errors,
+counts, paths, preferences, the boot sequence. The DPAPI re-wrap is silent
+BY DESIGN under this law (the at-rest container is directly observable in
+the file). The two conscious accepts: the account email in three identity
+lines (the app's own display, local-only log), and the bridge's
+method+path+status for FAILED calls only (a search term can ride a path;
+bodies never do).
+
+### 32.6 THE SECURITY BUMPS' CALL SITES (the govulncheck record)
+
+The four findings were all AFFECTING code, not merely reachable:
+GO-2026-6866/GO-2026-6860 at internal/router/loopback.go's processIndexHTML
+(html.Render/html.Parse — the x/net 0.56.0 pair), GO-2026-6859 across the
+loopback/update/gateway/router http surfaces, GO-2026-6809 at
+update.Download's TLS verify — fixed by x/net v0.62.0 + toolchain
+go1.27.4. `go mod tidy` rode the requirements (x/sys, x/text) and promoted
+go-webview2 to the direct require block where it always belonged. The
+island's npm tree at the pin: 0 production vulnerabilities (the 15
+dev-tooling findings are hibana-source's own build-time tree — upstream,
+READ-ONLY).
+
+## §33. The S30 final-audit facts (the walk's mechanics, the reconciliation, the gate)
+
+### 33.1 THE WALK'S TWO HALVES (one package, two passes, one record)
+
+The S30 package ran as TWO overlapping passes in one day (the parallel
+session's pushed record 5748d6a + this session's close-out). The pushed
+record owns the audit: the three-way walk (citation resolution — 374
+citations, zero dangling, the TestS20* globs and the prose forms resolved;
+the local re-runs at the head — the whole scenario set + all ten
+differential batteries + the S29 budgets + the new-screen probes with
+their FA/RTL/dark arms; the CI five-green as the windows arms' standing
+evidence). The close-out pass adds its own mechanical half (the
+pipe-aware parser: 301 data rows — the escaped \| statuses and the two
+glued D-pairs D3+D4/D5+D6 on single physical lines rejoin correctly —
+281 Done / 20 n/a / 0 grey, every cited battery/probe verified to EXIST
+in the tree) and the live sweep the first pass had not run: the S21
+to-do airplane E2E (18/18) + the S10 online sweep (87/87) — both green,
+both with the decision-108 SKIP grep clean. The two passes agree on every
+verdict; the record is one.
+
+### 33.2 THE RECONCILIATION LAW (the parallel push)
+
+The close-out pass's first docs commit was REJECTED by a non-fast-forward
+push: a parallel S30 record (5748d6a, one minute earlier) had already
+landed the pre-merge docs. The reconciliation followed the project's own
+law, not a merge of conveniences: the pushed record wins (reset --hard to
+origin/full-port; never force-push; never clobber a landed record), the
+close-out keeps ONLY what the pushed record names as its own remaining
+work — the FINAL-REPORT.md (§18), RECON §33, the C4 merge, the release
+confirm, the close-out ledger row — plus its own unique sweep evidence
+(S21 + S10, folded into §33.1's record). The pushed ACCEPTANCE.md's ten
+steps (the richer wording: the FA rail names, the Tab tip, the tray
+quit-before-install note, the sign-out round-trip finish) stand as
+delivered; the close-out's draft does not overwrite a landed file.
+
+### 33.3 THE GATE (the C4 + the release)
+
+The R4 checklist's four pre-merge boxes were ticked by the pushed record;
+the last two (FINAL-REPORT + the merge) are this close-out's own. The
+merge is the full-port law's ONLY merge: full-port → main, --no-ff, the
+R4 message carrying BOTH versions — which fires the autorelease lane
+(the RELEASE_PAT): the lockstep bump (wails.json + versioninfo.json +
+the desktop.yml dev placeholder + make-portable + main.go's stamp), the
+annotated tag from the commit-range notes (the island version rides the
+notes' last line), and the desktop.yml tag lane building the installer +
+portable zip + checksums and publishing the Release. The update path
+needs no new mechanism: every installed build polls
+GET /releases/latest on boot + every 2 hours (the v0.1.76 → v0.1.77 → R4
+ladder proves the lane), and the update-path test (N → N+1, data +
+DPAPI-wrapped session surviving a real relaunch) is green on the windows
+lane at the final pre-merge head.
+
+### 33.4 THE FA TOKEN-STATUS RACE (the 5748d6a probe-lane red — root-caused + fixed)
+
+The one red on the S30 docs heads: probe-settings' FA mirror leg read
+`db-settings-token-status` as `''` on the runner (153 green locally ×2, and
+the same bytes green at 2f0a594's lane). THE ROOT CAUSE IS A PROBE READ
+RACE, NOT A PRODUCT OR DICT BUG: the token row paints ASYNC — openSheet()
+fires resolveTokenState(), whose fetch to the mock's /__probe/tokenstate
+resolves after showModal() — and until it resolves the status line holds
+the null-state '' (sync-island.mjs's paintToken: `tokenState == null →
+textContent = ''`). The probe's only wait was the dialog-open predicate,
+which fires at showModal; the faSheet evaluate then raced the in-flight
+fetch and lost ONCE on a loaded runner (the EN leg's first open carries
+the same latent race — it just never lost). THE FIX (never weaken: make
+the read honest): both legs now wait for the PAINTED truth before the
+snapshot — a waitForFunction on the token-status textContent being
+non-empty, the probe's own law for every async-painted surface. Verified
+green ×2 consecutive locally after the fix; the island bytes are UNTOUCHED
+(the fix lives in the probe script only — no island change, no checksum
+movement).

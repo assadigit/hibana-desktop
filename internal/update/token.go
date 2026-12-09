@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"hibana/desktop/internal/dpapi"
 )
 
 // THE GITHUB CREDENTIALS (v0.1.18 — the owner ask: "hibana desktop might be
@@ -39,8 +41,10 @@ import (
 // The token crosses the JS↔Go bridge exactly ONCE (the login password's
 // discipline); only the HINT (ghp_…ABCD — TokenHint) ever crosses back.
 
-// tokenFile is the stored token's name in the data dir (0600 — per-user
-// secret, the session.bin precedent).
+// tokenFile is the stored token's name in the data dir (0600, DPAPI-wrapped
+// on Windows since S29 through internal/dpapi — the session.bin law shared:
+// per-user secret, survives every self-replace, so the relaunched exe keeps
+// updating privately without re-entering it).
 const tokenFile = "github-token"
 
 // tokenRe is the shape allow-list (the hostile-input law): a GitHub PAT is
@@ -70,37 +74,38 @@ func TokenPath(dataDir string) string {
 }
 
 // SaveToken persists tok (already shape-validated by the caller) to the data
-// dir, 0600, via the write-temp-then-rename atomicity so a torn write can
-// never leave a half-token the next round reads.
+// dir, 0600, DPAPI-wrapped on Windows, via the write-temp-then-rename
+// atomicity so a torn write can never leave a half-token the next round
+// reads.
 func SaveToken(dataDir, token string) error {
 	if dataDir == "" {
 		return fmt.Errorf("update: token: no data dir wired")
 	}
-	if err := os.MkdirAll(dataDir, 0o755); err != nil {
-		return fmt.Errorf("update: token: %w", err)
-	}
-	p := TokenPath(dataDir)
-	tmp := p + ".part"
-	if err := os.WriteFile(tmp, []byte(token), 0o600); err != nil {
-		return fmt.Errorf("update: token: %w", err)
-	}
-	if err := os.Rename(tmp, p); err != nil {
-		os.Remove(tmp)
+	if err := dpapi.WriteSecret(TokenPath(dataDir), []byte(token)); err != nil {
 		return fmt.Errorf("update: token: %w", err)
 	}
 	return nil
 }
 
-// LoadToken reads the stored token; missing, empty, or HAND-MANGLED (fails
-// the shape gate) all resolve "" — the anonymous fallback. A garbage file
-// must degrade to the proven public-repo round, never send a broken header
-// that 401s every check until someone deletes it by hand.
+// LoadToken reads the stored token; missing, empty, HAND-MANGLED (fails the
+// shape gate) or UNOPENABLE (a corrupt wrapped file) all resolve "" — the
+// anonymous fallback. A garbage file must degrade to the proven public-repo
+// round, never send a broken header that 401s every check until someone
+// deletes it by hand. A LEGACY plaintext file (the pre-S29 form) reads
+// normally and re-wraps in place on a DPAPI platform (spec §13's
+// re-wrap migration — the dpapi package owns the swap; the failure of the
+// swap alone never kills the token: the error carries it and the next
+// successful save re-wraps).
 func LoadToken(dataDir string) string {
 	if dataDir == "" {
 		return ""
 	}
-	b, err := os.ReadFile(TokenPath(dataDir))
+	b, _, err := dpapi.ReadSecret(TokenPath(dataDir))
 	if err != nil {
+		// Missing (os.ErrNotExist), unopenable (a corrupt wrapped blob), or
+		// a re-wrap whose swap failed: the honest answer is always the
+		// anonymous round — never a broken Authorization header that 401s
+		// every check until someone deletes the file by hand.
 		return ""
 	}
 	tok := strings.TrimSpace(string(b))

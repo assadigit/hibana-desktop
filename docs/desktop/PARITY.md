@@ -16,6 +16,40 @@ until its row has a passing test; "Done (existing)" marks behavior the Kanban ap
 already ships.
 
 Endpoint mode counts: AUTH 3 · EXCLUDED 18 · OFFLINE 121 · ONLINE 96 · n/a 15 (the R3 walk moved POST /api/projects/reorder OFFLINE→ONLINE, decision 107).
+
+**The S30 / R4 FINAL walk (2026-12-09):** every row of every table walked one
+last time, three ways. (1) CITATION RESOLUTION: every Test-column citation
+was resolved against the repo — 374 citations map to a real test
+func/probe script/battery (the `TestS20*` family globs resolve to
+TestS20TodoScenarios + TestS20DifferentialTodoWrites; "hotkey unit tests"
+resolves to the ten internal/hotkeys tests + the synthetic-key test); zero
+citations dangle. (2) LOCAL RE-RUNS at the S30 head 2f0a594 (the same
+commands the CI lanes run, in this sandbox): `go vet` linux+windows PASS,
+`go test -race ./...` all 15 packages + root green, the island checksum
+gate OK (75 files @ cae1f1f6), the sync-scenarios set (S13/S14/S18/S20/
+S21/S23 + S25 media + the S29 scale budgets) all PASS, all ten differential
+batteries (S15–S25) PASS, and the new-screen probes re-run green with their
+FA/RTL/dark arms: S19 to-do (34 checks), S22 notes (69), S24 sparks+spark
+(38), S25 media (24), S27 capture, S28 settings+Hotkeys (153), the S18 airplane E2E
+(35 — the FA/RTL arms + the recorded hover-reveal transient did not
+re-appear) — 0 failed, 0 `--- SKIP:` lines (decision 108's grep, run on
+every green log).
+(3) CI at the pushed head: all five lanes green (build incl. the 25/25
+capture smoke + the update-path test + the real-DPAPI tests; probe;
+sync-scenarios; localnode; the security lane's govulncheck + secrets scan +
+npm audit). THE TWO RECORDED EXCEPTIONS STAND re-verified: decision 107's
+POST /api/projects/reorder (ONLINE by reclassification — the projects page's
+own drag surface; row 281 carries its evidence) and D2's interactive human
+round — that arm is now ACCEPTANCE.md (the ten numbered owner steps, spec
+§14.7): every other row's behavior is machine-proven; this one is Ali's
+optional 5-minute round. No row is grey; no test was weakened; this file is
+the final parity record of the port.
+
+**The S28 walk (2026-12-09):** the two D-rows the S26 walk left open by the
+plan's own tier both closed — D5 (hotkeys + capture: the USER layer landed,
+the real-window arm rides the windows lane) and D3's Hotkeys section (the
+settings sheet's fifth section + the 153-check probe). No new endpoints; no
+row is grey; every tick cites the S28 record (PROGRESS row 39 + RECON §31).
 The captured Lane B request/response samples live in `docs/desktop/samples/` (135
 samples; RECON §8 indexes them); the per-table delta classification lives in RECON §7.
 
@@ -94,10 +128,8 @@ offline endpoint families wait for their own sessions.
 |---|---|---|---|---|---|---|---|
 | D1 | Sign-in card / different account | the desktop shell | AUTH | Existing behavior kept. | ui bridge (existing) | probe-login (existing) | Done (existing) |
 | D2 | Sync button + sheet + per-item badges | every offline page | OFFLINE | The four states per item; toolbar count badge; quiet status line; Sync sheet (last sync, per-area counts, named held ops, Needs-your-attention). | ui/sync (extend) | sync e2e scenarios (S14+) | Done (S14+S18: the badges' vocabulary + the sheet's named held/dead ops + Retry shipped at S14 (probe-syncsheet 26 checks); the S18 airplane E2E proved the whole UI story on the real chain (the per-card pending pills, the count badge climb, the quiet line both states, the sheet's NAMED ops + dead rows + Retry) in EN + the FA/RTL pass — 34 checks green ×2; the S25 media fold extends the sheet's whole-truth read (decision 104/RECON §28.4)) |
-| D3 | Desktop settings sheet (Sync, Update app, GitHub access, Account, Appearance, Hotkeys, close-to-tray, start-with-Windows) | the desktop shell | OFFLINE | All sections work incl. Hotkeys (S27–S28). | ui/desktop-settings | probe-settings (existing + S28) | Partly (existing sections done — probe-settings 121 checks + the S09 card signpost + the S10 sections re-run; Hotkeys waits for S27–S28 by the plan's own row) |
-| D4 | Tray + close-to-tray | the desktop shell | OFFLINE | Kept as today. | ui/tray (existing) | existing unit tests | Done (existing) |
-| D5 | Quick-capture hotkeys + capture window | system-wide | OFFLINE | Ctrl+Alt+H Idea / Ctrl+Alt+N sticky note; frameless always-on-top capture; writes through the local API. | internal/hotkeys + internal/capture | hotkey unit tests + offline capture e2e (S27–S28) | Not started — S27/S28's own package (Phase 7, the tier's own row; outside this gate's four-area scope) |
-| D6 | "Needs your attention" list (conflicts) | Sync sheet | OFFLINE | Delete-vs-edit conflicts with Restore-as-new + Discard. | sync (conflicts table) | sync e2e scenario 6 (S14) | Done (S14: the conflicts table + the sheet's Needs-your-attention arm landed with the merge rules; scenario 6 green at S14 (Kanban) + the S21 To-do twin + the S23 notes twin (the queued-restore-wins round, decision 98) — the Restore-as-new carries the EDIT overlay (decision 61) and the sheet's row names the edited title; probe-syncsheet's sheet arms prove the UI) |
+| D3 | Desktop settings sheet (Sync, Update app, GitHub access, Account, Appearance, Hotkeys, close-to-tray, start-with-Windows) | the desktop shell | OFFLINE | All sections work incl. Hotkeys (S27–S28). | ui/desktop-settings | probe-settings (existing + S28) | Done (S28: the Hotkeys section closes the row — both combos editable through the chip-is-the-editor round (the canonical string is the ONE vocabulary, instant apply through Manager.Set, the CONFLICT class split with Plain()'s plain line naming the REFUSED combo, Reset to the S13 defaults, the Test button opening the capture window on the same dispatch the hotkey rides), the persisted combos (hotkeys.quick_capture/sticky_note meta rows + BootSet), EN/FA/RTL/dark through the STR pairs + the dir=ltr chips; probe-settings grew 121 → 153 checks — the section render + the edit round with a real key press + the never-silent conflict + the Esc cancel + the guards + Reset + Test + the not-registered honesty + the FA mirror — green ×2 consecutive locally AND on the CI probe lane's own S28 step (internal/loopback/s28_test.go, the env-gate law); close-to-tray + start-with-Windows ride the existing tray rows (D4) || D4 | Tray + close-to-tray | the desktop shell | OFFLINE | Kept as today. | ui/tray (existing) | existing unit tests | Done (existing) |
+| D5 | Quick-capture hotkeys + capture window | system-wide | OFFLINE | Ctrl+Alt+H Idea / Ctrl+Alt+N sticky note; frameless always-on-top capture; writes through the local API. | internal/hotkeys + internal/capture | hotkey unit tests + offline capture e2e (S27–S28) | Done (S28 closes the row: the engine layer (S27 — the wrapper + the page + the native shell + the write-through + the probe 25×2) + the USER layer: the Hotkeys settings section (the D3 evidence) + the persisted/rebindable combos (SetHotkey/ResetHotkey/TestHotkey + BootSet's boot round-trip) + THE TRAY-HIDDEN BEHAVIOR (the hotkeys stay active while the main window is hidden — the fire route + the window-state truth prove it on the real app; THE NEVER-RESTORE LAW asserted: the capture window's close returns focus to the PREVIOUS APP, never forces the main window up) + THE OFFLINE CAPTURE END-TO-END's real-window arm (the Windows lane's capture smoke: the real keybd_event press through the OS chain → the native window opens → the page takes the typed save → the row lands through Lane B with the server DEAD → the reconnect drain ships the web's own payload — the S27 not-verified cell closed; the exact CI verdict rides the lane's s28-capture-smoke-evidence artifact); the interactive human round stays the S30 ACCEPTANCE arm || D6 | "Needs your attention" list (conflicts) | Sync sheet | OFFLINE | Delete-vs-edit conflicts with Restore-as-new + Discard. | sync (conflicts table) | sync e2e scenario 6 (S14) | Done (S14: the conflicts table + the sheet's Needs-your-attention arm landed with the merge rules; scenario 6 green at S14 (Kanban) + the S21 To-do twin + the S23 notes twin (the queued-restore-wins round, decision 98) — the Restore-as-new carries the EDIT overlay (decision 61) and the sheet's row names the edited title; probe-syncsheet's sheet arms prove the UI) |
 | D7 | Offline page ("This page needs the internet") | non-bundled pages while offline | OFFLINE | Buttons to the four offline areas. | router (offline page) | probe-online:offline-banner (S10) | Done (S10: the 503 desktop_offline contract on a loaded page + every online page bundled offline page on server-kill + the revive) |
 | D8 | Blocked page (admin/clipper) | EXCLUDED paths | EXCLUDED | "Open in browser" for blocked surfaces. | gateway | gateway-blocklist (S08) | Done (S08 Go battery + S10 re-run on the real pages: /admin.html serves the blocked page; the URL-encoded variant blocked; Owner tools + Web clipper + the admin link hidden) |
 

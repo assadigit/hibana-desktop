@@ -45,6 +45,8 @@ import (
 
         "hibana/desktop/internal/api"
         "hibana/desktop/internal/auth"
+        "hibana/desktop/internal/capture"
+        "hibana/desktop/internal/hotkeys"
         "hibana/desktop/internal/localapi"
         "hibana/desktop/internal/loopback"
         "hibana/desktop/internal/quickaccess"
@@ -566,18 +568,150 @@ func main() {
                 log.Fatalf("hibana: %v", err)
         }
 
-        // Mount + start the loopback: the SAME router instance serves it (the
-        // island FS powers the redirect-back — the island never renders at the
-        // loopback origin, the S249 bridge lesson). The TOKEN is never logged;
-        // the ADDRESS is (the CI smoke parses it for its token-less 404 probe).
+        // THE S27 GLOBAL HOTKEYS + THE CAPTURE WINDOW (spec §10.1): declared
+        // before the loopback mount — the S28 smoke wrapper reads the manager
+        // at REQUEST time through the getter (the wiring below fills them).
+        var captureShell capture.Shell
+        var hotkeyMgr *hotkeys.Manager
+        var hotkeyBackend interface{ Stop() }
+
+        // THE S28 SMOKE WRAPPER (the HIBANA_SMOKE family's law — CI-only,
+        // never set in a normal boot): HIBANA_SMOKE_HOTKEYS=1 mounts the two
+        // test routes (fire-hotkey + window-state) around the router, and
+        // HIBANA_SMOKE_CAPTURE_DRIVER injects the capture smoke's driver
+        // into the /__capture page (smoke_hooks.go owns the grammar; the
+        // windows build lane sets both for the capture smoke). THE
+        // BOTH-MOUNTS LAW (the fourth run's catch): the wrapper must wrap
+        // the handler BOTH mounts share — the LOOPBACK (the capture
+        // window's origin) AND the ASSET SERVER's Handler (the island's
+        // origin: the driver's /__smoke fetches ride the asset server's
+        // chain, the S17b law — an island-page fetch never reaches the
+        // loopback). Built once, before either mount; the options below
+        // carry the same wrapped handler.
+        var mountedHandler http.Handler = routerHandler
+        if smokeEnabled() {
+                log.Printf("hibana: SMOKE routes mounted (HIBANA_SMOKE_HOTKEYS — the CI-only real-window arm)")
+                // The S29 warm-gate seam: window-state answers the mirror's
+                // OWN MirrorWarm fact, so the smoke's driver fires only when
+                // the app itself says Lane B owns the writes (deterministic
+                // by construction, not by the login's timing luck).
+                mountedHandler = smokeRoutes(smokeCaptureInject(routerHandler),
+                        func() *hotkeys.Manager { return hotkeyMgr },
+                        func() bool { return mirror.MirrorWarm(context.Background()) })
+        }
         if lb != nil {
-                lb.Mount(assets, routerHandler)
+                lb.Mount(assets, mountedHandler)
                 if serr := lb.Start(); serr != nil {
                         log.Printf("hibana: F1 loopback failed to start (degraded): %v", serr)
                         lb = nil
                 } else {
                         log.Printf("hibana: F1 loopback listening on %s", lb.Addr())
                 }
+        }
+
+        // THE S27 GLOBAL HOTKEYS + THE CAPTURE WINDOW (spec §10.1): the
+        // RegisterHotKey wrapper (internal/hotkeys — RegisterHotKey ONLY,
+        // never a keyboard hook) + the native capture window
+        // (internal/capture — its own frameless always-on-top shell riding
+        // the go-webview2 stack, loading the router's /__capture page from
+        // the F1 loopback origin; every save writes through the local API
+        // like every other page). THE DEGRADED-MODE HONESTY: without the
+        // loopback there is no capture page to load (the capture window
+        // cannot ride the wails.localhost origin — a second WebView2
+        // controller has no wails virtual host), so the hotkeys are NOT
+        // registered at all and the reason is logged — a silent dead
+        // hotkey would break the never-silent law's own spirit.
+        // (The vars are declared above the mount — the smoke wrapper's
+        // getter reads them at request time.)
+        if lb != nil {
+                loadCapSize := func() capture.Size {
+                        v, ok, err := mirror.GetMeta(ctx0, capture.SizeKey)
+                        if err != nil {
+                                return capture.DefaultSize()
+                        }
+                        return capture.ParseSizeMeta(v, ok)
+                }
+                saveCapSize := func(s capture.Size) {
+                        if err := mirror.SetMeta(context.Background(), capture.SizeKey, capture.SizeMeta(s)); err != nil {
+                                log.Printf("hibana: capture window size not saved: %v", err)
+                        }
+                }
+                captureShell = capture.NewShell(lb.BaseURL(), filepath.Join(dataDir, "capture-webview"), loadCapSize, saveCapSize)
+                if captureShell != nil {
+                        go func() {
+                                if err := captureShell.Run(); err != nil {
+                                        log.Printf("hibana: capture window unavailable (%v) — the hotkeys open nothing", err)
+                                }
+                        }()
+                }
+                hkBackend := hotkeys.NewBackend()
+                hotkeyBackend = hkBackend
+                go func() {
+                        if err := hkBackend.Run(); err != nil {
+                                log.Printf("hibana: hotkey loop: %v", err)
+                        }
+                }()
+                // THE S28 PERSISTED COMBOS (the settings round-trip's boot
+                // half): the meta rows the sheet's Hotkeys section writes
+                // (hotkeys.quick_capture / hotkeys.sticky_note — the
+                // canonical string form). BootSet's own law: a corrupt row
+                // falls to the S13 default, never a dead boot.
+                hkQuick, hkQuickOK, hkQuickErr := mirror.GetMeta(ctx0, hotkeys.MetaQuickCapture)
+                if hkQuickErr != nil {
+                        hkQuick, hkQuickOK = "", false
+                }
+                hkSticky, hkStickyOK, hkStickyErr := mirror.GetMeta(ctx0, hotkeys.MetaStickyNote)
+                if hkStickyErr != nil {
+                        hkSticky, hkStickyOK = "", false
+                }
+                if hkQuickOK {
+                        if _, err := hotkeys.ParseCombo(hkQuick); err != nil {
+                                log.Printf("hibana: stored quick-capture combo %q unparsable (%v) — the default registers", hkQuick, err)
+                        }
+                }
+                if hkStickyOK {
+                        if _, err := hotkeys.ParseCombo(hkSticky); err != nil {
+                                log.Printf("hibana: stored sticky-note combo %q unparsable (%v) — the default registers", hkSticky, err)
+                        }
+                }
+                bootSet := hotkeys.BootSet(hkQuick, hkSticky)
+                hotkeyMgr = hotkeys.New(hkBackend, func(a hotkeys.Action) {
+                        if captureShell == nil {
+                                return
+                        }
+                        switch a {
+                        case hotkeys.ActionQuickCapture:
+                                captureShell.Open(capture.TargetIdea, capture.KindNote)
+                        case hotkeys.ActionStickyNote:
+                                captureShell.Open(capture.TargetSticky, capture.KindNote)
+                        }
+                }, func(e *hotkeys.RegistrationError) {
+                        log.Printf("hibana: hotkey: %s", e.Plain())
+                })
+                if err := hotkeyMgr.Start(bootSet); err != nil {
+                        log.Printf("hibana: hotkey registration failed — %s", err)
+                } else {
+                        log.Printf("hibana: global hotkeys active (quick capture %s, sticky note %s)", bootSet[0].Combo, bootSet[1].Combo)
+                }
+                // THE S28 SETTINGS WIRING: the sheet's Hotkeys section rides
+                // the LIVE manager (the state/edit/reset rounds + the
+                // never-silent report) and the capture open seam (the Test
+                // button — the same Open the hotkey dispatch rides). The
+                // persist hook writes the meta rows BootSet reads above
+                // ("" = the reset's clear back to the default).
+                bridge.SetHotkeys(hotkeyMgr, func(tg capture.Target, k capture.Kind) {
+                        if captureShell != nil {
+                                captureShell.Open(tg, k)
+                        }
+                }, func(action, combo string) error {
+                        key := hotkeys.MetaQuickCapture
+                        if action == hotkeys.ActionStickyNote.String() {
+                                key = hotkeys.MetaStickyNote
+                        }
+                        return mirror.SetMeta(context.Background(), key, combo)
+                })
+        } else {
+                log.Printf("hibana: global hotkeys NOT registered — the F1 loopback is down, the capture window has no page to load")
         }
 
         // THE AUTO-UPDATE ROUND (v0.1.14 — the owner ask: "Add an auto update for
@@ -811,6 +945,19 @@ func main() {
                 },
                 OnShutdown: func(context.Context) {
                         tray.Stop() // NIM_DELETE + quit the tray's message loop
+                        // THE S27 SHUTDOWN: unregister the hotkeys and end
+                        // the capture window's thread cleanly (both are
+                        // idempotent — a quit without them ever running is
+                        // a no-op).
+                        if hotkeyMgr != nil {
+                                hotkeyMgr.Close()
+                        }
+                        if hotkeyBackend != nil {
+                                hotkeyBackend.Stop()
+                        }
+                        if captureShell != nil {
+                                captureShell.Stop()
+                        }
                 },
                 // THE G1 SMOKE HOOK (S07, §6.5's CDP-replacement): when
                 // HIBANA_SMOKE_NAV names a path, the FIRST DOM-ready hands the
@@ -910,7 +1057,7 @@ func main() {
                         Middleware: func(next http.Handler) http.Handler {
                                 return router.LaneA(bridge, next)
                         },
-                        Handler: routerHandler,
+                        Handler: mountedHandler, // THE BOTH-MOUNTS LAW: the smoke wrapper (when armed) rides the asset server too — the island driver's /__smoke fetches reach the router through THIS chain (the S17b law: an island-page fetch never touches the loopback)
                 },
                 Bind: []interface{}{bridge},
                 Windows: &windows.Options{
@@ -977,8 +1124,8 @@ func saveAttachment(ctx context.Context, filename, contentType string, body io.R
         } else if c, ok := appCtxVal.Load().(context.Context); ok {
                 // The wails ctx carries the app frontend the dialog needs.
                 p, derr := wailsruntime.SaveFileDialog(c, wailsruntime.SaveDialogOptions{
-                        Title:            "Save download",
-                        DefaultFilename:  filename,
+                        Title:           "Save download",
+                        DefaultFilename: filename,
                 })
                 if derr != nil {
                         log.Printf("hibana download: save-as dialog failed: %v", derr)

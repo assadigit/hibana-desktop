@@ -10,6 +10,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	"hibana/desktop/internal/dpapi"
 )
 
 // The v0.1.18 GitHub-credentials layer (token.go): the shape allow-list, the
@@ -294,5 +296,75 @@ func TestReleasePageURL(t *testing.T) {
 	}
 	if p := TokenPath("dir"); !strings.HasSuffix(p, "github-token") || filepath.Base(p) != tokenFile {
 		t.Errorf("TokenPath = %q, want <dir>/github-token", p)
+	}
+}
+
+// TestTokenWrapAtRest — the S29 §13 law for the SECOND stored secret: the
+// github-token file is wrapped at rest on a wrappable platform (the
+// plaintext never lands on disk), a LEGACY plaintext token (every pre-S29
+// build) still reads AND re-wraps in place, and the TokenStore facade rides
+// the same seam. The REAL DPAPI round-trip is internal/dpapi's windows test.
+func TestTokenWrapAtRest(t *testing.T) {
+	fakeProtect := func(b []byte) ([]byte, error) {
+		out := make([]byte, 0, len(b)+1)
+		out = append(out, 0x01)
+		for _, c := range b {
+			out = append(out, c^0x5a)
+		}
+		return out, nil
+	}
+	fakeUnprotect := func(b []byte) ([]byte, error) {
+		if len(b) < 1 || b[0] != 0x01 {
+			return nil, fmt.Errorf("fake dpapi: not a fake-protected blob")
+		}
+		out := make([]byte, 0, len(b)-1)
+		for _, c := range b[1:] {
+			out = append(out, c^0x5a)
+		}
+		return out, nil
+	}
+	restore := dpapi.SwapForTest(fakeProtect, fakeUnprotect)
+	defer restore()
+
+	dir := t.TempDir()
+	const tok = "ghp_wraptest1234567890ABCDEF"
+	if err := SaveToken(dir, tok); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(TokenPath(dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !dpapi.IsWrapped(raw) {
+		t.Fatalf("the token file must be wrapped at rest: %q", raw)
+	}
+	if strings.Contains(string(raw), tok) {
+		t.Fatal("the at-rest token file must not contain the plaintext token")
+	}
+	if got := LoadToken(dir); got != tok {
+		t.Fatalf("round-trip: %q", got)
+	}
+
+	// The LEGACY plaintext file (the pre-S29 form): reads + re-wraps.
+	legacy := t.TempDir()
+	if err := os.WriteFile(TokenPath(legacy), []byte("ghp_legacytoken123456789AB"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := LoadToken(legacy); got != "ghp_legacytoken123456789AB" {
+		t.Fatalf("legacy read: %q", got)
+	}
+	raw2, _ := os.ReadFile(TokenPath(legacy))
+	if !dpapi.IsWrapped(raw2) || strings.Contains(string(raw2), "ghp_legacytoken") {
+		t.Fatalf("the legacy token file must be re-wrapped in place: %q", raw2)
+	}
+
+	// The facade rides the same seam (one truth — the settings sheet and
+	// the updater read the same wrapped file).
+	ts := &TokenStore{DataDir: dir, Repo: "assadigit/hibana-desktop"}
+	if ts.Load() != tok {
+		t.Fatal("the TokenStore facade must read the wrapped file")
+	}
+	if ts.Hint() != "ghp_…CDEF" {
+		t.Fatalf("hint over the wrapped file: %q", ts.Hint())
 	}
 }

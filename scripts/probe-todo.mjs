@@ -192,7 +192,8 @@ const main = async () => {
   await page.click('#af-1 .btn-primary')
   await until(async () => (await cardTitles()).includes('S21 offline to-do'), 8000)
   check('the offline CREATE renders through the page (Lane B, server dead)', (await cardTitles()).includes('S21 offline to-do'))
-  let ob = await outboxStatus()
+  let ob = null
+  await until(async () => ((ob = await outboxStatus()) && ob.waiting === 1), 8000)
   check('the outbox counts the create (waiting=1)', ob && ob.waiting === 1, JSON.stringify(ob))
 
   // EDIT — the fixture card B (the ✏️ action → the modal → Save).
@@ -203,7 +204,7 @@ const main = async () => {
   await page.click('#se-save')
   await until(async () => (await cardTitles()).includes('LN to-do quadrant 2 (edited offline)'), 8000)
   check('the offline EDIT queues and renders', true)
-  ob = await outboxStatus()
+  await until(async () => ((ob = await outboxStatus()) && ob.waiting === 2), 8000)
   check('the outbox counts the edit (waiting=2)', ob && ob.waiting === 2, JSON.stringify(ob))
 
   // COMPLETE — the recurring fixture (the ✓ check; recurring cards stay on
@@ -212,7 +213,7 @@ const main = async () => {
   await cardR.locator('.t-check').click()
   await until(async () => (await page.locator('.task-card.done', { hasText: 'LN recurring to-do' }).count()) === 1, 8000)
   check('the offline COMPLETE marks the recurring card done (the loop arm)', true)
-  ob = await outboxStatus()
+  await until(async () => ((ob = await outboxStatus()) && ob.waiting === 3), 8000)
   check('the outbox counts the complete (waiting=3)', ob && ob.waiting === 3, JSON.stringify(ob))
 
   // DELETE — the fixture card A (the 🗑 action; the soft delete + the undo
@@ -221,7 +222,7 @@ const main = async () => {
   await cardA.locator('.t-act.del').click()
   await until(async () => !(await cardTitles()).includes('LN to-do quadrant 1'), 8000)
   check('the offline DELETE removes the card from the board', true)
-  ob = await outboxStatus()
+  await until(async () => ((ob = await outboxStatus()) && ob.waiting === 4), 8000)
   check('four ops queued (create, edit, complete, delete)', ob && ob.waiting === 4, JSON.stringify(ob))
 
   // The sheet's own source (the real SyncStatus binding) names the To-do area.

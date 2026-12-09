@@ -97,6 +97,15 @@ jobs:
           go vet ./...
           go test ./internal/...
 
+      # S27 (spec §15A row S27's exit check): THE SYNTHETIC-KEY TEST — run
+      # VERBOSLY so the per-test verdict is visible in the lane log (the
+      # package-level pass above cannot distinguish a FIRE from the
+      # honest runner-isolation skip; the test itself asserts the
+      # RegisterHotKey registration green before the key sequence and
+      # records the not-verified arm as a skip, never a pass claim).
+      - name: The S27 synthetic-key test (verbose — the honest verdict)
+        run: go test -v -count=1 -run '^TestSyntheticKeyFiresQuickCapture$' ./internal/hotkeys
+
       # 3. The wails CLI, pinned (guide §1.2 — the one external dependency
       #    whose minor versions move), + NSIS (guide §1.4 — wails build -nsis
       #    needs makensis on PATH or it silently SKIPS the installer with a
@@ -185,6 +194,29 @@ jobs:
         env:
           HIBANA_EXE: build/bin/hibana.exe
 
+      # S28 (spec §15A row S28 + §10.1): THE OFFLINE CAPTURE END-TO-END —
+      # the Windows lane's REAL-WINDOW ARM (the runtime surface S27
+      # recorded as not verified): a hotkey press through the REAL OS chain
+      # (keybd_event → RegisterHotKey → WM_HOTKEY) opens the REAL native
+      # capture window; the page takes the typed text + Enter + the Saved ✓
+      # state; the write lands through Lane B with the server DEAD (the
+      # offline truth — the row read back through the app's own chain);
+      # THE TRAY-HIDDEN ROUND (the main window hidden via WindowHide — the
+      # close-to-tray state) proves the hotkeys stay active AND the capture
+      # window NEVER restores the main window (the never-restore law); the
+      # reconnect SyncNow drains both rows to the fake upstream (the web's
+      # own quick-capture payloads — the server truth). Three CI-only hooks
+      # (never set in a normal boot — the HIBANA_SMOKE family's law):
+      # HIBANA_SMOKE_HOTKEYS (the fire-hotkey + window-state loopback
+      # routes), HIBANA_SMOKE_CAPTURE_DRIVER (the capture page's own
+      # driver), HIBANA_SMOKE_UPDATE_DRIVER (the island driver — the S11
+      # mechanism, verbatim).
+      - name: S28 offline capture end-to-end (the real-window arm)
+        timeout-minutes: 8
+        run: node scripts/cdp/capture-smoke.mjs
+        env:
+          HIBANA_EXE: build/bin/hibana.exe
+
       - name: Build NSIS installer
         run: |
           wails build -platform windows/amd64 -nsis -ldflags "-s -w -X main.Version=$env:BUILD_VERSION -X main.WebRef=$env:WEB_REF"
@@ -227,6 +259,17 @@ jobs:
         with:
           name: g1-smoke-evidence
           path: g1-artifacts/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # The S28 capture-smoke evidence — ALWAYS uploaded: verdict.json
+      # (every check + the driver reports + the server receipts) + the app
+      # log + the transcript.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s28-capture-smoke-evidence
+          path: capture-smoke-artifacts/
           retention-days: 7
           if-no-files-found: ignore
 
@@ -330,7 +373,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 50   # S18+S21+S22+S24+S25: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media probes + two localnode boots
+    timeout-minutes: 52   # S18+S21+S22+S24+S25+S27: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture probes + two localnode boots
     steps:
       - uses: actions/checkout@v7
 
@@ -539,6 +582,67 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # S27 (spec §15A row S27): THE CAPTURE PAGE PROBE — the capture
+      # window's page (the router's /__capture const) through the real
+      # chain with the server killed: the page boots + THE FOCUS-IN-THE-BOX
+      # LAW (the caret lands in the box at open), THE OFFLINE WRITES ride
+      # the EXISTING cores (the idea through S17's project-create family,
+      # the sticky note + the checklist through S22's quick-note core —
+      # one write path, the write-through law), the outbox carries all
+      # three, THE ONE-KEY TOGGLE (Tab: idea → sticky note → checklist),
+      # ESC cancels + the empty guard writes nothing, THE RECONNECT ROUND
+      # (the real SyncNow ships the queue; the outbox reaches zero; the
+      # SERVER TRUTH reads back directly from the localnode — the idea
+      # row, the Persian note with ZWNJ + Persian digits, the checklist's
+      # split items), and the FA/RTL + dark passes. The two-tab law: the
+      # capture page never carries the bridge by design (a loopback-origin
+      # page); the island tab owns the login/outbox/SyncNow arms. The same
+      # SYNC_REF server pin as the rounds above (decision 76).
+      - name: The S27 Capture page probe (Playwright through the real offline chain)
+        run: go test -run '^TestS27CaptureProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_S27_PROBE: "1"
+          HIBANA_S27_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_S27_OUT: ${{ runner.temp }}/probe-capture-out
+
+      - name: The S27 Capture probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s27-capture-evidence
+          path: ${{ runner.temp }}/probe-capture-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # S28 (spec §15A row S28): THE SETTINGS-SHEET PROBE — the Hotkeys
+      # section in the Desktop settings sheet through the real bridge
+      # boundary: the section renders after Appearance (D3's order), the
+      # chip-editor round (click → press the keys → SetHotkey with the
+      # CANONICAL string → the instant repaint), the never-silent conflict
+      # (the OLD combo stays in the chip + the plain line naming the
+      # REFUSED combo), the Esc cancel, the no-modifier/bad-key guards,
+      # Reset (the S13 default), Test (both rows' TestHotkey dispatch), the
+      # not-registered honesty (the never-blank rows), the never-silent
+      # boot report, and the FA/RTL dark mirror (the Persian labels + the
+      # Latin chips' dir=ltr + the FA conflict twin). Self-contained (the
+      # probe's own mock server sits at the exact Wails boundary) — the
+      # harness needs only the source clone's Playwright.
+      - name: The S28 Settings-sheet probe (the Hotkeys section through the real bridge boundary)
+        run: go test -run '^TestS28SettingsProbe$' ./internal/loopback -v -count=1 -timeout 12m
+        env:
+          HIBANA_S28_PROBE: "1"
+          HIBANA_S28_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_S28_OUT: ${{ runner.temp }}/probe-settings-out
+
+      - name: The S28 Settings probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s28-settings-evidence
+          path: ${{ runner.temp }}/probe-settings-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Probe artifacts (results + screenshots)
         if: always()
         uses: actions/upload-artifact@v4
@@ -553,6 +657,45 @@ jobs:
   # hibana-source (plain Node, temp SQLite, seeded fixture user) at the
   # SYNC-CONTRACT pin (SYNC_REF, NOT the island pin — the island predates the
   # S04-S06 server contract; see the env block), and the gated Go harness
+  # THE SECURITY LANE (S29 — spec §13's dependencies law: govulncheck and npm
+  # audit in CI; the §15A row S29 battery wired durable). govulncheck at a
+  # PINNED version over the whole module; the secrets scan (scripts/secrets-scan.mjs)
+  # over the full-port diff vs main AND the tracked worktree; npm audit against
+  # the ISLAND's package.json at the pin (READ-ONLY: audit only — a finding in
+  # hibana-source's own tree is upstream's business, never fixed from here).
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the secrets scan diffs the port against origin/main
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod   # honors the toolchain pin
+          cache: true
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: govulncheck (pinned v1.10.0 — the S29 battery's scanner)
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          govulncheck ./...
+
+      - name: The secrets scan (the whole diff vs main + the tracked worktree)
+        run: node scripts/secrets-scan.mjs
+
+      - name: npm audit — the island's package.json at the pin (READ-ONLY, never fix upstream)
+        run: |
+          git clone --quiet https://github.com/assadigit/hibana-source.git "$RUNNER_TEMP/hibana-source"
+          git -C "$RUNNER_TEMP/hibana-source" checkout --quiet "$WEB_REF"
+          cd "$RUNNER_TEMP/hibana-source"
+          npm install --package-lock-only --ignore-scripts --no-audit
+          npm audit --omit=dev --audit-level=high
+
   # (internal/sync TestS13SyncScenarios) drives the real engine through a
   # fault-injecting proxy in front of it: scenario 4 (kill-after-commit →
   # idempotent replay → exactly one row), scenario 10 (401 mid-drain →
@@ -561,7 +704,7 @@ jobs:
   # harness as their sessions land (S14: 1/3/5/6/7/13; S18: 2; S25: 9).
   sync-scenarios:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25  # the S29 scale step rides this lane too (S29)
     steps:
       - uses: actions/checkout@v7
 
@@ -592,6 +735,11 @@ jobs:
           go test -run '^TestS13SyncScenarios$|^TestS14SyncScenarios$|^TestS18SyncScenarios$|^TestS20TodoScenarios$|^TestS21TodoScenarios$|^TestS23NotesScenarios$' ./internal/sync -v -count=1 -timeout 15m
           go test -run '^TestS15DifferentialKanban$|^TestS16DifferentialWrites$|^TestS17DifferentialRest$|^TestS19DifferentialTodo$|^TestS20DifferentialTodoWrites$|^TestS21RecurrenceParity$|^TestS22DifferentialNotesQuick$|^TestS23DifferentialNotesVault$|^TestS24DifferentialIdeas$|^TestS25DifferentialMedia$' ./internal/localapi -v -count=1 -timeout 20m
           go test -run '^TestS25MediaScenarios$' ./internal/sync -v -count=1 -timeout 10m
+        env:
+          HIBANA_S13_SCENARIOS: "1"
+          HIBANA_S13_SRC: ${{ runner.temp }}/hibana-source
+      - name: The S29 scale scenario (scenario 12 — the performance budgets; every measurement logged, every budget asserted)
+        run: go test -run '^TestS29ScaleScenario$' ./internal/sync -v -count=1 -timeout 10m
         env:
           HIBANA_S13_SCENARIOS: "1"
           HIBANA_S13_SRC: ${{ runner.temp }}/hibana-source
