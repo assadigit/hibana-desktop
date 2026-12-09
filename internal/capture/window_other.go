@@ -13,6 +13,10 @@ import "fmt"
 // NewShell answers nil off Windows — the app never runs here; the honest
 // error is logged if something ever asks.
 func NewShell(base string, dataPath string, loadSize func() Size, saveSize func(Size)) Shell {
-	_ = fmt.Sprintf("capture: no native window off Windows (base %q, data %q)", base, dataPath)
-	return nil
+        _ = fmt.Sprintf("capture: no native window off Windows (base %q, data %q)", base, dataPath)
+        return nil
 }
+
+// IsOpen is the Windows fact's honest stub: no native window exists off
+// Windows (the S28 smoke route answers false — never a claim).
+func IsOpen() bool { return false }

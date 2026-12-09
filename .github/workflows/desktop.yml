@@ -194,6 +194,29 @@ jobs:
         env:
           HIBANA_EXE: build/bin/hibana.exe
 
+      # S28 (spec §15A row S28 + §10.1): THE OFFLINE CAPTURE END-TO-END —
+      # the Windows lane's REAL-WINDOW ARM (the runtime surface S27
+      # recorded as not verified): a hotkey press through the REAL OS chain
+      # (keybd_event → RegisterHotKey → WM_HOTKEY) opens the REAL native
+      # capture window; the page takes the typed text + Enter + the Saved ✓
+      # state; the write lands through Lane B with the server DEAD (the
+      # offline truth — the row read back through the app's own chain);
+      # THE TRAY-HIDDEN ROUND (the main window hidden via WindowHide — the
+      # close-to-tray state) proves the hotkeys stay active AND the capture
+      # window NEVER restores the main window (the never-restore law); the
+      # reconnect SyncNow drains both rows to the fake upstream (the web's
+      # own quick-capture payloads — the server truth). Three CI-only hooks
+      # (never set in a normal boot — the HIBANA_SMOKE family's law):
+      # HIBANA_SMOKE_HOTKEYS (the fire-hotkey + window-state loopback
+      # routes), HIBANA_SMOKE_CAPTURE_DRIVER (the capture page's own
+      # driver), HIBANA_SMOKE_UPDATE_DRIVER (the island driver — the S11
+      # mechanism, verbatim).
+      - name: S28 offline capture end-to-end (the real-window arm)
+        timeout-minutes: 8
+        run: node scripts/cdp/capture-smoke.mjs
+        env:
+          HIBANA_EXE: build/bin/hibana.exe
+
       - name: Build NSIS installer
         run: |
           wails build -platform windows/amd64 -nsis -ldflags "-s -w -X main.Version=$env:BUILD_VERSION -X main.WebRef=$env:WEB_REF"
@@ -236,6 +259,17 @@ jobs:
         with:
           name: g1-smoke-evidence
           path: g1-artifacts/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # The S28 capture-smoke evidence — ALWAYS uploaded: verdict.json
+      # (every check + the driver reports + the server receipts) + the app
+      # log + the transcript.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s28-capture-smoke-evidence
+          path: capture-smoke-artifacts/
           retention-days: 7
           if-no-files-found: ignore
 

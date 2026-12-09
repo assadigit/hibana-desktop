@@ -21,52 +21,52 @@
 package main
 
 import (
-	"context"
-	"embed"
-	"errors"
-	"io"
-	"log"
-	"net/http"
-	"net/url"
-	"os"
-	"path/filepath"
-	"runtime"
-	"strconv"
-	"strings"
-	stdsync "sync"
-	"sync/atomic"
-	"time"
+        "context"
+        "embed"
+        "errors"
+        "io"
+        "log"
+        "net/http"
+        "net/url"
+        "os"
+        "path/filepath"
+        "runtime"
+        "strconv"
+        "strings"
+        stdsync "sync"
+        "sync/atomic"
+        "time"
 
-	"github.com/wailsapp/wails/v2"
-	"github.com/wailsapp/wails/v2/pkg/options"
-	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
-	"github.com/wailsapp/wails/v2/pkg/options/windows"
-	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
+        "github.com/wailsapp/wails/v2"
+        "github.com/wailsapp/wails/v2/pkg/options"
+        "github.com/wailsapp/wails/v2/pkg/options/assetserver"
+        "github.com/wailsapp/wails/v2/pkg/options/windows"
+        wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 
-	"hibana/desktop/internal/api"
-	"hibana/desktop/internal/auth"
-	"hibana/desktop/internal/capture"
-	"hibana/desktop/internal/hotkeys"
-	"hibana/desktop/internal/localapi"
-	"hibana/desktop/internal/loopback"
-	"hibana/desktop/internal/quickaccess"
-	"hibana/desktop/internal/router"
-	"hibana/desktop/internal/store"
-	"hibana/desktop/internal/sync"
-	"hibana/desktop/internal/tray"
-	"hibana/desktop/internal/ui"
-	"hibana/desktop/internal/update"
+        "hibana/desktop/internal/api"
+        "hibana/desktop/internal/auth"
+        "hibana/desktop/internal/capture"
+        "hibana/desktop/internal/hotkeys"
+        "hibana/desktop/internal/localapi"
+        "hibana/desktop/internal/loopback"
+        "hibana/desktop/internal/quickaccess"
+        "hibana/desktop/internal/router"
+        "hibana/desktop/internal/store"
+        "hibana/desktop/internal/sync"
+        "hibana/desktop/internal/tray"
+        "hibana/desktop/internal/ui"
+        "hibana/desktop/internal/update"
 )
 
 // The two version stamps (hard rule 9: both versions on every release —
 // the tag, the -X stamps, and the Release notes never diverge; one CI step
 // derives all three). Overridden at build time:
 //
-//	wails build -platform windows/amd64 -ldflags \
-//	  "-s -w -X main.Version=0.1.4 -X main.WebRef=e6661c8"
+//      wails build -platform windows/amd64 -ldflags \
+//        "-s -w -X main.Version=0.1.4 -X main.WebRef=e6661c8"
 var (
-	Version = "0.1.76-dev"
-	WebRef  = "unpinned"
+        Version = "0.1.76-dev"
+        WebRef  = "unpinned"
 )
 
 // The island: a checksum-pinned snapshot of the web /kanban board surface,
@@ -79,18 +79,18 @@ var assets embed.FS
 // canonical development constants (contract §6: both hosts serve the
 // identical app; the desktop presents the canonical origin on writes).
 const (
-	defaultBaseURL = "https://hibana.ir"
-	appDirName     = "hibana"
-	pullEvery      = 5 * time.Minute // contract §10: on focus + every 5 min + manual
+        defaultBaseURL = "https://hibana.ir"
+        appDirName     = "hibana"
+        pullEvery      = 5 * time.Minute // contract §10: on focus + every 5 min + manual
 
-	// THE AUTO-UPDATE CADENCE (v0.1.14 — the owner ask: "app syncs with the
-	// internet and github"): the first check waits for the board to boot (a
-	// release check must never compete with the login round for the wire),
-	// then the loop re-checks every 2 hours — GitHub's anonymous API budget
-	// is 60/hour/IP, so a 2-hour cadence is a rounding error, and a release
-	// published mid-session reaches the toolbar within the hour pair.
-	updateFirstDelay = 10 * time.Second
-	updateEvery      = 2 * time.Hour
+        // THE AUTO-UPDATE CADENCE (v0.1.14 — the owner ask: "app syncs with the
+        // internet and github"): the first check waits for the board to boot (a
+        // release check must never compete with the login round for the wire),
+        // then the loop re-checks every 2 hours — GitHub's anonymous API budget
+        // is 60/hour/IP, so a 2-hour cadence is a rounding error, and a release
+        // published mid-session reaches the toolbar within the hour pair.
+        updateFirstDelay = 10 * time.Second
+        updateEvery      = 2 * time.Hour
 )
 
 // appCtxVal holds the Wails runtime context (set by OnStartup) so the
@@ -106,8 +106,8 @@ var appCtxVal atomic.Value // context.Context
 //     OnBeforeClose lets the REAL exit through (runtime.Quit routes through
 //     OnBeforeClose too — wails' Frontend.Quit consults it on every path).
 var (
-	hideOnClose   atomic.Bool
-	quitRequested atomic.Bool
+        hideOnClose   atomic.Bool
+        quitRequested atomic.Bool
 )
 
 // smokeNavOnce guards the G1 smoke's ONE navigation (S07): the first
@@ -129,12 +129,12 @@ var smokeUpdateDriverOnce stdsync.Once
 // carries no flag and opens the board as always. Parsed BEFORE any side
 // effect so it is testable (main_test.go).
 func hasAutostartFlag(args []string) bool {
-	for _, a := range args {
-		if a == quickaccess.AutostartFlag {
-			return true
-		}
-	}
-	return false
+        for _, a := range args {
+                if a == quickaccess.AutostartFlag {
+                        return true
+                }
+        }
+        return false
 }
 
 // startupPreference reads the persisted start-with-Windows preference
@@ -148,10 +148,10 @@ func startupPreference(v string, ok bool) bool { return !(ok && v == "0") }
 // minimized — on whatever thread the caller is on (winc's Hide/Show are
 // plain ShowWindow syscalls, no marshaling; safe from the tray's thread).
 func showWindow() {
-	if c, ok := appCtxVal.Load().(context.Context); ok {
-		wailsruntime.WindowShow(c)
-		wailsruntime.WindowUnminimise(c)
-	}
+        if c, ok := appCtxVal.Load().(context.Context); ok {
+                wailsruntime.WindowShow(c)
+                wailsruntime.WindowUnminimise(c)
+        }
 }
 
 // S222 — THE MERGED CHROME (the owner ask: "make the edge of app rounded and
@@ -173,9 +173,9 @@ func showWindow() {
 type windowChromeTheme int
 
 const (
-	chromeFollowsSystem windowChromeTheme = iota
-	chromeLight
-	chromeDark
+        chromeFollowsSystem windowChromeTheme = iota
+        chromeLight
+        chromeDark
 )
 
 // chromeThemeFor is the pure pref→chrome map (main_test.go): callers pass
@@ -184,28 +184,28 @@ const (
 // garbage land on 'system' here by contract, exactly like every other
 // unreadable value.
 func chromeThemeFor(pref string) windowChromeTheme {
-	switch pref {
-	case ui.ThemeDark:
-		return chromeDark
-	case ui.ThemeLight:
-		return chromeLight
-	default: // 'system' + anything unreadable
-		return chromeFollowsSystem
-	}
+        switch pref {
+        case ui.ThemeDark:
+                return chromeDark
+        case ui.ThemeLight:
+                return chromeLight
+        default: // 'system' + anything unreadable
+                return chromeFollowsSystem
+        }
 }
 
 // bootWindowTheme seeds the wails window Theme at creation (the options
 // block runs BEFORE wails.Run, where bootTheme is already resolved) — the
 // chrome is right from the very first frame, no flash of the OS-scheme bar.
 func bootWindowTheme(pref string) windows.Theme {
-	switch chromeThemeFor(pref) {
-	case chromeDark:
-		return windows.Dark
-	case chromeLight:
-		return windows.Light
-	default:
-		return windows.SystemDefault
-	}
+        switch chromeThemeFor(pref) {
+        case chromeDark:
+                return windows.Dark
+        case chromeLight:
+                return windows.Light
+        default:
+                return windows.SystemDefault
+        }
 }
 
 // applyWindowThemeChrome pushes a live theme flip into the wails window
@@ -215,865 +215,883 @@ func bootWindowTheme(pref string) windows.Theme {
 // pre-startup call (no ctx yet) no-ops, and the creation-time seed already
 // painted the right chrome anyway.
 func applyWindowThemeChrome(pref string) {
-	c, ok := appCtxVal.Load().(context.Context)
-	if !ok {
-		return
-	}
-	switch chromeThemeFor(pref) {
-	case chromeDark:
-		wailsruntime.WindowSetDarkTheme(c)
-	case chromeLight:
-		wailsruntime.WindowSetLightTheme(c)
-	default:
-		wailsruntime.WindowSetSystemDefaultTheme(c)
-	}
+        c, ok := appCtxVal.Load().(context.Context)
+        if !ok {
+                return
+        }
+        switch chromeThemeFor(pref) {
+        case chromeDark:
+                wailsruntime.WindowSetDarkTheme(c)
+        case chromeLight:
+                wailsruntime.WindowSetLightTheme(c)
+        default:
+                wailsruntime.WindowSetSystemDefaultTheme(c)
+        }
 }
 
 func main() {
-	dataDir, err := resolveDataDir()
-	if err != nil {
-		log.Fatalf("hibana: data dir: %v", err)
-	}
-	if err := os.MkdirAll(dataDir, 0o755); err != nil {
-		log.Fatalf("hibana: creating data dir %s: %v", dataDir, err)
-	}
-	logsDir := filepath.Join(dataDir, "logs")
-	_ = os.MkdirAll(logsDir, 0o755)
-	logFile, err := os.OpenFile(filepath.Join(logsDir, "hibana.log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
-	if err != nil {
-		log.Printf("hibana: log file unavailable (%v) — logging to stderr only", err)
-	} else {
-		log.SetOutput(logFile)
-		defer logFile.Close()
-	}
-	// HIBANA_LOGFILE (CI-only by contract — the HIBANA_SMOKE_NAV family,
-	// never set in any normal boot): tee the boot log to an extra file so
-	// the Windows smoke can read what the windowsgui build's detached
-	// stdout can never show (the S08 F1 debugging lesson: the harness
-	// saw ZERO exe output for a 300s hang). Additive to the real log
-	// file, never replacing it.
-	if extra := os.Getenv("HIBANA_LOGFILE"); extra != "" {
-		if ef, eerr := os.OpenFile(extra, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600); eerr == nil {
-			defer ef.Close()
-			if logFile != nil {
-				log.SetOutput(io.MultiWriter(logFile, ef))
-			} else {
-				log.SetOutput(io.MultiWriter(os.Stderr, ef))
-			}
-		}
-	}
-	log.Printf("hibana %s (island pin %s), data dir %s", Version, WebRef, dataDir)
+        dataDir, err := resolveDataDir()
+        if err != nil {
+                log.Fatalf("hibana: data dir: %v", err)
+        }
+        if err := os.MkdirAll(dataDir, 0o755); err != nil {
+                log.Fatalf("hibana: creating data dir %s: %v", dataDir, err)
+        }
+        logsDir := filepath.Join(dataDir, "logs")
+        _ = os.MkdirAll(logsDir, 0o755)
+        logFile, err := os.OpenFile(filepath.Join(logsDir, "hibana.log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+        if err != nil {
+                log.Printf("hibana: log file unavailable (%v) — logging to stderr only", err)
+        } else {
+                log.SetOutput(logFile)
+                defer logFile.Close()
+        }
+        // HIBANA_LOGFILE (CI-only by contract — the HIBANA_SMOKE_NAV family,
+        // never set in any normal boot): tee the boot log to an extra file so
+        // the Windows smoke can read what the windowsgui build's detached
+        // stdout can never show (the S08 F1 debugging lesson: the harness
+        // saw ZERO exe output for a 300s hang). Additive to the real log
+        // file, never replacing it.
+        if extra := os.Getenv("HIBANA_LOGFILE"); extra != "" {
+                if ef, eerr := os.OpenFile(extra, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600); eerr == nil {
+                        defer ef.Close()
+                        if logFile != nil {
+                                log.SetOutput(io.MultiWriter(logFile, ef))
+                        } else {
+                                log.SetOutput(io.MultiWriter(os.Stderr, ef))
+                        }
+                }
+        }
+        log.Printf("hibana %s (island pin %s), data dir %s", Version, WebRef, dataDir)
 
-	// THE QUICK-ACCESS BOOT (the owner's taskbar ask): the flag the
-	// Startup shortcut passes — the window boots HIDDEN and the tray
-	// icon is the presence (a manual launch never carries it).
-	bootHidden := hasAutostartFlag(os.Args[1:])
-	if bootHidden {
-		log.Printf("hibana: autostart boot — starting hidden to the tray (left-click the icon to open the board)")
-	}
+        // THE QUICK-ACCESS BOOT (the owner's taskbar ask): the flag the
+        // Startup shortcut passes — the window boots HIDDEN and the tray
+        // icon is the presence (a manual launch never carries it).
+        bootHidden := hasAutostartFlag(os.Args[1:])
+        if bootHidden {
+                log.Printf("hibana: autostart boot — starting hidden to the tray (left-click the icon to open the board)")
+        }
 
-	// The cloud client — cookie jar, Origin stamping on writes (the T6 gate),
-	// the ETag store; credentials NEVER cross the bridge except the §5.5
-	// login round-trip (the cookie itself always stays Go-side).
-	// HIBANA_BASE_URL overrides the base for the S07 CI smoke only (the CDP
-	// lane's local fake upstream — §16A: automated tests never touch the live
-	// workers); every normal boot leaves it unset and rides the constant.
-	baseURL := defaultBaseURL
-	if v := os.Getenv("HIBANA_BASE_URL"); v != "" {
-		baseURL = v
-	}
-	client, err := api.New(baseURL)
-	if err != nil {
-		log.Fatalf("hibana: %v", err)
-	}
+        // The cloud client — cookie jar, Origin stamping on writes (the T6 gate),
+        // the ETag store; credentials NEVER cross the bridge except the §5.5
+        // login round-trip (the cookie itself always stays Go-side).
+        // HIBANA_BASE_URL overrides the base for the S07 CI smoke only (the CDP
+        // lane's local fake upstream — §16A: automated tests never touch the live
+        // workers); every normal boot leaves it unset and rides the constant.
+        baseURL := defaultBaseURL
+        if v := os.Getenv("HIBANA_BASE_URL"); v != "" {
+                baseURL = v
+        }
+        client, err := api.New(baseURL)
+        if err != nil {
+                log.Fatalf("hibana: %v", err)
+        }
 
-	// The SQLite mirror (modernc.org/sqlite — pure Go, no cgo; WAL +
-	// foreign_keys per the proven Node adapter, DATA-MODEL §6).
-	mirror, err := store.Open(filepath.Join(dataDir, "mirror.db"))
-	if err != nil {
-		log.Fatalf("hibana: mirror: %v", err)
-	}
-	defer mirror.Close()
+        // The SQLite mirror (modernc.org/sqlite — pure Go, no cgo; WAL +
+        // foreign_keys per the proven Node adapter, DATA-MODEL §6).
+        mirror, err := store.Open(filepath.Join(dataDir, "mirror.db"))
+        if err != nil {
+                log.Fatalf("hibana: mirror: %v", err)
+        }
+        defer mirror.Close()
 
-	// THE S25 MEDIA LANE (spec §9.3): the data folder's media dir — the
-	// offline upload queue's bytes (queue/) + the thumbnail cache
-	// (cache/) + the 500 MB LRU cap's file half. A wiring failure is
-	// logged + degraded (the queue refuses loudly, never silently):
-	// the app still boots, the media lane just cannot queue offline.
-	if err := mirror.SetMediaDir(filepath.Join(dataDir, "media")); err != nil {
-		log.Printf("hibana: media dir (degraded — offline uploads disabled): %v", err)
-	}
-	if err := mirror.SweepOrphanMediaFiles(context.Background()); err != nil {
-		log.Printf("hibana: media orphan sweep (best-effort): %v", err)
-	}
-	if n, err := mirror.RequeueInflightMedia(context.Background()); err == nil && n > 0 {
-		log.Printf("hibana: media queue: requeued %d inflight upload(s) after the boot", n)
-	}
+        // THE S25 MEDIA LANE (spec §9.3): the data folder's media dir — the
+        // offline upload queue's bytes (queue/) + the thumbnail cache
+        // (cache/) + the 500 MB LRU cap's file half. A wiring failure is
+        // logged + degraded (the queue refuses loudly, never silently):
+        // the app still boots, the media lane just cannot queue offline.
+        if err := mirror.SetMediaDir(filepath.Join(dataDir, "media")); err != nil {
+                log.Printf("hibana: media dir (degraded — offline uploads disabled): %v", err)
+        }
+        if err := mirror.SweepOrphanMediaFiles(context.Background()); err != nil {
+                log.Printf("hibana: media orphan sweep (best-effort): %v", err)
+        }
+        if n, err := mirror.RequeueInflightMedia(context.Background()); err == nil && n > 0 {
+                log.Printf("hibana: media queue: requeued %d inflight upload(s) after the boot", n)
+        }
 
-	// Session restore (guide §5.5): a live stored session boots straight
-	// into the board; a missing/dead one leaves the login card up — the
-	// island's own "can't open" error state stays hidden behind the card
-	// until the user signs in.
-	sessStore := &auth.FileStore{Path: filepath.Join(dataDir, "session.bin")}
-	ctx0 := context.Background()
-	me, live, err := auth.Restore(ctx0, client, sessStore)
-	if err != nil {
-		log.Printf("hibana: session restore: %v", err)
-	}
-	if live {
-		log.Printf("hibana: session restored (%s)", me.User.Email)
-	} else {
-		log.Printf("hibana: no live session — the login card opens")
-	}
+        // Session restore (guide §5.5): a live stored session boots straight
+        // into the board; a missing/dead one leaves the login card up — the
+        // island's own "can't open" error state stays hidden behind the card
+        // until the user signs in.
+        sessStore := &auth.FileStore{Path: filepath.Join(dataDir, "session.bin")}
+        ctx0 := context.Background()
+        me, live, err := auth.Restore(ctx0, client, sessStore)
+        if err != nil {
+                log.Printf("hibana: session restore: %v", err)
+        }
+        if live {
+                log.Printf("hibana: session restored (%s)", me.User.Email)
+        } else {
+                log.Printf("hibana: no live session — the login card opens")
+        }
 
-	engine := sync.New(client, mirror)
-	syncCtx, syncCancel := context.WithCancel(ctx0)
-	defer syncCancel()
+        engine := sync.New(client, mirror)
+        syncCtx, syncCancel := context.WithCancel(ctx0)
+        defer syncCancel()
 
-	// LANE B (S15 — spec §6.2 lane 3): the local API registry over the
-	// mirror. ONE registry, two dispatch points: the router consults it
-	// (below, router.Options.Local) and the bridge's own Request binding
-	// consults the same Lookup in-process (bridge.SetLocalAPI — since the
-	// S17b island migration the island's hibanaFetch rides the router's
-	// same-origin HTTP path; the in-process dispatch stays for the
-	// binding's own callers). The kanban reads answer from the mirror the
-	// moment it is warm; the chrome trio serves the cached copies;
-	// everything else keeps riding the live client.
-	localAPI := localapi.New(mirror)
+        // LANE B (S15 — spec §6.2 lane 3): the local API registry over the
+        // mirror. ONE registry, two dispatch points: the router consults it
+        // (below, router.Options.Local) and the bridge's own Request binding
+        // consults the same Lookup in-process (bridge.SetLocalAPI — since the
+        // S17b island migration the island's hibanaFetch rides the router's
+        // same-origin HTTP path; the in-process dispatch stays for the
+        // binding's own callers). The kanban reads answer from the mirror the
+        // moment it is warm; the chrome trio serves the cached copies;
+        // everything else keeps riding the live client.
+        localAPI := localapi.New(mirror)
 
-	// THE QUICK-ACCESS WIRING (the owner's taskbar ask): the persisted
-	// start-with-Windows preference (default ON — "must have an automatic
-	// appearance"; only an explicit opt-out counts) drives the Startup
-	// shortcut + the tray toggle's check state. The shortcut pair
-	// (Start Menu + Startup) writes itself in a goroutine — idempotent,
-	// quiet on every later boot (the marker in the data dir matches),
-	// NEVER blocking the window: a slow COM spin is machinery.
-	startWithWindows := true
-	if v, ok, err := mirror.GetMeta(ctx0, startupMetaKey); err != nil {
-		log.Printf("hibana: start-with-Windows preference read: %v (defaulting on)", err)
-	} else {
-		startWithWindows = startupPreference(v, ok)
-	}
-	exePath, exeErr := os.Executable()
-	if exeErr != nil {
-		log.Printf("hibana: resolving the exe path for quick access: %v", exeErr)
-	} else {
-		go func() {
-			if err := quickaccess.Ensure(exePath, dataDir, startWithWindows); err != nil {
-				log.Printf("hibana: quick access (Start Menu + Startup shortcuts): %v", err)
-			} else {
-				state := "off"
-				if startWithWindows {
-					state = "on"
-				}
-				log.Printf("hibana: quick access ensured — Start Menu shortcut present, start with Windows %s", state)
-			}
-		}()
-	}
+        // THE QUICK-ACCESS WIRING (the owner's taskbar ask): the persisted
+        // start-with-Windows preference (default ON — "must have an automatic
+        // appearance"; only an explicit opt-out counts) drives the Startup
+        // shortcut + the tray toggle's check state. The shortcut pair
+        // (Start Menu + Startup) writes itself in a goroutine — idempotent,
+        // quiet on every later boot (the marker in the data dir matches),
+        // NEVER blocking the window: a slow COM spin is machinery.
+        startWithWindows := true
+        if v, ok, err := mirror.GetMeta(ctx0, startupMetaKey); err != nil {
+                log.Printf("hibana: start-with-Windows preference read: %v (defaulting on)", err)
+        } else {
+                startWithWindows = startupPreference(v, ok)
+        }
+        exePath, exeErr := os.Executable()
+        if exeErr != nil {
+                log.Printf("hibana: resolving the exe path for quick access: %v", exeErr)
+        } else {
+                go func() {
+                        if err := quickaccess.Ensure(exePath, dataDir, startWithWindows); err != nil {
+                                log.Printf("hibana: quick access (Start Menu + Startup shortcuts): %v", err)
+                        } else {
+                                state := "off"
+                                if startWithWindows {
+                                        state = "on"
+                                }
+                                log.Printf("hibana: quick access ensured — Start Menu shortcut present, start with Windows %s", state)
+                        }
+                }()
+        }
 
-	// THE THEME PREFERENCE (S216 — v0.1.5): the mirror meta row is the ONE
-	// source of truth ('light' | 'claude-dark' | 'system'; default system —
-	// the web's own S87 default; a missing/garbage row reads as system).
-	// The seed paints the boot frame BEFORE the WebView exists and serves
-	// on <html> with every document (InjectShellState) — a ZERO-JS first
-	// paint in either look.
-	bootTheme := ui.ThemeSystem
-	if v, _, err := mirror.GetMeta(ctx0, ui.ThemeMetaKey); err != nil {
-		log.Printf("hibana: theme preference read: %v (defaulting to system)", err)
-	} else {
-		bootTheme = ui.NormalizeTheme(v)
-	}
+        // THE THEME PREFERENCE (S216 — v0.1.5): the mirror meta row is the ONE
+        // source of truth ('light' | 'claude-dark' | 'system'; default system —
+        // the web's own S87 default; a missing/garbage row reads as system).
+        // The seed paints the boot frame BEFORE the WebView exists and serves
+        // on <html> with every document (InjectShellState) — a ZERO-JS first
+        // paint in either look.
+        bootTheme := ui.ThemeSystem
+        if v, _, err := mirror.GetMeta(ctx0, ui.ThemeMetaKey); err != nil {
+                log.Printf("hibana: theme preference read: %v (defaulting to system)", err)
+        } else {
+                bootTheme = ui.NormalizeTheme(v)
+        }
 
-	// The bridge: the transport + the §5.5 login surface + the boot snapshot
-	// the served index.html carries (first-paint card visibility).
-	bridge := ui.New(client, Version, WebRef)
-	bridge.SetSessionStore(sessStore)
-	bridge.SetAuthed(me, live)
-	bridge.SetThemeSeed(bootTheme)
-	// The persist hook writes the meta row; a failure is logged inside
-	// SetTheme and NEVER fails the flip (the live document already
-	// changed — the next boot re-reads the last persisted value).
-	bridge.SetThemePersist(func(pref string) error {
-		return mirror.SetMeta(context.Background(), ui.ThemeMetaKey, pref)
-	})
-	// The change hook flips the LIVE document without a reload (the tray
-	// menu's Light / Dark / Follow system picker rides the same path the
-	// island's two toggles use — js/desktop-theme.js listens).
-	bridge.SetThemeChange(func(pref string) {
-		log.Printf("hibana: theme → %s", pref)
-		applyWindowThemeChrome(pref) // S222: the merged chrome follows every flip (island + tray)
-		if c, ok := appCtxVal.Load().(context.Context); ok {
-			wailsruntime.EventsEmit(c, "hibana:theme", map[string]string{"pref": pref})
-		}
-	})
-	// THE MANUAL SYNC ROUND (S217 — v0.1.6): the toolbar's physical Sync
-	// button → ui.SyncNow → engine.SyncRound, every transition relayed to
-	// the modal live (js/desktop-sync.js paints the step rows). A session
-	// outcome reopens the login card ABOVE the modal (NotifyAuthLost) so a
-	// re-login recovers without dismissing the proof.
-	bridge.SetSyncEmit(func(step, state, detail string) {
-		if c, ok := appCtxVal.Load().(context.Context); ok {
-			wailsruntime.EventsEmit(c, "hibana:sync-progress", map[string]string{"step": step, "state": state, "detail": detail})
-		}
-	})
-	// THE UPLOAD ROUND (the owner's dogfood: "it doesn't show whether it
-	// was successful or not"): the progress relay the shim's XHR proxy
-	// routes to the uploader's per-file bars — REAL bytes-in-flight from
-	// the streaming write (ui.Upload → client.WriteStream).
-	bridge.SetUploadEmit(func(name string, payload map[string]any) {
-		if c, ok := appCtxVal.Load().(context.Context); ok {
-			wailsruntime.EventsEmit(c, name, payload)
-		}
-	})
-	// S14: the Sync sheet's data surface (SyncStatus / RetryOutboxOp /
-	// ResolveConflictAction) rides the same engine.
-	bridge.SetSyncEngine(engine)
-	// S15: the bridge's Lane B consult (local-first reads).
-	bridge.SetLocalAPI(localAPI)
-	// S16 (decision 60 — the tracker re-base): every local write enqueues
-	// outbox work — the hibana:outbox event tells the badge overlay (the
-	// count + the line + the per-card badges) to repaint from the queue.
-	localAPI.SetOnWrite(func() {
-		if c, ok := appCtxVal.Load().(context.Context); ok {
-			wailsruntime.EventsEmit(c, "hibana:outbox")
-		}
-	})
-	bridge.SetSyncRun(func(ctx context.Context, emit sync.Emit) (sync.RoundOutcome, error) {
-		out, err := engine.SyncRound(ctx, emit)
-		if out.Code == sync.OutcomeSession {
-			bridge.NotifyAuthLost("sync-session")
-		}
-		return out, err
-	})
-	bridge.SetOnLogin(func(u *api.MeUser) {
-		log.Printf("hibana: signed in as %s — pulling boards", u.Email)
-		// S15: the mirror's account identity (the Lane B scoping
-		// key). The round's chrome refresh re-stamps it on every
-		// sync; this is the instant, pre-first-pull write.
-		if u != nil && u.ID != "" {
-			if err := mirror.SetMirrorUserID(context.Background(), u.ID); err != nil {
-				log.Printf("hibana: mirror identity stamp: %v", err)
-			}
-		}
-		go func() {
-			pulls, errs := engine.PullAll(syncCtx)
-			for _, e := range errs {
-				log.Printf("hibana sync: %v", e)
-			}
-			// S19: the login round's chrome capture — the me cache is
-			// the Lane B render ctx's lang/tz source (the To-do family's
-			// reads gate on it). SyncRound captures the trio on every
-			// manual round; the login's own pull now does too (the
-			// pre-S19 gap: the cache stayed empty until the first manual
-			// Sync — the To-do page offline right after login answered
-			// the server's 503 instead of the mirror).
-			if err := engine.RefreshChrome(syncCtx); err != nil {
-				log.Printf("hibana sync: chrome refresh: %v", err)
-			}
-			// S16 (RECON §17.5): the post-login pull rides the DELTA cadence
-			// (PullAll — tombstones + conflicts are the drain's world); the
-			// logged count is the ROWS that moved (the wording contract).
-			rows := 0
-			for _, p := range pulls {
-				rows += p.Upserted + p.Deleted
-				if p.Fallback {
-					rows += p.FallbackBoards
-				}
-			}
-			log.Printf("hibana sync: post-login pull done (rows pulled: %d)", rows)
-		}()
-	})
-	bridge.SetOnAuthLost(func(reason string) {
-		log.Printf("hibana: session lost (%s) — reopening the login card", reason)
-		if c, ok := appCtxVal.Load().(context.Context); ok {
-			wailsruntime.EventsEmit(c, "hibana:auth-required", reason)
-		}
-	})
-	// THE SIGN-OUT PATH (v0.1.9 — the owner ask: "option of logout and
-	// enter with a new account"): the toolbar's Log out button → the
-	// confirm dialog → ui.Logout, which calls this hook after the cookie,
-	// the session file and the ETag cache are already gone. The wipe
-	// clears the mirror's account-scoped rows + the pull cursors; the
-	// DEVICE-scope rows survive a sign-out (the light/dark theme and the
-	// close-to-tray preference are machine settings, not account data).
-	bridge.SetOnLogout(func() error {
-		return mirror.ResetAccount(context.Background(), ui.ThemeMetaKey, tray.MetaKey)
-	})
-	// The outbox's 401 rule (§10): re-auth (the card), then retry the op
-	// once when the user signs back in.
-	engine.SetRelogin(func(ctx context.Context) error {
-		bridge.NotifyAuthLost("outbox-401")
-		return bridge.AwaitRelogin(ctx)
-	})
+        // The bridge: the transport + the §5.5 login surface + the boot snapshot
+        // the served index.html carries (first-paint card visibility).
+        bridge := ui.New(client, Version, WebRef)
+        bridge.SetSessionStore(sessStore)
+        bridge.SetAuthed(me, live)
+        bridge.SetThemeSeed(bootTheme)
+        // The persist hook writes the meta row; a failure is logged inside
+        // SetTheme and NEVER fails the flip (the live document already
+        // changed — the next boot re-reads the last persisted value).
+        bridge.SetThemePersist(func(pref string) error {
+                return mirror.SetMeta(context.Background(), ui.ThemeMetaKey, pref)
+        })
+        // The change hook flips the LIVE document without a reload (the tray
+        // menu's Light / Dark / Follow system picker rides the same path the
+        // island's two toggles use — js/desktop-theme.js listens).
+        bridge.SetThemeChange(func(pref string) {
+                log.Printf("hibana: theme → %s", pref)
+                applyWindowThemeChrome(pref) // S222: the merged chrome follows every flip (island + tray)
+                if c, ok := appCtxVal.Load().(context.Context); ok {
+                        wailsruntime.EventsEmit(c, "hibana:theme", map[string]string{"pref": pref})
+                }
+        })
+        // THE MANUAL SYNC ROUND (S217 — v0.1.6): the toolbar's physical Sync
+        // button → ui.SyncNow → engine.SyncRound, every transition relayed to
+        // the modal live (js/desktop-sync.js paints the step rows). A session
+        // outcome reopens the login card ABOVE the modal (NotifyAuthLost) so a
+        // re-login recovers without dismissing the proof.
+        bridge.SetSyncEmit(func(step, state, detail string) {
+                if c, ok := appCtxVal.Load().(context.Context); ok {
+                        wailsruntime.EventsEmit(c, "hibana:sync-progress", map[string]string{"step": step, "state": state, "detail": detail})
+                }
+        })
+        // THE UPLOAD ROUND (the owner's dogfood: "it doesn't show whether it
+        // was successful or not"): the progress relay the shim's XHR proxy
+        // routes to the uploader's per-file bars — REAL bytes-in-flight from
+        // the streaming write (ui.Upload → client.WriteStream).
+        bridge.SetUploadEmit(func(name string, payload map[string]any) {
+                if c, ok := appCtxVal.Load().(context.Context); ok {
+                        wailsruntime.EventsEmit(c, name, payload)
+                }
+        })
+        // S14: the Sync sheet's data surface (SyncStatus / RetryOutboxOp /
+        // ResolveConflictAction) rides the same engine.
+        bridge.SetSyncEngine(engine)
+        // S15: the bridge's Lane B consult (local-first reads).
+        bridge.SetLocalAPI(localAPI)
+        // S16 (decision 60 — the tracker re-base): every local write enqueues
+        // outbox work — the hibana:outbox event tells the badge overlay (the
+        // count + the line + the per-card badges) to repaint from the queue.
+        localAPI.SetOnWrite(func() {
+                if c, ok := appCtxVal.Load().(context.Context); ok {
+                        wailsruntime.EventsEmit(c, "hibana:outbox")
+                }
+        })
+        bridge.SetSyncRun(func(ctx context.Context, emit sync.Emit) (sync.RoundOutcome, error) {
+                out, err := engine.SyncRound(ctx, emit)
+                if out.Code == sync.OutcomeSession {
+                        bridge.NotifyAuthLost("sync-session")
+                }
+                return out, err
+        })
+        bridge.SetOnLogin(func(u *api.MeUser) {
+                log.Printf("hibana: signed in as %s — pulling boards", u.Email)
+                // S15: the mirror's account identity (the Lane B scoping
+                // key). The round's chrome refresh re-stamps it on every
+                // sync; this is the instant, pre-first-pull write.
+                if u != nil && u.ID != "" {
+                        if err := mirror.SetMirrorUserID(context.Background(), u.ID); err != nil {
+                                log.Printf("hibana: mirror identity stamp: %v", err)
+                        }
+                }
+                go func() {
+                        pulls, errs := engine.PullAll(syncCtx)
+                        for _, e := range errs {
+                                log.Printf("hibana sync: %v", e)
+                        }
+                        // S19: the login round's chrome capture — the me cache is
+                        // the Lane B render ctx's lang/tz source (the To-do family's
+                        // reads gate on it). SyncRound captures the trio on every
+                        // manual round; the login's own pull now does too (the
+                        // pre-S19 gap: the cache stayed empty until the first manual
+                        // Sync — the To-do page offline right after login answered
+                        // the server's 503 instead of the mirror).
+                        if err := engine.RefreshChrome(syncCtx); err != nil {
+                                log.Printf("hibana sync: chrome refresh: %v", err)
+                        }
+                        // S16 (RECON §17.5): the post-login pull rides the DELTA cadence
+                        // (PullAll — tombstones + conflicts are the drain's world); the
+                        // logged count is the ROWS that moved (the wording contract).
+                        rows := 0
+                        for _, p := range pulls {
+                                rows += p.Upserted + p.Deleted
+                                if p.Fallback {
+                                        rows += p.FallbackBoards
+                                }
+                        }
+                        log.Printf("hibana sync: post-login pull done (rows pulled: %d)", rows)
+                }()
+        })
+        bridge.SetOnAuthLost(func(reason string) {
+                log.Printf("hibana: session lost (%s) — reopening the login card", reason)
+                if c, ok := appCtxVal.Load().(context.Context); ok {
+                        wailsruntime.EventsEmit(c, "hibana:auth-required", reason)
+                }
+        })
+        // THE SIGN-OUT PATH (v0.1.9 — the owner ask: "option of logout and
+        // enter with a new account"): the toolbar's Log out button → the
+        // confirm dialog → ui.Logout, which calls this hook after the cookie,
+        // the session file and the ETag cache are already gone. The wipe
+        // clears the mirror's account-scoped rows + the pull cursors; the
+        // DEVICE-scope rows survive a sign-out (the light/dark theme and the
+        // close-to-tray preference are machine settings, not account data).
+        bridge.SetOnLogout(func() error {
+                return mirror.ResetAccount(context.Background(), ui.ThemeMetaKey, tray.MetaKey)
+        })
+        // The outbox's 401 rule (§10): re-auth (the card), then retry the op
+        // once when the user signs back in.
+        engine.SetRelogin(func(ctx context.Context) error {
+                bridge.NotifyAuthLost("outbox-401")
+                return bridge.AwaitRelogin(ctx)
+        })
 
-	// The first sync-loop milestone: pull on startup, then every 5 minutes
-	// (the on-focus + manual triggers join with the M2 shell events). The
-	// outbox drain rides the same tick — FIFO, one in-flight, §10.
-	go syncLoop(syncCtx, engine, bridge)
+        // The first sync-loop milestone: pull on startup, then every 5 minutes
+        // (the on-focus + manual triggers join with the M2 shell events). The
+        // outbox drain rides the same tick — FIFO, one in-flight, §10.
+        go syncLoop(syncCtx, engine, bridge)
 
-	// THE F1 LOOPBACK SERVER (S08 — Fallback F1, G1's decision 30, the
-	// mount per D32): a REAL HTTP server on 127.0.0.1:<random free port>
-	// requiring the per-launch random path token on every request. The
-	// router (below) hands the WebView off to it for gateway pages; from
-	// that hop the streamed download the pinned wails v2.17.0 writer could
-	// never deliver (RECON §9.2) is delivered by construction, and every
-	// response the WebView sees carries the 304/cache translation
-	// (decision 31). A failed bind degrades to S07's asset-chain proxying
-	// (Loopback stays nil) — the honest degraded mode, logged loudly.
-	lb, lbErr := loopback.Listen()
-	if lbErr != nil {
-		log.Printf("hibana: F1 loopback DISABLED (degraded: gateway pages proxy through the wails asset chain): %v", lbErr)
-		lb = nil
-	}
-	var loopbackURL *url.URL
-	if lb != nil {
-		loopbackURL, err = url.Parse(lb.BaseURL())
-		if err != nil {
-			log.Fatalf("hibana: loopback base URL: %v", err)
-		}
-	}
+        // THE F1 LOOPBACK SERVER (S08 — Fallback F1, G1's decision 30, the
+        // mount per D32): a REAL HTTP server on 127.0.0.1:<random free port>
+        // requiring the per-launch random path token on every request. The
+        // router (below) hands the WebView off to it for gateway pages; from
+        // that hop the streamed download the pinned wails v2.17.0 writer could
+        // never deliver (RECON §9.2) is delivered by construction, and every
+        // response the WebView sees carries the 304/cache translation
+        // (decision 31). A failed bind degrades to S07's asset-chain proxying
+        // (Loopback stays nil) — the honest degraded mode, logged loudly.
+        lb, lbErr := loopback.Listen()
+        if lbErr != nil {
+                log.Printf("hibana: F1 loopback DISABLED (degraded: gateway pages proxy through the wails asset chain): %v", lbErr)
+                lb = nil
+        }
+        var loopbackURL *url.URL
+        if lb != nil {
+                loopbackURL, err = url.Parse(lb.BaseURL())
+                if err != nil {
+                        log.Fatalf("hibana: loopback base URL: %v", err)
+                }
+        }
 
-	// THE ROUTER (spec §6.2; S07's mount + S08's F1 handoff + gateway
-	// core): the one http.Handler every non-island request falls into —
-	// Lane B (the local API registry, empty until S15), Lane C (the online
-	// API passthrough) and Lane D (the gateway — at the asset chain it
-	// hands off to the loopback; at the loopback it serves through the
-	// sign-in gate, the blocklist and the proxy's S08 rules), all over the
-	// SHARED client (one session, two transports: the bridge and the HTTP
-	// path must agree). The stamping inputs ride the live bridge prefs;
-	// /__signin rides the bridge's FULL login ritual (the jar, session.bin,
-	// the authed state, the sync engine — not a bare cookie capture).
-	// S09 adds the two gateway-completeness seams: Save (the Save-as flow
-	// behind the proxy's attachment interception) and OpenURL (the
-	// system-browser open behind /__extopen).
-	routerOpts := router.Options{
-		Client:   client,
-		Local:    localAPI,
-		Loopback: loopbackURL,
-		Prefs: func() (string, string) {
-			return bridge.ThemePref(), bridge.LanguagePref()
-		},
-		Login: func(ctx context.Context, login, password string) (bool, string) {
-			res, lerr := bridge.Login(login, password)
-			if lerr != nil {
-				return false, lerr.Error()
-			}
-			return res.OK, res.Message
-		},
-		Save:    saveAttachment,
-		OpenURL: openExternalURL,
-	}
-	routerHandler, err := router.New(routerOpts)
-	if err != nil {
-		log.Fatalf("hibana: %v", err)
-	}
+        // THE ROUTER (spec §6.2; S07's mount + S08's F1 handoff + gateway
+        // core): the one http.Handler every non-island request falls into —
+        // Lane B (the local API registry, empty until S15), Lane C (the online
+        // API passthrough) and Lane D (the gateway — at the asset chain it
+        // hands off to the loopback; at the loopback it serves through the
+        // sign-in gate, the blocklist and the proxy's S08 rules), all over the
+        // SHARED client (one session, two transports: the bridge and the HTTP
+        // path must agree). The stamping inputs ride the live bridge prefs;
+        // /__signin rides the bridge's FULL login ritual (the jar, session.bin,
+        // the authed state, the sync engine — not a bare cookie capture).
+        // S09 adds the two gateway-completeness seams: Save (the Save-as flow
+        // behind the proxy's attachment interception) and OpenURL (the
+        // system-browser open behind /__extopen).
+        routerOpts := router.Options{
+                Client:   client,
+                Local:    localAPI,
+                Loopback: loopbackURL,
+                Prefs: func() (string, string) {
+                        return bridge.ThemePref(), bridge.LanguagePref()
+                },
+                Login: func(ctx context.Context, login, password string) (bool, string) {
+                        res, lerr := bridge.Login(login, password)
+                        if lerr != nil {
+                                return false, lerr.Error()
+                        }
+                        return res.OK, res.Message
+                },
+                Save:    saveAttachment,
+                OpenURL: openExternalURL,
+        }
+        routerHandler, err := router.New(routerOpts)
+        if err != nil {
+                log.Fatalf("hibana: %v", err)
+        }
 
-	// Mount + start the loopback: the SAME router instance serves it (the
-	// island FS powers the redirect-back — the island never renders at the
-	// loopback origin, the S249 bridge lesson). The TOKEN is never logged;
-	// the ADDRESS is (the CI smoke parses it for its token-less 404 probe).
-	if lb != nil {
-		lb.Mount(assets, routerHandler)
-		if serr := lb.Start(); serr != nil {
-			log.Printf("hibana: F1 loopback failed to start (degraded): %v", serr)
-			lb = nil
-		} else {
-			log.Printf("hibana: F1 loopback listening on %s", lb.Addr())
-		}
-	}
+        // THE S27 GLOBAL HOTKEYS + THE CAPTURE WINDOW (spec §10.1): declared
+        // before the loopback mount — the S28 smoke wrapper reads the manager
+        // at REQUEST time through the getter (the wiring below fills them).
+        var captureShell capture.Shell
+        var hotkeyMgr *hotkeys.Manager
+        var hotkeyBackend interface{ Stop() }
 
-	// THE S27 GLOBAL HOTKEYS + THE CAPTURE WINDOW (spec §10.1): the
-	// RegisterHotKey wrapper (internal/hotkeys — RegisterHotKey ONLY,
-	// never a keyboard hook) + the native capture window
-	// (internal/capture — its own frameless always-on-top shell riding
-	// the go-webview2 stack, loading the router's /__capture page from
-	// the F1 loopback origin; every save writes through the local API
-	// like every other page). THE DEGRADED-MODE HONESTY: without the
-	// loopback there is no capture page to load (the capture window
-	// cannot ride the wails.localhost origin — a second WebView2
-	// controller has no wails virtual host), so the hotkeys are NOT
-	// registered at all and the reason is logged — a silent dead
-	// hotkey would break the never-silent law's own spirit.
-	var captureShell capture.Shell
-	var hotkeyMgr *hotkeys.Manager
-	var hotkeyBackend interface{ Stop() }
-	if lb != nil {
-		loadCapSize := func() capture.Size {
-			v, ok, err := mirror.GetMeta(ctx0, capture.SizeKey)
-			if err != nil {
-				return capture.DefaultSize()
-			}
-			return capture.ParseSizeMeta(v, ok)
-		}
-		saveCapSize := func(s capture.Size) {
-			if err := mirror.SetMeta(context.Background(), capture.SizeKey, capture.SizeMeta(s)); err != nil {
-				log.Printf("hibana: capture window size not saved: %v", err)
-			}
-		}
-		captureShell = capture.NewShell(lb.BaseURL(), filepath.Join(dataDir, "capture-webview"), loadCapSize, saveCapSize)
-		if captureShell != nil {
-			go func() {
-				if err := captureShell.Run(); err != nil {
-					log.Printf("hibana: capture window unavailable (%v) — the hotkeys open nothing", err)
-				}
-			}()
-		}
-		hkBackend := hotkeys.NewBackend()
-		hotkeyBackend = hkBackend
-		go func() {
-			if err := hkBackend.Run(); err != nil {
-				log.Printf("hibana: hotkey loop: %v", err)
-			}
-		}()
-		// THE S28 PERSISTED COMBOS (the settings round-trip's boot
-		// half): the meta rows the sheet's Hotkeys section writes
-		// (hotkeys.quick_capture / hotkeys.sticky_note — the
-		// canonical string form). BootSet's own law: a corrupt row
-		// falls to the S13 default, never a dead boot.
-		hkQuick, hkQuickOK, hkQuickErr := mirror.GetMeta(ctx0, hotkeys.MetaQuickCapture)
-		if hkQuickErr != nil {
-			hkQuick, hkQuickOK = "", false
-		}
-		hkSticky, hkStickyOK, hkStickyErr := mirror.GetMeta(ctx0, hotkeys.MetaStickyNote)
-		if hkStickyErr != nil {
-			hkSticky, hkStickyOK = "", false
-		}
-		if hkQuickOK {
-			if _, err := hotkeys.ParseCombo(hkQuick); err != nil {
-				log.Printf("hibana: stored quick-capture combo %q unparsable (%v) — the default registers", hkQuick, err)
-			}
-		}
-		if hkStickyOK {
-			if _, err := hotkeys.ParseCombo(hkSticky); err != nil {
-				log.Printf("hibana: stored sticky-note combo %q unparsable (%v) — the default registers", hkSticky, err)
-			}
-		}
-		bootSet := hotkeys.BootSet(hkQuick, hkSticky)
-		hotkeyMgr = hotkeys.New(hkBackend, func(a hotkeys.Action) {
-			if captureShell == nil {
-				return
-			}
-			switch a {
-			case hotkeys.ActionQuickCapture:
-				captureShell.Open(capture.TargetIdea, capture.KindNote)
-			case hotkeys.ActionStickyNote:
-				captureShell.Open(capture.TargetSticky, capture.KindNote)
-			}
-		}, func(e *hotkeys.RegistrationError) {
-			log.Printf("hibana: hotkey: %s", e.Plain())
-		})
-		if err := hotkeyMgr.Start(bootSet); err != nil {
-			log.Printf("hibana: hotkey registration failed — %s", err)
-		} else {
-			log.Printf("hibana: global hotkeys active (quick capture %s, sticky note %s)", bootSet[0].Combo, bootSet[1].Combo)
-		}
-		// THE S28 SETTINGS WIRING: the sheet's Hotkeys section rides
-		// the LIVE manager (the state/edit/reset rounds + the
-		// never-silent report) and the capture open seam (the Test
-		// button — the same Open the hotkey dispatch rides). The
-		// persist hook writes the meta rows BootSet reads above
-		// ("" = the reset's clear back to the default).
-		bridge.SetHotkeys(hotkeyMgr, func(tg capture.Target, k capture.Kind) {
-			if captureShell != nil {
-				captureShell.Open(tg, k)
-			}
-		}, func(action, combo string) error {
-			key := hotkeys.MetaQuickCapture
-			if action == hotkeys.ActionStickyNote.String() {
-				key = hotkeys.MetaStickyNote
-			}
-			return mirror.SetMeta(context.Background(), key, combo)
-		})
-	} else {
-		log.Printf("hibana: global hotkeys NOT registered — the F1 loopback is down, the capture window has no page to load")
-	}
+        // Mount + start the loopback: the SAME router instance serves it (the
+        // island FS powers the redirect-back — the island never renders at the
+        // loopback origin, the S249 bridge lesson). The TOKEN is never logged;
+        // the ADDRESS is (the CI smoke parses it for its token-less 404 probe).
+        //
+        // THE S28 SMOKE WRAPPER (the HIBANA_SMOKE family's law — CI-only,
+        // never set in a normal boot): HIBANA_SMOKE_HOTKEYS=1 mounts the two
+        // test routes (fire-hotkey + window-state) around the router, and
+        // HIBANA_SMOKE_CAPTURE_DRIVER injects the capture smoke's driver
+        // into the /__capture page (smoke_hooks.go owns the grammar; the
+        // windows build lane sets both for the capture smoke).
+        if lb != nil {
+                mounted := http.Handler(routerHandler)
+                if smokeEnabled() {
+                        log.Printf("hibana: SMOKE routes mounted (HIBANA_SMOKE_HOTKEYS — the CI-only real-window arm)")
+                        mounted = smokeRoutes(smokeCaptureInject(mounted), func() *hotkeys.Manager { return hotkeyMgr })
+                }
+                lb.Mount(assets, mounted)
+                if serr := lb.Start(); serr != nil {
+                        log.Printf("hibana: F1 loopback failed to start (degraded): %v", serr)
+                        lb = nil
+                } else {
+                        log.Printf("hibana: F1 loopback listening on %s", lb.Addr())
+                }
+        }
 
-	// THE AUTO-UPDATE ROUND (v0.1.14 — the owner ask: "Add an auto update for
-	// the app. when the new version releases in the github, app syncs with
-	// the internet and github, and if new version, whether portable or
-	// installer released, show a button for update. it must update from
-	// github and replace without losing data or needing user to re login."):
-	// the shell owns the Updater — ONE repo, the -X stamped Version, the data
-	// dir for staging (the never-mix rule keeps the session + mirror off the
-	// replace path, so the restarted exe boots straight back into the board).
-	// The check rides the loop below (startup + every 2h); the apply rides
-	// the bridge's ApplyUpdate — every phase honest, verified against the
-	// release's own checksums.txt before the swap.
-	updater := &update.Updater{
-		Repo:    "assadigit/hibana-desktop",
-		Current: Version,
-		DataDir: dataDir,
-	}
-	// THE GITHUB CREDENTIALS (v0.1.18 — the owner ask: "hibana desktop
-	// might be a private repo so in setting, add a github credentials so
-	// it can connect to the private repo"): the settings sheet's
-	// GitHub-access row rides the SAME data dir + repo the Updater owns
-	// (one token file, one truth — the rounds read it fresh on every
-	// check, so a token saved mid-session is live on the next round).
-	// The repo is public today and anonymous stays the default; the token
-	// covers the private flip + the 60/hr → 5000/hr rate budget.
-	bridge.SetGithubTokenStore(&update.TokenStore{
-		DataDir: dataDir,
-		Repo:    "assadigit/hibana-desktop",
-	})
-	bridge.SetUpdateCheck(func(ctx context.Context) (update.CheckResult, error) {
-		return updater.Check(ctx)
-	})
-	bridge.SetUpdateEmit(func(name string, payload map[string]any) {
-		if c, ok := appCtxVal.Load().(context.Context); ok {
-			wailsruntime.EventsEmit(c, name, payload)
-		}
-	})
-	// THE MANUAL-FALLBACK OPEN (v0.1.19 — the owner ask: "auto-open release
-	// page when an apply fails"): the bridge's openReleasePage reflex rides
-	// the Wails browser open over the same appCtx the emit/quit relays use.
-	// Every FAILED apply verdict — a download that died, a checksum refusal,
-	// a machine with no shell interpreter for the swap helper — opens the
-	// release's human page in the default browser, so the round always has
-	// a human exit even where the automatic one cannot finish. busy and
-	// no-update are not failures and open nothing.
-	bridge.SetUpdateOpenURL(func(url string) {
-		if c, ok := appCtxVal.Load().(context.Context); ok {
-			wailsruntime.BrowserOpenURL(c, url)
-		}
-	})
-	// THE SETTINGS ROUND (the settings page plan, §2.2): the language
-	// write's event relay — SetLanguage's 2xx path emits hibana:lang
-	// {lang} so the live surfaces (the settings sheet's segmented control,
-	// any future tray surface) follow a language change without a reload.
-	// Serve-time, the document's own <html lang dir> stamping rides the
-	// same live a.me the binding un-stales (InjectShellState →
-	// LanguagePref), so the post-flip reload paints the new language at
-	// the FIRST frame — no EN/LTR flash, ever.
-	bridge.SetLanguageEmit(func(name string, payload map[string]any) {
-		if c, ok := appCtxVal.Load().(context.Context); ok {
-			wailsruntime.EventsEmit(c, name, payload)
-		}
-	})
-	bridge.SetUpdateApply(func(ctx context.Context, progress func(update.Progress)) (update.ApplyResult, error) {
-		// THE PREPARE — download + the checksums chain (the asset AND, for
-		// the zip, the hibana.exe entry inside it). A failure resolves as a
-		// verdict for the modal's red panel; nothing was applied.
-		assetPath, kind, err := updater.Prepare(ctx, progress)
-		if err != nil {
-			return update.ApplyResult{Message: err.Error()}, nil
-		}
-		// THE APPLY — the detached helper is spawned (apply_windows.go);
-		// it waits for THIS process to exit, swaps the exe, relaunches it.
-		if err := updater.Apply(assetPath, kind); err != nil {
-			return update.ApplyResult{Message: err.Error()}, nil
-		}
-		// THE RESTART — the modal paints "restarting…" on this {ok:true}
-		// resolve; the quit lands a beat later so the message is on screen
-		// when the window goes. quitRequested bypasses the close-to-tray
-		// contract (an update restart must QUIT, never hide — the helper
-		// would wait forever on a hidden-but-alive process).
-		go func() {
-			time.Sleep(1500 * time.Millisecond)
-			log.Printf("hibana: update to %s staged + helper spawned — restarting", updater.LastVersion)
-			quitRequested.Store(true)
-			if c, ok := appCtxVal.Load().(context.Context); ok {
-				wailsruntime.Quit(c)
-			}
-		}()
-		return update.ApplyResult{OK: true}, nil
-	})
-	go updateLoop(ctx0, bridge)
+        // THE S27 GLOBAL HOTKEYS + THE CAPTURE WINDOW (spec §10.1): the
+        // RegisterHotKey wrapper (internal/hotkeys — RegisterHotKey ONLY,
+        // never a keyboard hook) + the native capture window
+        // (internal/capture — its own frameless always-on-top shell riding
+        // the go-webview2 stack, loading the router's /__capture page from
+        // the F1 loopback origin; every save writes through the local API
+        // like every other page). THE DEGRADED-MODE HONESTY: without the
+        // loopback there is no capture page to load (the capture window
+        // cannot ride the wails.localhost origin — a second WebView2
+        // controller has no wails virtual host), so the hotkeys are NOT
+        // registered at all and the reason is logged — a silent dead
+        // hotkey would break the never-silent law's own spirit.
+        // (The vars are declared above the mount — the smoke wrapper's
+        // getter reads them at request time.)
+        if lb != nil {
+                loadCapSize := func() capture.Size {
+                        v, ok, err := mirror.GetMeta(ctx0, capture.SizeKey)
+                        if err != nil {
+                                return capture.DefaultSize()
+                        }
+                        return capture.ParseSizeMeta(v, ok)
+                }
+                saveCapSize := func(s capture.Size) {
+                        if err := mirror.SetMeta(context.Background(), capture.SizeKey, capture.SizeMeta(s)); err != nil {
+                                log.Printf("hibana: capture window size not saved: %v", err)
+                        }
+                }
+                captureShell = capture.NewShell(lb.BaseURL(), filepath.Join(dataDir, "capture-webview"), loadCapSize, saveCapSize)
+                if captureShell != nil {
+                        go func() {
+                                if err := captureShell.Run(); err != nil {
+                                        log.Printf("hibana: capture window unavailable (%v) — the hotkeys open nothing", err)
+                                }
+                        }()
+                }
+                hkBackend := hotkeys.NewBackend()
+                hotkeyBackend = hkBackend
+                go func() {
+                        if err := hkBackend.Run(); err != nil {
+                                log.Printf("hibana: hotkey loop: %v", err)
+                        }
+                }()
+                // THE S28 PERSISTED COMBOS (the settings round-trip's boot
+                // half): the meta rows the sheet's Hotkeys section writes
+                // (hotkeys.quick_capture / hotkeys.sticky_note — the
+                // canonical string form). BootSet's own law: a corrupt row
+                // falls to the S13 default, never a dead boot.
+                hkQuick, hkQuickOK, hkQuickErr := mirror.GetMeta(ctx0, hotkeys.MetaQuickCapture)
+                if hkQuickErr != nil {
+                        hkQuick, hkQuickOK = "", false
+                }
+                hkSticky, hkStickyOK, hkStickyErr := mirror.GetMeta(ctx0, hotkeys.MetaStickyNote)
+                if hkStickyErr != nil {
+                        hkSticky, hkStickyOK = "", false
+                }
+                if hkQuickOK {
+                        if _, err := hotkeys.ParseCombo(hkQuick); err != nil {
+                                log.Printf("hibana: stored quick-capture combo %q unparsable (%v) — the default registers", hkQuick, err)
+                        }
+                }
+                if hkStickyOK {
+                        if _, err := hotkeys.ParseCombo(hkSticky); err != nil {
+                                log.Printf("hibana: stored sticky-note combo %q unparsable (%v) — the default registers", hkSticky, err)
+                        }
+                }
+                bootSet := hotkeys.BootSet(hkQuick, hkSticky)
+                hotkeyMgr = hotkeys.New(hkBackend, func(a hotkeys.Action) {
+                        if captureShell == nil {
+                                return
+                        }
+                        switch a {
+                        case hotkeys.ActionQuickCapture:
+                                captureShell.Open(capture.TargetIdea, capture.KindNote)
+                        case hotkeys.ActionStickyNote:
+                                captureShell.Open(capture.TargetSticky, capture.KindNote)
+                        }
+                }, func(e *hotkeys.RegistrationError) {
+                        log.Printf("hibana: hotkey: %s", e.Plain())
+                })
+                if err := hotkeyMgr.Start(bootSet); err != nil {
+                        log.Printf("hibana: hotkey registration failed — %s", err)
+                } else {
+                        log.Printf("hibana: global hotkeys active (quick capture %s, sticky note %s)", bootSet[0].Combo, bootSet[1].Combo)
+                }
+                // THE S28 SETTINGS WIRING: the sheet's Hotkeys section rides
+                // the LIVE manager (the state/edit/reset rounds + the
+                // never-silent report) and the capture open seam (the Test
+                // button — the same Open the hotkey dispatch rides). The
+                // persist hook writes the meta rows BootSet reads above
+                // ("" = the reset's clear back to the default).
+                bridge.SetHotkeys(hotkeyMgr, func(tg capture.Target, k capture.Kind) {
+                        if captureShell != nil {
+                                captureShell.Open(tg, k)
+                        }
+                }, func(action, combo string) error {
+                        key := hotkeys.MetaQuickCapture
+                        if action == hotkeys.ActionStickyNote.String() {
+                                key = hotkeys.MetaStickyNote
+                        }
+                        return mirror.SetMeta(context.Background(), key, combo)
+                })
+        } else {
+                log.Printf("hibana: global hotkeys NOT registered — the F1 loopback is down, the capture window has no page to load")
+        }
 
-	// The S214 tray — the "minimize to taskbar" option: the Hibana icon
-	// sits in the notification area the whole session; left-click
-	// restores, right-click offers Open / the close-to-tray toggle / Quit.
-	// The preference rides the mirror's meta table (default ON). A failed
-	// tray is survivable but then the X must QUIT — otherwise a hidden
-	// window with no icon to bring it back would strand the app.
-	if v, ok, err := mirror.GetMeta(ctx0, tray.MetaKey); err != nil {
-		log.Printf("hibana: tray preference read: %v (defaulting on)", err)
-	} else {
-		hideOnClose.Store(tray.HideOnCloseFromMeta(v, ok))
-	}
-	startWithWin := &atomic.Bool{}
-	startWithWin.Store(startWithWindows)
-	go func() {
-		err := tray.Run(tray.Config{
-			Icon:      trayIconICO,
-			Tooltip:   "Hibana Kanban — running",
-			IsOn:      hideOnClose.Load,
-			OnShow:    showWindow,
-			ThemePref: bridge.ThemePref,
-			OnTheme: func(pref string) {
-				// The tray's Theme submenu rides the SAME SetTheme path —
-				// validate + persist + emit; a garbage id can never land here
-				// (commandThemePref is a pure allow-list map), and a rejected
-				// flip logs — the live look is never left dangling.
-				if _, err := bridge.SetTheme(pref); err != nil {
-					log.Printf("hibana: tray theme %q rejected: %v", pref, err)
-				}
-			},
-			OnToggle: func(on bool) {
-				hideOnClose.Store(on)
-				v := "0"
-				if on {
-					v = "1"
-				}
-				if err := mirror.SetMeta(context.Background(), tray.MetaKey, v); err != nil {
-					log.Printf("hibana: persisting hide-on-close=%v failed: %v", on, err)
-				}
-				state := "off — close button quits"
-				if on {
-					state = "on — close button hides to the tray"
-				}
-				log.Printf("hibana: hide-on-close %s", state)
-			},
-			StartupIsOn: startWithWin.Load,
-			OnStartup: func(on bool) {
-				// THE QUICK-ACCESS TOGGLE (the owner's taskbar
-				// ask): persist + write/remove the Startup
-				// .lnk. The shortcut write is the slow half —
-				// it runs on the tray's thread, but it is a
-				// one-shot user click, never a boot path.
-				v := "0"
-				if on {
-					v = "1"
-				}
-				if err := mirror.SetMeta(context.Background(), startupMetaKey, v); err != nil {
-					log.Printf("hibana: persisting start-with-Windows=%v failed: %v", on, err)
-				}
-				startWithWin.Store(on)
-				if exeErr == nil {
-					if err := quickaccess.SetStartup(on, exePath, dataDir); err != nil {
-						log.Printf("hibana: writing the start-with-Windows shortcut failed: %v", err)
-					}
-				}
-				state := "off — launch Hibana from the Start Menu"
-				if on {
-					state = "on — Hibana starts to the tray with Windows"
-				}
-				log.Printf("hibana: start with Windows %s", state)
-			},
-			OnQuit: func() {
-				quitRequested.Store(true) // OnBeforeClose must let the real exit through
-				if c, ok := appCtxVal.Load().(context.Context); ok {
-					wailsruntime.Quit(c)
-				}
-			},
-		})
-		if err != nil {
-			log.Printf("hibana: tray unavailable (%v) — close button quits", err)
-			hideOnClose.Store(false) // NEVER strand a hidden window behind a dead tray
-		}
-	}()
+        // THE AUTO-UPDATE ROUND (v0.1.14 — the owner ask: "Add an auto update for
+        // the app. when the new version releases in the github, app syncs with
+        // the internet and github, and if new version, whether portable or
+        // installer released, show a button for update. it must update from
+        // github and replace without losing data or needing user to re login."):
+        // the shell owns the Updater — ONE repo, the -X stamped Version, the data
+        // dir for staging (the never-mix rule keeps the session + mirror off the
+        // replace path, so the restarted exe boots straight back into the board).
+        // The check rides the loop below (startup + every 2h); the apply rides
+        // the bridge's ApplyUpdate — every phase honest, verified against the
+        // release's own checksums.txt before the swap.
+        updater := &update.Updater{
+                Repo:    "assadigit/hibana-desktop",
+                Current: Version,
+                DataDir: dataDir,
+        }
+        // THE GITHUB CREDENTIALS (v0.1.18 — the owner ask: "hibana desktop
+        // might be a private repo so in setting, add a github credentials so
+        // it can connect to the private repo"): the settings sheet's
+        // GitHub-access row rides the SAME data dir + repo the Updater owns
+        // (one token file, one truth — the rounds read it fresh on every
+        // check, so a token saved mid-session is live on the next round).
+        // The repo is public today and anonymous stays the default; the token
+        // covers the private flip + the 60/hr → 5000/hr rate budget.
+        bridge.SetGithubTokenStore(&update.TokenStore{
+                DataDir: dataDir,
+                Repo:    "assadigit/hibana-desktop",
+        })
+        bridge.SetUpdateCheck(func(ctx context.Context) (update.CheckResult, error) {
+                return updater.Check(ctx)
+        })
+        bridge.SetUpdateEmit(func(name string, payload map[string]any) {
+                if c, ok := appCtxVal.Load().(context.Context); ok {
+                        wailsruntime.EventsEmit(c, name, payload)
+                }
+        })
+        // THE MANUAL-FALLBACK OPEN (v0.1.19 — the owner ask: "auto-open release
+        // page when an apply fails"): the bridge's openReleasePage reflex rides
+        // the Wails browser open over the same appCtx the emit/quit relays use.
+        // Every FAILED apply verdict — a download that died, a checksum refusal,
+        // a machine with no shell interpreter for the swap helper — opens the
+        // release's human page in the default browser, so the round always has
+        // a human exit even where the automatic one cannot finish. busy and
+        // no-update are not failures and open nothing.
+        bridge.SetUpdateOpenURL(func(url string) {
+                if c, ok := appCtxVal.Load().(context.Context); ok {
+                        wailsruntime.BrowserOpenURL(c, url)
+                }
+        })
+        // THE SETTINGS ROUND (the settings page plan, §2.2): the language
+        // write's event relay — SetLanguage's 2xx path emits hibana:lang
+        // {lang} so the live surfaces (the settings sheet's segmented control,
+        // any future tray surface) follow a language change without a reload.
+        // Serve-time, the document's own <html lang dir> stamping rides the
+        // same live a.me the binding un-stales (InjectShellState →
+        // LanguagePref), so the post-flip reload paints the new language at
+        // the FIRST frame — no EN/LTR flash, ever.
+        bridge.SetLanguageEmit(func(name string, payload map[string]any) {
+                if c, ok := appCtxVal.Load().(context.Context); ok {
+                        wailsruntime.EventsEmit(c, name, payload)
+                }
+        })
+        bridge.SetUpdateApply(func(ctx context.Context, progress func(update.Progress)) (update.ApplyResult, error) {
+                // THE PREPARE — download + the checksums chain (the asset AND, for
+                // the zip, the hibana.exe entry inside it). A failure resolves as a
+                // verdict for the modal's red panel; nothing was applied.
+                assetPath, kind, err := updater.Prepare(ctx, progress)
+                if err != nil {
+                        return update.ApplyResult{Message: err.Error()}, nil
+                }
+                // THE APPLY — the detached helper is spawned (apply_windows.go);
+                // it waits for THIS process to exit, swaps the exe, relaunches it.
+                if err := updater.Apply(assetPath, kind); err != nil {
+                        return update.ApplyResult{Message: err.Error()}, nil
+                }
+                // THE RESTART — the modal paints "restarting…" on this {ok:true}
+                // resolve; the quit lands a beat later so the message is on screen
+                // when the window goes. quitRequested bypasses the close-to-tray
+                // contract (an update restart must QUIT, never hide — the helper
+                // would wait forever on a hidden-but-alive process).
+                go func() {
+                        time.Sleep(1500 * time.Millisecond)
+                        log.Printf("hibana: update to %s staged + helper spawned — restarting", updater.LastVersion)
+                        quitRequested.Store(true)
+                        if c, ok := appCtxVal.Load().(context.Context); ok {
+                                wailsruntime.Quit(c)
+                        }
+                }()
+                return update.ApplyResult{OK: true}, nil
+        })
+        go updateLoop(ctx0, bridge)
 
-	err = wails.Run(&options.App{
-		Title:     "Hibana Kanban",
-		Width:     1600,
-		Height:    900,
-		MinWidth:  1100, // the board's 5-column grid breakpoint (UI-UX §2)
-		MinHeight: 720,
-		// THE QUICK-ACCESS BOOT (the owner's taskbar ask): a boot
-		// from the Startup shortcut starts HIDDEN — the tray icon is
-		// the visible presence (left-click reopens the board), the
-		// same tray-first contract the close-to-tray round ships;
-		// every manual launch shows the window as always.
-		StartHidden: bootHidden,
-		// S09 — THE FILE-DROP ENABLER (spec §6.4's file-inputs/drag-drop
-		// paragraph, RECON §3.1): EnableFileDrop turns on wails' own
-		// drag-and-drop pipeline — absolute dropped-file paths arrive
-		// Go-side through runtime.OnFileDrop (wired in OnStartup) on
-		// every page carrying the wails runtime (the island — the
-		// loopback-origin gateway pages cannot use it: the wails
-		// web-message gate origin-checks the sender, and widening
-		// BindingsAllowedOrigins to the loopback would hand the
-		// server's page JS direct bridge/IPC access — the F1 trust
-		// wall stays, decision 37). DisableWebViewDrop stays FALSE —
-		// true calls WebView2's AllowExternalDrag(false), which would
-		// kill the web app's OWN drop zones (they read
-		// dataTransfer.files natively and must keep working).
-		DragAndDrop: &options.DragAndDrop{
-			EnableFileDrop: true,
-		},
-		// The boot frame paints the RESOLVED look (#141413 dark /
-		// #E7E7E7 light — themes.css's own --bg tokens) so a dark-mode
-		// OS never flashes white before the island loads (S216).
-		BackgroundColour: func() *options.RGBA { bg := resolveBootBackground(bootTheme); return &bg }(),
-		OnStartup: func(ctx context.Context) {
-			appCtxVal.Store(ctx)
-			// S09 — the file-drop pipeline's Go half: absolute
-			// paths of files dropped on pages that carry the wails
-			// runtime (the island). Logged + emitted for the
-			// future desktop drop features (S27+'s capture round
-			// may consume them); the gateway pages' own drop
-			// zones ride the native dataTransfer.files path.
-			wailsruntime.OnFileDrop(ctx, func(x, y int, paths []string) {
-				if len(paths) == 0 {
-					return
-				}
-				log.Printf("hibana: file drop at (%d,%d): %d file(s) — %s", x, y, len(paths), strings.Join(paths, "; "))
-			})
-			// S222 — the rounded window edge: the DWM corner pass
-			// in its own goroutine (its retry loop sleeps and must
-			// never stall this callback or the message loop). The
-			// chrome itself needs no call here — the options block
-			// seeded the wails window Theme from bootTheme BEFORE
-			// wails.Run, so the title bar is right at frame one.
-			go applyWindowEdge()
-		},
-		OnShutdown: func(context.Context) {
-			tray.Stop() // NIM_DELETE + quit the tray's message loop
-			// THE S27 SHUTDOWN: unregister the hotkeys and end
-			// the capture window's thread cleanly (both are
-			// idempotent — a quit without them ever running is
-			// a no-op).
-			if hotkeyMgr != nil {
-				hotkeyMgr.Close()
-			}
-			if hotkeyBackend != nil {
-				hotkeyBackend.Stop()
-			}
-			if captureShell != nil {
-				captureShell.Stop()
-			}
-		},
-		// THE G1 SMOKE HOOK (S07, §6.5's CDP-replacement): when
-		// HIBANA_SMOKE_NAV names a path, the FIRST DOM-ready hands the
-		// WebView to the fake upstream's page chain — its driver.js runs
-		// the six scenarios through the REAL asset-server chain. CDP
-		// itself is impossible on the pinned stack: go-webview2 v1.0.22's
-		// webviewloader blanks WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS at
-		// package init (env_create.go:18 preventEnvAndRegistryOverrides —
-		// deliberate: external env/registry overrides must not beat the
-		// COM options), and wails v2.17 exposes no additional-browser-args
-		// option (Meld's workaround rides wails v3's
-		// WindowsOptions.AdditionalBrowserArgs — not ours). Never set in
-		// any normal boot.
-		OnDomReady: func(ctx context.Context) {
-			smokeNavOnce.Do(func() {
-				if v := os.Getenv("HIBANA_SMOKE_NAV"); v != "" {
-					log.Printf("hibana: G1 smoke navigation → %s", v)
-					wailsruntime.WindowExecJS(ctx, "location.assign("+strconv.Quote(v)+")")
-				}
-			})
-			// THE S11 UPDATE-PATH DRIVER HOOK (the seventh CI-only env
-			// hook, the HIBANA_SMOKE_NAV family): the Windows lane's
-			// update-path test (spec §14.5 + §15A S11) injects a driver
-			// script INTO THE ISLAND — the one origin the Wails bridge
-			// (window.go.*) exists on; gateway pages never carry the
-			// bindings (internal/loopback: "gateway pages never call
-			// the bridge"). The driver drives the real Login /
-			// CheckForUpdates / ApplyUpdate bindings against the fake
-			// release server (HIBANA_UPDATE_API); the relaunched exe
-			// inherits the env, the hook re-fires (a fresh process =
-			// a fresh once), and the driver's round 2 reports the new
-			// version + the surviving session. NEVER set in a normal
-			// boot; the island is untouched (an injected <script> tag,
-			// the island's own CSP-free page).
-			smokeUpdateDriverOnce.Do(func() {
-				if v := strings.TrimSpace(os.Getenv("HIBANA_SMOKE_UPDATE_DRIVER")); v != "" {
-					log.Printf("hibana: update-path driver → %s", v)
-					// The bootstrap RETRIES the script load (a first cross-origin
-					// load was observed to silently drop once — S11 run 47578453018:
-					// the hook fired, the driver never ran; the retry is cache-
-					// busted per attempt) and self-verifies: if the driver never
-					// announces itself the bootstrap re-injects, up to 8 attempts.
-					// The driver itself is idempotent (its beaconed map), so a
-					// double-load is a no-op.
-					wailsruntime.WindowExecJS(ctx, "(function(){var a=0;function inj(){var s=document.createElement('script');s.src="+strconv.Quote(v)+"+'?i='+(a++)+'&t='+Date.now();s.onerror=retry();s.onerror=function(){retry()};(document.head||document.documentElement).appendChild(s);}function retry(){if(a<8)setTimeout(inj,800)}inj();setTimeout(function chk(){if(!window.__hibanaUpdateDriverLoaded&&a<8){retry();setTimeout(chk,2000)}},2000);})()")
-				}
-			})
-		},
-		// The close button contract (S214): with the preference ON
-		// (default) the X hides the window to the tray — the app keeps
-		// running, the sync loop keeps pulling; the tray icon (or a
-		// second exe launch) brings it back. The tray's Quit sets
-		// quitRequested so the REAL exit passes. Preference OFF → X
-		// quits. WindowHide here is a plain ShowWindow(SW_HIDE)
-		// syscall (winc), safe to call from this main-thread callback.
-		OnBeforeClose: func(context.Context) bool {
-			if quitRequested.Load() {
-				return false
-			}
-			if !hideOnClose.Load() {
-				return false
-			}
-			log.Printf("hibana: close → tray (hide-on-close on; quit via the tray menu)")
-			if c, ok := appCtxVal.Load().(context.Context); ok {
-				wailsruntime.WindowHide(c)
-			}
-			return true // prevent the quit; the window is gone from the taskbar
-		},
-		SingleInstanceLock: &options.SingleInstanceLock{
-			UniqueId: "hibana-kanban-desktop",
-			OnSecondInstanceLaunch: func(secondInstanceData options.SecondInstanceData) {
-				// Second launch focuses THIS window — even from the tray: the
-				// close-to-tray recovery path when the user forgets the icon.
-				log.Printf("hibana: second instance launched (%v) — showing this one", secondInstanceData.Args)
-				showWindow()
-			},
-		},
-		AssetServer: &assetserver.Options{
-			Assets: assets,
-			// THE S07 MOUNT (spec §6.2, Gate G1): the document lanes
-			// and the media proxy are extracted VERBATIM into
-			// router.LaneA (internal/router/laneA.go — the kanban
-			// alias, the sprint lane, the media proxy, the auth
-			// stamping; the full rationale lives there and in the
-			// git history) so production and the loopback test
-			// server build the IDENTICAL chain — no drift between
-			// what ships and what the tests exercise.
-			//
-			// The ROUTER is the Handler fallback: every non-GET
-			// request and every GET asset MISS (Lane B — the
-			// local API registry, empty until S15; Lane C — the
-			// online API passthrough; Lane D — the gateway) is
-			// dispatched by it. Since the S17b island migration the
-			// island's hibanaFetch rides this path too (a REAL
-			// same-origin fetch — §6.2's own retirement of the
-			// in-process seam).
-			Middleware: func(next http.Handler) http.Handler {
-				return router.LaneA(bridge, next)
-			},
-			Handler: routerHandler,
-		},
-		Bind: []interface{}{bridge},
-		Windows: &windows.Options{
-			WebviewIsTransparent: false,
-			WindowIsTranslucent:  false,
-			// S222 — THE MERGED CHROME, seeded at creation: the
-			// wails window is BORN in the stored look (Theme from
-			// bootTheme — resolved before wails.Run), so the first
-			// frame never wears the OS scheme's bar; live flips
-			// ride applyWindowThemeChrome. 'system' stays
-			// SystemDefault and the wails window follows OS flips
-			// natively (WM_SETTINGCHANGE watcher).
-			Theme: bootWindowTheme(bootTheme),
-			// The island's own tokens as COLORREFs (0x00BBGGRR),
-			// ACTIVE and INACTIVE (wails paints the inactive pair
-			// on focus loss) — dark: --bg #141413 bar, --text
-			// #EDEDEC ink, --line #34322f hairline; inactive bar
-			// --bg-soft #1f1e1c with --muted #9C9C9B ink. light:
-			// --bg #E7E7E7 bar, --text #141414 ink, --line #D4D4D4
-			// hairline; inactive #DEDEDE with the #5C5C5C ink.
-			// (Win11 22000+ paints all of these; Win10 1809+ keeps
-			// the immersive dark/light bar from Theme — the color
-			// attrs no-op harmlessly there.)
-			CustomTheme: &windows.ThemeSettings{
-				DarkModeTitleBar:           0x00131414,
-				DarkModeTitleText:          0x00ececed,
-				DarkModeBorder:             0x002f3234,
-				DarkModeTitleBarInactive:   0x001c1e1f,
-				DarkModeTitleTextInactive:  0x009b9c9c,
-				DarkModeBorderInactive:     0x002f3234,
-				LightModeTitleBar:          0x00e7e7e7,
-				LightModeTitleText:         0x00141414,
-				LightModeBorder:            0x00d4d4d4,
-				LightModeTitleBarInactive:  0x00dedede,
-				LightModeTitleTextInactive: 0x005c5c5c,
-				LightModeBorderInactive:    0x00d4d4d4,
-			},
-		},
-	})
-	if err != nil {
-		log.Fatalf("hibana: wails: %v", err)
-	}
+        // The S214 tray — the "minimize to taskbar" option: the Hibana icon
+        // sits in the notification area the whole session; left-click
+        // restores, right-click offers Open / the close-to-tray toggle / Quit.
+        // The preference rides the mirror's meta table (default ON). A failed
+        // tray is survivable but then the X must QUIT — otherwise a hidden
+        // window with no icon to bring it back would strand the app.
+        if v, ok, err := mirror.GetMeta(ctx0, tray.MetaKey); err != nil {
+                log.Printf("hibana: tray preference read: %v (defaulting on)", err)
+        } else {
+                hideOnClose.Store(tray.HideOnCloseFromMeta(v, ok))
+        }
+        startWithWin := &atomic.Bool{}
+        startWithWin.Store(startWithWindows)
+        go func() {
+                err := tray.Run(tray.Config{
+                        Icon:      trayIconICO,
+                        Tooltip:   "Hibana Kanban — running",
+                        IsOn:      hideOnClose.Load,
+                        OnShow:    showWindow,
+                        ThemePref: bridge.ThemePref,
+                        OnTheme: func(pref string) {
+                                // The tray's Theme submenu rides the SAME SetTheme path —
+                                // validate + persist + emit; a garbage id can never land here
+                                // (commandThemePref is a pure allow-list map), and a rejected
+                                // flip logs — the live look is never left dangling.
+                                if _, err := bridge.SetTheme(pref); err != nil {
+                                        log.Printf("hibana: tray theme %q rejected: %v", pref, err)
+                                }
+                        },
+                        OnToggle: func(on bool) {
+                                hideOnClose.Store(on)
+                                v := "0"
+                                if on {
+                                        v = "1"
+                                }
+                                if err := mirror.SetMeta(context.Background(), tray.MetaKey, v); err != nil {
+                                        log.Printf("hibana: persisting hide-on-close=%v failed: %v", on, err)
+                                }
+                                state := "off — close button quits"
+                                if on {
+                                        state = "on — close button hides to the tray"
+                                }
+                                log.Printf("hibana: hide-on-close %s", state)
+                        },
+                        StartupIsOn: startWithWin.Load,
+                        OnStartup: func(on bool) {
+                                // THE QUICK-ACCESS TOGGLE (the owner's taskbar
+                                // ask): persist + write/remove the Startup
+                                // .lnk. The shortcut write is the slow half —
+                                // it runs on the tray's thread, but it is a
+                                // one-shot user click, never a boot path.
+                                v := "0"
+                                if on {
+                                        v = "1"
+                                }
+                                if err := mirror.SetMeta(context.Background(), startupMetaKey, v); err != nil {
+                                        log.Printf("hibana: persisting start-with-Windows=%v failed: %v", on, err)
+                                }
+                                startWithWin.Store(on)
+                                if exeErr == nil {
+                                        if err := quickaccess.SetStartup(on, exePath, dataDir); err != nil {
+                                                log.Printf("hibana: writing the start-with-Windows shortcut failed: %v", err)
+                                        }
+                                }
+                                state := "off — launch Hibana from the Start Menu"
+                                if on {
+                                        state = "on — Hibana starts to the tray with Windows"
+                                }
+                                log.Printf("hibana: start with Windows %s", state)
+                        },
+                        OnQuit: func() {
+                                quitRequested.Store(true) // OnBeforeClose must let the real exit through
+                                if c, ok := appCtxVal.Load().(context.Context); ok {
+                                        wailsruntime.Quit(c)
+                                }
+                        },
+                })
+                if err != nil {
+                        log.Printf("hibana: tray unavailable (%v) — close button quits", err)
+                        hideOnClose.Store(false) // NEVER strand a hidden window behind a dead tray
+                }
+        }()
+
+        err = wails.Run(&options.App{
+                Title:     "Hibana Kanban",
+                Width:     1600,
+                Height:    900,
+                MinWidth:  1100, // the board's 5-column grid breakpoint (UI-UX §2)
+                MinHeight: 720,
+                // THE QUICK-ACCESS BOOT (the owner's taskbar ask): a boot
+                // from the Startup shortcut starts HIDDEN — the tray icon is
+                // the visible presence (left-click reopens the board), the
+                // same tray-first contract the close-to-tray round ships;
+                // every manual launch shows the window as always.
+                StartHidden: bootHidden,
+                // S09 — THE FILE-DROP ENABLER (spec §6.4's file-inputs/drag-drop
+                // paragraph, RECON §3.1): EnableFileDrop turns on wails' own
+                // drag-and-drop pipeline — absolute dropped-file paths arrive
+                // Go-side through runtime.OnFileDrop (wired in OnStartup) on
+                // every page carrying the wails runtime (the island — the
+                // loopback-origin gateway pages cannot use it: the wails
+                // web-message gate origin-checks the sender, and widening
+                // BindingsAllowedOrigins to the loopback would hand the
+                // server's page JS direct bridge/IPC access — the F1 trust
+                // wall stays, decision 37). DisableWebViewDrop stays FALSE —
+                // true calls WebView2's AllowExternalDrag(false), which would
+                // kill the web app's OWN drop zones (they read
+                // dataTransfer.files natively and must keep working).
+                DragAndDrop: &options.DragAndDrop{
+                        EnableFileDrop: true,
+                },
+                // The boot frame paints the RESOLVED look (#141413 dark /
+                // #E7E7E7 light — themes.css's own --bg tokens) so a dark-mode
+                // OS never flashes white before the island loads (S216).
+                BackgroundColour: func() *options.RGBA { bg := resolveBootBackground(bootTheme); return &bg }(),
+                OnStartup: func(ctx context.Context) {
+                        appCtxVal.Store(ctx)
+                        // S09 — the file-drop pipeline's Go half: absolute
+                        // paths of files dropped on pages that carry the wails
+                        // runtime (the island). Logged + emitted for the
+                        // future desktop drop features (S27+'s capture round
+                        // may consume them); the gateway pages' own drop
+                        // zones ride the native dataTransfer.files path.
+                        wailsruntime.OnFileDrop(ctx, func(x, y int, paths []string) {
+                                if len(paths) == 0 {
+                                        return
+                                }
+                                log.Printf("hibana: file drop at (%d,%d): %d file(s) — %s", x, y, len(paths), strings.Join(paths, "; "))
+                        })
+                        // S222 — the rounded window edge: the DWM corner pass
+                        // in its own goroutine (its retry loop sleeps and must
+                        // never stall this callback or the message loop). The
+                        // chrome itself needs no call here — the options block
+                        // seeded the wails window Theme from bootTheme BEFORE
+                        // wails.Run, so the title bar is right at frame one.
+                        go applyWindowEdge()
+                },
+                OnShutdown: func(context.Context) {
+                        tray.Stop() // NIM_DELETE + quit the tray's message loop
+                        // THE S27 SHUTDOWN: unregister the hotkeys and end
+                        // the capture window's thread cleanly (both are
+                        // idempotent — a quit without them ever running is
+                        // a no-op).
+                        if hotkeyMgr != nil {
+                                hotkeyMgr.Close()
+                        }
+                        if hotkeyBackend != nil {
+                                hotkeyBackend.Stop()
+                        }
+                        if captureShell != nil {
+                                captureShell.Stop()
+                        }
+                },
+                // THE G1 SMOKE HOOK (S07, §6.5's CDP-replacement): when
+                // HIBANA_SMOKE_NAV names a path, the FIRST DOM-ready hands the
+                // WebView to the fake upstream's page chain — its driver.js runs
+                // the six scenarios through the REAL asset-server chain. CDP
+                // itself is impossible on the pinned stack: go-webview2 v1.0.22's
+                // webviewloader blanks WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS at
+                // package init (env_create.go:18 preventEnvAndRegistryOverrides —
+                // deliberate: external env/registry overrides must not beat the
+                // COM options), and wails v2.17 exposes no additional-browser-args
+                // option (Meld's workaround rides wails v3's
+                // WindowsOptions.AdditionalBrowserArgs — not ours). Never set in
+                // any normal boot.
+                OnDomReady: func(ctx context.Context) {
+                        smokeNavOnce.Do(func() {
+                                if v := os.Getenv("HIBANA_SMOKE_NAV"); v != "" {
+                                        log.Printf("hibana: G1 smoke navigation → %s", v)
+                                        wailsruntime.WindowExecJS(ctx, "location.assign("+strconv.Quote(v)+")")
+                                }
+                        })
+                        // THE S11 UPDATE-PATH DRIVER HOOK (the seventh CI-only env
+                        // hook, the HIBANA_SMOKE_NAV family): the Windows lane's
+                        // update-path test (spec §14.5 + §15A S11) injects a driver
+                        // script INTO THE ISLAND — the one origin the Wails bridge
+                        // (window.go.*) exists on; gateway pages never carry the
+                        // bindings (internal/loopback: "gateway pages never call
+                        // the bridge"). The driver drives the real Login /
+                        // CheckForUpdates / ApplyUpdate bindings against the fake
+                        // release server (HIBANA_UPDATE_API); the relaunched exe
+                        // inherits the env, the hook re-fires (a fresh process =
+                        // a fresh once), and the driver's round 2 reports the new
+                        // version + the surviving session. NEVER set in a normal
+                        // boot; the island is untouched (an injected <script> tag,
+                        // the island's own CSP-free page).
+                        smokeUpdateDriverOnce.Do(func() {
+                                if v := strings.TrimSpace(os.Getenv("HIBANA_SMOKE_UPDATE_DRIVER")); v != "" {
+                                        log.Printf("hibana: update-path driver → %s", v)
+                                        // The bootstrap RETRIES the script load (a first cross-origin
+                                        // load was observed to silently drop once — S11 run 47578453018:
+                                        // the hook fired, the driver never ran; the retry is cache-
+                                        // busted per attempt) and self-verifies: if the driver never
+                                        // announces itself the bootstrap re-injects, up to 8 attempts.
+                                        // The driver itself is idempotent (its beaconed map), so a
+                                        // double-load is a no-op.
+                                        wailsruntime.WindowExecJS(ctx, "(function(){var a=0;function inj(){var s=document.createElement('script');s.src="+strconv.Quote(v)+"+'?i='+(a++)+'&t='+Date.now();s.onerror=retry();s.onerror=function(){retry()};(document.head||document.documentElement).appendChild(s);}function retry(){if(a<8)setTimeout(inj,800)}inj();setTimeout(function chk(){if(!window.__hibanaUpdateDriverLoaded&&a<8){retry();setTimeout(chk,2000)}},2000);})()")
+                                }
+                        })
+                },
+                // The close button contract (S214): with the preference ON
+                // (default) the X hides the window to the tray — the app keeps
+                // running, the sync loop keeps pulling; the tray icon (or a
+                // second exe launch) brings it back. The tray's Quit sets
+                // quitRequested so the REAL exit passes. Preference OFF → X
+                // quits. WindowHide here is a plain ShowWindow(SW_HIDE)
+                // syscall (winc), safe to call from this main-thread callback.
+                OnBeforeClose: func(context.Context) bool {
+                        if quitRequested.Load() {
+                                return false
+                        }
+                        if !hideOnClose.Load() {
+                                return false
+                        }
+                        log.Printf("hibana: close → tray (hide-on-close on; quit via the tray menu)")
+                        if c, ok := appCtxVal.Load().(context.Context); ok {
+                                wailsruntime.WindowHide(c)
+                        }
+                        return true // prevent the quit; the window is gone from the taskbar
+                },
+                SingleInstanceLock: &options.SingleInstanceLock{
+                        UniqueId: "hibana-kanban-desktop",
+                        OnSecondInstanceLaunch: func(secondInstanceData options.SecondInstanceData) {
+                                // Second launch focuses THIS window — even from the tray: the
+                                // close-to-tray recovery path when the user forgets the icon.
+                                log.Printf("hibana: second instance launched (%v) — showing this one", secondInstanceData.Args)
+                                showWindow()
+                        },
+                },
+                AssetServer: &assetserver.Options{
+                        Assets: assets,
+                        // THE S07 MOUNT (spec §6.2, Gate G1): the document lanes
+                        // and the media proxy are extracted VERBATIM into
+                        // router.LaneA (internal/router/laneA.go — the kanban
+                        // alias, the sprint lane, the media proxy, the auth
+                        // stamping; the full rationale lives there and in the
+                        // git history) so production and the loopback test
+                        // server build the IDENTICAL chain — no drift between
+                        // what ships and what the tests exercise.
+                        //
+                        // The ROUTER is the Handler fallback: every non-GET
+                        // request and every GET asset MISS (Lane B — the
+                        // local API registry, empty until S15; Lane C — the
+                        // online API passthrough; Lane D — the gateway) is
+                        // dispatched by it. Since the S17b island migration the
+                        // island's hibanaFetch rides this path too (a REAL
+                        // same-origin fetch — §6.2's own retirement of the
+                        // in-process seam).
+                        Middleware: func(next http.Handler) http.Handler {
+                                return router.LaneA(bridge, next)
+                        },
+                        Handler: routerHandler,
+                },
+                Bind: []interface{}{bridge},
+                Windows: &windows.Options{
+                        WebviewIsTransparent: false,
+                        WindowIsTranslucent:  false,
+                        // S222 — THE MERGED CHROME, seeded at creation: the
+                        // wails window is BORN in the stored look (Theme from
+                        // bootTheme — resolved before wails.Run), so the first
+                        // frame never wears the OS scheme's bar; live flips
+                        // ride applyWindowThemeChrome. 'system' stays
+                        // SystemDefault and the wails window follows OS flips
+                        // natively (WM_SETTINGCHANGE watcher).
+                        Theme: bootWindowTheme(bootTheme),
+                        // The island's own tokens as COLORREFs (0x00BBGGRR),
+                        // ACTIVE and INACTIVE (wails paints the inactive pair
+                        // on focus loss) — dark: --bg #141413 bar, --text
+                        // #EDEDEC ink, --line #34322f hairline; inactive bar
+                        // --bg-soft #1f1e1c with --muted #9C9C9B ink. light:
+                        // --bg #E7E7E7 bar, --text #141414 ink, --line #D4D4D4
+                        // hairline; inactive #DEDEDE with the #5C5C5C ink.
+                        // (Win11 22000+ paints all of these; Win10 1809+ keeps
+                        // the immersive dark/light bar from Theme — the color
+                        // attrs no-op harmlessly there.)
+                        CustomTheme: &windows.ThemeSettings{
+                                DarkModeTitleBar:           0x00131414,
+                                DarkModeTitleText:          0x00ececed,
+                                DarkModeBorder:             0x002f3234,
+                                DarkModeTitleBarInactive:   0x001c1e1f,
+                                DarkModeTitleTextInactive:  0x009b9c9c,
+                                DarkModeBorderInactive:     0x002f3234,
+                                LightModeTitleBar:          0x00e7e7e7,
+                                LightModeTitleText:         0x00141414,
+                                LightModeBorder:            0x00d4d4d4,
+                                LightModeTitleBarInactive:  0x00dedede,
+                                LightModeTitleTextInactive: 0x005c5c5c,
+                                LightModeBorderInactive:    0x00d4d4d4,
+                        },
+                },
+        })
+        if err != nil {
+                log.Fatalf("hibana: wails: %v", err)
+        }
 }
 
 // saveAttachment is the S09 SAVE-AS FLOW's app half (router.Options.Save →
@@ -1092,40 +1110,40 @@ func main() {
 // verifies the file landed with the right bytes without a human clicking
 // a modal on the runner.
 func saveAttachment(ctx context.Context, filename, contentType string, body io.Reader) bool {
-	target := ""
-	if preset := os.Getenv("HIBANA_SMOKE_SAVEAS"); preset != "" {
-		target = preset
-	} else if c, ok := appCtxVal.Load().(context.Context); ok {
-		// The wails ctx carries the app frontend the dialog needs.
-		p, derr := wailsruntime.SaveFileDialog(c, wailsruntime.SaveDialogOptions{
-			Title:           "Save download",
-			DefaultFilename: filename,
-		})
-		if derr != nil {
-			log.Printf("hibana download: save-as dialog failed: %v", derr)
-			return false
-		}
-		target = p
-	} else {
-		log.Printf("hibana download: save-as unavailable (no app context)")
-		return false
-	}
-	if target == "" {
-		return false // the user cancelled — nothing was saved
-	}
-	f, err := os.Create(target)
-	if err != nil {
-		log.Printf("hibana download: creating %s failed: %v", target, err)
-		return false
-	}
-	defer f.Close()
-	n, err := io.Copy(f, body)
-	if err != nil {
-		log.Printf("hibana download: writing %s failed after %d bytes: %v", target, n, err)
-		return false
-	}
-	log.Printf("hibana download: saved %d bytes to %s", n, target)
-	return true
+        target := ""
+        if preset := os.Getenv("HIBANA_SMOKE_SAVEAS"); preset != "" {
+                target = preset
+        } else if c, ok := appCtxVal.Load().(context.Context); ok {
+                // The wails ctx carries the app frontend the dialog needs.
+                p, derr := wailsruntime.SaveFileDialog(c, wailsruntime.SaveDialogOptions{
+                        Title:           "Save download",
+                        DefaultFilename: filename,
+                })
+                if derr != nil {
+                        log.Printf("hibana download: save-as dialog failed: %v", derr)
+                        return false
+                }
+                target = p
+        } else {
+                log.Printf("hibana download: save-as unavailable (no app context)")
+                return false
+        }
+        if target == "" {
+                return false // the user cancelled — nothing was saved
+        }
+        f, err := os.Create(target)
+        if err != nil {
+                log.Printf("hibana download: creating %s failed: %v", target, err)
+                return false
+        }
+        defer f.Close()
+        n, err := io.Copy(f, body)
+        if err != nil {
+                log.Printf("hibana download: writing %s failed after %d bytes: %v", target, n, err)
+                return false
+        }
+        log.Printf("hibana download: saved %d bytes to %s", n, target)
+        return true
 }
 
 // openExternalURL is the S09 EXTERNAL-LINKS app half (router's /__extopen →
@@ -1138,20 +1156,20 @@ func saveAttachment(ctx context.Context, filename, contentType string, body io.R
 // the smoke asserts the exact URL landed without spawning Edge on the
 // runner.
 func openExternalURL(ctx context.Context, rawURL string) error {
-	if sink := os.Getenv("HIBANA_SMOKE_EXTOPEN"); sink != "" {
-		f, err := os.OpenFile(sink, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
-		if err != nil {
-			return err
-		}
-		defer f.Close()
-		_, err = f.WriteString(rawURL + "\n")
-		return err
-	}
-	if c, ok := appCtxVal.Load().(context.Context); ok {
-		wailsruntime.BrowserOpenURL(c, rawURL)
-		return nil
-	}
-	return errors.New("no app context")
+        if sink := os.Getenv("HIBANA_SMOKE_EXTOPEN"); sink != "" {
+                f, err := os.OpenFile(sink, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+                if err != nil {
+                        return err
+                }
+                defer f.Close()
+                _, err = f.WriteString(rawURL + "\n")
+                return err
+        }
+        if c, ok := appCtxVal.Load().(context.Context); ok {
+                wailsruntime.BrowserOpenURL(c, rawURL)
+                return nil
+        }
+        return errors.New("no app context")
 }
 
 // updateLoop is the auto-update cadence ("app syncs with the internet and
@@ -1162,32 +1180,32 @@ func openExternalURL(ctx context.Context, rawURL string) error {
 // never an error. An unreachable GitHub is logged and RETRIED at the next
 // tick — the app never claims "no update" when it simply could not ask.
 func updateLoop(ctx context.Context, bridge *ui.API) {
-	select {
-	case <-ctx.Done():
-		return
-	case <-time.After(updateFirstDelay):
-	}
-	check := func() {
-		res, err := bridge.CheckForUpdates()
-		if err != nil {
-			log.Printf("hibana update: check failed: %v", err)
-			return
-		}
-		if res.Available {
-			log.Printf("hibana update: %s is out (running %s) — the Update button is on the toolbar", res.Latest, res.Current)
-		}
-	}
-	check()
-	t := time.NewTicker(updateEvery)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			check()
-		}
-	}
+        select {
+        case <-ctx.Done():
+                return
+        case <-time.After(updateFirstDelay):
+        }
+        check := func() {
+                res, err := bridge.CheckForUpdates()
+                if err != nil {
+                        log.Printf("hibana update: check failed: %v", err)
+                        return
+                }
+                if res.Available {
+                        log.Printf("hibana update: %s is out (running %s) — the Update button is on the toolbar", res.Latest, res.Current)
+                }
+        }
+        check()
+        t := time.NewTicker(updateEvery)
+        defer t.Stop()
+        for {
+                select {
+                case <-ctx.Done():
+                        return
+                case <-t.C:
+                        check()
+                }
+        }
 }
 
 // syncLoop is the pull cadence (§10) + the outbox backoff loop (§8.3): the
@@ -1199,95 +1217,95 @@ func updateLoop(ctx context.Context, bridge *ui.API) {
 // anywhere in the round means the session died: the bridge is notified (the
 // login card reopens); the next round after a re-login recovers on its own.
 func syncLoop(ctx context.Context, engine *sync.Engine, bridge *ui.API) {
-	// The adaptive drain timer — armed by round() from the drain verdict;
-	// a plain Reset on an unfired timer is safe (the docs' stale-receive
-	// hazard only exists when the channel already holds a value, which
-	// only this loop drains).
-	drainTimer := time.NewTimer(time.Hour)
-	drainTimer.Stop()
-	round := func() {
-		// S16 (RECON §17.5, closing the S14 cadence claim): the
-		// cadence rides the DELTA path (PullAll — the shared 404
-		// fallback included), not the v1 SyncOnce. The logged count
-		// is the ROWS that moved (the wording contract: pulled =
-		// rows, never boards).
-		pulls, errs := engine.PullAll(ctx)
-		// S19: the cadence round's chrome refresh (SyncRound's own
-		// tail — three best-effort GETs: the me cache's lang/tz
-		// stay current without a manual Sync; a failed capture
-		// keeps the old copy by the doctrine).
-		_ = engine.RefreshChrome(ctx)
-		rows := 0
-		for _, p := range pulls {
-			rows += p.Upserted + p.Deleted
-			if p.Fallback {
-				rows += p.FallbackBoards
-			}
-		}
-		for _, err := range errs {
-			var se *api.StatusError
-			if errors.As(err, &se) && se.Status == http.StatusUnauthorized {
-				bridge.NotifyAuthLost("pull-401")
-			}
-			log.Printf("hibana sync: %v", err)
-		}
-		res, err := engine.Drain(ctx)
-		if err != nil {
-			log.Printf("hibana sync: drain: %v", err)
-		}
-		// THE S25 MEDIA ROUND (spec §9.3 + scenario 9): the offline
-		// upload queue ships on every cadence round too (the same
-		// round serializer — DrainMedia takes roundMu itself), after
-		// the JSON outbox, exactly SyncRound's order.
-		mres, merr := engine.DrainMedia(ctx)
-		if merr != nil {
-			log.Printf("hibana sync: media drain: %v", merr)
-		}
-		if mres.Done > 0 || len(mres.Dropped) > 0 || len(mres.Dead) > 0 {
-			log.Printf("hibana sync: media round (done/dropped/dead: %d/%d/%d)", mres.Done, len(mres.Dropped), len(mres.Dead))
-		}
-		if rows > 0 || res.Done > 0 || res.Dropped > 0 || res.Held > 0 || res.Dead > 0 {
-			log.Printf("hibana sync: round done (rows pulled: %d, outbox done/dropped/held/dead: %d/%d/%d/%d)", rows, res.Done, res.Dropped, res.Held, res.Dead)
-		}
-		// The S16 outbox event: a round that drained anything moved
-		// queued work (shipped → the cards go back to synced) — the
-		// media round's landed uploads repaint the same truth.
-		if res.Done > 0 || res.Dropped > 0 || res.Dead > 0 || mres.Done > 0 || len(mres.Dropped) > 0 || len(mres.Dead) > 0 {
-			if c, ok := appCtxVal.Load().(context.Context); ok {
-				wailsruntime.EventsEmit(c, "hibana:outbox")
-			}
-		}
-		// The §8.3 backoff: a round that left work held arms the next
-		// drain early (the ladder), never faster than the verdicts say.
-		if d := engine.NextDrainDelay(ctx, res); d > 0 {
-			drainTimer.Reset(d)
-		}
-	}
-	round() // startup pull
-	pullTicker := time.NewTicker(pullEvery)
-	defer pullTicker.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-pullTicker.C:
-			round()
-		case <-drainTimer.C:
-			if res, err := engine.Drain(ctx); err == nil {
-				if res.Done > 0 || res.Held > 0 || res.Dead > 0 {
-					log.Printf("hibana sync: backoff drain (done/held/dead: %d/%d/%d)", res.Done, res.Held, res.Dead)
-				}
-				if res.Done > 0 || res.Dropped > 0 || res.Dead > 0 {
-					if c, ok := appCtxVal.Load().(context.Context); ok {
-						wailsruntime.EventsEmit(c, "hibana:outbox")
-					}
-				}
-				if d := engine.NextDrainDelay(ctx, res); d > 0 {
-					drainTimer.Reset(d)
-				}
-			}
-		}
-	}
+        // The adaptive drain timer — armed by round() from the drain verdict;
+        // a plain Reset on an unfired timer is safe (the docs' stale-receive
+        // hazard only exists when the channel already holds a value, which
+        // only this loop drains).
+        drainTimer := time.NewTimer(time.Hour)
+        drainTimer.Stop()
+        round := func() {
+                // S16 (RECON §17.5, closing the S14 cadence claim): the
+                // cadence rides the DELTA path (PullAll — the shared 404
+                // fallback included), not the v1 SyncOnce. The logged count
+                // is the ROWS that moved (the wording contract: pulled =
+                // rows, never boards).
+                pulls, errs := engine.PullAll(ctx)
+                // S19: the cadence round's chrome refresh (SyncRound's own
+                // tail — three best-effort GETs: the me cache's lang/tz
+                // stay current without a manual Sync; a failed capture
+                // keeps the old copy by the doctrine).
+                _ = engine.RefreshChrome(ctx)
+                rows := 0
+                for _, p := range pulls {
+                        rows += p.Upserted + p.Deleted
+                        if p.Fallback {
+                                rows += p.FallbackBoards
+                        }
+                }
+                for _, err := range errs {
+                        var se *api.StatusError
+                        if errors.As(err, &se) && se.Status == http.StatusUnauthorized {
+                                bridge.NotifyAuthLost("pull-401")
+                        }
+                        log.Printf("hibana sync: %v", err)
+                }
+                res, err := engine.Drain(ctx)
+                if err != nil {
+                        log.Printf("hibana sync: drain: %v", err)
+                }
+                // THE S25 MEDIA ROUND (spec §9.3 + scenario 9): the offline
+                // upload queue ships on every cadence round too (the same
+                // round serializer — DrainMedia takes roundMu itself), after
+                // the JSON outbox, exactly SyncRound's order.
+                mres, merr := engine.DrainMedia(ctx)
+                if merr != nil {
+                        log.Printf("hibana sync: media drain: %v", merr)
+                }
+                if mres.Done > 0 || len(mres.Dropped) > 0 || len(mres.Dead) > 0 {
+                        log.Printf("hibana sync: media round (done/dropped/dead: %d/%d/%d)", mres.Done, len(mres.Dropped), len(mres.Dead))
+                }
+                if rows > 0 || res.Done > 0 || res.Dropped > 0 || res.Held > 0 || res.Dead > 0 {
+                        log.Printf("hibana sync: round done (rows pulled: %d, outbox done/dropped/held/dead: %d/%d/%d/%d)", rows, res.Done, res.Dropped, res.Held, res.Dead)
+                }
+                // The S16 outbox event: a round that drained anything moved
+                // queued work (shipped → the cards go back to synced) — the
+                // media round's landed uploads repaint the same truth.
+                if res.Done > 0 || res.Dropped > 0 || res.Dead > 0 || mres.Done > 0 || len(mres.Dropped) > 0 || len(mres.Dead) > 0 {
+                        if c, ok := appCtxVal.Load().(context.Context); ok {
+                                wailsruntime.EventsEmit(c, "hibana:outbox")
+                        }
+                }
+                // The §8.3 backoff: a round that left work held arms the next
+                // drain early (the ladder), never faster than the verdicts say.
+                if d := engine.NextDrainDelay(ctx, res); d > 0 {
+                        drainTimer.Reset(d)
+                }
+        }
+        round() // startup pull
+        pullTicker := time.NewTicker(pullEvery)
+        defer pullTicker.Stop()
+        for {
+                select {
+                case <-ctx.Done():
+                        return
+                case <-pullTicker.C:
+                        round()
+                case <-drainTimer.C:
+                        if res, err := engine.Drain(ctx); err == nil {
+                                if res.Done > 0 || res.Held > 0 || res.Dead > 0 {
+                                        log.Printf("hibana sync: backoff drain (done/held/dead: %d/%d/%d)", res.Done, res.Held, res.Dead)
+                                }
+                                if res.Done > 0 || res.Dropped > 0 || res.Dead > 0 {
+                                        if c, ok := appCtxVal.Load().(context.Context); ok {
+                                                wailsruntime.EventsEmit(c, "hibana:outbox")
+                                        }
+                                }
+                                if d := engine.NextDrainDelay(ctx, res); d > 0 {
+                                        drainTimer.Reset(d)
+                                }
+                        }
+                }
+        }
 }
 
 // resolveDataDir implements the never-mix data rule (WPP §1): portable mode
@@ -1296,71 +1314,71 @@ func syncLoop(ctx context.Context, engine *sync.Engine, bridge *ui.API) {
 // The choice locks into mode.lock on first launch and the lock WINS on every
 // later launch — the app never silently migrates between profiles.
 func resolveDataDir() (string, error) {
-	exe, err := os.Executable()
-	if err != nil {
-		return "", err
-	}
-	exeDir := filepath.Dir(exe)
-	portableFlag := false
-	for _, a := range os.Args[1:] {
-		if a == "--portable" {
-			portableFlag = true
-		}
-	}
-	_, markerErr := os.Stat(filepath.Join(exeDir, "portable.marker"))
-	portableNow := portableFlag || markerErr == nil
+        exe, err := os.Executable()
+        if err != nil {
+                return "", err
+        }
+        exeDir := filepath.Dir(exe)
+        portableFlag := false
+        for _, a := range os.Args[1:] {
+                if a == "--portable" {
+                        portableFlag = true
+                }
+        }
+        _, markerErr := os.Stat(filepath.Join(exeDir, "portable.marker"))
+        portableNow := portableFlag || markerErr == nil
 
-	osDir := os.UserConfigDir // %LOCALAPPDATA% on Windows, ~/.config elsewhere
-	if runtime.GOOS == "windows" {
-		// WPP §8: %LOCALAPPDATA%\hibana\ (the plan's canonical installed path).
-		if la := os.Getenv("LOCALAPPDATA"); la != "" {
-			osDir = func() (string, error) { return filepath.Join(la, appDirName), nil }
-		}
-	}
+        osDir := os.UserConfigDir // %LOCALAPPDATA% on Windows, ~/.config elsewhere
+        if runtime.GOOS == "windows" {
+                // WPP §8: %LOCALAPPDATA%\hibana\ (the plan's canonical installed path).
+                if la := os.Getenv("LOCALAPPDATA"); la != "" {
+                        osDir = func() (string, error) { return filepath.Join(la, appDirName), nil }
+                }
+        }
 
-	installedDir := func() (string, error) {
-		base, err := osDir()
-		if err != nil {
-			return "", err
-		}
-		if runtime.GOOS == "windows" {
-			return filepath.Join(base, appDirName), nil
-		}
-		return filepath.Join(base, appDirName), nil
-	}
+        installedDir := func() (string, error) {
+                base, err := osDir()
+                if err != nil {
+                        return "", err
+                }
+                if runtime.GOOS == "windows" {
+                        return filepath.Join(base, appDirName), nil
+                }
+                return filepath.Join(base, appDirName), nil
+        }
 
-	lockPath := ""
-	candidate := ""
-	if portableNow {
-		candidate = filepath.Join(exeDir, "data")
-		lockPath = filepath.Join(candidate, "mode.lock")
-	} else {
-		d, err := installedDir()
-		if err != nil {
-			return "", err
-		}
-		candidate = d
-		lockPath = filepath.Join(candidate, "mode.lock")
-	}
-	if err := os.MkdirAll(candidate, 0o755); err != nil {
-		return "", err
-	}
+        lockPath := ""
+        candidate := ""
+        if portableNow {
+                candidate = filepath.Join(exeDir, "data")
+                lockPath = filepath.Join(candidate, "mode.lock")
+        } else {
+                d, err := installedDir()
+                if err != nil {
+                        return "", err
+                }
+                candidate = d
+                lockPath = filepath.Join(candidate, "mode.lock")
+        }
+        if err := os.MkdirAll(candidate, 0o755); err != nil {
+                return "", err
+        }
 
-	// The lock wins: a recorded choice is never silently overridden.
-	if b, err := os.ReadFile(lockPath); err == nil {
-		switch strings.TrimSpace(string(b)) {
-		case "portable":
-			return filepath.Join(exeDir, "data"), nil
-		case "installed":
-			return installedDir()
-		}
-	}
-	mode := "installed"
-	if portableNow {
-		mode = "portable"
-	}
-	if err := os.WriteFile(lockPath, []byte(mode), 0o600); err != nil {
-		return "", err
-	}
-	return candidate, nil
+        // The lock wins: a recorded choice is never silently overridden.
+        if b, err := os.ReadFile(lockPath); err == nil {
+                switch strings.TrimSpace(string(b)) {
+                case "portable":
+                        return filepath.Join(exeDir, "data"), nil
+                case "installed":
+                        return installedDir()
+                }
+        }
+        mode := "installed"
+        if portableNow {
+                mode = "portable"
+        }
+        if err := os.WriteFile(lockPath, []byte(mode), 0o600); err != nil {
+                return "", err
+        }
+        return candidate, nil
 }
