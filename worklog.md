@@ -1,3 +1,62 @@
+# Worklog M2 — the offline & 1:1 audit + the program spec (2026-12-10)
+
+The owner's new directive: make the desktop a full 1:1 of the web with complete
+offline access and full automatic sync — then, on that base, shared features for
+both apps. This session was the planning round (AGENTS.md §3): the audit, the
+spec, no code.
+
+1. THE BASELINE RE-CONFIRMED: both repos fetched and even with origin — the M1
+   round had completed and pushed everything (the clones were merely stale):
+   full-port 3b23485 / main 54ea2d1, the release v0.1.79-desktop published
+   2026-12-09T20:14:42Z (GET /releases/latest confirms; the tag lane #212 all
+   six jobs green), hibana-source main e0cbfc15/v0.4.1.67 (= the island pin =
+   SYNC_REF). The three M1 bugs are closed and live-verified.
+2. THE AUDIT (docs/audits/2026-12-10-offline-1to1-audit.md): three read-only
+   sweeps at the head — (A) offline capability, (B) sync triggers/UX, (C) 1:1
+   parity, every claim file:line. THE FINDINGS, gap-numbered G1–G19: the
+   OFFLINE-BOOT LOCKOUT (G1, the headline: a valid stored session + a warm
+   mirror still opens the login card offline — auth.go:111-129's Me() transport
+   error → live=false → the authed=false stamp → the gate on all eight island
+   pages); the stale loopback lane table (G2, loopback.go:67-74 missing the six
+   newer island lanes); search + language online-only (G3/G4); the 16 gateway
+   pages + 96 ONLINE endpoints (G5, spec §17's deferred item); the three
+   never-built §10 auto-sync triggers (G9-G11: the 2 s after-write debounce, the
+   reconnect trigger, the focus trigger — the button/start/cadence ARE live);
+   the sheet/badge polish set (G12-G15); the four STILL-OPEN upstream warts
+   (G16 — v0.4.1.67 fixed a different pair); the PARITY ledger's two missing
+   0076 rows (G17); the island-stripped shell chrome (G18 — the palette, zen,
+   FAB, soft-nav, g-keys, tour, micro-interactions); the honest inherent-online
+   list (§5). What is already true is recorded just as precisely: the four core
+   areas fully offline (Lane A pages + Lane B writes + outbox/media queues in
+   one tx), the whole engine (pull/drain/conflicts/relogin-resume), the Sync
+   button + modal + sheet + per-card badges, and the boot/5-min/post-login
+   rounds — all pinned by the existing batteries.
+3. THE SPEC (docs/specs/offline-1to1.md): the program — Phases 0–5 across
+   M3–M10 (0: offline boot + hygiene → 1: the three auto-sync triggers → 2:
+   search + language offline → 3: the gateway-page tier ladder → 4: the chrome
+   restoration → 5: certification), the shared-feature law (§7: web-first + the
+   same-round island re-pin + paired releases — the M1 precedent codified, which
+   also retires the porting-era "hibana-source READ-ONLY" law for maintenance
+   rounds), the ten-decision register (§8, D-01–D-10) for the owner's finalize
+   pass, and the certification checklist (§6). Nothing starts building until the
+   owner finalizes the register.
+
+## Verification
+
+Read-only round: no code, no island byte moved. Both repos fetched and confirmed
+synced with origin (desktop full-port = origin/full-port = 3b23485; source main =
+origin/main = e0cbfc15); the release API + the pushed state verified. Docs-only
+commits — the CI lane on the push owns this round's gate.
+
+## Credentials used, not stored.
+
+## Status
+
+M2 DONE — the audit + the program spec written and pushed; the round ends at the
+owner's finalize pass over the decision register (spec §8, D-01–D-10). M3 =
+Phase 0 (the offline-boot fix + the loopback lane table + the warts re-pin
+round → v0.1.80) is the next package.
+
 # Worklog M1 — the maintenance round: the owner's three-bug report (2026-12-10)
 
 The first maintenance session after the completed port (the START prompt's maintenance
