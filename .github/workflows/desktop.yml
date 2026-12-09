@@ -330,7 +330,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 50   # S18+S21+S22+S24+S25: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media probes + two localnode boots
+    timeout-minutes: 52   # S18+S21+S22+S24+S25+S27: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture probes + two localnode boots
     steps:
       - uses: actions/checkout@v7
 
@@ -536,6 +536,38 @@ jobs:
         with:
           name: s25-media-evidence
           path: ${{ runner.temp }}/probe-media-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # S27 (spec §15A row S27): THE CAPTURE PAGE PROBE — the capture
+      # window's page (the router's /__capture const) through the real
+      # chain with the server killed: the page boots + THE FOCUS-IN-THE-BOX
+      # LAW (the caret lands in the box at open), THE OFFLINE WRITES ride
+      # the EXISTING cores (the idea through S17's project-create family,
+      # the sticky note + the checklist through S22's quick-note core —
+      # one write path, the write-through law), the outbox carries all
+      # three, THE ONE-KEY TOGGLE (Tab: idea → sticky note → checklist),
+      # ESC cancels + the empty guard writes nothing, THE RECONNECT ROUND
+      # (the real SyncNow ships the queue; the outbox reaches zero; the
+      # SERVER TRUTH reads back directly from the localnode — the idea
+      # row, the Persian note with ZWNJ + Persian digits, the checklist's
+      # split items), and the FA/RTL + dark passes. The two-tab law: the
+      # capture page never carries the bridge by design (a loopback-origin
+      # page); the island tab owns the login/outbox/SyncNow arms. The same
+      # SYNC_REF server pin as the rounds above (decision 76).
+      - name: The S27 Capture page probe (Playwright through the real offline chain)
+        run: go test -run '^TestS27CaptureProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_S27_PROBE: "1"
+          HIBANA_S27_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_S27_OUT: ${{ runner.temp }}/probe-capture-out
+
+      - name: The S27 Capture probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s27-capture-evidence
+          path: ${{ runner.temp }}/probe-capture-out/
           retention-days: 7
           if-no-files-found: ignore
 
