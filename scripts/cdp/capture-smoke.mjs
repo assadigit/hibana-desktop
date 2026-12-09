@@ -324,11 +324,18 @@ const CAPTURE_DRIVER_JS = `
   })
 })()
 `
-const evaluatedIsland = eval('`' + ISLAND_DRIVER_JS + '`')
-new Function(evaluatedIsland)
-const evaluatedCapture = eval('`' + CAPTURE_DRIVER_JS + '`')
-new Function(evaluatedCapture)
-log('both drivers validated against the evaluated template strings (parse OK)')
+// The S09 lesson (validate what the browser PARSES): both consts are
+// template literals evaluated ONCE at definition (the ${…} interpolations
+// are already resolved) — the string the page receives IS the const, so a
+// direct new Function() validates exactly what ships. NO SECOND
+// eval('`…`') round: the update-path harness's double evaluation would
+// re-run the escapes — a \\n in the source (the idea's title/description
+// split) survived the FIRST evaluation as \n and the SECOND turned it into
+// a REAL line break inside a single-quoted string (the first lane run's
+// SyntaxError, root-caused from the job log).
+new Function(ISLAND_DRIVER_JS)
+new Function(CAPTURE_DRIVER_JS)
+log('both drivers validated (new Function parse OK on the served strings)')
 
 const server = createServer((req, res) => {
   if (state.dead) { res.destroy(); return } // the kill arm: NOTHING answers
@@ -336,12 +343,12 @@ const server = createServer((req, res) => {
   const p = u.pathname
   if (req.method === 'GET' && p === '/_smoke/island-driver.js') {
     res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
-    res.end(evaluatedIsland)
+    res.end(ISLAND_DRIVER_JS)
     return
   }
   if (req.method === 'GET' && p === '/_smoke/capture-driver.js') {
     res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
-    res.end(evaluatedCapture)
+    res.end(CAPTURE_DRIVER_JS)
     return
   }
   if (req.method === 'GET' && p === '/_smoke/r') {
