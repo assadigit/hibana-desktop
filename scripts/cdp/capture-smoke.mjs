@@ -178,15 +178,22 @@ const ISLAND_DRIVER_JS = `
       })()
     })
   }
+  // THE UNTIL LAW (run 5's fix): AWAIT the value — a promise-returning fn's
+  // pending object is always truthy (the old check adopted it on the first
+  // poll, resolving with its first VALUE — null for a not-yet-landed row —
+  // so every read-back exited after one poll instead of looping).
   function until(fn, deadline) {
     return new Promise(function (res) {
       var t0 = Date.now()
       ;(function poll() {
-        var v = null
-        try { v = fn() } catch (e) {}
-        if (v) return res(v)
-        if (Date.now() - t0 > (deadline || 60000)) return res(null)
-        setTimeout(poll, 400)
+        Promise.resolve().then(function () { return fn() }).then(function (v) {
+          if (v) return res(v)
+          if (Date.now() - t0 > (deadline || 60000)) return res(null)
+          setTimeout(poll, 400)
+        }, function () {
+          if (Date.now() - t0 > (deadline || 60000)) return res(null)
+          setTimeout(poll, 400)
+        })
       })()
     })
   }
@@ -332,11 +339,14 @@ const CAPTURE_DRIVER_JS = `
     return new Promise(function (res) {
       var t0 = Date.now()
       ;(function poll() {
-        var v = null
-        try { v = fn() } catch (e) {}
-        if (v) return res(v)
-        if (Date.now() - t0 > (deadline || 30000)) return res(null)
-        setTimeout(poll, 250)
+        Promise.resolve().then(function () { return fn() }).then(function (v) {
+          if (v) return res(v)
+          if (Date.now() - t0 > (deadline || 30000)) return res(null)
+          setTimeout(poll, 250)
+        }, function () {
+          if (Date.now() - t0 > (deadline || 30000)) return res(null)
+          setTimeout(poll, 250)
+        })
       })()
     })
   }
