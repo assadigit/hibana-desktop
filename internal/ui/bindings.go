@@ -43,6 +43,7 @@ import (
 
 	"hibana/desktop/internal/api"
 	"hibana/desktop/internal/auth"
+	"hibana/desktop/internal/capture"
 	hibanasync "hibana/desktop/internal/sync"
 	"hibana/desktop/internal/update"
 )
@@ -196,6 +197,18 @@ type API struct {
 	// crosses the bridge once, lands in the data dir, and only the HINT
 	// (ghp_…ABCD) ever crosses back.
 	ghTokens *update.TokenStore
+
+	// THE HOTKEYS ROUND (S28 — spec §10.1's settings paragraph): the
+	// sheet's Hotkeys section rides the live hotkeys.Manager (the
+	// state/edit/reset rounds + the never-silent report) and the
+	// capture open seam (the Test button). main.go wires both + the
+	// meta-row persist hook ONLY when the loopback gate passed
+	// (decision 111: no loopback, no hotkeys) — nil = the honest
+	// not-wired verdict every round resolves. See hotkeys_ui.go.
+	hotMu      sync.Mutex
+	hotCtl     HotkeysControl
+	hotOpen    func(capture.Target, capture.Kind)
+	hotPersist func(action, combo string) error
 }
 
 // New wires the bridge. The client is the cloud client (cookie jar, Origin

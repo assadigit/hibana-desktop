@@ -625,6 +625,30 @@ func main() {
 				log.Printf("hibana: hotkey loop: %v", err)
 			}
 		}()
+		// THE S28 PERSISTED COMBOS (the settings round-trip's boot
+		// half): the meta rows the sheet's Hotkeys section writes
+		// (hotkeys.quick_capture / hotkeys.sticky_note — the
+		// canonical string form). BootSet's own law: a corrupt row
+		// falls to the S13 default, never a dead boot.
+		hkQuick, hkQuickOK, hkQuickErr := mirror.GetMeta(ctx0, hotkeys.MetaQuickCapture)
+		if hkQuickErr != nil {
+			hkQuick, hkQuickOK = "", false
+		}
+		hkSticky, hkStickyOK, hkStickyErr := mirror.GetMeta(ctx0, hotkeys.MetaStickyNote)
+		if hkStickyErr != nil {
+			hkSticky, hkStickyOK = "", false
+		}
+		if hkQuickOK {
+			if _, err := hotkeys.ParseCombo(hkQuick); err != nil {
+				log.Printf("hibana: stored quick-capture combo %q unparsable (%v) — the default registers", hkQuick, err)
+			}
+		}
+		if hkStickyOK {
+			if _, err := hotkeys.ParseCombo(hkSticky); err != nil {
+				log.Printf("hibana: stored sticky-note combo %q unparsable (%v) — the default registers", hkSticky, err)
+			}
+		}
+		bootSet := hotkeys.BootSet(hkQuick, hkSticky)
 		hotkeyMgr = hotkeys.New(hkBackend, func(a hotkeys.Action) {
 			if captureShell == nil {
 				return
@@ -638,11 +662,28 @@ func main() {
 		}, func(e *hotkeys.RegistrationError) {
 			log.Printf("hibana: hotkey: %s", e.Plain())
 		})
-		if err := hotkeyMgr.Start(hotkeys.DefaultSet()); err != nil {
+		if err := hotkeyMgr.Start(bootSet); err != nil {
 			log.Printf("hibana: hotkey registration failed — %s", err)
 		} else {
-			log.Printf("hibana: global hotkeys active (quick capture Ctrl+Alt+H, sticky note Ctrl+Alt+N)")
+			log.Printf("hibana: global hotkeys active (quick capture %s, sticky note %s)", bootSet[0].Combo, bootSet[1].Combo)
 		}
+		// THE S28 SETTINGS WIRING: the sheet's Hotkeys section rides
+		// the LIVE manager (the state/edit/reset rounds + the
+		// never-silent report) and the capture open seam (the Test
+		// button — the same Open the hotkey dispatch rides). The
+		// persist hook writes the meta rows BootSet reads above
+		// ("" = the reset's clear back to the default).
+		bridge.SetHotkeys(hotkeyMgr, func(tg capture.Target, k capture.Kind) {
+			if captureShell != nil {
+				captureShell.Open(tg, k)
+			}
+		}, func(action, combo string) error {
+			key := hotkeys.MetaQuickCapture
+			if action == hotkeys.ActionStickyNote.String() {
+				key = hotkeys.MetaStickyNote
+			}
+			return mirror.SetMeta(context.Background(), key, combo)
+		})
 	} else {
 		log.Printf("hibana: global hotkeys NOT registered — the F1 loopback is down, the capture window has no page to load")
 	}

@@ -322,6 +322,44 @@ func TestCloseIsIdempotent(t *testing.T) {
 	}
 }
 
+// TestBootSet — the S28 settings persistence round-trip's boot half: the
+// persisted canonical strings (what the settings sheet writes through
+// Combo.String) rebuild the Start set; missing rows are the defaults, and
+// a corrupt row falls to the default without ever failing the boot (the
+// caller logs the fall).
+func TestBootSet(t *testing.T) {
+	set := BootSet("", "")
+	if len(set) != 2 || !set[0].Combo.Equal(DefaultQuickCapture) || !set[1].Combo.Equal(DefaultStickyNote) {
+		t.Fatalf("empty rows must be the defaults: %+v", set)
+	}
+
+	set = BootSet("Ctrl+Shift+H", "Ctrl+Alt+9")
+	if !set[0].Combo.Equal(Combo{Mod: ModControl | ModShift, Key: "H"}) {
+		t.Fatalf("quick = %+v", set[0].Combo)
+	}
+	if !set[1].Combo.Equal(Combo{Mod: ModControl | ModAlt, Key: "9"}) {
+		t.Fatalf("sticky = %+v", set[1].Combo)
+	}
+
+	// A corrupt row falls to the default; the sibling still rides.
+	set = BootSet("Ctrl+Alt+Ctrl+X", "Ctrl+Shift+M")
+	if !set[0].Combo.Equal(DefaultQuickCapture) {
+		t.Fatalf("corrupt quick = %+v, want the default", set[0].Combo)
+	}
+	if !set[1].Combo.Equal(Combo{Mod: ModControl | ModShift, Key: "M"}) {
+		t.Fatalf("sticky = %+v", set[1].Combo)
+	}
+
+	// The whole round-trip: what a successful rebind persists is what
+	// BootSet reads back.
+	rebound := "Ctrl+Alt+J"
+	if c, err := ParseCombo(rebound); err != nil {
+		t.Fatalf("parse: %v", err)
+	} else if got := BootSet(c.String(), DefaultStickyNote.String())[0].Combo.String(); got != rebound {
+		t.Fatalf("round-trip = %q, want %q", got, rebound)
+	}
+}
+
 func contains(s, sub string) bool {
 	for i := 0; i+len(sub) <= len(s); i++ {
 		if s[i:i+len(sub)] == sub {

@@ -87,6 +87,18 @@ var (
 	DefaultStickyNote   = Combo{Mod: ModControl | ModAlt, Key: "N"}
 )
 
+// The S28 settings persistence: the mirror meta rows the editable combos
+// persist under (the tray preference's own home — ui.theme, ui.hide_on_
+// close, capture_size). The stored shape is the CANONICAL STRING form
+// (Combo.String / ParseCombo round-trip), so the boot half is BootSet and
+// the settings half is Set → persist Combo.String().
+const (
+	// MetaQuickCapture is the quick-capture combo's meta row.
+	MetaQuickCapture = "hotkeys.quick_capture"
+	// MetaStickyNote is the sticky-note combo's meta row.
+	MetaStickyNote = "hotkeys.sticky_note"
+)
+
 // Equal reports combo equality (MOD_NOREPEAT never counts — it is a
 // registration behavior flag, not part of the shortcut).
 func (c Combo) Equal(other Combo) bool {
@@ -317,6 +329,23 @@ func DefaultSet() []Registration {
 		{Action: ActionQuickCapture, Combo: DefaultQuickCapture},
 		{Action: ActionStickyNote, Combo: DefaultStickyNote},
 	}
+}
+
+// BootSet builds the Start set from the persisted canonical strings (S28's
+// settings persistence round-trip): a missing or empty row is the default,
+// and a present-but-unparsable row ALSO falls to the default (a corrupt
+// meta row must never lock the boot out of hotkeys entirely — the caller
+// logs the fall). The settings sheet persists exactly Combo.String's form,
+// so the round-trip is ParseCombo alone.
+func BootSet(quick, sticky string) []Registration {
+	set := DefaultSet()
+	if c, err := ParseCombo(quick); err == nil {
+		set[0].Combo = c
+	}
+	if c, err := ParseCombo(sticky); err == nil {
+		set[1].Combo = c
+	}
+	return set
 }
 
 // Start registers the given set (usually DefaultSet). It returns the first
