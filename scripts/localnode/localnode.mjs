@@ -165,6 +165,17 @@ export async function bootLocalnode(opts = {}) {
     // round-trip right below verifies the fixture credentials still match.
     const { DatabaseSync } = await import('node:sqlite')
     const db = new DatabaseSync(dbPath)
+    // S30 (the stageDeadSession recurrence, RECON §33.5): THE S11 BELT'S
+    // OTHER HALF. The probe's dbRun DELETE (busy_timeout = 8000 since S11)
+    // can hold the WAL write lock exactly when this INSERT runs on a revive
+    // — the CLI's connection had NO belt, so the INSERT bounced with
+    // "database is locked" instantly, which the UNIQUE-only swallow below
+    // re-threw, which the boot's catch answered by SIGKILLing the revived
+    // server child: the just-revived upstream died, the gateway (correctly)
+    // answered 503, and the stage's sign-in card never rendered. The same
+    // belt the probe side got at S11 now rides this side too: the two
+    // writers serialize, both land.
+    db.exec('PRAGMA busy_timeout = 8000')
     const passwordHash = await pbkdf2Hash(FIXTURE_USER.password)
     const now = new Date().toISOString()
     try {
