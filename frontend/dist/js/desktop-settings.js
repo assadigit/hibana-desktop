@@ -96,6 +96,25 @@
       focusOn: 'On',
       focusOff: 'Off',
       focusHint: 'Adds focus and enlarge controls to each board column. Off by default.',
+      // S28 — the Hotkeys section (spec §10.1's settings paragraph): both
+      // combos editable (press the keys), Test, Reset, the plain conflict
+      // message. The combo string itself is language-neutral (Latin, dir=ltr).
+      hotkeysHeading: 'Hotkeys',
+      hotkeysBody: 'Two global shortcuts — they work while the app runs, including when only the tray icon is visible.',
+      hotkeyQuick: 'Quick capture',
+      hotkeySticky: 'New sticky note',
+      hotkeyTest: 'Test',
+      hotkeyReset: 'Reset',
+      hotkeyPress: 'Press the keys… (Esc cancels)',
+      hotkeySaved: 'Saved — {combo} is live now.',
+      hotkeyResetDone: 'Back to the default: {combo}',
+      hotkeyConflict: 'The shortcut {combo} is already used by Windows or another app — pick a different one.',
+      hotkeyInvalid: 'That shortcut is not valid — use one or more modifiers (Ctrl, Alt, Shift, Win) plus a letter, a digit or F1–F12.',
+      hotkeyBadKey: 'That key is not supported — use a letter, a digit, or F1–F12.',
+      hotkeyNoMod: 'Add at least one modifier (Ctrl, Alt, Shift or Win) — a single plain key would fire everywhere.',
+      hotkeyTested: 'The capture window opened — type, then press Enter to save.',
+      hotkeysNotActive: 'Global hotkeys are not active — the app’s local service did not start. A restart usually fixes it.',
+      hotkeysReport: 'A shortcut could not be registered:',
       langUnreachable: "Couldn't reach hibana.ir — the language is unchanged.",
       langSession: 'Your session expired — sign in again.',
       done: 'Done'
@@ -155,6 +174,23 @@
       focusOn: 'روشن',
       focusOff: 'خاموش',
       focusHint: 'کنترل‌های تمرکز و بزرگ‌نمایی به هر ستون برد اضافه می‌کند. پیش‌فرض خاموش است.',
+      // S28 — ردیف کلیدهای میانبر (نیمهٔ فارسی بخش Hotkeys).
+      hotkeysHeading: 'کلیدهای میانبر',
+      hotkeysBody: 'دو میانبر سراسری — تا زمانی که برنامه اجراست کار می‌کنند، حتی وقتی فقط نماد سینی دیده می‌شود.',
+      hotkeyQuick: 'ثبت سریع',
+      hotkeySticky: 'یادداشت چسبان جدید',
+      hotkeyTest: 'تست',
+      hotkeyReset: 'بازنشانی',
+      hotkeyPress: 'کلیدها را فشار دهید… (Esc لغو می‌کند)',
+      hotkeySaved: 'ذخیره شد — {combo} فعال است.',
+      hotkeyResetDone: 'به پیش‌فرض برگشت: {combo}',
+      hotkeyConflict: 'میانبر {combo} از قبل در ویندوز یا برنامه دیگری استفاده می‌شود — یکی دیگر انتخاب کنید.',
+      hotkeyInvalid: 'این میانبر معتبر نیست — یک یا چند کلید تغییردهنده (Ctrl، Alt، Shift، Win) به‌همراه یک حرف، رقم یا F1–F12 به کار ببرید.',
+      hotkeyBadKey: 'این کلید پشتیبانی نمی‌شود — حرف، رقم یا F1–F12 را به کار ببرید.',
+      hotkeyNoMod: 'حداقل یک کلید تغییردهنده (Ctrl، Alt، Shift یا Win) اضافه کنید — یک کلید تنها همه‌جا فعال می‌شد.',
+      hotkeyTested: 'پنجرهٔ ثبت باز شد — بنویسید و برای ذخیره Enter را بزنید.',
+      hotkeysNotActive: 'کلیدهای میانبر سراسری فعال نیستند — سرویس محلی برنامه راه‌اندازی نشد. معمولاً اجرای دوباره برنامه درستش می‌کند.',
+      hotkeysReport: 'یک میانبر ثبت نشد:',
       langUnreachable: 'اتصال به hibana.ir برقرار نشد — زبان تغییر نکرد.',
       langSession: 'نشست شما منقضی شده — دوباره وارد شوید.',
       done: 'انجام شد'
@@ -244,7 +280,17 @@
       themeDark: document.getElementById('db-settings-theme-claude-dark'),
       themeSystem: document.getElementById('db-settings-theme-system'),
       focusOn: document.getElementById('db-settings-focus-on'),
-      focusOff: document.getElementById('db-settings-focus-off')
+      focusOff: document.getElementById('db-settings-focus-off'),
+      // S28 — the Hotkeys section's elements (one row per combo; the chips
+      // carry the action on data-hotkey-action).
+      hotOffline: document.getElementById('db-settings-hotkeys-offline'),
+      hotStatus: document.getElementById('db-settings-hotkeys-status'),
+      hotError: document.getElementById('db-settings-hotkeys-error'),
+      hotCombos: document.querySelectorAll('.db-settings-hotkey-combo'),
+      hotTestQuick: document.getElementById('db-settings-hotkey-test-quick_capture'),
+      hotTestSticky: document.getElementById('db-settings-hotkey-test-sticky_note'),
+      hotResetQuick: document.getElementById('db-settings-hotkey-reset-quick_capture'),
+      hotResetSticky: document.getElementById('db-settings-hotkey-reset-sticky_note')
     }
 
     // The Go shell's last check verdict (display state — the Update-now
@@ -297,6 +343,17 @@
       setText('db-settings-focus-hint', t('focusHint'))
       if (els.focusOn) els.focusOn.textContent = t('focusOn')
       if (els.focusOff) els.focusOff.textContent = t('focusOff')
+      // S28 — the Hotkeys section's labels (the combo chips paint from the
+      // live state, never from the dictionary — the string is the canonical
+      // form, language-neutral).
+      setText('db-settings-hotkeys-heading', t('hotkeysHeading'))
+      setText('db-settings-hotkeys-body', t('hotkeysBody'))
+      setText('db-settings-hotkey-label-quick_capture', t('hotkeyQuick'))
+      setText('db-settings-hotkey-label-sticky_note', t('hotkeySticky'))
+      setText('db-settings-hotkey-test-label-quick_capture', t('hotkeyTest'))
+      setText('db-settings-hotkey-test-label-sticky_note', t('hotkeyTest'))
+      setText('db-settings-hotkey-reset-label-quick_capture', t('hotkeyReset'))
+      setText('db-settings-hotkey-reset-label-sticky_note', t('hotkeyReset'))
       setText('db-settings-done-label', t('done'))
       if (versionInfo) paintVersion()
       if (accountInfo) paintAccount()
@@ -345,6 +402,10 @@
       // v0.1.18 — the GitHub-access row's display state ({set, hint}); the
       // verdict's own copy rides the Save resolve.
       resolveTokenState()
+      // S28 — the Hotkeys section's display state (the live combos + the
+      // never-silent registration report); the edit rounds repaint after
+      // their own resolves.
+      resolveHotkeysState()
     }
 
     // ---- SECTION 2's status line + the Update-now reveal ----
@@ -848,6 +909,212 @@
     if (els.focusOn) els.focusOn.addEventListener('click', onFocusPick)
     if (els.focusOff) els.focusOff.addEventListener('click', onFocusPick)
 
+    // ---- SECTION 5's HOTKEYS (S28 — spec §10.1's settings paragraph): the
+    //      two global-shortcut rows. The chip IS the editor: click →
+    //      "Press the keys…" → the next modifier+key press builds the
+    //      CANONICAL string and applies instantly through SetHotkey (the
+    //      bridge validates through hotkeys.ParseCombo — the canonical
+    //      form is the ONE vocabulary, and the Go Manager rebinds live: a
+    //      failed rebind leaves the OLD combo registered and the resolve
+    //      repaints it + the plain conflict line — the never-silent law).
+    //      Test opens the capture window exactly as the hotkey would;
+    //      Reset restores the S13 default and clears the persisted row. ----
+    var hotkeysState = null       // the HotkeysState truth (null = the round never landed)
+    var hotkeyListening = null    // the action name while the chip captures the next press
+    var hotkeyBusy = false
+
+    function hotkeyChip(action) {
+      for (var i = 0; i < (els.hotCombos ? els.hotCombos.length : 0); i++) {
+        if (els.hotCombos[i].getAttribute('data-hotkey-action') === action) return els.hotCombos[i]
+      }
+      return null
+    }
+
+    function showHotkeyError(msg) {
+      if (els.hotError) { els.hotError.textContent = msg; els.hotError.hidden = false }
+      if (msg && els.hotStatus) els.hotStatus.hidden = true
+    }
+    function hideHotkeyError() { if (els.hotError) els.hotError.hidden = true }
+    function setHotkeyStatus(msg) {
+      hideHotkeyError()
+      if (els.hotStatus) { els.hotStatus.textContent = msg || ''; els.hotStatus.hidden = !msg }
+    }
+
+    // The never-silent boot report: the localized prefix + the raw Plain()
+    // lines (the record form — rare, exact, and the user needs the reason).
+    function paintHotkeys() {
+      if (!hotkeysState) return
+      var quick = hotkeyChip('quick_capture')
+      var sticky = hotkeyChip('sticky_note')
+      if (quick && !hotkeyListening) quick.textContent = String(hotkeysState.quickCapture || '')
+      if (sticky && hotkeyListening !== 'sticky_note') sticky.textContent = String(hotkeysState.stickyNote || '')
+      if (!hotkeysState.registered) {
+        if (els.hotOffline) els.hotOffline.hidden = false
+        setHotkeyStatus('')
+        return
+      }
+      if (els.hotOffline) els.hotOffline.hidden = true
+      var msgs = (hotkeysState.messages || []).filter(function (m) { return !!m })
+      setHotkeyStatus(msgs.length ? t('hotkeysReport') + ' ' + msgs.join(' ') : '')
+    }
+
+    function resolveHotkeysState() {
+      var state = resolveBoundMethod('HotkeysState')
+      if (!state) return
+      try {
+        Promise.resolve(state()).then(function (s) {
+          hotkeysState = s && typeof s === 'object' ? s : null
+          paintHotkeys()
+        }, function () {})
+      } catch (e) {}
+    }
+
+    // The key→canonical-name map over ParseCombo's whole vocabulary.
+    function hotkeyKeyName(raw) {
+      if (/^[a-z]$/i.test(raw)) return raw.toUpperCase()
+      if (/^[0-9]$/.test(raw)) return raw
+      if (/^F([1-9]|1[0-2])$/i.test(raw)) return raw.toUpperCase()
+      return null
+    }
+    function isModifierKey(raw) {
+      return raw === 'Control' || raw === 'Shift' || raw === 'Alt' || raw === 'Meta' || raw === 'OS' || raw === 'Dead'
+    }
+
+    function stopHotkeyListening() {
+      if (!hotkeyListening) return
+      var act = hotkeyListening
+      hotkeyListening = null
+      var chip = hotkeyChip(act)
+      if (chip) {
+        chip.setAttribute('aria-pressed', 'false')
+        chip.removeAttribute('aria-keyshortcuts')
+        if (hotkeysState) {
+          if (act === 'quick_capture' && hotkeysState.quickCapture) chip.textContent = String(hotkeysState.quickCapture)
+          if (act === 'sticky_note' && hotkeysState.stickyNote) chip.textContent = String(hotkeysState.stickyNote)
+        }
+      }
+    }
+
+    function onHotkeyChipClick(ev) {
+      var chip = ev.currentTarget
+      var act = chip.getAttribute('data-hotkey-action')
+      if (!act || hotkeyBusy) return
+      hideHotkeyError()
+      if (hotkeyListening === act) { stopHotkeyListening(); return }
+      stopHotkeyListening()
+      hotkeyListening = act
+      chip.setAttribute('aria-pressed', 'true')
+      chip.textContent = t('hotkeyPress')
+    }
+
+    if (els.hotCombos) {
+      for (var ci = 0; ci < els.hotCombos.length; ci++) {
+        els.hotCombos[ci].addEventListener('click', onHotkeyChipClick)
+      }
+    }
+
+    // The one-press capture: runs on the DOCUMENT while a chip listens
+    // (the native dialog keeps keydown flowing). Esc cancels; a plain Tab
+    // cancels and lets the dialog's focus navigation live; modifier-only
+    // presses wait for the full combo; an unsupported key or a bare key
+    // with no modifier paints its own honest line.
+    document.addEventListener('keydown', function (ev) {
+      if (!hotkeyListening) return
+      if (ev.key === 'Escape') { ev.preventDefault(); stopHotkeyListening(); return }
+      if (ev.key === 'Tab' && !ev.ctrlKey && !ev.altKey && !ev.metaKey && !ev.shiftKey) { stopHotkeyListening(); return }
+      if (isModifierKey(ev.key)) return // mid-combo: wait for the real key
+      var name = hotkeyKeyName(ev.key)
+      var hasMod = ev.ctrlKey || ev.altKey || ev.shiftKey || ev.metaKey
+      ev.preventDefault()
+      if (!hasMod) { showHotkeyError(t('hotkeyNoMod')); return }
+      if (!name) { showHotkeyError(t('hotkeyBadKey')); return }
+      var combo = (ev.ctrlKey ? 'Ctrl+' : '') + (ev.altKey ? 'Alt+' : '') + (ev.shiftKey ? 'Shift+' : '') + (ev.metaKey ? 'Win+' : '') + name
+      applyHotkey(hotkeyListening, combo)
+    })
+
+    function applyHotkey(action, combo) {
+      var set = resolveBoundMethod('SetHotkey')
+      if (!set) { showHotkeyError(t('notWired')); return }
+      var act = hotkeyListening
+      stopHotkeyListening()
+      hotkeyBusy = true
+      try {
+        Promise.resolve(set(action, combo)).then(function (res) {
+          hotkeyBusy = false
+          if (!res || typeof res !== 'object') res = {}
+          // The resolve's Combo is the LIVE truth (the new combo on success,
+          // the OLD still-registered one on failure) — paint it either way.
+          if (res.combo && hotkeysState) {
+            if (action === 'quick_capture') hotkeysState.quickCapture = String(res.combo)
+            else if (action === 'sticky_note') hotkeysState.stickyNote = String(res.combo)
+          }
+          if (res.ok) { setHotkeyStatus(fmt('hotkeySaved', { combo: String(res.combo || combo) })); paintHotkeys(); return }
+          if (res.combo) paintHotkeys()
+          if (res.code === 'conflict') showHotkeyError(fmt('hotkeyConflict', { combo: String(res.combo || combo) }))
+          else if (res.code === 'invalid') showHotkeyError(t('hotkeyInvalid'))
+          else if (res.code === 'not_wired') showHotkeyError(t('hotkeysNotActive'))
+          else showHotkeyError(String(res.message || t('hotkeyInvalid')))
+        }, function () {
+          hotkeyBusy = false
+          showHotkeyError(t('notWired'))
+        })
+      } catch (e) {
+        hotkeyBusy = false
+        showHotkeyError(t('notWired'))
+      }
+    }
+
+    function onHotkeyResetClick(ev) {
+      var btn = ev.currentTarget
+      var action = btn.id === 'db-settings-hotkey-reset-sticky_note' ? 'sticky_note' : 'quick_capture'
+      if (hotkeyBusy) return
+      var reset = resolveBoundMethod('ResetHotkey')
+      if (!reset) { showHotkeyError(t('notWired')); return }
+      stopHotkeyListening()
+      hideHotkeyError()
+      hotkeyBusy = true
+      try {
+        Promise.resolve(reset(action)).then(function (res) {
+          hotkeyBusy = false
+          if (!res || typeof res !== 'object') res = {}
+          if (res.combo && hotkeysState) {
+            if (action === 'quick_capture') hotkeysState.quickCapture = String(res.combo)
+            else hotkeysState.stickyNote = String(res.combo)
+          }
+          if (res.ok) { setHotkeyStatus(fmt('hotkeyResetDone', { combo: String(res.combo || '') })); paintHotkeys(); return }
+          if (res.code === 'conflict') showHotkeyError(fmt('hotkeyConflict', { combo: String(res.combo || '') }))
+          else showHotkeyError(String(res.message || t('notWired')))
+        }, function () {
+          hotkeyBusy = false
+          showHotkeyError(t('notWired'))
+        })
+      } catch (e) {
+        hotkeyBusy = false
+        showHotkeyError(t('notWired'))
+      }
+    }
+
+    if (els.hotResetQuick) els.hotResetQuick.addEventListener('click', onHotkeyResetClick)
+    if (els.hotResetSticky) els.hotResetSticky.addEventListener('click', onHotkeyResetClick)
+
+    function onHotkeyTestClick(ev) {
+      var action = ev.currentTarget.id === 'db-settings-hotkey-test-sticky_note' ? 'sticky_note' : 'quick_capture'
+      if (hotkeyBusy) return
+      var test = resolveBoundMethod('TestHotkey')
+      if (!test) { showHotkeyError(t('notWired')); return }
+      stopHotkeyListening()
+      hideHotkeyError()
+      try {
+        Promise.resolve(test(action)).then(function (res) {
+          if (res && res.ok) { setHotkeyStatus(t('hotkeyTested')); return }
+          showHotkeyError(String((res && res.message) || t('hotkeysNotActive')))
+        }, function () { showHotkeyError(t('notWired')) })
+      } catch (e) { showHotkeyError(t('notWired')) }
+    }
+
+    if (els.hotTestQuick) els.hotTestQuick.addEventListener('click', onHotkeyTestClick)
+    if (els.hotTestSticky) els.hotTestSticky.addEventListener('click', onHotkeyTestClick)
+
     // ---- THE GO SHELL'S RELAYS (main.go's emit wiring): the tray and this
     //      sheet must agree on both segmented controls, and the update loop's
     //      verdict reaches the status line the same way the pill does. ----
@@ -880,6 +1147,7 @@
       paintLangSeg()
       paintThemeSeg()
       paintFocusSeg()
+      paintHotkeys()
       resolveLive()
       dlg.showModal()
     }

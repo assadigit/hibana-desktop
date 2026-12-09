@@ -498,6 +498,43 @@
         <p class="small muted" id="db-settings-focus-hint">Adds focus and enlarge controls to each board column.</p>
       </section>
 
+      <!-- 5. HOTKEYS (S28 — spec §10.1's settings paragraph: "both combos
+           editable (press the keys), a Test button, reset to defaults, and
+           a plain message if Windows or another app already owns a combo
+           (registration failure is never silent). Changing a hotkey
+           applies immediately"): one row per combo — the chip IS the
+           editor (click → "Press the keys…" → the next modifier+key press
+           applies instantly through the SetHotkey binding), Test opens
+           the capture window exactly as the hotkey would (the same
+           dispatch the OS chain rides), Reset restores the S13 default.
+           The chip is dir="ltr" so a Latin combo inside an FA/RTL sheet
+           never bidi-scrambles; the never-blank law: a FAILED
+           registration keeps the attempted combo in the row beside its
+           plain conflict line. -->
+      <section class="db-settings-section">
+        <h3 class="db-settings-heading" id="db-settings-hotkeys-heading">Hotkeys</h3>
+        <p class="small muted" id="db-settings-hotkeys-body">Two global shortcuts — they work while the app runs, including when only the tray icon is visible.</p>
+        <p id="db-settings-hotkeys-offline" class="error" role="alert" hidden></p>
+        <div class="db-settings-row">
+          <span class="db-settings-row-label" id="db-settings-hotkey-label-quick_capture">Quick capture</span>
+          <div class="db-settings-hotkey">
+            <button type="button" class="btn ghost small db-settings-hotkey-combo" id="db-settings-hotkey-combo-quick_capture" data-hotkey-action="quick_capture" dir="ltr">Ctrl+Alt+H</button>
+            <button type="button" class="btn ghost small" id="db-settings-hotkey-test-quick_capture"><span id="db-settings-hotkey-test-label-quick_capture">Test</span></button>
+            <button type="button" class="btn ghost small" id="db-settings-hotkey-reset-quick_capture"><span id="db-settings-hotkey-reset-label-quick_capture">Reset</span></button>
+          </div>
+        </div>
+        <div class="db-settings-row">
+          <span class="db-settings-row-label" id="db-settings-hotkey-label-sticky_note">New sticky note</span>
+          <div class="db-settings-hotkey">
+            <button type="button" class="btn ghost small db-settings-hotkey-combo" id="db-settings-hotkey-combo-sticky_note" data-hotkey-action="sticky_note" dir="ltr">Ctrl+Alt+N</button>
+            <button type="button" class="btn ghost small" id="db-settings-hotkey-test-sticky_note"><span id="db-settings-hotkey-test-label-sticky_note">Test</span></button>
+            <button type="button" class="btn ghost small" id="db-settings-hotkey-reset-sticky_note"><span id="db-settings-hotkey-reset-label-sticky_note">Reset</span></button>
+          </div>
+        </div>
+        <p class="small muted" id="db-settings-hotkeys-status" role="status"></p>
+        <p id="db-settings-hotkeys-error" class="error" role="alert" hidden></p>
+      </section>
+
       <div class="db-settings-actions db-settings-footer">
         <button type="button" class="btn small" id="db-settings-done"><span id="db-settings-done-label">Done</span></button>
       </div>

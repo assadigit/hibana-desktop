@@ -225,6 +225,41 @@
 #db-settings-token-clear[hidden] { display: none; }
 #db-settings-token-error { margin: 0; }
 
+/* The Hotkeys section (S28 — spec §10.1's settings paragraph): the token
+   row's own grammar — the label rail + a control cluster that wraps on a
+   narrow sheet. The chip (the editable combo) is a ghost button carrying a
+   LANGUAGE-NEUTRAL Latin string (dir=ltr on the element — a combo inside
+   an FA/RTL sheet never bidi-scrambles); its listening state rides the
+   segmented control's aria-pressed accent grammar so the chip reads as one
+   of the same control family. A gentle pulse (reduced-motion respected)
+   says "the next press is being captured" while listening. */
+.db-settings-hotkey {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+.db-settings-hotkey-combo {
+  font-variant-numeric: tabular-nums;
+  min-inline-size: 7.5rem;
+  text-align: center;
+}
+.db-settings-hotkey-combo[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--fg);
+  animation: db-hotkey-listen 1.6s ease-in-out infinite;
+}
+@keyframes db-hotkey-listen {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+}
+#db-settings-hotkeys-status[hidden] { display: none; }
+#db-settings-hotkeys-error[hidden] { display: none; }
+#db-settings-hotkeys-offline[hidden] { display: none; }
+#db-settings-hotkeys-error { margin: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   .db-settings-seg-btn { transition: none; }
+  .db-settings-hotkey-combo[aria-pressed='true'] { animation: none; }
 }
