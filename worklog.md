@@ -1,3 +1,56 @@
+# Worklog M1 — the maintenance round: the owner's three-bug report (2026-12-10)
+
+The first maintenance session after the completed port (the START prompt's maintenance
+path: a bug report, an island re-pin, or a new feature). The owner reported three bugs
+in v0.1.78-desktop. All three root-caused; two live in the web's own bytes (verified
+broken on live hibana.ir too — the desktop merely exposed them), one is
+desktop-side.
+
+1. THE TASK EMOJI (desktop-side): "you can't set Emojies for tasks" — the port's
+   local validators ported the web's Zod `.max(N)` with Go BYTE length; the web counts
+   UTF-16 CODE UNITS (JS String.length). Every multi-codepoint emoji the shared
+   picker offers (VS16 pairs like ❤️ = 2 units / 6 bytes, flags, keycaps, skin tones)
+   400'd at Lane B — the create with a picked heart failed ENTIRELY, the per-card
+   PATCH painted optimistically then reverted at reload. The same class halved every
+   Farsi limit (a 255-unit Farsi title = 510 bytes). FIX: the JS-unit semantics via
+   store.JSUtf16Len at ~40 validator sites (sadhana ×3 arms, kanban sprint/strategy,
+   sparks folders, quick-notes' rune approximation, the store's quadrant-name gate +
+   the tag-snapshot cap whose byte slice could split UTF-8). Proven four ways:
+   internal/localapi/utf16_limits_test.go (the emoji/title/sprint cases), the S20
+   differential battery's new utf16_emoji_and_farsi_title_parity arm (vs the REAL
+   server at SYNC_REF), the S19 probe's two new emoji arms (the composer-chip picker
+   heart + the per-card flag PATCH that STICKS through the offline reload — the
+   coalescing law confirmed: the patch rides the queued create's overlay, ONE op),
+   and the full gates.
+2. THE LOGIN LIGHT-MODE TOGGLE (web-side): the sun SVG rendered white-on-white. The
+   web's own base `button { color: var(--btn-text)=#fff }` rides currentColor into
+   the floater's glyph — live-verified broken on hibana.ir. FIX (hibana-source
+   e0cbfc15 / v0.4.1.67): components.css's .theme-floater carries color:var(--text).
+3. THE COLORED-QUADRANT FADE (web-side): the To-do quadrant's bottom fade painted
+   plain --surface (a white strip under every accent quadrant). FIX (same web
+   commit): sadhana-board.css's accent rule fades into the quadrant's OWN 20% wash.
+
+THE ISLAND RE-PIN (the maintenance prompt's sanctioned path): the web fix landed on
+main (e0cbfc15, its own release workflow cut v0.4.1.67), the twins moved together —
+sync-island.mjs PIN_REF/PIN_PACKAGE_VERSION + desktop.yml WEB_REF/WEB_VERSION +
+SYNC_REF — and the sync honestly demanded the drifted ops be re-recorded first
+(components.css v11 ×4, sadhana-board.css v28 ×2, board-bundle.css v4 ×16 — the
+cache-bust law moved the sheet lines the ops patch). The re-sync verified every seam
+(75 files @ e0cbfc15/v0.4.1.67).
+
+VERIFICATION: go vet linux + GOOS=windows PASS; go test -race ./... 16/16 green;
+gofmt = the 34 legacy files (untouched); the island gate OK (75 files @ e0cbfc15);
+the S19 probe ALL 39 GREEN (0 '--- SKIP:' — now incl. the floater light-mode ink
+check, green only since the re-pin) and the S10 online probe 87/87 GREEN (0 SKIP).
+
+The user-facing release: full-port → main (the merge law) → the autorelease lane
+cuts v0.1.79-desktop.
+
+## Status
+
+M1 DONE (pending the release confirm recorded in PROGRESS.md). The next maintenance
+session starts from HIBANA-DESKTOP-START-PROMPT.md (the ledger has no open row).
+
 # Worklog S30 — the parity audit + the final release R4 (2026-12-09)
 
 Session S30 of the desktop port (spec §15A row S30 — the last package). The
@@ -49,6 +102,15 @@ the release).
   reason; no citation dangling; every cheap suite re-ran green. The walk
   script's 24 'unresolved' tokens were regex artifacts (TestS20* globs +
   prose forms) — all resolved by inspection.
+- THE C4 GATE + THE TAIL (the close-out session): the health check re-run
+  in a fresh sandbox (vet linux+windows, go test -race 16/16, the island
+  gate 75 files @ cae1f1f6, gofmt = the 34 legacy files, CI five-green at
+  the reconciled head, the probe lane's 0-SKIP grep verified); the merge
+  c49fd7f; the autorelease's v0.1.78-desktop; the release confirmed via
+  the API (the three artifacts + both versions + /releases/latest); the
+  stageDeadSession harness race root-caused + fixed (8626017) with the
+  full local proof chain; the close-out docs (PROGRESS, FINAL-REPORT,
+  README, RECON §33.5, this Status, the final NEXT-SESSION-PROMPT).
 
 ## Verification (the local re-runs at the head 2f0a594)
 
@@ -73,23 +135,29 @@ the release).
 
 ## Status
 
-PRE-MERGE (the honest state): the audit + the docs arm DONE and verified
-(the three-way walk incl. both passes' sweeps — the pushed record's
-re-runs + the close-out's mechanical 301-row parse + the S21 todoair 18/18
-and S10 online 87/87 re-runs, now independently reproduced in the third
-pass: 0 failed, 0 SKIP lines; all five CI lanes green at the probe-fix
-head); releases R1–R3 published and confirmed (installer + portable zip +
-checksums each); R4 is the release THIS session's C4 merge cuts (the
-autorelease lane: the same three-artifact shape + both versions in the
-notes) — the merge, the release confirm, the R4 checklist's last two
-boxes, the S30 row's Done and the FINAL-REPORT's R4 tag land in the
-close-out commit that follows it. THE SESSION'S OWN NOTE: the S30 package
-ran as overlapping passes in one day (the parallel sessions' records
-5748d6a/25013b0/8ee921d + the reconcile fc0af85/4660d69 — RECON §33.2
-carries the law: the pushed record stands, never a clobber); the record is
-one. The one open arm beyond the machine proof is the interactive human
-round — ACCEPTANCE.md's ten steps, Ali's own optional five minutes, not
-blocking.
+POST-RELEASE (the final state): THE C4 GATE FIRED AND CONFIRMED — the
+merge c49fd7f (full-port → main, the R4 message carrying both versions,
+pushed 15:34Z) fired the autorelease lane: the lockstep bump 2f2d953
+(wails.json/versioninfo/main.go/dev-placeholder/make-portable all at
+0.1.78) + the annotated tag v0.1.78-desktop → the desktop.yml tag lane
+(run 48338074683, ALL SIX JOBS GREEN — build with the island gates, the
+G1/F1 smoke, the 25/25 capture smoke, the real-DPAPI tests and THE
+UPDATE-PATH TEST; probe; sync-scenarios; localnode; security; release)
+→ THE GITHUB RELEASE PUBLISHED 2026-12-09T15:41:31Z: the installer +
+the portable zip + the checksums + the notes carrying both versions;
+GET /releases/latest answers v0.1.78-desktop — the update path from
+v0.1.77. The R4 checklist's last two boxes ticked; the S30 row Done; the
+definition of done (§14.8) MET. The tail's own root-cause: main's
+merge-commit run failed stageDeadSession twice (85/86 — the harness race,
+never a tree regression: the release tree passed the same stage on both
+its runs); root-caused + closed at the tail (RECON §33.5, decision 122,
+the fix 8626017 — the S11 belt's other half on the localnode CLI's
+fixture-user insert; proven three ways + the S10 probe 87/87 ×2 locally
+after the fix). THE PORT IS COMPLETE: 30/30 sessions Done, releases
+R1–R4 published and confirmed, every PARITY row walked, all docs
+written. The one open arm beyond the machine proof remains the
+interactive human round — ACCEPTANCE.md's ten steps, Ali's own optional
+five minutes, not blocking.
 
 # Worklog S29 — hardening (2026-12-09)
 

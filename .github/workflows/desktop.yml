@@ -26,8 +26,8 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: cae1f1f6          # the island pin (must match scripts/sync-island.mjs) — the S19 To-do bundling re-pin (web v0.4.1.66, the S285 OTP release: the i18n trio bump + the sadhana.html embed)
-  WEB_VERSION: "0.4.1.66"   # the pin's package version (Release notes carry BOTH)
+  WEB_REF: e0cbfc15          # the island pin (must match scripts/sync-island.mjs) — the S19 To-do bundling re-pin (web v0.4.1.66, the S285 OTP release: the i18n trio bump + the sadhana.html embed)
+  WEB_VERSION: "0.4.1.67"   # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
   # first time — the two pins now coincide at cae1f1f6; the S06 sync contract
@@ -36,7 +36,7 @@ env:
   # lanes keep their own SYNC_REF name + ritual so a future island re-pin
   # that outpaces the sync contract's verified generation stays a DELIBERATE
   # move, never a silent drift.
-  SYNC_REF: cae1f1f6
+  SYNC_REF: e0cbfc15
 
 jobs:
   build:

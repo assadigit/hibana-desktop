@@ -279,8 +279,8 @@ import { fileURLToPath } from 'node:url'
 // below. The twins move together: PIN_REF/PIN_PACKAGE_VERSION here,
 // WEB_REF/WEB_VERSION in desktop.yml (DT-1), web-ref.json + the settings
 // sheet's PIN_PACKAGE_VERSION (both generated), the release notes carry BOTH.
-const PIN_REF = 'cae1f1f6'
-const PIN_PACKAGE_VERSION = '0.4.1.66'
+const PIN_REF = 'e0cbfc15'
+const PIN_PACKAGE_VERSION = '0.4.1.67'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -1915,7 +1915,7 @@ const SADHANA_STRIP_LINES = [
   { name: 'strip the theme-color meta', cite: 'sadhana.html:14 — PWA chrome', line: '  <meta name="theme-color" content="#EDE8DF">' },
   // The 19 SHARED stylesheet links (sadhana.html:18-36 @ the S19 pin — the
   // exact same set board.html carries, in the same order) — replaced by the
-  // ONE /css/board-bundle.css?v=3 insert (the island's own bundle: the same 19
+  // ONE /css/board-bundle.css?v=4 insert (the island's own bundle: the same 19
   // parts, rtl LAST). A web-side sheet bump makes these MISS and the sync
   // fails loudly (re-record here, then re-run).
   { name: 'strip css/variables.css', cite: 'sadhana.html:18 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
@@ -1923,7 +1923,7 @@ const SADHANA_STRIP_LINES = [
   { name: 'strip css/layout.css', cite: 'sadhana.html:20 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=67">' },
   { name: 'strip css/dashboard.css', cite: 'sadhana.html:21 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=43">' },
   { name: 'strip css/dashboard-todo.css', cite: 'sadhana.html:22 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=25">' },
-  { name: 'strip css/components.css', cite: 'sadhana.html:23 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=10">' },
+  { name: 'strip css/components.css', cite: 'sadhana.html:23 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=11">' },
   { name: 'strip css/canvas.css', cite: 'sadhana.html:24 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=11">' },
   { name: 'strip css/quicknotes.css', cite: 'sadhana.html:25 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=51">' },
   { name: 'strip css/to-do-list.css', cite: 'sadhana.html:26 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
@@ -2025,7 +2025,7 @@ const SADHANA_INSERTS = [
     // the manrope font sheet — the first <link> that survives the strip).
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (sadhana page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=3">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
     position: 'before',
   },
   {
@@ -2194,7 +2194,7 @@ const NOTES_STRIP_LINES = [
   { name: 'strip the reveal-gated <html> tag (the plain tag is re-inserted at the doctype)', cite: 'notes.html:12 — data-hibana-reveal is app.js-only (stripped); InjectShellState anchors on the plain tag', line: '<html lang="en" data-hibana-reveal="gated">' },
   // The 21 SHARED stylesheet links (notes.html:160-181 @ the S22 pin — the
   // board's 19 in the same order, with notes.css at position 9 and
-  // magic-wand.css at 21) → the ONE /css/board-bundle.css?v=3 insert + the
+  // magic-wand.css at 21) → the ONE /css/board-bundle.css?v=4 insert + the
   // page's own two sheets. A web-side sheet bump makes these MISS and the
   // sync fails loudly (re-record here, then re-run).
   { name: 'strip css/variables.css', cite: 'notes.html:160 (sheet 1 of 21)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
@@ -2202,7 +2202,7 @@ const NOTES_STRIP_LINES = [
   { name: 'strip css/layout.css', cite: 'notes.html:162 (sheet 3 of 21)', line: '  <link rel="stylesheet" href="/css/layout.css?v=67">' },
   { name: 'strip css/dashboard.css', cite: 'notes.html:163 (sheet 4 of 21)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=43">' },
   { name: 'strip css/dashboard-todo.css', cite: 'notes.html:164 (sheet 5 of 21)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=25">' },
-  { name: 'strip css/components.css', cite: 'notes.html:165 (sheet 6 of 21)', line: '  <link rel="stylesheet" href="/css/components.css?v=10">' },
+  { name: 'strip css/components.css', cite: 'notes.html:165 (sheet 6 of 21)', line: '  <link rel="stylesheet" href="/css/components.css?v=11">' },
   { name: 'strip css/canvas.css', cite: 'notes.html:166 (sheet 7 of 21)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=11">' },
   { name: 'strip css/quicknotes.css', cite: 'notes.html:167 (sheet 8 of 21)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=51">' },
   { name: 'strip css/notes.css (re-linked after the bundle)', cite: 'notes.html:169 (sheet 9 of 21 — the page\'s own feature sheet)', line: '  <link rel="stylesheet" href="/css/notes.css?v=22">' },
@@ -2312,7 +2312,7 @@ const NOTES_INSERTS = [
     // the manrope font sheet — the first <link> that survives the strip).
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (notes page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=3">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
     position: 'before',
   },
   {
@@ -2437,7 +2437,7 @@ const SPARKS_STRIP_LINES = [
   { name: 'strip css/layout.css', cite: 'sparks.html:16 (sheet 3 of 20)', line: '  <link rel="stylesheet" href="/css/layout.css?v=67">' },
   { name: 'strip css/dashboard.css', cite: 'sparks.html:17 (sheet 4 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=43">' },
   { name: 'strip css/dashboard-todo.css', cite: 'sparks.html:18 (sheet 5 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=25">' },
-  { name: 'strip css/components.css', cite: 'sparks.html:19 (sheet 6 of 20)', line: '  <link rel="stylesheet" href="/css/components.css?v=10">' },
+  { name: 'strip css/components.css', cite: 'sparks.html:19 (sheet 6 of 20)', line: '  <link rel="stylesheet" href="/css/components.css?v=11">' },
   { name: 'strip css/canvas.css', cite: 'sparks.html:20 (sheet 7 of 20)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=11">' },
   { name: 'strip css/quicknotes.css', cite: 'sparks.html:21 (sheet 8 of 20)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=51">' },
   { name: 'strip css/to-do-list.css', cite: 'sparks.html:22 (sheet 9 of 20)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
@@ -2533,7 +2533,7 @@ const SPARKS_INSERTS = [
     // the manrope font sheet — the first <link> that survives the strip).
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (sparks page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=3">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
     position: 'before',
   },
   {
@@ -2646,7 +2646,7 @@ const SPARK_STRIP_LINES = [
   { name: 'strip css/layout.css', cite: 'spark.html:16 (sheet 3 of 20)', line: '  <link rel="stylesheet" href="/css/layout.css?v=67">' },
   { name: 'strip css/dashboard.css', cite: 'spark.html:17 (sheet 4 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=43">' },
   { name: 'strip css/dashboard-todo.css', cite: 'spark.html:18 (sheet 5 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=25">' },
-  { name: 'strip css/components.css', cite: 'spark.html:19 (sheet 6 of 20)', line: '  <link rel="stylesheet" href="/css/components.css?v=10">' },
+  { name: 'strip css/components.css', cite: 'spark.html:19 (sheet 6 of 20)', line: '  <link rel="stylesheet" href="/css/components.css?v=11">' },
   { name: 'strip css/canvas.css', cite: 'spark.html:20 (sheet 7 of 20)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=11">' },
   { name: 'strip css/quicknotes.css', cite: 'spark.html:21 (sheet 8 of 20)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=51">' },
   { name: 'strip css/to-do-list.css', cite: 'spark.html:22 (sheet 9 of 20)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
@@ -2704,7 +2704,7 @@ const SPARK_INSERTS = [
     // the manrope font sheet — the first <link> that survives the strip).
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (spark page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=3">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
     position: 'before',
   },
   {
@@ -8516,8 +8516,8 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/jalali.js?v=2" defer></script>',
         '<script src="/js/sadhana-data.js?v=1" defer></script>',
         '<script src="/js/sadhana-page.js?v=15" defer></script>',
-        '<link rel="stylesheet" href="/css/sadhana-board.css?v=27">',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=3">',
+        '<link rel="stylesheet" href="/css/sadhana-board.css?v=28">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         '<body class="sadhana-body">',
         'id="matGrid"', 'id="boardLoading"', 'id="archiveBtn"', 'id="addTaskBtn"',
@@ -8545,9 +8545,9 @@ function verifyDist(outDir, fileMap, src) {
       // (d) THE CSS CASCADE SHAPE: the ONE bundle link BEFORE the manrope
       // sheet; sadhana-board.css is the LAST stylesheet (the page's own web
       // cascade — after the font sheets, after rtl inside the bundle).
-      const sdBundleIdx = sadhanaHtml.indexOf('/css/board-bundle.css?v=3')
+      const sdBundleIdx = sadhanaHtml.indexOf('/css/board-bundle.css?v=4')
       const sdManropeIdx = sadhanaHtml.indexOf('/vendor/manrope/font-face.css')
-      const sdOwnSheetIdx = sadhanaHtml.indexOf('/css/sadhana-board.css?v=27')
+      const sdOwnSheetIdx = sadhanaHtml.indexOf('/css/sadhana-board.css?v=28')
       const sdVazirIdx = sadhanaHtml.indexOf('/vendor/vazir/font-face.css')
       if (!(sdBundleIdx !== -1 && sdManropeIdx !== -1 && sdOwnSheetIdx !== -1 && sdVazirIdx !== -1 &&
           sdBundleIdx < sdManropeIdx && sdVazirIdx < sdOwnSheetIdx)) {
@@ -8636,7 +8636,7 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/i18n.js?v=172" defer></script>',
         '<script src="/js/emoji-picker.js?v=4" defer></script>',
         '<script src="/js/notes-page.js?v=24" defer></script>',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=3">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         '<link rel="stylesheet" href="/css/notes.css?v=22">',
         '<link rel="stylesheet" href="/css/magic-wand.css?v=7">',
@@ -8666,7 +8666,7 @@ function verifyDist(outDir, fileMap, src) {
       // sheet; the login css after manrope; the page's own two sheets after
       // that (notes.css then magic-wand.css — the web page's own last-sheet
       // shape; the mid-cascade move is the audited NOTES_OWN_CSS note).
-      const ntBundleIdx = notesHtml.indexOf('/css/board-bundle.css?v=3')
+      const ntBundleIdx = notesHtml.indexOf('/css/board-bundle.css?v=4')
       const ntManropeIdx = notesHtml.indexOf('/vendor/manrope/font-face.css')
       const ntLoginCssIdx = notesHtml.indexOf('/css/desktop-login.css?v=3')
       const ntNotesCssIdx = notesHtml.indexOf('/css/notes.css?v=22')
@@ -8763,7 +8763,7 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/magic-wand.js?v=17" defer></script>',
         '<script src="/js/sparks-page.js?v=13" defer></script>',
         '<script src="/js/image-crop.js?v=3" defer></script>',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=3">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         '<link rel="stylesheet" href="/css/magic-wand.css?v=7">',
         'id="spark-shelf"', 'hx-get="/api/projects?status=spark"', 'hx-trigger="load, every 30s"',
@@ -8794,7 +8794,7 @@ function verifyDist(outDir, fileMap, src) {
       // (d) THE CSS CASCADE SHAPE: the ONE bundle link BEFORE the manrope
       // sheet; the login css after manrope; the page's own sheet after
       // that (magic-wand.css — the web page's own last-sheet shape).
-      const spBundleIdx = sparksHtml.indexOf('/css/board-bundle.css?v=3')
+      const spBundleIdx = sparksHtml.indexOf('/css/board-bundle.css?v=4')
       const spManropeIdx = sparksHtml.indexOf('/vendor/manrope/font-face.css')
       const spLoginCssIdx = sparksHtml.indexOf('/css/desktop-login.css?v=3')
       const spWandCssIdx = sparksHtml.indexOf('/css/magic-wand.css?v=7')
@@ -8868,7 +8868,7 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/image-resize.js?v=1" defer></script>',
         '<script src="/js/image-crop.js?v=3" defer></script>',
         '<script src="/js/spark-page.js?v=6" defer></script>',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=3">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         '<link rel="stylesheet" href="/css/magic-wand.css?v=7">',
         'id="spark-notfound"', 'id="spark-loading"', 'id="spark-detail"',
@@ -8893,7 +8893,7 @@ function verifyDist(outDir, fileMap, src) {
           skThemeIdx < skShimIdx && skShimIdx < skAudioIdx && skAudioIdx < skLoginIdx && skLoginIdx < skFirstKeptIdx)) {
         problems.push('spark.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-login.js → magic-wand.js order broken (got indices ' + skThemeIdx + '/' + skShimIdx + '/' + skAudioIdx + '/' + skLoginIdx + '/' + skFirstKeptIdx + ')')
       }
-      const skBundleIdx = sparkHtml.indexOf('/css/board-bundle.css?v=3')
+      const skBundleIdx = sparkHtml.indexOf('/css/board-bundle.css?v=4')
       const skManropeIdx = sparkHtml.indexOf('/vendor/manrope/font-face.css')
       const skLoginCssIdx = sparkHtml.indexOf('/css/desktop-login.css?v=3')
       const skWandCssIdx = sparkHtml.indexOf('/css/magic-wand.css?v=7')
@@ -9397,7 +9397,7 @@ function verifyDist(outDir, fileMap, src) {
     if (!focusCore.includes('escPeel')) problems.push('js/focus-core.js: the S238 escPeel decision is missing')
     if (!indexHtml.includes('/js/focus-core.js?v=2')) problems.push('index.html: the focus-core.js tag must read ?v=2 (the S238 bump)')
     if (!indexHtml.includes('/js/board-page.js?v=38')) problems.push('index.html: the board-page.js tag must read ?v=38 (the S258 UI/UX-polish round — the FE-6 traps + the FE-18 Move-to + the FE-11 bulk ride)')
-    if (!indexHtml.includes('/css/board-bundle.css?v=3')) problems.push('index.html: the ONE stylesheet link must read /css/board-bundle.css?v=3 (the S265 regeneration — devboard.css v48 rides INSIDE it, part 16 of 19)')
+    if (!indexHtml.includes('/css/board-bundle.css?v=4')) problems.push('index.html: the ONE stylesheet link must read /css/board-bundle.css?v=4 (the S265 regeneration — devboard.css v48 rides INSIDE it, part 16 of 19)')
     // S248 (the Sprint/Deadline/Dependency island round): the feature's own
     // carriers + the new manifest entries are pinned here — a drifted pin would
     // silently ship a pre-feature island, so every marker must be present.

@@ -435,7 +435,7 @@ func parseSdTaskCreate(m map[string]jsonRaw) (store.SdTaskCreateBody, bool) {
 	}
 	rawTitle, _ := m["title"]
 	var title *string
-	if err := sdUnmarshal(rawTitle, &title); err != nil || title == nil || len(*title) < 1 || len(*title) > 255 {
+	if err := sdUnmarshal(rawTitle, &title); err != nil || title == nil || store.JSUtf16Len(*title) < 1 || store.JSUtf16Len(*title) > 255 {
 		return b, false
 	}
 	b.Title = *title
@@ -450,14 +450,14 @@ func parseSdTaskCreate(m map[string]jsonRaw) (store.SdTaskCreateBody, bool) {
 	b.Quadrant = q
 	if raw, present := m["emoji"]; present {
 		var s *string
-		if err := sdUnmarshal(raw, &s); err != nil || s == nil || len(*s) > 4 {
+		if err := sdUnmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 4 {
 			return b, false
 		}
 		b.Emoji = *s
 	}
 	if raw, present := m["note"]; present {
 		var s *string
-		if err := sdUnmarshal(raw, &s); err != nil || s == nil || len(*s) > 20_000 {
+		if err := sdUnmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 20_000 {
 			return b, false
 		}
 		b.Note = *s
@@ -480,7 +480,7 @@ func parseSdTaskCreate(m map[string]jsonRaw) (store.SdTaskCreateBody, bool) {
 	}
 	if raw, present := m["recur_config"]; present {
 		var s *string
-		if err := sdUnmarshal(raw, &s); err != nil || s == nil || len(toEnDigits(*s)) > 64 {
+		if err := sdUnmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(toEnDigits(*s)) > 64 {
 			return b, false
 		}
 		b.RecurCfg = toEnDigits(*s)
@@ -559,7 +559,7 @@ func parseSdTaskPatch(m map[string]jsonRaw) (store.SdTaskPatchBody, bool) {
 	anyKey := false
 	if raw, present := m["title"]; present {
 		var s *string
-		if err := sdUnmarshal(raw, &s); err != nil || s == nil || len(*s) < 1 || len(*s) > 255 {
+		if err := sdUnmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) < 1 || store.JSUtf16Len(*s) > 255 {
 			return b, false
 		}
 		b.Title = store.OptField{Present: true, Value: *s}
@@ -567,7 +567,7 @@ func parseSdTaskPatch(m map[string]jsonRaw) (store.SdTaskPatchBody, bool) {
 	}
 	if raw, present := m["emoji"]; present {
 		var s *string
-		if err := sdUnmarshal(raw, &s); err != nil || s == nil || len(*s) > 4 {
+		if err := sdUnmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 4 {
 			return b, false
 		}
 		b.Emoji = store.OptField{Present: true, Value: *s}
@@ -575,7 +575,7 @@ func parseSdTaskPatch(m map[string]jsonRaw) (store.SdTaskPatchBody, bool) {
 	}
 	if raw, present := m["note"]; present {
 		var s *string
-		if err := sdUnmarshal(raw, &s); err != nil || s == nil || len(*s) > 20_000 {
+		if err := sdUnmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 20_000 {
 			return b, false
 		}
 		b.Note = store.OptField{Present: true, Value: *s}
@@ -616,7 +616,7 @@ func parseSdTaskPatch(m map[string]jsonRaw) (store.SdTaskPatchBody, bool) {
 	}
 	if raw, present := m["recur_config"]; present {
 		var s *string
-		if err := sdUnmarshal(raw, &s); err != nil || s == nil || len(toEnDigits(*s)) > 64 {
+		if err := sdUnmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(toEnDigits(*s)) > 64 {
 			return b, false
 		}
 		b.RecurCfg = store.OptField{Present: true, Value: toEnDigits(*s)}
@@ -652,13 +652,13 @@ func parseSdQuickAdd(m map[string]jsonRaw) (store.SdQuickAddBody, bool) {
 		return b, false
 	}
 	var title *string
-	if err := sdUnmarshal(rawTitle, &title); err != nil || title == nil || len(*title) < 1 || len(*title) > 255 {
+	if err := sdUnmarshal(rawTitle, &title); err != nil || title == nil || store.JSUtf16Len(*title) < 1 || store.JSUtf16Len(*title) > 255 {
 		return b, false
 	}
 	b.Title = *title
 	if raw, present := m["emoji"]; present {
 		var s *string
-		if err := sdUnmarshal(raw, &s); err != nil || s == nil || len(*s) > 4 {
+		if err := sdUnmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 4 {
 			return b, false
 		}
 		b.Emoji = *s
@@ -689,7 +689,7 @@ func parseSdCreateUpdate(m map[string]jsonRaw, withID bool) (store.SdCreateUpdat
 		return b, false
 	}
 	trimmed := strings.TrimSpace(*text)
-	if len(trimmed) < 1 || len(trimmed) > 500 {
+	if store.JSUtf16Len(trimmed) < 1 || store.JSUtf16Len(trimmed) > 500 {
 		return b, false
 	}
 	b.Text = trimmed
@@ -712,7 +712,7 @@ func parseSdRename(m map[string]jsonRaw) (store.SdQuadrantPatchBody, bool) {
 	if name == nil {
 		b.Name = store.OptField{Present: true, IsNull: true}
 	} else {
-		if len(*name) > 60 {
+		if store.JSUtf16Len(*name) > 60 {
 			return b, false
 		}
 		b.Name = store.OptField{Present: true, Value: *name}
@@ -725,7 +725,7 @@ func parseSdRename(m map[string]jsonRaw) (store.SdQuadrantPatchBody, bool) {
 		if s == nil {
 			b.Subtitle = store.OptField{Present: true, IsNull: true}
 		} else {
-			if len(*s) > 120 {
+			if store.JSUtf16Len(*s) > 120 {
 				return b, false
 			}
 			b.Subtitle = store.OptField{Present: true, Value: *s}
@@ -733,7 +733,7 @@ func parseSdRename(m map[string]jsonRaw) (store.SdQuadrantPatchBody, bool) {
 	}
 	if raw, present := m["icon_id"]; present {
 		var s *string
-		if err := sdUnmarshal(raw, &s); err != nil || s == nil || len(*s) > 8 {
+		if err := sdUnmarshal(raw, &s); err != nil || s == nil || store.JSUtf16Len(*s) > 8 {
 			return b, false
 		}
 		b.IconID = store.OptField{Present: true, Value: *s}

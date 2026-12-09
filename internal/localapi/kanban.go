@@ -18,6 +18,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"hibana/desktop/internal/store"
 	"net/http"
 	"strings"
 	"time"
@@ -111,7 +112,7 @@ func parseListParams(q map[string][]string) listParams {
 	}
 	// q: '' → absent; ≤200 chars.
 	if s := get("q"); strings.TrimSpace(s) != "" {
-		if len(s) > 200 {
+		if store.JSUtf16Len(s) > 200 {
 			return listParams{}
 		}
 		p.q = s

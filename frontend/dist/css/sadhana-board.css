@@ -290,6 +290,13 @@ body.rtl .mat-grid{direction:rtl}
   align-items:center;justify-content:center;
 }
 .sadhana-wrap .more-indicator.show{display:flex}
+/* S286 (the desktop maintenance report): a COLORED quadrant's bottom fade
+   must fade into the quadrant's OWN pastel wash — the plain --surface stop
+   painted a white strip under every accent quadrant (light mode's most
+   visible case). The stop mirrors the quadrant fill's exact 20% mix. */
+.sadhana-wrap .quadrant[style*='--q-accent'] .more-indicator{
+  background:linear-gradient(transparent,color-mix(in srgb,var(--q-accent) 20%,var(--surface)) 60%);
+}
 .sadhana-wrap .more-badge{
   background:var(--surface2);border:1px solid var(--border2);
   border-radius:20px;padding:3px 10px;font-size:10.5px;

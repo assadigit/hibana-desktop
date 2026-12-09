@@ -2199,9 +2199,7 @@ func (s *Store) RestoreArchive(ctx context.Context, userID, projectID, archiveID
 	if json.Unmarshal([]byte(a.Tags), &snap) == nil {
 		for _, x := range snap {
 			if name, ok := x["name"].(string); ok && name != "" {
-				if len(name) > 48 {
-					name = name[:48]
-				}
+				name = JSRunesCap(name, 48)
 				names = append(names, name)
 			}
 		}
