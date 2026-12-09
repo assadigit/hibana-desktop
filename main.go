@@ -575,24 +575,26 @@ func main() {
         var hotkeyMgr *hotkeys.Manager
         var hotkeyBackend interface{ Stop() }
 
-        // Mount + start the loopback: the SAME router instance serves it (the
-        // island FS powers the redirect-back — the island never renders at the
-        // loopback origin, the S249 bridge lesson). The TOKEN is never logged;
-        // the ADDRESS is (the CI smoke parses it for its token-less 404 probe).
-        //
         // THE S28 SMOKE WRAPPER (the HIBANA_SMOKE family's law — CI-only,
         // never set in a normal boot): HIBANA_SMOKE_HOTKEYS=1 mounts the two
         // test routes (fire-hotkey + window-state) around the router, and
         // HIBANA_SMOKE_CAPTURE_DRIVER injects the capture smoke's driver
         // into the /__capture page (smoke_hooks.go owns the grammar; the
-        // windows build lane sets both for the capture smoke).
+        // windows build lane sets both for the capture smoke). THE
+        // BOTH-MOUNTS LAW (the fourth run's catch): the wrapper must wrap
+        // the handler BOTH mounts share — the LOOPBACK (the capture
+        // window's origin) AND the ASSET SERVER's Handler (the island's
+        // origin: the driver's /__smoke fetches ride the asset server's
+        // chain, the S17b law — an island-page fetch never reaches the
+        // loopback). Built once, before either mount; the options below
+        // carry the same wrapped handler.
+        var mountedHandler http.Handler = routerHandler
+        if smokeEnabled() {
+                log.Printf("hibana: SMOKE routes mounted (HIBANA_SMOKE_HOTKEYS — the CI-only real-window arm)")
+                mountedHandler = smokeRoutes(smokeCaptureInject(routerHandler), func() *hotkeys.Manager { return hotkeyMgr })
+        }
         if lb != nil {
-                mounted := http.Handler(routerHandler)
-                if smokeEnabled() {
-                        log.Printf("hibana: SMOKE routes mounted (HIBANA_SMOKE_HOTKEYS — the CI-only real-window arm)")
-                        mounted = smokeRoutes(smokeCaptureInject(mounted), func() *hotkeys.Manager { return hotkeyMgr })
-                }
-                lb.Mount(assets, mounted)
+                lb.Mount(assets, mountedHandler)
                 if serr := lb.Start(); serr != nil {
                         log.Printf("hibana: F1 loopback failed to start (degraded): %v", serr)
                         lb = nil
@@ -1049,7 +1051,7 @@ func main() {
                         Middleware: func(next http.Handler) http.Handler {
                                 return router.LaneA(bridge, next)
                         },
-                        Handler: routerHandler,
+                        Handler: mountedHandler, // THE BOTH-MOUNTS LAW: the smoke wrapper (when armed) rides the asset server too — the island driver's /__smoke fetches reach the router through THIS chain (the S17b law: an island-page fetch never touches the loopback)
                 },
                 Bind: []interface{}{bridge},
                 Windows: &windows.Options{
