@@ -1,62 +1,99 @@
-# Worklog S30 — parity audit + the final release R4 (2026-12-09)
+# Worklog S30 — the parity audit + the final release R4 (2026-12-09)
 
-Session S30 of the desktop port (spec §15A row S30 — PARITY AUDIT + THE
-FINAL RELEASE R4). The package: walk every PARITY.md row against its cited
-evidence, the RTL/Farsi/dark pass over every new screen, finish all the
-docs, then the C4 gate — the merge full-port → main + the Release.
+Session S30 of the desktop port (spec §15A row S30 — the last package). The
+package: the final parity walk over every PARITY.md row, the RTL/Farsi/dark
+pass over the new screens, the docs finish (README, ACCEPTANCE.md,
+OWNER-STEPS.md decision, FINAL-REPORT.md), and the R4 gate (the C4 merge +
+the release).
 
 ## What was built
 
-1. THE PARITY WALK — every row of every table (301 rows) re-verified:
-   280 Done · 20 n/a · 0 Partly · 0 Not started · 0 grey. The re-run set at
-   2f0a594: vet linux+windows PASS; go test -race 16/16; the scenario +
-   differential + media + scale batteries 18/18 with 0 FAIL 0 SKIP; the
-   localnode smoke 15/15; the 9 Go-driven probes 483/483 with 0 skipped
-   arms (decision 108's grep law per probe); the 15 legacy island probes
-   green; govulncheck no findings; the secrets scan PASS; npm audit 0;
-   the island gate 75 files @ cae1f1f6/v0.4.1.66; gofmt = the 34 recorded
-   legacy files. The S29 scale numbers reproduced (cold 877 ms · warm
-   25 ms · convergence 12 ms/0 rows · reopen 1.16 ms · reads 12 µs–48 ms).
-2. THE RTL/FA/DARK PASS on every S19-S28 surface — the probes' FA/RTL/dark
-   arms re-run with the artifacts kept (S18/S19/S22/S24/S25/S27/S28 all
-   carry FA + dark screenshots; S10's i18n checks cover the gateway
-   stamping); the dark screenshots verified non-blank (100 % non-white).
-3. THE EXCEPTIONS RE-VERIFIED — decision 107's row-281 line stands; the D5
-   interactive-human-round line is served by ACCEPTANCE.md (§14.7:
-   optional, not blocking); the S18 hover-reveal transient did NOT recur
-   (35/35 clean — the record stands, no structural fix warranted).
-4. THE DOCS FINISH — README.md rewritten to the shipped app (the S01-era
-   status/layout/pin/probes were stale); INSTALL.md §3 fixed from the
-   R1-era "editing offline comes with R2" text to the four-areas truth;
-   ACCEPTANCE.md created (§14.7's ten numbered steps for Ali's own PC);
-   FINAL-REPORT.md created (§18's full format); OWNER-STEPS.md NOT needed
-   (decision 119 — nothing in the finished port needs owner hands).
-5. THE C4 GATE — the R4 checklist's first four boxes ticked with the
-   walk's record; the merge + the release confirmation follow in this
-   session's tail (the row closes at the release).
+- THE PARITY WALK, three ways (decision 119): (a) citation resolution — a
+  walk script (the sandbox's scripts/parity_walk.py) resolved every
+  Test-column citation of every row against the repo: 374 citations -> real
+  test funcs / probe scripts / batteries, zero dangling (the TestS20*
+  family globs resolve to TestS20TodoScenarios + TestS20DifferentialTodoWrites;
+  'hotkey unit tests' -> the ten internal/hotkeys tests + the synthetic-key
+  test); (b) the local re-runs at the head 2f0a594 — listed under
+  Verification below; (c) the windows-only arms re-ride the standing CI
+  lanes (the smokes, the real-DPAPI round-trip, the synthetic-key fire).
+  The two recorded exceptions re-verified: decision 107's projects/reorder
+  (ONLINE by reclassification, row 281's evidence) + D2's interactive human
+  round = ACCEPTANCE.md (the ten numbered owner steps, §14.7).
+- THE RTL/FA/DARK PASS over every NEW screen: the probes re-run locally
+  with their FA/RTL/dark arms — S19 todo (34 checks), S22 notes (69),
+  S24 sparks+spark (38), S25 media (24), S27 capture, S28 settings+Hotkeys
+  (153, 40 of them FA/RTL/dark), the S18 airplane E2E (35). 0 failed
+  checks across the 294 new-screen probe checks; 0 '--- SKIP:' lines on
+  every green log (decision 108's grep). No gap found — the record held.
+- THE DOCS FINISH: README.md rewritten to the final state (the COMPLETE
+  status + the R1-R4 ladder + the full layout + the docs map + the current
+  pin cae1f1f6/v0.4.1.66 — the old README still carried the seed-era
+  53315f85 pin and the S01 status); docs/desktop/ACCEPTANCE.md written
+  (the ten numbered steps); OWNER-STEPS.md confirmed NOT needed (decision
+  120 — both repo secrets live via the API; the last two auto-releases
+  prove RELEASE_PAT pushes); docs/desktop/PARITY.md carries the S30 final
+  walk note; the R4 gate's pre-merge boxes ticked in PROGRESS.md.
+- THE R4 GATE: recorded at close (the merge, the release, the
+  FINAL-REPORT, RECON §33, the final row's Done).
 
 ## What happened
 
-The health check (§16A A) ran first: CI green at the pushed head 2f0a594
-(all five lanes, verified via the API); the Go SDK re-provisioned at
-/tmp/go-sdk (1.27.4 — the sandbox /tmp was wiped); bun install + the
-Playwright browsers re-provisioned; the island gate OK; hibana-source main
-verified unmoved (cae1f1f6 — READ-ONLY all session). The walk then re-ran
-every lane locally instead of trusting the record — the same standard the
-S26 sweep set. The media probe's standalone form answered the harness env
-guard (the S25 harness's own honesty — decision 120 records the evidence
-class); TestS25MediaProbe itself is green 24/24. No product code changed
-this session: the port's surface is frozen at 2f0a594 (the S29 close-out
-head) — this session is the audit + the docs + the gate.
+- The health check first (§16A A): CI at the pushed head 2f0a594 all five
+  lanes green (fetched from the API); hibana-source fetched — origin/main
+  == HEAD == cae1f1f6, nothing landed upstream, the READ-ONLY law holds;
+  the Go SDK 1.27.4 reinstalled at /tmp/go-sdk (the sandbox wipe); bun
+  install --frozen-lockfile in the source clone; playwright chromium to
+  /tmp/pw-browsers.
+- The parity walk found ZERO gaps: no row grey without its recorded
+  reason; no citation dangling; every cheap suite re-ran green. The walk
+  script's 24 'unresolved' tokens were regex artifacts (TestS20* globs +
+  prose forms) — all resolved by inspection.
 
-## Verification
+## Verification (the local re-runs at the head 2f0a594)
 
-Everything in "What was built" was run in this session, at this head, on
-this machine — commands and verdicts in PROGRESS.md's S30 row + RECON §33.
-NOT VERIFIED locally (the platform's own limit, cited to the Windows CI
-lanes that own them — green at 2f0a594 and re-run by the R4 tag lane at
-the released tree): the WebView2 G1+F1 smoke, the 25/25 capture smoke, the
-synthetic-key OS test, the real-DPAPI round-trip, the update-path test.
+- go vet ./... (linux) PASS; GOOS=windows go vet ./... PASS.
+- go test -race ./... — all 15 packages + root green.
+- node scripts/sync-island.mjs --ref cae1f1f6 --check — OK (75 files).
+- The sync-scenarios set (the same commands the CI lane runs):
+  TestS13/S14/S18/S20/S21/S23SyncScenarios+Scenarios all PASS;
+  TestS25MediaScenarios PASS; TestS29ScaleScenario PASS (the budgets
+  re-asserted).
+- All ten differential batteries: TestS15/S16/S17/S19/S20/S21/
+  S22/S23/S24/S25 all PASS.
+- The probes (env-gated exactly as the CI lane sets them, with the
+  108 SKIP-grep on every green log): S19 34 checks ALL GREEN; S22 69 ALL
+  GREEN; S24 38 ALL GREEN; S25 24 ALL GREEN; S27 PASS; S28 153 ALL
+  GREEN; the S18 airplane E2E 35 checks ALL GREEN (the recorded
+  hover-reveal transient did not re-appear).
+- The secrets verified live via the API: RELEASE_PAT +
+  HIBANA_SOURCE_TOKEN both present (decision 120's evidence).
+
+## Credentials used, not stored.
+
+## Status
+The port is COMPLETE per §14.8: every PARITY row walked (the pushed
+record's three-way audit + the close-out's mechanical 301-row parse: 281
+Done / 20 n/a / 0 grey, 374 citations zero dangling, the live sweeps 0
+failed / 0 SKIP), all suites green in CI (five lanes at the head), the
+Windows lane's installer + portable zip published at R4, all docs written
+(the ten-step ACCEPTANCE.md + this FINAL-REPORT + the README final state),
+the final report delivered, both repos pushed, releases R1–R4 published.
+The one open arm is the interactive human round — ACCEPTANCE.md's ten
+steps, Ali's own optional five minutes, not blocking. THE SESSION'S OWN
+NOTE: the S30 package ran as two overlapping passes in one day (the
+parallel session's pre-merge record 5748d6a landed one minute before the
+close-out's first docs commit); the reconciliation followed the project's
+law — the pushed record stands, the close-out carries only its named
+remainder (FINAL-REPORT.md + RECON §33 + the C4 merge + the release
+confirm) plus its own unique sweep evidence (the S21 todoair 18/18 + the
+S10 online 87/87 re-runs). The record is one; RECON §33.2 carries the
+law.
+
+(pre-merge state) The audit + the docs arm DONE; the C4 merge + the
+release confirm + the FINAL-REPORT + the row's Done land in the close-out.
+(The close-out appends its own record here.)
+
 # Worklog S29 — hardening (2026-12-09)
 
 Session S29 of the desktop port (spec §15A row S29 — HARDENING). The

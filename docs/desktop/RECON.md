@@ -2450,68 +2450,54 @@ island's npm tree at the pin: 0 production vulnerabilities (the 15
 dev-tooling findings are hibana-source's own build-time tree — upstream,
 READ-ONLY).
 
-## §33. The S30 parity-audit facts (the final walk — the ledger, the re-run set, the FA/dark evidence, the exceptions)
+## §33. The S30 final-audit facts (the walk's mechanics, the reconciliation, the gate)
 
-### 33.1 THE FINAL LEDGER
+### 33.1 THE WALK'S TWO HALVES (one package, two passes, one record)
 
-301 table rows walked one by one: **280 Done · 20 n/a · 0 Partly · 0 Not
-started · 0 grey** — section A 30 Done + 2 n/a, the D-rows 6 Done, section B
-6 evidence-cited + 3 n/a, section C 238 Done + 15 n/a (the 253 endpoint
-rows exactly; the mode counts OFFLINE 121 · ONLINE 96 · AUTH 3 · EXCLUDED 18
-unchanged since the R3 walk + decision 107). Every Done row's citation was
-re-checked against the suite that produced it; the walk re-ran the suites
-locally (below) rather than trusting the record.
+The S30 package ran as TWO overlapping passes in one day (the parallel
+session's pushed record 5748d6a + this session's close-out). The pushed
+record owns the audit: the three-way walk (citation resolution — 374
+citations, zero dangling, the TestS20* globs and the prose forms resolved;
+the local re-runs at the head — the whole scenario set + all ten
+differential batteries + the S29 budgets + the new-screen probes with
+their FA/RTL/dark arms; the CI five-green as the windows arms' standing
+evidence). The close-out pass adds its own mechanical half (the
+pipe-aware parser: 301 data rows — the escaped \| statuses and the two
+glued D-pairs D3+D4/D5+D6 on single physical lines rejoin correctly —
+281 Done / 20 n/a / 0 grey, every cited battery/probe verified to EXIST
+in the tree) and the live sweep the first pass had not run: the S21
+to-do airplane E2E (18/18) + the S10 online sweep (87/87) — both green,
+both with the decision-108 SKIP grep clean. The two passes agree on every
+verdict; the record is one.
 
-### 33.2 THE RE-RUN SET (at 2f0a594, island pin cae1f1f6/v0.4.1.66, Go SDK 1.27.4)
+### 33.2 THE RECONCILIATION LAW (the parallel push)
 
-vet linux+windows PASS · `go test -race ./...` 16/16 · the six scenario
-batteries + ten differential batteries + the media scenarios + the scale
-scenario **18/18 PASS, 0 FAIL, 0 SKIP** · the localnode smoke 15/15 · the
-nine Go-driven probes all green with **0 `--- SKIP:` lines** (decision 108's
-grep law applied per probe): S10 87 · S18 35 · S19 34 · S21 18 · S22 69 ·
-S24 38 · S25 24 · S27 25 · S28 153 = **483 checks** · the fifteen legacy
-island probes (login, logout, settings, refresh, view, newproject, focus,
-harddelete, labels, soundfx, sprint, sprintdeadline, completefacts,
-uiredesign, syncsheet) green · govulncheck v1.10.0 "No vulnerabilities
-found" · the secrets scan PASS (both scopes) · npm audit 0 production
-findings at the pin · the island checksum gate OK (75 files) · gofmt -l =
-exactly the 34 recorded legacy files. The S29 scale numbers reproduced to
-the millisecond class: cold pull 877 ms / 12,523 rows / 30 pages · warm 25 ms
-· convergence 12 ms / 0 rows · reopen 1.16 ms · reads 12 µs–48 ms.
+The close-out pass's first docs commit was REJECTED by a non-fast-forward
+push: a parallel S30 record (5748d6a, one minute earlier) had already
+landed the pre-merge docs. The reconciliation followed the project's own
+law, not a merge of conveniences: the pushed record wins (reset --hard to
+origin/full-port; never force-push; never clobber a landed record), the
+close-out keeps ONLY what the pushed record names as its own remaining
+work — the FINAL-REPORT.md (§18), RECON §33, the C4 merge, the release
+confirm, the close-out ledger row — plus its own unique sweep evidence
+(S21 + S10, folded into §33.1's record). The pushed ACCEPTANCE.md's ten
+steps (the richer wording: the FA rail names, the Tab tip, the tray
+quit-before-install note, the sign-out round-trip finish) stand as
+delivered; the close-out's draft does not overwrite a landed file.
 
-### 33.3 THE STANDALONE-BINARY LESSON (probe-media)
+### 33.3 THE GATE (the C4 + the release)
 
-`node scripts/probe-media.mjs --src …` alone answers the harness env guard
-(`HIBANA_PROBE_BASE/HIBANA_PROBE_CONTROL/HIBANA_PROBE_STATE_FILE must be
-set`) and exits 1 — the S25 media probe is a HARNESS probe: its evidence
-class is `TestS25MediaProbe` (the Go harness boots the loopback + localnode
-+ the state file), which this walk ran green (24/24, FA + dark artifacts).
-The guard line is the harness's own honesty, not a failure; recorded as
-decision 120 so no future walk misreads it.
-
-### 33.4 THE RTL/FA/DARK EVIDENCE (every new screen)
-
-The probes' own arms, re-run with artifacts kept: S18 `08-fa-rtl.png` (the
-Kanban airplane round) · S19 `04-board-offline-fa.png` +
-`05-board-offline-fa-dark.png` (To-do) · S22 `05-vault-offline-fa.png` +
-`06-vault-offline-fa-dark.png` (Notes) · S24 `04-shelf-fa.png` +
-`05-shelf-dark.png` (Ideas) · S25 `02-shelf-fa.png` + `03-shelf-dark.png`
-(Media) · S27 `03-capture-fa-rtl.png` + `04-capture-dark.png` (Capture) ·
-S28 `settings-fa-dark.png` (Settings incl. Hotkeys) — plus the S10 i18n
-checks (the serve-time lang/dir/theme stamping on the gateway pages). The
-dark screenshots verified as rendered content (100 % non-white pixels at
-1440×900), never blank frames.
-
-### 33.5 THE EXCEPTIONS, RE-VERIFIED
-
-Decision 107's row (POST /api/projects/reorder): the recorded-exception line
-stands verbatim on the row — ONLINE by design (the projects PAGE's own
-drag; the island's board never calls it; the outbox routing stays ahead of
-the handler BY DESIGN), evidence probe-online:projects re-run green this
-walk. The D5 tail line ("the interactive human round stays the S30
-ACCEPTANCE arm") is served: `docs/desktop/ACCEPTANCE.md` exists with
-§14.7's ten numbered steps, optional and non-blocking by the spec's own
-wording — the definition of done does not depend on it. The S18
-hover-reveal transient (the S29 risk record) did NOT recur: 35/35 clean in
-this walk's re-run; the record stands as evidence-classified, no structural
-fix warranted.
+The R4 checklist's four pre-merge boxes were ticked by the pushed record;
+the last two (FINAL-REPORT + the merge) are this close-out's own. The
+merge is the full-port law's ONLY merge: full-port → main, --no-ff, the
+R4 message carrying BOTH versions — which fires the autorelease lane
+(the RELEASE_PAT): the lockstep bump (wails.json + versioninfo.json +
+the desktop.yml dev placeholder + make-portable + main.go's stamp), the
+annotated tag from the commit-range notes (the island version rides the
+notes' last line), and the desktop.yml tag lane building the installer +
+portable zip + checksums and publishing the Release. The update path
+needs no new mechanism: every installed build polls
+GET /releases/latest on boot + every 2 hours (the v0.1.76 → v0.1.77 → R4
+ladder proves the lane), and the update-path test (N → N+1, data +
+DPAPI-wrapped session surviving a real relaunch) is green on the windows
+lane at the final pre-merge head.
