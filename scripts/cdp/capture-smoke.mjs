@@ -705,13 +705,28 @@ async function waitForReport(phase, deadlineMs) {
   check('the main window HID to the tray (window.runtime.WindowHide — the close-to-tray state)', !!(repHidden && repHidden.ok))
   const repFire2 = await waitForReport('fire2', 60000)
   check('THE HOTKEY STILL FIRED WHILE TRAY-HIDDEN (the §10.1 tray contract)', !!(repFire2 && repFire2.ok), JSON.stringify(repFire2))
-  const capBoot2 = await waitForReport('capture-boot', 60000)
-  // NOTE: the boot report for round 2 lands with target=sticky; the find
-  // must match the LATEST boot (the first was the idea round).
-  const capBootSticky = state.reports.filter((x) => x.phase === 'capture-boot' && x.target === 'sticky').pop() || capBoot2
-  check('the capture window opened ON THE STICKY TARGET while the main window was hidden', !!(capBootSticky && capBootSticky.target === 'sticky'))
-  const capSaved2 = state.reports.filter((x) => x.phase === 'capture-saved' && x.target === 'sticky').pop()
-  check('the sticky round typed + saved in the REAL window while tray-hidden', !!(capSaved2 && capSaved2.saved))
+  // THE PER-TARGET BEACON WAIT (run 8's catch): the round-2 beacons ride the
+  // CAPTURE driver's OWN buffered queue, whose 1.2s retry timer is
+  // independent of the island driver's — right after the revive the island
+  // queue can flush first (hidden/fire2/round2) while the capture queue is
+  // still mid-wait, and a plain phase-keyed waitForReport('capture-boot')
+  // finds the ROUND-1 (idea) boot instantly, never giving the sticky
+  // beacons their moment. The wait is therefore phase+TARGET-aware: poll
+  // until the sticky boot/saved facts land (bounded — the page survives
+  // hidden, its queue keeps retrying).
+  const waitForStickyReport = async (phase, deadlineMs) => {
+    const t0 = Date.now()
+    for (;;) {
+      const r = state.reports.filter((x) => x.phase === phase && x.target === 'sticky').pop()
+      if (r) return r
+      if (Date.now() - t0 > deadlineMs) return null
+      await sleep(300)
+    }
+  }
+  const capBootSticky = await waitForStickyReport('capture-boot', 60000)
+  check('the capture window opened ON THE STICKY TARGET while the main window was hidden', !!(capBootSticky && capBootSticky.target === 'sticky'), JSON.stringify(capBootSticky || null))
+  const capSaved2 = await waitForStickyReport('capture-saved', 60000)
+  check('the sticky round typed + saved in the REAL window while tray-hidden', !!(capSaved2 && capSaved2.saved), JSON.stringify(capSaved2 || null))
   const repRound2 = await waitForReport('round2', 120000)
   check('THE OFFLINE STICKY NOTE LANDED (read back through Lane B while tray-hidden)', !!(repRound2 && repRound2.stickyFound), JSON.stringify(repRound2))
   check('THE NEVER-RESTORE LAW: the main window stayed HIDDEN through the whole capture round', !!(repRound2 && repRound2.neverRestored))
