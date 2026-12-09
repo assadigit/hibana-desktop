@@ -117,7 +117,7 @@ const ISLAND_DRIVER_JS = `
   window.__hibanaUpdateDriverLoaded = true
   var queue = []
   var flushing = false
-  var beaconRetries = 0
+  var beaconRetries = 0 // unused without the cap — kept for the done() reset symmetry
   function flush() {
     if (flushing || !queue.length) return
     flushing = true
@@ -131,9 +131,11 @@ const ISLAND_DRIVER_JS = `
     // missing phase — the honest shape) instead of retrying forever.
     var again = function () {
       flushing = false
-      beaconRetries++
-      if (beaconRetries > 12) { beaconRetries = 0; queue.shift(); flush(); return }
-      setTimeout(flush, 900)
+      // NO drop cap: the OFFLINE window's reports can only flush after the
+      // harness's revive (minutes away) — a cap would discard exactly the
+      // evidence the exit check needs (the third run's lesson). The retry
+      // is bounded by the harness's own watchdog.
+      setTimeout(flush, 1200)
     }
     img.onload = done
     img.onerror = again
@@ -229,8 +231,13 @@ const ISLAND_DRIVER_JS = `
       // per scope) + MarkPulled fires — Lane B owns the writes from here.
       syncNow().then(function (s) {
         report({ phase: 'synced', ok: !!(s && s.ok), pulled: s && s.pulled, uploaded: s && s.uploaded })
-        // ROUND 1 (the visible round, the server DEAD): the harness kills the
-        // upstream when this report lands — the 5s window covers the kill.
+        // ROUND 1 (the visible round — the server ALIVE, the beacons flow
+        // immediately): the fire + the offline-proven write path (S27's
+        // capture probe) + the visible-round window truth. The OFFLINE round
+        // is round 2 below (round 1's capture page would die at round 2's
+        // re-navigation, taking its queued beacons with it — the fourth
+        // run's design law: a page's queued reports only survive if the
+        // page itself survives).
         setTimeout(function () {
           fireHotkey('quick_capture').then(function (f) {
             report({ phase: 'fire1', ok: !!(f && f.ok), combo: String((f && f.combo) || '') })
@@ -239,11 +246,10 @@ const ISLAND_DRIVER_JS = `
             }, 90000).then(function (row) {
               windowState().then(function (ws) {
                 report({ phase: 'round1', rowFound: !!row, rowId: row ? String(row.id || '') : '', mainVisible: !!(ws && ws.mainVisible), captureVisible: !!(ws && ws.captureVisible) })
-                // ROUND 2 (the tray-hidden round): wait for the harness to
-                // revive the server + advance the plan.
-                until(function () {
-                  return plan().then(function (p) { return (p && p.phase === 'round2') ? p : null })
-                }, 60000).then(function () {
+                // ROUND 2 (the tray-hidden round): the harness kills the upstream when round1 lands; the 8s window covers the kill, then the fixed
+                // schedule owns the round; the plan is only the drain gate.
+                setTimeout(function () {
+                ;(function () {
                   if (!(window.runtime && window.runtime.WindowHide)) { report({ phase: 'driver', error: 'no window runtime' }); return }
                   window.runtime.WindowHide()
                   until(function () {
@@ -267,7 +273,7 @@ const ISLAND_DRIVER_JS = `
                             report({ phase: 'round2', stickyFound: !!note, neverRestored: neverRestored, captureVisibleDuring: captureVisible, restored: !!shown })
                             until(function () {
                               return plan().then(function (p) { return (p && p.phase === 'drain') ? p : null })
-                            }, 60000).then(function () {
+                            }, 120000).then(function () {
                               syncNow().then(function (s2) {
                                 report({ phase: 'drained', ok: !!(s2 && s2.ok), uploaded: s2 ? s2.uploaded : -1 })
                               }, function (e2) {
@@ -279,7 +285,8 @@ const ISLAND_DRIVER_JS = `
                       })
                     })
                   })
-                })
+                })()
+                }, 8000)
               })
             })
           }, function (e) { report({ phase: 'fire1', ok: false, error: String(e && e.message || e) }) })
@@ -298,9 +305,28 @@ const ISLAND_DRIVER_JS = `
 const CAPTURE_DRIVER_JS = `
 (function () {
   'use strict'
+  // THE BUFFERED BEACON (the island driver's own channel): the capture
+  // window opens INSIDE the offline window (the server is DEAD) — a
+  // fire-once image beacon would die silently and its evidence (the boot
+  // report, the focus law, the saved state) would never land. The queue
+  // retries until the harness's revive flushes it.
+  var queue = []
+  var flushing = false
+  function flush() {
+    if (flushing || !queue.length) return
+    flushing = true
+    var item = queue[0]
+    var img = new Image()
+    var done = function () { queue.shift(); flushing = false; flush() }
+    var again = function () { flushing = false; setTimeout(flush, 1200) }
+    img.onload = done
+    img.onerror = again
+    img.src = '${BASE}/_smoke/r?d=' + encodeURIComponent(JSON.stringify(item)) + '&t=' + Date.now()
+  }
   function report(obj) {
     obj.at = Date.now()
-    try { (new Image()).src = '${BASE}/_smoke/r?d=' + encodeURIComponent(JSON.stringify(obj)) + '&t=' + Date.now() } catch (e) {}
+    queue.push(obj)
+    flush()
   }
   function until(fn, deadline) {
     return new Promise(function (res) {
@@ -481,7 +507,7 @@ function readAppLog() {
 
 // ------------------------------------------------------------- the watchdog
 const started = Date.now()
-const WATCHDOG_MS = 330000 // boot + login + sync + the kill + two capture rounds + the drain
+const WATCHDOG_MS = 360000 // boot + login + sync + round 1 + the 75s offline window + round 2 + the drain (the lane step allows 8 min)
 let verdict = null
 const watchdog = setTimeout(() => {
   log('WATCHDOG: the capture round exceeded 5.5 minutes — tearing down')
@@ -507,7 +533,7 @@ async function finish(ok, reason) {
     passCount: checks.length - failed.length,
     failCount: failed.length,
     failReason: ok ? '' : (reason || ''),
-    flow: 'the driver signed in + warmed the mirror → the server KILLED → the quick-capture hotkey fired through the real OS chain (keybd_event → RegisterHotKey → WM_HOTKEY) → the capture window opened + typed + saved → the idea row read back through Lane B while offline → the main window hidden to the tray → the sticky hotkey fired + saved → the never-restore law asserted (mainVisible stayed false) → the window restored → the server revived + SyncNow drained both rows to the fake upstream',
+    flow: 'the driver signed in + warmed the mirror → ROUND 1 (visible, the server alive): the quick-capture hotkey fired through the real OS chain (keybd_event → RegisterHotKey → WM_HOTKEY) → the capture window opened + typed + saved → the idea row read back through Lane B → the server KILLED → ROUND 2 (the tray-hidden OFFLINE round): the main window hidden to the tray → the sticky hotkey fired + saved → the sticky row read back through Lane B with the server DEAD → the never-restore law asserted (mainVisible stayed false) → the window restored → the timer-based revive + SyncNow drained both rows to the fake upstream',
     reports: state.reports,
     serverReceipts: { projects: state.projectPosts, notes: state.notePosts },
     checks,
@@ -554,9 +580,9 @@ async function waitForReport(phase, deadlineMs) {
   check('the warm round completed (SyncNow pulled the delta feed; Lane B owns the writes)', !!(repSynced && repSynced.ok))
   if (!(repSynced && repSynced.ok)) return finish(false, 'the warm round never completed — the capture writes would ride Lane C, not the offline truth')
 
-  // 3. THE OFFLINE ARM: kill the server the moment the warm round landed.
-  state.dead = true
-  log('the server is KILLED (the offline window opens — the driver fires the hotkey in 5s)')
+  // 3. ROUND 1 (the visible round — the server ALIVE): the fire + the
+  //    real capture window + the Lane B write + the read-back. All the
+  //    reports flow immediately (the beacons ack in real time).
   const repFire1 = await waitForReport('fire1', 60000)
   check('the fire-hotkey route answered ok (the real keybd_event synthesis)', !!(repFire1 && repFire1.ok), JSON.stringify(repFire1))
   check('the fire reported the live combo (Ctrl+Alt+H)', !!(repFire1 && repFire1.combo === 'Ctrl+Alt+H'))
@@ -569,15 +595,25 @@ async function waitForReport(phase, deadlineMs) {
   check('the typed save reached the Saved ✓ state in the REAL window', !!(capSaved && capSaved.target === 'idea' && capSaved.saved))
 
   const repRound1 = await waitForReport('round1', 90000)
-  check('THE OFFLINE IDEA ROW LANDED (read back through Lane B with the server DEAD)', !!(repRound1 && repRound1.rowFound), JSON.stringify(repRound1))
+  check('THE IDEA ROW LANDED (read back through Lane B on the warm mirror)', !!(repRound1 && repRound1.rowFound), JSON.stringify(repRound1))
   check('the row carries the client-born uuid (the S05 idempotent-create law)', !!(repRound1 && repRound1.rowId && /^[0-9a-f-]{36}$/i.test(repRound1.rowId)))
   check('the visible round: the main window was VISIBLE (the control)', !!(repRound1 && repRound1.mainVisible))
 
-  // 4. THE TRAY-HIDDEN ROUND: revive the server + advance the plan.
-  state.dead = false
-  state.phase = 'round2'
-  log('the server REVIVED + the plan advanced to round2 (the tray-hidden round)')
-  const repHidden = await waitForReport('hidden', 60000)
+  // 4. THE TRAY-HIDDEN OFFLINE ROUND: the kill happens HERE (round 1 is
+  //    online; round 2 carries the offline arm — its capture page survives
+  //    hidden after the save, so its queued beacons flush at the revive;
+  //    round 1's page would have died at the round-2 navigation). The
+  //    revive is TIMER-BASED (never report-driven — a report-driven revive
+  //    deadlocks: the reports can only flush after the revive).
+  state.dead = true
+  log('the server is KILLED at round1 (the tray-hidden OFFLINE round opens — the driver fires the sticky hotkey in 8s)')
+  const OFFLINE_WINDOW_MS = 75000
+  setTimeout(() => {
+    state.dead = false
+    state.phase = 'drain'
+    log('the offline window closed — the server REVIVED + the plan advanced to drain (the reports flush now)')
+  }, OFFLINE_WINDOW_MS)
+  const repHidden = await waitForReport('hidden', OFFLINE_WINDOW_MS + 60000)
   check('the main window HID to the tray (window.runtime.WindowHide — the close-to-tray state)', !!(repHidden && repHidden.ok))
   const repFire2 = await waitForReport('fire2', 60000)
   check('THE HOTKEY STILL FIRED WHILE TRAY-HIDDEN (the §10.1 tray contract)', !!(repFire2 && repFire2.ok), JSON.stringify(repFire2))
@@ -593,10 +629,9 @@ async function waitForReport(phase, deadlineMs) {
   check('THE NEVER-RESTORE LAW: the main window stayed HIDDEN through the whole capture round', !!(repRound2 && repRound2.neverRestored))
   check('the window RESTORED through the tray contract (WindowShow)', !!(repRound2 && repRound2.restored))
 
-  // 5. THE RECONNECT DRAIN: advance the plan; the driver's SyncNow ships.
-  state.phase = 'drain'
-  log('the plan advanced to drain (the reconnect round)')
-  const repDrained = await waitForReport('drained', 120000)
+  // 5. THE RECONNECT DRAIN: the revive timer already advanced the plan;
+  //    the driver's SyncNow ships the queued rows.
+  const repDrained = await waitForReport('drained', OFFLINE_WINDOW_MS + 120000)
   check('the reconnect SyncNow completed', !!(repDrained && repDrained.ok), JSON.stringify(repDrained))
 
   // 6. THE SERVER TRUTH: the fake upstream received the web's own
