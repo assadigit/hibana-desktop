@@ -97,6 +97,15 @@ jobs:
           go vet ./...
           go test ./internal/...
 
+      # S27 (spec §15A row S27's exit check): THE SYNTHETIC-KEY TEST — run
+      # VERBOSLY so the per-test verdict is visible in the lane log (the
+      # package-level pass above cannot distinguish a FIRE from the
+      # honest runner-isolation skip; the test itself asserts the
+      # RegisterHotKey registration green before the key sequence and
+      # records the not-verified arm as a skip, never a pass claim).
+      - name: The S27 synthetic-key test (verbose — the honest verdict)
+        run: go test -v -count=1 -run '^TestSyntheticKeyFiresQuickCapture$' ./internal/hotkeys
+
       # 3. The wails CLI, pinned (guide §1.2 — the one external dependency
       #    whose minor versions move), + NSIS (guide §1.4 — wails build -nsis
       #    needs makensis on PATH or it silently SKIPS the installer with a

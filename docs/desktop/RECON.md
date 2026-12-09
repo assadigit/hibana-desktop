@@ -1998,7 +1998,9 @@ facts; §11 recorded S09's; §12 recorded S10's; §13 recorded S11's; §14
 recorded S12's; §15 recorded S13's; §16 recorded S14's; §17 recorded
 S15's; §18 recorded S16's; §19 recorded S17's; §20 recorded S17b's; §21
 recorded S18's; §22 recorded S19's; §23 recorded S20's; §24 recorded
-S21's; §25 recorded S22's; §26 recorded S23's.
+S21's; §25 recorded S22's; §26 recorded S23's; §27 recorded S25's;
+§28 recorded S25's; §29 recorded S26's; §30 recorded S27's
+(hotkeys + capture).
 
 
 
@@ -2156,3 +2158,86 @@ VALUE, never a bare boolean (`true === 3` is always false in strict JS);
 legitimate observed value and `if (v)` swallows it (the zero-sites failed
 5/5 in a row before the guard flip). The same law generalizes: a check
 asserts what its poll observed, never a re-read.
+
+## §30. The S27 hotkeys + capture facts (the single-window truth, the thread laws, the two-tab law)
+
+### 30.1 THE SINGLE-WINDOW TRUTH — the capture window is its own native shell on wails' own stack
+
+wails v2.17.0 has NO second-window API (the runtime's window functions all
+address the one window; multi-window is a v3 feature). The capture window
+is therefore its OWN native shell riding the same stack wails itself
+rides: the tray's run_windows.go syscall recipe for the Win32 half
+(RegisterClassExW + CreateWindowExW + a locked-OS-thread message loop) and
+go-webview2's edge.Chromium (the module wails' own Windows frontend embeds
+its controller with — Embed → Navigate → Resize) for the WebView2 half.
+The window laws are all §10.1's own wording, implemented once: WS_POPUP
+frameless + WS_EX_TOPMOST + WS_EX_TOOLWINDOW (no taskbar) + WS_THICKFRAME
+(the resizable edge — the one size the window remembers, persisted through
+the mirror's meta table on WM_EXITSIZEMOVE); centered on the primary work
+area at every open (the position never persisted); THE FOCUS LAW —
+GetForegroundWindow captured BEFORE the open, SetForegroundWindow(prev) on
+close (the previous app gets focus back); THE PRE-CREATION LAW — the
+window + its WebView2 are created HIDDEN at app boot so the hotkey path
+never pays the environment spin-up, and every open re-navigates for a
+fresh box. The capture WebView2 gets its OWN user data folder
+(dataDir/capture-webview — two environments in one process each own their
+profile).
+
+### 30.2 THE THREAD LAWS — RegisterHotKey's queue and the WebView2 apartment
+
+Two thread laws shaped both packages. (a) RegisterHotKey posts WM_HOTKEY to
+the queue of the THREAD that registered (hWnd=NULL semantics): registering
+from an arbitrary goroutine would leave the messages unpumped forever —
+internal/hotkeys' backend owns ONE dedicated loop thread and Register/
+Unregister queue a command + wake the loop with a private window message +
+wait for the ack, so a registration can never land on an unpumped thread;
+the dispatch fires OFF-thread (the app's handler must never block the
+pump). (b) WebView2 COM objects belong to their creating thread's
+apartment: Open/Stop marshal to the window thread through the same
+command-queue pattern (WM_APP wake messages), and Stop uses
+PostThreadMessageW(WM_QUIT) — PostMessage(hwnd, WM_QUIT) is not a valid
+quit carrier. The SAME marshal pattern serves both packages (the hotkeys
+backend's queue is the capture window's own law, restated).
+
+### 30.3 THE WRITE-THROUGH + THE TWO-TAB LAW — no second write path, no bridge in the capture page
+
+The capture page speaks the web's own quick-capture payloads VERBATIM (the
+source read at app.js:683 for the idea {id, title, description,
+status:'spark'} → POST /api/projects; app.js:1293 + :2107 for the sticky
+{kind:'note', content} / {kind:'list', title:'', content} → POST /api/notes)
+over the same wire the web pages use (RECON §25.7's own pointer): a
+same-origin fetch through the F1 loopback → the router → Lane B → the
+EXISTING S17/S22 cores. The capture adds no handler, no core, no outbox
+verb — the probe proves the write-through by reading the SERVER TRUTH
+back from the live localnode after the reconnect drain. THE TWO-TAB LAW
+(the probe's honest reading): the capture page is a loopback-origin page
+and NEVER carries the wails bridge (window.go does not exist in it — the
+same law as the gateway pages; the /wails runtime blobs answer only at the
+asset-server origin), so the probe drives the app's own surfaces in two
+tabs: the ISLAND tab (/sparks — the login round-trip, the outbox reads,
+the real SyncNow) and the CAPTURE tab (the exact page the native window
+loads). THE ONE-KEY CYCLE (decision 110): Tab cycles the three surfaces —
+idea → sticky note → sticky checklist → idea — one key covering §10.1's
+"one-key toggle between Idea and Sticky note" AND Ctrl+Alt+N's
+"(note/checklist toggle)"; the chips render every state and are clickable.
+
+### 30.4 THE SYNTHETIC-KEY TEST + the probe's own first-run lesson
+
+The Windows-only synthetic-key test (synthetic_windows_test.go) runs the
+REAL OS chain in the windows build lane's own `go test ./internal/...`:
+RegisterHotKey on the loop thread + a keybd_event Ctrl+Alt+H sequence —
+the OS itself routes the press through its hotkey table and the Manager's
+handler must fire. Its honest limit is pre-recorded: keybd_event feeds
+the session's input queue, and on a runner without an interactive input
+path the sequence may never arrive — in that case the test SKIPs with the
+reason (the spec's own "recorded as not verified" arm), never a pass
+claim; the registration itself is asserted green before the key sequence.
+The probe's own first-run lesson: the one red was the PROBE's own
+case-sensitive regex (the empty guard itself worked — err:true + the
+right message); the RECON §29.5 captured-value law held everywhere else on
+the first run. TWO typed-nil-class traps caught in the hotkeys wrapper
+before they could ever reach production: (a) the typed-nil error — a
+helper returning *RegistrationError crossed into the error interface as a
+non-nil typed nil ("Set: <nil>"); (b) the MOD_NOREPEAT conflict key — the
+PHYSICAL combo (the plain modifier mask) identifies a registration on both
+backends, never the raw flags (the fake's twin of the OS verdict).
