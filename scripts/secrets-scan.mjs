@@ -21,12 +21,25 @@
 //
 // Usage: node scripts/secrets-scan.mjs            (both scopes)
 //        node scripts/secrets-scan.mjs --tree-only (CI's worktree arm)
+//
+// TWO OPERATIONAL LAWS learned on the first CI run (a17cfd1):
+//   1. THE SELF-REFERENCE: the scanner's own pattern table CONTAINS the
+//      shapes it scans for (by definition — a pattern that does not carry
+//      its literal cannot match it). The scanner therefore skips exactly
+//      ONE file: itself (scripts/secrets-scan.mjs). Anything else in the
+//      tree that carries a token shape still hits.
+//   2. THE UNTRACKED BLIND SPOT: the tree scope reads `git ls-files` —
+//      tracked files only. The scanner's own first local run PASSED only
+//      because the scanner itself was still untracked. Run the scan AFTER
+//      staging (or committing) new files — the CI lane always runs on the
+//      committed tree, so its verdict is the honest one.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 const REPO = path.resolve(import.meta.dirname, '..');
+const SELF_FILE = 'scripts/secrets-scan.mjs'; // skipped: see the header
 
 // --- the shapes -------------------------------------------------------------
 const PATTERNS = [
@@ -115,6 +128,7 @@ function scanDiff() {
       file = line.slice(6);
       continue;
     }
+    if (file === SELF_FILE) continue; // the pattern table's own definition
     if (!file || !line.startsWith('+') || line.startsWith('+++')) continue;
     hits += scanLine(file, line.slice(1), 'diff');
   }
@@ -130,6 +144,7 @@ function scanTree() {
   const files = git('ls-files').split('\n').filter(Boolean);
   let hits = 0;
   for (const f of files) {
+    if (f === SELF_FILE) continue; // the liar's paradox (see the header)
     let st;
     try {
       st = statSync(path.join(REPO, f));
