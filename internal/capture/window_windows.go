@@ -44,8 +44,11 @@ import (
 )
 
 var (
-	capU32 = syscall.NewLazyDLL("user32.dll")
-	capK32 = syscall.NewLazyDLL("kernel32.dll")
+	capU32   = syscall.NewLazyDLL("user32.dll")
+	capK32   = syscall.NewLazyDLL("kernel32.dll")
+	capOle32 = syscall.NewLazyDLL("ole32.dll")
+
+	pCoInitializeEx = capOle32.NewProc("CoInitializeEx")
 
 	pRegisterClassExW    = capU32.NewProc("RegisterClassExW")
 	pCreateWindowExW     = capU32.NewProc("CreateWindowExW")
@@ -88,6 +91,13 @@ const (
 	swpNoActivate = 0x0010
 
 	spiGetWorkArea = 48
+
+	// COINIT_APARTMENTTHREADED (objbase.h): the WebView2 controller must be
+	// created on a thread whose COM apartment is initialized — the loader's
+	// environment callback marshals through COM and the runtime refuses the
+	// whole creation with "CoInitialize has not been called" otherwise
+	// (the live CI catch, RECON §30.5).
+	coinitApartmentThreaded = 0x2
 
 	captureClassName = "HibanaCaptureWindow"
 )
@@ -245,6 +255,18 @@ var capBase string
 func (s *winShell) Run() error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
+
+	// THE COM LAW (the live CI catch): the WebView2 environment creation
+	// requires an initialized COM apartment on the creating thread. Without
+	// this call the runtime refuses the creation ("CoInitialize has not
+	// been called") and the half-created COM bridge poisoned the SECOND
+	// boot of the update-path round — the main window's own environment
+	// then never completed. COINIT_APARTMENTTHREADED is the documented
+	// requirement for the thread that hosts the controller; S_FALSE (the
+	// apartment already exists) and RPC_E_CHANGED_MODE are both tolerated.
+	if hr, _, _ := pCoInitializeEx.Call(0, coinitApartmentThreaded); hr != 0 && hr != 1 {
+		return fmt.Errorf("capture: CoInitializeEx: hr=0x%x", hr)
+	}
 
 	sz := ClampSize(s.loadSize())
 	capBase = s.base

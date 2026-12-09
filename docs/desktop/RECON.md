@@ -2241,3 +2241,28 @@ helper returning *RegistrationError crossed into the error interface as a
 non-nil typed nil ("Set: <nil>"); (b) the MOD_NOREPEAT conflict key — the
 PHYSICAL combo (the plain modifier mask) identifies a registration on both
 backends, never the raw flags (the fake's twin of the OS verdict).
+
+### 30.5 THE COM LAW — the live CI catch (the CoInitialize apartment + the wedged second boot)
+
+The update-path test at the S27 close-out head caught a REAL product bug
+the Linux ladder never could: the capture window's shell created its
+WebView2 environment on a thread whose COM apartment was never
+initialized, and the runtime refused the whole creation —
+"[WebView2] Environment creation failed … CoInitialize has not been
+called" — EVERY boot, on the runner AND in production (the capture window
+never worked; the S28 runtime surface had been recorded as untested, and
+it was in fact broken). The failure also POISONED THE PROCESS in the
+update-path's SECOND boot: the main window's own wails environment then
+never completed, the relaunched exe's DOM never went ready, and the
+round-2 driver never ran (the update-path test's first-ever S27-era red:
+8/10 — root-caused to this, not a flake: the same "[WebView2 Error]"
+line is visible in the GREEN b873226 run's G1 smoke stdout, where the
+runtime's internal retry happened to deliver through the stuck Embed
+loop's pump). THE FIX: CoInitializeEx(0, COINIT_APARTMENTTHREADED) at the
+top of the shell's Run — the documented requirement for the thread that
+hosts a WebView2 controller; S_FALSE (the apartment already exists) is
+tolerated. THE GENERAL LAW for every future native surface: any thread
+that touches COM — WebView2 environments, controllers, clipboard,
+dialogs — initializes its apartment FIRST; a half-created COM bridge is
+process-global poison, and the symptom may land FAR from the cause (the
+wedged MAIN window in a LATER boot of the same test).

@@ -44,9 +44,22 @@ combo identifies a registration on both backends, never the raw flags),
 and the probe's own case-sensitive first-run assertion (the guard worked;
 the regex didn't).
 
+THE CLOSE-OUT TAIL'S LIVE CATCH: the first docs-head CI run went RED on
+the update-path test (8/10 — the relaunched exe's round-2 driver never
+ran) — root-caused to THE COM LAW (RECON §30.5): the capture shell's
+WebView2 environment creation had ALWAYS failed ("CoInitialize has not
+been called" — visible in the GREEN runs' smoke stdout too; the capture
+window never worked anywhere), and the half-created COM bridge poisoned
+the update-path's SECOND boot so the MAIN window's environment never
+completed. Fixed by CoInitializeEx(0, COINIT_APARTMENTTHREADED) at the
+top of the shell's Run; the fix head re-proven green. ALSO verified in
+the same run: the SYNTHETIC-KEY TEST PASSED on the real Windows runner
+(keybd_event's Ctrl+Alt+H fired quick_capture through the real OS chain
+--- PASS, run 48193431439) — the exit check's strongest arm.
+
 VERIFIED: the probe ×2 + the CI probe lane; the synthetic-key test rides
-the windows build lane (the package green there, run 48191999477, the new
-verbose lane step making the per-test verdict visible); vet linux/windows
+the windows build lane (PASSED there — run 48193431439, the new verbose
+lane step making the per-test verdict visible); vet linux/windows
 + go test -race all 15 packages (the 14 + root — hotkeys + capture the
 new two); the island checksum gate 75 files @ cae1f1f6 / v0.4.1.66;
 hibana-source main verified unmoved (cae1f1f6 — READ-ONLY all session).
@@ -56,8 +69,9 @@ delivery) — S28's offline capture end-to-end + the smoke lane own those
 arms.
 
 Every milestone pushed the moment it went green: 7f31c0f (M1), e6dc05e
-(M2), 9ee754a (M3), b873226 (M4) — all four heads CI green, plus this
-close-out docs commit.
+(M2), 9ee754a (M3), b873226 (M4) — all four heads CI green; the first
+close-out docs commit ed1eaa2 caught the COM bug through the update-path
+lane, and the fix + the amended docs ride the follow-up commit.
 
 ## What happened
 
