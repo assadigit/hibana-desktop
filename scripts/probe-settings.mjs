@@ -741,6 +741,13 @@ async function main() {
     //      might be a private repo so in setting, add a github credentials so
     //      it can connect to the private repo") ----
     // 5½a. the honest default: no token stored → the anonymous line, Remove hidden.
+    // THE ASYNC-PAINT WAIT (the FA leg's 5748d6a runner loss taught it): the
+    // token status paints from resolveTokenState's fetch — wait for the
+    // painted truth before the read (the same law both legs).
+    await page.waitForFunction(() => {
+      const s = (document.getElementById('db-settings-token-status') || {}).textContent || ''
+      return s.length > 0
+    }, null, { timeout: 5000 })
     const tokenRow0 = await page.evaluate(() => {
       const g = (id) => document.getElementById(id)
       const input = g('db-settings-token-input')
@@ -1145,6 +1152,15 @@ async function main() {
     await page.waitForFunction(() => document.querySelectorAll('.pd-task').length === 1, null, { timeout: 8000 })
     await page.click('#db-settings-button')
     await page.waitForFunction(() => (document.getElementById('db-settings-dialog') || {}).open === true, null, { timeout: 5000 })
+    // The token row paints from an ASYNC resolve (resolveTokenState's fetch to
+    // /__probe/tokenstate fires at sheet open; until it resolves the status
+    // line is the null-state ''). The 5748d6a runner lost that race once —
+    // wait for the PAINTED truth before the sheet snapshot (the probe's own
+    // waitForFunction law; the dialog-open wait alone never covered it).
+    await page.waitForFunction(() => {
+      const s = (document.getElementById('db-settings-token-status') || {}).textContent || ''
+      return s.length > 0
+    }, null, { timeout: 5000 })
     const faSheet = await page.evaluate(() => {
       const g = (id) => document.getElementById(id)
       return {
