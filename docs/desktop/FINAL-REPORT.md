@@ -89,15 +89,17 @@ Done; every promised feature is built, tested and released.
   the FA listening/saved/conflict twins + the Latin chips' `dir=ltr`),
   media — all green in the same re-runs; the recorded hover-reveal
   transient did not re-appear (its evidence-based classification stands).
-- **Releases R1–R4**, each confirmed with installer + portable zip +
+- **Releases R1–R3**, each confirmed with installer + portable zip +
   checksums and both versions (desktop + island) in the notes:
   [R1 — v0.1.67-desktop](https://github.com/assadigit/hibana-desktop/releases/tag/v0.1.67-desktop) (every online page) ·
   [R2 — v0.1.70-desktop](https://github.com/assadigit/hibana-desktop/releases/tag/v0.1.70-desktop) (Kanban offline) ·
   [R3 — v0.1.75-desktop](https://github.com/assadigit/hibana-desktop/releases/tag/v0.1.75-desktop) (all four areas offline) ·
-  **R4** — the final release cut by the autorelease at the S30 merge
-  ([/releases/latest](https://github.com/assadigit/hibana-desktop/releases/latest));
-  the ladder from v0.1.76/v0.1.77 auto-releases proved the PAT-driven lane
-  works, and every installed build auto-updates within two hours.
+  **R4** — the final release the autorelease lane cuts at the S30 merge
+  (the same three-artifact shape; the close-out records the exact tag —
+  [/releases/latest](https://github.com/assadigit/hibana-desktop/releases/latest)
+  will answer it); the ladder from v0.1.76/v0.1.77 auto-releases proved
+  the PAT-driven lane works, and every installed build auto-updates within
+  two hours.
 
 ## What could NOT be verified (and why)
 

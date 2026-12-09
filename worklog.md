@@ -72,27 +72,24 @@ the release).
 ## Credentials used, not stored.
 
 ## Status
-The port is COMPLETE per §14.8: every PARITY row walked (the pushed
-record's three-way audit + the close-out's mechanical 301-row parse: 281
-Done / 20 n/a / 0 grey, 374 citations zero dangling, the live sweeps 0
-failed / 0 SKIP), all suites green in CI (five lanes at the head), the
-Windows lane's installer + portable zip published at R4, all docs written
-(the ten-step ACCEPTANCE.md + this FINAL-REPORT + the README final state),
-the final report delivered, both repos pushed, releases R1–R4 published.
-The one open arm is the interactive human round — ACCEPTANCE.md's ten
-steps, Ali's own optional five minutes, not blocking. THE SESSION'S OWN
-NOTE: the S30 package ran as two overlapping passes in one day (the
-parallel session's pre-merge record 5748d6a landed one minute before the
-close-out's first docs commit); the reconciliation followed the project's
-law — the pushed record stands, the close-out carries only its named
-remainder (FINAL-REPORT.md + RECON §33 + the C4 merge + the release
-confirm) plus its own unique sweep evidence (the S21 todoair 18/18 + the
-S10 online 87/87 re-runs). The record is one; RECON §33.2 carries the
-law.
 
-(pre-merge state) The audit + the docs arm DONE; the C4 merge + the
-release confirm + the FINAL-REPORT + the row's Done land in the close-out.
-(The close-out appends its own record here.)
+PRE-MERGE (the honest state): the audit + the docs arm DONE and verified
+(the three-way walk incl. both passes' sweeps — the pushed record's
+re-runs + the close-out's mechanical 301-row parse + the S21 todoair 18/18
+and S10 online 87/87 re-runs, now independently reproduced in the third
+pass: 0 failed, 0 SKIP lines; all five CI lanes green at the probe-fix
+head); releases R1–R3 published and confirmed (installer + portable zip +
+checksums each); R4 is the release THIS session's C4 merge cuts (the
+autorelease lane: the same three-artifact shape + both versions in the
+notes) — the merge, the release confirm, the R4 checklist's last two
+boxes, the S30 row's Done and the FINAL-REPORT's R4 tag land in the
+close-out commit that follows it. THE SESSION'S OWN NOTE: the S30 package
+ran as overlapping passes in one day (the parallel sessions' records
+5748d6a/25013b0/8ee921d + the reconcile fc0af85/4660d69 — RECON §33.2
+carries the law: the pushed record stands, never a clobber); the record is
+one. The one open arm beyond the machine proof is the interactive human
+round — ACCEPTANCE.md's ten steps, Ali's own optional five minutes, not
+blocking.
 
 # Worklog S29 — hardening (2026-12-09)
 
