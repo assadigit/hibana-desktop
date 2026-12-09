@@ -2521,3 +2521,43 @@ non-empty, the probe's own law for every async-painted surface. Verified
 green ×2 consecutive locally after the fix; the island bytes are UNTOUCHED
 (the fix lives in the probe script only — no island change, no checksum
 movement).
+
+### 33.5 THE stageDeadSession CI RECURRENCE (the c49fd7f merge run, twice — root-caused + closed at the R4 tail)
+
+The R4 merge-commit run on main went red twice (the original push + the
+re-run, both 85/86 with one failure: stageDeadSession — "the sign-in card
+never rendered after the sessions delete (2 cache-busted navigations)",
+both navigations answering 503 while the probe's DIRECT health poll on the
+revived upstream had passed). The release tree was never suspect: the same
+stage passed on v0.1.78-desktop's own runs (the tag run AND the
+main-push run) and at every full-port head of the day — the code delta
+between the trees was version strings only. THE ROOT CAUSE (proven, not
+inferred): the localnode CLI's fixture-user INSERT opens its SQLite
+connection with NO busy_timeout, while the probe's stageDeadSession DELETE
+carries the S11 belt (busy_timeout = 8000). On a revive, the CLI's
+post-health work (PBKDF2 → INSERT) and the probe's DELETE (fired the
+instant the early /api/health answer passes) can contend for the WAL write
+lock; when the DELETE's window covers the INSERT, the INSERT bounces with
+"database is locked" INSTANTLY — the catch below swallows only UNIQUE, so
+the error rethrows, and the boot's catch SIGKILLs the just-revived server
+child. The upstream dies mid-boot; the gateway (correctly — its S18
+purge+retry belt intact) answers the offline 503; the stage's card never
+renders. Load-dependent (PBKDF2's CPU time under runner load decides
+whether the INSERT lands inside the DELETE's window) — hence green ×3 on
+the same code elsewhere and red twice on the one runner class.
+
+THE FIX (8626017, decision 122 — THE S11 BELT'S OTHER HALF): the same
+busy_timeout = 8000 belt on the CLI's insert connection; the two writers
+serialize and both land. PROVEN three ways in the S30 close-out sandbox:
+(1) the unit two-process proof under WAL — the insert fired into a held
+60 ms write window: no belt → "database is locked" instantly; belt → both
+writers land; (2) the end-to-end CLI collision driver — the unfixed CLI
+dies at localnode.mjs:184 with "database is locked", the server child
+SIGKILLed, no LOCALNODE_READY (the exact CI mechanism, deterministic);
+the fixed CLI completes LOCALNODE_READY with the server alive and
+answering; (3) the full S10 online probe GREEN ×2 consecutive locally
+with the fix (87/87, 0 '--- SKIP:' lines). The island bytes untouched;
+main's c49fd7f run stays red in the history as the recorded race (the
+harness fix rides full-port — scripts/localnode is test infrastructure,
+never shipped bytes; the v0.1.78-desktop release itself was cut from the
+2f2d953 tree whose own runs passed the stage).

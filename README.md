@@ -14,10 +14,11 @@ all 30 ledger rows are Done in
 [`docs/desktop/PARITY.md`](docs/desktop/PARITY.md) is walked and Done (or an
 explicitly recorded exception). The releases: **R1 = v0.1.67** (every online
 page through the gateway), **R2 = v0.1.70** (Kanban offline + sync),
-**R3 = v0.1.75** (all four areas offline), **R4** = the final release cut at
-the S30 merge (the
+**R3 = v0.1.75** (all four areas offline), **R4 = [v0.1.78-desktop](https://github.com/assadigit/hibana-desktop/releases/tag/v0.1.78-desktop)**
+(the final release — the
 [releases page](https://github.com/assadigit/hibana-desktop/releases) carries
-installer + portable zip + checksums for each).
+installer + portable zip + checksums for each; installed builds auto-update
+via [/releases/latest](https://github.com/assadigit/hibana-desktop/releases/latest)).
 
 **Where this repo comes from:** it was seeded (2026-12-04, session S01) from the final
 Kanban-only app at [`assadigit/hibana-kanban@95b66d6`](https://github.com/assadigit/hibana-kanban)

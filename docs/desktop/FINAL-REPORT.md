@@ -94,12 +94,12 @@ Done; every promised feature is built, tested and released.
   [R1 — v0.1.67-desktop](https://github.com/assadigit/hibana-desktop/releases/tag/v0.1.67-desktop) (every online page) ·
   [R2 — v0.1.70-desktop](https://github.com/assadigit/hibana-desktop/releases/tag/v0.1.70-desktop) (Kanban offline) ·
   [R3 — v0.1.75-desktop](https://github.com/assadigit/hibana-desktop/releases/tag/v0.1.75-desktop) (all four areas offline) ·
-  **R4** — the final release the autorelease lane cuts at the S30 merge
-  (the same three-artifact shape; the close-out records the exact tag —
+  [R4 — v0.1.78-desktop](https://github.com/assadigit/hibana-desktop/releases/tag/v0.1.78-desktop)
+  (the final release, published 2026-12-09 and confirmed with the installer +
+  the portable zip + the checksums and both versions in the notes;
   [/releases/latest](https://github.com/assadigit/hibana-desktop/releases/latest)
-  will answer it); the ladder from v0.1.76/v0.1.77 auto-releases proved
-  the PAT-driven lane works, and every installed build auto-updates within
-  two hours.
+  answers it, so every installed build — including the v0.1.77 tail —
+  auto-updates to it within two hours).
 
 ## What could NOT be verified (and why)
 
