@@ -591,7 +591,13 @@ func main() {
         var mountedHandler http.Handler = routerHandler
         if smokeEnabled() {
                 log.Printf("hibana: SMOKE routes mounted (HIBANA_SMOKE_HOTKEYS — the CI-only real-window arm)")
-                mountedHandler = smokeRoutes(smokeCaptureInject(routerHandler), func() *hotkeys.Manager { return hotkeyMgr })
+                // The S29 warm-gate seam: window-state answers the mirror's
+                // OWN MirrorWarm fact, so the smoke's driver fires only when
+                // the app itself says Lane B owns the writes (deterministic
+                // by construction, not by the login's timing luck).
+                mountedHandler = smokeRoutes(smokeCaptureInject(routerHandler),
+                        func() *hotkeys.Manager { return hotkeyMgr },
+                        func() bool { return mirror.MirrorWarm(context.Background()) })
         }
         if lb != nil {
                 lb.Mount(assets, mountedHandler)

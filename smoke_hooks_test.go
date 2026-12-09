@@ -23,7 +23,7 @@ func TestSmokeRoutesGrammar(t *testing.T) {
 		hitNext = true
 		w.WriteHeader(http.StatusOK)
 	})
-	h := smokeRoutes(next, func() *hotkeys.Manager { return nil })
+	h := smokeRoutes(next, func() *hotkeys.Manager { return nil }, nil)
 
 	// The fire without a manager (the loopback gate never passed): the
 	// honest not-armed verdict, never a claim.
@@ -59,6 +59,17 @@ func TestSmokeRoutesGrammar(t *testing.T) {
 	if !strings.Contains(body, `"mainVisible":false`) || !strings.Contains(body, `"captureVisible":false`) {
 		t.Fatalf("window-state off Windows must answer the honest stubs: %s", body)
 	}
+	// The S29 warm-gate fact: a nil seam answers false (never a claim), a
+	// wired seam answers its own truth.
+	if !strings.Contains(body, `"mirrorWarm":false`) {
+		t.Fatalf("window-state must carry the mirrorWarm fact (nil seam = false): %s", body)
+	}
+	hw := smokeRoutes(next, func() *hotkeys.Manager { return nil }, func() bool { return true })
+	rec = httptest.NewRecorder()
+	hw.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/__smoke/window-state", nil))
+	if !strings.Contains(rec.Body.String(), `"mirrorWarm":true`) {
+		t.Fatalf("a wired warm seam must answer its own truth: %s", rec.Body.String())
+	}
 
 	// Everything else passes through to the router untouched.
 	req = httptest.NewRequest(http.MethodGet, "/kanban", nil)
@@ -75,7 +86,7 @@ func TestSmokeRoutesGrammar(t *testing.T) {
 	if err := mgr.Start(hotkeys.DefaultSet()); err != nil {
 		t.Fatal(err)
 	}
-	h2 := smokeRoutes(next, func() *hotkeys.Manager { return mgr })
+	h2 := smokeRoutes(next, func() *hotkeys.Manager { return mgr }, nil)
 	req = httptest.NewRequest(http.MethodPost, "/__smoke/fire-hotkey", strings.NewReader(`{"action":"nope"}`))
 	rec = httptest.NewRecorder()
 	h2.ServeHTTP(rec, req)

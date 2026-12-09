@@ -15,11 +15,16 @@ package main
 //         the OS itself routes the press through RegisterHotKey → WM_HOTKEY
 //         → the Manager → the capture shell. This is the ONE way the lane
 //         can press a real hotkey inside the real app.
-//       GET /__smoke/window-state → {"mainVisible":…,"captureVisible":…} —
-//         the tray-hidden truth (FindWindow by the app's own title +
-//         IsWindowVisible) + the capture window's own fact (capture.IsOpen):
-//         the never-restore law's assertion surface (the capture window must
-//         never force the hidden main window back up).
+//       GET /__smoke/window-state → {"mainVisible":…,"captureVisible":…,
+//         "mirrorWarm":…} — the tray-hidden truth (FindWindow by the app's
+//         own title + IsWindowVisible) + the capture window's own fact
+//         (capture.IsOpen) + the mirror's OWN warm gate (store.MirrorWarm
+//         through the seam main.go passes — the S29 warm-gate law: the
+//         smoke's driver never fires until the app itself says Lane B owns
+//         the writes, so the offline arms are deterministic by construction
+//         instead of by the login's timing luck): the never-restore law's
+//         assertion surface (the capture window must never force the hidden
+//         main window back up).
 //
 //   HIBANA_SMOKE_CAPTURE_DRIVER=<url>
 //     appends ONE <script src> to the router's /__capture page (before
@@ -49,7 +54,9 @@ func smokeEnabled() bool { return os.Getenv("HIBANA_SMOKE_HOTKEYS") == "1" }
 // smokeRoutes wraps the router with the two test routes. The manager is
 // read through the getter at REQUEST time (main.go wires the hotkeys after
 // the loopback mounts; a nil manager answers the honest not-armed verdict).
-func smokeRoutes(next http.Handler, hotMgr func() *hotkeys.Manager) http.Handler {
+// mirrorWarm reads the mirror's own warm gate the same way (nil answers
+// false — never a claim).
+func smokeRoutes(next http.Handler, hotMgr func() *hotkeys.Manager, mirrorWarm func() bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case r.URL.Path == "/__smoke/fire-hotkey":
@@ -57,7 +64,9 @@ func smokeRoutes(next http.Handler, hotMgr func() *hotkeys.Manager) http.Handler
 				http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 				return
 			}
-			var body struct{ Action string `json:"action"` }
+			var body struct {
+				Action string `json:"action"`
+			}
 			raw, _ := io.ReadAll(io.LimitReader(r.Body, 1<<10))
 			if err := json.Unmarshal(raw, &body); err != nil {
 				http.Error(w, "bad body", http.StatusBadRequest)
@@ -85,9 +94,11 @@ func smokeRoutes(next http.Handler, hotMgr func() *hotkeys.Manager) http.Handler
 				http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 				return
 			}
+			warm := mirrorWarm != nil && mirrorWarm()
 			writeJSON(w, http.StatusOK, map[string]any{
 				"mainVisible":    mainWindowVisible(),
 				"captureVisible": capture.IsOpen(),
+				"mirrorWarm":     warm,
 			})
 		default:
 			next.ServeHTTP(w, r)

@@ -40,11 +40,30 @@
 //
 // THE MECHANISM: one fake upstream serves the login/me + the sync delta
 // feed (the empty first page per scope — the mirror warms, Lane B owns the
-// writes) + the two drivers + the report beacons + the phase plan; the app
-// boots in a portable-mode SANDBOX (the update-path pattern — the capture
-// WebView's profile lives in the sandbox data dir); the kill/revive arms
-// are a server-side flag (the dead window answers nothing — the honest
-// offline shape).
+// writes) + the island driver + the report beacons + the phase plan; the
+// CAPTURE DRIVER rides its own NEVER-DIE server (run 6's lesson: round 2
+// loads its driver while the upstream is dead — a script tag pointed at
+// the killable server died with it); the app boots in a portable-mode
+// SANDBOX (the update-path pattern — the capture WebView's profile lives
+// in the sandbox data dir); the kill/revive arms are a server-side flag
+// (the dead window answers nothing — the honest offline shape).
+//
+// RUN 6's TWO ROOT CAUSES (the S29 fixes, both in the smoke's own
+// choreography — the product surface was green all along):
+//   1. THE SPARK-SHELF VIEW — the read-back polled /api/projects?sort=
+//      recent, but the captured idea is a project with status='spark' and
+//      the list's DEFAULT view EXCLUDES sparks (their own shelf); the
+//      mirror was warm (the Lane B write's own mirror row + outbox op
+//      prove it — mirror.pulled's final value is just the LAST stamp).
+//      Fixed: findRow rides ?status=spark, and the WARM-GATE LAW makes
+//      the gate itself an asserted fact (window-state's mirrorWarm +
+//      the driver polls until it opens, retrying SyncNow).
+//   2. THE NEVER-DIE DRIVER HOME — round 2's capture page navigated fine
+//      (no Navigate error in the app log, which receives the WebView2
+//      error log), but its <script src> pointed at the DEAD upstream, so
+//      the driver never ran: nothing typed, nothing saved, no close (the
+//      window stayed open the whole 90s). Fixed: the driver script is
+//      served by its own server that never goes down with the kill arm.
 //
 // ENV (the workflow sets them):
 //   HIBANA_EXE  the built exe (required; copied into the sandbox — never mutated)
@@ -80,7 +99,18 @@ function check(name, ok, detail) {
 const UP_PORT = await freePort()
 const BASE = `http://127.0.0.1:${UP_PORT}`
 const ISLAND_DRIVER_URL = `${BASE}/_smoke/island-driver.js`
-const CAPTURE_DRIVER_URL = `${BASE}/_smoke/capture-driver.js`
+
+// THE NEVER-DIE DRIVER HOME (run 6's second root cause): round 2's capture
+// page loads while the fake upstream is DEAD — the offline round is the
+// whole point — so a <script src> pointed at the upstream could never load
+// (the page navigated fine; only the driver died with the server, so
+// nothing was typed, saved or closed). The capture driver therefore rides
+// its OWN server, one that never goes down with the kill arm; the driver's
+// REPORTS still ride the fake upstream's buffered beacons (the design's
+// own queue — they flush at the revive).
+const DRV_PORT = await freePort()
+const DRV_BASE = `http://127.0.0.1:${DRV_PORT}`
+const CAPTURE_DRIVER_URL = `${DRV_BASE}/_smoke/capture-driver.js`
 
 const IDEA_TITLE = 'S28 smoke idea — visible round'
 const IDEA_DESC = 'The offline capture end-to-end on the Windows lane'
@@ -207,7 +237,11 @@ const ISLAND_DRIVER_JS = `
     return loopback('/__smoke/fire-hotkey', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: action }) })
   }
   function findRow() {
-    return fetch('/api/projects?sort=recent').then(function (r) { return r.json() }).then(function (b) {
+    // THE SPARK-SHELF VIEW (run 6's first root cause): the captured idea is
+    // a project row with status='spark', and the list's DEFAULT view
+    // excludes sparks (they live on their own shelf) — ?sort=recent could
+    // never see the row. The spark arm is the honest read-back surface.
+    return fetch('/api/projects?status=spark').then(function (r) { return r.json() }).then(function (b) {
       var list = (b && b.projects) || []
       for (var i = 0; i < list.length; i++) if (list[i].title === '${IDEA_TITLE}') return list[i]
       return null
@@ -238,66 +272,92 @@ const ISLAND_DRIVER_JS = `
       // per scope) + MarkPulled fires — Lane B owns the writes from here.
       syncNow().then(function (s) {
         report({ phase: 'synced', ok: !!(s && s.ok), pulled: s && s.pulled, uploaded: s && s.uploaded })
-        // ROUND 1 (the visible round — the server ALIVE, the beacons flow
-        // immediately): the fire + the offline-proven write path (S27's
-        // capture probe) + the visible-round window truth. The OFFLINE round
-        // is round 2 below (round 1's capture page would die at round 2's
-        // re-navigation, taking its queued beacons with it — the fourth
-        // run's design law: a page's queued reports only survive if the
-        // page itself survives).
-        setTimeout(function () {
-          fireHotkey('quick_capture').then(function (f) {
-            report({ phase: 'fire1', ok: !!(f && f.ok), combo: String((f && f.combo) || '') })
-            until(function () {
-              return findRow().then(function (row) { return row || null })
-            }, 90000).then(function (row) {
-              windowState().then(function (ws) {
-                report({ phase: 'round1', rowFound: !!row, rowId: row ? String(row.id || '') : '', mainVisible: !!(ws && ws.mainVisible), captureVisible: !!(ws && ws.captureVisible) })
-                // ROUND 2 (the tray-hidden round): the harness kills the upstream when round1 lands; the 8s window covers the kill, then the fixed
-                // schedule owns the round; the plan is only the drain gate.
-                setTimeout(function () {
-                ;(function () {
-                  if (!(window.runtime && window.runtime.WindowHide)) { report({ phase: 'driver', error: 'no window runtime' }); return }
-                  window.runtime.WindowHide()
+        // THE WARM-GATE LAW (the S29 determinism): never fire until the
+        // app's OWN gate says the mirror is warm (window-state's mirrorWarm
+        // fact — SyncRound's PullAll stamps markPulled when the delta feed
+        // answers; a slow runner's first round may still be in flight). A
+        // closed gate retries SyncNow (bounded), never fires into the cold.
+        ;(function awaitWarm(attempt) {
+          windowState().then(function (ws) {
+            if (ws && ws.mirrorWarm) {
+              report({ phase: 'warm', ok: true, attempt: attempt })
+              // ROUND 1 (the visible round — the server ALIVE, the beacons flow
+              // immediately): the fire + the offline-proven write path (S27's
+              // capture probe) + the visible-round window truth. The OFFLINE round
+              // is round 2 below (round 1's capture page would die at round 2's
+              // re-navigation, taking its queued beacons with it — the fourth
+              // run's design law: a page's queued reports only survive if the
+              // page itself survives).
+              setTimeout(function () {
+                fireHotkey('quick_capture').then(function (f) {
+                  report({ phase: 'fire1', ok: !!(f && f.ok), combo: String((f && f.combo) || '') })
                   until(function () {
-                    return windowState().then(function (ws) { return (ws && !ws.mainVisible) ? ws : null })
-                  }, 20000).then(function (hidden) {
-                    report({ phase: 'hidden', ok: !!hidden })
-                    fireHotkey('sticky_note').then(function (f2) {
-                      report({ phase: 'fire2', ok: !!(f2 && f2.ok), combo: String((f2 && f2.combo) || '') })
-                      until(function () {
-                        return findSticky().then(function (n) { return n || null })
-                      }, 90000).then(function (note) {
-                        windowState().then(function (ws2) {
-                          // THE NEVER-RESTORE LAW: the capture round has come and
-                          // gone; the main window must STILL be hidden.
-                          var neverRestored = !!(ws2 && !ws2.mainVisible)
-                          var captureVisible = !!(ws2 && ws2.captureVisible)
-                          window.runtime.WindowShow()
-                          until(function () {
-                            return windowState().then(function (ws3) { return (ws3 && ws3.mainVisible) ? ws3 : null })
-                          }, 20000).then(function (shown) {
-                            report({ phase: 'round2', stickyFound: !!note, neverRestored: neverRestored, captureVisibleDuring: captureVisible, restored: !!shown })
+                    return findRow().then(function (row) { return row || null })
+                  }, 90000).then(function (row) {
+                    windowState().then(function (ws) {
+                      report({ phase: 'round1', rowFound: !!row, rowId: row ? String(row.id || '') : '', mainVisible: !!(ws && ws.mainVisible), captureVisible: !!(ws && ws.captureVisible) })
+                      // ROUND 2 (the tray-hidden round): the harness kills the upstream when round1 lands; the 8s window covers the kill, then the fixed
+                      // schedule owns the round; the plan is only the drain gate.
+                      setTimeout(function () {
+                      ;(function () {
+                        if (!(window.runtime && window.runtime.WindowHide)) { report({ phase: 'driver', error: 'no window runtime' }); return }
+                        window.runtime.WindowHide()
+                        until(function () {
+                          return windowState().then(function (ws) { return (ws && !ws.mainVisible) ? ws : null })
+                        }, 20000).then(function (hidden) {
+                          report({ phase: 'hidden', ok: !!hidden })
+                          fireHotkey('sticky_note').then(function (f2) {
+                            report({ phase: 'fire2', ok: !!(f2 && f2.ok), combo: String((f2 && f2.combo) || '') })
                             until(function () {
-                              return plan().then(function (p) { return (p && p.phase === 'drain') ? p : null })
-                            }, 120000).then(function () {
-                              syncNow().then(function (s2) {
-                                report({ phase: 'drained', ok: !!(s2 && s2.ok), uploaded: s2 ? s2.uploaded : -1 })
-                              }, function (e2) {
-                                report({ phase: 'drained', ok: false, error: String(e2 && e2.message || e2) })
+                              return findSticky().then(function (n) { return n || null })
+                            }, 90000).then(function (note) {
+                              windowState().then(function (ws2) {
+                                // THE NEVER-RESTORE LAW: the capture round has come and
+                                // gone; the main window must STILL be hidden.
+                                var neverRestored = !!(ws2 && !ws2.mainVisible)
+                                var captureVisible = !!(ws2 && ws2.captureVisible)
+                                window.runtime.WindowShow()
+                                until(function () {
+                                  return windowState().then(function (ws3) { return (ws3 && ws3.mainVisible) ? ws3 : null })
+                                }, 20000).then(function (shown) {
+                                  report({ phase: 'round2', stickyFound: !!note, neverRestored: neverRestored, captureVisibleDuring: captureVisible, restored: !!shown })
+                                  until(function () {
+                                    return plan().then(function (p) { return (p && p.phase === 'drain') ? p : null })
+                                  }, 120000).then(function () {
+                                    syncNow().then(function (s2) {
+                                      report({ phase: 'drained', ok: !!(s2 && s2.ok), uploaded: s2 ? s2.uploaded : -1 })
+                                    }, function (e2) {
+                                      report({ phase: 'drained', ok: false, error: String(e2 && e2.message || e2) })
+                                    })
+                                  })
+                                })
                               })
                             })
                           })
                         })
-                      })
+                      })()
+                      }, 8000)
                     })
                   })
-                })()
-                }, 8000)
-              })
-            })
-          }, function (e) { report({ phase: 'fire1', ok: false, error: String(e && e.message || e) }) })
-        }, 5000)
+                }, function (e) { report({ phase: 'fire1', ok: false, error: String(e && e.message || e) }) })
+              }, 5000)
+              return
+            }
+            if (attempt >= 10) {
+              report({ phase: 'warm', ok: false, error: 'the mirror warm gate never opened (10 SyncNow retries)' })
+              return
+            }
+            setTimeout(function () {
+              syncNow().then(function () { awaitWarm(attempt + 1) }, function () { awaitWarm(attempt + 1) })
+            }, 3000)
+          }, function () {
+            if (attempt >= 10) {
+              report({ phase: 'warm', ok: false, error: 'window-state unreachable through the loopback' })
+              return
+            }
+            setTimeout(function () { awaitWarm(attempt + 1) }, 1500)
+          })
+        })(0)
       }, function (e) { report({ phase: 'synced', ok: false, error: String(e && e.message || e) }) })
     }, function (e) { report({ phase: 'login', ok: false, error: String(e && e.message || e) }) })
   })
@@ -392,11 +452,8 @@ const server = createServer((req, res) => {
     res.end(ISLAND_DRIVER_JS)
     return
   }
-  if (req.method === 'GET' && p === '/_smoke/capture-driver.js') {
-    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
-    res.end(CAPTURE_DRIVER_JS)
-    return
-  }
+  // (the capture driver moved to its own NEVER-DIE server — see DRV_BASE
+  // above; this upstream answers nothing for it by design)
   // The drivers' report beacon. THE ACK IS A REAL 1x1 GIF, never a bare
   // 204: an image response with ZERO decodable bytes fires onerror in
   // Chromium EVEN THOUGH the request reached the server — the second lane
@@ -486,7 +543,22 @@ const server = createServer((req, res) => {
   res.end('{"error":"not_found"}')
 })
 await new Promise((r) => server.listen(UP_PORT, '127.0.0.1', r))
-log(`fake upstream listening on ${BASE} (the drivers ride ${ISLAND_DRIVER_URL} + ${CAPTURE_DRIVER_URL})`)
+log(`fake upstream listening on ${BASE} (the island driver rides ${ISLAND_DRIVER_URL})`)
+
+// The capture driver's NEVER-DIE server: it answers through the whole kill
+// window (round 2's page must load its driver while the upstream is dead —
+// run 6's second root cause), serving ONLY the driver script.
+const driverServer = createServer((req, res) => {
+  if (req.method === 'GET' && new URL(req.url, DRV_BASE).pathname === '/_smoke/capture-driver.js') {
+    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
+    res.end(CAPTURE_DRIVER_JS)
+    return
+  }
+  res.writeHead(404, { 'Content-Type': 'application/json' })
+  res.end('{"error":"not_found"}')
+})
+await new Promise((r) => driverServer.listen(DRV_PORT, '127.0.0.1', r))
+log(`capture-driver home listening on ${DRV_BASE} (the NEVER-DIE server — round 2 loads it while the upstream is dead)`)
 
 // ------------------------------------------------------------- the sandbox
 const SANDBOX = path.join(ARTDIR, 'sandbox')
@@ -589,6 +661,12 @@ async function waitForReport(phase, deadlineMs) {
   const repSynced = await waitForReport('synced', 90000)
   check('the warm round completed (SyncNow pulled the delta feed; Lane B owns the writes)', !!(repSynced && repSynced.ok))
   if (!(repSynced && repSynced.ok)) return finish(false, 'the warm round never completed — the capture writes would ride Lane C, not the offline truth')
+
+  // THE WARM-GATE LAW's own check: the app's MirrorWarm fact said YES
+  // before the fire (the gate the read-backs and the offline writes ride).
+  const repWarm = await waitForReport('warm', 90000)
+  check('the mirror warm gate OPENED before the fire (the app\'s own MirrorWarm fact)', !!(repWarm && repWarm.ok), JSON.stringify(repWarm))
+  if (!(repWarm && repWarm.ok)) return finish(false, 'the mirror warm gate never opened — Lane B would never own the writes')
 
   // 3. ROUND 1 (the visible round — the server ALIVE): the fire + the
   //    real capture window + the Lane B write + the read-back. All the
