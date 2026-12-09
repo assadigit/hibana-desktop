@@ -48,8 +48,7 @@ cuts v0.1.79-desktop.
 
 ## Status
 
-M1 DONE (pending the release confirm recorded in PROGRESS.md). The next maintenance
-session starts from HIBANA-DESKTOP-START-PROMPT.md (the ledger has no open row).
+M1 DONE AND THE RELEASE CONFIRMED: v0.1.79-desktop published 2026-12-09T20:14:42Z (the merge d83c9f0 → the autorelease 54ea2d1 → the tag lane #212 all six jobs green → the Release with the installer + the portable zip + the checksums, both versions in the notes); the live web verified post-deploy (the floater ink + the fade rule + /api/health). The next maintenance session starts from HIBANA-DESKTOP-START-PROMPT.md (the ledger has no open row).
 
 # Worklog S30 — the parity audit + the final release R4 (2026-12-09)
 
