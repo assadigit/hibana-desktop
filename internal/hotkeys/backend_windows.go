@@ -27,6 +27,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"syscall"
+	"time"
 	"unsafe"
 )
 
@@ -37,6 +38,7 @@ var (
 	pUnregisterHotKey   = u32.NewProc("UnregisterHotKey")
 	pGetMessageW        = u32.NewProc("GetMessageW")
 	pPostThreadMessageW = u32.NewProc("PostThreadMessageW")
+	pPeekMessageW       = u32.NewProc("PeekMessageW")
 	pTranslateMessage   = u32.NewProc("TranslateMessage")
 	pDispatchMessageW   = u32.NewProc("DispatchMessageW")
 	pGetCurrentThreadId = k32.NewProc("GetCurrentThreadId")
@@ -54,6 +56,11 @@ const (
 	errHotkeyAlreadyRegistered = 1409
 
 	keyeventfKeyUp = 0x0002
+
+	// PeekMessage's PM_NOREMOVE (winuser.h): peek without consuming — a
+	// no-op read whose ONLY side effect is creating the thread's message
+	// queue (the canonical creation idiom; see the Run fix below).
+	pmNoRemove = 0x0000
 )
 
 // winMsg — the win32 MSG (GetMessage's out-buffer; the tray's own layout).
@@ -105,6 +112,20 @@ func (b *WinBackend) SetDispatch(fn func(id int)) { b.dispatch = fn }
 func (b *WinBackend) Run() error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
+
+	// THE QUEUE-MUST-EXIST LAW (the S29 catch, root-caused from the 7cb80cf
+	// lane run): a thread's message queue is created lazily by its FIRST
+	// user32 message call — for this loop that was the GetMessageW below,
+	// which ran AFTER started closed. An enqueue that won the race (close
+	// seen, queue not yet created) posted its wmUserCmd with
+	// PostThreadMessageW into a queue-less thread: the post FAILS (the
+	// message is dropped), the failure was ignored, the ack never came and
+	// the boot hung at Start — the run's red signature (no hotkeys line, no
+	// main window, no OnDomReady, the smoke timing out on zero reports).
+	// PeekMessageW(PM_NOREMOVE) creates the queue NOW, so every later
+	// post lands in a real queue.
+	var probe winMsg
+	_, _, _ = pPeekMessageW.Call(uintptr(unsafe.Pointer(&probe)), 0, 0, 0, pmNoRemove)
 
 	tid, _, _ := pGetCurrentThreadId.Call()
 	b.threadID.Store(tid)
@@ -183,7 +204,20 @@ func (b *WinBackend) enqueue(cmd command) error {
 	b.pending = append(b.pending, cmd)
 	b.mu.Unlock()
 	if tid := b.threadID.Load(); tid != 0 {
-		_, _, _ = pPostThreadMessageW.Call(tid, wmUserCmd, 0, 0)
+		// The belt: the Peek fix makes a queue-less post impossible, but a
+		// post can still fail transiently — retry bounded, then surface the
+		// error. NEVER ignore the return: the 7cb80cf run proved a dropped
+		// post is a hung boot, not a lost message.
+		for try := 0; ; try++ {
+			r, _, _ := pPostThreadMessageW.Call(tid, wmUserCmd, 0, 0)
+			if r != 0 {
+				break
+			}
+			if try >= 50 {
+				return fmt.Errorf("hotkeys: the wake post never landed (%d tries)", try+1)
+			}
+			time.Sleep(time.Millisecond)
+		}
 	}
 	select {
 	case err := <-cmd.ack:
