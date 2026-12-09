@@ -2501,3 +2501,23 @@ GET /releases/latest on boot + every 2 hours (the v0.1.76 → v0.1.77 → R4
 ladder proves the lane), and the update-path test (N → N+1, data +
 DPAPI-wrapped session surviving a real relaunch) is green on the windows
 lane at the final pre-merge head.
+
+### 33.4 THE FA TOKEN-STATUS RACE (the 5748d6a probe-lane red — root-caused + fixed)
+
+The one red on the S30 docs heads: probe-settings' FA mirror leg read
+`db-settings-token-status` as `''` on the runner (153 green locally ×2, and
+the same bytes green at 2f0a594's lane). THE ROOT CAUSE IS A PROBE READ
+RACE, NOT A PRODUCT OR DICT BUG: the token row paints ASYNC — openSheet()
+fires resolveTokenState(), whose fetch to the mock's /__probe/tokenstate
+resolves after showModal() — and until it resolves the status line holds
+the null-state '' (sync-island.mjs's paintToken: `tokenState == null →
+textContent = ''`). The probe's only wait was the dialog-open predicate,
+which fires at showModal; the faSheet evaluate then raced the in-flight
+fetch and lost ONCE on a loaded runner (the EN leg's first open carries
+the same latent race — it just never lost). THE FIX (never weaken: make
+the read honest): both legs now wait for the PAINTED truth before the
+snapshot — a waitForFunction on the token-status textContent being
+non-empty, the probe's own law for every async-painted surface. Verified
+green ×2 consecutive locally after the fix; the island bytes are UNTOUCHED
+(the fix lives in the probe script only — no island change, no checksum
+movement).
