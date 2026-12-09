@@ -1,3 +1,78 @@
+# Worklog M3 — Phase 0 of OFFLINE-1TO1: the offline boot + the lane table + the warts re-pin → v0.1.80 (2026-12-10)
+
+The owner's finalize pass adopted ALL TEN decisions (D-01–D-10) as recommended;
+this session executed Phase 0's four-item package (docs/specs/offline-1to1.md
+§3.1) through the merge law to the release.
+
+## What happened
+
+1. THE HEALTH CHECK (§16A-A): the sandbox was fresh — the Go SDK 1.27.4
+   re-provisioned at /tmp/go-sdk, bun install + the Playwright Chromium at
+   /tmp/pw-browsers; CI green at the pushed head 3838049 (run #214); vet
+   linux+windows PASS; go test -race ./... 16/16; the island gate OK (75
+   files @ e0cbfc15); gofmt = the 34 legacy; source main = the pin, unmoved.
+
+2. G1 — THE OFFLINE-BOOT LOCKOUT (D-01=A, the headline): auth.Restore's
+   transport arm now returns (nil, true, nil) — PRESUMED-LIVE, never cleared;
+   main.go seeds the identity from the mirror's chrome.me capture
+   (auth.MeFromChromeBody) and logs the presumed-live boot; ui.SetAuthed
+   accepts a nil identity on live=true (the authed stamp is what opens the
+   app; a cold cache degrades to the island's own i18n fallback). The 401
+   semantics stay honest: a non-401 StatusError keeps the login card (the
+   server answered, merely failing); presumed-live means "until a round can
+   prove otherwise" — the S18 401/relogin path owns a dead token.
+   Teeth: three new auth tests + the ui stamping test (all six island lanes)
+   + the S18 harness's /reboot route (the exact main.go boot sequence on the
+   same warm mirror, upstream dead) + the probe's PHASE 8: the card never
+   paints, authed=true, FA/RTL from the chrome.me seed, the board from the
+   mirror, the honest quiet line, AND the revoked-token direction (a round
+   reopens the card).
+
+3. G2 — THE STALE LOOPBACK LANE TABLE: islandDocPaths now carries all nine
+   routes (the S19/S22/S24 lanes were never recorded — a rail link to those
+   areas from a loopback-origin gateway page offline landed on the offline
+   page). Teeth: the nine-lane redirect walk + TestFivePages' notes.html
+   handoff arm + probe-online's rail-click arms BOTH directions (the 302
+   Location IS the proof — a redirect-follow target is not route-interceptable
+   on the probe box, proven while building the arm).
+
+4. G16 — THE WARTS ROUND (the web half under ITS protocol, hibana-source
+   b6e32f80/v0.4.1.68): `let undoTimer` (the ReferenceError killed the undo
+   toast on every To-do delete), the vault-boot preload's no-op catch tap
+   (the unauthed boot's unhandled rejection), the 'folder' icon case (the
+   sparks-bar home chip's default circle), and the fourth wart (the login-gate
+   title rewrite) evaluated per the owner's want-it-all: NO web-side
+   one-liner exists — the observed title is the desktop router's own §6.4
+   card, byte-parity with the web's login.html; the explicit WAIVER is
+   recorded in RECON §27.7(b). Its verify ladder EXIT 0 (136 files/1380
+   tests) + three e2e arms; CI green (run 705) → CD green (run 562) → the
+   live web verified (health, sw v474, all three fixes) + the source release
+   v0.4.1.68 published.
+
+5. G10+G17 — THE DESKTOP HALF: the island re-pinned at b6e32f80 (the drift
+   re-recorded first: sadhana-page v16 + the notes vault-boot kept-marks);
+   the generator's newproject stale comments corrected (the create has been
+   Lane B's own since S17); PARITY gains the two 0076 recovery endpoint rows
+   + the recover.html page row; the three probe allowances RETIRED (flat
+   zero); RECON §24.6/§25.6/§27.7(a) retired.
+
+6. THE RELEASE: the merge law — full-port → main at the green gate; the
+   autorelease cut v0.1.80-desktop (the tag lane + the artifacts + the
+   /releases/latest confirm recorded in PROGRESS's M3 row).
+
+## Verification
+
+- go vet linux+windows PASS · gofmt = the 34 legacy · go test -race ./... 16/16
+  at every milestone head.
+- The island gate: 75 files @ b6e32f80 (the re-pin) — --check OK.
+- S10 89/89 (0 SKIP, ×2 at the new island) · S18 42/42 (0 SKIP, ×2) · S19
+  39/39 · S21-air 18/18 · S22 69/69 · S24 38/38 — all at the new pin, the
+  retired allowances asserting FLAT ZERO.
+- hibana-source: bun run verify EXIT 0 (136/1380) + sadhana 3/3 +
+  notes-vault 3/3 + sparks 10/10 e2e; the live web carry confirmed.
+
+## Credentials used, not stored.
+
 # Worklog M2 — the offline & 1:1 audit + the program spec (2026-12-10)
 
 The owner's new directive: make the desktop a full 1:1 of the web with complete
