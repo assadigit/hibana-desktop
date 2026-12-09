@@ -17,6 +17,34 @@ already ships.
 
 Endpoint mode counts: AUTH 3 · EXCLUDED 18 · OFFLINE 121 · ONLINE 96 · n/a 15 (the R3 walk moved POST /api/projects/reorder OFFLINE→ONLINE, decision 107).
 
+**The S30 / R4 FINAL walk (2026-12-09):** every row of every table walked one
+last time, three ways. (1) CITATION RESOLUTION: every Test-column citation
+was resolved against the repo — 374 citations map to a real test
+func/probe script/battery (the `TestS20*` family globs resolve to
+TestS20TodoScenarios + TestS20DifferentialTodoWrites; "hotkey unit tests"
+resolves to the ten internal/hotkeys tests + the synthetic-key test); zero
+citations dangle. (2) LOCAL RE-RUNS at the S30 head 2f0a594 (the same
+commands the CI lanes run, in this sandbox): `go vet` linux+windows PASS,
+`go test -race ./...` all 15 packages + root green, the island checksum
+gate OK (75 files @ cae1f1f6), the sync-scenarios set (S13/S14/S18/S20/
+S21/S23 + S25 media + the S29 scale budgets) all PASS, all ten differential
+batteries (S15–S25) PASS, and the new-screen probes re-run green with their
+FA/RTL/dark arms: S19 to-do (34 checks), S22 notes (69), S24 sparks+spark
+(38), S25 media (24), S27 capture, S28 settings+Hotkeys (153), the S18 airplane E2E
+(35 — the FA/RTL arms + the recorded hover-reveal transient did not
+re-appear) — 0 failed, 0 `--- SKIP:` lines (decision 108's grep, run on
+every green log).
+(3) CI at the pushed head: all five lanes green (build incl. the 25/25
+capture smoke + the update-path test + the real-DPAPI tests; probe;
+sync-scenarios; localnode; the security lane's govulncheck + secrets scan +
+npm audit). THE TWO RECORDED EXCEPTIONS STAND re-verified: decision 107's
+POST /api/projects/reorder (ONLINE by reclassification — the projects page's
+own drag surface; row 281 carries its evidence) and D2's interactive human
+round — that arm is now ACCEPTANCE.md (the ten numbered owner steps, spec
+§14.7): every other row's behavior is machine-proven; this one is Ali's
+optional 5-minute round. No row is grey; no test was weakened; this file is
+the final parity record of the port.
+
 **The S28 walk (2026-12-09):** the two D-rows the S26 walk left open by the
 plan's own tier both closed — D5 (hotkeys + capture: the USER layer landed,
 the real-window arm rides the windows lane) and D3's Hotkeys section (the

@@ -1,3 +1,82 @@
+# Worklog S30 — the parity audit + the final release R4 (2026-12-09)
+
+Session S30 of the desktop port (spec §15A row S30 — the last package). The
+package: the final parity walk over every PARITY.md row, the RTL/Farsi/dark
+pass over the new screens, the docs finish (README, ACCEPTANCE.md,
+OWNER-STEPS.md decision, FINAL-REPORT.md), and the R4 gate (the C4 merge +
+the release).
+
+## What was built
+
+- THE PARITY WALK, three ways (decision 119): (a) citation resolution — a
+  walk script (the sandbox's scripts/parity_walk.py) resolved every
+  Test-column citation of every row against the repo: 374 citations -> real
+  test funcs / probe scripts / batteries, zero dangling (the TestS20*
+  family globs resolve to TestS20TodoScenarios + TestS20DifferentialTodoWrites;
+  'hotkey unit tests' -> the ten internal/hotkeys tests + the synthetic-key
+  test); (b) the local re-runs at the head 2f0a594 — listed under
+  Verification below; (c) the windows-only arms re-ride the standing CI
+  lanes (the smokes, the real-DPAPI round-trip, the synthetic-key fire).
+  The two recorded exceptions re-verified: decision 107's projects/reorder
+  (ONLINE by reclassification, row 281's evidence) + D2's interactive human
+  round = ACCEPTANCE.md (the ten numbered owner steps, §14.7).
+- THE RTL/FA/DARK PASS over every NEW screen: the probes re-run locally
+  with their FA/RTL/dark arms — S19 todo (34 checks), S22 notes (69),
+  S24 sparks+spark (38), S25 media (24), S27 capture, S28 settings+Hotkeys
+  (153, 40 of them FA/RTL/dark), the S18 airplane E2E (35). 0 failed
+  checks across the 294 new-screen probe checks; 0 '--- SKIP:' lines on
+  every green log (decision 108's grep). No gap found — the record held.
+- THE DOCS FINISH: README.md rewritten to the final state (the COMPLETE
+  status + the R1-R4 ladder + the full layout + the docs map + the current
+  pin cae1f1f6/v0.4.1.66 — the old README still carried the seed-era
+  53315f85 pin and the S01 status); docs/desktop/ACCEPTANCE.md written
+  (the ten numbered steps); OWNER-STEPS.md confirmed NOT needed (decision
+  120 — both repo secrets live via the API; the last two auto-releases
+  prove RELEASE_PAT pushes); docs/desktop/PARITY.md carries the S30 final
+  walk note; the R4 gate's pre-merge boxes ticked in PROGRESS.md.
+- THE R4 GATE: recorded at close (the merge, the release, the
+  FINAL-REPORT, RECON §33, the final row's Done).
+
+## What happened
+
+- The health check first (§16A A): CI at the pushed head 2f0a594 all five
+  lanes green (fetched from the API); hibana-source fetched — origin/main
+  == HEAD == cae1f1f6, nothing landed upstream, the READ-ONLY law holds;
+  the Go SDK 1.27.4 reinstalled at /tmp/go-sdk (the sandbox wipe); bun
+  install --frozen-lockfile in the source clone; playwright chromium to
+  /tmp/pw-browsers.
+- The parity walk found ZERO gaps: no row grey without its recorded
+  reason; no citation dangling; every cheap suite re-ran green. The walk
+  script's 24 'unresolved' tokens were regex artifacts (TestS20* globs +
+  prose forms) — all resolved by inspection.
+
+## Verification (the local re-runs at the head 2f0a594)
+
+- go vet ./... (linux) PASS; GOOS=windows go vet ./... PASS.
+- go test -race ./... — all 15 packages + root green.
+- node scripts/sync-island.mjs --ref cae1f1f6 --check — OK (75 files).
+- The sync-scenarios set (the same commands the CI lane runs):
+  TestS13/S14/S18/S20/S21/S23SyncScenarios+Scenarios all PASS;
+  TestS25MediaScenarios PASS; TestS29ScaleScenario PASS (the budgets
+  re-asserted).
+- All ten differential batteries: TestS15/S16/S17/S19/S20/S21/
+  S22/S23/S24/S25 all PASS.
+- The probes (env-gated exactly as the CI lane sets them, with the
+  108 SKIP-grep on every green log): S19 34 checks ALL GREEN; S22 69 ALL
+  GREEN; S24 38 ALL GREEN; S25 24 ALL GREEN; S27 PASS; S28 153 ALL
+  GREEN; the S18 airplane E2E 35 checks ALL GREEN (the recorded
+  hover-reveal transient did not re-appear).
+- The secrets verified live via the API: RELEASE_PAT +
+  HIBANA_SOURCE_TOKEN both present (decision 120's evidence).
+
+## Credentials used, not stored.
+
+## Status
+
+(pre-merge state) The audit + the docs arm DONE; the C4 merge + the
+release confirm + the FINAL-REPORT + the row's Done land in the close-out.
+(The close-out appends its own record here.)
+
 # Worklog S29 — hardening (2026-12-09)
 
 Session S29 of the desktop port (spec §15A row S29 — HARDENING). The
