@@ -7339,7 +7339,10 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
       if (quick && !hotkeyListening) quick.textContent = String(hotkeysState.quickCapture || '')
       if (sticky && hotkeyListening !== 'sticky_note') sticky.textContent = String(hotkeysState.stickyNote || '')
       if (!hotkeysState.registered) {
-        if (els.hotOffline) els.hotOffline.hidden = false
+        if (els.hotOffline) {
+          els.hotOffline.textContent = t('hotkeysNotActive')
+          els.hotOffline.hidden = false
+        }
         setHotkeyStatus('')
         return
       }
@@ -7425,7 +7428,6 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
     function applyHotkey(action, combo) {
       var set = resolveBoundMethod('SetHotkey')
       if (!set) { showHotkeyError(t('notWired')); return }
-      var act = hotkeyListening
       stopHotkeyListening()
       hotkeyBusy = true
       try {
@@ -7438,9 +7440,15 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
             if (action === 'quick_capture') hotkeysState.quickCapture = String(res.combo)
             else if (action === 'sticky_note') hotkeysState.stickyNote = String(res.combo)
           }
-          if (res.ok) { setHotkeyStatus(fmt('hotkeySaved', { combo: String(res.combo || combo) })); paintHotkeys(); return }
+          // Paint order matters: paintHotkeys repaints the chips AND resets
+          // the status to the boot-report state — so the round's own verdict
+          // line paints AFTER it (never clobbered by the repaint).
+          if (res.ok) { paintHotkeys(); setHotkeyStatus(fmt('hotkeySaved', { combo: String(res.combo || combo) })); return }
           if (res.combo) paintHotkeys()
-          if (res.code === 'conflict') showHotkeyError(fmt('hotkeyConflict', { combo: String(res.combo || combo) }))
+          // The conflict line names the REFUSED combo (the one the user just
+          // pressed) — Plain()'s own subject — while the chip repaints the
+          // OLD still-registered combo from res.combo above.
+          if (res.code === 'conflict') showHotkeyError(fmt('hotkeyConflict', { combo: combo }))
           else if (res.code === 'invalid') showHotkeyError(t('hotkeyInvalid'))
           else if (res.code === 'not_wired') showHotkeyError(t('hotkeysNotActive'))
           else showHotkeyError(String(res.message || t('hotkeyInvalid')))
@@ -7471,8 +7479,14 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
             if (action === 'quick_capture') hotkeysState.quickCapture = String(res.combo)
             else hotkeysState.stickyNote = String(res.combo)
           }
-          if (res.ok) { setHotkeyStatus(fmt('hotkeyResetDone', { combo: String(res.combo || '') })); paintHotkeys(); return }
-          if (res.code === 'conflict') showHotkeyError(fmt('hotkeyConflict', { combo: String(res.combo || '') }))
+          if (res.ok) { paintHotkeys(); setHotkeyStatus(fmt('hotkeyResetDone', { combo: String(res.combo || '') })); return }
+          if (res.code === 'conflict') {
+            // The reset's refused combo IS the S13 default (the markup's own
+            // initial chip text — the same constants, no second source).
+            var defCombo = action === 'quick_capture' ? 'Ctrl+Alt+H' : 'Ctrl+Alt+N'
+            if (res.combo) paintHotkeys()
+            showHotkeyError(fmt('hotkeyConflict', { combo: defCombo }))
+          }
           else showHotkeyError(String(res.message || t('notWired')))
         }, function () {
           hotkeyBusy = false

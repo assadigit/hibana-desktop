@@ -147,6 +147,14 @@ const probe = {
   // ("" = the stored-or-anonymous round Go-side decides).
   testOutcome: { ok: true, code: 'verified', using: 'anonymous' },
   testCalls: [],
+  // S28 — the Hotkeys section's mock state: the HotkeysState truth the
+  // sheet paints ({registered, quickCapture, stickyNote, messages}), the
+  // verdict SetHotkey/ResetHotkey resolve (ok | conflict | invalid |
+  // not_wired), the calls that crossed the bridge, and the Test calls.
+  hotkeys: { registered: true, quickCapture: 'Ctrl+Alt+H', stickyNote: 'Ctrl+Alt+N', messages: [] },
+  hotkeyOutcome: { ok: true, combo: 'Ctrl+Alt+J' },
+  hotkeyCalls: [],
+  hotkeyTests: [],
 }
 const MOCK_IPC_JS = 'window.WailsInvoke = function (m) { /* probe: no Go backend on the other side */ }\n'
 // The runtime mock is built PER REQUEST from the live probe state (the v0.1.9
@@ -162,6 +170,12 @@ const mockRuntimeJs = () => [
   '  SetGithubToken: function (tok) { return window.__probeSetToken(tok) },',
   '  TestGithubConnection: function (tok) { return window.__probeTestConnection(tok) },',
   '  GithubTokenState: function () { return fetch("/__probe/tokenstate").then(function (r) { return r.json() }) },',
+  // S28 — the Hotkeys section's bindings: the sheet's four rounds against
+  // the mock state (the same boundary the Wails runtime occupies).
+  '  HotkeysState: function () { return fetch("/__probe/hotkeys-state").then(function (r) { return r.json() }) },',
+  '  SetHotkey: function (action, combo) { return fetch("/__probe/sethotkey", { method: "POST", body: JSON.stringify({ action: action, combo: combo }) }).then(function (r) { return r.json() }) },',
+  '  ResetHotkey: function (action) { return fetch("/__probe/resethotkey", { method: "POST", body: JSON.stringify({ action: action }) }).then(function (r) { return r.json() }) },',
+  '  TestHotkey: function (action) { return fetch("/__probe/testhotkey", { method: "POST", body: JSON.stringify({ action: action }) }).then(function (r) { return r.json() }) },',
   '  SyncNow: function () { return Promise.resolve({ ok: true, uploaded: 0, pulled: 0, projects: 1, boards: 1, at: new Date().toISOString() }) },',
   '  CheckForUpdates: function () { return window.__probeCheck() },',
   '  ApplyUpdate: function () { return Promise.resolve({ ok: false, message: \'probe: apply is not this round\\\'s leg\' }) },',
@@ -282,6 +296,60 @@ const server = http.createServer((req, res) => {
       send(200, 'application/json', JSON.stringify(Object.assign({}, probe.testOutcome)))
     })
   }
+  // S28 — the Hotkeys section's endpoints: the state read + the edit/reset/
+  // test rounds. The state's combos move EXACTLY the way the Go binding's
+  // Manager does: a successful Set rebinds, a failure leaves the old combo.
+  if (p === '/__probe/hotkeys-state') {
+    return send(200, 'application/json', JSON.stringify(probe.hotkeys))
+  }
+  if (p === '/__probe/sethotkey' && req.method === 'POST') {
+    let raw = ''
+    req.on('data', (c) => (raw += c))
+    return req.on('end', () => {
+      const body = JSON.parse(raw || '{}')
+      const action = String(body.action || '')
+      const combo = String(body.combo || '')
+      probe.hotkeyCalls.push({ action, combo })
+      const out = Object.assign({}, probe.hotkeyOutcome)
+      // The mock's Manager: on ok the combo moves; on failure the state
+      // keeps the OLD combo and the resolve's combo field answers it.
+      if (out.ok && (action === 'quick_capture' || action === 'sticky_note')) {
+        if (action === 'quick_capture') probe.hotkeys.quickCapture = combo
+        else probe.hotkeys.stickyNote = combo
+        out.combo = combo
+      } else if (!out.ok) {
+        out.combo = action === 'quick_capture' ? probe.hotkeys.quickCapture : probe.hotkeys.stickyNote
+      }
+      send(200, 'application/json', JSON.stringify(out))
+    })
+  }
+  if (p === '/__probe/resethotkey' && req.method === 'POST') {
+    let raw = ''
+    req.on('data', (c) => (raw += c))
+    return req.on('end', () => {
+      const body = JSON.parse(raw || '{}')
+      const action = String(body.action || '')
+      probe.hotkeyCalls.push({ action, combo: '' })
+      const out = Object.assign({}, probe.hotkeyOutcome)
+      if (out.ok) {
+        if (action === 'quick_capture') probe.hotkeys.quickCapture = 'Ctrl+Alt+H'
+        else if (action === 'sticky_note') probe.hotkeys.stickyNote = 'Ctrl+Alt+N'
+        out.combo = action === 'quick_capture' ? 'Ctrl+Alt+H' : action === 'sticky_note' ? 'Ctrl+Alt+N' : out.combo
+      } else {
+        out.combo = action === 'quick_capture' ? probe.hotkeys.quickCapture : probe.hotkeys.stickyNote
+      }
+      send(200, 'application/json', JSON.stringify(out))
+    })
+  }
+  if (p === '/__probe/testhotkey' && req.method === 'POST') {
+    let raw = ''
+    req.on('data', (c) => (raw += c))
+    return req.on('end', () => {
+      const body = JSON.parse(raw || '{}')
+      probe.hotkeyTests.push(String(body.action || ''))
+      send(200, 'application/json', JSON.stringify({ ok: true }))
+    })
+  }
   // S17b — THE HTTP TRANSPORT: the island's hibanaFetch rides a REAL same-origin
   // fetch (the router's surface), so the probe server answers /api/* DIRECTLY with
   // the same mock JSON the old /__probe/request envelope carried — status codes as
@@ -346,9 +414,11 @@ async function main() {
   const pageErrors = []
   page.on('pageerror', (e) => pageErrors.push(String(e)))
   const failures = []
+  const checks = []
   const check = (name, cond, extra) => {
     console.log((cond ? '  PASS ' : '  FAIL ') + name + (extra ? ' — ' + extra : ''))
     if (!cond) failures.push(name)
+    checks.push({ name, ok: !!cond, detail: extra === undefined ? '' : String(extra) })
   }
   const emit = (name, payload) => page.evaluate(([n, x]) => {
     window.__probeEmit(n, x)
@@ -832,6 +902,155 @@ async function main() {
     probe.token = { set: false, hint: '' }
     probe.testOutcome = { ok: true, code: 'verified', using: 'anonymous' }
 
+    // ---- 5h. S28 — THE HOTKEYS SECTION (spec §10.1's settings paragraph):
+    //      the two rows render from the live state, the chip-editor round
+    //      (click → press the keys → SetHotkey → the instant repaint), the
+    //      never-silent conflict (the OLD combo stays + the plain line),
+    //      the Esc cancel, the no-modifier/bad-key guards, Reset, Test,
+    //      and the not-registered honesty. ----
+    {
+      const hot = await page.evaluate(() => {
+        const g = (id) => document.getElementById(id)
+        const sec = g('db-settings-hotkeys-heading')
+        return {
+          present: !!sec,
+          afterAppearance: !!(sec && sec.closest('.db-settings-section').previousElementSibling && sec.closest('.db-settings-section').previousElementSibling.querySelector('#db-settings-appearance-heading')),
+          heading: (sec || {}).textContent || '',
+          quickLabel: (g('db-settings-hotkey-label-quick_capture') || {}).textContent || '',
+          stickyLabel: (g('db-settings-hotkey-label-sticky_note') || {}).textContent || '',
+          quickChip: (g('db-settings-hotkey-combo-quick_capture') || {}).textContent || '',
+          stickyChip: (g('db-settings-hotkey-combo-sticky_note') || {}).textContent || '',
+          quickDir: (g('db-settings-hotkey-combo-quick_capture') || {}).getAttribute('dir') || '',
+          testBtns: !!g('db-settings-hotkey-test-quick_capture') && !!g('db-settings-hotkey-test-sticky_note'),
+          resetBtns: !!g('db-settings-hotkey-reset-quick_capture') && !!g('db-settings-hotkey-reset-sticky_note'),
+          offlineHidden: (g('db-settings-hotkeys-offline') || {}).hidden,
+          status: (g('db-settings-hotkeys-status') || {}).textContent || '',
+        }
+      })
+      check('the Hotkeys section renders after Appearance (the D3 order)', hot.present && hot.afterAppearance)
+      check('the Hotkeys heading + both row labels paint (EN)', hot.heading === 'Hotkeys' && hot.quickLabel === 'Quick capture' && hot.stickyLabel === 'New sticky note',
+        JSON.stringify({ heading: hot.heading, quick: hot.quickLabel, sticky: hot.stickyLabel }))
+      check('the chips paint the live canonical combos from HotkeysState', hot.quickChip === 'Ctrl+Alt+H' && hot.stickyChip === 'Ctrl+Alt+N',
+        JSON.stringify({ quick: hot.quickChip, sticky: hot.stickyChip }))
+      check('the chips are dir=ltr (a Latin combo never bidi-scrambles in the FA sheet)', hot.quickDir === 'ltr')
+      check('both rows carry the Test + Reset buttons', hot.testBtns && hot.resetBtns)
+      check('the not-active line stays hidden while registered (the honest default)', hot.offlineHidden === true)
+      check('no boot report → the status line claims nothing', hot.status === '', JSON.stringify(hot.status))
+
+      // The never-silent boot report: a registration failure at boot paints
+      // the localized prefix + the raw Plain() line (the record form).
+      probe.hotkeys.messages = ['The shortcut Ctrl+Alt+H is already used by Windows or another app — pick a different one.']
+      await page.click('#db-settings-x')
+      await page.click('#db-settings-button')
+      await page.waitForFunction(() => /could not be registered/.test((document.getElementById('db-settings-hotkeys-status') || {}).textContent || ''), null, { timeout: 5000 })
+      check('the never-silent boot report paints the prefix + the plain conflict line (registered but one combo failed)', true)
+      probe.hotkeys.messages = []
+      await page.click('#db-settings-x')
+      await page.click('#db-settings-button')
+      await page.waitForFunction(() => (document.getElementById('db-settings-hotkeys-status') || {}).textContent === '', null, { timeout: 5000 })
+
+      // THE EDIT ROUND (press the keys): click the quick chip → the
+      // listening state → a REAL Ctrl+Alt+J press → the canonical string
+      // crosses the bridge → the chip repaints the new combo instantly.
+      const callsBefore = probe.hotkeyCalls.length
+      await page.click('#db-settings-hotkey-combo-quick_capture')
+      await page.waitForFunction(() => document.getElementById('db-settings-hotkey-combo-quick_capture').getAttribute('aria-pressed') === 'true', null, { timeout: 5000 })
+      const listening = await page.evaluate(() => (document.getElementById('db-settings-hotkey-combo-quick_capture') || {}).textContent || '')
+      check('the chip enters the listening state (aria-pressed + the Press-the-keys copy)', listening === 'Press the keys… (Esc cancels)', JSON.stringify(listening))
+      await page.keyboard.press('Control+Alt+J')
+      await page.waitForFunction(() => document.getElementById('db-settings-hotkey-combo-quick_capture').textContent === 'Ctrl+Alt+J', null, { timeout: 5000 })
+      check('a real Ctrl+Alt+J press rebinds the chip instantly (the canonical string)', true)
+      check('the SetHotkey binding crossed with the canonical combo + the action name',
+        probe.hotkeyCalls.length === callsBefore + 1 && probe.hotkeyCalls[callsBefore].action === 'quick_capture' && probe.hotkeyCalls[callsBefore].combo === 'Ctrl+Alt+J',
+        JSON.stringify(probe.hotkeyCalls[callsBefore]))
+      await page.waitForFunction(() => /is live now/.test((document.getElementById('db-settings-hotkeys-status') || {}).textContent || ''), null, { timeout: 5000 })
+      check('the saved line paints (Saved — Ctrl+Alt+J is live now.)', true)
+      check('the chip left the listening state (aria-pressed=false)', await page.evaluate(() => document.getElementById('db-settings-hotkey-combo-quick_capture').getAttribute('aria-pressed') === 'false'))
+
+      // THE NEVER-SILENT CONFLICT: the target combo is owned → the OLD combo
+      // stays in the chip + the plain conflict line with the combo named.
+      probe.hotkeyOutcome = { ok: false, code: 'conflict', combo: 'Ctrl+Alt+J' }
+      await page.click('#db-settings-hotkey-combo-quick_capture')
+      await page.waitForFunction(() => document.getElementById('db-settings-hotkey-combo-quick_capture').getAttribute('aria-pressed') === 'true', null, { timeout: 5000 })
+      await page.keyboard.press('Control+Alt+K')
+      await page.waitForFunction(() => {
+        const e = document.getElementById('db-settings-hotkeys-error')
+        return e && !e.hidden && /already used by Windows or another app/.test(e.textContent)
+      }, null, { timeout: 5000 })
+      const conflictChip = await page.evaluate(() => ({
+        chip: (document.getElementById('db-settings-hotkey-combo-quick_capture') || {}).textContent || '',
+        err: (document.getElementById('db-settings-hotkeys-error') || {}).textContent || '',
+      }))
+      check('the conflict keeps the OLD combo in the chip (never a half-bound state)', conflictChip.chip === 'Ctrl+Alt+J', JSON.stringify(conflictChip.chip))
+      check('the plain conflict line names the refused combo (never silent)',
+        conflictChip.err === 'The shortcut Ctrl+Alt+K is already used by Windows or another app — pick a different one.', JSON.stringify(conflictChip.err))
+
+      // THE ESC CANCEL: a listening chip restores the combo, no bridge call.
+      const escBefore = probe.hotkeyCalls.length
+      await page.click('#db-settings-hotkey-combo-quick_capture')
+      await page.waitForFunction(() => document.getElementById('db-settings-hotkey-combo-quick_capture').getAttribute('aria-pressed') === 'true', null, { timeout: 5000 })
+      await page.keyboard.press('Escape')
+      await page.waitForFunction(() => document.getElementById('db-settings-hotkey-combo-quick_capture').textContent === 'Ctrl+Alt+J', null, { timeout: 5000 })
+      check('Esc cancels the listening chip (the combo restores, no bridge call)',
+        probe.hotkeyCalls.length === escBefore)
+      check('the sheet SURVIVES the Esc (it cancels the capture, not the sheet)', await page.evaluate(() => document.getElementById('db-settings-dialog').open === true))
+
+      // THE EDITOR GUARDS: a bare key → the no-modifier line; an unsupported
+      // key with a modifier → the bad-key line; both stay honest.
+      await page.click('#db-settings-hotkey-combo-quick_capture')
+      await page.waitForFunction(() => document.getElementById('db-settings-hotkey-combo-quick_capture').getAttribute('aria-pressed') === 'true', null, { timeout: 5000 })
+      await page.keyboard.press('k')
+      await page.waitForFunction(() => /Add at least one modifier/.test((document.getElementById('db-settings-hotkeys-error') || {}).textContent || ''), null, { timeout: 5000 })
+      check('a bare key press paints the no-modifier line (still listening)', true)
+      await page.keyboard.press('Control+ArrowDown')
+      await page.waitForFunction(() => /not supported/.test((document.getElementById('db-settings-hotkeys-error') || {}).textContent || ''), null, { timeout: 5000 })
+      check('an unsupported key with a modifier paints the bad-key line', true)
+      await page.keyboard.press('Escape')
+
+      // THE RESET ROUND: the S13 default restores + the status line.
+      probe.hotkeyOutcome = { ok: true, combo: 'Ctrl+Alt+H' }
+      const resetBefore = probe.hotkeyCalls.length
+      await page.click('#db-settings-hotkey-reset-quick_capture')
+      await page.waitForFunction(() => document.getElementById('db-settings-hotkey-combo-quick_capture').textContent === 'Ctrl+Alt+H', null, { timeout: 5000 })
+      check('Reset restores the S13 default in the chip (Ctrl+Alt+H)', true)
+      check('the ResetHotkey binding crossed with the action name',
+        probe.hotkeyCalls.length === resetBefore + 1 && probe.hotkeyCalls[resetBefore].action === 'quick_capture' && probe.hotkeyCalls[resetBefore].combo === '',
+        JSON.stringify(probe.hotkeyCalls[resetBefore]))
+      await page.waitForFunction(() => /Back to the default/.test((document.getElementById('db-settings-hotkeys-status') || {}).textContent || ''), null, { timeout: 5000 })
+      check('the reset line paints (Back to the default: Ctrl+Alt+H)', true)
+
+      // THE TEST ROUND: both rows' Test crosses TestHotkey with the action
+      // name (the same dispatch the hotkey rides — the capture opens).
+      await page.click('#db-settings-hotkey-test-quick_capture')
+      await page.click('#db-settings-hotkey-test-sticky_note')
+      await page.waitForFunction(() => /capture window opened/.test((document.getElementById('db-settings-hotkeys-status') || {}).textContent || ''), null, { timeout: 5000 })
+      check('the Test round paints the opened line (the capture window opened)', true)
+      check('TestHotkey crossed with BOTH action names (quick_capture + sticky_note)',
+        probe.hotkeyTests.length === 2 && probe.hotkeyTests[0] === 'quick_capture' && probe.hotkeyTests[1] === 'sticky_note',
+        JSON.stringify(probe.hotkeyTests))
+
+      // THE NOT-REGISTERED HONESTY: registered:false → the offline line +
+      // the chips still paint the defaults (the never-blank row).
+      probe.hotkeys.registered = false
+      await page.click('#db-settings-x')
+      await page.click('#db-settings-button')
+      await page.waitForFunction(() => {
+        const e = document.getElementById('db-settings-hotkeys-offline')
+        return e && !e.hidden && /not active/.test(e.textContent || '')
+      }, null, { timeout: 5000 })
+      const offChips = await page.evaluate(() => ({
+        quick: (document.getElementById('db-settings-hotkey-combo-quick_capture') || {}).textContent || '',
+        sticky: (document.getElementById('db-settings-hotkey-combo-sticky_note') || {}).textContent || '',
+      }))
+      check('the not-registered state paints the honest not-active line', true)
+      check('the rows never blank while not registered (the defaults answer)', offChips.quick === 'Ctrl+Alt+H' && offChips.sticky === 'Ctrl+Alt+N', JSON.stringify(offChips))
+      probe.hotkeys.registered = true
+      await page.click('#db-settings-x')
+      await page.click('#db-settings-button')
+      await page.waitForFunction(() => document.getElementById('db-settings-hotkeys-offline').hidden === true, null, { timeout: 5000 })
+      await page.screenshot({ path: path.join(args.out, 'settings-hotkeys.png') })
+    }
+
     // ---- 6. THE LANGUAGE SEGMENT (the round's one new capability) ----
     // 6a. offline → the honest line, the control STAYS, NO reload.
     probe.langOutcome = { ok: false, message: "Couldn't reach hibana.ir — the language is unchanged." }
@@ -951,6 +1170,14 @@ async function main() {
         inviteSend: (g('db-settings-invite-send') || {}).textContent || '',
         inviteGenerate: (g('db-settings-invite-generate') || {}).textContent || '',
         inviteCopy: (g('db-settings-invite-copy') || {}).textContent || '',
+        // S28 — the Hotkeys section's FA labels + chips.
+        hotHeading: (g('db-settings-hotkeys-heading') || {}).textContent || '',
+        hotQuick: (g('db-settings-hotkey-label-quick_capture') || {}).textContent || '',
+        hotSticky: (g('db-settings-hotkey-label-sticky_note') || {}).textContent || '',
+        hotQuickChip: (g('db-settings-hotkey-combo-quick_capture') || {}).textContent || '',
+        hotTest: (g('db-settings-hotkey-test-label-quick_capture') || {}).textContent || '',
+        hotReset: (g('db-settings-hotkey-reset-label-sticky_note') || {}).textContent || '',
+        hotChipDir: (g('db-settings-hotkey-combo-quick_capture') || {}).getAttribute('dir') || '',
         dir: document.documentElement.getAttribute('dir'),
         darkActive: (g('db-settings-theme-claude-dark') || {}).getAttribute('aria-pressed'),
         faActive: (g('db-settings-lang-fa') || {}).getAttribute('aria-pressed'),
@@ -970,6 +1197,39 @@ async function main() {
     check('the FA invite block: the labels ride the pin\'s keys + the patched copyCode (دعوت‌ها / ارسال دعوت / تولید کد دعوت / کپی کد)',
       faSheet.inviteHeading === 'دعوت‌ها' && faSheet.inviteSend === 'ارسال دعوت' && faSheet.inviteGenerate === 'تولید کد دعوت' && faSheet.inviteCopy === 'کپی کد',
       JSON.stringify({ heading: faSheet.inviteHeading, send: faSheet.inviteSend, generate: faSheet.inviteGenerate, copy: faSheet.inviteCopy }))
+
+    // S28 — the Hotkeys section's FA mirror: the labels paint Persian, the
+    // combo chips stay the canonical Latin strings (dir=ltr), and a real FA
+    // edit round saves with the FA line (the STR pair's FA half).
+    check('the FA Hotkeys section paints the Persian labels',
+      faSheet.hotHeading === 'کلیدهای میانبر' && faSheet.hotQuick === 'ثبت سریع' && faSheet.hotSticky === 'یادداشت چسبان جدید',
+      JSON.stringify({ heading: faSheet.hotHeading, quick: faSheet.hotQuick, sticky: faSheet.hotSticky }))
+    check('the FA Test/Reset labels paint (تست / بازنشانی)', faSheet.hotTest === 'تست' && faSheet.hotReset === 'بازنشانی', JSON.stringify({ test: faSheet.hotTest, reset: faSheet.hotReset }))
+    check('the FA chips stay the canonical Latin combos (dir=ltr)', faSheet.hotQuickChip === 'Ctrl+Alt+H' && faSheet.hotChipDir === 'ltr', JSON.stringify({ chip: faSheet.hotQuickChip, dir: faSheet.hotChipDir }))
+    probe.hotkeyOutcome = { ok: true, combo: 'Ctrl+Shift+H' }
+    await page.click('#db-settings-hotkey-combo-sticky_note')
+    await page.waitForFunction(() => document.getElementById('db-settings-hotkey-combo-sticky_note').getAttribute('aria-pressed') === 'true', null, { timeout: 5000 })
+    const faListening = await page.evaluate(() => (document.getElementById('db-settings-hotkey-combo-sticky_note') || {}).textContent || '')
+    check('the FA chip enters the listening state with the FA copy', faListening === 'کلیدها را فشار دهید… (Esc لغو می‌کند)', JSON.stringify(faListening))
+    await page.keyboard.press('Control+Shift+H')
+    await page.waitForFunction(() => document.getElementById('db-settings-hotkey-combo-sticky_note').textContent === 'Ctrl+Shift+H', null, { timeout: 5000 })
+    await page.waitForFunction(() => /فعال است/.test((document.getElementById('db-settings-hotkeys-status') || {}).textContent || ''), null, { timeout: 5000 })
+    check('the FA edit round saves with the FA line (ذخیره شد — فعال است.)', true)
+    check('the FA conflict twin paints on a refused combo', await (async () => {
+      probe.hotkeyOutcome = { ok: false, code: 'conflict', combo: 'Ctrl+Shift+H' }
+      await page.click('#db-settings-hotkey-combo-sticky_note')
+      await page.waitForFunction(() => document.getElementById('db-settings-hotkey-combo-sticky_note').getAttribute('aria-pressed') === 'true', null, { timeout: 5000 })
+      await page.keyboard.press('Control+Alt+9')
+      await page.waitForFunction(() => {
+        const e = document.getElementById('db-settings-hotkeys-error')
+        return e && !e.hidden && /از قبل در ویندوز یا برنامه دیگری استفاده می‌شود/.test(e.textContent)
+      }, null, { timeout: 5000 })
+      const chip = await page.evaluate(() => (document.getElementById('db-settings-hotkey-combo-sticky_note') || {}).textContent || '')
+      probe.hotkeyOutcome = { ok: true, combo: 'Ctrl+Alt+N' }
+      await page.click('#db-settings-hotkey-reset-sticky_note')
+      await page.waitForFunction(() => document.getElementById('db-settings-hotkey-combo-sticky_note').textContent === 'Ctrl+Alt+N', null, { timeout: 5000 })
+      return chip === 'Ctrl+Shift+H'
+    })())
 
     // The v0.1.19 test-connection round's FA twin: the anonymous verdict
     // paints its FA line through the same STR pair the EN round rode.
@@ -1008,6 +1268,19 @@ async function main() {
     console.log('  PAGE ERRORS:')
     for (const e of pageErrors) console.log('    ' + e)
   }
+  // The results artifact (the family's law: the out dir carries results.json
+  // beside the screenshots — the CI lane uploads it as the durable record).
+  try {
+    fs.mkdirSync(args.out, { recursive: true })
+    fs.writeFileSync(path.join(args.out, 'results.json'), JSON.stringify({
+      probe: 'probe-settings',
+      when: new Date().toISOString(),
+      pass: checks.length - failures.length,
+      fail: total,
+      checks,
+      pageErrors,
+    }, null, 2) + '\n')
+  } catch { /* the artifact never gates the verdict */ }
   await browser.close().catch(() => {})
   server.close()
   if (total || pageErrors.length) {

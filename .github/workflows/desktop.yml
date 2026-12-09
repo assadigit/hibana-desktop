@@ -580,6 +580,35 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # S28 (spec §15A row S28): THE SETTINGS-SHEET PROBE — the Hotkeys
+      # section in the Desktop settings sheet through the real bridge
+      # boundary: the section renders after Appearance (D3's order), the
+      # chip-editor round (click → press the keys → SetHotkey with the
+      # CANONICAL string → the instant repaint), the never-silent conflict
+      # (the OLD combo stays in the chip + the plain line naming the
+      # REFUSED combo), the Esc cancel, the no-modifier/bad-key guards,
+      # Reset (the S13 default), Test (both rows' TestHotkey dispatch), the
+      # not-registered honesty (the never-blank rows), the never-silent
+      # boot report, and the FA/RTL dark mirror (the Persian labels + the
+      # Latin chips' dir=ltr + the FA conflict twin). Self-contained (the
+      # probe's own mock server sits at the exact Wails boundary) — the
+      # harness needs only the source clone's Playwright.
+      - name: The S28 Settings-sheet probe (the Hotkeys section through the real bridge boundary)
+        run: go test -run '^TestS28SettingsProbe$' ./internal/loopback -v -count=1 -timeout 12m
+        env:
+          HIBANA_S28_PROBE: "1"
+          HIBANA_S28_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_S28_OUT: ${{ runner.temp }}/probe-settings-out
+
+      - name: The S28 Settings probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s28-settings-evidence
+          path: ${{ runner.temp }}/probe-settings-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Probe artifacts (results + screenshots)
         if: always()
         uses: actions/upload-artifact@v4
