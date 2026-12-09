@@ -399,6 +399,66 @@ const main = async () => {
   check('the FA reconnect round drains and the Persian line returns to saved', true, JSON.stringify(await lineText()))
   await page.screenshot({ path: path.join(OUT, '08-fa-rtl.png') })
 
+  // --------------------------------------------- 8. THE OFFLINE BOOT (D-01, Phase 0)
+  // The server dead + a FRESH process boot (the harness's /reboot builds the
+  // exact main.go sequence on the same warm mirror: Restore's transport
+  // failure → PRESUMED-LIVE, the chrome.me identity seed, the fresh bridge
+  // + engine + loop + router on a new origin). BOTH directions pinned:
+  // (a) the login card NEVER blocks a warm mirror offline — the board
+  // boots straight from the mirror, the FA identity stamps RTL, the quiet
+  // line tells the truth; (b) a revoked token — revive + kill-sessions +
+  // a round — reopens the card: presumed-live is UNTIL a round can prove
+  // otherwise, never skip-forever.
+  await ctl('/kill')
+  await settle(500)
+  const reboot = JSON.parse(await ctl('/reboot'))
+  const boot = await context.newPage()
+  const bootErrors = []
+  boot.on('pageerror', (e) => bootErrors.push(String(e)))
+  await boot.goto(reboot.base + '/kanban', { waitUntil: 'load' })
+  await boot.waitForSelector('#login-gate', { state: 'hidden', timeout: 15000 })
+  check('THE OFFLINE BOOT: the login card never paints over the warm mirror (presumed-live)', true)
+  const stamp = await boot.evaluate(() => document.documentElement.getAttribute('data-desktop-authed'))
+  check('the offline boot stamps data-desktop-authed=true', stamp === 'true', JSON.stringify(stamp))
+  const dir = await boot.evaluate(() => document.documentElement.getAttribute('dir'))
+  check('the presumed-live identity seed boots the FA account RTL (the chrome.me cache)', dir === 'rtl', JSON.stringify(dir))
+  await boot.waitForSelector('.pd-task', { timeout: 15000 })
+  const bootCards = await boot.evaluate(() => document.querySelectorAll('.pd-task').length)
+  check('the offline boot renders the board from the mirror (Lane B, server dead)', bootCards >= 2, 'cards=' + bootCards)
+  // The quiet line tells the truth: the line's axes are the outbox + the
+  // browser's own connectivity (S14 §8.5) — with the queue drained at the
+  // reboot point the honest state IS "همه‌چیز ذخیره شده" (everything is
+  // saved — locally, the mirror holds it); a pending queue would paint
+  // "در انتظار ارسال"; a navigator-offline browser would paint "آفلاین".
+  // What the offline boot must NEVER do: stay empty or paint the EN copy
+  // for the FA account.
+  const bootLine = await (async () => {
+    const deadline = Date.now() + 15000
+    while (Date.now() < deadline) {
+      try {
+        const t = await boot.evaluate(() => (document.getElementById('db-sync-line') || {}).textContent || '')
+        if (/همه‌چیز ذخیره شده|در انتظار ارسال|آفلاین/.test(t)) return t
+      } catch (e) { /* navigation teardown races */ }
+      await new Promise((r) => setTimeout(r, 250))
+    }
+    return ''
+  })()
+  check('the offline boot\'s quiet line paints an honest FA state (saved/waiting/offline)', /همه‌چیز ذخیره شده|در انتظار ارسال|آفلاین/.test(bootLine), JSON.stringify(bootLine))
+  await boot.screenshot({ path: path.join(OUT, '09-offline-boot.png') })
+
+  // (b) THE REVOKED-TOKEN DIRECTION on the SAME presumed-live boot: the
+  // server back with the session revoked → a round (the Sync button)
+  // proves the token dead → the auth-required event → the card reopens.
+  await ctl('/revive')
+  await settle(1500)
+  await ctl('/kill-sessions')
+  await boot.click('#db-sync-button')
+  await boot.waitForSelector('#login-gate', { state: 'visible', timeout: 35000 })
+  check('a revoked token reopens the login card when a round proves it (presumed-live is never skip-forever)', true)
+  await boot.screenshot({ path: path.join(OUT, '10-presumed-live-revoked.png') })
+  check('the offline-boot page carried ZERO page errors', bootErrors.length === 0, bootErrors.join(' | ').slice(0, 200))
+  await boot.close()
+
   check('ZERO page errors through the whole round', pageErrors.length === 0, pageErrors.join(' | ').slice(0, 200))
 
   await browser.close().catch(() => {})

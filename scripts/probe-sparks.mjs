@@ -328,9 +328,14 @@ const main = async () => {
   await page.screenshot({ path: path.join(OUT, '05-shelf-dark.png') })
 
   // ------------------------------------------------ 8. zero page errors
-  const KNOWN_PAGE_ERRORS = [/^Error: boot 401$/]
-  const unexpectedErrors = pageErrors.filter((e) => !KNOWN_PAGE_ERRORS.some((re) => re.test(e)))
-  check('ZERO page errors through the whole story (the recorded unauthed-boot warts excepted)', unexpectedErrors.length === 0, unexpectedErrors.join(' | ').slice(0, 400))
+  // THE ALLOWANCE RETIRED (S287/M3, the warts round — the fix landed web-side
+  // and the island re-pinned at b6e32f80): the unauthed-gate boot's
+  // "Error: boot 401" unhandled rejection (the __hibanaVaultBoot preload's
+  // missing catch) is fixed at the source — the probe now asserts a flat ZERO
+  // (the sparks unauthed boot never fired the preload — its page carries no
+  // vault script — but the allowance was carried as the same warts family).
+  const unexpectedErrors = pageErrors
+  check('ZERO page errors through the whole story (the S287 warts round retired the unauthed-boot allowance)', unexpectedErrors.length === 0, unexpectedErrors.join(' | ').slice(0, 400))
 
   // the lane's hygiene: leave the upstream healthy (the reconnect round
   // already revived it — a 409 "already running" is the healthy state).

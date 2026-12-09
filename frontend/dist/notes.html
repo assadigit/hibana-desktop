@@ -38,9 +38,15 @@
     // preload. Pure fetch, zero deps, same-origin credentials. notes-page.js
     // consumes it once (loadBootstrapOnce); any failure (401 logged-out, net reset)
     // falls back to its normal api() path.
+    // The M3 warts round: a NO-OP catch is attached to the STORED promise so an
+    // UNAUTHED boot (the 401 reject) never fires an unhandled rejection at parse
+    // time — the tap does not consume the rejection; notes-page.js's own await
+    // still sees it and falls back exactly as before.
     try {
-      window.__hibanaVaultBoot = fetch('/api/vault/bootstrap', { credentials: 'same-origin' })
+      var __boot = fetch('/api/vault/bootstrap', { credentials: 'same-origin' })
         .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('boot ' + r.status)) })
+      __boot.catch(function () { /* parse-time tap: mark the rejection handled for the unauthed boot */ })
+      window.__hibanaVaultBoot = __boot
     } catch (e) { /* ancient browser — the controller fetches on its own */ }
 
     // ---- S105: the asset guardian ------------------------------------------

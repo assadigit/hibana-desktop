@@ -1035,6 +1035,8 @@ function addTask(q){
 }
 
 /* ══ UNDO ══════════════════════════════════════ */
+let undoTimer; /* declared (the M3 warts round): showUndoToast used it undeclared — a
+ReferenceError on EVERY To-do delete killed the undo toast before it painted. */
 function showUndoToast(){
   const toast=document.getElementById('undoToast');
   document.getElementById('undoMsg').textContent=tr('undoMsg');

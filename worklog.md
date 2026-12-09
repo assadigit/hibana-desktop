@@ -1,3 +1,137 @@
+# Worklog M3 — Phase 0 of OFFLINE-1TO1: the offline boot + the lane table + the warts re-pin → v0.1.80 (2026-12-10)
+
+The owner's finalize pass adopted ALL TEN decisions (D-01–D-10) as recommended;
+this session executed Phase 0's four-item package (docs/specs/offline-1to1.md
+§3.1) through the merge law to the release.
+
+## What happened
+
+1. THE HEALTH CHECK (§16A-A): the sandbox was fresh — the Go SDK 1.27.4
+   re-provisioned at /tmp/go-sdk, bun install + the Playwright Chromium at
+   /tmp/pw-browsers; CI green at the pushed head 3838049 (run #214); vet
+   linux+windows PASS; go test -race ./... 16/16; the island gate OK (75
+   files @ e0cbfc15); gofmt = the 34 legacy; source main = the pin, unmoved.
+
+2. G1 — THE OFFLINE-BOOT LOCKOUT (D-01=A, the headline): auth.Restore's
+   transport arm now returns (nil, true, nil) — PRESUMED-LIVE, never cleared;
+   main.go seeds the identity from the mirror's chrome.me capture
+   (auth.MeFromChromeBody) and logs the presumed-live boot; ui.SetAuthed
+   accepts a nil identity on live=true (the authed stamp is what opens the
+   app; a cold cache degrades to the island's own i18n fallback). The 401
+   semantics stay honest: a non-401 StatusError keeps the login card (the
+   server answered, merely failing); presumed-live means "until a round can
+   prove otherwise" — the S18 401/relogin path owns a dead token.
+   Teeth: three new auth tests + the ui stamping test (all six island lanes)
+   + the S18 harness's /reboot route (the exact main.go boot sequence on the
+   same warm mirror, upstream dead) + the probe's PHASE 8: the card never
+   paints, authed=true, FA/RTL from the chrome.me seed, the board from the
+   mirror, the honest quiet line, AND the revoked-token direction (a round
+   reopens the card).
+
+3. G2 — THE STALE LOOPBACK LANE TABLE: islandDocPaths now carries all nine
+   routes (the S19/S22/S24 lanes were never recorded — a rail link to those
+   areas from a loopback-origin gateway page offline landed on the offline
+   page). Teeth: the nine-lane redirect walk + TestFivePages' notes.html
+   handoff arm + probe-online's rail-click arms BOTH directions (the 302
+   Location IS the proof — a redirect-follow target is not route-interceptable
+   on the probe box, proven while building the arm).
+
+4. G16 — THE WARTS ROUND (the web half under ITS protocol, hibana-source
+   b6e32f80/v0.4.1.68): `let undoTimer` (the ReferenceError killed the undo
+   toast on every To-do delete), the vault-boot preload's no-op catch tap
+   (the unauthed boot's unhandled rejection), the 'folder' icon case (the
+   sparks-bar home chip's default circle), and the fourth wart (the login-gate
+   title rewrite) evaluated per the owner's want-it-all: NO web-side
+   one-liner exists — the observed title is the desktop router's own §6.4
+   card, byte-parity with the web's login.html; the explicit WAIVER is
+   recorded in RECON §27.7(b). Its verify ladder EXIT 0 (136 files/1380
+   tests) + three e2e arms; CI green (run 705) → CD green (run 562) → the
+   live web verified (health, sw v474, all three fixes) + the source release
+   v0.4.1.68 published.
+
+5. G10+G17 — THE DESKTOP HALF: the island re-pinned at b6e32f80 (the drift
+   re-recorded first: sadhana-page v16 + the notes vault-boot kept-marks);
+   the generator's newproject stale comments corrected (the create has been
+   Lane B's own since S17); PARITY gains the two 0076 recovery endpoint rows
+   + the recover.html page row; the three probe allowances RETIRED (flat
+   zero); RECON §24.6/§25.6/§27.7(a) retired.
+
+6. THE RELEASE: the merge law — full-port → main at the green gate; the
+   autorelease cut v0.1.80-desktop (the tag lane + the artifacts + the
+   /releases/latest confirm recorded in PROGRESS's M3 row).
+
+## Verification
+
+- go vet linux+windows PASS · gofmt = the 34 legacy · go test -race ./... 16/16
+  at every milestone head.
+- The island gate: 75 files @ b6e32f80 (the re-pin) — --check OK.
+- S10 89/89 (0 SKIP, ×2 at the new island) · S18 42/42 (0 SKIP, ×2) · S19
+  39/39 · S21-air 18/18 · S22 69/69 · S24 38/38 — all at the new pin, the
+  retired allowances asserting FLAT ZERO.
+- hibana-source: bun run verify EXIT 0 (136/1380) + sadhana 3/3 +
+  notes-vault 3/3 + sparks 10/10 e2e; the live web carry confirmed.
+
+## Credentials used, not stored.
+
+# Worklog M2 — the offline & 1:1 audit + the program spec (2026-12-10)
+
+The owner's new directive: make the desktop a full 1:1 of the web with complete
+offline access and full automatic sync — then, on that base, shared features for
+both apps. This session was the planning round (AGENTS.md §3): the audit, the
+spec, no code.
+
+1. THE BASELINE RE-CONFIRMED: both repos fetched and even with origin — the M1
+   round had completed and pushed everything (the clones were merely stale):
+   full-port 3b23485 / main 54ea2d1, the release v0.1.79-desktop published
+   2026-12-09T20:14:42Z (GET /releases/latest confirms; the tag lane #212 all
+   six jobs green), hibana-source main e0cbfc15/v0.4.1.67 (= the island pin =
+   SYNC_REF). The three M1 bugs are closed and live-verified.
+2. THE AUDIT (docs/audits/2026-12-10-offline-1to1-audit.md): three read-only
+   sweeps at the head — (A) offline capability, (B) sync triggers/UX, (C) 1:1
+   parity, every claim file:line. THE FINDINGS, gap-numbered G1–G19: the
+   OFFLINE-BOOT LOCKOUT (G1, the headline: a valid stored session + a warm
+   mirror still opens the login card offline — auth.go:111-129's Me() transport
+   error → live=false → the authed=false stamp → the gate on all eight island
+   pages); the stale loopback lane table (G2, loopback.go:67-74 missing the six
+   newer island lanes); search + language online-only (G3/G4); the 16 gateway
+   pages + 96 ONLINE endpoints (G5, spec §17's deferred item); the three
+   never-built §10 auto-sync triggers (G9-G11: the 2 s after-write debounce, the
+   reconnect trigger, the focus trigger — the button/start/cadence ARE live);
+   the sheet/badge polish set (G12-G15); the four STILL-OPEN upstream warts
+   (G16 — v0.4.1.67 fixed a different pair); the PARITY ledger's two missing
+   0076 rows (G17); the island-stripped shell chrome (G18 — the palette, zen,
+   FAB, soft-nav, g-keys, tour, micro-interactions); the honest inherent-online
+   list (§5). What is already true is recorded just as precisely: the four core
+   areas fully offline (Lane A pages + Lane B writes + outbox/media queues in
+   one tx), the whole engine (pull/drain/conflicts/relogin-resume), the Sync
+   button + modal + sheet + per-card badges, and the boot/5-min/post-login
+   rounds — all pinned by the existing batteries.
+3. THE SPEC (docs/specs/offline-1to1.md): the program — Phases 0–5 across
+   M3–M10 (0: offline boot + hygiene → 1: the three auto-sync triggers → 2:
+   search + language offline → 3: the gateway-page tier ladder → 4: the chrome
+   restoration → 5: certification), the shared-feature law (§7: web-first + the
+   same-round island re-pin + paired releases — the M1 precedent codified, which
+   also retires the porting-era "hibana-source READ-ONLY" law for maintenance
+   rounds), the ten-decision register (§8, D-01–D-10) for the owner's finalize
+   pass, and the certification checklist (§6). Nothing starts building until the
+   owner finalizes the register.
+
+## Verification
+
+Read-only round: no code, no island byte moved. Both repos fetched and confirmed
+synced with origin (desktop full-port = origin/full-port = 3b23485; source main =
+origin/main = e0cbfc15); the release API + the pushed state verified. Docs-only
+commits — the CI lane on the push owns this round's gate.
+
+## Credentials used, not stored.
+
+## Status
+
+M2 DONE — the audit + the program spec written and pushed; the round ends at the
+owner's finalize pass over the decision register (spec §8, D-01–D-10). M3 =
+Phase 0 (the offline-boot fix + the loopback lane table + the warts re-pin
+round → v0.1.80) is the next package.
+
 # Worklog M1 — the maintenance round: the owner's three-bug report (2026-12-10)
 
 The first maintenance session after the completed port (the START prompt's maintenance
@@ -48,8 +182,7 @@ cuts v0.1.79-desktop.
 
 ## Status
 
-M1 DONE (pending the release confirm recorded in PROGRESS.md). The next maintenance
-session starts from HIBANA-DESKTOP-START-PROMPT.md (the ledger has no open row).
+M1 DONE AND THE RELEASE CONFIRMED: v0.1.79-desktop published 2026-12-09T20:14:42Z (the merge d83c9f0 → the autorelease 54ea2d1 → the tag lane #212 all six jobs green → the Release with the installer + the portable zip + the checksums, both versions in the notes); the live web verified post-deploy (the floater ink + the fade rule + /api/health). The next maintenance session starts from HIBANA-DESKTOP-START-PROMPT.md (the ledger has no open row).
 
 # Worklog S30 — the parity audit + the final release R4 (2026-12-09)
 

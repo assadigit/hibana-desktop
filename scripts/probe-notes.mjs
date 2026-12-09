@@ -549,17 +549,16 @@ const main = async () => {
   await page.screenshot({ path: path.join(OUT, '06-vault-offline-fa-dark.png') })
 
   // ------------------------------------------------ 8. zero page errors + wrap-up
-  // THE KNOWN-UPSTREAM ALLOWANCE (named, never silent — the S21 undoTimer
-  // pattern): the web's own S105 asset guardian fires the
+  // THE ALLOWANCE RETIRED (S287/M3, the warts round — the fix landed web-side
+  // and the island re-pinned at b6e32f80): the S105 asset guardian fires the
   // __hibanaVaultBoot preload at PARSE time — before any auth guard could
-  // run — so an UNAUTHENTICATED /notes load rejects the preload promise
-  // ("Error: boot 401") before notes-page.js's await attaches its catch.
-  // The web never serves /notes unauthenticated (the shell redirects), so
-  // the wart is invisible there; the desktop's unauthed-gate boot exposes
-  // it. Recorded for the next source session; retires with the web fix.
-  const KNOWN_PAGE_ERRORS = [/^Error: boot 401$/]
-  const unexpectedErrors = pageErrors.filter((e) => !KNOWN_PAGE_ERRORS.some((re) => re.test(e)))
-  check('ZERO page errors through the whole story (the one recorded unauthed-boot preload wart excepted)', unexpectedErrors.length === 0, unexpectedErrors.join(' | ').slice(0, 400))
+  // run — so an UNAUTHENTICATED /notes load rejected the preload promise
+  // ("Error: boot 401") before notes-page.js's await attached its catch. The
+  // no-op catch tap landed in hibana-source b6e32f80 (v0.4.1.68) — the
+  // rejection is marked handled without being consumed; the probe now
+  // asserts a flat ZERO page errors.
+  const unexpectedErrors = pageErrors
+  check('ZERO page errors through the whole story (the S287 warts round retired the unauthed-boot preload allowance)', unexpectedErrors.length === 0, unexpectedErrors.join(' | ').slice(0, 400))
 
   await ctl('/revive') // the lane's hygiene: leave the upstream healthy
   await settle(1500)

@@ -279,8 +279,20 @@ import { fileURLToPath } from 'node:url'
 // below. The twins move together: PIN_REF/PIN_PACKAGE_VERSION here,
 // WEB_REF/WEB_VERSION in desktop.yml (DT-1), web-ref.json + the settings
 // sheet's PIN_PACKAGE_VERSION (both generated), the release notes carry BOTH.
-const PIN_REF = 'e0cbfc15'
-const PIN_PACKAGE_VERSION = '0.4.1.67'
+// S287/M3 (the warts round re-pin, offline-1to1 Phase 0): the pin moved to
+// b6e32f80 (web v0.4.1.68 — the M3 warts round: `let undoTimer` declared in
+// sadhana-page.js, the vault-boot preload's no-op catch tap in notes.html,
+// the 'folder' icon case in src/lib/html.ts — server-side render only, no
+// island bytes). The island byte changes: js/sadhana-page.js (the undoTimer
+// declaration), notes.html (the catch tap), sadhana.html (the sadhana-page
+// v16 ref — the kept marks re-recorded per decision 123's drift ritual).
+// The desktop-owned half riding the same round: the G10 stale-comment
+// correction in this generator's newproject comments (the create has been
+// Lane B's own since S17 — the write core + the outbox's project.create
+// entity own the offline path), the G17 PARITY rows (the two 0076 recovery
+// endpoints + the recover.html note), and the RECON wart retirements.
+const PIN_REF = 'b6e32f80'
+const PIN_PACKAGE_VERSION = '0.4.1.68'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -1012,11 +1024,14 @@ const HTML_LOGOUT_OPS = [
 // projects" CTA, board-page.js:466; the fail state, :920) are click-
 // intercepted into the dialog by the controller's document delegation.
 //
-// OFFLINE HONESTY: a transport failure surfaces the dialog's unreachable line
-// — NO offline queue (the outbox's project.create entity stays M3's scope:
-// offline mutations; a create that LOOKS queued but is not would be a lie).
-// A 401 opens the login card (the bridge's own NotifyAuthLost fires Go-side)
-// plus the session line here; the user re-signs in and retries.
+// OFFLINE HONESTY (G10's stale-claim correction, the M3 warts round — false
+// since S17): the create rides Lane B through the router (the island's own
+// hibanaFetch seam) — offline it lands in the local write core + the outbox's
+// project.create entity (internal/store/write_kanban2.go — the same-tx queue),
+// and the Sync engine ships it; the dialog's unreachable line is the belt for
+// the non-Lane-B failure shapes only. A 401 opens the login card (the bridge's
+// own NotifyAuthLost fires Go-side) plus the session line here; the user
+// re-signs in and retries.
 //
 // The dialog rides the WEB'S OWN native dialog system (dialog.dialog + .modal
 // — components.css: theme-aware + RTL-native for free), the sync/logout
@@ -5558,9 +5573,9 @@ const DESKTOP_NEWPROJECT_JS = `// desktop-newproject.js — the new-project roun
 //      stage — it lands in the list AND owns its kanban.
 //
 // WHAT IT MUST NEVER OWN: no cookie/token handling, no storage of any kind,
-// no offline queueing (the outbox's project.create entity is M3's scope — a
-// create that LOOKS queued but is not would be a lie; offline surfaces the
-// unreachable line honestly).
+// no queue-less create posture (since S17 the create is Lane B's own —
+// the write core + the outbox's project.create entity own the offline
+// path; this file's unreachable line is the non-Lane-B failure belt).
 (function () {
   'use strict'
 
@@ -8515,7 +8530,7 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/i18n.js?v=172" defer></script>',
         '<script src="/js/jalali.js?v=2" defer></script>',
         '<script src="/js/sadhana-data.js?v=1" defer></script>',
-        '<script src="/js/sadhana-page.js?v=15" defer></script>',
+        '<script src="/js/sadhana-page.js?v=16" defer></script>',
         '<link rel="stylesheet" href="/css/sadhana-board.css?v=28">',
         '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
@@ -8628,7 +8643,12 @@ function verifyDist(outDir, fileMap, src) {
       // self-reveals, the skip link) + the desktop-owned inserts.
       const kept = [
         '<html lang="en">',
-        'window.__hibanaVaultBoot = fetch(\'/api/vault/bootstrap\', { credentials: \'same-origin\' })',
+        // S287/M3 drift re-record: the vault-boot preload now carries the
+        // no-op catch tap (the warts round) — the promise rides __boot + the
+        // parse-time tap + the window assignment.
+        'window.__hibanaVaultBoot = __boot',
+        '__boot.catch(function () {',
+        "fetch('/api/vault/bootstrap', { credentials: 'same-origin' })",
         'id="hibana-page-loader"',
         'data-i18n="a11y.skipToMain"',
         '<script src="/js/magic-wand.js?v=17" defer></script>',

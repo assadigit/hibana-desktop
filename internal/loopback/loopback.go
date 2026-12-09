@@ -64,13 +64,31 @@ const CookieName = "hibana_lb"
 // islandDocPaths are the Lane A document lanes (router/laneA.go): a request
 // for one of these at the loopback origin redirects back to the asset
 // server where the island document + the Wails runtime bridge live.
+//
+// G2 (offline-1to1 Phase 0): the table now carries ALL EIGHT island
+// documents' routes (the kanban root + the sprint + the sadhana/to-do
+// family + notes + the sparks pair) — the S19/S22/S24 lanes were never
+// recorded here, so a rail link to those areas from a loopback-origin
+// gateway page landed on the loopback router's Lane D (the WEB page, or
+// offline the offline page) instead of the bundled island area. The table
+// mirrors laneA.go's dispatch exactly: every route the router serves as an
+// island document must hand back to wails.localhost here.
 var islandDocPaths = map[string]bool{
-	"/":            true,
-	"/index.html":  true,
-	"/kanban":      true,
-	"/kanban.html": true,
-	"/board.html":  true,
-	"/sprint.html": true,
+	"/":                true,
+	"/index.html":      true,
+	"/kanban":          true,
+	"/kanban.html":     true,
+	"/board.html":      true,
+	"/sprint.html":     true,
+	"/to-do-list":      true, // the S19 sadhana lane + its aliases
+	"/to-do-list.html": true,
+	"/sadhana.html":    true,
+	"/notes":           true, // the S22 notes lane + its raw twin
+	"/notes.html":      true,
+	"/sparks":          true, // the S24 sparks lanes + the detail page
+	"/sparks.html":     true,
+	"/spark":           true,
+	"/spark.html":      true,
 }
 
 // Server is the F1 loopback server.

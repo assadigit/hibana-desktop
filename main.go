@@ -313,15 +313,36 @@ func main() {
         // Session restore (guide §5.5): a live stored session boots straight
         // into the board; a missing/dead one leaves the login card up — the
         // island's own "can't open" error state stays hidden behind the card
-        // until the user signs in.
+        // until the user signs in. D-01 (offline-1to1 Phase 0): a stored
+        // session whose probe died at the TRANSPORT level (no network) is
+        // PRESUMED-LIVE — the boot opens straight into the mirror and the
+        // 401 relogin path owns a dead token (the arm below).
         sessStore := &auth.FileStore{Path: filepath.Join(dataDir, "session.bin")}
         ctx0 := context.Background()
         me, live, err := auth.Restore(ctx0, client, sessStore)
         if err != nil {
                 log.Printf("hibana: session restore: %v", err)
         }
-        if live {
+        if live && me != nil {
                 log.Printf("hibana: session restored (%s)", me.User.Email)
+        } else if live {
+                // PRESUMED-LIVE (D-01, offline-1to1 Phase 0 — G1): the stored
+                // session's Me() probe failed at the TRANSPORT level (no
+                // network) — the boot opens straight into the warm mirror
+                // instead of the login card. The identity seeds from the
+                // mirror's chrome.me capture (best-effort: a cold cache boots
+                // with a nil identity and the island's own i18n fallback); the
+                // quiet line and the pending badges tell the truth about the
+                // network; a dead token is caught by the 401 relogin path the
+                // moment a round reaches the server (S18's resume).
+                if e, ok, cerr := mirror.GetChrome(ctx0, "me"); cerr == nil && ok {
+                        me = auth.MeFromChromeBody([]byte(e.Body))
+                }
+                if me != nil {
+                        log.Printf("hibana: session presumed-live (offline) — opening into the mirror (%s)", me.User.Email)
+                } else {
+                        log.Printf("hibana: session presumed-live (offline) — opening into the mirror")
+                }
         } else {
                 log.Printf("hibana: no live session — the login card opens")
         }
