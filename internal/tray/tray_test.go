@@ -112,6 +112,7 @@ func TestCommandAction(t *testing.T) {
 		want action
 	}{
 		{cmdShow, actShow},
+		{cmdSync, actSync}, // M4/D-02: the tray's Sync now
 		{cmdToggle, actToggle},
 		{cmdQuit, actQuit},
 		{cmdStartup, actStartup},

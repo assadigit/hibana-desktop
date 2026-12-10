@@ -24,9 +24,11 @@ const (
 // engine stops pulling that board until the projects list says otherwise.
 var ErrProjectGone = errors.New("sync: project gone (404)")
 
-// Engine is the pull + push engine. The PULL cadence (on focus + every 5 min
-// + manual, contract §10) is owned by the shell's timers; the engine owns one
-// pull and one drain round-trip each.
+// Engine is the pull + push engine. The PULL cadence is owned by the
+// shell's Loop (internal/sync/loop.go — the §10 contract, M4-complete:
+// on start + every N minutes + ~2s after the last local write + window
+// focus + internet returns + manual); the engine owns one pull and one
+// drain round-trip each.
 //
 // THE ROUND SERIALIZER (S18): one PullAll or Drain runs at a time. The shell
 // runs two round sources concurrently by design — the cadence loop (main.go's

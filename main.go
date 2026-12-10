@@ -81,7 +81,13 @@ var assets embed.FS
 const (
         defaultBaseURL = "https://hibana.ir"
         appDirName     = "hibana"
-        pullEvery      = 5 * time.Minute // contract §10: on focus + every 5 min + manual
+        // THE PULL CADENCE (contract §10 + M4/D-02): the DEFAULT (5 minutes) and
+        // the whole 1–60 vocabulary live in internal/sync (loop.go's cadence
+        // constants — one truth); the Settings sheet's Sync section persists the
+        // live value (the sync.pull_every_minutes meta row) and the Loop re-arms
+        // its ticker on every change. The contract's six triggers (start, cadence,
+        // after-write debounce, focus, reconnect, manual) are ALL live now — the
+        // M4 completion of this block's original claim.
 
         // THE AUTO-UPDATE CADENCE (v0.1.14 — the owner ask: "app syncs with the
         // internet and github"): the first check waits for the board to boot (a
@@ -451,14 +457,70 @@ func main() {
         bridge.SetSyncEngine(engine)
         // S15: the bridge's Lane B consult (local-first reads).
         bridge.SetLocalAPI(localAPI)
+
+        // M4 — THE SYNC LOOP (offline-1to1 Phase 1, spec §3.2): the shell's
+        // ONE cadence owner (internal/sync/loop.go) — the boot round, the
+        // configurable pull tick (D-02: the settings row's meta row, 1–60
+        // min, default 5), the §8.3 backoff timer, the 2s after-write
+        // debounce (G9), and the wake channel's full rounds (G10 reconnect,
+        // G11 focus — throttled ≥30s — and D-02's tray "Sync now"). The
+        // hooks below are exactly the relays the old inline syncLoop owned.
+        cadenceMinutes := sync.DefaultCadenceMinutes
+        if v, ok, err := mirror.GetMeta(ctx0, sync.CadenceMetaKey); err != nil {
+                log.Printf("hibana: sync cadence read: %v (defaulting to %d min)", err, sync.DefaultCadenceMinutes)
+        } else {
+                cadenceMinutes = sync.CadenceFromMeta(v, ok)
+        }
+        syncLoop := sync.NewLoop(sync.LoopConfig{
+                Engine:  engine,
+                Cadence: time.Duration(cadenceMinutes) * time.Minute,
+                CadenceRead: func() (time.Duration, bool) {
+                        v, ok, err := mirror.GetMeta(context.Background(), sync.CadenceMetaKey)
+                        if err != nil || !ok {
+                                return 0, false // unreadable/absent — the ticker keeps its current cadence
+                        }
+                        return time.Duration(sync.CadenceFromMeta(v, true)) * time.Minute, true
+                },
+                OnAuthLost: bridge.NotifyAuthLost,
+                OnOutboxChange: func() {
+                        if c, ok := appCtxVal.Load().(context.Context); ok {
+                                wailsruntime.EventsEmit(c, "hibana:outbox")
+                        }
+                },
+                Logf: log.Printf,
+        })
         // S16 (decision 60 — the tracker re-base): every local write enqueues
         // outbox work — the hibana:outbox event tells the badge overlay (the
-        // count + the line + the per-card badges) to repaint from the queue.
+        // count + the line + the per-card badges) to repaint from the queue,
+        // AND (M4/G9) wakes the loop: the 2s debounce resets, so the op ships
+        // seconds after the LAST write instead of waiting out the cadence.
         localAPI.SetOnWrite(func() {
                 if c, ok := appCtxVal.Load().(context.Context); ok {
                         wailsruntime.EventsEmit(c, "hibana:outbox")
                 }
+                syncLoop.Wake(sync.WakeWrite)
         })
+        // M4/G10+G11: the WebView's own online/focus events (all six island
+        // pages — js/desktop-wake.js) forward through the SyncWake binding
+        // into the loop's wake channel (online → a full round now; focus →
+        // throttled ≥30s Go-side).
+        bridge.SetSyncWake(func(kind string) { syncLoop.Wake(sync.WakeKind(kind)) })
+        // M4/D-02: the settings sheet's cadence row — the three seats (the
+        // normalized meta read, the persist through the store's own
+        // busy_timeout-carrying SetMeta, the wake that re-arms the ticker).
+        bridge.SetCadenceAccess(
+                func() int {
+                        v, ok, err := mirror.GetMeta(context.Background(), sync.CadenceMetaKey)
+                        if err != nil || !ok {
+                                return sync.DefaultCadenceMinutes
+                        }
+                        return sync.CadenceFromMeta(v, true)
+                },
+                func(minutes int) error {
+                        return mirror.SetMeta(context.Background(), sync.CadenceMetaKey, strconv.Itoa(minutes))
+                },
+                func() { syncLoop.Wake(sync.WakeCadence) },
+        )
         bridge.SetSyncRun(func(ctx context.Context, emit sync.Emit) (sync.RoundOutcome, error) {
                 out, err := engine.SyncRound(ctx, emit)
                 if out.Code == sync.OutcomeSession {
@@ -527,10 +589,14 @@ func main() {
                 return bridge.AwaitRelogin(ctx)
         })
 
-        // The first sync-loop milestone: pull on startup, then every 5 minutes
-        // (the on-focus + manual triggers join with the M2 shell events). The
-        // outbox drain rides the same tick — FIFO, one in-flight, §10.
-        go syncLoop(syncCtx, engine, bridge)
+        // M4 — the loop runs the WHOLE §10 contract now (offline-1to1 Phase 1):
+        // the boot round, the configurable pull tick, the §8.3 backoff ladder
+        // (media included — G13), the 2s after-write debounce (G9), and the
+        // wake channel (reconnect G10, focus G11 ≥30s-throttled, the tray's
+        // Sync now D-02, the cadence re-arm D-02). The old "on-focus + manual
+        // join with the M2 shell events" claim is TRUE as of this round —
+        // the audit's G10 stale-comment finding closed.
+        go syncLoop.Run(syncCtx)
 
         // THE F1 LOOPBACK SERVER (S08 — Fallback F1, G1's decision 30, the
         // mount per D32): a REAL HTTP server on 127.0.0.1:<random free port>
@@ -842,10 +908,18 @@ func main() {
         startWithWin.Store(startWithWindows)
         go func() {
                 err := tray.Run(tray.Config{
-                        Icon:      trayIconICO,
-                        Tooltip:   "Hibana Kanban — running",
-                        IsOn:      hideOnClose.Load,
-                        OnShow:    showWindow,
+                        Icon:    trayIconICO,
+                        Tooltip: "Hibana Kanban — running",
+                        IsOn:    hideOnClose.Load,
+                        OnShow:  showWindow,
+                        // M4/D-02 — THE TRAY SYNC NOW: a full round through the
+                        // loop's wake channel (unthrottled — a menu click is a
+                        // deliberate ask, the Sync button's exact twin). The
+                        // verdict lands on the surfaces that already tell the
+                        // truth (the badge, the quiet line, the sheet) via the
+                        // outbox event; the tray carries no toast surface by
+                        // design (the S28 menu shape stays untouched).
+                        OnSync: func() { syncLoop.Wake(sync.WakeManual) },
                         ThemePref: bridge.ThemePref,
                         OnTheme: func(pref string) {
                                 // The tray's Theme submenu rides the SAME SetTheme path —
@@ -1237,105 +1311,6 @@ func updateLoop(ctx context.Context, bridge *ui.API) {
         }
 }
 
-// syncLoop is the pull cadence (§10) + the outbox backoff loop (§8.3): the
-// pull round (startup + every 5 minutes) refreshes the projects list, pulls
-// every mirrored board (304s are one header), and drains the outbox; a drain
-// that ends with held entries arms an ADAPTIVE retry timer — exponential
-// 1s→60s with jitter over the head entry's attempts (BackoffDelay), the next
-// 60s window on a 429 — instead of waiting out the whole pull cadence. A 401
-// anywhere in the round means the session died: the bridge is notified (the
-// login card reopens); the next round after a re-login recovers on its own.
-func syncLoop(ctx context.Context, engine *sync.Engine, bridge *ui.API) {
-        // The adaptive drain timer — armed by round() from the drain verdict;
-        // a plain Reset on an unfired timer is safe (the docs' stale-receive
-        // hazard only exists when the channel already holds a value, which
-        // only this loop drains).
-        drainTimer := time.NewTimer(time.Hour)
-        drainTimer.Stop()
-        round := func() {
-                // S16 (RECON §17.5, closing the S14 cadence claim): the
-                // cadence rides the DELTA path (PullAll — the shared 404
-                // fallback included), not the v1 SyncOnce. The logged count
-                // is the ROWS that moved (the wording contract: pulled =
-                // rows, never boards).
-                pulls, errs := engine.PullAll(ctx)
-                // S19: the cadence round's chrome refresh (SyncRound's own
-                // tail — three best-effort GETs: the me cache's lang/tz
-                // stay current without a manual Sync; a failed capture
-                // keeps the old copy by the doctrine).
-                _ = engine.RefreshChrome(ctx)
-                rows := 0
-                for _, p := range pulls {
-                        rows += p.Upserted + p.Deleted
-                        if p.Fallback {
-                                rows += p.FallbackBoards
-                        }
-                }
-                for _, err := range errs {
-                        var se *api.StatusError
-                        if errors.As(err, &se) && se.Status == http.StatusUnauthorized {
-                                bridge.NotifyAuthLost("pull-401")
-                        }
-                        log.Printf("hibana sync: %v", err)
-                }
-                res, err := engine.Drain(ctx)
-                if err != nil {
-                        log.Printf("hibana sync: drain: %v", err)
-                }
-                // THE S25 MEDIA ROUND (spec §9.3 + scenario 9): the offline
-                // upload queue ships on every cadence round too (the same
-                // round serializer — DrainMedia takes roundMu itself), after
-                // the JSON outbox, exactly SyncRound's order.
-                mres, merr := engine.DrainMedia(ctx)
-                if merr != nil {
-                        log.Printf("hibana sync: media drain: %v", merr)
-                }
-                if mres.Done > 0 || len(mres.Dropped) > 0 || len(mres.Dead) > 0 {
-                        log.Printf("hibana sync: media round (done/dropped/dead: %d/%d/%d)", mres.Done, len(mres.Dropped), len(mres.Dead))
-                }
-                if rows > 0 || res.Done > 0 || res.Dropped > 0 || res.Held > 0 || res.Dead > 0 {
-                        log.Printf("hibana sync: round done (rows pulled: %d, outbox done/dropped/held/dead: %d/%d/%d/%d)", rows, res.Done, res.Dropped, res.Held, res.Dead)
-                }
-                // The S16 outbox event: a round that drained anything moved
-                // queued work (shipped → the cards go back to synced) — the
-                // media round's landed uploads repaint the same truth.
-                if res.Done > 0 || res.Dropped > 0 || res.Dead > 0 || mres.Done > 0 || len(mres.Dropped) > 0 || len(mres.Dead) > 0 {
-                        if c, ok := appCtxVal.Load().(context.Context); ok {
-                                wailsruntime.EventsEmit(c, "hibana:outbox")
-                        }
-                }
-                // The §8.3 backoff: a round that left work held arms the next
-                // drain early (the ladder), never faster than the verdicts say.
-                if d := engine.NextDrainDelay(ctx, res); d > 0 {
-                        drainTimer.Reset(d)
-                }
-        }
-        round() // startup pull
-        pullTicker := time.NewTicker(pullEvery)
-        defer pullTicker.Stop()
-        for {
-                select {
-                case <-ctx.Done():
-                        return
-                case <-pullTicker.C:
-                        round()
-                case <-drainTimer.C:
-                        if res, err := engine.Drain(ctx); err == nil {
-                                if res.Done > 0 || res.Held > 0 || res.Dead > 0 {
-                                        log.Printf("hibana sync: backoff drain (done/held/dead: %d/%d/%d)", res.Done, res.Held, res.Dead)
-                                }
-                                if res.Done > 0 || res.Dropped > 0 || res.Dead > 0 {
-                                        if c, ok := appCtxVal.Load().(context.Context); ok {
-                                                wailsruntime.EventsEmit(c, "hibana:outbox")
-                                        }
-                                }
-                                if d := engine.NextDrainDelay(ctx, res); d > 0 {
-                                        drainTimer.Reset(d)
-                                }
-                        }
-                }
-        }
-}
 
 // resolveDataDir implements the never-mix data rule (WPP §1): portable mode
 // is chosen by --portable OR a zero-byte portable.marker next to the exe →

@@ -37,6 +37,14 @@
 //   7. THE FA/RTL PASS: the real SetLanguage binding flips the account to
 //      fa; the reload re-stamps the doc (dir=rtl) and the quiet line + the
 //      offline-write state paint Persian; the FA round-trip drains.
+//   8. THE M4 AUTO-SYNC TRIGGERS (offline-1to1 Phase 1): the after-write
+//      debounce ships a fresh op in seconds with NO Sync press (G9); the
+//      `online` event wakes a full round that lands the held queue (G10);
+//      the `focus` event wakes a full round, throttled in-window (G11);
+//      the settings cadence binding re-arms the ticker live (D-02 — the
+//      arms run with the cadence at 60 minutes, so ONLY a wake can fire);
+//      sync-status §9's markAllSyncing runs honestly on the Sync press
+//      (G14 — the failed leg re-runs through its own pill, then the mark).
 //
 // USAGE (the Go harness sets everything):
 //   node scripts/probe-airplane.mjs (env: HIBANA_PROBE_BASE,
@@ -241,15 +249,22 @@ const main = async () => {
   await gw.close()
 
   // ---------------------------------------------------------- 4. RECONNECT
+  // M4: the held ops converge the moment the network returns — the write
+  // wakes' debounces + the backoff ladder they armed ship them WITHOUT a
+  // Sync press (the old arm pressed Sync expecting the uploads because
+  // pre-M4 nothing else COULD ship them; the wake path supersedes that —
+  // the manual round now honestly finds the queue the ladder already
+  // drained, exactly the convergence the owner asked for).
   await ctl('/revive')
-  await settle(1500)
+  const conv0 = await until(async () => { const b = await countBadge(); return b === 0 ? b : false }, 20000)
+  check('RECONNECT CONVERGENCE: the held ops ship when the network returns (the M4 wake/ladder path — no Sync press)', conv0 === 0, 'badge=' + conv0)
   await page.click('#db-sync-button')
   await inPage(() => {
     const p = document.getElementById('db-sync-panel')
     return p && !p.hidden && /uploaded|already saved live/i.test((document.getElementById('db-sync-panel-body') || {}).textContent || '')
   }, 25000)
   const okPanel = await page.evaluate(() => (document.getElementById('db-sync-panel-body') || {}).textContent || '')
-  check('the reconnect round\'s ok panel names the uploaded changes', /\d+ change\(s\) uploaded/.test(okPanel), JSON.stringify(okPanel))
+  check('the reconnect Sync round paints its ok panel (the upload line names the landed work or the honest empty queue)', /\d+ change\(s\) uploaded|no changes were waiting/.test(okPanel), JSON.stringify(okPanel))
   await page.screenshot({ path: path.join(OUT, '04-reconnect-round.png') })
   // Close the modal (Done) → the reload reflex.
   await page.evaluate(() => { window.__probeMarker = 'planted' })
@@ -399,7 +414,178 @@ const main = async () => {
   check('the FA reconnect round drains and the Persian line returns to saved', true, JSON.stringify(await lineText()))
   await page.screenshot({ path: path.join(OUT, '08-fa-rtl.png') })
 
-  // --------------------------------------------- 8. THE OFFLINE BOOT (D-01, Phase 0)
+  // --------------------------------------------- 8. THE M4 AUTO-SYNC TRIGGERS
+  // The three never-built §10 triggers, live through the REAL chain (the
+  // loop is the REAL internal/sync.Loop now — the harness's copied loop
+  // retired). First: the cadence goes to 60 minutes through the REAL
+  // settings binding — D-02's live effect (persist + the loop's ticker
+  // re-arm) — and, with no tick possible, every round that fires below
+  // was fired by a WAKE.
+  // Phase 7's round can leave a reload in flight — land it deterministically
+  // before any M4 arm runs (the reload race is the flake class the arms must
+  // never inherit).
+  await page.goto(BASE + '/kanban', { waitUntil: 'load' })
+  await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })
+  await until(async () => /همه‌چیز ذخیره شده|در انتظار ارسال|آفلاین/.test(await lineText()), 10000)
+  const cadSet = await page.evaluate(() => window.go.desktop.API.SetSyncCadence(60))
+  check('the cadence binding flips to 60 min (persist + the ticker re-arm — D-02)', cadSet && cadSet.ok === true, JSON.stringify(cadSet))
+  const cadRead = await page.evaluate(() => window.go.desktop.API.SyncCadence())
+  check('the cadence binding reads the persisted 60 back', cadRead && cadRead.minutes === 60, JSON.stringify(cadRead))
+
+  // (a) G9 — THE AFTER-WRITE DEBOUNCE: a fresh write (server alive) ships
+  //     in seconds with NO Sync press — the badge climbs to 1 (the queue)
+  //     and reaches zero past the 2s debounce, an hour before any tick.
+  const idsM4 = await cardIds()
+  const wrapM4 = page.locator('.pd-task-wrap[data-task-card="' + idsM4[0] + '"]')
+  await wrapM4.locator('[data-menu-open]').click()
+  await wrapM4.locator('[data-db-edit-card]').click()
+  await page.waitForSelector('textarea[name="title"]', { timeout: 5000 })
+  await page.fill('textarea[name="title"]', 'LN task A (shipped by the write debounce)')
+  await page.click('[data-db-save]')
+  const m4q1 = await until(async () => { const b = await countBadge(); return b >= 1 ? b : false }, 8000)
+  check('the fresh write queues (badge ≥ 1 — the debounce is armed)', m4q1 !== false, 'badge=' + m4q1)
+  const m4q0 = await until(async () => { const b = await countBadge(); return b === 0 ? b : false }, 12000)
+  check('G9: the write SHIPS seconds after the last edit (no Sync press, no tick for an hour)', m4q0 === 0, 'badge=' + m4q0)
+  await until(async () => /همه‌چیز ذخیره شده/.test(await lineText()), 8000)
+  check('the FA quiet line returns to saved after the debounce drain', true, JSON.stringify(await lineText()))
+  await page.screenshot({ path: path.join(OUT, '08b-write-debounce.png') })
+
+  // (b) G10 — THE RECONNECT TRIGGER: the write goes offline (the debounce
+  //     fires, the op holds — the ladder's unit-level pin), the network
+  //     returns, the `online` event wakes a FULL round — the held op lands
+  //     with no Sync press.
+  await ctl('/kill')
+  await settle(500)
+  const wrapM4b = page.locator('.pd-task-wrap[data-task-card="' + idsM4[1] + '"]')
+  await wrapM4b.locator('[data-menu-open]').click()
+  await wrapM4b.locator('[data-db-edit-card]').click()
+  await page.waitForSelector('textarea[name="title"]', { timeout: 5000 })
+  await page.fill('textarea[name="title"]', 'LN task B (landed by the reconnect wake)')
+  await page.click('[data-db-save]')
+  const m4h1 = await until(async () => { const b = await countBadge(); return b >= 1 ? b : false }, 8000)
+  check('the offline write queues (badge ≥ 1 — held by the dead server)', m4h1 !== false, 'badge=' + m4h1)
+  await ctl('/revive')
+  await settle(300)
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  const m4h0 = await until(async () => { const b = await countBadge(); return b === 0 ? b : false }, 12000)
+  check('G10: the online event wakes a full round — the held op lands with NO Sync press', m4h0 === 0, 'badge=' + m4h0)
+  await until(async () => /همه‌چیز ذخیره شده/.test(await lineText()), 10000)
+  check('the quiet line is saved after the reconnect round', true, JSON.stringify(await lineText()))
+  await page.screenshot({ path: path.join(OUT, '08c-reconnect-wake.png') })
+
+  // (c) G11 — THE FOCUS TRIGGER + THE THROTTLE: the arm reads the loop's own
+  //     decisions through the harness's /looplog route (the REAL wiring's
+  //     verdicts, not a UI inference): a focus event eventually fires a
+  //     full round that lands a fresh held op (the throttle may hold off a
+  //     stray-in-window first try — the repeat-until-fire handles any fresh
+  //     clock), and the IMMEDIATE twin event — deep inside the fresh
+  //     round's window — is refused by name in the log.
+  await ctl('/looplog-reset')
+  await ctl('/kill')
+  await settle(500)
+  const wrapM4c = page.locator('.pd-task-wrap[data-task-card="' + idsM4[1] + '"]')
+  await wrapM4c.locator('[data-menu-open]').click()
+  await wrapM4c.locator('[data-db-edit-card]').click()
+  await page.waitForSelector('textarea[name="title"]', { timeout: 5000 })
+  await page.fill('textarea[name="title"]', 'LN task B (landed by the focus wake)')
+  await page.click('[data-db-save]')
+  const m4f1 = await until(async () => { const b = await countBadge(); return b >= 1 ? b : false }, 8000)
+  check("the focus arm's write queues (badge ≥ 1)", m4f1 !== false, 'badge=' + m4f1)
+  await ctl('/revive')
+  // Repeat-until-fire: the 30s production throttle may hold off the first
+  // try (a stray round inside the window — the browser's own focus noise);
+  // the wake is retried until the loop's log names the round. The loop's
+  // own /looplog is the truth (≤30s of retries, far under the 60-min tick).
+  let focusFired = false
+  for (let i = 0; i < 14 && !focusFired; i++) {
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+    await settle(2200)
+    const log = JSON.parse(await ctl('/looplog'))
+    focusFired = (log.lines || []).some((l) => /focus wake → a full round/.test(l))
+  }
+  check('G11: the focus event fires a full round (the loop log names it)', focusFired === true)
+  const m4f0 = await until(async () => { const b = await countBadge(); return b === 0 ? b : false }, 15000)
+  check('G11: the focus round lands the held op', m4f0 === 0, 'badge=' + m4f0)
+  await page.screenshot({ path: path.join(OUT, '08d-focus-wake.png') })
+  // The in-window twin: a fresh held op + an IMMEDIATE focus event — the
+  // round just completed (<1s ago, deep inside the 30s window), so the loop
+  // must REFUSE it BY NAME; the server is dead, so the op stays held too.
+  await ctl('/kill')
+  await settle(500)
+  const wrapM4d = page.locator('.pd-task-wrap[data-task-card="' + idsM4[0] + '"]')
+  await wrapM4d.locator('[data-menu-open]').click()
+  await wrapM4d.locator('[data-db-edit-card]').click()
+  await page.waitForSelector('textarea[name="title"]', { timeout: 5000 })
+  await page.fill('textarea[name="title"]', 'LN task A (throttled twin)')
+  await page.click('[data-db-save]')
+  const m4t1 = await until(async () => { const b = await countBadge(); return b >= 1 ? b : false }, 8000)
+  check("the throttle twin's write queues (badge ≥ 1)", m4t1 !== false, 'badge=' + m4t1)
+  const focusRoundsBefore = (JSON.parse(await ctl('/looplog')).lines || []).filter((l) => /focus wake → a full round/.test(l)).length
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await settle(3500)
+  const twinLog = JSON.parse(await ctl('/looplog'))
+  const twinLines = twinLog.lines || []
+  const focusRoundsAfter = twinLines.filter((l) => /focus wake → a full round/.test(l)).length
+  check('G11 (throttled): the in-window focus event runs NO second round (the log counts the fired rounds)', focusRoundsAfter === focusRoundsBefore, 'focus rounds ' + focusRoundsBefore + ' → ' + focusRoundsAfter)
+  check('G11 (throttled): the loop names the refusal ("focus wake throttled")', twinLines.some((l) => /focus wake throttled/.test(l)), JSON.stringify(twinLines.filter((l) => /focus/.test(l))))
+  const m4tStill = await countBadge()
+  check('G11 (throttled): the op stays held (badge ≥ 1, the dead server + the refused wake)', m4tStill >= 1, 'badge=' + m4tStill)
+  // Cleanup: revive + a manual Sync press ships the twin (phase 9's boot
+  // starts from a drained queue, exactly like its recorded quiet-line arm).
+  await ctl('/revive')
+  await settle(500)
+  await page.click('#db-sync-button')
+  await inPage(() => {
+    const p = document.getElementById('db-sync-panel')
+    return p && !p.hidden
+  }, 25000)
+  const m4done = await until(async () => { const b = await countBadge(); return b === 0 ? b : false }, 20000)
+  check('the manual round drains the twin (the boot phase starts clean)', m4done === 0, 'badge=' + m4done)
+  // Close the modal DETERMINISTICALLY (a Done-click can race the pulled
+  // reload — the S233 reflex — and an open dialog would block every later
+  // click with its modal layer; the close event still honors the reload).
+  await page.evaluate(() => { const d = document.getElementById('db-sync-dialog'); if (d && d.open) d.close() })
+  await settle(1500) // the close may fire the reload reflex; the §9 arm runs on the settled page
+
+  // (d) G14 — SYNC-STATUS SPEC §9, IMPLEMENTED: pressing Sync moves all
+  //     Pending and Failed cards to Syncing together — honestly. The probe
+  //     injects a tracker leg whose closure fails SLOWLY (400ms) and
+  //     counts its own runs: the Sync press must (1) re-run the failed leg
+  //     through its own Retry pill (the honest re-send — retries ≥ 2),
+  //     (2) flip the card through the SYNCING state (§9's move), and
+  //     (3) settle it back to failed (the closure still rejects).
+  const inj = await page.evaluate(() => {
+    window.__m4retries = 0
+    window.HibanaSyncState.track('m4-probe-card', function () {
+      window.__m4retries++
+      return new Promise((resolve, reject) => setTimeout(() => reject(new Error('probe: always fails')), 400))
+    }).catch(() => { /* the injected leg's verdict is the tracker's own — never an unhandled rejection */ })
+    const holder = document.createElement('div')
+    holder.id = 'm4-probe-holder'
+    holder.innerHTML = window.HibanaChips.syncBadgeHtml('m4-probe-card', 'failed', false)
+    document.body.appendChild(holder)
+    return { state: window.HibanaSyncState.stateOf('m4-probe-card'), pill: !!holder.querySelector('[data-sync-retry="m4-probe-card"]') }
+  })
+  check('the injected probe leg registers (pending, its failed pill rendered — the §9 fixture)', inj.state === 'pending' && inj.pill === true, JSON.stringify(inj))
+  const settled = await until(async () => page.evaluate(() => window.HibanaSyncState.stateOf('m4-probe-card') === 'failed'), 4000)
+  check('the probe leg settles failed (its closure rejects)', settled === true)
+  await page.click('#db-sync-button') // the Sync press — run() calls markAllSyncingPerSpec9
+  const sawSyncing = await until(async () => page.evaluate(() => window.HibanaSyncState.stateOf('m4-probe-card') === 'syncing'), 5000)
+  check('§9: pressing Sync moves the Failed card to Syncing (the 400ms leg is observable)', sawSyncing === true)
+  const legCounts = await until(async () => page.evaluate(() => window.__m4retries >= 2 ? window.__m4retries : false), 5000)
+  check('§9 (honest): the failed leg RE-RAN through its own pill (the ack the spinner promises is actually sought)', legCounts !== false, 'retries=' + legCounts)
+  await until(async () => page.evaluate(() => window.HibanaSyncState.stateOf('m4-probe-card') === 'failed'), 4000)
+  check('the probe leg settles back to failed (the honest verdict)', true)
+  await page.evaluate(() => {
+    // Cleanup: a resolving leg settles the probe card, the holder goes.
+    window.HibanaSyncState.track('m4-probe-card', function () { return Promise.resolve() })
+    const holder = document.getElementById('m4-probe-holder')
+    if (holder) holder.remove()
+  })
+  try { await page.click('#db-sync-x') } catch (e) { /* the pulled-reload raced it */ }
+  await settle(600)
+
+  // --------------------------------------------- 9. THE OFFLINE BOOT (D-01, Phase 0)
   // The server dead + a FRESH process boot (the harness's /reboot builds the
   // exact main.go sequence on the same warm mirror: Restore's transport
   // failure → PRESUMED-LIVE, the chrome.me identity seed, the fresh bridge

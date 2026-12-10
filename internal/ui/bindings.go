@@ -154,6 +154,11 @@ type API struct {
 	// S14: the sheet's engine (SyncStatus / RetryOutboxOp /
 	// ResolveConflictAction ride it — one engine, one truth). See sync.go.
 	syncEngine *hibanasync.Engine
+	// THE M4 WAKE RELAY (offline-1to1 Phase 1): the loop's wake fn — the
+	// SyncWake binding (desktop-wake.js's online/focus events) forwards the
+	// kind string here; main.go wires it to loop.Wake. nil = the honest
+	// not-wired verdict. See sync.go.
+	syncWake func(kind string)
 
 	// THE UPLOAD ROUND (guide §5.4 — the M4 ask, the owner's dogfood:
 	// "it doesn't show whether it was successful or not"): the progress
@@ -185,6 +190,15 @@ type API struct {
 	// reload). The write itself rides the shared client + a.mu (settings.go).
 	settingsMu sync.Mutex
 	langEmit   func(name string, payload map[string]any)
+	// THE M4 CADENCE ROW (offline-1to1 Phase 1, D-02): the settings sheet's
+	// Sync-section cadence ("Auto-sync every N minutes", 1–60, default 5) —
+	// three seats wired by main.go: the read (the meta row, normalized), the
+	// persist (mirror.SetMeta — busy_timeout rides the store's own Open),
+	// and the wake (loop.Wake(WakeCadence) — the new cadence takes effect
+	// without a restart). See sync.go.
+	cadenceRead    func() int
+	cadencePersist func(minutes int) error
+	cadenceWake    func()
 
 	// THE GITHUB CREDENTIALS (v0.1.18 — the owner ask: "hibana desktop
 	// might be a private repo so in setting, add a github credentials so

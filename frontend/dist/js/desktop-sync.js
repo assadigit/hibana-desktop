@@ -67,7 +67,9 @@
       discard: 'Discard',
       lineSaved: 'Everything is saved',
       lineWaiting: '{n} change(s) waiting to send',
-      lineOffline: 'Offline — changes are saved on this computer'
+      lineOffline: 'Offline — changes are saved on this computer',
+      // M4/G11 — the sheet's pending-upload line (the media queue's own count).
+      mediaWaiting: '{n} image upload(s) waiting to send'
     },
     fa: {
       btn: 'همگام‌سازی',
@@ -114,7 +116,9 @@
       discard: 'دور انداختن',
       lineSaved: 'همه‌چیز ذخیره شده',
       lineWaiting: '{n} تغییر در انتظار ارسال',
-      lineOffline: 'آفلاین — تغییرات روی این رایانه ذخیره شدند'
+      lineOffline: 'آفلاین — تغییرات روی این رایانه ذخیره شدند',
+      // M4/G11 — the sheet's pending-upload line (the media queue's own count).
+      mediaWaiting: '{n} بارگذاری تصویر در انتظار ارسال'
     }
   }
 
@@ -183,13 +187,17 @@
     // button wears pending + failed cards, from the SAME tracker the cards'
     // badges paint from (the island's sync-state.js — ONE source: the button
     // and the cards can never disagree). Hidden at zero; the icon rotates while
-    // the round runs OR any card is mid-sync. HONEST DEVIATION, recorded: the
-    // spec's "pressing Sync moves all Pending and Failed cards to Syncing
-    // together" is deliberately NOT done — this round pulls boards + drains the
-    // outbox, and a FAILED live board edit is NOT re-sent by it (only the card's
-    // own Retry pill re-sends that write), so claiming "syncing" for those cards
-    // would promise an ack this round never seeks (spec §2: synced only after
-    // the server confirmed THE write).
+    // the round runs OR any card is mid-sync.
+    // M4 (offline-1to1 Phase 1, G14/D-05) — §9 IMPLEMENTED: pressing Sync now
+    // moves every Pending and Failed card to Syncing TOGETHER, honestly. The
+    // pending legs are already in flight (the mark only accelerates their
+    // 500ms spin paint); the failed legs get their retry RE-RUN FIRST through
+    // their own Retry pill — the tracker's own delegated click, exactly what
+    // the pill's human click and the online-event resume drive — so every
+    // card the mark paints "syncing" has a real write in flight and its own
+    // settle coming: the ack the spinner promises is actually being sought
+    // (spec §2's law kept). The v0.1.21 honest-deviation record is retired
+    // by this implementation (markAllSyncingPerSpec9 below).
     var countEl = null
     var roundRunning = false
     var anyCardSyncing = false
@@ -214,11 +222,14 @@
     // sources (the tracker = the live legs; the outbox = the enqueued ops),
     // refreshed by the hibana:outbox event (every local write, every drain
     // round, every sheet action fires it).
-    var outboxCounts = { waiting: 0, failed: 0 }
+    var outboxCounts = { waiting: 0, failed: 0, mediaWaiting: 0 }
     var outboxCards = {}
     function totalWaiting() {
       var n = syncTracker ? syncTracker.count() : 0
-      return n + outboxCounts.waiting + outboxCounts.failed
+      // M4/G11 — the media lane's pending uploads count in the badge + the
+      // quiet line (dead media already rides the failed count; the split
+      // field keeps the whole-queue media count the S25 probe pins untouched).
+      return n + outboxCounts.waiting + outboxCounts.failed + outboxCounts.mediaWaiting
     }
     function paintBadgeNodes(id, state) {
       var chips = window.HibanaChips
@@ -232,6 +243,7 @@
       if (!snap) return
       outboxCounts.waiting = snap.waiting || 0
       outboxCounts.failed = snap.failed || 0
+      outboxCounts.mediaWaiting = snap.mediaWaiting || 0
       outboxCards = {}
       var cards = snap.cards || []
       for (var i = 0; i < cards.length; i++) outboxCards[cards[i].id] = cards[i].state
@@ -412,10 +424,35 @@
       showPanel('err', t('errTitle'), t('notWired'), false)
     }
 
+    // M4/G14 — sync-status spec §9, the honest implementation (see the badge
+    // note above). Called at every fresh round's start (the Sync press + the
+    // modal's Try again — both are "pressing Sync" in §9's vocabulary).
+    function markAllSyncingPerSpec9() {
+      if (!syncTracker || typeof syncTracker.markAllSyncing !== 'function') return
+      // The failed legs re-run FIRST, through their own Retry pill: the
+      // delegated click drives the tracker's own track(id, retry) — the
+      // exact path a human click on the pill drives. Outbox-overlay failures
+      // (the dead rows in the sheet's list) have no tracker closure and no
+      // tracker state, so their pills fall through untouched — the sheet's
+      // Retry stays their affordance.
+      if (typeof syncTracker.stateOf === 'function') {
+        var pills = document.querySelectorAll('[data-sync-retry]')
+        for (var i = 0; i < pills.length; i++) {
+          var id = pills[i].getAttribute('data-sync-retry')
+          if (id && syncTracker.stateOf(id) === 'failed') pills[i].click()
+        }
+      }
+      syncTracker.markAllSyncing()
+      paintCount(totalWaiting())
+      anyCardSyncing = !!(syncTracker.hasSyncing && syncTracker.hasSyncing())
+      paintSpin()
+    }
+
     function run() {
       syncing = true
       roundRunning = true
       paintSpin()
+      markAllSyncingPerSpec9()
       var syncNow = resolveBoundMethod('SyncNow')
       if (!syncNow) { onReject(); return }
       try {
@@ -547,6 +584,15 @@
             rows += '<div class="db-sync-area"><span class="db-sync-area-name">' + esc(t(labels[a.area])) + '</span><span class="muted">' + esc(text) + '</span></div>'
           }
           areasEl.innerHTML = rows
+        }
+        // M4/G11 — the pending-uploads line: the media queue's own count,
+        // named beside the areas (the sheet's visible arm of the badge +
+        // quiet-line truth).
+        var mediaEl = document.getElementById('db-sync-media')
+        if (mediaEl) {
+          var mediaN = st.media || 0
+          mediaEl.hidden = !mediaN
+          if (mediaN) mediaEl.textContent = fmt('mediaWaiting', { n: mediaN })
         }
         var heldEl = document.getElementById('db-sync-held')
         if (heldEl) {

@@ -5,6 +5,8 @@
 // restores the window; right-clicking opens the menu —
 //
 //	Open Hibana            → show + focus the window
+//	Sync now               → a full sync round (M4/D-02 — wired only when
+//	                         OnSync is; the loop's wake channel owns it)
 //	☑ Hide to tray on close → the persisted close-to-tray preference
 //	Quit Hibana            → the real exit path
 //
@@ -45,6 +47,14 @@ type Config struct {
 	// OnShow restores the window (left-click, double-click, "Open Hibana").
 	OnShow func()
 
+	// THE TRAY SYNC NOW (M4 — offline-1to1 Phase 1, D-02 "tray yes"): a full
+	// sync round from the menu, silently — the tray is a background surface,
+	// so the round's verdict lands where the app already tells the truth (the
+	// Sync button's count badge, the quiet line, the sheet) through the
+	// outbox event; there is deliberately NO balloon/toast surface here.
+	// Optional like the theme pair: the item is only appended when wired.
+	OnSync func()
+
 	// OnToggle records a preference flip made from the menu (on = the new
 	// value). Main persists it under MetaKey.
 	OnToggle func(on bool)
@@ -78,6 +88,7 @@ type action int
 const (
 	actNone    action = iota
 	actShow           // restore the window
+	actSync           // a full sync round (M4/D-02 — the menu's "Sync now")
 	actMenu           // show the context menu
 	actToggle         // flip the close-to-tray preference
 	actQuit           // exit the app
@@ -91,6 +102,10 @@ const (
 	cmdShow   = int32(1001) // "Open Hibana"
 	cmdToggle = int32(1002) // "Hide to tray on close" (checkable)
 	cmdQuit   = int32(1003) // "Quit Hibana"
+
+	// M4/D-02: the tray's "Sync now" — a full round through the loop's wake
+	// channel (WakeManual), unthrottled like the Sync button itself.
+	cmdSync = int32(1008)
 
 	// The S216 Theme submenu (Light / Dark / Follow system — radio-checked
 	// via MF_CHECKED on exactly one item; the choice rides the SAME
@@ -131,6 +146,8 @@ func commandAction(id int32) action {
 	switch id {
 	case cmdShow:
 		return actShow
+	case cmdSync:
+		return actSync
 	case cmdToggle:
 		return actToggle
 	case cmdQuit:

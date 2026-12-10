@@ -40,6 +40,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"time"
 
 	"hibana/desktop/internal/store"
 )
@@ -279,4 +280,27 @@ func base64Encode(b []byte) string {
 // decodeBase64ForEngine decodes a stored base64 payload (the thumb's bytes).
 func decodeBase64ForEngine(s string) ([]byte, error) {
 	return base64.StdEncoding.DecodeString(s)
+}
+
+// NextMediaDrainDelay is the media queue's own arm of the §8.3 ladder — the
+// M4 twin of NextDrainDelay (G13's completion): a media round that ends with
+// held rows or a rate hit tells the loop when the next media drain is
+// warranted, from the HEAD row's own attempts, so an offline queued upload
+// retries on the 1s→60s ladder instead of waiting out the whole pull
+// cadence. Dead-only → 0: nothing a retry would help (the store's
+// RetryMediaQueue revives on a future surface; the sheet's Retry list stays
+// the JSON outbox's own — a seq collision between the two tables must never
+// route a revive to the wrong row).
+func (e *Engine) NextMediaDrainDelay(ctx context.Context, res MediaDrainResult) time.Duration {
+	switch {
+	case res.RateHit:
+		return rateWindowWait()
+	case res.Held > 0:
+		if head, ok, err := e.store.NextMediaQueue(ctx); err == nil && ok {
+			return BackoffDelay(head.Attempts)
+		}
+		return BackoffDelay(1)
+	default:
+		return 0
+	}
 }

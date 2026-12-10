@@ -296,7 +296,8 @@ const s18BlobIPC = "window.WailsInvoke = function (m) { /* s18 e2e: no ipc calls
 const s18BlobRuntime = `window.go = { desktop: { API: {} } };
 (function () {
   var METHODS = ['Login', 'Logout', 'AuthState', 'AppInfo', 'SetTheme', 'SetLanguage',
-    'SyncNow', 'SyncStatus', 'OutboxStatus', 'RetryOutboxOp', 'ResolveConflictAction'];
+    'SyncNow', 'SyncStatus', 'OutboxStatus', 'RetryOutboxOp', 'ResolveConflictAction',
+    'SyncWake', 'SyncCadence', 'SetSyncCadence']; // M4: the wake + cadence bindings (desktop-wake.js + the settings row)
   for (var i = 0; i < METHODS.length; i++) {
     (function (m) {
       window.go.desktop.API[m] = function () {
@@ -434,6 +435,29 @@ func s18CallBridge(bridge *ui.API) func(w http.ResponseWriter, method string, bo
 			res, cerr := bridge.ResolveConflictAction(argInt(0), argStr(1))
 			if cerr != nil {
 				fail(cerr)
+				return
+			}
+			_ = enc.Encode(res)
+		case "SyncWake":
+			// M4/G10+G11: desktop-wake.js's online/focus events — the REAL
+			// binding's kind allow-list applies (an unknown kind rejects).
+			if werr := bridge.SyncWake(argStr(0)); werr != nil {
+				fail(werr)
+				return
+			}
+			_ = enc.Encode(map[string]bool{"ok": true})
+		case "SyncCadence":
+			// The read binding's {minutes, message} — the honest pair.
+			cad, cerr := bridge.SyncCadence()
+			if cerr != nil {
+				fail(cerr)
+				return
+			}
+			_ = enc.Encode(cad)
+		case "SetSyncCadence":
+			res, serr := bridge.SetSyncCadence(int(argInt(0)))
+			if serr != nil {
+				fail(serr)
 				return
 			}
 			_ = enc.Encode(res)
@@ -600,7 +624,64 @@ func TestS18AirplaneE2E(t *testing.T) {
 	defer func() { s18WireLog = func(string, ...any) {} }()
 
 	reg := localapi.New(mirror)
-	reg.SetOnWrite(func() { hub.emit("hibana:outbox", nil) })
+	// M4: the loop's log capture — the probe's throttle arms read the loop's
+	// own decisions (which wake fired, which was refused) through the
+	// control route below; the same lines still tee to t.Logf.
+	loopLogMu := sync.Mutex{}
+	loopLogLines := []string{}
+	loopLogf := func(f string, args ...any) {
+		line := fmt.Sprintf(f, args...)
+		loopLogMu.Lock()
+		loopLogLines = append(loopLogLines, line)
+		loopLogMu.Unlock()
+		t.Logf("[s18loop] %s", line)
+	}
+	// M4: the REAL loop wiring, piece for piece with main.go — every Lane B
+	// write repaints the badge overlay AND wakes the loop's 2s after-write
+	// debounce (the write trigger never crosses the bridge).
+	loop := hibanasync.NewLoop(hibanasync.LoopConfig{
+		Engine:  engine,
+		Cadence: 20 * time.Second, // the E2E cadence — the one recorded harness value
+		// M4/D-02: the LIVE re-arm seat (the production shape — the same meta
+		// row the SetSyncCadence binding persists; the probe's M4 arms flip
+		// the cadence to 60 minutes through the real binding so the tick can
+		// never confound a wake arm).
+		CadenceRead: func() (time.Duration, bool) {
+			v, ok, err := mirror.GetMeta(ctx0, hibanasync.CadenceMetaKey)
+			if err != nil || !ok {
+				return 0, false
+			}
+			return time.Duration(hibanasync.CadenceFromMeta(v, true)) * time.Minute, true
+		},
+		OnAuthLost:     func(reason string) { hub.emit("hibana:auth-required", reason) },
+		OnOutboxChange: func() { hub.emit("hibana:outbox", nil) },
+		Logf:           loopLogf,
+	})
+	go loop.Run(syncCtx)
+	reg.SetOnWrite(func() {
+		hub.emit("hibana:outbox", nil)
+		loop.Wake(hibanasync.WakeWrite)
+	})
+	// M4/G10+G11: desktop-wake.js's online/focus events reach the loop
+	// through the REAL SyncWake binding (the blob's method list + the
+	// /__probe/go route below).
+	bridge.SetSyncWake(func(kind string) { loop.Wake(hibanasync.WakeKind(kind)) })
+	// M4/D-02: the cadence row's three seats over the SAME mirror meta row
+	// main.go persists (the probe's M4 arms flip the cadence live through
+	// the real binding).
+	bridge.SetCadenceAccess(
+		func() int {
+			v, ok, err := mirror.GetMeta(ctx0, hibanasync.CadenceMetaKey)
+			if err != nil || !ok {
+				return hibanasync.DefaultCadenceMinutes
+			}
+			return hibanasync.CadenceFromMeta(v, true)
+		},
+		func(minutes int) error {
+			return mirror.SetMeta(ctx0, hibanasync.CadenceMetaKey, strconv.Itoa(minutes))
+		},
+		func() { loop.Wake(hibanasync.WakeCadence) },
+	)
 	bridge.SetSyncEngine(engine)
 	bridge.SetLocalAPI(reg)
 	bridge.SetSyncRun(func(ctx context.Context, emit hibanasync.Emit) (hibanasync.RoundOutcome, error) {
@@ -633,7 +714,8 @@ func TestS18AirplaneE2E(t *testing.T) {
 		return bridge.AwaitRelogin(ctx)
 	})
 
-	go s18SyncLoop(syncCtx, engine, hub, func(f string, args ...any) { t.Logf("[s18round] "+f, args...) })
+	// (M4: the loop runs inside the wiring block above — its Wake seats are
+	// wired there; the boot round is loop.Run's own first act.)
 
 	// --- the router + the asset chain (the one-origin E2E shape) -----------
 	rt, err := router.New(router.Options{
@@ -721,6 +803,20 @@ func TestS18AirplaneE2E(t *testing.T) {
 			}
 			fault.scriptInject(str(m["method"]), str(m["path"]), int(m["status"].(float64)), n)
 			w.Write([]byte("inject armed"))
+		case "/looplog":
+			// M4: the loop's captured decision lines (the probe's throttle
+			// arms read the REAL wiring's verdicts — which wake fired, which
+			// was refused).
+			loopLogMu.Lock()
+			out, _ := json.Marshal(map[string]any{"lines": append([]string{}, loopLogLines...)})
+			loopLogMu.Unlock()
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write(out)
+		case "/looplog-reset":
+			loopLogMu.Lock()
+			loopLogLines = nil
+			loopLogMu.Unlock()
+			w.Write([]byte("reset"))
 		case "/kill-sessions":
 			db, err := sql.Open("sqlite", lnState.DbPath+"?_pragma=busy_timeout(5000)")
 			if err != nil {
@@ -798,10 +894,33 @@ func TestS18AirplaneE2E(t *testing.T) {
 				bridge2.NotifyAuthLost("outbox-401")
 				return bridge2.AwaitRelogin(ctx)
 			})
-
+			// M4: the fresh process's own loop (the presumed-live boot's
+			// cadence + the wake seats). The shared registry's write hook is
+			// RE-WIRED to the fresh loop — a real process's SetOnWrite wakes
+			// ITS OWN loop; the dead first loop's wake seat is canceled with
+			// its syncCtx above.
+			loop2 := hibanasync.NewLoop(hibanasync.LoopConfig{
+				Engine:  engine2,
+				Cadence: 20 * time.Second, // the E2E cadence
+				CadenceRead: func() (time.Duration, bool) {
+					v, ok, err := mirror.GetMeta(ctx0, hibanasync.CadenceMetaKey)
+					if err != nil || !ok {
+						return 0, false
+					}
+					return time.Duration(hibanasync.CadenceFromMeta(v, true)) * time.Minute, true
+				},
+				OnAuthLost:     func(reason string) { hub.emit("hibana:auth-required", reason) },
+				OnOutboxChange: func() { hub.emit("hibana:outbox", nil) },
+				Logf:           func(f string, args ...any) { t.Logf("[reboot-loop] "+f, args...) },
+			})
 			syncCtx2, cancel2 := context.WithCancel(ctx0)
 			t.Cleanup(cancel2)
-			go s18SyncLoop(syncCtx2, engine2, hub, func(f string, args ...any) { t.Logf("[reboot-round] "+f, args...) })
+			go loop2.Run(syncCtx2)
+			bridge2.SetSyncWake(func(kind string) { loop2.Wake(hibanasync.WakeKind(kind)) })
+			reg.SetOnWrite(func() {
+				hub.emit("hibana:outbox", nil)
+				loop2.Wake(hibanasync.WakeWrite)
+			})
 
 			rt2, err := router.New(router.Options{
 				Client: client2,
@@ -885,56 +1004,25 @@ func TestS18AirplaneE2E(t *testing.T) {
 	t.Logf("s18 e2e probe: ALL GREEN (results: %s)", filepath.Join(outDir, "results.json"))
 }
 
-// s18SyncLoop is main.go's syncLoop with the harness's event hub in the
-// EventsEmit seat (the §10 pull cadence + the §8.3 backoff drain timer —
-// the production loop's own two halves). THE ONE RECORDED HARNESS
-// DEVIATION: the pull tick is 20s here, not production's 5 minutes — the
-// E2E's 401/dead-letter arms ride the loop's own rounds (the pull-401 →
-// card → the drain's AwaitRelogin resume; the ladder's retry attempts),
-// which a 5-minute cadence would make undrivable inside a probe budget.
-// The loop's CODE is main.go's verbatim; only the tick shrinks.
+// s18SyncLoop runs the REAL sync loop (internal/sync.Loop — the M4 refactor
+// retired the harness's copied-loop deviation: the production loop's own code
+// now runs in every loopback E2E, wake channel + write debounce + focus
+// throttle + cadence re-arm + the G13 media-draining backoff tick included).
+// THE ONE RECORDED HARNESS VALUE: the pull tick is 20s here, not the 5-minute
+// default — the E2E's 401/dead-letter arms ride the loop's own rounds (the
+// pull-401 → card → the drain's AwaitRelogin resume; the ladder's retry
+// attempts), which a 5-minute cadence would make undrivable inside a probe
+// budget. The cadence is a LoopConfig value now, so a harness can flip it
+// live through the real SetSyncCadence binding.
 func s18SyncLoop(ctx context.Context, engine *hibanasync.Engine, hub *s18Hub, logf func(string, ...any)) {
-	drainTimer := time.NewTimer(time.Hour)
-	drainTimer.Stop()
-	round := func() {
-		pulls, _ := engine.PullAll(ctx)
-		rows := 0
-		for _, p := range pulls {
-			rows += p.Upserted + p.Deleted
-		}
-		res, err := engine.Drain(ctx)
-		if err != nil {
-			logf("loop round at %s: pull rows=%d drain err=%v", time.Now().Format("15:04:05.000"), rows, err)
-			return
-		}
-		logf("loop round at %s: pull rows=%d drain done/held/dead/dropped=%d/%d/%d/%d", time.Now().Format("15:04:05.000"), rows, res.Done, res.Held, res.Dead, res.Dropped)
-		if res.Done > 0 || res.Dropped > 0 || res.Dead > 0 {
-			hub.emit("hibana:outbox", nil)
-		}
-		if d := engine.NextDrainDelay(ctx, res); d > 0 {
-			drainTimer.Reset(d)
-		}
-	}
-	round()                                        // the startup pull (unauth at boot — the errors are the loop's own)
-	pullTicker := time.NewTicker(20 * time.Second) // the E2E cadence — see the header note
-	defer pullTicker.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-pullTicker.C:
-			round()
-		case <-drainTimer.C:
-			if res, err := engine.Drain(ctx); err == nil {
-				if res.Done > 0 || res.Dropped > 0 || res.Dead > 0 {
-					hub.emit("hibana:outbox", nil)
-				}
-				if d := engine.NextDrainDelay(ctx, res); d > 0 {
-					drainTimer.Reset(d)
-				}
-			}
-		}
-	}
+	loop := hibanasync.NewLoop(hibanasync.LoopConfig{
+		Engine:         engine,
+		Cadence:        20 * time.Second, // the E2E cadence — the one recorded harness value
+		OnAuthLost:     func(reason string) { hub.emit("hibana:auth-required", reason) },
+		OnOutboxChange: func() { hub.emit("hibana:outbox", nil) },
+		Logf:           logf,
+	})
+	loop.Run(ctx)
 }
 
 // str coerces an any from the control route's JSON into a string.

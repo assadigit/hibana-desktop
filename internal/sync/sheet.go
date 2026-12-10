@@ -72,6 +72,14 @@ type SheetStatus struct {
 	PendingOps []SheetOp       `json:"pendingOps"`
 	DeadOps    []SheetOp       `json:"deadOps"`
 	Conflicts  []SheetConflict `json:"conflicts"`
+	// Media is the S25 upload queue's own PENDING+INFLIGHT count (M4/G11 —
+	// the media-lane polish): the sheet paints "N image upload(s) waiting"
+	// beside the areas so queued uploads are visible in the sheet exactly
+	// like the badge and the quiet line. Dead media rows do NOT count here
+	// (the badge's failed count already owns them — the two queues' retry
+	// classes stay separate; a seq collision between the tables must never
+	// route a sheet Retry at the wrong row).
+	Media int64 `json:"media"`
 }
 
 // areaOfFamilies maps the outbox entity families to the sheet's areas
@@ -166,6 +174,12 @@ func (e *Engine) SheetStatus(ctx context.Context) (SheetStatus, error) {
 			out.Conflicts = append(out.Conflicts, sc)
 		}
 	}
+	// THE S25 MEDIA QUEUE's pending count (M4/G11 — the media-lane polish):
+	// the sheet's own visibility arm — the badge and the quiet line read the
+	// same truth through OutboxSnapshot.MediaWaiting below.
+	if mrows, merr := e.store.ListMediaQueue(ctx, store.MediaQueueStatePending, store.MediaQueueStateInflight); merr == nil {
+		out.Media = int64(len(mrows))
+	}
 	return out, nil
 }
 
@@ -191,8 +205,15 @@ type OutboxSnapshot struct {
 	// offline image queue rides a table of its own — the JSON outbox's
 	// counts alone would hide it; the probe + the sheet's quiet line read
 	// the one honest "queued work" truth).
-	Media int          `json:"media"`
-	Cards []OutboxCard `json:"cards"`
+	Media int `json:"media"`
+	// MediaWaiting is the queue's PENDING+INFLIGHT half (M4/G11): the count
+	// the badge and the quiet line ADD to waiting — dead media rows already
+	// count in Failed above, so a single whole-count here would double-count
+	// them. The S25 `media` field keeps its original whole-queue semantics
+	// (the media probe pins it); additive fields only, the JS ignores
+	// unknowns.
+	MediaWaiting int          `json:"mediaWaiting"`
+	Cards        []OutboxCard `json:"cards"`
 }
 
 // OutboxCards builds the snapshot (one listing read; the mapping is pure).
@@ -262,6 +283,8 @@ func (e *Engine) OutboxCards(ctx context.Context) (OutboxSnapshot, error) {
 			out.Media++
 			if mr.State == store.MediaQueueStateDead {
 				out.Failed++
+			} else {
+				out.MediaWaiting++
 			}
 		}
 	}
@@ -284,14 +307,50 @@ func splitEntityFamily(entity string) (family, verb string, ok bool) {
 	return entity[:i], entity[i+1:], true
 }
 
-// SyncSheetNow runs a drain round immediately (the sheet's post-action
-// nudge: a Restore enqueues a create; this ships it without waiting for
-// the cadence). It is the round's upload half only — no pull, no modal
-// choreography; the sheet refreshes its lists from the verdict.
-func (e *Engine) SyncSheetNow(ctx context.Context) (DrainResult, error) {
-	res, err := e.Drain(ctx)
-	if err != nil {
-		return res, fmt.Errorf("sync: sheet drain: %w", err)
+// SyncSheetNow runs a FULL round immediately (M4/G12 — the sheet's
+// post-action nudge): a Retry revives a dead op, a Restore enqueues a
+// create — and the sheet's own action now PULLS TOO, exactly like the
+// cadence round's shape. The rationale is the audit's G12: a dead op almost
+// always means the server moved (the 5xx window, the deleted-while-edited
+// race) — shipping the revived op without the pull left the mirror's rows
+// stale until the next cadence tick, so the sheet's user saw "landed" while
+// the board behind them still carried the old truth. The round is the
+// loop-round shape: the delta pull, the chrome refresh, then BOTH drains in
+// the SyncRound order (the media queue included — a restored item's
+// pending banner upload ships in the same nudge). Pull errors ride the
+// summary (the caller relays a 401 through NotifyAuthLost — the engine
+// cannot reach the bridge); the hard error stays the store/queue-read class
+// the drain has always owned.
+func (e *Engine) SyncSheetNow(ctx context.Context) (SheetRoundResult, error) {
+	var out SheetRoundResult
+	pulls, errs := e.PullAll(ctx)
+	out.PullErrs = errs
+	for _, p := range pulls {
+		out.Pulled += p.Upserted + p.Deleted
+		if p.Fallback {
+			out.Pulled += p.FallbackBoards
+		}
 	}
-	return res, nil
+	_ = e.RefreshChrome(ctx)
+	res, err := e.Drain(ctx)
+	out.Drain = res
+	if err != nil {
+		return out, fmt.Errorf("sync: sheet drain: %w", err)
+	}
+	mres, merr := e.DrainMedia(ctx)
+	out.Media = mres
+	if merr != nil {
+		return out, fmt.Errorf("sync: sheet media drain: %w", merr)
+	}
+	return out, nil
+}
+
+// SheetRoundResult is the sheet-nudge round's summary (M4/G12): the drain
+// verdicts (the JSON outbox + the media queue) plus the pull's own rows and
+// errors so the caller can relay a 401 the same way the loop does.
+type SheetRoundResult struct {
+	Pulled   int              // rows that moved (the delta pull)
+	PullErrs []error          // the pull's errors (a 401 relays to the login card)
+	Drain    DrainResult      // the JSON outbox's verdict
+	Media    MediaDrainResult // the upload queue's verdict
 }

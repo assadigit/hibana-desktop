@@ -198,6 +198,26 @@
    controller clears the field on every resolve, so the value lives
    Go-side only. RTL mirrors through the logical properties, as everywhere
    in this sheet. */
+/* M4 (offline-1to1 Phase 1, D-02) — the cadence row: the label column +
+   the number input + its "minutes" unit, the token row's own shape (a
+   wrapped flex; RTL mirrors through the logical properties). */
+.db-settings-cadence {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+#db-settings-cadence-input {
+  inline-size: 5.5rem;
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 3%, transparent);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+}
+#db-settings-cadence-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .db-settings-token-row { align-items: center; }
 .db-settings-token {
   display: flex;
