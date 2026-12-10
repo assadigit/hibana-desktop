@@ -60,10 +60,36 @@ this session executed Phase 0's four-item package (docs/specs/offline-1to1.md
    autorelease cut v0.1.80-desktop (the tag lane + the artifacts + the
    /releases/latest confirm recorded in PROGRESS's M3 row).
 
+7. THE TAIL (the continuation round, same date — the release confirm + the
+   one flake closed): the tag v0.1.80-desktop CONFIRMED live (published
+   2026-12-09T23:43:17Z: hibana-amd64-installer.exe 11,043,542 B +
+   hibana-portable-0.1.80.zip 9,434,836 B + checksums.txt; every digest
+   re-checked against the release API's own — match; GET /releases/latest
+   answers v0.1.80-desktop). THE TAG LANE'S ONE FLAKE: its probe job's S10
+   gallery image arm failed ONCE (88/89 — evaluated SYNCHRONOUSLY one
+   millisecond after the grid's aria-busy flipped false: tiles=2 rendered,
+   the <img> bytes still in flight; the same-commit main run green → no
+   product regression, the bytes always arrived, the probe never waited) →
+   root-caused → the arm now waits for the bytes (the probe-completefacts
+   waitForFunction precedent verbatim, bounded 15 s, equally strict — a
+   broken image still fails) at `9c7d2ff` → the full-port lane GREEN there
+   (S10 89/89, 0 SKIP) → the tag-lane probe job RE-RUN GREEN at the same
+   196fe41 (gallery bytes PASS, 89/89, 0 SKIP) — the v0.1.80 code proven
+   green, the flake closed. The live web re-confirmed in the same round
+   (health ok prod schema 75; sw.js v474; `let undoTimer` + the __boot.catch
+   tap verified at the artifact level — the folder glyph rides the same v474
+   carrier, pinned by the source session's own sparks e2e arm). Both repos'
+   trees reset clean (the recycled sandbox had flipped every file mode +x);
+   local main fast-forwarded to the release head.
+
 ## Verification
 
 - go vet linux+windows PASS · gofmt = the 34 legacy · go test -race ./... 16/16
   at every milestone head.
+- The tail: the full-port lane at 9c7d2ff ALL GREEN (build + probe [the whole
+  battery: S10 89/89, 0 SKIP] + sync-scenarios + localnode + security) + the
+  v0.1.80 tag-lane probe job re-run green (89/89, 0 SKIP) + the release
+  artifacts' digests match the release API + the live web re-confirmed.
 - The island gate: 75 files @ b6e32f80 (the re-pin) — --check OK.
 - S10 89/89 (0 SKIP, ×2 at the new island) · S18 42/42 (0 SKIP, ×2) · S19
   39/39 · S21-air 18/18 · S22 69/69 · S24 38/38 — all at the new pin, the
