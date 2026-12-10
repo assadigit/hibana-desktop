@@ -1027,10 +1027,27 @@ async function stageOffline(ctx) {
 // 7. THE 401-ON-DEMAND ROUND-TRIP (the live mid-session expiry).
 async function stageDeadSession(ctx) {
   // Kill every server session row: the Go jar's cookie is now dead.
+  // THE §35.7 BELT-WIDENING (the v0.1.81 main-lane flake's open
+  // candidate, closed in M5 — this session owns a probe round): the
+  // documented race is an in-flight keep-alive re-creating a session row
+  // BEHIND the delete (the 300ms settle + the 2 cache-busted navigations are
+  // the two belts it fired through ONCE in ~20 lane runs of this stage).
+  // The third belt closes the race at its own root: DELETE, then VERIFY the
+  // table is actually empty, and re-delete while anything came back — the
+  // stage proceeds only from a VERIFIED-empty table (a bounded loop; the
+  // escape names the still-alive writer honestly instead of letting the
+  // navigations time out far away from the cause).
   await dbRun((db) => db.prepare('DELETE FROM sessions').run())
-  // The sessions table is empty: give the server a beat so an in-flight keep
-  // alive cannot re-create a row behind us.
-  await sleep(300)
+  for (let v = 0; v < 8; v++) {
+    await sleep(300)
+    const rows = await dbRun((db) => db.prepare('SELECT COUNT(*) AS n FROM sessions').get())
+    if (!rows || !rows.n) break
+    await dbRun((db) => db.prepare('DELETE FROM sessions').run())
+  }
+  const left = await dbRun((db) => db.prepare('SELECT COUNT(*) AS n FROM sessions').get())
+  if (left && left.n) {
+    throw new Error("stageDeadSession: the sessions table never stayed empty (a keep-alive keeps recreating rows — the belt's own honest escape)")
+  }
   // /app — the server-side-gated route: the upstream 302 → /login.html → the
   // router's gate serves the CARD (the gateWriter shape). The navigation is
   // CACHE-BUSTED (the S11/S13 flake class, RECON §13.1's stale-cache family:
