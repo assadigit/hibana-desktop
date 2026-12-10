@@ -826,6 +826,15 @@ const HTML_SYNC_OPS = [
         <h3 class="db-sync-details-title" id="db-sync-details-title">Sync details</h3>
         <p class="small muted db-sync-last" id="db-sync-last"></p>
         <div class="db-sync-areas" id="db-sync-areas"></div>
+        <!-- M4 (offline-1to1 Phase 1, G11 — the media-lane polish): the
+             pending-upload line. The S25 upload queue rides its own table;
+             pending uploads now count in the button badge + the quiet line,
+             and the sheet names them here — the one honest "queued work"
+             truth, visible on every surface. Dead media rows stay in the
+             badge's failed count (the sheet's Retry list is the JSON
+             outbox's own — a seq collision between the tables must never
+             route a revive at the wrong row). -->
+        <p class="small muted db-sync-media" id="db-sync-media" hidden></p>
         <div class="db-sync-section" id="db-sync-held" hidden>
           <h4 class="db-sync-section-title" id="db-sync-held-title">Waiting to send</h4>
           <p class="small muted" id="db-sync-held-note"></p>
@@ -1421,6 +1430,22 @@ const HTML_SETTINGS_OPS = [
         <div class="db-settings-actions">
           <button type="button" class="btn small" id="db-settings-sync-now"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg><span id="db-settings-sync-now-label">Sync now</span></button>
         </div>
+        <!-- M4 (offline-1to1 Phase 1, D-02): the cadence row — "Auto-sync every
+             N minutes", 1-60, default 5 (§7 S7's own number). The input seeds
+             from the persisted meta row through SyncCadence; a change saves
+             through SetSyncCadence (the Go side re-validates the range,
+             persists the sync.pull_every_minutes row, and WAKES the sync
+             loop — the new cadence takes effect without a restart). No sync
+             hotkey (D-02: the capture hotkeys own the global combos). -->
+        <div class="db-settings-row">
+          <span class="db-settings-row-label" id="db-settings-cadence-label">Auto-sync every</span>
+          <div class="db-settings-cadence">
+            <input type="number" id="db-settings-cadence-input" min="1" max="60" step="1" value="5" inputmode="numeric" autocomplete="off" aria-label="Auto-sync every N minutes" dir="ltr" />
+            <span class="small muted" id="db-settings-cadence-unit">minutes</span>
+          </div>
+        </div>
+        <p class="small muted" id="db-settings-cadence-status" role="status"></p>
+        <p id="db-settings-cadence-error" class="error" role="alert" hidden></p>
       </section>
 
       <!-- 2. UPDATE APP (the owner's second section — "check the latest
@@ -1733,7 +1758,7 @@ function adaptBoardHtml(html) {
   // Labels | Sync | Refresh | Update | theme | ⚙ | Log out); the v0.1.69
   // home-entry round rides the PINNED flex-gap line — the Dashboard anchor
   // lands as the row's FIRST action (Dashboard | Sprints | Labels | …).
-  for (const op of [...HTML_THEME_OPS, ...HTML_SYNC_OPS, ...HTML_LOGOUT_OPS, ...HTML_NEWPROJECT_OPS, ...HTML_REFRESH_OPS, ...HTML_AUDIO_OPS, ...HTML_UPDATE_OPS, ...HTML_SETTINGS_OPS, ...HTML_HOME_OPS]) {
+  for (const op of [...HTML_THEME_OPS, ...HTML_SYNC_OPS, ...HTML_LOGOUT_OPS, ...HTML_NEWPROJECT_OPS, ...HTML_REFRESH_OPS, ...HTML_AUDIO_OPS, ...HTML_WAKE_OPS, ...HTML_UPDATE_OPS, ...HTML_SETTINGS_OPS, ...HTML_HOME_OPS]) {
     if (op.anchor !== undefined) {
       const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
       if (hits.length !== 1) {
@@ -1807,7 +1832,7 @@ const SPRINT_INSERTS = [
   {
     name: 'insert the desktop-owned script block (theme + shim + audio + login) before devboard.js (sprint page)',
     anchor: '<script src="/js/devboard.js?v=41" defer></script>',
-    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-login.js"></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>',
     position: 'before',
   },
   // The login gate markup — same as board.html (anchors on <body>).
@@ -2059,7 +2084,7 @@ const SADHANA_INSERTS = [
     // controller — all blocking, ahead of every deferred island script.
     name: 'insert the desktop-owned script block (theme + shim + audio + login) before emoji-picker.js (sadhana page)',
     anchor: '<script src="/js/emoji-picker.js?v=4" defer></script>',
-    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-login.js"></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>',
     position: 'before',
   },
   {
@@ -2353,7 +2378,7 @@ const NOTES_INSERTS = [
     // login gate controller — all blocking, ahead of every deferred script.
     name: 'insert the desktop-owned script block (theme + shim + audio + login) before magic-wand.js (notes page)',
     anchor: '<script src="/js/magic-wand.js?v=17" defer></script>',
-    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-login.js"></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>',
     position: 'before',
   },
   {
@@ -2574,7 +2599,7 @@ const SPARKS_INSERTS = [
     // sits first in the web head, and the desktop chain must precede it).
     name: 'insert the desktop-owned script block (theme + shim + audio + login) before htmx (sparks page)',
     anchor: '<script src="/vendor/htmx.min.js" defer></script>',
-    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-login.js"></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>',
     position: 'before',
   },
   {
@@ -2743,7 +2768,7 @@ const SPARK_INSERTS = [
     // (magic-wand.js?v=17 — the notes page's own anchor shape).
     name: 'insert the desktop-owned script block (theme + shim + audio + login) before magic-wand.js (spark page)',
     anchor: '<script src="/js/magic-wand.js?v=17" defer></script>',
-    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-login.js"></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>',
     position: 'before',
   },
   {
@@ -4214,7 +4239,9 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       discard: 'Discard',
       lineSaved: 'Everything is saved',
       lineWaiting: '{n} change(s) waiting to send',
-      lineOffline: 'Offline — changes are saved on this computer'
+      lineOffline: 'Offline — changes are saved on this computer',
+      // M4/G11 — the sheet's pending-upload line (the media queue's own count).
+      mediaWaiting: '{n} image upload(s) waiting to send'
     },
     fa: {
       btn: 'همگام‌سازی',
@@ -4261,7 +4288,9 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       discard: 'دور انداختن',
       lineSaved: 'همه‌چیز ذخیره شده',
       lineWaiting: '{n} تغییر در انتظار ارسال',
-      lineOffline: 'آفلاین — تغییرات روی این رایانه ذخیره شدند'
+      lineOffline: 'آفلاین — تغییرات روی این رایانه ذخیره شدند',
+      // M4/G11 — the sheet's pending-upload line (the media queue's own count).
+      mediaWaiting: '{n} بارگذاری تصویر در انتظار ارسال'
     }
   }
 
@@ -4330,13 +4359,17 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
     // button wears pending + failed cards, from the SAME tracker the cards'
     // badges paint from (the island's sync-state.js — ONE source: the button
     // and the cards can never disagree). Hidden at zero; the icon rotates while
-    // the round runs OR any card is mid-sync. HONEST DEVIATION, recorded: the
-    // spec's "pressing Sync moves all Pending and Failed cards to Syncing
-    // together" is deliberately NOT done — this round pulls boards + drains the
-    // outbox, and a FAILED live board edit is NOT re-sent by it (only the card's
-    // own Retry pill re-sends that write), so claiming "syncing" for those cards
-    // would promise an ack this round never seeks (spec §2: synced only after
-    // the server confirmed THE write).
+    // the round runs OR any card is mid-sync.
+    // M4 (offline-1to1 Phase 1, G14/D-05) — §9 IMPLEMENTED: pressing Sync now
+    // moves every Pending and Failed card to Syncing TOGETHER, honestly. The
+    // pending legs are already in flight (the mark only accelerates their
+    // 500ms spin paint); the failed legs get their retry RE-RUN FIRST through
+    // their own Retry pill — the tracker's own delegated click, exactly what
+    // the pill's human click and the online-event resume drive — so every
+    // card the mark paints "syncing" has a real write in flight and its own
+    // settle coming: the ack the spinner promises is actually being sought
+    // (spec §2's law kept). The v0.1.21 honest-deviation record is retired
+    // by this implementation (markAllSyncingPerSpec9 below).
     var countEl = null
     var roundRunning = false
     var anyCardSyncing = false
@@ -4361,11 +4394,14 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
     // sources (the tracker = the live legs; the outbox = the enqueued ops),
     // refreshed by the hibana:outbox event (every local write, every drain
     // round, every sheet action fires it).
-    var outboxCounts = { waiting: 0, failed: 0 }
+    var outboxCounts = { waiting: 0, failed: 0, mediaWaiting: 0 }
     var outboxCards = {}
     function totalWaiting() {
       var n = syncTracker ? syncTracker.count() : 0
-      return n + outboxCounts.waiting + outboxCounts.failed
+      // M4/G11 — the media lane's pending uploads count in the badge + the
+      // quiet line (dead media already rides the failed count; the split
+      // field keeps the whole-queue media count the S25 probe pins untouched).
+      return n + outboxCounts.waiting + outboxCounts.failed + outboxCounts.mediaWaiting
     }
     function paintBadgeNodes(id, state) {
       var chips = window.HibanaChips
@@ -4379,6 +4415,7 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       if (!snap) return
       outboxCounts.waiting = snap.waiting || 0
       outboxCounts.failed = snap.failed || 0
+      outboxCounts.mediaWaiting = snap.mediaWaiting || 0
       outboxCards = {}
       var cards = snap.cards || []
       for (var i = 0; i < cards.length; i++) outboxCards[cards[i].id] = cards[i].state
@@ -4559,10 +4596,35 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
       showPanel('err', t('errTitle'), t('notWired'), false)
     }
 
+    // M4/G14 — sync-status spec §9, the honest implementation (see the badge
+    // note above). Called at every fresh round's start (the Sync press + the
+    // modal's Try again — both are "pressing Sync" in §9's vocabulary).
+    function markAllSyncingPerSpec9() {
+      if (!syncTracker || typeof syncTracker.markAllSyncing !== 'function') return
+      // The failed legs re-run FIRST, through their own Retry pill: the
+      // delegated click drives the tracker's own track(id, retry) — the
+      // exact path a human click on the pill drives. Outbox-overlay failures
+      // (the dead rows in the sheet's list) have no tracker closure and no
+      // tracker state, so their pills fall through untouched — the sheet's
+      // Retry stays their affordance.
+      if (typeof syncTracker.stateOf === 'function') {
+        var pills = document.querySelectorAll('[data-sync-retry]')
+        for (var i = 0; i < pills.length; i++) {
+          var id = pills[i].getAttribute('data-sync-retry')
+          if (id && syncTracker.stateOf(id) === 'failed') pills[i].click()
+        }
+      }
+      syncTracker.markAllSyncing()
+      paintCount(totalWaiting())
+      anyCardSyncing = !!(syncTracker.hasSyncing && syncTracker.hasSyncing())
+      paintSpin()
+    }
+
     function run() {
       syncing = true
       roundRunning = true
       paintSpin()
+      markAllSyncingPerSpec9()
       var syncNow = resolveBoundMethod('SyncNow')
       if (!syncNow) { onReject(); return }
       try {
@@ -4694,6 +4756,15 @@ const DESKTOP_SYNC_JS = `// desktop-sync.js — the manual sync button + its pro
             rows += '<div class="db-sync-area"><span class="db-sync-area-name">' + esc(t(labels[a.area])) + '</span><span class="muted">' + esc(text) + '</span></div>'
           }
           areasEl.innerHTML = rows
+        }
+        // M4/G11 — the pending-uploads line: the media queue's own count,
+        // named beside the areas (the sheet's visible arm of the badge +
+        // quiet-line truth).
+        var mediaEl = document.getElementById('db-sync-media')
+        if (mediaEl) {
+          var mediaN = st.media || 0
+          mediaEl.hidden = !mediaN
+          if (mediaN) mediaEl.textContent = fmt('mediaWaiting', { n: mediaN })
         }
         var heldEl = document.getElementById('db-sync-held')
         if (heldEl) {
@@ -6443,8 +6514,14 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
     en: {
       btn: 'Settings',
       syncHeading: 'Sync',
-      syncBody: "Boards sync on launch and every 5 minutes. A manual round uploads local changes first, then pulls the cloud's truth.",
+      syncBody: "Boards sync on launch and every {n} minutes. A manual round uploads local changes first, then pulls the cloud's truth.",
       syncNow: 'Sync now',
+      // M4 (offline-1to1 Phase 1, D-02) — the cadence row.
+      cadenceLabel: 'Auto-sync every',
+      cadenceUnit: 'minutes',
+      cadenceSaved: 'Saved — boards sync every {n} minute(s).',
+      cadenceInvalid: 'Enter a number between 1 and 60.',
+      cadenceUnwired: 'The sync cadence is not wired — restart the app.',
       updateHeading: 'Update app',
       versionLine: 'Hibana {version} · island {ref} (v{pin})',
       statusLatest: "You're on the latest version.",
@@ -6527,8 +6604,14 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
     fa: {
       btn: 'تنظیمات',
       syncHeading: 'همگام‌سازی',
-      syncBody: 'تخته‌ها هنگام اجرا و هر ۵ دقیقه همگام می‌شوند. یک دور دستی ابتدا تغییرات محلی را بارگذاری می‌کند و سپس حقیقت ابر را می‌گیرد.',
+      syncBody: 'تخته‌ها هنگام اجرا و هر {n} دقیقه همگام می‌شوند. یک دور دستی ابتدا تغییرات محلی را بارگذاری می‌کند و سپس حقیقت ابر را می‌گیرد.',
       syncNow: 'همگام‌سازی کن',
+      // M4 (offline-1to1 Phase 1, D-02) — the cadence row.
+      cadenceLabel: 'همگام‌سازی خودکار هر',
+      cadenceUnit: 'دقیقه',
+      cadenceSaved: 'ذخیره شد — تخته‌ها هر {n} دقیقه همگام می‌شوند.',
+      cadenceInvalid: 'عددی بین ۱ تا ۶۰ وارد کنید.',
+      cadenceUnwired: 'بازه همگام‌سازی وصل نیست — برنامه را دوباره باز کنید.',
       updateHeading: 'بروزرسانی برنامه',
       versionLine: 'هیبانا {version} · جزیره {ref} (v{pin})',
       statusLatest: 'شما روی آخرین نسخه هستید.',
@@ -6721,8 +6804,13 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
       gear.setAttribute('aria-label', t('btn'))
       gear.setAttribute('title', t('btn'))
       setText('db-settings-sync-heading', t('syncHeading'))
-      setText('db-settings-sync-body', t('syncBody'))
+      paintSyncBody()
       setText('db-settings-sync-now-label', t('syncNow'))
+      // M4/D-02 — the cadence row's labels (the input's VALUE is the live
+      // persisted number, never a translated string; paintCadence seeds it).
+      setText('db-settings-cadence-label', t('cadenceLabel'))
+      setText('db-settings-cadence-unit', t('cadenceUnit'))
+      hideCadenceError()
       setText('db-settings-update-heading', t('updateHeading'))
       setText('db-settings-check-label', t('checkBtn'))
       setText('db-settings-update-now-label', t('updateNow'))
@@ -6811,6 +6899,68 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
       // never-silent registration report); the edit rounds repaint after
       // their own resolves.
       resolveHotkeysState()
+      // M4/D-02 — the cadence row's display state (the persisted minutes).
+      resolveCadence()
+    }
+
+    // ---- SECTION 1's CADENCE ROW (M4/D-02 — the auto-sync interval): the
+    //      persisted minutes seed the input, the live value paints the body
+    //      copy, and a change validates 1-60 locally then saves through the
+    //      Go SetSyncCadence binding (which re-validates the range, persists
+    //      the sync.pull_every_minutes meta row, and WAKES the sync loop —
+    //      the new cadence is live without a restart). The verdict lines
+    //      ride the row's own status + error paragraphs (the token row's
+    //      shape). ----
+    var cadenceMinutes = 0 // 0 = not read yet; paintSyncBody falls back to the 5 default
+    function paintSyncBody() {
+      setText('db-settings-sync-body', fmt('syncBody', { n: cadenceMinutes || 5 }))
+    }
+    function paintCadence() {
+      var el = document.getElementById('db-settings-cadence-input')
+      if (el && cadenceMinutes >= 1 && cadenceMinutes <= 60) el.value = String(cadenceMinutes)
+      paintSyncBody()
+    }
+    function showCadenceError(msg) {
+      var el = document.getElementById('db-settings-cadence-error')
+      if (el) { el.textContent = msg || ''; el.hidden = !msg }
+    }
+    function hideCadenceError() { showCadenceError('') }
+    function resolveCadence() {
+      var m = resolveBoundMethod('SyncCadence')
+      if (!m) return
+      Promise.resolve(m()).then(function (res) {
+        if (!res || typeof res !== 'object') return
+        if (typeof res.minutes === 'number' && res.minutes >= 1 && res.minutes <= 60) {
+          cadenceMinutes = res.minutes
+          paintCadence()
+        }
+        if (res.message) showCadenceError(t('cadenceUnwired')) // the read's honest not-wired note
+      }, function () { /* the row stays at the default paint */ })
+    }
+    var cadenceInput = document.getElementById('db-settings-cadence-input')
+    if (cadenceInput) {
+      cadenceInput.addEventListener('change', function () {
+        var v = parseInt(cadenceInput.value, 10)
+        if (!Number.isFinite(v) || v < 1 || v > 60) {
+          showCadenceError(t('cadenceInvalid'))
+          paintCadence() // the refused value never sticks — the persisted number repaints
+          return
+        }
+        hideCadenceError()
+        var set = resolveBoundMethod('SetSyncCadence')
+        if (!set) { showCadenceError(t('cadenceUnwired')); return }
+        Promise.resolve(set(v)).then(function (res) {
+          if (res && typeof res === 'object' && res.ok) {
+            cadenceMinutes = v
+            paintSyncBody()
+            var st = document.getElementById('db-settings-cadence-status')
+            if (st) st.textContent = fmt('cadenceSaved', { n: v })
+          } else {
+            showCadenceError((res && res.message) || t('cadenceInvalid'))
+            paintCadence() // the refused write never sticks either
+          }
+        }, function () { showCadenceError(t('cadenceUnwired')) })
+      })
     }
 
     // ---- SECTION 2's status line + the Update-now reveal ----
@@ -7790,6 +7940,26 @@ const DESKTOP_SETTINGS_CSS = `/* desktop-settings.css — the settings page (v0.
    controller clears the field on every resolve, so the value lives
    Go-side only. RTL mirrors through the logical properties, as everywhere
    in this sheet. */
+/* M4 (offline-1to1 Phase 1, D-02) — the cadence row: the label column +
+   the number input + its "minutes" unit, the token row's own shape (a
+   wrapped flex; RTL mirrors through the logical properties). */
+.db-settings-cadence {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+#db-settings-cadence-input {
+  inline-size: 5.5rem;
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 3%, transparent);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+}
+#db-settings-cadence-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .db-settings-token-row { align-items: center; }
 .db-settings-token {
   display: flex;
@@ -8220,6 +8390,102 @@ const HTML_AUDIO_OPS = [
     insert: `<script src="/js/desktop-audio.js"></script>`,
   },
 ]
+
+// ---------------------------------------------------------------------------
+// The M4 wake ops — desktop-wake.js (offline-1to1 Phase 1: the auto-sync
+// triggers' JS half). The file binds the WebView's OWN `online` + `focus`
+// events to the Go SyncWake binding (online → a full round now; focus → a
+// full round throttled Go-side ≥30s). It must load after the shim (the
+// bridge resolver reads window.go, which the shim's world owns) and next to
+// the audio controller — the anchor is the audio tag the op above just
+// emitted, unique in the head.
+// ---------------------------------------------------------------------------
+const HTML_WAKE_OPS = [
+  {
+    name: 'insert /js/desktop-wake.js after desktop-audio.js (the auto-sync triggers: online + focus → the Go SyncWake binding)',
+    cite: 'M4 (offline-1to1 Phase 1 — the audit G10+G11; spec §3.2 items 2-3; the file carries its own resolver, zero deps on any island script)',
+    anchor: `<script src="/js/desktop-audio.js"></script>`,
+    insert: `<script src="/js/desktop-wake.js"></script>`,
+  },
+]
+
+// ---------------------------------------------------------------------------
+// DESKTOP_WAKE_JS — the auto-sync triggers' JS half (M4 — offline-1to1 Phase
+// 1: G10 the reconnect trigger + G11 the focus trigger; §10's six-trigger
+// contract is complete with them). Rides ALL SIX island pages (the wake is an
+// app-level concern — a user sitting in Notes converges exactly like one on
+// the board). The write trigger NEVER crosses this bridge: every Lane B write
+// fires the registry's own in-process SetOnWrite hook (main.go wires it to
+// the loop's 2s debounce — a burst of edits coalesces there, never per
+// keystroke here). Gateway pages carry no desktop JS by design (the F1 trust
+// wall, decision 37) — the cadence belt + the wake from any island page
+// cover them (RECON §35 records the limitation).
+// ---------------------------------------------------------------------------
+const DESKTOP_WAKE_JS = `// desktop-wake.js — the auto-sync triggers' JS half (M4 — offline-1to1 Phase
+// 1: the reconnect + focus triggers, the two halves of §10's contract that
+// were never built; the audit's G10+G11). The WebView's OWN events forward
+// through the Go SyncWake binding into the sync loop's wake channel:
+//   online → a FULL round the moment the network is back — held outbox and
+//            media work converges without a Sync press (the 5-min cadence
+//            stays the belt under it);
+//   focus  → a full round, THROTTLED GO-SIDE to ≥30s since the last
+//            completed round (this file stays stateless — the throttle's
+//            clock lives beside the rounds it gates, in the loop, where every
+//            round source already converges behind the serializer).
+// sync-state.js's own online listener keeps its per-card live-leg resume; the
+// two listeners never overlap (this one owns the QUEUE, that one the cards).
+// GENERATED FILE — do not hand-edit (guide §3.3.4): emitted by scripts/sync-island.mjs
+// into frontend/dist/js/ and checksummed in frontend/island.checksums.json.
+(function () {
+  'use strict'
+
+  // The bridge resolver — the same defensive chain desktop-sync.js and
+  // desktop-theme.js use (all generated + drift-controlled; the duplication
+  // is by design: each controller stays independently load-order-proof).
+  function pick(root, keys) {
+    let cur = root
+    for (let i = 0; i < keys.length; i++) {
+      if (cur == null || typeof cur !== 'object') return null
+      cur = cur[keys[i]]
+    }
+    return typeof cur === 'function' ? cur : null
+  }
+  function resolveBoundMethod(name) {
+    let fn = pick(window, ['go', 'desktop', 'API', name])
+    if (fn) return fn
+    fn = pick(window, ['gohibana', 'api', name])
+    if (fn) return fn
+    fn = pick(window, ['gohibana', 'API', name])
+    if (fn) return fn
+    const go = window.go
+    if (go && typeof go === 'object') {
+      for (const pkg of Object.keys(go)) {
+        fn = pick(go[pkg], ['API', name]) || pick(go[pkg], ['api', name])
+        if (fn) return fn
+      }
+    }
+    return null
+  }
+
+  function wake(kind) {
+    var m = resolveBoundMethod('SyncWake')
+    if (!m) return // not wired (tests / a shell without the loop) — the cadence belt always fires next
+    try {
+      Promise.resolve(m(kind)).catch(function () { /* best-effort by contract; never a page error */ })
+    } catch (e) { /* the bridge's own rejection shapes never break the page */ }
+  }
+
+  // G10 — THE RECONNECT TRIGGER: the browser's own online event → a full
+  // round now. The event fires once per offline→online transition; a
+  // flapping link only costs cheap 304 rounds behind the loop's serializer.
+  window.addEventListener('online', function () { wake('online') })
+
+  // G11 — THE FOCUS TRIGGER: the window's own focus event (the native window
+  // activating — WebView2 propagates it to the page) → a full round,
+  // throttled Go-side.
+  window.addEventListener('focus', function () { wake('focus') })
+})()
+`
 
 // ---------------------------------------------------------------------------
 // icon.svg — the ISLAND'S FAVICON (v0.1.2 — the owner ask: "use the Hibana logo as
@@ -9001,12 +9267,18 @@ function verifyDist(outDir, fileMap, src) {
   const syncJs = fileMap['js/desktop-sync.js'] || ''
   if (!syncJs.includes("resolveBoundMethod('SyncNow')")) problems.push('js/desktop-sync.js: the button must resolve the Go SyncNow binding at CLICK time (the v0.1.1 parse-time snapshot lesson)')
   if (!syncJs.includes("EventsOn('hibana:sync-progress'")) problems.push('js/desktop-sync.js: the hibana:sync-progress step relay listener is missing')
+  // M4 (offline-1to1 Phase 1): G11 — the media queue counts in the badge +
+  // the quiet line + the sheet; G14 — sync-status §9's markAllSyncing has its
+  // caller (the honest-deviation record is retired).
+  if (!syncJs.includes('mediaWaiting')) problems.push('js/desktop-sync.js: the M4 media counts (G11) are missing — the badge + the quiet line + the sheet must count pending uploads')
+  if (!syncJs.includes('markAllSyncingPerSpec9')) problems.push('js/desktop-sync.js: the §9 markAllSyncing caller (G14, D-05) is missing')
+  if (syncJs.includes('HONEST DEVIATION, recorded')) problems.push('js/desktop-sync.js: the v0.1.21 honest-deviation record must be RETIRED (the M4 §9 implementation replaced it — G14)')
 
   // S14 (spec §8.5 — the Sync sheet's data surface + the quiet line): the
   // details section, the three bindings, the status line, and their styles
   // must survive every regeneration (the PW-H lesson: URL probes prove pages
   // work — element tripwires prove affordances EXIST).
-  for (const kept of ['id="db-sync-details"', 'id="db-sync-last"', 'id="db-sync-areas"', 'id="db-sync-held-list"', 'id="db-sync-dead-list"', 'id="db-sync-conflicts-list"', 'id="db-sync-line"']) {
+  for (const kept of ['id="db-sync-details"', 'id="db-sync-last"', 'id="db-sync-areas"', 'id="db-sync-media"', 'id="db-sync-held-list"', 'id="db-sync-dead-list"', 'id="db-sync-conflicts-list"', 'id="db-sync-line"']) {
     if (!indexHtml.includes(kept)) problems.push('index.html: the S14 sheet element is missing: ' + kept)
   }
   const s14Js = fileMap['js/desktop-sync.js'] || ''
@@ -9241,6 +9513,8 @@ function verifyDist(outDir, fileMap, src) {
   for (const kept of ['id="db-settings-button"', 'data-i18n-aria-label="nav.settings"', 'data-i18n-title="nav.settings"',
     'id="db-settings-dialog"', 'class="dialog dialog-wide"', 'id="db-settings-title"', 'data-i18n="nav.settings"',
     'id="db-settings-sync-heading"', 'id="db-settings-sync-now"',
+    // M4 (offline-1to1 Phase 1, D-02): the Sync section's cadence row.
+    'id="db-settings-cadence-label"', 'id="db-settings-cadence-input"', 'type="number"', 'id="db-settings-cadence-unit"', 'id="db-settings-cadence-status"', 'id="db-settings-cadence-error"',
     'id="db-settings-update-heading"', 'id="db-settings-version"', 'id="db-settings-update-status"', 'id="db-settings-check"',
     'id="db-settings-account-heading"', 'id="db-settings-account"', 'id="db-settings-signout"', 'data-i18n="nav.signout"',
     'id="db-settings-appearance-heading"', 'id="db-settings-lang-seg"', 'data-seg-lang="en"', 'data-seg-lang="fa"',
@@ -9282,6 +9556,13 @@ function verifyDist(outDir, fileMap, src) {
   if (!settingsJs.includes("resolveBoundMethod('SetGithubToken')")) problems.push("js/desktop-settings.js: the GitHub-access row must resolve the Go SetGithubToken binding at CLICK time (v0.1.18 — the owner's credentials ask)")
   if (!settingsJs.includes("resolveBoundMethod('GithubTokenState')")) problems.push('js/desktop-settings.js: the GitHub-access row must resolve the Go GithubTokenState binding at OPEN time')
   if (!settingsJs.includes("resolveBoundMethod('TestGithubConnection')")) problems.push("js/desktop-settings.js: the GitHub-access row must resolve the Go TestGithubConnection binding at CLICK time (v0.1.19 — the owner's test-connection ask)")
+  // M4 (offline-1to1 Phase 1, D-02): the cadence row's two bindings — the
+  // read paints the input at OPEN time, the write saves + wakes at CHANGE
+  // time; the body copy carries the LIVE minutes ({n}).
+  if (!settingsJs.includes("resolveBoundMethod('SyncCadence')")) problems.push('js/desktop-settings.js: the cadence row must resolve the Go SyncCadence binding at OPEN time (M4/D-02)')
+  if (!settingsJs.includes("resolveBoundMethod('SetSyncCadence')")) problems.push('js/desktop-settings.js: the cadence row must resolve the Go SetSyncCadence binding at CHANGE time (M4/D-02 — persist + wake the loop)')
+  if (!settingsJs.includes('paintSyncBody')) problems.push('js/desktop-settings.js: the Sync body copy must paint the LIVE cadence (the {n} body — M4/D-02)')
+  if (!settingsJs.includes('cadenceInvalid')) problems.push('js/desktop-settings.js: the 1-60 refusal line is missing (M4/D-02)')
   if (!settingsJs.includes("getElementById('db-settings-x')")) problems.push('js/desktop-settings.js: the S233 corner ✕ wiring is missing (the Done twin — the screenshot sheet carries the top-right close)')
   if (!settingsJs.includes("test(value)")) problems.push('js/desktop-settings.js: the Test round must send the FIELD\'s value (empty = the stored-or-anonymous round Go-side decides)')
   if (!settingsJs.includes('els.tokenTest.disabled = on')) problems.push('js/desktop-settings.js: the busy guard must cover the Test button (a round in flight refuses a second test)')
@@ -9549,11 +9830,34 @@ function verifyDist(outDir, fileMap, src) {
     if (!fs.existsSync(path.join(outDir, lazy))) problems.push('lazy island asset missing from dist: ' + lazy)
   }
 
+  // M4 (offline-1to1 Phase 1): desktop-wake.js must ride EVERY island page
+  // (the wake is an app-level concern — the reconnect + focus triggers must
+  // fire from any area, not just the board), and the file must own its two
+  // listeners + the binding name (the drift tripwire: a regeneration that
+  // loses a page or mangles the listeners fails the gate).
+  {
+    const wakeJs = fileMap['js/desktop-wake.js'] || ''
+    if (!wakeJs.includes("resolveBoundMethod('SyncWake')")) problems.push('js/desktop-wake.js: the SyncWake binding resolver is missing')
+    if (!wakeJs.includes("addEventListener('online'")) problems.push('js/desktop-wake.js: the online listener (G10) is missing')
+    if (!wakeJs.includes("addEventListener('focus'")) problems.push('js/desktop-wake.js: the focus listener (G11) is missing')
+    if (wakeJs.includes("addEventListener('offline'")) problems.push('js/desktop-wake.js: no offline listener — the quiet-line offline paint is desktop-sync.js\'s own; a second listener here would double-fire')
+    for (const page of ['index.html', 'sprint.html', 'sadhana.html', 'notes.html', 'sparks.html', 'spark.html']) {
+      const html = fileMap[page] || ''
+      if (!html.includes('/js/desktop-wake.js')) problems.push(page + ': the M4 wake script tag is missing (the reconnect + focus triggers ride every island page)')
+      const wakeIdx = html.indexOf('<script src="/js/desktop-wake.js"></script>')
+      const shimIdx = html.indexOf('<script src="/js/desktop-shim.js"></script>')
+      const loginIdx = html.indexOf('<script src="/js/desktop-login.js"></script>')
+      if (!(wakeIdx !== -1 && shimIdx !== -1 && loginIdx !== -1 && wakeIdx > shimIdx && wakeIdx < loginIdx)) {
+        problems.push(page + ': desktop-wake.js must load after the shim and before the login controller — got shim@' + shimIdx + ', wake@' + wakeIdx + ', login@' + loginIdx)
+      }
+    }
+  }
+
   // (4) the JS is parseable — node --check the shim + audio + login + theme + sync +
   // logout + newproject + refresh + update + settings controllers + every copied .js (belt +
   // braces over the patch step; a mangled patch must never ship). The CSS
   // sheets get the existence check above.
-  for (const js of ['js/desktop-shim.js', 'js/desktop-audio.js', 'js/desktop-login.js', 'js/desktop-theme.js', 'js/desktop-sync.js', 'js/desktop-logout.js', 'js/desktop-newproject.js', 'js/desktop-refresh.js', 'js/desktop-update.js', 'js/desktop-settings.js', ...JS_FILES]) {
+  for (const js of ['js/desktop-shim.js', 'js/desktop-audio.js', 'js/desktop-wake.js', 'js/desktop-login.js', 'js/desktop-theme.js', 'js/desktop-sync.js', 'js/desktop-logout.js', 'js/desktop-newproject.js', 'js/desktop-refresh.js', 'js/desktop-update.js', 'js/desktop-settings.js', ...JS_FILES]) {
     try {
       execFileSync(process.execPath, ['--check', path.join(outDir, js)], { stdio: 'pipe' })
     } catch (err) {
@@ -9707,6 +10011,7 @@ function main() {
   // (v0.1.6 — S217), and the sound engine (v0.1.13 — the owner's five-cue ask).
   fileMap['js/desktop-shim.js'] = DESKTOP_SHIM_JS
   fileMap['js/desktop-audio.js'] = DESKTOP_AUDIO_JS
+  fileMap['js/desktop-wake.js'] = DESKTOP_WAKE_JS
   fileMap['js/desktop-login.js'] = DESKTOP_LOGIN_JS
   fileMap['css/desktop-login.css'] = DESKTOP_LOGIN_CSS
   fileMap['js/desktop-theme.js'] = DESKTOP_THEME_JS

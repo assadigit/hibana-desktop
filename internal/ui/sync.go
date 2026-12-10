@@ -2,9 +2,12 @@ package ui
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"net/http"
 	"time"
 
+	"hibana/desktop/internal/api"
 	hibanasync "hibana/desktop/internal/sync"
 )
 
@@ -14,9 +17,9 @@ import (
 // the emit relay, and the wire mapping; the choreography lives in
 // internal/sync/round.go, the shell's wiring in main.go:
 //
-//	SetSyncEmit → EventsEmit hibana:sync-progress {step, state, detail}
-//	SetSyncRun  → engine.SyncRound + the session outcome → NotifyAuthLost
-//	             (the login card reopens ABOVE the modal)
+//      SetSyncEmit → EventsEmit hibana:sync-progress {step, state, detail}
+//      SetSyncRun  → engine.SyncRound + the session outcome → NotifyAuthLost
+//                   (the login card reopens ABOVE the modal)
 //
 // The internal/sync package imports aliased hibanasync — this package also
 // uses the stdlib sync (the API struct's Mutex), so the names would collide.
@@ -89,6 +92,139 @@ func (a *API) SyncNow() (hibanasync.RoundOutcome, error) {
 	return out, nil
 }
 
+// --- THE M4 WAKE BINDING (offline-1to1 Phase 1: G10 + G11) -----------------
+//
+// desktop-wake.js (all six island pages) binds the WebView's own `online`
+// and `focus` events to SyncWake: online → the loop runs a FULL round the
+// moment the network is back (held outbox work converges without a Sync
+// press); focus → a full round throttled Go-side to ≥30s since the last
+// (the JS side stays stateless — the throttle's clock lives beside the
+// rounds it gates, in the loop). The kind allow-list is the hostile-input
+// law: anything else is a rejected promise the wake file's own catch
+// swallows; the write wake NEVER crosses this bridge (it rides the local
+// registry's SetOnWrite hook in-process, where every Lane B write already
+// fires).
+
+// SetSyncWake wires the loop relay (main.go: loop.Wake — the only path the
+// WebView's events reach the sync loop).
+func (a *API) SetSyncWake(fn func(kind string)) {
+	a.syncMu.Lock()
+	a.syncWake = fn
+	a.syncMu.Unlock()
+}
+
+// wakeKinds is the binding's allow-list (the errBadTheme discipline).
+func wakeKinds() map[string]hibanasync.WakeKind {
+	return map[string]hibanasync.WakeKind{
+		string(hibanasync.WakeOnline): hibanasync.WakeOnline,
+		string(hibanasync.WakeFocus):  hibanasync.WakeFocus,
+	}
+}
+
+// SyncWake is the binding desktop-wake.js calls with 'online' | 'focus'.
+func (a *API) SyncWake(kind string) error {
+	k, ok := wakeKinds()[kind]
+	if !ok {
+		return errBadWake
+	}
+	a.syncMu.Lock()
+	fn := a.syncWake
+	a.syncMu.Unlock()
+	if fn == nil {
+		// Not wired (tests / a shell that never wired the loop) — the
+		// honest not-wired verdict, never a silent pretend-wake.
+		return fmt.Errorf("bridge: sync wake: not wired")
+	}
+	fn(string(k))
+	return nil
+}
+
+// errBadWake keeps the invalid-kind path out of fmt (and the JS console
+// gets Wails' rejected-promise shape — the errBadLanguage precedent).
+var errBadWake = &wakeError{}
+
+type wakeError struct{}
+
+func (*wakeError) Error() string { return "bridge: sync wake: unknown kind" }
+
+// --- THE CADENCE BINDINGS (M4/D-02 — the settings row) ---------------------
+//
+// The Sync section's cadence row ("Auto-sync every N minutes", 1–60,
+// default 5 — the contract's own number): SyncCadence reads the persisted
+// row so the sheet paints the input from the ONE truth; SetSyncCadence
+// validates 1–60, persists through the shell's hook (the meta row
+// sync.pull_every_minutes — the SetThemePersist precedent; the store's
+// SetMeta carries busy_timeout from Open, decision 122's law), and WAKES
+// the loop so the new cadence takes effect without a restart. The loop's
+// re-read closes the loop: one row, one ticker, one truth.
+
+// SyncCadenceResult is what SyncCadence resolves to JS: the live minutes.
+type SyncCadenceResult struct {
+	Minutes int    `json:"minutes"`
+	Message string `json:"message,omitempty"` // the honest not-wired note
+}
+
+// SetSyncCadenceResult is what SetSyncCadence resolves to JS (the
+// SetLanguageResult shape — {ok:false, message} on a refusal, never a
+// rejected promise for a merely-invalid number).
+type SetSyncCadenceResult struct {
+	OK      bool   `json:"ok"`
+	Minutes int    `json:"minutes,omitempty"`
+	Message string `json:"message,omitempty"`
+}
+
+// SetCadenceAccess wires the settings row's three seats (main.go): the read
+// (the meta row, normalized), the persist (mirror.SetMeta), and the wake
+// (loop.Wake(WakeCadence)). nil = the honest not-wired verdicts.
+func (a *API) SetCadenceAccess(read func() int, persist func(minutes int) error, wake func()) {
+	a.settingsMu.Lock()
+	a.cadenceRead, a.cadencePersist, a.cadenceWake = read, persist, wake
+	a.settingsMu.Unlock()
+}
+
+// cadenceSeats snapshots the three hooks under the settings lock.
+func (a *API) cadenceSeats() (read func() int, persist func(minutes int) error, wake func()) {
+	a.settingsMu.Lock()
+	defer a.settingsMu.Unlock()
+	return a.cadenceRead, a.cadencePersist, a.cadenceWake
+}
+
+// SyncCadence reports the persisted cadence in whole minutes (the sheet
+// paints the row's input from this read).
+func (a *API) SyncCadence() (SyncCadenceResult, error) {
+	read, _, _ := a.cadenceSeats()
+	if read == nil {
+		return SyncCadenceResult{Minutes: hibanasync.DefaultCadenceMinutes,
+			Message: "The sync cadence is not wired — restart the app."}, nil
+	}
+	return SyncCadenceResult{Minutes: read()}, nil
+}
+
+// SetSyncCadence is the cadence row's write: the 1–60 gate (D-02's range —
+// the settings row's own error line carries the refusal), the persist, the
+// wake. The value is a UI number, not hostile text — a refusal resolves
+// {ok:false} like SetLanguage's failed write, never a rejected promise.
+func (a *API) SetSyncCadence(minutes int) (SetSyncCadenceResult, error) {
+	if minutes < hibanasync.MinCadenceMinutes || minutes > hibanasync.MaxCadenceMinutes {
+		return SetSyncCadenceResult{
+			Message: "Enter a number between 1 and 60.",
+		}, nil
+	}
+	_, persist, wake := a.cadenceSeats()
+	if persist == nil {
+		return SetSyncCadenceResult{
+			Message: "The sync cadence is not wired — restart the app.",
+		}, nil
+	}
+	if err := persist(minutes); err != nil {
+		return SetSyncCadenceResult{Message: "Couldn't save the cadence — try again."}, nil
+	}
+	if wake != nil {
+		wake()
+	}
+	return SetSyncCadenceResult{OK: true, Minutes: minutes}, nil
+}
+
 // --- THE S14 SYNC SHEET BINDINGS (spec §8.5) -------------------------------
 //
 // The sheet's data surface: one snapshot (SyncStatus) the JS paints on
@@ -150,15 +286,43 @@ func (a *API) RetryOutboxOp(seq int64) error {
 	if e == nil {
 		return fmt.Errorf("bridge: sync sheet: not wired")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	// M4/G12: the sheet's nudge is a FULL round now (pull + both drains),
+	// so the deadline moves to ResolveConflictAction's 2-minute budget —
+	// the drain's 401 relogin seam may legitimately WAIT for the user to
+	// sign back in through the card (§10's re-auth-then-retry), and a 30s
+	// window would abort mid-relogin.
+	ctx, cancel := context.WithTimeout(context.Background(), sheetRoundDeadline)
 	defer cancel()
 	if err := e.RetryOp(ctx, seq); err != nil {
 		return err
 	}
-	// The revived op ships now (not on the cadence): the sheet's action
-	// completes visibly — one drain round, the queue's own rules.
-	_, _ = e.SyncSheetNow(ctx)
+	// The revived op ships on the FULL round (not on the cadence): the
+	// sheet's action completes visibly — the pull refreshes the stale rows
+	// the dead-op window left behind, the drains ship the revived op.
+	res, err := e.SyncSheetNow(ctx)
+	a.relaySheetPull401(res.PullErrs)
+	if err != nil {
+		return err
+	}
 	return nil
+}
+
+// sheetRoundDeadline bounds one sheet action's full round (the
+// ResolveConflictAction precedent — the relogin-wait budget).
+const sheetRoundDeadline = 2 * time.Minute
+
+// relaySheetPull401 walks a sheet round's pull errors for the session
+// verdict — the same relay the cadence loop's own rounds carry (a 401
+// reopens the login card ABOVE the sheet; the relogin seam resumes the
+// drain when the user signs back in).
+func (a *API) relaySheetPull401(errs []error) {
+	for _, er := range errs {
+		var se *api.StatusError
+		if errors.As(er, &se) && se.Status == http.StatusUnauthorized {
+			a.NotifyAuthLost("sheet-pull-401")
+			return
+		}
+	}
 }
 
 // ResolveConflictAction runs one conflict's sheet action: "restore"
@@ -178,7 +342,12 @@ func (a *API) ResolveConflictAction(id int64, action string) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		_, _ = e.SyncSheetNow(ctx) // the restored item ships now
+		// M4/G12: the restored item ships on the FULL round — the pull
+		// refreshes the stale rows behind the conflict, the drains ship the
+		// restored create (and any pending media of its own).
+		res, serr := e.SyncSheetNow(ctx)
+		a.relaySheetPull401(res.PullErrs)
+		_ = serr
 		return newID, nil
 	case "discard":
 		if err := e.DiscardConflictAction(ctx, id); err != nil {

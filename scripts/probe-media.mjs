@@ -214,6 +214,47 @@ const main = async () => {
   let ob = await outboxStatus()
   check('the upload queue counts the banner (media=1)', ob && ob.media === 1, JSON.stringify(ob))
 
+  // ------------------------------------------------ 3b. THE M4 VISIBILITY ARMS (G11)
+  // Pending media must be VISIBLE: the badge + the quiet line + the sheet
+  // count the queued uploads (the board page carries those surfaces; a
+  // fresh board tab boots offline from the mirror and reads the SAME
+  // OutboxStatus truth — at this point the JSON queue is EMPTY, so every
+  // counted change below is the pending upload itself).
+  const boardTab = await context.newPage()
+  boardTab.on('pageerror', (e) => pageErrors.push(String(e)))
+  await boardTab.goto(BASE + '/kanban', { waitUntil: 'load' })
+  await boardTab.waitForSelector('#login-gate', { state: 'hidden', timeout: 15000 })
+  // The expected count is the BINDING'S own truth at this moment: the
+  // earlier folder create rides the JSON queue (no loop in this harness —
+  // its op waits for the SyncNow at the end), the banner rides the media
+  // queue; the badge + the line must count the SUM (the one-truth law —
+  // the badge reads the same OutboxStatus numbers this probe just read).
+  const g11expect = (ob.waiting || 0) + (ob.failed || 0) + (ob.mediaWaiting || 0)
+  const g11badge = await until(async () => {
+    const n = await boardTab.evaluate(() => {
+      const el = document.querySelector('#db-sync-button .db-sync-count')
+      if (!el || el.hidden) return 0
+      const v = parseInt(el.textContent, 10)
+      return Number.isFinite(v) ? v : 0
+    })
+    return n === g11expect ? n : false
+  }, 12000)
+  check('G11: the Sync badge counts the pending upload offline (badge ' + g11expect + ' = waiting ' + (ob.waiting || 0) + ' + failed ' + (ob.failed || 0) + ' + mediaWaiting ' + (ob.mediaWaiting || 0) + ')', g11badge === true, 'until=' + g11badge)
+  const g11line = await until(async () => new RegExp(g11expect + ' change\\(?s?\\)? waiting to send').test(await boardTab.evaluate(() => (document.getElementById('db-sync-line') || {}).textContent || '')), 8000)
+  check('G11: the quiet line counts the pending upload ("' + g11expect + ' change(s) waiting to send")', g11line === true)
+  // The sheet's own line: the Sync press opens the modal — the sheet paints
+  // from the SyncStatus binding on open (the round itself honestly fails
+  // against the dead server; the drain holds — nothing is lost).
+  await boardTab.click('#db-sync-button')
+  const g11sheet = await until(async () => boardTab.evaluate(() => {
+    const el = document.getElementById('db-sync-media')
+    return el && !el.hidden ? el.textContent : false
+  }), 10000)
+  check('G11: the sheet names the pending upload ("1 image upload(s) waiting to send")', g11sheet === true, JSON.stringify(g11sheet))
+  await boardTab.screenshot({ path: path.join(OUT, '01b-pending-media-visible.png') })
+  await boardTab.click('#db-sync-x')
+  await boardTab.close()
+
   // ------------------------------------------------ 4. THE INSTANT THUMBNAIL
   // The shelf re-render (the page's own reload of the folder view) paints the
   // banner <img>; its src answers through the banner/file GET lane — the

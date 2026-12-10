@@ -29,6 +29,7 @@
 <script src="/js/emoji-picker.js?v=4" defer></script>
 <script src="/js/desktop-shim.js"></script>
 <script src="/js/desktop-audio.js"></script>
+<script src="/js/desktop-wake.js"></script>
 <script src="/js/desktop-login.js"></script>
 <script src="/js/desktop-sync.js"></script>
 <script src="/js/desktop-logout.js"></script>
@@ -175,6 +176,15 @@
         <h3 class="db-sync-details-title" id="db-sync-details-title">Sync details</h3>
         <p class="small muted db-sync-last" id="db-sync-last"></p>
         <div class="db-sync-areas" id="db-sync-areas"></div>
+        <!-- M4 (offline-1to1 Phase 1, G11 — the media-lane polish): the
+             pending-upload line. The S25 upload queue rides its own table;
+             pending uploads now count in the button badge + the quiet line,
+             and the sheet names them here — the one honest "queued work"
+             truth, visible on every surface. Dead media rows stay in the
+             badge's failed count (the sheet's Retry list is the JSON
+             outbox's own — a seq collision between the tables must never
+             route a revive at the wrong row). -->
+        <p class="small muted db-sync-media" id="db-sync-media" hidden></p>
         <div class="db-sync-section" id="db-sync-held" hidden>
           <h4 class="db-sync-section-title" id="db-sync-held-title">Waiting to send</h4>
           <p class="small muted" id="db-sync-held-note"></p>
@@ -373,6 +383,22 @@
         <div class="db-settings-actions">
           <button type="button" class="btn small" id="db-settings-sync-now"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg><span id="db-settings-sync-now-label">Sync now</span></button>
         </div>
+        <!-- M4 (offline-1to1 Phase 1, D-02): the cadence row — "Auto-sync every
+             N minutes", 1-60, default 5 (§7 S7's own number). The input seeds
+             from the persisted meta row through SyncCadence; a change saves
+             through SetSyncCadence (the Go side re-validates the range,
+             persists the sync.pull_every_minutes row, and WAKES the sync
+             loop — the new cadence takes effect without a restart). No sync
+             hotkey (D-02: the capture hotkeys own the global combos). -->
+        <div class="db-settings-row">
+          <span class="db-settings-row-label" id="db-settings-cadence-label">Auto-sync every</span>
+          <div class="db-settings-cadence">
+            <input type="number" id="db-settings-cadence-input" min="1" max="60" step="1" value="5" inputmode="numeric" autocomplete="off" aria-label="Auto-sync every N minutes" dir="ltr" />
+            <span class="small muted" id="db-settings-cadence-unit">minutes</span>
+          </div>
+        </div>
+        <p class="small muted" id="db-settings-cadence-status" role="status"></p>
+        <p id="db-settings-cadence-error" class="error" role="alert" hidden></p>
       </section>
 
       <!-- 2. UPDATE APP (the owner's second section — "check the latest

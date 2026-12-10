@@ -38,8 +38,14 @@
     en: {
       btn: 'Settings',
       syncHeading: 'Sync',
-      syncBody: "Boards sync on launch and every 5 minutes. A manual round uploads local changes first, then pulls the cloud's truth.",
+      syncBody: "Boards sync on launch and every {n} minutes. A manual round uploads local changes first, then pulls the cloud's truth.",
       syncNow: 'Sync now',
+      // M4 (offline-1to1 Phase 1, D-02) — the cadence row.
+      cadenceLabel: 'Auto-sync every',
+      cadenceUnit: 'minutes',
+      cadenceSaved: 'Saved — boards sync every {n} minute(s).',
+      cadenceInvalid: 'Enter a number between 1 and 60.',
+      cadenceUnwired: 'The sync cadence is not wired — restart the app.',
       updateHeading: 'Update app',
       versionLine: 'Hibana {version} · island {ref} (v{pin})',
       statusLatest: "You're on the latest version.",
@@ -122,8 +128,14 @@
     fa: {
       btn: 'تنظیمات',
       syncHeading: 'همگام‌سازی',
-      syncBody: 'تخته‌ها هنگام اجرا و هر ۵ دقیقه همگام می‌شوند. یک دور دستی ابتدا تغییرات محلی را بارگذاری می‌کند و سپس حقیقت ابر را می‌گیرد.',
+      syncBody: 'تخته‌ها هنگام اجرا و هر {n} دقیقه همگام می‌شوند. یک دور دستی ابتدا تغییرات محلی را بارگذاری می‌کند و سپس حقیقت ابر را می‌گیرد.',
       syncNow: 'همگام‌سازی کن',
+      // M4 (offline-1to1 Phase 1, D-02) — the cadence row.
+      cadenceLabel: 'همگام‌سازی خودکار هر',
+      cadenceUnit: 'دقیقه',
+      cadenceSaved: 'ذخیره شد — تخته‌ها هر {n} دقیقه همگام می‌شوند.',
+      cadenceInvalid: 'عددی بین ۱ تا ۶۰ وارد کنید.',
+      cadenceUnwired: 'بازه همگام‌سازی وصل نیست — برنامه را دوباره باز کنید.',
       updateHeading: 'بروزرسانی برنامه',
       versionLine: 'هیبانا {version} · جزیره {ref} (v{pin})',
       statusLatest: 'شما روی آخرین نسخه هستید.',
@@ -316,8 +328,13 @@
       gear.setAttribute('aria-label', t('btn'))
       gear.setAttribute('title', t('btn'))
       setText('db-settings-sync-heading', t('syncHeading'))
-      setText('db-settings-sync-body', t('syncBody'))
+      paintSyncBody()
       setText('db-settings-sync-now-label', t('syncNow'))
+      // M4/D-02 — the cadence row's labels (the input's VALUE is the live
+      // persisted number, never a translated string; paintCadence seeds it).
+      setText('db-settings-cadence-label', t('cadenceLabel'))
+      setText('db-settings-cadence-unit', t('cadenceUnit'))
+      hideCadenceError()
       setText('db-settings-update-heading', t('updateHeading'))
       setText('db-settings-check-label', t('checkBtn'))
       setText('db-settings-update-now-label', t('updateNow'))
@@ -406,6 +423,68 @@
       // never-silent registration report); the edit rounds repaint after
       // their own resolves.
       resolveHotkeysState()
+      // M4/D-02 — the cadence row's display state (the persisted minutes).
+      resolveCadence()
+    }
+
+    // ---- SECTION 1's CADENCE ROW (M4/D-02 — the auto-sync interval): the
+    //      persisted minutes seed the input, the live value paints the body
+    //      copy, and a change validates 1-60 locally then saves through the
+    //      Go SetSyncCadence binding (which re-validates the range, persists
+    //      the sync.pull_every_minutes meta row, and WAKES the sync loop —
+    //      the new cadence is live without a restart). The verdict lines
+    //      ride the row's own status + error paragraphs (the token row's
+    //      shape). ----
+    var cadenceMinutes = 0 // 0 = not read yet; paintSyncBody falls back to the 5 default
+    function paintSyncBody() {
+      setText('db-settings-sync-body', fmt('syncBody', { n: cadenceMinutes || 5 }))
+    }
+    function paintCadence() {
+      var el = document.getElementById('db-settings-cadence-input')
+      if (el && cadenceMinutes >= 1 && cadenceMinutes <= 60) el.value = String(cadenceMinutes)
+      paintSyncBody()
+    }
+    function showCadenceError(msg) {
+      var el = document.getElementById('db-settings-cadence-error')
+      if (el) { el.textContent = msg || ''; el.hidden = !msg }
+    }
+    function hideCadenceError() { showCadenceError('') }
+    function resolveCadence() {
+      var m = resolveBoundMethod('SyncCadence')
+      if (!m) return
+      Promise.resolve(m()).then(function (res) {
+        if (!res || typeof res !== 'object') return
+        if (typeof res.minutes === 'number' && res.minutes >= 1 && res.minutes <= 60) {
+          cadenceMinutes = res.minutes
+          paintCadence()
+        }
+        if (res.message) showCadenceError(t('cadenceUnwired')) // the read's honest not-wired note
+      }, function () { /* the row stays at the default paint */ })
+    }
+    var cadenceInput = document.getElementById('db-settings-cadence-input')
+    if (cadenceInput) {
+      cadenceInput.addEventListener('change', function () {
+        var v = parseInt(cadenceInput.value, 10)
+        if (!Number.isFinite(v) || v < 1 || v > 60) {
+          showCadenceError(t('cadenceInvalid'))
+          paintCadence() // the refused value never sticks — the persisted number repaints
+          return
+        }
+        hideCadenceError()
+        var set = resolveBoundMethod('SetSyncCadence')
+        if (!set) { showCadenceError(t('cadenceUnwired')); return }
+        Promise.resolve(set(v)).then(function (res) {
+          if (res && typeof res === 'object' && res.ok) {
+            cadenceMinutes = v
+            paintSyncBody()
+            var st = document.getElementById('db-settings-cadence-status')
+            if (st) st.textContent = fmt('cadenceSaved', { n: v })
+          } else {
+            showCadenceError((res && res.message) || t('cadenceInvalid'))
+            paintCadence() // the refused write never sticks either
+          }
+        }, function () { showCadenceError(t('cadenceUnwired')) })
+      })
     }
 
     // ---- SECTION 2's status line + the Update-now reveal ----

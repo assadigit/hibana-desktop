@@ -1,3 +1,81 @@
+# Worklog M4 — Phase 1 of OFFLINE-1TO1: the three auto-sync triggers + the polish set → v0.1.81 (2026-12-10)
+
+The owner's finalize pass had adopted ALL TEN decisions; this session
+executed Phase 1's five-item package (docs/specs/offline-1to1.md §3.2)
+through the merge law to the release.
+
+## What was built
+
+1. THE LOOP (internal/sync/loop.go): the shell's one cadence owner — the
+   boot round, the pull tick, the §8.3 backoff timer, the 2s after-write
+   debounce, and the wake channel (write/online/focus/manual/cadence).
+   main.go's 138-line inline syncLoop is deleted; the S18 harness's COPIED
+   loop retired with it — both the E2E stack and the /reboot stack run the
+   REAL Loop now (the 20s E2E cadence a config value).
+
+2. G9 (the after-write debounce): every Lane B write fires SetOnWrite →
+   loop.Wake(WakeWrite) → the 2s timer resets — a burst of edits is ONE
+   drain, ~2s after the LAST write.
+
+3. G10 + G11 (reconnect + focus): desktop-wake.js — a NEW generated file
+   on ALL SIX island pages — binds the WebView's own online + focus events
+   through the new SyncWake bridge binding. Online → a full round now;
+   focus → a full round throttled Go-side ≥30s. Wails v2.17 has no native
+   focus event (decision 128); the gateway pages carry no desktop JS —
+   the cadence belt covers them (RECON §35). The stale focus comments
+   (main.go + engine.go) are TRUE again.
+
+4. THE POLISH SET: OutboxSnapshot.mediaWaiting + SheetStatus.media —
+   pending uploads visible in the badge, the quiet line, and the sheet's
+   new "N image upload(s) waiting to send" line (EN/FA); SyncSheetNow is
+   a FULL round (G12 — the sheet's Retry/Restore refreshes the stale rows
+   behind a dead-op window); NextMediaDrainDelay + the round-tail
+   armBackoff (G13 — the backoff tick drains media and the media ladder
+   arms from its own verdicts); markAllSyncingPerSpec9 (G14 — §9
+   implemented honestly: the failed tracker legs re-run through their own
+   Retry pills FIRST, then the mark; the v0.1.21 deviation record
+   retired); the tray's "Sync now" (D-02) + the Settings Sync-section
+   cadence row ("Auto-sync every N minutes", 1–60, default 5 — persisted
+   to the sync.pull_every_minutes meta row; the loop's ticker re-arms
+   without a restart; NO sync hotkey).
+
+5. THE TEETH: loop_test.go (7 un-gated wake-path units) +
+   scenarios_m4_test.go (the env-gated REAL-chain battery, 6 arms) + the
+   probe arms (the S18 M4 phase with the harness's new /looplog route so
+   the throttle is named by the loop's own log; probe-media's visibility
+   arms; probe-settings' 12 cadence arms).
+
+## The two real finds
+
+- THE S21 DEAD-LETTER ARM caught the refactor dropping the ROUND's own
+  backoff arming (a full round that leaves work held must arm the ladder
+  — the old main.go round carried it; without it every wake/tick round
+  retried at cadence pace). Fixed; the probe green again.
+- THE HARNESS's CadenceRead seat was missing (the probe's M4 phase set
+  the cadence to 60 min but the harness's loop never re-armed its ticker
+  — the 20s E2E tick kept firing and defeated every 30s focus window).
+  Wired to the production shape in both stacks.
+
+## Verification
+
+- gofmt = the 34 legacy · go vet linux+windows PASS · go test -race ./...
+  16/16 packages.
+- The island gate --check OK: 76 files @ b6e32f80 (the pin UNMOVED — the
+  new desktop-wake.js is desktop-owned; hibana-source main verified
+  unmoved at the pin).
+- The sync-scenarios lane green (S13/S14/S18/S20/S21/S23/S25/S29 + the
+  M4 battery ×2) + the ten differential batteries 10/10.
+- The probes GREEN with 0 '--- SKIP:' lines: S10 89/89 · the S18 E2E
+  64/64 ×2 consecutive · S19 39/39 · S21 18/18 · S22 69/69 · S24 38/38 ·
+  S25 (with the G11 arms) · S27 25/25 · S28 165/165 (the 12 new arms).
+- The secrets scan PASS (the diff vs main + the tree).
+
+## Credentials used, not stored.
+
+## Status
+
+Done and verified (the release rides the merge law; see PROGRESS's M4 row).
+
 # Worklog M3 — Phase 0 of OFFLINE-1TO1: the offline boot + the lane table + the warts re-pin → v0.1.80 (2026-12-10)
 
 The owner's finalize pass adopted ALL TEN decisions (D-01–D-10) as recommended;
@@ -60,10 +138,36 @@ this session executed Phase 0's four-item package (docs/specs/offline-1to1.md
    autorelease cut v0.1.80-desktop (the tag lane + the artifacts + the
    /releases/latest confirm recorded in PROGRESS's M3 row).
 
+7. THE TAIL (the continuation round, same date — the release confirm + the
+   one flake closed): the tag v0.1.80-desktop CONFIRMED live (published
+   2026-12-09T23:43:17Z: hibana-amd64-installer.exe 11,043,542 B +
+   hibana-portable-0.1.80.zip 9,434,836 B + checksums.txt; every digest
+   re-checked against the release API's own — match; GET /releases/latest
+   answers v0.1.80-desktop). THE TAG LANE'S ONE FLAKE: its probe job's S10
+   gallery image arm failed ONCE (88/89 — evaluated SYNCHRONOUSLY one
+   millisecond after the grid's aria-busy flipped false: tiles=2 rendered,
+   the <img> bytes still in flight; the same-commit main run green → no
+   product regression, the bytes always arrived, the probe never waited) →
+   root-caused → the arm now waits for the bytes (the probe-completefacts
+   waitForFunction precedent verbatim, bounded 15 s, equally strict — a
+   broken image still fails) at `9c7d2ff` → the full-port lane GREEN there
+   (S10 89/89, 0 SKIP) → the tag-lane probe job RE-RUN GREEN at the same
+   196fe41 (gallery bytes PASS, 89/89, 0 SKIP) — the v0.1.80 code proven
+   green, the flake closed. The live web re-confirmed in the same round
+   (health ok prod schema 75; sw.js v474; `let undoTimer` + the __boot.catch
+   tap verified at the artifact level — the folder glyph rides the same v474
+   carrier, pinned by the source session's own sparks e2e arm). Both repos'
+   trees reset clean (the recycled sandbox had flipped every file mode +x);
+   local main fast-forwarded to the release head.
+
 ## Verification
 
 - go vet linux+windows PASS · gofmt = the 34 legacy · go test -race ./... 16/16
   at every milestone head.
+- The tail: the full-port lane at 9c7d2ff ALL GREEN (build + probe [the whole
+  battery: S10 89/89, 0 SKIP] + sync-scenarios + localnode + security) + the
+  v0.1.80 tag-lane probe job re-run green (89/89, 0 SKIP) + the release
+  artifacts' digests match the release API + the live web re-confirmed.
 - The island gate: 75 files @ b6e32f80 (the re-pin) — --check OK.
 - S10 89/89 (0 SKIP, ×2 at the new island) · S18 42/42 (0 SKIP, ×2) · S19
   39/39 · S21-air 18/18 · S22 69/69 · S24 38/38 — all at the new pin, the

@@ -355,6 +355,14 @@ func (s *trayState) showMenu(hwnd uintptr) {
 	}
 
 	appendMenu(mfString, cmdShow, "Open Hibana")
+	// M4/D-02 — THE TRAY SYNC NOW: grouped with Open Hibana above the
+	// separator (the menu's action pair — the pinned S28 shape below it
+	// untouched). Wired-only, like the theme/startup items; main.go's
+	// hook wakes the loop (WakeManual — a full round, unthrottled, the
+	// Sync button's exact ask without opening the window).
+	if s.cfg.OnSync != nil {
+		appendMenu(mfString, cmdSync, "Sync now")
+	}
 	appendMenu(mfSeparator, 0, "")
 
 	// THE THEME SUBMENU (S216 — v0.1.5): "Theme" → Light / Dark / Follow
@@ -435,6 +443,10 @@ func (s *trayState) showMenu(hwnd uintptr) {
 	switch commandAction(int32(cmd)) {
 	case actShow:
 		s.cfg.OnShow()
+	case actSync:
+		if s.cfg.OnSync != nil {
+			s.cfg.OnSync()
+		}
 	case actToggle:
 		s.cfg.OnToggle(!s.cfg.IsOn())
 	case actQuit:

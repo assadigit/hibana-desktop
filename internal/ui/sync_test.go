@@ -132,3 +132,82 @@ func TestSyncNowMapsRunnerVerdictsVerbatim(t *testing.T) {
 		}
 	}
 }
+
+// --- THE M4 WAKE + CADENCE BINDINGS (offline-1to1 Phase 1) ------------------
+
+// TestSyncWakeAllowList — the hostile-input law: only 'online' and 'focus'
+// cross; anything else is a rejected promise (the wake file's own catch
+// swallows it), and the not-wired verdict is honest.
+func TestSyncWakeAllowList(t *testing.T) {
+	a, _ := newBridge(t)
+	// Not wired: every kind resolves the honest not-wired error.
+	if err := a.SyncWake("online"); err == nil {
+		t.Fatal("SyncWake without the loop relay must reject")
+	}
+	var got []string
+	a.SetSyncWake(func(kind string) { got = append(got, kind) })
+	if err := a.SyncWake("online"); err != nil {
+		t.Fatalf("SyncWake(online): %v", err)
+	}
+	if err := a.SyncWake("focus"); err != nil {
+		t.Fatalf("SyncWake(focus): %v", err)
+	}
+	for _, hostile := range []string{"write", "manual", "cadence", "", "ONLINE", "focus ", "sync"} {
+		if err := a.SyncWake(hostile); err == nil {
+			t.Fatalf("SyncWake(%q) crossed the bridge — only online|focus are allowed", hostile)
+		}
+	}
+	if len(got) != 2 || got[0] != "online" || got[1] != "focus" {
+		t.Fatalf("the relay saw %v, want [online focus]", got)
+	}
+}
+
+// TestSyncCadenceRoundTrip — the settings row's three seats: the read paints
+// the input, the write persists the 1–60 gate's verdict, and the wake fires
+// only on a landed persist (a refused value never re-arms anything).
+func TestSyncCadenceRoundTrip(t *testing.T) {
+	a, _ := newBridge(t)
+	// Not wired: the honest default read + the not-wired write.
+	res, err := a.SyncCadence()
+	if err != nil || res.Minutes != hibanasync.DefaultCadenceMinutes || res.Message == "" {
+		t.Fatalf("SyncCadence not wired: %v %+v — want the default minutes + the honest note", err, res)
+	}
+	if got, _ := a.SetSyncCadence(7); got.OK || got.Message == "" {
+		t.Fatalf("SetSyncCadence without the persist hook resolved %+v — want the not-wired verdict", got)
+	}
+
+	var persisted []int
+	wakes := 0
+	a.SetCadenceAccess(
+		func() int {
+			if len(persisted) == 0 {
+				return hibanasync.DefaultCadenceMinutes
+			}
+			return persisted[len(persisted)-1]
+		},
+		func(minutes int) error { persisted = append(persisted, minutes); return nil },
+		func() { wakes++ },
+	)
+	// The 1–60 gate: every refusal resolves {ok:false} with the message,
+	// persists nothing, wakes nothing.
+	for _, bad := range []int{0, -1, 61, 600} {
+		got, _ := a.SetSyncCadence(bad)
+		if got.OK || got.Message == "" {
+			t.Fatalf("SetSyncCadence(%d) resolved %+v — want the 1–60 refusal", bad, got)
+		}
+	}
+	if len(persisted) != 0 || wakes != 0 {
+		t.Fatalf("a refused value persisted %v / woke %d time(s) — a refusal must touch nothing", persisted, wakes)
+	}
+	// A good write persists + wakes, and the read answers it back.
+	if got, _ := a.SetSyncCadence(15); !got.OK || got.Minutes != 15 {
+		t.Fatalf("SetSyncCadence(15) resolved %+v — want {ok, 15}", got)
+	}
+	if len(persisted) != 1 || persisted[0] != 15 || wakes != 1 {
+		t.Fatalf("the good write persisted %v and woke %d — want [15] + 1", persisted, wakes)
+	}
+	after, _ := a.SyncCadence()
+	if after.Minutes != 15 || after.Message != "" {
+		t.Fatalf("SyncCadence after the write: %+v — want the persisted 15, no note", after)
+	}
+}

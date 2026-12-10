@@ -147,6 +147,11 @@ const probe = {
   // ("" = the stored-or-anonymous round Go-side decides).
   testOutcome: { ok: true, code: 'verified', using: 'anonymous' },
   testCalls: [],
+  // M4 (offline-1to1 Phase 1, D-02) — the cadence row's mock state: the
+  // persisted minutes the SyncCadence read answers, and the outcome shape
+  // SetSyncCadence resolves (the Go binding's {ok, minutes, message}).
+  cadence: 5,
+
   // S28 — the Hotkeys section's mock state: the HotkeysState truth the
   // sheet paints ({registered, quickCapture, stickyNote, messages}), the
   // verdict SetHotkey/ResetHotkey resolve (ok | conflict | invalid |
@@ -177,6 +182,11 @@ const mockRuntimeJs = () => [
   '  ResetHotkey: function (action) { return fetch("/__probe/resethotkey", { method: "POST", body: JSON.stringify({ action: action }) }).then(function (r) { return r.json() }) },',
   '  TestHotkey: function (action) { return fetch("/__probe/testhotkey", { method: "POST", body: JSON.stringify({ action: action }) }).then(function (r) { return r.json() }) },',
   '  SyncNow: function () { return Promise.resolve({ ok: true, uploaded: 0, pulled: 0, projects: 1, boards: 1, at: new Date().toISOString() }) },',
+  // M4/D-02 — the cadence row's bindings (the same boundary the Wails
+  // runtime occupies): the read answers the persisted minutes; the write
+  // mirrors the Go verdict shapes (the 1-60 gate resolves {ok:false}).
+  '  SyncCadence: function () { return fetch("/__probe/cadence-state").then(function (r) { return r.json() }) },',
+  '  SetSyncCadence: function (minutes) { return fetch("/__probe/setcadence", { method: "POST", body: JSON.stringify({ minutes: minutes }) }).then(function (r) { return r.json() }) },',
   '  CheckForUpdates: function () { return window.__probeCheck() },',
   '  ApplyUpdate: function () { return Promise.resolve({ ok: false, message: \'probe: apply is not this round\\\'s leg\' }) },',
   '} } }',
@@ -268,6 +278,22 @@ const server = http.createServer((req, res) => {
     if (out.reject) send(200, 'application/json', JSON.stringify(out))
     else send(200, 'application/json', JSON.stringify(out))
     return
+  }
+  if (p === '/__probe/cadence-state') {
+    return send(200, 'application/json', JSON.stringify({ minutes: probe.cadence }))
+  }
+  if (p === '/__probe/setcadence' && req.method === 'POST') {
+    let raw = ''
+    req.on('data', (c) => (raw += c))
+    return req.on('end', () => {
+      const body = JSON.parse(raw || '{}')
+      const n = Math.trunc(Number(body.minutes))
+      if (!Number.isFinite(n) || n < 1 || n > 60) {
+        return send(200, 'application/json', JSON.stringify({ ok: false, message: 'Enter a number between 1 and 60.' }))
+      }
+      probe.cadence = n
+      return send(200, 'application/json', JSON.stringify({ ok: true, minutes: n }))
+    })
   }
   if (p === '/__probe/tokenstate') {
     return send(200, 'application/json', JSON.stringify(probe.token.set ? { set: true, hint: probe.token.hint } : { set: false }))
@@ -523,6 +549,53 @@ async function main() {
     check('Update now is hidden before an available verdict', sheet.updateNowHidden === true)
     check('the language segment carries the served active state (en)', sheet.langEnPressed === 'true' && sheet.langFaPressed === 'false')
     check('the theme segment carries the served active state (system)', sheet.themeSystemPressed === 'true' && sheet.themeLightPressed === 'false' && sheet.themeDarkPressed === 'false')
+
+    // ---- 2a. M4 (offline-1to1 Phase 1, D-02) — THE CADENCE ROW: the input
+    //      seeds from the persisted minutes, the body copy carries the live
+    //      number, a good change saves + paints the verdict line, and a
+    //      refused value never sticks (the input restores the persisted
+    //      truth — never a silent accept). ----
+    const cadRead = await page.evaluate(() => window.go.desktop.API.SyncCadence())
+    check('the cadence read answers the persisted default (5)', cadRead && cadRead.minutes === 5, JSON.stringify(cadRead))
+    const cadRow = await page.evaluate(() => {
+      const g = (id) => document.getElementById(id)
+      const input = g('db-settings-cadence-input')
+      const labelEl = g('db-settings-cadence-label')
+      return {
+        label: (labelEl || {}).textContent || '',
+        value: (input || {}).value,
+        min: (input || {}).min,
+        max: (input || {}).max,
+        type: (input || {}).type,
+        unit: (g('db-settings-cadence-unit') || {}).textContent || '',
+        body: (g('db-settings-sync-body') || {}).textContent || '',
+        inSyncSection: !!(labelEl && labelEl.closest('.db-settings-section') && labelEl.closest('.db-settings-section').querySelector('#db-settings-sync-heading')),
+        status: (g('db-settings-cadence-status') || {}).textContent || '',
+        errHidden: (g('db-settings-cadence-error') || {}).hidden,
+      }
+    })
+    check('the cadence row renders INSIDE the Sync section (label + input + unit)', cadRow.inSyncSection && cadRow.label === 'Auto-sync every' && cadRow.unit === 'minutes', JSON.stringify(cadRow))
+    check('the input is a 1-60 number seeded with the persisted 5', cadRow.type === 'number' && cadRow.min === '1' && cadRow.max === '60' && cadRow.value === '5', JSON.stringify(cadRow))
+    check('the Sync body copy carries the live minutes ("every 5 minutes")', /every 5 minutes/.test(cadRow.body), JSON.stringify(cadRow.body))
+    // A good change: 15 → the save verdict + the body repaint.
+    await page.fill('#db-settings-cadence-input', '15')
+    await page.evaluate(() => { document.getElementById('db-settings-cadence-input').dispatchEvent(new Event('change')) })
+    await page.waitForFunction(() => /boards sync every 15 minute/.test((document.getElementById('db-settings-cadence-status') || {}).textContent || ''), null, { timeout: 5000 })
+    check('a good change saves (the verdict line: "Saved — boards sync every 15 minute(s)")', true)
+    await page.waitForFunction(() => /every 15 minutes/.test((document.getElementById('db-settings-sync-body') || {}).textContent || ''), null, { timeout: 5000 })
+    check('the body copy repaints with the new cadence', true)
+    // A refused value: 0 → the local 1-60 gate, the error line, the restore.
+    await page.fill('#db-settings-cadence-input', '0')
+    await page.evaluate(() => { document.getElementById('db-settings-cadence-input').dispatchEvent(new Event('change')) })
+    await page.waitForFunction(() => !((document.getElementById('db-settings-cadence-error') || {}).hidden), null, { timeout: 5000 })
+    const cadRefused = await page.evaluate(() => ({
+      err: (document.getElementById('db-settings-cadence-error') || {}).textContent || '',
+      value: (document.getElementById('db-settings-cadence-input') || {}).value,
+    }))
+    check('a refused value shows the 1-60 error line', /between 1 and 60/.test(cadRefused.err), JSON.stringify(cadRefused))
+    check('the refused value never sticks (the input restores the persisted 15)', cadRefused.value === '15', JSON.stringify(cadRefused))
+    const cadRead2 = await page.evaluate(() => window.go.desktop.API.SyncCadence())
+    check('the persisted truth answers 15 (one row, one ticker, one truth)', cadRead2 && cadRead2.minutes === 15, JSON.stringify(cadRead2))
 
     await page.screenshot({ path: path.join(args.out, 'settings-sheet.png') })
 
@@ -1194,6 +1267,12 @@ async function main() {
         hotTest: (g('db-settings-hotkey-test-label-quick_capture') || {}).textContent || '',
         hotReset: (g('db-settings-hotkey-reset-label-sticky_note') || {}).textContent || '',
         hotChipDir: (g('db-settings-hotkey-combo-quick_capture') || {}).getAttribute('dir') || '',
+        // M4/D-02 — the cadence row's FA labels + the body copy (the value
+        // stays the persisted Latin number, dir=ltr).
+        cadLabel: (g('db-settings-cadence-label') || {}).textContent || '',
+        cadUnit: (g('db-settings-cadence-unit') || {}).textContent || '',
+        cadValue: (g('db-settings-cadence-input') || {}).value,
+        cadBody: (g('db-settings-sync-body') || {}).textContent || '',
         dir: document.documentElement.getAttribute('dir'),
         darkActive: (g('db-settings-theme-claude-dark') || {}).getAttribute('aria-pressed'),
         faActive: (g('db-settings-lang-fa') || {}).getAttribute('aria-pressed'),
@@ -1221,6 +1300,11 @@ async function main() {
       faSheet.hotHeading === 'کلیدهای میانبر' && faSheet.hotQuick === 'ثبت سریع' && faSheet.hotSticky === 'یادداشت چسبان جدید',
       JSON.stringify({ heading: faSheet.hotHeading, quick: faSheet.hotQuick, sticky: faSheet.hotSticky }))
     check('the FA Test/Reset labels paint (تست / بازنشانی)', faSheet.hotTest === 'تست' && faSheet.hotReset === 'بازنشانی', JSON.stringify({ test: faSheet.hotTest, reset: faSheet.hotReset }))
+    check('the FA cadence row paints the Persian labels (همگام‌سازی خودکار هر / دقیقه)',
+      faSheet.cadLabel === 'همگام‌سازی خودکار هر' && faSheet.cadUnit === 'دقیقه',
+      JSON.stringify({ label: faSheet.cadLabel, unit: faSheet.cadUnit }))
+    check('the FA cadence value stays the persisted Latin number (15, the one truth)', faSheet.cadValue === '15', JSON.stringify(faSheet.cadValue))
+    check('the FA Sync body copy carries the live minutes in Persian (هر 15 دقیقه — the {n} fills the Latin number, one truth)', /هر 15 دقیقه/.test(faSheet.cadBody), JSON.stringify(faSheet.cadBody))
     check('the FA chips stay the canonical Latin combos (dir=ltr)', faSheet.hotQuickChip === 'Ctrl+Alt+H' && faSheet.hotChipDir === 'ltr', JSON.stringify({ chip: faSheet.hotQuickChip, dir: faSheet.hotChipDir }))
     probe.hotkeyOutcome = { ok: true, combo: 'Ctrl+Shift+H' }
     await page.click('#db-settings-hotkey-combo-sticky_note')

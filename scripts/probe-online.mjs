@@ -406,10 +406,17 @@ async function stagePages(ctx) {
   const galTiles = await gal.locator('#gallery-grid figure.shot[data-shot]').count()
   check('probe-online:gallery: loads (the fixture screenshot tile renders)', galTiles >= 1, `tiles=${galTiles}`)
   // Primary action (a READ): the image actually loads through the gateway.
-  const imgOk = await gal.evaluate(() => {
+  // Wait for the bytes, not just the element (the probe-completefacts
+  // precedent): aria-busy=false fires when the LIST renders, while the
+  // <img> bytes are still in flight through the gateway chain — the
+  // v0.1.80 tag lane lost that race exactly once (88/89: tiles rendered,
+  // image still downloading, same-commit main run green). The bounded wait
+  // keeps the assertion equally strict — the bytes MUST decode within the
+  // lane's own 15s budget — while granting the gateway its real transfer time.
+  const imgOk = await gal.waitForFunction(() => {
     const i = document.querySelector('#gallery-grid img')
     return !!(i && i.complete && i.naturalWidth > 0)
-  })
+  }, undefined, { timeout: 15000 }).then(() => true).catch(() => false)
   check('probe-online:gallery: the image bytes load (naturalWidth > 0)', imgOk)
   await gal.close()
 
