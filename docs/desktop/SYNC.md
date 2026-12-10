@@ -387,3 +387,29 @@ passthrough (G8: every Lane B arm — the q arm included — declines until
 the first pull lands); the htmx fragment riders (G9: web surfaces ride
 Lane C, with the recorded owned exceptions). The S10 stageDeadSession
 flake's belt-widening shipped with this round (RECON §35.7, closed).
+
+### M6's note — the gateway-page tier (offline-1to1 Phase 3 Tier 1)
+
+The tier's offline story is READS-ONLY on the sync side: NO new tables, NO
+new scopes, NO pull/drain changes — the two families the tier owns
+(GET /api/ov-tasks + the archive shelf fragment pair) read the tables the
+board pull already lands (dev_tasks + projects + categories + tags). The
+one WRITE is an existing op (S17's unarchive — the outbox row is unchanged;
+M6 owns the RESPONSE shape for its htmx shelf=1 arm).
+
+The owned set this round: GET /api/ov-tasks (both arms, the JSON + the
+fragment — the 4-status allowlist + the 400 invalid_status + the COALESCE
+order + the 200 cap, byte-exact against the localnode EN/FA); the
+archived=1 htmx fragment (the S24 spark-fragment exception's twin — the
+list's OTHER fragments stay Lane C); the unarchive shelf=1 htmx re-render
+(the remaining parked rows in the web's own updated_at DESC order). The
+two bundled pages (tasks.html + archive.html) joined the island at the
+SAME pin — the checksums moved 76 → 78 with zero re-pin, the only
+sync-relevant fact of the embed round.
+
+The deferred calls the tier recorded (decisions 132/133, RECON §37.1): the
+projects-list PAGE (its fragment family needs backlog_docs + hurdles —
+mirror additions that belong to a real scope round, not a thin tier) and
+the notifications PAGE (its aggregate needs the client-tasks table — the
+Tier-3 clients round). The notifications READ stays the S15 chrome cache
+(row 267) — the last-known list, never failing, never fabricating.

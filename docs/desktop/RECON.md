@@ -2846,3 +2846,109 @@ ride Lane C by the S15/S19/S22/S20 law (fragments are web surfaces) — the
 recorded exceptions: the SPARK shelf fragment (S24, the bundled sparks
 page's own surface) and the notes' attach/delete arms (S22's recorded
 grammar); the desktop pages never send the unowned ones.
+
+§37. The M6 gateway-page tier facts (offline-1to1 Phase 3 Tier 1 — the two thin embeds, the fragment lanes, the tier's calls)
+Recorded 2026-12-10, session M6. Sources: docs/specs/offline-1to1.md §3.3 +
+the audit's G5 rows 19/23 + G19; the PARITY rows 19/21/23/268/271/283 carry
+the per-row records.
+
+§37.1 THE TWO EMBEDS (the honest cost call the session made)
+The tier's page-level evaluation ran BEFORE any code (the prompt's own ask):
+projects.html (11.6KB) is the app's biggest aggregate surface — its
+listFragment family spans five view renderers (cards/list/kanban/sticky/
+grid), the overview donut + the glance rail + the per-row signals/progress
+strips, and its queries read backlog_docs + hurdles — tables THE MIRROR
+DOES NOT CARRY (a real mirror + sync-scope addition, the watch-out (b)
+case: the chrome outweighs the Tier-1 value). DEFERRED — decision 132: the
+READ (GET /api/projects, all JSON arms) is offline since S15+M5; the page
+follows the ladder (Tier-2's dashboard shares its donut/overview reads; the
+tier re-evaluation rides that round).
+notifications.html's fragment family needs the notifications aggregate over
+tasks (the CLIENT-tasks table — not mirrored) + sadhana_tasks + projects —
+DEFERRED with the page to the Tier-3 clients round — decision 133: the
+chrome CACHE (row 267, S15: the last-known JSON list, captured on login +
+every round, byte-equal, never failing) IS the Tier-1 answer for the READ;
+the web app has NO mark-read/mute write arms (the route is read-only, zero
+server-side state — nothing to port, nothing to defer beyond the page).
+THE TWO THAT SHIPPED: tasks.html (82 lines) + archive.html (69 lines) —
+static htmx shells whose ENTIRE data surface is one fragment each
+(GET /api/ov-tasks?status=… + GET /api/projects?archived=1 — both over
+already-mirrored families), the S24 sparks shape exactly (the strip/insert
+op sets in sync-island.mjs: htmx KEPT as the page's own transport, the 19
+shared sheets collapsed into the ONE bundle link, the desktop-owned chain
+before htmx, the login gate + floater, the Kanban back link; the verifyDist
+gates + the 78-file checksums at the SAME pin b6e32f80 — no re-pin, the
+pages were already on the web as-is).
+
+§37.2 THE LANE B OWNERSHIP (the fall-through law held)
+GET /api/ov-tasks: BOTH arms owned on a warm mirror (the JSON {status,tasks}
++ the etag-wrapped fragment); the 400 invalid_status arm is owned warm too
+(the M5 shape-blind gate — the allowlist is static); a cold mirror keeps the
+G8 passthrough. The route's two .catch fallback queries (the 0061/0062
+D1-migration-era belts: a D1 without dev_tasks.updated_at, then one without
+the categories table) are NEVER the mirror's arms (the v5+ schema has always
+carried both) — recorded so a future re-port does not "helpfully" add them.
+The ARCHIVE family: the archived=1 htmx FRAGMENT claimed under the S24
+spark-shelf exception's exact shape (ONLY archived=1; archived=0, stale=1,
+status=N and every other list fragment stay Lane C — the M6 battery's
+fall-through gates pin the declines at the registry level), and the Restore
+button's shelf=1 arm (HX-Request + shelf=1) claimed for the unarchive WRITE
+— S17's owned write unchanged, this round owns the RESPONSE (the
+re-rendered shelf over the remaining parked rows in the web's own
+updated_at DESC order — a DIFFERENT order than the shelf GET's
+status/sort_order/updated_at grammar; both byte-exact vs the localnode in
+the battery). The web's OTHER unarchive htmx arm (the toast, no shelf=1)
+stays Lane C — the project page's surface; verified: the project page's
+unarchive is a PLAIN fetch (project-page.js:479), so the shelf arm is
+exclusively the archive page's.
+
+§37.3 THE projectHueVar NON-WART (the battery's own catch)
+tasks.ts's rows carry projectHueVar(t.project_id) — a first read of
+helpers.ts:512 saw `var(--${PROJECT_HUE_TOKENS % PROJECT_HUE_TOKENS.length]})`
+(an array % its length → NaN for every id) and the port shipped `var(--NaN)`
+with a RECON-wart note. THE DIFFERENTIAL BATTERY CAUGHT IT IN THE FIRST RUN:
+the server renders REAL tokens (ident-moss, ident-rose, …) — the od -c dump
+showed the true expression `PROJECT_HUE_TOKENS[h % PROJECT_HUE_TOKENS.length]`
+(the `[h` had been swallowed by a terminal-render misread). The port now
+carries the REAL function (the 12 tokens, h*31+charCodeAt over the ASCII
+id, >>> 0 as uint32 wrap, % 12). Recorded for the discipline: the byte-exact
+battery is the arbiter — a "wart" claim without a diff against the real
+server is a guess, and this one was wrong. (The false note never reached a
+commit message or PARITY.)
+
+§37.4 THE FINDS (the session's own defects, root-caused + fixed)
+(a) THE LANEA ASSERT CRASH: the embed commit's python edit ran three file
+edits with asserts; the laneA.go dispatch edit's anchor was written with
+SPACES against a TAB-formatted file — the assert threw BEFORE the write, so
+the /tasks + /archive dispatch never landed while the authinject middlewares
+DID (the same batch). The M6 probe's FIRST run caught it (the pages served
+the LIVE WEB documents through Lane D — no gate, no back link) and the root
+cause fell straight out of the diag dump. Re-applied with tab-exact anchors;
+TestIslandPathsRedirectBack extended to walk all THIRTEEN doc routes.
+(b) THE BLANKET-GOFORMAT CHURN (twice): `gofmt -w internal/localapi/` and
+later `gofmt -w internal/loopback/...` reformatted LEGACY files (the
+34-baseline set: sadhana_write.go, difftest_todo_test.go, then
+loopback_test.go) — the standing rule is "gofmt BEFORE commit [tabs; never
+the 34 legacy files]". Both restored byte-exact in follow-up commits; the
+gofmt -l baseline is back to exactly 34 and re-verified; the lesson is
+recorded here so no future round reformat-reverts a legacy file into a diff
+bomb (the format noise is review-hostile and the rule exists for exactly
+this).
+(c) THE HARNESS SEATS: the m6 harness first ran SetLanguage OFFLINE and got
+the pre-M5 honest refusal — the local-first arm needs the persist/clear
+seats (main.go's SetLangPersist wiring) which the s24 harness never needed
+(its FA pass runs online). The harness now wires the seats exactly like
+main.go; the probe's FA pass asserts the M5 override law (§36.3/36.4): the
+STAMP + the client-i18n surfaces flip NOW, the FRAGMENT words keep the
+me-cache language until a round refreshes it — the recorded standing
+behavior, carried to the new pages.
+
+§37.5 THE PROBE'S OWN LAWS (carried + one new)
+The S24 polling laws (§26.8) carried verbatim (the atomic evaluate, the
+evalRetry destroyed-context law). NEW: the end-of-run revive law — the S10
+battery's own rule (never leave the localnode dead on a shared lane) now
+binds the tier probe too (its FA pass kills the server; the probe revives
+before exit — the first probe draft forgot, and the harness's own end-of-run
+check failed twice before the revive arm landed). The probe's FA arms
+assert the STAMP + the client words (dir=rtl + lang=fa + the translated
+back link / the page's own h1), NEVER the fragment words — the §36.3 law.
