@@ -22,28 +22,35 @@
 //     the live server — the server's own 404/405 is correct by construction);
 //   - the kanban reads are owned only when the mirror is WARM (the account
 //     known + a pull landed — the cold-start passthrough keeps first-run
-//     behavior identical to today's live reads);
-//   - the list's htmx arm (HX-Request) and its search arm (q=) are NOT
-//     owned: fragments and FTS search are web-page surfaces, not bundled
-//     page surfaces — they ride Lane C and degrade to the page's own offline
-//     state (spec §9.2's fall-through rule);
+//     behavior identical to today's live reads); since M5 the list's VALID-q
+//     search arm rides the SAME warm gate (G3/D-03): a warm mirror answers
+//     the search over its own rows with the web's semantics (the mirrored
+//     projects_fts + the spark LIKE arms), a cold one keeps the passthrough
+//     (G8 — offline the request degrades to the honest 503, never a
+//     fabricated empty); an INVALID q still fails the server's whole-query
+//     parse → the DEFAULT arm, which serveProjectsList owns the same as
+//     before;
+//   - the list's htmx arm (HX-Request) is NOT owned: fragments are
+//     web-page surfaces, not bundled page surfaces — they ride Lane C and
+//     degrade to the page's own offline state (spec §9.2's fall-through
+//     rule; the SPARK fragment is the S24 exception, owned by sparks.go);
 //   - the chrome trio is owned exactly when a cached copy exists (the
 //     sync round's refresh keeps it current; offline it serves the last
 //     known — never failing, spec §6.3).
 package localapi
 
 import (
-	"net/http"
-	"strings"
+        "net/http"
+        "strings"
 
-	"hibana/desktop/internal/store"
+        "hibana/desktop/internal/store"
 )
 
 // Registry implements router.LocalAPI — the one Lane B lookup both dispatch
 // points consult.
 type Registry struct {
-	store   *store.Store
-	onWrite func() // the outbox-changed hook (SetOnWrite — the shell wires the hibana:outbox event)
+        store   *store.Store
+        onWrite func() // the outbox-changed hook (SetOnWrite — the shell wires the hibana:outbox event)
 }
 
 // New builds the Lane B registry over the mirror.
@@ -54,103 +61,102 @@ func New(s *store.Store) *Registry { return &Registry{store: s} }
 // request-shaped: the list's htmx/search arms and the mirror's warm state
 // decide it (see the package comment).
 func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
-	if reg == nil || reg.store == nil || r.URL == nil {
-		return nil, false
-	}
-	path := r.URL.Path
-	// THE FALL-THROUGH LAW (S24's find): a declining arm (nil,false) is NOT
-	// a final answer — the chain below gets its turn. The old switch
-	// returned lookupList's decline directly, so GET /api/projects's htmx
-	// arm could never reach the later families (the S24 spark shelf was
-	// unreachable and rode Lane C — the live server answered with its own
-	// lagged state). Every case now returns only when it OWNS.
-	if path == "/api/projects" && r.Method == http.MethodGet {
-		if h, ok := reg.lookupList(r); ok {
-			return h, true
-		}
-	}
-	if h, ok := reg.lookupChrome(r, chromeNames[path]); ok && isChromePath(path) && r.Method == http.MethodGet {
-		return h, true
-	}
-	if strings.HasPrefix(path, "/api/projects/") && strings.HasSuffix(path, "/devboard") && r.Method == http.MethodGet {
-		id := strings.TrimPrefix(strings.TrimSuffix(path, "/devboard"), "/api/projects/")
-		if id != "" && !strings.Contains(id, "/") {
-			if h, ok := reg.lookupBoard(r, id); ok {
-				return h, true
-			}
-		}
-	}
-	if h, ok := reg.lookupWrites(r, path); ok {
-		return h, true
-	}
-	if h, ok := reg.lookupSadhana(r, path); ok {
-		return h, true // the S19 To-do reads (board JSON, archive JSON, focus, rename)
-	}
-	if h, ok := reg.lookupSadhanaWrites(r, path); ok {
-		return h, true // the S20 To-do writes + the edit/updates fragments
-	}
-	if h, ok := reg.lookupQuickNotes(r, path); ok {
-		return h, true // the S22 quick-notes reads (list JSON, archive/attach fragments)
-	}
-	if h, ok := reg.lookupQuickNotesWrites(r, path); ok {
-		return h, true // the S22 quick-notes writes (the note/list lifecycle + items)
-	}
-	if h, ok := reg.lookupVault(r, path); ok {
-		return h, true // the S23 vault reads (bootstrap, cards, the note, export.md)
-	}
-	if h, ok := reg.lookupVaultWrites(r, path); ok {
-		return h, true // the S23 vault writes (the note/folder lifecycle + the imports)
-	}
-	if h, ok := reg.lookupSparks(r, path); ok {
-		return h, true // the S24 ideas reads (the spark shelf fragment + folders + dup-check + the spark detail)
-	}
-	if h, ok := reg.lookupSparksWrites(r, path); ok {
-		return h, true // the S24 spark-folder writes (the folder lifecycle + the banner row)
-	}
-	if h, ok := reg.lookupMediaLane(r, path); ok {
-		return h, true // the S25 media lane (the banner PUT + the screenshot POST + the two file GETs)
-	}
-	return reg.lookupRest(r, path)
+        if reg == nil || reg.store == nil || r.URL == nil {
+                return nil, false
+        }
+        path := r.URL.Path
+        // THE FALL-THROUGH LAW (S24's find): a declining arm (nil,false) is NOT
+        // a final answer — the chain below gets its turn. The old switch
+        // returned lookupList's decline directly, so GET /api/projects's htmx
+        // arm could never reach the later families (the S24 spark shelf was
+        // unreachable and rode Lane C — the live server answered with its own
+        // lagged state). Every case now returns only when it OWNS.
+        if path == "/api/projects" && r.Method == http.MethodGet {
+                if h, ok := reg.lookupList(r); ok {
+                        return h, true
+                }
+        }
+        if h, ok := reg.lookupChrome(r, chromeNames[path]); ok && isChromePath(path) && r.Method == http.MethodGet {
+                return h, true
+        }
+        if strings.HasPrefix(path, "/api/projects/") && strings.HasSuffix(path, "/devboard") && r.Method == http.MethodGet {
+                id := strings.TrimPrefix(strings.TrimSuffix(path, "/devboard"), "/api/projects/")
+                if id != "" && !strings.Contains(id, "/") {
+                        if h, ok := reg.lookupBoard(r, id); ok {
+                                return h, true
+                        }
+                }
+        }
+        if h, ok := reg.lookupWrites(r, path); ok {
+                return h, true
+        }
+        if h, ok := reg.lookupSadhana(r, path); ok {
+                return h, true // the S19 To-do reads (board JSON, archive JSON, focus, rename)
+        }
+        if h, ok := reg.lookupSadhanaWrites(r, path); ok {
+                return h, true // the S20 To-do writes + the edit/updates fragments
+        }
+        if h, ok := reg.lookupQuickNotes(r, path); ok {
+                return h, true // the S22 quick-notes reads (list JSON, archive/attach fragments)
+        }
+        if h, ok := reg.lookupQuickNotesWrites(r, path); ok {
+                return h, true // the S22 quick-notes writes (the note/list lifecycle + items)
+        }
+        if h, ok := reg.lookupVault(r, path); ok {
+                return h, true // the S23 vault reads (bootstrap, cards, the note, export.md)
+        }
+        if h, ok := reg.lookupVaultWrites(r, path); ok {
+                return h, true // the S23 vault writes (the note/folder lifecycle + the imports)
+        }
+        if h, ok := reg.lookupSparks(r, path); ok {
+                return h, true // the S24 ideas reads (the spark shelf fragment + folders + dup-check + the spark detail)
+        }
+        if h, ok := reg.lookupSparksWrites(r, path); ok {
+                return h, true // the S24 spark-folder writes (the folder lifecycle + the banner row)
+        }
+        if h, ok := reg.lookupMediaLane(r, path); ok {
+                return h, true // the S25 media lane (the banner PUT + the screenshot POST + the two file GETs)
+        }
+        return reg.lookupRest(r, path)
 }
 
 // isChromePath answers whether path is one of the three chrome endpoints.
 func isChromePath(path string) bool {
-	return path == "/api/nav" || path == "/api/auth/me" || path == "/api/notifications"
+        return path == "/api/nav" || path == "/api/auth/me" || path == "/api/notifications"
 }
 
-// lookupList owns GET /api/projects only for the JSON arm of a warm mirror.
+// lookupList owns GET /api/projects for the JSON arms of a warm mirror —
+// the DEFAULT arm, the whole-parse-failure (INVALID q) arm, and (since M5,
+// G3/D-03) the VALID-q search arm. The search conds live inside
+// serveProjectsList beside the rest of the route's grammar; the parse rides
+// there too, so this gate stays shape-blind: warm owns, cold passes through
+// (G8 — the first-run behavior stays the live server's own).
 func (reg *Registry) lookupList(r *http.Request) (http.Handler, bool) {
-	if r.Header.Get("HX-Request") != "" {
-		return nil, false // the htmx fragment arm is a web-page surface (Lane C)
-	}
-	// The q arm rides the PARSE, not the raw param: a VALID q (≤200 chars)
-	// is the search arm (FTS / spark LIKE — online); an INVALID one fails
-	// the server's whole-query parse, which serves the DEFAULT arm — owned.
-	if p := parseListParams(r.URL.Query()); p.ok && p.q != "" {
-		return nil, false
-	}
-	if !reg.store.MirrorWarm(r.Context()) {
-		return nil, false // cold mirror — the live server is the only honest source
-	}
-	return http.HandlerFunc(reg.serveProjectsList), true
+        if r.Header.Get("HX-Request") != "" {
+                return nil, false // the htmx fragment arm is a web-page surface (Lane C)
+        }
+        if !reg.store.MirrorWarm(r.Context()) {
+                return nil, false // cold mirror — the live server is the only honest source
+        }
+        return http.HandlerFunc(reg.serveProjectsList), true
 }
 
 // lookupBoard owns GET /api/projects/:id/devboard on a warm mirror.
 func (reg *Registry) lookupBoard(r *http.Request, projectID string) (http.Handler, bool) {
-	if !reg.store.MirrorWarm(r.Context()) {
-		return nil, false
-	}
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		reg.serveDevboard(w, r, projectID)
-	}), true
+        if !reg.store.MirrorWarm(r.Context()) {
+                return nil, false
+        }
+        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+                reg.serveDevboard(w, r, projectID)
+        }), true
 }
 
 // lookupChrome owns a chrome endpoint exactly when a cached copy exists.
 func (reg *Registry) lookupChrome(r *http.Request, name string) (http.Handler, bool) {
-	if _, ok, err := reg.store.GetChrome(r.Context(), name); err != nil || !ok {
-		return nil, false
-	}
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		reg.serveChrome(w, r, name)
-	}), true
+        if _, ok, err := reg.store.GetChrome(r.Context(), name); err != nil || !ok {
+                return nil, false
+        }
+        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+                reg.serveChrome(w, r, name)
+        }), true
 }
