@@ -655,7 +655,11 @@ func TestS18AirplaneE2E(t *testing.T) {
 		},
 		OnAuthLost:     func(reason string) { hub.emit("hibana:auth-required", reason) },
 		OnOutboxChange: func() { hub.emit("hibana:outbox", nil) },
-		Logf:           loopLogf,
+		// M5: the clean-round hook — the deferred language PATCH ships after a
+		// clean pull phase, before the chrome refresh (the same round's me
+		// capture carries the new value).
+		OnServerReachable: func() { bridge.FlushPendingLanguage() },
+		Logf:              loopLogf,
 	})
 	go loop.Run(syncCtx)
 	reg.SetOnWrite(func() {
@@ -684,6 +688,13 @@ func TestS18AirplaneE2E(t *testing.T) {
 	)
 	bridge.SetSyncEngine(engine)
 	bridge.SetLocalAPI(reg)
+	// M5 (G4/D-04): the language override's seats — main.go piece for piece
+	// (the pending meta row + the clear; the loop's clean-round flush hook
+	// rides the LoopConfig below).
+	bridge.SetLangPersist(
+		func(lang string) error { return mirror.SetMeta(ctx0, ui.LangPendingMetaKey, lang) },
+		func() error { return mirror.DeleteMeta(ctx0, ui.LangPendingMetaKey) },
+	)
 	bridge.SetSyncRun(func(ctx context.Context, emit hibanasync.Emit) (hibanasync.RoundOutcome, error) {
 		out, err := engine.SyncRound(ctx, emit)
 		t.Logf("[s18round] manual round at %s: code=%s uploaded=%d pulled=%d projects=%d boards=%d msg=%q", time.Now().Format("15:04:05.000"), out.Code, out.Uploaded, out.Pulled, out.Projects, out.Boards, out.Message)
@@ -817,6 +828,17 @@ func TestS18AirplaneE2E(t *testing.T) {
 			loopLogLines = nil
 			loopLogMu.Unlock()
 			w.Write([]byte("reset"))
+		case "/lang-state":
+			// M5: the language override's observable — the pending meta row
+			// + the effective preference (the stamp's own input).
+			v, ok, _ := mirror.GetMeta(r.Context(), ui.LangPendingMetaKey)
+			out, _ := json.Marshal(map[string]any{
+				"pending": ok && v != "",
+				"lang":    v,
+				"pref":    bridge.LanguagePref(),
+			})
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write(out)
 		case "/kill-sessions":
 			db, err := sql.Open("sqlite", lnState.DbPath+"?_pragma=busy_timeout(5000)")
 			if err != nil {
@@ -876,6 +898,18 @@ func TestS18AirplaneE2E(t *testing.T) {
 			bridge2 := ui.New(client2, "s18-e2e", "s18-test-ref")
 			bridge2.SetSessionStore(fs2)
 			bridge2.SetAuthed(me, live)
+			// M5: the fresh process's boot reads the pending row exactly like
+			// main.go (an offline flip that never shipped survives the reboot —
+			// the stamp answers it before any network proves anything), then the
+			// seats ride over the same mirror row.
+			if v, ok, err := mirror.GetMeta(r.Context(), ui.LangPendingMetaKey); err == nil && ok && v != "" {
+				bridge2.SetLangSeed(ui.NormalizeLanguage(v))
+				t.Logf("[reboot] a language change is still waiting to sync (%s)", ui.NormalizeLanguage(v))
+			}
+			bridge2.SetLangPersist(
+				func(lang string) error { return mirror.SetMeta(ctx0, ui.LangPendingMetaKey, lang) },
+				func() error { return mirror.DeleteMeta(ctx0, ui.LangPendingMetaKey) },
+			)
 			bridge2.SetSyncEngine(engine2)
 			bridge2.SetLocalAPI(reg)
 			bridge2.SetSyncRun(func(ctx context.Context, emit hibanasync.Emit) (hibanasync.RoundOutcome, error) {
@@ -911,7 +945,9 @@ func TestS18AirplaneE2E(t *testing.T) {
 				},
 				OnAuthLost:     func(reason string) { hub.emit("hibana:auth-required", reason) },
 				OnOutboxChange: func() { hub.emit("hibana:outbox", nil) },
-				Logf:           func(f string, args ...any) { t.Logf("[reboot-loop] "+f, args...) },
+				// M5: the fresh process's flush seat — the same main.go wiring.
+				OnServerReachable: func() { bridge2.FlushPendingLanguage() },
+				Logf:              func(f string, args ...any) { t.Logf("[reboot-loop] "+f, args...) },
 			})
 			syncCtx2, cancel2 := context.WithCancel(ctx0)
 			t.Cleanup(cancel2)

@@ -1544,6 +1544,10 @@ const HTML_SETTINGS_OPS = [
             <button type="button" class="db-settings-seg-btn" id="db-settings-lang-fa" data-seg-lang="fa" aria-pressed="false">فارسی</button>
           </div>
         </div>
+        <!-- M5 (G4/D-04): the standing "will sync" note — painted at sheet
+             open from the Go LanguagePending read (the meta row's own truth)
+             and cleared live by the flush's hibana:lang {synced:true} emit. -->
+        <p class="small muted" id="db-settings-lang-pending" hidden></p>
         <p id="db-settings-lang-error" class="error" role="alert" hidden></p>
         <div class="db-settings-row">
           <span class="db-settings-row-label" id="db-settings-theme-label">Theme</span>
@@ -6599,6 +6603,7 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
       hotkeysReport: 'A shortcut could not be registered:',
       langUnreachable: "Couldn't reach hibana.ir — the language is unchanged.",
       langSession: 'Your session expired — sign in again.',
+      langPending: 'Applied on this computer — it will sync to hibana.ir when the connection returns.',
       done: 'Done'
     },
     fa: {
@@ -6681,6 +6686,7 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
       hotkeysReport: 'یک میانبر ثبت نشد:',
       langUnreachable: 'اتصال به hibana.ir برقرار نشد — زبان تغییر نکرد.',
       langSession: 'نشست شما منقضی شده — دوباره وارد شوید.',
+      langPending: 'این تغییر روی همین رایانه اعمال شد — با بازگشت اتصال، در hibana.ir همگام می‌شود.',
       done: 'انجام شد'
     }
   }
@@ -6762,6 +6768,7 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
       inviteStatus: document.getElementById('db-settings-invite-status'),
       inviteError: document.getElementById('db-settings-invite-error'),
       langError: document.getElementById('db-settings-lang-error'),
+      langPending: document.getElementById('db-settings-lang-pending'),
       langEn: document.getElementById('db-settings-lang-en'),
       langFa: document.getElementById('db-settings-lang-fa'),
       themeLight: document.getElementById('db-settings-theme-light'),
@@ -6989,6 +6996,27 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
       if (els.langError) { els.langError.textContent = msg; els.langError.hidden = false }
     }
     function hideLangError() { if (els.langError) els.langError.hidden = true }
+
+    // M5 (G4/D-04) — the standing "will sync" note: an offline flip applied
+    // locally and the server write is still owed. paintLangPendingState asks
+    // the Go side (LanguagePending — the ui.language_pending meta row's own
+    // truth) so the note is a FACT, never an inference from the live attrs.
+    function showLangPending(msg) {
+      if (!els.langPending) return
+      els.langPending.textContent = msg || t('langPending')
+      els.langPending.hidden = false
+    }
+    function hideLangPending() { if (els.langPending) els.langPending.hidden = true }
+    function paintLangPendingState() {
+      var pending = resolveBoundMethod('LanguagePending')
+      if (!pending) { hideLangPending(); return }
+      try {
+        Promise.resolve(pending()).then(function (p) {
+          if (p && p.pending && (p.lang === 'en' || p.lang === 'fa')) showLangPending()
+          else hideLangPending()
+        }, function () { hideLangPending() })
+      } catch (e) { hideLangPending() }
+    }
 
     // ---- THE DELEGATION (the plan §1.3): this sheet closes FIRST, then the
     //      proven toolbar button's own click handler opens its modal — the
@@ -7367,14 +7395,18 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
       setSeg(els.themeSystem, cur === 'system')
     }
 
-    // THE LANGUAGE FLIP (the plan §2.3 — the round's one new capability):
-    // on {ok:true} the chrome flips LIVE for immediate feedback (html[lang]/
+    // THE LANGUAGE FLIP (the plan §2.3; M5/G4 made it local-first): on
+    // {ok:true} the chrome flips LIVE for immediate feedback (html[lang]/
     // [dir], then hibanaI18n.apply() re-reads the Go-side un-staled
     // __hibanaMe, lazy-loads the FA dict, injects Vazir, and sweeps
     // [data-i18n]), the sheet closes, and the ~700ms reload re-renders the
     // BOARD in the new language (i18n.js's dynamic-markup law — a live-only
-    // flip would leave the rendered board behind). On failure the control
-    // STAYS PUT (the server never moved) and the line says why.
+    // flip would leave the rendered board behind). M5: {ok:true,
+    // applied:'local', pending:true} is the OFFLINE flip — the same live
+    // flip + reload (the local override feeds the serve-time stamp, so the
+    // re-booted document paints the new language at the FIRST frame), plus
+    // the honest will-sync note. On a genuine failure the control STAYS PUT
+    // (the server never moved, nothing applied) and the line says why.
     function onLangDone(res, next) {
       langFlipping = false
       if (res && res.ok) {
@@ -7384,6 +7416,8 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
         if (window.hibanaI18n && typeof window.hibanaI18n.apply === 'function') {
           try { window.hibanaI18n.apply() } catch (e) {}
         }
+        if (res.pending) showLangPending()
+        else hideLangPending()
         paintLangSeg()
         if (dlg.open) dlg.close() // the reload lands on the board, not a modal
         setTimeout(function () { location.reload() }, 700)
@@ -7697,10 +7731,17 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
       })
       window.runtime.EventsOn('hibana:lang', function (payload) {
         var l = payload
-        if (l && typeof l === 'object') l = l.lang || ''
+        var pend = false
+        var synced = false
+        if (l && typeof l === 'object') { pend = l.pending === true; synced = l.synced === true; l = l.lang || '' }
         if (l !== 'en' && l !== 'fa') return
         document.documentElement.setAttribute('data-desktop-lang', l)
         paintLangSeg()
+        // M5: the local flip's own emit (pending) paints the standing note;
+        // the deferred PATCH's flush emit (synced) clears it live — the
+        // sheet (open or closed) agrees with the meta row either way.
+        if (pend) showLangPending()
+        else if (synced) hideLangPending()
       })
       window.runtime.EventsOn('hibana:update-available', function (payload) {
         if (!payload || typeof payload !== 'object') return
@@ -7714,6 +7755,7 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
       localize()
       paintUpdateStatus()
       paintLangSeg()
+      paintLangPendingState()
       paintThemeSeg()
       paintFocusSeg()
       paintHotkeys()
@@ -9518,6 +9560,8 @@ function verifyDist(outDir, fileMap, src) {
     'id="db-settings-update-heading"', 'id="db-settings-version"', 'id="db-settings-update-status"', 'id="db-settings-check"',
     'id="db-settings-account-heading"', 'id="db-settings-account"', 'id="db-settings-signout"', 'data-i18n="nav.signout"',
     'id="db-settings-appearance-heading"', 'id="db-settings-lang-seg"', 'data-seg-lang="en"', 'data-seg-lang="fa"',
+    // M5 (offline-1to1 Phase 2, G4/D-04): the standing will-sync note element.
+    'id="db-settings-lang-pending"',
     'id="db-settings-theme-seg"', 'data-seg-theme="light"', 'data-seg-theme="claude-dark"', 'data-seg-theme="system"',
     'id="db-settings-done"', 'id="db-settings-x"', 'css/desktop-settings.css',
     'id="db-settings-token-input"', 'type="password"', 'id="db-settings-token-save"', 'id="db-settings-token-clear"',
@@ -9549,6 +9593,14 @@ function verifyDist(outDir, fileMap, src) {
   }
   const settingsJs = fileMap['js/desktop-settings.js'] || ''
   if (!settingsJs.includes("resolveBoundMethod('SetLanguage')")) problems.push("js/desktop-settings.js: the language segmented control must resolve the Go SetLanguage binding at CLICK time (the round's one new capability)")
+  // M5 (G4/D-04): the local-first round's sheet contract — the offline flip
+  // applies + reloads (res.pending branches on the OK arm), the standing
+  // note paints from the Go LanguagePending read (never an inference), and
+  // the flush's synced emit clears it live.
+  if (!settingsJs.includes("resolveBoundMethod('LanguagePending')")) problems.push("js/desktop-settings.js: the standing will-sync note must resolve the Go LanguagePending binding at OPEN time (M5/G4 — the meta row's own truth)")
+  if (!settingsJs.includes('if (res.pending) showLangPending()')) problems.push("js/desktop-settings.js: the OK arm must branch on res.pending (the offline flip applies LOCALLY — M5/G4)")
+  if (!settingsJs.includes("langPending: 'Applied on this computer")) problems.push('js/desktop-settings.js: the EN will-sync note pair is missing (M5/G4)')
+  if (!settingsJs.includes('در hibana.ir همگام')) problems.push('js/desktop-settings.js: the FA will-sync note pair is missing (M5/G4)')
   if (!settingsJs.includes("resolveBoundMethod('SetTheme')")) problems.push('js/desktop-settings.js: the theme segmented control must resolve the Go SetTheme binding at CLICK time')
   if (!settingsJs.includes("resolveBoundMethod('CheckForUpdates')")) problems.push('js/desktop-settings.js: the manual check must resolve the Go CheckForUpdates binding at CLICK time')
   if (!settingsJs.includes("resolveBoundMethod('AppInfo')")) problems.push('js/desktop-settings.js: the version line must resolve the Go AppInfo binding at OPEN time')

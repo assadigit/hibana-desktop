@@ -45,6 +45,12 @@
 //      arms run with the cadence at 60 minutes, so ONLY a wake can fire);
 //      sync-status §9's markAllSyncing runs honestly on the Sync press
 //      (G14 — the failed leg re-runs through its own pill, then the mark).
+//   8e. THE M5 LANGUAGE ROUND (offline-1to1 Phase 2, G4/D-04): the offline
+//      flip applies LOCALLY through the real binding (the pending row + the
+//      serve-time stamp from the OVERRIDE), the online wake's CLEAN round
+//      ships the deferred PATCH (the loop's OnServerReachable hook) and the
+//      me capture carries the new language, the live flip back rides
+//      {applied:'live'} — both directions through the real chain.
 //
 // USAGE (the Go harness sets everything):
 //   node scripts/probe-airplane.mjs (env: HIBANA_PROBE_BASE,
@@ -584,6 +590,89 @@ const main = async () => {
   })
   try { await page.click('#db-sync-x') } catch (e) { /* the pulled-reload raced it */ }
   await settle(600)
+
+  // --------------------------------------------- 8e. THE M5 LANGUAGE ROUND (Phase 2, G4/D-04)
+  // The local-first deferral through the REAL chain: the server dies, the
+  // flip (fa→en) applies LOCALLY through the real binding (the verdict
+  // {ok:true, applied:'local', pending:true} + the pending meta row), the
+  // re-served document stamps EN/LTR at the first frame from the OVERRIDE
+  // (not the server's record — which still says fa), the network returns and
+  // the `online` wake fires a full round whose CLEAN pull ships the deferred
+  // PATCH (the loop's OnServerReachable hook) — the pending row clears and
+  // the same round's me capture carries the new language — then the LIVE
+  // flip back (en→fa, {applied:'live'}) restores the FA state phase 9's
+  // rtl-boot arm depends on.
+  await ctl('/kill')
+  await settle(500)
+  const m5offline = await page.evaluate(() => window.go.desktop.API.SetLanguage('en'))
+  check('M5: the OFFLINE flip applies LOCALLY (the verdict shape)', m5offline && m5offline.ok === true && m5offline.applied === 'local' && m5offline.pending === true && m5offline.lang === 'en', JSON.stringify(m5offline))
+  // The re-served document stamps EN/LTR from the OVERRIDE (a fresh navigation
+  // is the serve-time stamp's own proof — the server is DEAD and its me-cache
+  // still says fa).
+  await page.goto(BASE + '/kanban', { waitUntil: 'load' })
+  await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })
+  const m5stamp = await page.evaluate(() => ({
+    lang: document.documentElement.lang,
+    dir: document.documentElement.getAttribute('dir'),
+    stamped: document.documentElement.getAttribute('data-desktop-lang'),
+  }))
+  check('M5: the serve-time stamp answers the OVERRIDE (EN/LTR at first paint, the server dead)', m5stamp.lang === 'en' && m5stamp.dir === 'ltr' && m5stamp.stamped === 'en', JSON.stringify(m5stamp))
+  const m5row = JSON.parse(await ctl('/lang-state'))
+  check('M5: the pending meta row carries the owed write (the /lang-state observable)', m5row.pending === true && m5row.lang === 'en' && m5row.pref === 'en', JSON.stringify(m5row))
+  await page.screenshot({ path: path.join(OUT, '08e-language-local-first.png') })
+
+  // The network returns: the `online` event wakes a full round; its CLEAN
+  // pull fires the loop's OnServerReachable hook — the deferred PATCH
+  // ships, the row clears, and the same round's chrome capture carries the
+  // flushed language (the served /api/auth/me is the cached body's own).
+  // The revived localnode boots asynchronously (the harness's waitHealthy
+  // races the probe): wait for its own health answer BEFORE the wake, or
+  // the first round's pulls hit a half-open server and the clean-pull hook
+  // never fires (the M4 G10 arm's badge hid this — its drain retries on
+  // the backoff ladder; the language flush rides FULL rounds only).
+  await ctl('/revive')
+  const m5up = await until(async () => {
+    try { const r = await fetch(state.base + '/api/health', { cache: 'no-store' }); return r.ok ? true : false } catch { return false }
+  }, 30000)
+  check('M5: the revived server answers health before the wake (the clean-round hook needs a clean pull)', m5up === true)
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  const m5flushed = await until(async () => {
+    const s = JSON.parse(await ctl('/lang-state'))
+    return s.pending === false && s.pref === 'en' ? s : false
+  }, 20000)
+  check('M5: the deferred PATCH rides the clean round (the pending row clears, no Sync press)', m5flushed !== false, JSON.stringify(m5flushed))
+  const m5me = await until(async () => {
+    const r = await page.evaluate(async () => {
+      const resp = await fetch('/api/auth/me')
+      const text = await resp.text()
+      try { return JSON.parse(text) } catch { return null }
+    })
+    return r && r.user && r.user.language_pref === 'en' ? r.user.language_pref : false
+  }, 15000)
+  check("M5: the same round's me capture carries the flushed language (the server row moved)", m5me === 'en', JSON.stringify(m5me))
+  await page.screenshot({ path: path.join(OUT, '08e-language-flushed.png') })
+
+  // The LIVE flip back restores the FA account state (phase 9's rtl-boot arm
+  // reads the chrome.me seed) and proves the online path's both-directions
+  // parity through the real chain.
+  const m5live = await page.evaluate(() => window.go.desktop.API.SetLanguage('fa'))
+  check("M5: the ONLINE flip rides the live path ({applied:'live'})", m5live && m5live.ok === true && m5live.applied === 'live' && !m5live.pending, JSON.stringify(m5live))
+  const m5row2 = JSON.parse(await ctl('/lang-state'))
+  check('M5: the live flip owes the server nothing (the row stays clear)', m5row2.pending === false && m5row2.pref === 'fa', JSON.stringify(m5row2))
+  // Phase 9's rtl-boot arm reads the chrome.me SEED — the live flip moved the
+  // server row, but the CACHE still answers the flush round's 'en' capture.
+  // One full round (the online wake — the cadence is 60 min, only a wake
+  // fires) refreshes the trio so the seed carries fa again.
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  const m5me2 = await until(async () => {
+    const r = await page.evaluate(async () => {
+      const resp = await fetch('/api/auth/me')
+      const text = await resp.text()
+      try { return JSON.parse(text) } catch { return null }
+    })
+    return r && r.user && r.user.language_pref === 'fa' ? r.user.language_pref : false
+  }, 15000)
+  check('M5: the wrap-up round refreshes the chrome trio (the fa seed restored for the boot phase)', m5me2 === 'fa', JSON.stringify(m5me2))
 
   // --------------------------------------------- 9. THE OFFLINE BOOT (D-01, Phase 0)
   // The server dead + a FRESH process boot (the harness's /reboot builds the

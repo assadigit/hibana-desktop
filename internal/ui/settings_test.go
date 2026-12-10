@@ -846,9 +846,23 @@ func TestSetLanguageOfflineAppliesLocallyAndDefersTheServer(t *testing.T) {
 	if got := a.LanguagePref(); got != LangFa {
 		t.Fatalf("LanguagePref must answer the OVERRIDE (the stamp's truth), got %q", got)
 	}
+	// BOTH truths, pinned apart (M5's AuthState law): the identity surface
+	// answers the EFFECTIVE language (the __hibanaMe → i18n chain must not
+	// flash back to the server's record while the PATCH is owed) …
 	snap := a.AuthState()
-	if snap.User == nil || snap.User.LanguagePref != "en" {
-		t.Fatalf("a.me must stay the server's truth until the flush confirms: %+v", snap)
+	if snap.User == nil || snap.User.LanguagePref != LangFa {
+		t.Fatalf("AuthState answers the override (the effective language): %+v", snap)
+	}
+	// … while the raw snapshot stays the SERVER's truth until a 2xx moves it
+	// (the flush's un-stale is the only writer after the live flip).
+	a.mu.Lock()
+	rawMe := ""
+	if a.me != nil {
+		rawMe = a.me.LanguagePref
+	}
+	a.mu.Unlock()
+	if rawMe != "en" {
+		t.Fatalf("the raw a.me stays the server's truth until the flush confirms, got %q", rawMe)
 	}
 	pending, err := a.LanguagePending()
 	if err != nil || !pending.Pending || pending.Lang != LangFa {

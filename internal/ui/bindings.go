@@ -304,11 +304,26 @@ func (a *API) SetAuthed(me *api.Me, live bool) {
 // AuthState reports the live session snapshot.
 func (a *API) AuthState() AuthInfo {
 	a.mu.Lock()
-	defer a.mu.Unlock()
 	if !a.authed {
+		a.mu.Unlock()
 		return AuthInfo{}
 	}
-	return AuthInfo{Authenticated: true, User: a.me}
+	me := a.me
+	a.mu.Unlock()
+	// M5 (G4/D-04): the island's \u2500\u2500hibanaMe \u2192 i18n.apply() chain resolves the
+	// EFFECTIVE language \u2014 with a pending local flip that is the OVERRIDE, not
+	// the server snapshot (the same law the serve-time stamp follows: the
+	// post-reload document must not flash back to the server's record while
+	// the deferred PATCH is still owed). A shallow copy \u2014 a.me itself stays
+	// the server's truth until a 2xx moves it.
+	if pending, _, _ := a.langSeats(); pending != "" && me != nil {
+		if l := NormalizeLanguage(pending); l != NormalizeLanguage(me.LanguagePref) {
+			u := *me
+			u.LanguagePref = l
+			me = &u
+		}
+	}
+	return AuthInfo{Authenticated: true, User: me}
 }
 
 // Login performs the guide §5.5 round-trip: POST /api/auth/login Go-side

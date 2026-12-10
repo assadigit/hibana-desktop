@@ -24,13 +24,17 @@
 //   5. THE THEME SEGMENT: active from the served data-desktop-theme; a pick
 //      rides SetTheme with the tray's full 3-state vocabulary and flips the
 //      live look; the hibana:theme event keeps the segments in sync.
-//   6. THE LANGUAGE SEGMENT (the round's one new capability): the active
-//      state from the served data-desktop-lang; an OFFLINE flip resolves
-//      {ok:false} → the honest error line + the control STAYS PUT + NO
-//      reload; the session-expired variant paints its own line; a SUCCESSFUL
-//      flip flips the chrome LIVE (html[lang]/dir + the FA dict loads), then
-//      reloads after ~700ms — and the re-booted document serves FA/RTL at
-//      the FIRST frame (the serve-time stamping, the FA FOUC kill).
+//   6. THE LANGUAGE SEGMENT (the round's one new capability; M5/G4 made it
+//      local-first): the active state from the served data-desktop-lang; an
+//      OFFLINE flip resolves {ok:true, applied:'local', pending:true} → the
+//      control MOVES + the chrome flips LIVE + the ~700ms reload → the
+//      re-booted document serves the new language at the FIRST frame (the
+//      pending override feeds the serve-time stamp) + the STANDING will-sync
+//      note paints at sheet open (the LanguagePending read) and clears LIVE
+//      on the flush's hibana:lang {synced:true} emit; the session-expired
+//      variant still refuses honestly (the control stays put, its own line);
+//      the ONLINE flip rides the live path ({applied:'live'}) in BOTH
+//      directions with the same first-frame serve-time stamp.
 //   7. THE EVENT SYNC: hibana:lang moves the segmented control without a
 //      reload (the tray/sheet agreement); hibana:update-available repaints
 //      the status line live.
@@ -134,6 +138,9 @@ const probe = {
   inviteEmailCalls: [],
   langOutcome: { ok: true, lang: 'fa' },
   langCalls: [],
+  // M5 — the LanguagePending twin (the ui.language_pending row's mock): null
+  // = no owed write; 'en'|'fa' = the standing will-sync note.
+  langPending: null,
   checkOutcome: { available: false, current: '0.1.16', latest: '0.1.16' },
   checkCalls: 0,
   // v0.1.18 — the GitHub-access row's mock state: the stored-token truth
@@ -172,6 +179,8 @@ const mockRuntimeJs = () => [
   '  AppInfo: function () { return Promise.resolve({ version: ' + JSON.stringify(DESKTOP_VERSION) + ', webRef: ' + JSON.stringify(WEB_REF.ref) + ' }) },',
   '  SetTheme: function (pref) { window.__probeThemeCalls.push(pref); return Promise.resolve({ ok: true, pref: pref }) },',
   '  SetLanguage: function (lang) { return window.__probeSetLanguage(lang) },',
+  // M5 — the standing will-sync note's read (the meta row's own truth).
+  '  LanguagePending: function () { return fetch("/__probe/lang-pending").then(function (r) { return r.json() }) },',
   '  SetGithubToken: function (tok) { return window.__probeSetToken(tok) },',
   '  TestGithubConnection: function (tok) { return window.__probeTestConnection(tok) },',
   '  GithubTokenState: function () { return fetch("/__probe/tokenstate").then(function (r) { return r.json() }) },',
@@ -256,18 +265,26 @@ const server = http.createServer((req, res) => {
       '}',
     ].join('\n') + '\n')
   }
+  if (p === '/__probe/lang-pending') {
+    return send(200, 'application/json', JSON.stringify({ pending: !!probe.langPending, lang: probe.langPending || '' }))
+  }
   if (p === '/__probe/setlang' && req.method === 'POST') {
     let raw = ''
     req.on('data', (c) => (raw += c))
     return req.on('end', () => {
       const body = JSON.parse(raw || '{}')
       probe.langCalls.push(String(body.lang || ''))
-      // The mock's a.me: a SUCCESSFUL write moves the session language the
-      // next serve reads (exactly what the Go binding's un-stale buys).
+      // The mock's a.me + M5's override: an OK verdict moves the language
+      // the next serve reads (the Go binding's un-stale for the live path;
+      // the LanguagePref override for the pending one) — and a PENDING ok
+      // mints the owed write while a LIVE ok clears it (the Go binding's
+      // live-supersedes law).
       const out = Object.assign({}, probe.langOutcome)
       if (out.ok && (body.lang === 'en' || body.lang === 'fa')) {
         out.lang = body.lang
         probe.lang = body.lang
+        if (out.pending) probe.langPending = body.lang
+        else probe.langPending = null
       }
       send(200, 'application/json', JSON.stringify(out))
     })
@@ -1131,93 +1148,121 @@ async function main() {
       await page.screenshot({ path: path.join(args.out, 'settings-hotkeys.png') })
     }
 
-    // ---- 6. THE LANGUAGE SEGMENT (the round's one new capability) ----
-    // 6a. offline → the honest line, the control STAYS, NO reload.
-    probe.langOutcome = { ok: false, message: "Couldn't reach hibana.ir — the language is unchanged." }
-    await page.evaluate(() => { window.__probeMarker = 'planted' })
-    await page.click('#db-settings-lang-fa')
-    await page.waitForFunction(() => {
-      const e = document.getElementById('db-settings-lang-error')
-      return e && !e.hidden && /language is unchanged/i.test(e.textContent)
-    }, null, { timeout: 5000 })
-    const offlineLang = await page.evaluate(() => ({
-      en: document.getElementById('db-settings-lang-en').getAttribute('aria-pressed'),
-      fa: document.getElementById('db-settings-lang-fa').getAttribute('aria-pressed'),
-      lang: document.documentElement.lang,
-    }))
-    check('the offline flip paints the honest line (the sheet shows WHY)', true)
-    check('the offline flip leaves the segmented control at EN (the language is unchanged)', offlineLang.en === 'true' && offlineLang.fa === 'false' && offlineLang.lang === 'en', JSON.stringify(offlineLang))
-    await page.waitForTimeout(950) // past the 700ms reflex window
-    check('the offline flip NEVER reloads (the marker survives)', await page.evaluate(() => !!window.__probeMarker))
-    check('the mocked SetLanguage binding was exercised once', probe.langCalls.length === 1 && probe.langCalls[0] === 'fa', JSON.stringify(probe.langCalls))
-
-    // 6b. the session-expired variant paints its own line.
-    probe.langOutcome = { ok: false, message: 'Your session expired — sign in again.' }
-    await page.click('#db-settings-lang-fa')
-    await page.waitForFunction(() => {
-      const e = document.getElementById('db-settings-lang-error')
-      return e && !e.hidden && /session expired/i.test(e.textContent)
-    }, null, { timeout: 5000 })
-    check('the session-expired verdict paints its own line', true)
-    check('the failed session flip keeps the control at EN', await page.evaluate(() => document.getElementById('db-settings-lang-en').getAttribute('aria-pressed') === 'true'))
-
-    // 6c. THE SUCCESSFUL FLIP: live chrome flip → FA dict → sheet closes →
-    //     the ~700ms reload → the re-booted document serves FA/RTL at the
-    //     FIRST frame (the serve-time stamping — the FA FOUC kill).
-    probe.langOutcome = { ok: true }
+    // ---- 6. THE LANGUAGE SEGMENT (the round's one capability; M5/G4 made
+    //      it local-first — the flip applies now, the server PATCH defers) ----
+    // 6a. THE OFFLINE FLIP: {ok:true, applied:'local', pending:true} → the
+    //     control MOVES + the chrome flips LIVE + the reload reflex lands →
+    //     the re-booted document serves FA/RTL at the FIRST frame (the
+    //     pending override feeds the serve-time stamp — D-04's headline).
+    probe.langOutcome = { ok: true, applied: 'local', pending: true, message: 'Applied on this computer — it will sync to hibana.ir when the connection returns.' }
     await page.evaluate(() => { window.__probeMarker = 'planted' })
     await page.click('#db-settings-lang-fa')
     await page.waitForFunction(() => {
       const h = document.documentElement
       return h.lang === 'fa' && h.getAttribute('dir') === 'rtl' && h.getAttribute('data-desktop-lang') === 'fa'
     }, null, { timeout: 5000 })
-    check('the live flip lands html[lang]=fa + dir=rtl + data-desktop-lang=fa', true)
-    check('the sheet closed before the reload (the reload lands on the board)', await page.evaluate(() => !document.getElementById('db-settings-dialog').open))
+    check('the OFFLINE flip applies LOCALLY: html[lang]=fa + dir=rtl + data-desktop-lang=fa (the control moves)', true)
+    check('the sheet closed before the reload (the offline flip rides the SAME reflex)', await page.evaluate(() => !document.getElementById('db-settings-dialog').open))
     await page.waitForFunction(() => !window.__probeMarker, null, { timeout: 8000 })
-    check('the ~700ms reload reflex re-boots the island (i18n.js\'s dynamic-markup law)', true)
+    check('the offline flip DOES reload (the whole board re-renders in the new language)', true)
     await page.waitForFunction(() => document.querySelectorAll('.pd-task').length === 1, null, { timeout: 8000 })
-    const faBoot = await page.evaluate(() => ({
+    const localBoot = await page.evaluate(() => ({
       lang: document.documentElement.lang,
       dir: document.documentElement.getAttribute('dir'),
       stamped: document.documentElement.getAttribute('data-desktop-lang'),
-      seg: document.getElementById('db-settings-lang-fa') ? document.getElementById('db-settings-lang-fa').getAttribute('aria-pressed') : null,
-      dict: !!window.__hibanaDictFA,
-      gearAria: (document.getElementById('db-settings-button') || {}).getAttribute('aria-label') || '',
+      fa: document.getElementById('db-settings-lang-fa').getAttribute('aria-pressed'),
     }))
-    check('the re-booted document serves FA/RTL at the FIRST frame (the serve-time stamp)', faBoot.lang === 'fa' && faBoot.dir === 'rtl' && faBoot.stamped === 'fa', JSON.stringify({ lang: faBoot.lang, dir: faBoot.dir, stamped: faBoot.stamped }))
-    check('the FA dictionary is live (the flip loaded i18n-fa.js)', faBoot.dict === true)
-    check('the FA boot reads the gear aria from the pin\'s own key', faBoot.gearAria === 'تنظیمات', JSON.stringify(faBoot.gearAria))
+    check('M5: the re-booted document serves FA/RTL at the FIRST frame (the pending override feeds the stamp)', localBoot.lang === 'fa' && localBoot.dir === 'rtl' && localBoot.stamped === 'fa', JSON.stringify(localBoot))
+    check('the mocked SetLanguage crossed once with fa', probe.langCalls.length === 1 && probe.langCalls[0] === 'fa', JSON.stringify(probe.langCalls))
 
-    // 6d. the flip BACK to en (the mirror of the same round).
-    probe.langOutcome = { ok: true }
+    // 6a′. THE STANDING NOTE: a server write is owed — the reopened sheet
+    //      paints the will-sync note from the LanguagePending read (the meta
+    //      row's own truth), EN copy while the sheet is EN.
     await page.click('#db-settings-button')
     await page.waitForFunction(() => (document.getElementById('db-settings-dialog') || {}).open === true, null, { timeout: 5000 })
-    check('the FA sheet opens (the FA labels paint through the STR pair)', await page.evaluate(() => (document.getElementById('db-settings-sync-heading') || {}).textContent === 'همگام‌سازی'))
+    await page.waitForFunction(() => {
+      const e = document.getElementById('db-settings-lang-pending')
+      return e && !e.hidden && e.textContent.length > 0
+    }, null, { timeout: 5000 })
+    const pendingNote = await page.evaluate(() => (document.getElementById('db-settings-lang-pending') || {}).textContent || '')
+    // The note follows the LIVE document language (the sheet's t() reads
+    // html[lang]) — the offline flip left the document FA, so the FA copy
+    // paints (the EN twin rides the FA-mirror leg's dark context below and
+    // the Go-side pair is pinned by the generated STR tripwires).
+    check('M5: the reopened sheet paints the standing will-sync note (LanguagePending, the live document\'s language)', /در hibana.ir همگام/.test(pendingNote), JSON.stringify(pendingNote))
+    check('the FA segment stays active (the flip applied)', await page.evaluate(() => document.getElementById('db-settings-lang-fa').getAttribute('aria-pressed') === 'true'))
+
+    // 6a″. THE DEFERRED PATCH LANDS: the flush's hibana:lang
+    //      {lang, pending:false, synced:true} emit clears the note LIVE (the
+    //      loop's clean-round hook shipped the PATCH — the real chain's arm
+    //      rides probe-airplane's M5 phase; this pins the sheet's contract).
+    await emit('hibana:lang', { lang: 'fa', pending: false, synced: true })
+    await page.waitForFunction(() => {
+      const e = document.getElementById('db-settings-lang-pending')
+      return e && e.hidden
+    }, null, { timeout: 5000 })
+    check('M5: the flush emit clears the standing note LIVE (the deferred PATCH is observable)', true)
+    check('the FA segment stays active after the flush relay', await page.evaluate(() => document.getElementById('db-settings-lang-fa').getAttribute('aria-pressed') === 'true'))
+    probe.langPending = null // the flush cleared the row
+
+    // 6b. the session-expired variant still refuses honestly: the control
+    //     STAYS PUT (now at FA — the flip that applied stands), its own line
+    //     (the document is FA, so the FA STR pair paints — the EN twin is
+    //     pinned by the generated-STR tripwires + the Go-side tests).
+    probe.langOutcome = { ok: false, message: 'Your session expired — sign in again.' }
+    await page.click('#db-settings-lang-en')
+    await page.waitForFunction(() => {
+      const e = document.getElementById('db-settings-lang-error')
+      return e && !e.hidden && /منقضی شده/.test(e.textContent)
+    }, null, { timeout: 5000 })
+    check('the session-expired verdict paints its own line (the FA pair — the doc is FA)', true)
+    check('the failed session flip keeps the control at FA (a refusal never moves it)', await page.evaluate(() => document.getElementById('db-settings-lang-fa').getAttribute('aria-pressed') === 'true'))
+
+    // 6c. THE FLIP RIDES WHEN ONLINE (fa→en, the live path): {applied:'live'}
+    //     → the same live flip + reload → EN/LTR at the first frame.
+    probe.langOutcome = { ok: true, applied: 'live' }
     await page.evaluate(() => { window.__probeMarker = 'planted' })
     await page.click('#db-settings-lang-en')
     await page.waitForFunction(() => document.documentElement.lang === 'en' && document.documentElement.getAttribute('dir') === 'ltr', null, { timeout: 5000 })
+    check('the ONLINE flip rides the live path (the control moves)', true)
     await page.waitForFunction(() => !window.__probeMarker, null, { timeout: 8000 })
-    check('the en flip-back re-boots the island (the mirror round)', true)
     await page.waitForFunction(() => document.querySelectorAll('.pd-task').length === 1, null, { timeout: 8000 })
-    check('the re-booted document serves EN/LTR again', await page.evaluate(() => document.documentElement.lang === 'en' && document.documentElement.getAttribute('data-desktop-lang') === 'en'))
+    check('the live flip re-boots to EN/LTR at the first frame (direction 1 of 2)', await page.evaluate(() => document.documentElement.lang === 'en' && document.documentElement.getAttribute('data-desktop-lang') === 'en'))
+    const afterLive = await page.evaluate(() => {
+      const e = document.getElementById('db-settings-lang-pending')
+      return { noteHidden: !e || e.hidden }
+    })
+    check('the live flip clears the standing note (the live 2xx supersedes)', afterLive.noteHidden === true, JSON.stringify(afterLive))
+
+    // 6d. THE MIRROR (en→fa, the live path again — both directions ride).
+    await page.click('#db-settings-button')
+    await page.waitForFunction(() => (document.getElementById('db-settings-dialog') || {}).open === true, null, { timeout: 5000 })
+    check('the EN sheet opens after the live flip (the labels follow the boot language)', await page.evaluate(() => (document.getElementById('db-settings-sync-heading') || {}).textContent === 'Sync'))
+    await page.evaluate(() => { window.__probeMarker = 'planted' })
+    await page.click('#db-settings-lang-fa')
+    await page.waitForFunction(() => !window.__probeMarker, null, { timeout: 8000 })
+    await page.waitForFunction(() => document.querySelectorAll('.pd-task').length === 1, null, { timeout: 8000 })
+    check('the live en→fa flip re-boots FA/RTL at the first frame (direction 2 of 2)', await page.evaluate(() => document.documentElement.lang === 'fa' && document.documentElement.getAttribute('data-desktop-lang') === 'fa'))
+    check('the FA dictionary is live (the flip loaded i18n-fa.js)', await page.evaluate(() => !!window.__hibanaDictFA))
+    check("the FA boot reads the gear aria from the pin's own key", await page.evaluate(() => (document.getElementById('db-settings-button') || {}).getAttribute('aria-label') === 'تنظیمات'))
 
     // 6e. the hibana:lang event moves the segment WITHOUT a reload (the
-    //     tray/sheet agreement — the event is Go's, not the click's).
+    //     tray/sheet agreement — the event is Go's, not the click's; M5's
+    //     payload fields pass through untouched).
     await page.evaluate(() => { window.__probeMarker = 'planted' })
-    await emit('hibana:lang', { lang: 'fa' })
-    await page.waitForFunction(() => document.getElementById('db-settings-lang-fa').getAttribute('aria-pressed') === 'true', null, { timeout: 5000 })
-    const langEvent = await page.evaluate(() => ({
-      fa: document.getElementById('db-settings-lang-fa').getAttribute('aria-pressed'),
-      stamped: document.documentElement.getAttribute('data-desktop-lang'),
-    }))
-    check('the hibana:lang relay moves the segment (the tray/sheet agreement)', langEvent.fa === 'true' && langEvent.stamped === 'fa', JSON.stringify(langEvent))
-    await page.waitForTimeout(950)
-    check('the hibana:lang relay alone NEVER reloads (the marker survives)', await page.evaluate(() => !!window.__probeMarker))
-    // Restore the EN state for the mirror leg below (the event only moved the
-    // live attr — the mock's session language is untouched).
     await emit('hibana:lang', { lang: 'en' })
     await page.waitForFunction(() => document.getElementById('db-settings-lang-en').getAttribute('aria-pressed') === 'true', null, { timeout: 5000 })
-
+    const langEvent = await page.evaluate(() => ({
+      en: document.getElementById('db-settings-lang-en').getAttribute('aria-pressed'),
+      stamped: document.documentElement.getAttribute('data-desktop-lang'),
+    }))
+    check('the hibana:lang relay moves the segment (the tray/sheet agreement)', langEvent.en === 'true' && langEvent.stamped === 'en', JSON.stringify(langEvent))
+    await page.waitForTimeout(950)
+    check('the hibana:lang relay alone NEVER reloads (the marker survives)', await page.evaluate(() => !!window.__probeMarker))
+    // Restore the FA state for the mirror leg below (the event only moved the
+    // live attr — the mock's session language is untouched).
+    await emit('hibana:lang', { lang: 'fa' })
+    await page.waitForFunction(() => document.getElementById('db-settings-lang-fa').getAttribute('aria-pressed') === 'true', null, { timeout: 5000 })
     // ---- 7. the FA/RTL dark mirror of the whole sheet ----
     probe.lang = 'fa'
     probe.theme = 'claude-dark'
@@ -1338,6 +1383,26 @@ async function main() {
     check('the FA anonymous test verdict paints its FA twin', true)
     check('the FA sheet is RTL (dir=rtl)', faSheet.dir === 'rtl')
     check('the FA/dark serve stamps the active states (fa + claude-dark)', faSheet.faActive === 'true' && faSheet.darkActive === 'true')
+
+    // M5 (G4/D-04) — the FA mirror of the STANDING NOTE: an owed write on an
+    // FA sheet paints the FA copy (در hibana.ir همگام), through the same
+    // LanguagePending read.
+    probe.langPending = 'fa'
+    await page.click('#db-settings-x')
+    await page.click('#db-settings-button')
+    await page.waitForFunction(() => {
+      const e = document.getElementById('db-settings-lang-pending')
+      return e && !e.hidden && e.textContent.length > 0
+    }, null, { timeout: 5000 })
+    const faPendingNote = await page.evaluate(() => (document.getElementById('db-settings-lang-pending') || {}).textContent || '')
+    check('M5: the FA sheet paints the standing note in Persian (the FA STR pair)', /در hibana.ir همگام/.test(faPendingNote), JSON.stringify(faPendingNote))
+    probe.langPending = null
+    await emit('hibana:lang', { lang: 'fa', pending: false, synced: true })
+    await page.waitForFunction(() => {
+      const e = document.getElementById('db-settings-lang-pending')
+      return e && e.hidden
+    }, null, { timeout: 5000 })
+    check('M5: the flush relay clears the FA note live too', true)
 
     await page.screenshot({ path: path.join(args.out, 'settings-fa-dark.png') })
 
