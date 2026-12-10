@@ -62,8 +62,17 @@ session executed Phase 2's four-item package (docs/specs/offline-1to1.md
 
 ## Status
 
-Done and verified (the release tail in the PROGRESS row; the merge law
-fired at the green gate).
+Done and verified live — the merge law fired at the green gate (CI 5/5 at
+the pushed head 5aaadd4) and the release is CONFIRMED: the merge 4665fba
+(full-port → main, the M5 release message) → the autorelease's lockstep
+bump f2410eaf + the tag v0.1.82-desktop → the tag lane 5/5 green + the
+main lane green at BOTH heads (the S10 stageDeadSession arm green on every
+lane — the widened belt's first gate run) → the release published
+2026-12-10T15:32:45Z: hibana-amd64-installer.exe 11,065,695 B (sha256
+d17e0d16…) + hibana-portable-0.1.82.zip 9,457,893 B (sha256 82b94925…) +
+checksums.txt 266 B (the raw hibana.exe's 3ed20ee7… hashed from the zip's
+own bytes) — every digest re-checked against the release API's own: match;
+/releases/latest answers v0.1.82-desktop (the update path from v0.1.81).
 
 # Worklog M4 — Phase 1 of OFFLINE-1TO1: the three auto-sync triggers + the polish set → v0.1.81 (2026-12-10)
 
