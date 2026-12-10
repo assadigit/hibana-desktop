@@ -1248,7 +1248,7 @@ ABOVE it (decision 74).
 The Edit tool re-indented four tab-indented Go files (bindings.go,
 authinject.go, localapi.go, loopback.go — 693 lines) from tabs to
 spaces while applying comment-only edits. The pre-commit staged-diff
-review caught it (the `-	if login == …` hunk); the fix restored the
+review caught it (the `-        if login == …` hunk); the fix restored the
 files from HEAD and re-applied the comment edits byte-exactly via a
 script. The belt for every future session: grep the staged diff for
 tab-indented Go files you edited — comment-only changes must show
@@ -2696,3 +2696,36 @@ asserts the REAL 30s wiring BY NAME: the refusals climb 3.4s→29.8s, then
 The M4 phase also flips the cadence to 60 minutes through the REAL binding
 before any arm runs — with no tick possible, every round that fires below
 was fired by a wake (the phase's own one-observable guarantee).
+
+### 35.7 THE v0.1.81 RELEASE TAIL (the continuation round) + THE ONE MAIN-LANE FLAKE
+The M4 context died mid-sequence: the package + the close-out docs were
+pushed (5caa745, CI green), but the merge itself had not fired — the M4
+ledger row's release paragraph was written ahead of the act. The
+continuation round re-ran the gate batteries at the pushed head (gofmt =
+the 34 legacy; vet linux+windows; -race 16/16; the island gate --check OK,
+76 files @ b6e32f80; the secrets scan PASS; hibana-source verified UNMOVED)
+and then fired the merge law: 9686ee3 (full-port → main, the release
+message) → the autorelease cut f9c5993 (the lockstep bump) + the
+v0.1.81-desktop tag → the tag lane green 5/5 (probe 10/10 steps incl. the
+M4 E2E phase; build with every Windows arm — the island gates, the
+synthetic-key verdict, the G1+F1 smoke, the S28 real-window capture, the
+update-path test; release published 2026-12-10T13:03:12Z) → the release's
+installer (11,057,614 B) + portable zip (9,449,154 B) + checksums.txt (266
+B), each digest re-checked against the release API's own — match;
+`/releases/latest` answers v0.1.81-desktop.
+THE ONE RED ON THE GATE: the MAIN lane's probe job (run 48551000461, the
+same tree) flaked ONCE on the S10 stageDeadSession arm — "the sign-in card
+never rendered after the sessions delete (2 cache-busted navigations)".
+The stage's own documented race (probe-online.mjs:1028-1048): the sessions
+DELETE can be beaten by an in-flight keep-alive recreating a row (the
+300 ms settle + the 2 cache-busted navigations are its two existing
+belts, and the flake fired THROUGH both once in ~20 lane runs of this
+stage). Cross-checks: the identical probe job was GREEN on the tag lane at
+the same commit (f9c59938), the full-port CI was green at 5caa745, and the
+main-lane RE-RUN at the same commit went GREEN — a probe-side timing
+flake, NO product regression (the same class as the v0.1.80 tail's S10
+gallery flake; RECON §26.8(d) is the family record). The belt-widening
+(delete-verify-delete before the navigations, or a third navigation
+window) is recorded as an open candidate for the next session that owns a
+probe round — NOT done under the end-of-session protocol's stop rule (no
+new work package once the release is confirmed).

@@ -56,6 +56,30 @@ through the merge law to the release.
   — the 20s E2E tick kept firing and defeated every 30s focus window).
   Wired to the production shape in both stacks.
 
+## The release tail (the continuation round, same date)
+
+6. THE MERGE FIRED (the first context died after the close-out docs but
+   before the merge — this round re-ran the gate batteries at the pushed
+   head, then fired the merge law): 9686ee3 (full-port → main, the M4
+   release message) → the autorelease cut f9c5993 (the lockstep bump) +
+   the v0.1.81-desktop tag → the TAG LANE GREEN 5/5 (probe 10/10 steps
+   incl. the S18 M4 E2E phase; build with every Windows arm — the island
+   gates, the synthetic-key verdict, the G1+F1 smoke, the S28 real-window
+   capture, the update-path test; release published 2026-12-10T13:03:12Z).
+   The release's installer (11,057,614 B) + portable zip (9,449,154 B) +
+   checksums.txt (266 B): every digest re-checked against the release
+   API's own — match; `/releases/latest` answers v0.1.81-desktop.
+   THE MAIN LANE'S ONE FLAKE: its probe job (the same tree, run
+   48551000461) flaked ONCE on the S10 stageDeadSession arm — the stage's
+   documented keep-alive race (probe-online.mjs:1028-1048: an in-flight
+   keep-alive can recreate a session row behind the DELETE; the 300 ms
+   settle + the 2 cache-busted navigations are its existing belts) fired
+   through both once. Cross-checked: the identical probe job GREEN on the
+   tag lane at the same commit + the full-port CI green at 5caa745 + the
+   main-lane RE-RUN GREEN at the same commit — a probe-side timing flake,
+   NO product regression (the v0.1.80 tail's gallery flake class; RECON
+   §35.7). The belt-widening is recorded there as an open candidate.
+
 ## Verification
 
 - gofmt = the 34 legacy · go vet linux+windows PASS · go test -race ./...
@@ -69,12 +93,18 @@ through the merge law to the release.
   64/64 ×2 consecutive · S19 39/39 · S21 18/18 · S22 69/69 · S24 38/38 ·
   S25 (with the G11 arms) · S27 25/25 · S28 165/165 (the 12 new arms).
 - The secrets scan PASS (the diff vs main + the tree).
+- The tail: the gate batteries re-run green at 5caa745 before the merge
+  (gofmt = the 34 legacy · vet linux+windows · -race 16/16 · the island
+  gate --check OK · the secrets scan PASS) + the tag lane 5/5 green + the
+  release artifacts' digests match the release API + the main-lane probe
+  re-run green at the bump head.
 
 ## Credentials used, not stored.
 
 ## Status
 
-Done and verified (the release rides the merge law; see PROGRESS's M4 row).
+Done and verified live — the v0.1.81-desktop release published through
+the merge law and confirmed (see PROGRESS's M4 row + RECON §35.7).
 
 # Worklog M3 — Phase 0 of OFFLINE-1TO1: the offline boot + the lane table + the warts re-pin → v0.1.80 (2026-12-10)
 
