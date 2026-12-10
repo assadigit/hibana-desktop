@@ -107,6 +107,23 @@ the merge law to the release.
 
 ## Credentials used, not stored.
 
+## Status
+
+**Done and verified live.** Tier 1's package is complete: the two thin
+pages embedded (the 78-file island at the same pin), their reads owned at
+Lane B (the ov-tasks arms + the shelf fragment pair, byte-exact vs the
+real localnode), the honest deferrals recorded (decisions 132/133), and
+the release CONFIRMED through the merge law — the merge c315af0 → the
+autorelease's bump a3c4389 + the tag v0.1.83-desktop → the tag lane 6/6
+green + the main lane green at both heads → v0.1.83-desktop published
+2026-12-10T19:08:45Z with the installer + the portable zip + the
+checksums (every digest re-checked against the release API's own: match;
+/releases/latest answers v0.1.83-desktop). The CI probe lane ran the new
+M6 tier probe green on both the code head and the tail. The standing NOT
+VERIFIED: WebView2 interactive behavior on the runner (carried, the
+Windows lane's own smoke owns that proof); nothing touched hibana.ir
+(C2).
+
 # Worklog M5 — Phase 2 of OFFLINE-1TO1: the offline search + the language, local-first → v0.1.82 (2026-12-10)
 
 The gate stayed open with the owner's all-ten finalize pass carried; this
