@@ -373,7 +373,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 58   # S18+S21+S22+S24+S25+S27+M6: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1 probes + two localnode boots
+    timeout-minutes: 62   # S18+S21+S22+S24+S25+S27+M6+M7: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2 probes + two localnode boots
     steps:
       - uses: actions/checkout@v7
 
@@ -662,6 +662,40 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # M7 (offline-1to1 Phase 3 Tier 2): THE CALENDAR TIER PROBE — the day-
+      # grid page (its whole surface is its OWN calendar-page.js controller,
+      # native fetch through the router, NO htmx) through the real chain with
+      # the server killed: the island doc lane (the login gate + the back
+      # link + the OWN controller tag), the month grid + the seeded dated
+      # dots of all THREE mirrored families (the project + the day note on
+      # one day, the to-do on its own, the sticky on its own) through the
+      # page's OWN controller, the day panel + the ?date= deep-link, THE
+      # OFFLINE RELOAD with the server DEAD (the grid + the dots from the
+      # MIRROR — Lane B's own lane), THE OFFLINE WRITE (the day-note
+      # composer: S22's owned POST /api/notes through the page's own fetch +
+      # the page's own dayRefresh re-read + the outbox counting the op), THE
+      # ICS EXPORT OFFLINE (the feed from the MIRROR — the VCALENDAR shape +
+      # the canonical-origin UIDs), the reconnect round (the real SyncNow +
+      # the drained truth surviving the pull), the FA pass (the M5
+      # local-first override riding the new page OFFLINE), the dark pass,
+      # ZERO page errors, and the end-of-run revive law. The same SYNC_REF
+      # server pin as the rounds above (decision 76).
+      - name: The M7 calendar tier probe (Playwright through the real offline chain)
+        run: go test -run '^TestM7CalendarProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_M7_PROBE: "1"
+          HIBANA_M7_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_M7_OUT: ${{ runner.temp }}/probe-tier2-out
+
+      - name: The M7 tier probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-tier2
+          path: ${{ runner.temp }}/probe-tier2-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: The S28 Settings probe artifacts (results + screenshots)
         if: always()
         uses: actions/upload-artifact@v4
@@ -761,7 +795,7 @@ jobs:
       - name: The S13+S14+S18+S20+S23 sync scenarios + the S15/S16/S17/S19/S20/S22/S23 differential batteries (4, 10, 11 — the drain; 1, 3, 5, 6, 7, 13 — the delta pull, conflicts, fallback; 2 — the S18 restart mid-way + the S20 To-do twin, the RequeueInflight sweep; the Lane B kanban reads + chrome vs the same server; the KANBAN WRITES live vs outbox+drain, the server state read back; the S17 REST FAMILIES live vs outbox+drain — sprints/strategies/categories/archives/screenshots/projects; the S19 TO-DO READS — the board + archive JSON, the focus + rename fragments byte-exact, EN + the FA arm; the S20 TO-DO WRITES — the task lifecycle + journal + quadrants + clears through the outbox+drain, the server state read back, the edit + updates fragments byte-exact EN/FA, scenarios 2+3 for the To-do; the S21 arms — scenarios 4-8 for the To-do (the kill-after-commit duplicate-safety, the same-field LWW rebase, delete-vs-edit + Restore/Discard, the tombstone propagation, THE RECURRENCE IDEMPOTENCE ROUND) + the S21 RECURRENCE PARITY battery (6 timezone arms, the resetDueRecurring port vs the real server); the S22 arms — the quick/sticky notes family (the /api/notes battery); the S23 arms — THE VAULT (the notebook/vault battery — the reads + the lifecycle + the trash + the imports live vs outbox+drain; scenarios 2-8 for the notes area — the restart mid-way, the reconnect server-equals-local, the duplicate-safety, the LWW rebase, delete-vs-edit + Restore/Discard, the tombstone propagation, THE TRASH/PURGE ROUND with the queued-restore-wins law); the S24 arms + THE S25 arms — THE IDEAS + THE MEDIA (the sparks battery — the reads (the folders list + the duplicate-check + the spark detail + the spark-shelf fragment's every arm) + the folder writes live vs outbox+drain (the replay + invalid_pair + the rename + the delete with the ideas sweep + the queued-op sweep) + the noStampTables tombstone round; the S25 MEDIA battery — the grammar parity arms + the offline attach + banner PUT through the media queue live vs drain with the server state read back; the S25 SCENARIO 9 — the offline attach + the instant thumbnail + the restart mid-way's media twin + the cap's never-evict law) (the sparks battery — the reads (the folders list + the duplicate-check + the spark detail + the spark-shelf fragment's every arm) + the folder writes live vs outbox+drain (the replay + invalid_pair + the rename + the delete with the ideas sweep + the queued-op sweep) + the noStampTables tombstone round))
         run: |
           go test -run '^TestS13SyncScenarios$|^TestS14SyncScenarios$|^TestS18SyncScenarios$|^TestS20TodoScenarios$|^TestS21TodoScenarios$|^TestS23NotesScenarios$|^TestM4WakePathScenarios$' ./internal/sync -v -count=1 -timeout 15m
-          go test -run '^TestS15DifferentialKanban$|^TestS16DifferentialWrites$|^TestS17DifferentialRest$|^TestS19DifferentialTodo$|^TestS20DifferentialTodoWrites$|^TestS21RecurrenceParity$|^TestS22DifferentialNotesQuick$|^TestS23DifferentialNotesVault$|^TestS24DifferentialIdeas$|^TestS25DifferentialMedia$' ./internal/localapi -v -count=1 -timeout 20m
+          go test -run '^TestS15DifferentialKanban$|^TestS16DifferentialWrites$|^TestS17DifferentialRest$|^TestS19DifferentialTodo$|^TestS20DifferentialTodoWrites$|^TestS21RecurrenceParity$|^TestS22DifferentialNotesQuick$|^TestS23DifferentialNotesVault$|^TestS24DifferentialIdeas$|^TestS25DifferentialMedia$|^TestM7DifferentialDashboardCalendar$' ./internal/localapi -v -count=1 -timeout 20m
           go test -run '^TestS25MediaScenarios$' ./internal/sync -v -count=1 -timeout 10m
         env:
           HIBANA_S13_SCENARIOS: "1"
