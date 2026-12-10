@@ -666,7 +666,6 @@ func parseSdQuickAdd(m map[string]jsonRaw) (store.SdQuickAddBody, bool) {
 	return b, true
 }
 
-
 // parseSdCreateUpdate ports createUpdateSchema ({text: trim 1..500} + the
 // optional client id); parseSdUpdateText is the no-id twin.
 func parseSdCreateUpdate(m map[string]jsonRaw, withID bool) (store.SdCreateUpdateBody, bool) {
@@ -787,11 +786,10 @@ func (reg *Registry) sdToday(r *http.Request) string {
 	return todayIn("")
 }
 
-
 // sdErrResult maps the sadhana codes (the shared errResult covers the rest).
 func sdErrResult(code store.WriteCode) writeResult {
 	if code == store.WriteInvalidName {
-                return writeResult{http.StatusBadRequest, `{"error":"invalid_name"}`}
+		return writeResult{http.StatusBadRequest, `{"error":"invalid_name"}`}
 	}
 	return errResult(code)
 }
@@ -855,8 +853,8 @@ func (reg *Registry) serveSdTaskCreate(w http.ResponseWriter, r *http.Request) {
 			status = http.StatusOK // the replay answers 200 with the same body
 		}
 		return sdWriteResult{status, writeJSON(struct {
-                        OK bool   `json:"ok"`
-                        ID string `json:"id"`
+			OK bool   `json:"ok"`
+			ID string `json:"id"`
 		}{true, res.ID})}
 	})
 }
@@ -881,8 +879,8 @@ func (reg *Registry) serveSdQuickAdd(w http.ResponseWriter, r *http.Request, q i
 			status = http.StatusOK
 		}
 		return sdWriteResult{status, writeJSON(struct {
-                        OK bool   `json:"ok"`
-                        ID string `json:"id"`
+			OK bool   `json:"ok"`
+			ID string `json:"id"`
 		}{true, res.ID})}
 	})
 }
@@ -986,9 +984,9 @@ func (reg *Registry) serveSdTaskDelete(w http.ResponseWriter, r *http.Request, i
 		return reg.store.SoftDeleteSadhanaTask(r.Context(), user, id, now)
 	}, func(res store.SdWriteResult) sdWriteResult {
 		return sdWriteResult{http.StatusOK, writeJSON(struct {
-                        OK   bool   `json:"ok"`
-                        ID   string `json:"id"`
-                        Soft bool   `json:"soft"`
+			OK   bool   `json:"ok"`
+			ID   string `json:"id"`
+			Soft bool   `json:"soft"`
 		}{true, res.ID, true})}
 	})
 }
@@ -999,8 +997,8 @@ func (reg *Registry) serveSdTaskHardDelete(w http.ResponseWriter, r *http.Reques
 		return reg.store.HardDeleteSadhanaTask(r.Context(), user, id)
 	}, func(res store.SdWriteResult) sdWriteResult {
 		return sdWriteResult{http.StatusOK, writeJSON(struct {
-                        OK bool   `json:"ok"`
-                        ID string `json:"id"`
+			OK bool   `json:"ok"`
+			ID string `json:"id"`
 		}{true, res.ID})}
 	})
 }
@@ -1020,9 +1018,9 @@ func (reg *Registry) serveSdRecurClear(w http.ResponseWriter, r *http.Request, i
 		return reg.store.ClearSadhanaRecurHistory(r.Context(), user, id, now)
 	}, func(res store.SdWriteResult) sdWriteResult {
 		return sdWriteResult{http.StatusOK, writeJSON(struct {
-                        OK      bool   `json:"ok"`
-                        ID      string `json:"id"`
-                        Removed int    `json:"removed"`
+			OK      bool   `json:"ok"`
+			ID      string `json:"id"`
+			Removed int    `json:"removed"`
 		}{true, res.ID, res.Removed})}
 	})
 }
@@ -1048,10 +1046,10 @@ func (reg *Registry) serveSdNoteCreate(w http.ResponseWriter, r *http.Request, i
 			status = http.StatusOK // the replay re-reads the live row's text+ts
 		}
 		return sdWriteResult{status, writeJSON(struct {
-                        OK   bool   `json:"ok"`
-                        ID   string `json:"id"`
-                        Text string `json:"text"`
-                        Ts   string `json:"ts"`
+			OK   bool   `json:"ok"`
+			ID   string `json:"id"`
+			Text string `json:"text"`
+			Ts   string `json:"ts"`
 		}{true, res.ID, res.Text, res.Ts})}
 	})
 }
@@ -1069,7 +1067,7 @@ func (reg *Registry) serveSdNotesList(w http.ResponseWriter, r *http.Request, id
 	// The owned-task guard (ownedTask — NOT filtered on deleted/cleared).
 	var count int
 	if err := reg.store.DB().QueryRowContext(ctx,
-                `SELECT COUNT(*) FROM sadhana_tasks WHERE id = ? AND user_id = ?`, id, user).Scan(&count); err != nil || count == 0 {
+		`SELECT COUNT(*) FROM sadhana_tasks WHERE id = ? AND user_id = ?`, id, user).Scan(&count); err != nil || count == 0 {
 		serveWriteJSON(w, errResult(store.WriteNotFound))
 		return
 	}
@@ -1079,21 +1077,21 @@ func (reg *Registry) serveSdNotesList(w http.ResponseWriter, r *http.Request, id
 		return
 	}
 	var b strings.Builder
-        b.WriteString(`{"notes":[`)
+	b.WriteString(`{"notes":[`)
 	notes := d.notes[id]
 	for i, n := range notes {
 		if i > 0 {
 			b.WriteByte(',')
 		}
 		if n.Legacy {
-                        b.WriteString(`{"id":` + jsonStr(n.ID) + `,"task_id":` + jsonStr(n.TaskID) +
-                                `,"text":` + jsonStr(n.Text) + `,"created_at":` + jsonStr(n.CreatedAt) + `,"legacy":true}`)
+			b.WriteString(`{"id":` + jsonStr(n.ID) + `,"task_id":` + jsonStr(n.TaskID) +
+				`,"text":` + jsonStr(n.Text) + `,"created_at":` + jsonStr(n.CreatedAt) + `,"legacy":true}`)
 		} else {
-                        b.WriteString(`{"id":` + jsonStr(n.ID) + `,"task_id":` + jsonStr(n.TaskID) +
-                                `,"text":` + jsonStr(n.Text) + `,"created_at":` + jsonStr(n.CreatedAt) + `,"cnt":` + strconv.Itoa(n.Total) + `}`)
+			b.WriteString(`{"id":` + jsonStr(n.ID) + `,"task_id":` + jsonStr(n.TaskID) +
+				`,"text":` + jsonStr(n.Text) + `,"created_at":` + jsonStr(n.CreatedAt) + `,"cnt":` + strconv.Itoa(n.Total) + `}`)
 		}
 	}
-        b.WriteString(`]}`)
+	b.WriteString(`]}`)
 	serveJSONNoETag(w, b.String())
 }
 
@@ -1222,8 +1220,8 @@ func (reg *Registry) serveSdQuadrantReorder(w http.ResponseWriter, r *http.Reque
 		return reg.store.ReorderSadhanaQuadrants(r.Context(), order, now)
 	}, func(res store.SdWriteResult) sdWriteResult {
 		return sdWriteResult{http.StatusOK, writeJSON(struct {
-                        OK    bool  `json:"ok"`
-                        Order []int `json:"order"`
+			OK    bool  `json:"ok"`
+			Order []int `json:"order"`
 		}{true, res.Order})}
 	})
 }
@@ -1234,8 +1232,8 @@ func (reg *Registry) serveSdArchiveClear(w http.ResponseWriter, r *http.Request)
 		return reg.store.ClearSadhanaArchive(r.Context(), user, now)
 	}, func(res store.SdWriteResult) sdWriteResult {
 		return sdWriteResult{http.StatusOK, writeJSON(struct {
-                        OK     bool `json:"ok"`
-                        Purged int  `json:"purged"`
+			OK     bool `json:"ok"`
+			Purged int  `json:"purged"`
 		}{true, res.Removed})}
 	})
 }
@@ -1245,7 +1243,7 @@ func (reg *Registry) serveSdArchiveClear(w http.ResponseWriter, r *http.Request)
 // sdWeekdays is WEEKDAYS (sadhana-helpers.ts:149): the FA week starts with
 // Saturday; the numbers are the API/storage grammar (Mon=0…Sun=6).
 var sdWeekdays = map[string][]struct {
-	N    int
+	N     int
 	Label string
 }{
 	"en": {{0, "Mon"}, {1, "Tue"}, {2, "Wed"}, {3, "Thu"}, {4, "Fri"}, {5, "Sat"}, {6, "Sun"}},
@@ -1261,7 +1259,7 @@ func (reg *Registry) sdLoadTask(r *http.Request, id string) (sdTask, bool) {
 	}
 	var t sdTask
 	err := reg.store.DB().QueryRowContext(r.Context(),
-                `SELECT `+sdTaskCols+` FROM sadhana_tasks WHERE id = ? AND user_id = ?`, id, user).
+		`SELECT `+sdTaskCols+` FROM sadhana_tasks WHERE id = ? AND user_id = ?`, id, user).
 		Scan(scanSdTaskDest(&t)...)
 	if err != nil {
 		return sdTask{}, false
@@ -1316,10 +1314,10 @@ func editFormHTML(task sdTask, c sadhanaCtx) string {
 		if rt == o.V {
 			selected = "selected"
 		}
-                // `${task.recur_type === v ? 'selected' : ''}` — the literal space
+		// `${task.recur_type === v ? 'selected' : ''}` — the literal space
 		// before the interpolation SURVIVES an empty arm (the byte-parity
-                // grammar): a non-selected option renders `<option value="weekly" >`.
-                opts.WriteString(`<option value="` + o.V + `" ` + selected + `>` + t(lang, o.En, o.Fa) + `</option>`)
+		// grammar): a non-selected option renders `<option value="weekly" >`.
+		opts.WriteString(`<option value="` + o.V + `" ` + selected + `>` + t(lang, o.En, o.Fa) + `</option>`)
 	}
 	activeDays := map[int]bool{}
 	cfg := task.RecurConfig
@@ -1341,7 +1339,7 @@ func editFormHTML(task sdTask, c sadhanaCtx) string {
 		if activeDays[d.N] {
 			active = "active"
 		}
-                dayBtns.WriteString(`<button type="button" class="chip ` + active + `" data-day="` + strconv.Itoa(d.N) + `">` + d.Label + `</button>`)
+		dayBtns.WriteString(`<button type="button" class="chip ` + active + `" data-day="` + strconv.Itoa(d.N) + `">` + d.Label + `</button>`)
 	}
 	fuzzy, dueDate, dueTime := "", "", ""
 	if task.Fuzzy.Valid {
@@ -1384,7 +1382,7 @@ func editFormHTML(task sdTask, c sadhanaCtx) string {
 	if n, err := strconv.Atoi(cfg); err == nil && n != 0 {
 		nVal, mVal = n, n
 	}
-        return `<section class="card sadhana-edit">
+	return `<section class="card sadhana-edit">
     <h3>` + t(lang, "Edit task", "ویرایش کار") + `</h3>
     <form hx-patch="/api/sadhana/tasks/` + task.ID + `" hx-target="closest .sadhana-zone" hx-swap="outerHTML" class="column">
       <label>` + t(lang, "Title", "عنوان") + `<input name="title" value="` + esc(task.Title) + `" required maxlength="255"></label>
@@ -1432,7 +1430,7 @@ func (reg *Registry) serveSdUpdatesJournal(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	rows, err := reg.store.DB().QueryContext(r.Context(),
-                `SELECT id, text, created_at FROM sadhana_updates WHERE task_id = ? ORDER BY created_at`, task.ID)
+		`SELECT id, text, created_at FROM sadhana_updates WHERE task_id = ? ORDER BY created_at`, task.ID)
 	if err != nil {
 		http.Error(w, "localapi: sadhana updates journal", http.StatusInternalServerError)
 		return
@@ -1458,19 +1456,19 @@ func (reg *Registry) serveSdUpdatesJournal(w http.ResponseWriter, r *http.Reques
 			stamp = stamp[:16]
 		}
 		stamp = strings.Replace(stamp, "T", " ", 1)
-                list.WriteString(`<li class="row spread"><div class="column"><span class="muted small">` + esc(stamp) + `</span>` + esc(j.text) + `</div><button type="button" class="ghost danger" hx-delete="/api/sadhana/updates/` + j.id + `" hx-target="closest .sadhana-zone" hx-swap="outerHTML" aria-label="` + t(c.lang, "Delete", "حذف") + `">` + icon("x") + `</button></li>`)
+		list.WriteString(`<li class="row spread"><div class="column"><span class="muted small">` + esc(stamp) + `</span>` + esc(j.text) + `</div><button type="button" class="ghost danger" hx-delete="/api/sadhana/updates/` + j.id + `" hx-target="closest .sadhana-zone" hx-swap="outerHTML" aria-label="` + t(c.lang, "Delete", "حذف") + `">` + icon("x") + `</button></li>`)
 	}
-        empty := `<li class="muted">` + t(c.lang, "No updates yet", "هنوز یادداشتی نیست") + `</li>`
+	empty := `<li class="muted">` + t(c.lang, "No updates yet", "هنوز یادداشتی نیست") + `</li>`
 	if len(entries) > 0 {
 		empty = list.String()
 	}
-        serveHTML(w, zoneHTML(`<section class="card sadhana-updates">
-      <h3>` + tv(c.lang, "Updates — {title}", "یادداشتها — {title}", map[string]string{"title": esc(task.Title)}) + `</h3>
-      <ul class="sadhana-updatelist">` + empty + `</ul>
-      <form class="row" hx-post="/api/sadhana/tasks/` + task.ID + `/updates" hx-target="closest .sadhana-zone" hx-swap="outerHTML">
-        <input name="text" maxlength="500" required placeholder="` + t(c.lang, "Log an update…", "ثبت یادداشت…") + `" autocomplete="off">
-        <button class="qa-btn" aria-label="` + t(c.lang, "Add", "افزودن") + `">` + icon("plus") + `</button>
+	serveHTML(w, zoneHTML(`<section class="card sadhana-updates">
+      <h3>`+tv(c.lang, "Updates — {title}", "یادداشتها — {title}", map[string]string{"title": esc(task.Title)})+`</h3>
+      <ul class="sadhana-updatelist">`+empty+`</ul>
+      <form class="row" hx-post="/api/sadhana/tasks/`+task.ID+`/updates" hx-target="closest .sadhana-zone" hx-swap="outerHTML">
+        <input name="text" maxlength="500" required placeholder="`+t(c.lang, "Log an update…", "ثبت یادداشت…")+`" autocomplete="off">
+        <button class="qa-btn" aria-label="`+t(c.lang, "Add", "افزودن")+`">`+icon("plus")+`</button>
       </form>
-      <button type="button" class="ghost" hx-get="/api/sadhana" hx-target="closest .sadhana-zone" hx-swap="outerHTML">` + iconCls("arrow-right", "icon arrow") + ` ` + t(c.lang, "Back", "بازگشت") + `</button>
+      <button type="button" class="ghost" hx-get="/api/sadhana" hx-target="closest .sadhana-zone" hx-swap="outerHTML">`+iconCls("arrow-right", "icon arrow")+` `+t(c.lang, "Back", "بازگشت")+`</button>
     </section>`))
 }

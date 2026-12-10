@@ -117,6 +117,12 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	if h, ok := reg.lookupMediaLane(r, path); ok {
 		return h, true // the S25 media lane (the banner PUT + the screenshot POST + the two file GETs)
 	}
+	if h, ok := reg.lookupOvTasks(r, path); ok {
+		return h, true // M6: the All-tasks view's thin read (JSON + the bundled page's fragment)
+	}
+	if h, ok := reg.lookupArchiveShelf(r, path); ok {
+		return h, true // M6: the archive shelf fragment (the bundled archive page's own htmx arm)
+	}
 	return reg.lookupRest(r, path)
 }
 

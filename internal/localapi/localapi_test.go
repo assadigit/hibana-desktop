@@ -221,6 +221,63 @@ func TestRegistryOwnershipRules(t *testing.T) {
 	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/projects?q="+strings.Repeat("x", 201), nil)); !ok {
 		t.Error("an invalid q degrades to the default arm server-side — must stay owned")
 	}
+
+	// M6 (Phase 3 Tier 1): the All-tasks view + the archive shelf join the
+	// owned surface — the JSON arms, the fragment arms (the bundled pages'
+	// OWN surfaces), the 400 arm, and the shelf's Restore write arm. The
+	// me cache gates the fragment renders — seeded below (seedMirror has
+	// none; the chrome-gated arms need it).
+	meJSON := `{"user":{"id":"u-1","language_pref":"en","timezone":"UTC"}}`
+	if err := s.PutChrome(context.Background(), "me", "application/json", `W/"m6"`, meJSON); err != nil {
+		t.Fatalf("me chrome: %v", err)
+	}
+	for _, target := range []string{
+		"/api/ov-tasks", "/api/ov-tasks?status=idea", "/api/ov-tasks?status=planned",
+		"/api/ov-tasks?status=in_progress", "/api/ov-tasks?status=bug",
+		"/api/ov-tasks?status=bogus", // the 400 arm is owned (the allowlist is static)
+	} {
+		if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, target, nil)); !ok {
+			t.Errorf("M6: GET %s must be owned (the ov-tasks read)", target)
+		}
+	}
+	hxOv := httptest.NewRequest(http.MethodGet, "/api/ov-tasks?status=planned", nil)
+	hxOv.Header.Set("HX-Request", "true")
+	if _, ok := reg.Lookup(hxOv); !ok {
+		t.Error("M6: the ov-tasks FRAGMENT is the bundled tasks page's own surface — owned")
+	}
+	hxShelf := httptest.NewRequest(http.MethodGet, "/api/projects?archived=1", nil)
+	hxShelf.Header.Set("HX-Request", "true")
+	if _, ok := reg.Lookup(hxShelf); !ok {
+		t.Error("M6: the archive shelf fragment (htmx + archived=1) is owned")
+	}
+	hxRestore := httptest.NewRequest(http.MethodPost, "/api/projects/p1/unarchive?shelf=1", nil)
+	hxRestore.Header.Set("HX-Request", "true")
+	if _, ok := reg.Lookup(hxRestore); !ok {
+		t.Error("M6: the shelf's Restore arm (htmx + shelf=1) is owned")
+	}
+	// NOT owned: the list's other htmx arms (the S15 law holds past M6's
+	// exception), the toast unarchive arm, the non-GET ov-tasks methods.
+	hxOther := httptest.NewRequest(http.MethodGet, "/api/projects?status=planning", nil)
+	hxOther.Header.Set("HX-Request", "true")
+	if _, ok := reg.Lookup(hxOther); ok {
+		t.Error("the list's other htmx arms must stay Lane C (M6 owns ONLY archived=1)")
+	}
+	hxArch0 := httptest.NewRequest(http.MethodGet, "/api/projects?archived=0", nil)
+	hxArch0.Header.Set("HX-Request", "true")
+	if _, ok := reg.Lookup(hxArch0); ok {
+		t.Error("archived=0 htmx is not the shelf — Lane C")
+	}
+	hxToast := httptest.NewRequest(http.MethodPost, "/api/projects/p1/unarchive", nil)
+	hxToast.Header.Set("HX-Request", "true")
+	if _, ok := reg.Lookup(hxToast); ok {
+		t.Error("the toast unarchive arm (no shelf=1) must stay Lane C")
+	}
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodPost, "/api/ov-tasks", nil)); ok {
+		t.Error("POST /api/ov-tasks is not an owned surface (the server's own 404)")
+	}
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodDelete, "/api/projects/p1/unarchive?shelf=1", nil)); ok {
+		t.Error("DELETE unarchive is not the shelf arm")
+	}
 }
 
 func TestRegistryColdMirrorPassthrough(t *testing.T) {
@@ -235,10 +292,23 @@ func TestRegistryColdMirrorPassthrough(t *testing.T) {
 	// cold-start passthrough keeps first-run behavior live. The M5 search
 	// arm rides the SAME gate (G8): a cold mirror never fabricates an
 	// answer — the honest empty list is the WARM-mirror miss's own verdict.
-	for _, target := range []string{"/api/projects", "/api/projects?q=needle", "/api/projects/p1/devboard"} {
+	for _, target := range []string{"/api/projects", "/api/projects?q=needle", "/api/projects/p1/devboard",
+		"/api/ov-tasks", "/api/ov-tasks?status=bug"} {
 		if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, target, nil)); ok {
 			t.Errorf("cold mirror: GET %s must fall through to the live server", target)
 		}
+	}
+	// M6: the fragment arms are chrome-gated on top of warm — a cold mirror
+	// owns neither shelf.
+	hxCold := httptest.NewRequest(http.MethodGet, "/api/projects?archived=1", nil)
+	hxCold.Header.Set("HX-Request", "true")
+	if _, ok := reg.Lookup(hxCold); ok {
+		t.Error("cold mirror: the archive shelf fragment must fall through")
+	}
+	hxOvCold := httptest.NewRequest(http.MethodGet, "/api/ov-tasks?status=planned", nil)
+	hxOvCold.Header.Set("HX-Request", "true")
+	if _, ok := reg.Lookup(hxOvCold); ok {
+		t.Error("cold mirror: the ov-tasks fragment must fall through")
 	}
 
 	// Identity alone (login landed, pull still in flight) is not enough.
