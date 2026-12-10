@@ -138,8 +138,8 @@ func TestMirrorV5SchemaFromEmptyDB(t *testing.T) {
 		versions = append(versions, v)
 	}
 	rows.Close()
-	if fmt.Sprint(versions) != fmt.Sprint([]int{1, 2, 3, 4, 5, 6, 7}) {
-		t.Fatalf("applied versions = %v, want [1 2 3 4 5 6 7] (v7 = the S25 media_queue table)", versions)
+	if fmt.Sprint(versions) != fmt.Sprint([]int{1, 2, 3, 4, 5, 6, 7, 8}) {
+		t.Fatalf("applied versions = %v, want [1 2 3 4 5 6 7 8] (v7 = the S25 media_queue table; v8 = the M5 projects_fts mirror)", versions)
 	}
 }
 
@@ -230,8 +230,8 @@ func TestUpgradeV4SnapshotKeepsAllKanbanData(t *testing.T) {
 
 	// (a) The bookkeeping: exactly [1 2 3 4 5 6].
 	var n int
-	if err := s5.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 7 {
-		t.Fatalf("versions after upgrade = %d (err %v), want 7 (v6 + the S25 media_queue v7)", n, err)
+	if err := s5.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 8 {
+		t.Fatalf("versions after upgrade = %d (err %v), want 8 (v6 + the S25 media_queue v7 + the M5 projects_fts v8)", n, err)
 	}
 
 	// (b) ALL Kanban data survived, row by row.
@@ -469,8 +469,8 @@ func TestUpgradeV5SnapshotKeepsAllData(t *testing.T) {
 
 	// (a) The bookkeeping: exactly [1 2 3 4 5 6].
 	var n int
-	if err := s6.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 7 {
-		t.Fatalf("versions after upgrade = %d (err %v), want 7 (the S25 media_queue v7 rides the reopen)", n, err)
+	if err := s6.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 8 {
+		t.Fatalf("versions after upgrade = %d (err %v), want 8 (the S25 media_queue v7 + the M5 projects_fts v8 ride the reopen)", n, err)
 	}
 
 	// (b) Every v5 row survived.

@@ -48,6 +48,13 @@ type migration struct {
 //	     the outbox's vocabulary on a table of its own because the upload's
 //	     bytes are files, not JSON payload columns; schema_v7.go's
 //	     mediaQueueSchemaV7). Additive only.
+//	v8 — M5 (offline-1to1 Phase 2, G3/D-03): the projects search index,
+//	     MIRROLED — the server's own FTS5 table (0004_media_fts.sql's
+//	     projects_fts DDL + its ai/ad/au triggers, verbatim) + the
+//	     'rebuild' backfill so an existing warm mirror is indexed in the
+//	     same transaction (schema_v8.go's projectsFtsSchemaV8). Additive
+//	     only: GET /api/projects?q=…'s local fallback answers with the
+//	     web's own search semantics over the mirrored rows.
 var migrations = []migration{
 	{version: 1, sql: mirrorSchemaV1},
 	{version: 2, sql: localSchemaV2},
@@ -56,6 +63,7 @@ var migrations = []migration{
 	{version: 5, sql: mirrorSchemaV5},
 	{version: 6, sql: mirrorSchemaV6},
 	{version: 7, sql: mediaQueueSchemaV7},
+	{version: 8, sql: projectsFtsSchemaV8},
 }
 
 // migrationsTableDDL is the local bookkeeping table (see migrations above).
