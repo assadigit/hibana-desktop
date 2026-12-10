@@ -2625,3 +2625,74 @@ re-recorded first (components v11 ×4, sadhana-board v28 ×2, board-bundle v4 ×
 the honest failure mode working exactly as designed. The S19 probe's new floater
 light-mode ink check went green only after the re-pin (it asserts the computed ink on
 the REAL gate page).
+
+## §35. The M4 auto-sync round facts (offline-1to1 Phase 1 — the Loop, the wake triggers, the polish set)
+
+### 35.1 THE LOOP + THE HARNESS'S COPIED-LOOP RETIREMENT
+main.go's inline syncLoop (124 lines) moved to `internal/sync/loop.go` as the
+Loop — the boot round, the pull tick, the §8.3 backoff timer, the 2s
+after-write debounce, and the wake channel (WakeWrite/WakeOnline/WakeFocus/
+WakeManual/WakeCadence). The S18 harness's s18SyncLoop ("the loop's CODE is
+main.go's verbatim; only the tick shrinks" — the one recorded harness
+deviation) is retired: the E2E stack and the /reboot stack run the REAL Loop
+with a 20s LoopConfig cadence, the wake seats wired piece-for-piece with
+main.go (SetOnWrite → WakeWrite; bridge.SetSyncWake → the online/focus kinds;
+SetCadenceAccess over the same meta row). The s21 todoair harness keeps the
+shared helper (the same real Loop).
+
+### 35.2 THE FOCUS TRIGGER'S MECHANISM + ITS HONEST LIMIT (decision 128)
+Wails v2.17.0 exposes NO window-focus event or query (internal/frontend/
+desktop/windows/window.go's WM_ACTIVATE only flips w.themeChanged/isActive;
+pkg/runtime/window.go has no WindowIsFocused) — so G11 binds the WebView's
+own `focus` event (desktop-wake.js, all six island pages) through the
+SyncWake bridge binding. Consequence: gateway pages (Lane D, the F1 trust
+wall — decision 37) carry no desktop JS, so no focus/reconnect wake fires
+from them; the 5-min cadence belt + the wake from any island page cover that
+surface. The audit's escalation note stands: a Go-side reachability probe is
+added only if the WebView events prove unreliable.
+
+### 35.3 THE MEDIA-LANE SPLIT FIELDS (G11)
+OutboxSnapshot gained `mediaWaiting` (pending+inflight) because `failed`
+already counts dead media — a single whole-count added to the badge would
+double-count the dead rows. The S25 probe pins the original `media` field's
+whole-queue semantics (probe-media asserts media===1/===2 on pending rows);
+additive fields only, the JS ignores unknowns. The sheet paints from the NEW
+SheetStatus.media (pending+inflight — dead media rows stay in the badge's
+failed count; the sheet's Retry list is the JSON outbox's own: a seq
+collision between the two tables must never route a revive at the wrong
+row — the dead-media revive (store.RetryMediaQueue, zero UI callers today)
+stays a recorded open arm, not this round's).
+
+### 35.4 §9'S HONEST IMPLEMENTATION (G14, decision 129)
+markAllSyncingPerSpec9 re-runs every FAILED tracker leg through its own
+Retry pill BEFORE the mark — the tracker's own delegated click (sync-state.js
+wireDocument), the exact path a human pill-press and the online-event resume
+drive. Every card the mark paints "Syncing" therefore has a real write in
+flight and its own settle coming; the PENDING legs are already in flight
+(the mark only accelerates their 500ms spin paint). Outbox-overlay failures
+(the dead rows in the sheet's list) have no tracker closure and no tracker
+state — their pills fall through to the sheet's Retry affordance untouched.
+
+### 35.5 THE TWO REAL FINDS (both caught by the standing arms, both fixed)
+(1) The refactor initially dropped the ROUND's own tail-arming of the
+backoff ladders — main.go's old round() ended with `NextDrainDelay →
+drainTimer.Reset`, and without it every full round that left work held
+retried at cadence pace (the S21 dead-letter arm timed out its 90s window
+at ~5×20s). loop.round now ends with armBackoff (both verdicts, the longer
+delay wins — the media verdict arms its own ladder, G13's completion).
+(2) The harness wired SetCadenceAccess but NOT LoopConfig.CadenceRead — the
+probe's SetSyncCadence(60) persisted the meta row, but the loop never
+re-armed its ticker, so the 20s E2E tick kept firing and defeated every 30s
+focus window (the S18 M4 arm's /looplog trace exposed it: full rounds every
+~20s). Both stacks now wire the production-shape CadenceRead.
+
+### 35.6 THE M4 PROBE PHASE'S OWN MECHANICS (the /looplog route)
+The throttle arm needs the loop's OWN verdicts (which wake fired, which was
+refused) — a UI-side inference cannot distinguish "throttled" from
+"fired-but-held" when the server is dead. The harness's control route gains
+/looplog + /looplog-reset (the loop's captured Logf lines), and the probe
+asserts the REAL 30s wiring BY NAME: the refusals climb 3.4s→29.8s, then
+"focus wake → a full round" fires, then the in-window twin is refused again.
+The M4 phase also flips the cadence to 60 minutes through the REAL binding
+before any arm runs — with no tick possible, every round that fires below
+was fired by a wake (the phase's own one-observable guarantee).

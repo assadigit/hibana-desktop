@@ -326,6 +326,26 @@ object-store bytes are S25's media lane.
 endpoint's behavior is byte-pinned by that battery — this document and the battery
 change together or not at all.*
 
+### M4's note — the §10 trigger contract is COMPLETE (offline-1to1 Phase 1)
+
+The six triggers of the original contract (HIBANA-DESKTOP-SPEC §7 S7) are
+all live as of v0.1.81, owned by the Loop (internal/sync/loop.go):
+
+| Trigger | Owner since M4 |
+|---|---|
+| on app start | the Loop's boot round |
+| every N minutes | the pull tick — N is the Settings row (1–60 min, default 5; the meta row sync.pull_every_minutes; the ticker re-arms on WakeCadence without a restart) |
+| ~2s after the last local write | every Lane B write → SetOnWrite → Wake(WakeWrite) → the 2s debounce → the drain (a burst is ONE drain) |
+| window focus | desktop-wake.js's focus listener → SyncWake → Wake(WakeFocus) → a full round, throttled ≥30s Go-side |
+| after the internet returns | the same file's online listener → Wake(WakeOnline) → a full round now |
+| manual | the Sync button (SyncRound) + the tray's "Sync now" (WakeManual) + the sheet's actions (the G12 full round) |
+
+The backoff tick drains BOTH queues now (the JSON outbox then the media
+queue, the SyncRound order) and the media queue arms its own ladder
+(NextMediaDrainDelay — the longer of the two verdicts wins). Gateway pages
+carry no wake listener (the F1 trust wall) — the cadence belt covers them
+(RECON §35.2).
+
 ### S25's note — the media queue rides its own table (the whole-truth corollary)
 
 The offline image queue is NOT outbox rows: media_queue (migration v7) is
