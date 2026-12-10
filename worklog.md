@@ -1,3 +1,70 @@
+# Worklog M5 — Phase 2 of OFFLINE-1TO1: the offline search + the language, local-first → v0.1.82 (2026-12-10)
+
+The gate stayed open with the owner's all-ten finalize pass carried; this
+session executed Phase 2's four-item package (docs/specs/offline-1to1.md
+§3.3) through the merge law to the release.
+
+## What was built
+
+1. THE OFFLINE SEARCH (G3, D-03=A): the store's migration v8 mirrors the
+   server's OWN search index (0004_media_fts.sql's projects_fts DDL + its
+   ai/ad/au triggers, VERBATIM, + the 'rebuild' backfill so an existing
+   v1→v7 warm mirror is indexed inside the migration's own transaction —
+   modernc.org/sqlite carries the same FTS5 engine the server runs).
+   lookupList's gate is shape-blind now (warm owns the DEFAULT arm, the
+   INVALID-q whole-parse-failure arm, AND the VALID-q search arm; cold
+   keeps the G8 passthrough); serveProjectsList carries the web's own
+   search grammar — the FTS phrase arm ('"q"' with the inner quotes
+   doubled, over title/description/latest_note) + the S161 spark LIKE
+   family (title/description/tags/folder-name) with the S24 links
+   degradation recorded in place (no links table in the mirror) + the
+   spark-search folder override. The differential battery gained the seven
+   q arms (green vs the real localnode — parity with the server's own
+   search, never a looser re-invention); probe-sparks gained the OFFLINE
+   SEARCH ROUND (four arms with the server DEAD: the FTS phrase over the
+   mirror, the honest {projects:[]} miss, the spark LIKE family, the
+   shelf law).
+
+2. THE LANGUAGE, LOCAL-FIRST (G4, D-04=A): SetLanguage's transport-failure
+   arm applies the flip LOCALLY (the ui.language_pending meta row + the
+   in-memory override feeding LanguagePref → the island stamp, the gateway
+   Prefs AND the AuthState identity surface — the §36.4 law) and resolves
+   {ok:true, applied:'local', pending:true}; the deferred PATCH rides the
+   Loop's NEW OnServerReachable hook (after a clean pull phase, before the
+   chrome refresh; the retry-belt singleton shape is decision 130); the
+   sheet (through the generator — the pin UNMOVED at b6e32f80) paints the
+   standing will-sync note from the NEW LanguagePending binding and clears
+   it live on the flush's hibana:lang {synced:true} emit.
+
+3. THE RECORDS (G6 out-of-scope note; G7/G8/G9 standing honest behaviors)
+   — RECON §36 + SYNC.md's M5 note; the S10 stageDeadSession belt-widening
+   (the §35.7 open candidate) shipped as the third belt
+   (delete-verify-delete).
+
+## Verification
+
+- gofmt = the 34 legacy; go vet linux+windows PASS; `go test -race ./...`
+  all 16 packages green (incl. the S13-gated scenario batteries + the
+  differential; one router 600s load-wedge under the parallel batteries
+  re-proven GREEN standalone in 1.07s — a sandbox-load artifact).
+- The island gate --check OK: 76 files @ b6e32f80 (the pin UNMOVED,
+  desktop-owned bytes only: index.html + desktop-settings.js).
+- The secrets scan PASS; hibana-source main = b6e32f80 UNMOVED (C2).
+- The probe fleet: 34 PASS / 0 FAIL / 0 '--- SKIP:' — S10 89/89 (the widened
+  belt), S18 73/73 (the M5 phase), S19 39/39, S21 18/18, S22 69/69, S24
+  42/42, S25 27/27, S27 25/25, S28 170/170 (the M5 language arms).
+- The scenario batteries: TestM5ServerReachableHookScenarios GREEN vs the
+  real localnode (the clean round fires the hook once; the errored round
+  never); the store v8 battery 4/4; settings_test 15/15 (the flush's
+  ship/clear/keeps + the mid-flight race guard + the seed law).
+
+## Credentials used, not stored.
+
+## Status
+
+Done and verified (the release tail in the PROGRESS row; the merge law
+fired at the green gate).
+
 # Worklog M4 — Phase 1 of OFFLINE-1TO1: the three auto-sync triggers + the polish set → v0.1.81 (2026-12-10)
 
 The owner's finalize pass had adopted ALL TEN decisions; this session

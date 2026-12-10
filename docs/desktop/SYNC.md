@@ -362,3 +362,28 @@ thumbnail (the queued bytes served through the cache lane) swaps for the
 server's own record through the drain + the next pull. OutboxStatus's
 snapshot now carries a media field (the queue's pending/inflight/dead
 count) — the sheet's and the probe's "queued work" reads the WHOLE truth.
+
+### M5's note — the offline core UX + the standing honest behaviors (offline-1to1 Phase 2)
+
+Two offline-core capabilities landed (v0.1.82): **the search** — the
+list's VALID-q JSON arm is owned on a warm mirror, answering through the
+v8-MIRRORED projects_fts (the server's own FTS5 DDL + triggers; the
+differential battery proves the parity against the real server) + the S161
+spark LIKE family with the S24 links degradation; **the language** — the
+flip applies locally over a dead network (the ui.language_pending meta row
+feeds the serve-time stamp + the identity surface), and the deferred PATCH
+rides the Loop's round tail through the OnServerReachable hook (a clean
+pull phase proves the server reachable AND the session live; the hook runs
+before the chrome refresh so the same round's me capture carries the
+flushed value). The flush is a retry-belt singleton, NOT an outbox family
+— decision 130's §8.4 reasoning: a preference op has no mirrored row to
+rebase and no id-window to coalesce; the meta row IS the latest value.
+
+The standing honest behaviors RECORDED (no code, G6/G7/G8/G9 — RECON §36.6):
+the media lane's honest 502 + self-heal (G6; the warm-media prefetch idea
+is out-of-scope unless the owner asks); the chrome trio's cache law (G7:
+serve the last known, never fail, never fabricate); the cold-start
+passthrough (G8: every Lane B arm — the q arm included — declines until
+the first pull lands); the htmx fragment riders (G9: web surfaces ride
+Lane C, with the recorded owned exceptions). The S10 stageDeadSession
+flake's belt-widening shipped with this round (RECON §35.7, closed).
