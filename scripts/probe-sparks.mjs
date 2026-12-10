@@ -34,6 +34,11 @@
 //      labels + the REAL shelf), offline.
 //   9. THE DARK PASS: the real SetTheme → the claude-dark render.
 //  10. ZERO page errors through the whole story.
+//  11. THE M5 OFFLINE SEARCH (offline-1to1 Phase 2, G3/D-03): the list's
+//      JSON q arms answer from the MIRROR with the server's own semantics —
+//      the FTS phrase (the v8-mirrored projects_fts) + the spark LIKE
+//      family + the honest empty miss + the shelf law — all with the server
+//      DEAD (the online parity is the differential battery's own).
 //
 // THE POLLING LAWS (RECON §26.8): one atomic evaluate per poll beat (a
 // page.$ + getAttribute pair can outrun a chip's own window on a loaded
@@ -230,6 +235,22 @@ const main = async () => {
   check('the offline duplicate-check answers from the mirror (a hit)', dupHit.status === 200 && dupHit.body && dupHit.body.duplicate === true, JSON.stringify(dupHit.body))
   const dupMiss = await api('GET', '/api/projects/duplicate-check?title=' + encodeURIComponent('zz no such'))
   check('the offline duplicate-check answers a miss', dupMiss.status === 200 && dupMiss.body && dupMiss.body.duplicate === false, JSON.stringify(dupMiss.body))
+
+  // M5 (G3/D-03) — THE OFFLINE SEARCH ROUND (the list's JSON q arms): the
+  // VALID-q arm answers from the mirror with the server's OWN semantics —
+  // the FTS phrase over the mirrored projects (the v8-mirrored projects_fts)
+  // + the S161 spark LIKE family — with the server DEAD (the differential
+  // battery owns the online parity; these arms pin the OFFLINE answer).
+  const qHit = await api('GET', '/api/projects?q=' + encodeURIComponent('Localnode Kanban'))
+  const qHitRow = qHit.body && qHit.body.projects && qHit.body.projects.find((p) => p.title === 'Localnode Kanban Project')
+  check('the offline search answers over the mirror (the FTS phrase finds the row)', qHit.status === 200 && !!qHitRow, 'rows=' + ((qHit.body && qHit.body.projects && qHit.body.projects.length) || 0))
+  const qMiss = await api('GET', '/api/projects?q=' + encodeURIComponent('zz no such row offline'))
+  check('the offline search miss answers the honest EMPTY list (never a 503, never a fabrication)', qMiss.status === 200 && qMiss.body && Array.isArray(qMiss.body.projects) && qMiss.body.projects.length === 0, JSON.stringify(qMiss.body))
+  const qSpark = await api('GET', '/api/projects?status=spark&q=' + encodeURIComponent('LN Spark'))
+  const qSparkRows = (qSpark.body && qSpark.body.projects) || []
+  check('the offline spark search finds the idea (the S161 LIKE family over the mirror)', qSpark.status === 200 && qSparkRows.some((p) => p.title === 'LN Spark A'), JSON.stringify(qSparkRows.map((p) => p.title)))
+  const qNoSpark = await api('GET', '/api/projects?q=' + encodeURIComponent('LN Spark'))
+  check('the offline non-spark search keeps the shelf law (a spark never leaks into it)', qNoSpark.status === 200 && qNoSpark.body && Array.isArray(qNoSpark.body.projects) && qNoSpark.body.projects.length === 0, JSON.stringify(qNoSpark.body))
 
   // The folder create through the page's OWN dialog (the real UI flow).
   await page.click('[data-sf-new]')

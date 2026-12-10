@@ -169,7 +169,11 @@ func staleCutoffIso() string {
 // ---------------------------------------------------------- GET /api/projects
 
 // serveProjectsList is the JSON arm of the list route: the same conds, the
-// same ORDER BY grammar, the same {projects:[{...row, tags:[...]}]} shape.
+// same ORDER BY grammar, the same {projects:[{...row, tags:[...]}]} shape —
+// and since M5 the q search arms too (the FTS phrase match over the mirrored
+// projects_fts + the spark LIKE family), the web's own semantics ported
+// query-for-query (the differential battery proves the parity against the
+// real server on every CI run).
 func (reg *Registry) serveProjectsList(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	user, ok, err := reg.store.MirrorUserID(ctx)
@@ -207,11 +211,43 @@ func (reg *Registry) serveProjectsList(w http.ResponseWriter, r *http.Request) {
 		conds = append(conds, "id IN (SELECT pt.project_id FROM project_tags pt JOIN tags t ON t.id = pt.tag_id WHERE t.id = ? AND t.user_id = ?)")
 		args = append(args, p.tag, user)
 	}
-	// q: the search arms are NOT OWNED (Lookup rejected them); an INVALID q
-	// (whole-parse failure) means the defaults arm — q plays no part here.
+	// q (M5/G3): the search arms — the web's own grammar (index.ts:146-172).
+	// A spark search spans title/description/links/tags/folder-name; every
+	// other status rides the FTS phrase index (0004's projects_fts, mirrored
+	// locally at v8 with the server's own DDL + triggers). THE LINKS
+	// DEGRADATION (the S24 find, sparks.go:188-201's recorded precedent):
+	// the mirror carries NO links table (links are a Lane C row — the lean
+	// page's links list rides the gateway), so the spark arm's links
+	// subquery degrades to the no-op (1=0) arm keeping the OR chain's shape
+	// — a query that would match only a link label/url finds it online;
+	// the mirrored families (title/description/tags/folder-name) carry the
+	// offline match. An INVALID q (whole-parse failure) never reaches the
+	// search conds — the DEFAULT arm owns it (p.ok false, q plays no part).
 	searching := p.ok && p.q != ""
+	searchingSpark := searching && p.status == "spark"
+	if searching {
+		if searchingSpark {
+			like := "%" + sparkEscapeLike(p.q) + "%"
+			conds = append(conds, `(title LIKE ? ESCAPE '\' OR description LIKE ? ESCAPE '\' OR (1=0) OR id IN (
+             SELECT pt.project_id FROM project_tags pt JOIN tags t ON t.id = pt.tag_id WHERE t.name LIKE ? ESCAPE '\' AND t.user_id = ?
+           ) OR folder_id IN (
+             SELECT sf.id FROM spark_folders sf WHERE sf.user_id = ? AND sf.name LIKE ? ESCAPE '\'
+           ))`)
+			args = append(args, like, like, like, user, user, like)
+		} else {
+			// The FTS phrase arm — index.ts:163-164: the q wrapped in
+			// double quotes with the inner ones doubled, matched against
+			// the mirrored projects_fts (the same engine, the same DDL).
+			match := `"` + strings.ReplaceAll(p.q, `"`, `""`) + `"`
+			conds = append(conds, "rowid IN (SELECT rowid FROM projects_fts WHERE projects_fts MATCH ?)")
+			args = append(args, match)
+		}
+	}
+	// The folder scope is spark-mode-only and a spark SEARCH overrides it
+	// (index.ts:174-180 — S161/spec #12: "a folder-name fragment must be
+	// findable from ANYWHERE on the shelf"; the matched results own the view).
 	folderParam := p.folder
-	if p.ok && !searching && folderParam != "" && folderParam != "all" && p.status == "spark" {
+	if p.ok && !searchingSpark && folderParam != "" && folderParam != "all" && p.status == "spark" {
 		if folderParam == "none" {
 			conds = append(conds, "folder_id IS NULL")
 		} else {

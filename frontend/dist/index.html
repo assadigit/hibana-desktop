@@ -497,6 +497,10 @@
             <button type="button" class="db-settings-seg-btn" id="db-settings-lang-fa" data-seg-lang="fa" aria-pressed="false">فارسی</button>
           </div>
         </div>
+        <!-- M5 (G4/D-04): the standing "will sync" note — painted at sheet
+             open from the Go LanguagePending read (the meta row's own truth)
+             and cleared live by the flush's hibana:lang {synced:true} emit. -->
+        <p class="small muted" id="db-settings-lang-pending" hidden></p>
         <p id="db-settings-lang-error" class="error" role="alert" hidden></p>
         <div class="db-settings-row">
           <span class="db-settings-row-label" id="db-settings-theme-label">Theme</span>

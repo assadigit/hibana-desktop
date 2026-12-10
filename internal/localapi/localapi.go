@@ -22,11 +22,18 @@
 //     the live server — the server's own 404/405 is correct by construction);
 //   - the kanban reads are owned only when the mirror is WARM (the account
 //     known + a pull landed — the cold-start passthrough keeps first-run
-//     behavior identical to today's live reads);
-//   - the list's htmx arm (HX-Request) and its search arm (q=) are NOT
-//     owned: fragments and FTS search are web-page surfaces, not bundled
-//     page surfaces — they ride Lane C and degrade to the page's own offline
-//     state (spec §9.2's fall-through rule);
+//     behavior identical to today's live reads); since M5 the list's VALID-q
+//     search arm rides the SAME warm gate (G3/D-03): a warm mirror answers
+//     the search over its own rows with the web's semantics (the mirrored
+//     projects_fts + the spark LIKE arms), a cold one keeps the passthrough
+//     (G8 — offline the request degrades to the honest 503, never a
+//     fabricated empty); an INVALID q still fails the server's whole-query
+//     parse → the DEFAULT arm, which serveProjectsList owns the same as
+//     before;
+//   - the list's htmx arm (HX-Request) is NOT owned: fragments are
+//     web-page surfaces, not bundled page surfaces — they ride Lane C and
+//     degrade to the page's own offline state (spec §9.2's fall-through
+//     rule; the SPARK fragment is the S24 exception, owned by sparks.go);
 //   - the chrome trio is owned exactly when a cached copy exists (the
 //     sync round's refresh keeps it current; offline it serves the last
 //     known — never failing, spec §6.3).
@@ -118,16 +125,15 @@ func isChromePath(path string) bool {
 	return path == "/api/nav" || path == "/api/auth/me" || path == "/api/notifications"
 }
 
-// lookupList owns GET /api/projects only for the JSON arm of a warm mirror.
+// lookupList owns GET /api/projects for the JSON arms of a warm mirror —
+// the DEFAULT arm, the whole-parse-failure (INVALID q) arm, and (since M5,
+// G3/D-03) the VALID-q search arm. The search conds live inside
+// serveProjectsList beside the rest of the route's grammar; the parse rides
+// there too, so this gate stays shape-blind: warm owns, cold passes through
+// (G8 — the first-run behavior stays the live server's own).
 func (reg *Registry) lookupList(r *http.Request) (http.Handler, bool) {
 	if r.Header.Get("HX-Request") != "" {
 		return nil, false // the htmx fragment arm is a web-page surface (Lane C)
-	}
-	// The q arm rides the PARSE, not the raw param: a VALID q (≤200 chars)
-	// is the search arm (FTS / spark LIKE — online); an INVALID one fails
-	// the server's whole-query parse, which serves the DEFAULT arm — owned.
-	if p := parseListParams(r.URL.Query()); p.ok && p.q != "" {
-		return nil, false
 	}
 	if !reg.store.MirrorWarm(r.Context()) {
 		return nil, false // cold mirror — the live server is the only honest source

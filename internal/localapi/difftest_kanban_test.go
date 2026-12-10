@@ -381,6 +381,22 @@ func TestS15DifferentialKanban(t *testing.T) {
 		assertDiff("variant-invalid tag degrades", "/api/projects?tag=11111111-4111-4111-4111-111111111111", nil)
 		// The invalid-q arm: >200 chars fails the whole parse → defaults.
 		assertDiff("invalid q degrades to default", "/api/projects?q="+strings.Repeat("x", 201), nil)
+		// M5 (G3/D-03) — THE SEARCH ARMS, differential-verified against the
+		// real server: the FTS phrase match over title/description (the
+		// mirrored projects_fts answers with the server's own semantics —
+		// the v8 index, never a looser local re-invention)…
+		assertDiff("valid q matches (the FTS title phrase)", "/api/projects?q=Localnode%20Kanban", nil)
+		assertDiff("valid q matches (the FTS description phrase)", "/api/projects?q=Fixture%20project%20seeded", nil)
+		assertDiff("valid q phrase is order-sensitive", "/api/projects?q=Kanban%20Localnode", nil)
+		// …the honest EMPTY list on a miss (never an error, never a
+		// fabrication — both sides answer {projects:[]})…
+		assertDiff("valid q miss answers the honest empty", "/api/projects?q=zzz%20absent%20phrase%20xyz", nil)
+		// …and the S161 spark LIKE family (title/description/tags/
+		// folder-name; the links degradation is S24's recorded mirror
+		// limit — the fixture rows carry no links, so parity is provable).
+		assertDiff("spark q matches (the LIKE family, title)", "/api/projects?status=spark&q=LN%20Spark", nil)
+		assertDiff("spark q matches (the LIKE family, description)", "/api/projects?status=spark&q=Localnode%20fixture%20idea", nil)
+		assertDiff("spark q miss answers the honest empty", "/api/projects?status=spark&q=zzz%20absent", nil)
 	})
 
 	t.Run("the_board", func(t *testing.T) {

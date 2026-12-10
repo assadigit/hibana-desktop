@@ -1248,7 +1248,7 @@ ABOVE it (decision 74).
 The Edit tool re-indented four tab-indented Go files (bindings.go,
 authinject.go, localapi.go, loopback.go — 693 lines) from tabs to
 spaces while applying comment-only edits. The pre-commit staged-diff
-review caught it (the `-	if login == …` hunk); the fix restored the
+review caught it (the `-        if login == …` hunk); the fix restored the
 files from HEAD and re-applied the comment edits byte-exactly via a
 script. The belt for every future session: grep the staged diff for
 tab-indented Go files you edited — comment-only changes must show
@@ -2696,3 +2696,153 @@ asserts the REAL 30s wiring BY NAME: the refusals climb 3.4s→29.8s, then
 The M4 phase also flips the cadence to 60 minutes through the REAL binding
 before any arm runs — with no tick possible, every round that fires below
 was fired by a wake (the phase's own one-observable guarantee).
+
+### 35.7 THE v0.1.81 RELEASE TAIL (the continuation round) + THE ONE MAIN-LANE FLAKE
+The M4 context died mid-sequence: the package + the close-out docs were
+pushed (5caa745, CI green), but the merge itself had not fired — the M4
+ledger row's release paragraph was written ahead of the act. The
+continuation round re-ran the gate batteries at the pushed head (gofmt =
+the 34 legacy; vet linux+windows; -race 16/16; the island gate --check OK,
+76 files @ b6e32f80; the secrets scan PASS; hibana-source verified UNMOVED)
+and then fired the merge law: 9686ee3 (full-port → main, the release
+message) → the autorelease cut f9c5993 (the lockstep bump) + the
+v0.1.81-desktop tag → the tag lane green 5/5 (probe 10/10 steps incl. the
+M4 E2E phase; build with every Windows arm — the island gates, the
+synthetic-key verdict, the G1+F1 smoke, the S28 real-window capture, the
+update-path test; release published 2026-12-10T13:03:12Z) → the release's
+installer (11,057,614 B) + portable zip (9,449,154 B) + checksums.txt (266
+B), each digest re-checked against the release API's own — match;
+`/releases/latest` answers v0.1.81-desktop.
+THE ONE RED ON THE GATE: the MAIN lane's probe job (run 48551000461, the
+same tree) flaked ONCE on the S10 stageDeadSession arm — "the sign-in card
+never rendered after the sessions delete (2 cache-busted navigations)".
+The stage's own documented race (probe-online.mjs:1028-1048): the sessions
+DELETE can be beaten by an in-flight keep-alive recreating a row (the
+300 ms settle + the 2 cache-busted navigations are its two existing
+belts, and the flake fired THROUGH both once in ~20 lane runs of this
+stage). Cross-checks: the identical probe job was GREEN on the tag lane at
+the same commit (f9c59938), the full-port CI was green at 5caa745, and the
+main-lane RE-RUN at the same commit went GREEN — a probe-side timing
+flake, NO product regression (the same class as the v0.1.80 tail's S10
+gallery flake; RECON §26.8(d) is the family record). The belt-widening
+(delete-verify-delete before the navigations, or a third navigation
+window) is recorded as an open candidate for the next session that owns a
+probe round — NOT done under the end-of-session protocol's stop rule (no
+new work package once the release is confirmed). [CLOSED in M5: the
+delete-verify-delete belt shipped — probe-online.mjs's stageDeadSession
+now loops DELETE→VERIFY→re-DELETE over the sessions table and proceeds
+only from a VERIFIED-empty table (a bounded 8-pass loop; the escape names
+a still-alive writer honestly). The S10 lane ran green at the M5 tree,
+89/89, 0 SKIP.]
+
+§36. The M5 offline-core-UX round facts (offline-1to1 Phase 2 — the search, the language, the records)
+
+§36.1 THE SEARCH'S LOCAL HALF (G3/D-03): THE SERVER'S OWN INDEX, MIRRORED
+The offline q fallback is NOT a re-invention: migration v8 reproduces
+hibana-source 0004_media_fts.sql's projects_fts VERBATIM (the FTS5 vtable
+over title/description/latest_note, content='projects', + the ai/ad/au
+triggers) + the 'rebuild' backfill, so a v1→v7 mirror is indexed inside the
+migration's own transaction and every writer path keeps it current for free
+(the delta pull's ON CONFLICT DO UPDATE → au; the tombstone hard DELETE →
+ad; the local create cores → ai — the v8 battery pins each shape).
+modernc.org/sqlite v1.34.5 carries the same FTS5 engine the server's
+D1/localnode runs, so the phrase MATCH grammar is identical by
+construction; the differential battery proves it against the real server
+(seven arms: the title + description phrases, the order-sensitivity, the
+honest-empty miss, the spark LIKE title/description/miss). lookupList's
+gate is now shape-blind (warm owns the DEFAULT arm, the whole-parse-failure
+INVALID-q arm — which serveProjectsList answers with the defaults — AND the
+VALID-q search arm); the search conds live beside the route's other grammar
+in serveProjectsList, with the S161 spark LIKE family + the S24 LINKS
+DEGRADATION carried over verbatim (the mirror carries no links table; the
+links subquery degrades to the no-op (1=0) arm keeping the OR chain's
+shape — a query that would match only a link label/url finds it online, the
+mirrored families carry the offline match; the fixture rows carry no links
+so the differential parity is provable). The web's folder-scope override
+came with it: a spark SEARCH overrides the folder filter
+(searchingSpark — index.ts:174-180, spec #12).
+
+§36.2 THE SPEC'S "HONEST EMPTY WHEN COLD", READ AGAINST THE G8 LAW
+The spec's §3.3 prose ("the honest empty result when the mirror is cold")
+collides with the cold-start passthrough law if read as "a cold mirror
+answers an empty list". The M5 reading (decision 131): the HONEST EMPTY is
+the WARM-mirror miss's answer ({projects:[]} — never an error, never a
+fabrication); a COLD mirror keeps the G8 decline exactly like the no-q arm
+— offline that request degrades to the 503 desktop_offline contract,
+because "no results" and "no data yet" are different truths and the
+cold-start law exists so the first-run experience stays the live server's
+own. Both directions are pinned: the differential battery's miss arm (warm
++ miss → the honest empty on both sides) and the registry's cold-mirror arm
+(cold + q → Lookup declines).
+
+§36.3 THE LANGUAGE DEFERRAL'S SHAPE (G4/D-04, decision 130)
+A retry-belt singleton, NOT an outbox family: the pending value lives in
+the ui.language_pending meta row (the SetThemePersist precedent; the boot
+seed + the persist/clear seats wired in main.go; store.DeleteMeta added so
+"absent row" IS the nothing-owed state), and the deferred PATCH rides the
+M4 Loop's round tail through the NEW LoopConfig.OnServerReachable hook —
+fired after a clean pull phase (the server reachable AND the session live),
+BEFORE RefreshChrome so the same round's me capture carries the flushed
+value, bounded by the 10s language deadline, single-flight by the round
+serializer. The §8.4 rebase law protects MIRRORED rows (BaseUpdatedAt vs
+the server's updated_at); users.language_pref never rides the delta — no
+base to carry, no id-window to coalesce (the row IS the latest flip), so
+the outbox's family machinery would degenerate one-off. The flush's edge
+laws: a live server's REFUSAL still refuses the flip (the deferral is for
+the unreachable case alone); a failed persist degrades to the old honest
+verdict; the 2xx clears the row ONLY if the pending value is still the one
+that shipped (the race guard — a newer flip's own attempt rides the next
+clean round); a 401 mid-flush relays the login card and keeps the row; a
+server refusal keeps the row and logs (never silently drop the user's
+flip). A sign-out wipe prunes the row with the account (ResetAccount's
+keepMeta discipline): the owed write belongs to the account that signed
+out, and abandoning an unshipped flip honestly means the server keeps its
+own record.
+
+§36.4 THE AUTHSTATE OVERRIDE LAW (the M5 find)
+The island's __hibanaMe → i18n.apply() chain resolves the AuthState binding's
+User — the S18 M5 phase caught it: the offline flip stamped the SERVED
+document correctly (data-desktop-lang=en), but the page's own async i18n
+re-resolved FA from the me snapshot and flipped the live document back.
+AuthState now answers the EFFECTIVE language (the shallow-copied User
+carries LanguagePref()'s override-first answer), while the raw a.me stays
+the server's truth until a 2xx moves it — both truths pinned apart in
+settings_test. The serve-time stamping (InjectShellState + the gateway
+Prefs) already read LanguagePref(), so the stamp needs no change; only the
+identity surface did.
+
+§36.5 THE S18 HARNESS'S M5 SEATS + THE CLEAN-ROUND RACE
+Both stacks wire the seats piece-for-piece with main.go (the persist/clear
+over the mirror meta row + the loop hook + the /reboot boot seed), and the
+/lang-state control route exposes the pending row + LanguagePref for the
+probe. THE RACE (named honestly): the online-wake round fires ~300ms after
+the /revive, but the harness boots the localnode ASYNCHRONOUSLY
+(waitHealthy races the probe) — the first round's pulls can hit a
+half-open server, the errs stay non-empty, and the clean-round hook never
+fires. The M4 G10 arm never saw this because its held op ships on the
+drain retries (the backoff ladder), while the language flush rides FULL
+rounds only. The probe now gates the wake on the revived server's own
+/api/health answer. The wrap-up arm matters too: phase 9's rtl-boot reads
+the chrome.me SEED, and the flush round captured 'en' — the live flip back
+must be followed by ONE full round (the online wake; the cadence is 60 min)
+before the offline boot phase runs.
+
+§36.6 THE STANDING HONEST BEHAVIORS, RECORDED (G6/G7/G8/G9 — no code)
+G6 (media cache misses offline): the honest 502 + the tile's own self-heal
+on retry (internal/ui/upload.go:160-165) is the CONTRACT — kept; the
+warm-media prefetch idea (pre-caching older screenshots/banners on the
+first online round so offline tiles render from bytes) is OUT-OF-SCOPE
+unless the owner asks for it (a real sub-project: a cache-completeness
+pass + budget + eviction policy; it would also serve G19's gallery tier).
+G7 (the chrome trio): a never-synced account has no captured chrome — the
+pages show their own error states, never fabricated bodies; the cache law
+is "serve the last known, never fail" (localapi/chrome.go), and the first
+login's pull captures the trio (the S19 fix, decision 82).
+G8 (the cold-start passthrough): every Lane B arm declines until the first
+pull lands — the M5 q arm rides the SAME gate (§36.2); the law keeps
+first-run behavior the live server's own.
+G9 (the htmx fragment riders): the htmx arms of otherwise-offline families
+ride Lane C by the S15/S19/S22/S20 law (fragments are web surfaces) — the
+recorded exceptions: the SPARK shelf fragment (S24, the bundled sparks
+page's own surface) and the notes' attach/delete arms (S22's recorded
+grammar); the desktop pages never send the unowned ones.

@@ -1050,6 +1050,20 @@ func (s *Store) SetMeta(ctx context.Context, key, value string) error {
 	return nil
 }
 
+// DeleteMeta removes one meta row entirely (M5 — the language override's
+// clear path: an absent row IS the "nothing owed" state, cleaner than a
+// sentinel value that every reader must remember to treat as empty). An
+// absent key is a no-op. Rides the store's own writeMu + busy_timeout
+// discipline (decision 122's law).
+func (s *Store) DeleteMeta(ctx context.Context, key string) error {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM meta WHERE key = ?`, key); err != nil {
+		return fmt.Errorf("store: delete meta %q: %w", key, err)
+	}
+	return nil
+}
+
 // ---------------------------------------------------------------------------
 // Reads for the read-only board (M2 surface; kept minimal).
 // ---------------------------------------------------------------------------

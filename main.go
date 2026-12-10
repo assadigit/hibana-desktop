@@ -433,6 +433,22 @@ func main() {
                         wailsruntime.EventsEmit(c, "hibana:theme", map[string]string{"pref": pref})
                 }
         })
+        // M5 (G4/D-04) — THE LANGUAGE OVERRIDE'S OWN SEATS: the boot seed (an
+        // offline flip that never shipped survives the restart — the serve-time
+        // stamp reads it before any network proves anything), the persist (the
+        // ui.language_pending meta row, the SetThemePersist precedent) and the
+        // clear (the row's delete — an absent row IS "nothing owed"). The
+        // deferred PATCH rides the loop's OnServerReachable hook below.
+        if v, ok, err := mirror.GetMeta(ctx0, ui.LangPendingMetaKey); err != nil {
+                log.Printf("hibana: language pending read: %v", err)
+        } else if ok && v != "" {
+                bridge.SetLangSeed(ui.NormalizeLanguage(v))
+                log.Printf("hibana: a language change from the last session is still waiting to sync (%s)", ui.NormalizeLanguage(v))
+        }
+        bridge.SetLangPersist(
+                func(lang string) error { return mirror.SetMeta(context.Background(), ui.LangPendingMetaKey, lang) },
+                func() error { return mirror.DeleteMeta(context.Background(), ui.LangPendingMetaKey) },
+        )
         // THE MANUAL SYNC ROUND (S217 — v0.1.6): the toolbar's physical Sync
         // button → ui.SyncNow → engine.SyncRound, every transition relayed to
         // the modal live (js/desktop-sync.js paints the step rows). A session
@@ -487,7 +503,11 @@ func main() {
                                 wailsruntime.EventsEmit(c, "hibana:outbox")
                         }
                 },
-                Logf: log.Printf,
+                // M5 (G4/D-04): a clean pull phase → the deferred language
+                // PATCH ships (FlushPendingLanguage is a no-op when nothing is
+                // owed).
+                OnServerReachable: bridge.FlushPendingLanguage,
+                Logf:              log.Printf,
         })
         // S16 (decision 60 — the tracker re-base): every local write enqueues
         // outbox work — the hibana:outbox event tells the badge overlay (the

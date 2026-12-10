@@ -1,3 +1,70 @@
+# Worklog M5 — Phase 2 of OFFLINE-1TO1: the offline search + the language, local-first → v0.1.82 (2026-12-10)
+
+The gate stayed open with the owner's all-ten finalize pass carried; this
+session executed Phase 2's four-item package (docs/specs/offline-1to1.md
+§3.3) through the merge law to the release.
+
+## What was built
+
+1. THE OFFLINE SEARCH (G3, D-03=A): the store's migration v8 mirrors the
+   server's OWN search index (0004_media_fts.sql's projects_fts DDL + its
+   ai/ad/au triggers, VERBATIM, + the 'rebuild' backfill so an existing
+   v1→v7 warm mirror is indexed inside the migration's own transaction —
+   modernc.org/sqlite carries the same FTS5 engine the server runs).
+   lookupList's gate is shape-blind now (warm owns the DEFAULT arm, the
+   INVALID-q whole-parse-failure arm, AND the VALID-q search arm; cold
+   keeps the G8 passthrough); serveProjectsList carries the web's own
+   search grammar — the FTS phrase arm ('"q"' with the inner quotes
+   doubled, over title/description/latest_note) + the S161 spark LIKE
+   family (title/description/tags/folder-name) with the S24 links
+   degradation recorded in place (no links table in the mirror) + the
+   spark-search folder override. The differential battery gained the seven
+   q arms (green vs the real localnode — parity with the server's own
+   search, never a looser re-invention); probe-sparks gained the OFFLINE
+   SEARCH ROUND (four arms with the server DEAD: the FTS phrase over the
+   mirror, the honest {projects:[]} miss, the spark LIKE family, the
+   shelf law).
+
+2. THE LANGUAGE, LOCAL-FIRST (G4, D-04=A): SetLanguage's transport-failure
+   arm applies the flip LOCALLY (the ui.language_pending meta row + the
+   in-memory override feeding LanguagePref → the island stamp, the gateway
+   Prefs AND the AuthState identity surface — the §36.4 law) and resolves
+   {ok:true, applied:'local', pending:true}; the deferred PATCH rides the
+   Loop's NEW OnServerReachable hook (after a clean pull phase, before the
+   chrome refresh; the retry-belt singleton shape is decision 130); the
+   sheet (through the generator — the pin UNMOVED at b6e32f80) paints the
+   standing will-sync note from the NEW LanguagePending binding and clears
+   it live on the flush's hibana:lang {synced:true} emit.
+
+3. THE RECORDS (G6 out-of-scope note; G7/G8/G9 standing honest behaviors)
+   — RECON §36 + SYNC.md's M5 note; the S10 stageDeadSession belt-widening
+   (the §35.7 open candidate) shipped as the third belt
+   (delete-verify-delete).
+
+## Verification
+
+- gofmt = the 34 legacy; go vet linux+windows PASS; `go test -race ./...`
+  all 16 packages green (incl. the S13-gated scenario batteries + the
+  differential; one router 600s load-wedge under the parallel batteries
+  re-proven GREEN standalone in 1.07s — a sandbox-load artifact).
+- The island gate --check OK: 76 files @ b6e32f80 (the pin UNMOVED,
+  desktop-owned bytes only: index.html + desktop-settings.js).
+- The secrets scan PASS; hibana-source main = b6e32f80 UNMOVED (C2).
+- The probe fleet: 34 PASS / 0 FAIL / 0 '--- SKIP:' — S10 89/89 (the widened
+  belt), S18 73/73 (the M5 phase), S19 39/39, S21 18/18, S22 69/69, S24
+  42/42, S25 27/27, S27 25/25, S28 170/170 (the M5 language arms).
+- The scenario batteries: TestM5ServerReachableHookScenarios GREEN vs the
+  real localnode (the clean round fires the hook once; the errored round
+  never); the store v8 battery 4/4; settings_test 15/15 (the flush's
+  ship/clear/keeps + the mid-flight race guard + the seed law).
+
+## Credentials used, not stored.
+
+## Status
+
+Done and verified (the release tail in the PROGRESS row; the merge law
+fired at the green gate).
+
 # Worklog M4 — Phase 1 of OFFLINE-1TO1: the three auto-sync triggers + the polish set → v0.1.81 (2026-12-10)
 
 The owner's finalize pass had adopted ALL TEN decisions; this session
@@ -56,6 +123,30 @@ through the merge law to the release.
   — the 20s E2E tick kept firing and defeated every 30s focus window).
   Wired to the production shape in both stacks.
 
+## The release tail (the continuation round, same date)
+
+6. THE MERGE FIRED (the first context died after the close-out docs but
+   before the merge — this round re-ran the gate batteries at the pushed
+   head, then fired the merge law): 9686ee3 (full-port → main, the M4
+   release message) → the autorelease cut f9c5993 (the lockstep bump) +
+   the v0.1.81-desktop tag → the TAG LANE GREEN 5/5 (probe 10/10 steps
+   incl. the S18 M4 E2E phase; build with every Windows arm — the island
+   gates, the synthetic-key verdict, the G1+F1 smoke, the S28 real-window
+   capture, the update-path test; release published 2026-12-10T13:03:12Z).
+   The release's installer (11,057,614 B) + portable zip (9,449,154 B) +
+   checksums.txt (266 B): every digest re-checked against the release
+   API's own — match; `/releases/latest` answers v0.1.81-desktop.
+   THE MAIN LANE'S ONE FLAKE: its probe job (the same tree, run
+   48551000461) flaked ONCE on the S10 stageDeadSession arm — the stage's
+   documented keep-alive race (probe-online.mjs:1028-1048: an in-flight
+   keep-alive can recreate a session row behind the DELETE; the 300 ms
+   settle + the 2 cache-busted navigations are its existing belts) fired
+   through both once. Cross-checked: the identical probe job GREEN on the
+   tag lane at the same commit + the full-port CI green at 5caa745 + the
+   main-lane RE-RUN GREEN at the same commit — a probe-side timing flake,
+   NO product regression (the v0.1.80 tail's gallery flake class; RECON
+   §35.7). The belt-widening is recorded there as an open candidate.
+
 ## Verification
 
 - gofmt = the 34 legacy · go vet linux+windows PASS · go test -race ./...
@@ -69,12 +160,18 @@ through the merge law to the release.
   64/64 ×2 consecutive · S19 39/39 · S21 18/18 · S22 69/69 · S24 38/38 ·
   S25 (with the G11 arms) · S27 25/25 · S28 165/165 (the 12 new arms).
 - The secrets scan PASS (the diff vs main + the tree).
+- The tail: the gate batteries re-run green at 5caa745 before the merge
+  (gofmt = the 34 legacy · vet linux+windows · -race 16/16 · the island
+  gate --check OK · the secrets scan PASS) + the tag lane 5/5 green + the
+  release artifacts' digests match the release API + the main-lane probe
+  re-run green at the bump head.
 
 ## Credentials used, not stored.
 
 ## Status
 
-Done and verified (the release rides the merge law; see PROGRESS's M4 row).
+Done and verified live — the v0.1.81-desktop release published through
+the merge law and confirmed (see PROGRESS's M4 row + RECON §35.7).
 
 # Worklog M3 — Phase 0 of OFFLINE-1TO1: the offline boot + the lane table + the warts re-pin → v0.1.80 (2026-12-10)
 

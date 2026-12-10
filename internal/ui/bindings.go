@@ -190,6 +190,18 @@ type API struct {
 	// reload). The write itself rides the shared client + a.mu (settings.go).
 	settingsMu sync.Mutex
 	langEmit   func(name string, payload map[string]any)
+	// THE M5 LANGUAGE OVERRIDE (offline-1to1 Phase 2, G4/D-04): the local
+	// half of the language flip — the PENDING value ("" = nothing owed to
+	// the server), the meta-row persist/clear hooks (main.go wires
+	// mirror.SetMeta/DeleteMeta over the ui.language_pending row — the
+	// SetThemePersist precedent; the store's own write paths carry
+	// busy_timeout from Open, decision 122's law), and the seed (main.go
+	// reads the row at boot so an offline flip survives a restart). The
+	// deferred server PATCH rides FlushPendingLanguage (the loop's
+	// OnServerReachable hook fires it after a clean pull). See settings.go.
+	langPending string
+	langPersist func(lang string) error
+	langClear   func() error
 	// THE M4 CADENCE ROW (offline-1to1 Phase 1, D-02): the settings sheet's
 	// Sync-section cadence ("Auto-sync every N minutes", 1–60, default 5) —
 	// three seats wired by main.go: the read (the meta row, normalized), the
@@ -292,11 +304,26 @@ func (a *API) SetAuthed(me *api.Me, live bool) {
 // AuthState reports the live session snapshot.
 func (a *API) AuthState() AuthInfo {
 	a.mu.Lock()
-	defer a.mu.Unlock()
 	if !a.authed {
+		a.mu.Unlock()
 		return AuthInfo{}
 	}
-	return AuthInfo{Authenticated: true, User: a.me}
+	me := a.me
+	a.mu.Unlock()
+	// M5 (G4/D-04): the island's \u2500\u2500hibanaMe \u2192 i18n.apply() chain resolves the
+	// EFFECTIVE language \u2014 with a pending local flip that is the OVERRIDE, not
+	// the server snapshot (the same law the serve-time stamp follows: the
+	// post-reload document must not flash back to the server's record while
+	// the deferred PATCH is still owed). A shallow copy \u2014 a.me itself stays
+	// the server's truth until a 2xx moves it.
+	if pending, _, _ := a.langSeats(); pending != "" && me != nil {
+		if l := NormalizeLanguage(pending); l != NormalizeLanguage(me.LanguagePref) {
+			u := *me
+			u.LanguagePref = l
+			me = &u
+		}
+	}
+	return AuthInfo{Authenticated: true, User: me}
 }
 
 // Login performs the guide §5.5 round-trip: POST /api/auth/login Go-side

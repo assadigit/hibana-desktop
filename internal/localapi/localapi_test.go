@@ -189,9 +189,13 @@ func TestRegistryOwnershipRules(t *testing.T) {
 	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/projects/p1/archives", nil)); !ok {
 		t.Error("GET /api/projects/p1/archives: the S17 shelf read is owned")
 	}
+	// M5 (G3/D-03): the VALID-q search arm is OWNED on the warm mirror — the
+	// offline search answers over the mirrored projects_fts/spark LIKE arms.
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/projects?q=needle", nil)); !ok {
+		t.Error("M5: the search arm is owned on a warm mirror (the offline q fallback)")
+	}
 	// Not owned: wrong methods (the server's 405/404 is correct by
-	// construction through Lane C), unknown paths, the htmx arm, the
-	// search arm.
+	// construction through Lane C), unknown paths, the htmx arm.
 	notOwned := []struct{ method, target string }{
 		{http.MethodGet, "/api/projects/p1"}, // decision 66: a PROJECT row's detail stays ONLINE (RECON §17.6 — four unmirrored tables); S24 owns only sparks
 		{http.MethodDelete, "/api/projects/p1/devboard"},
@@ -209,8 +213,8 @@ func TestRegistryOwnershipRules(t *testing.T) {
 	if _, ok := reg.Lookup(hx); ok {
 		t.Error("the htmx arm must ride Lane C (fragments are web surfaces)")
 	}
-	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/projects?q=needle", nil)); ok {
-		t.Error("the search arm must ride Lane C (FTS is an online feature)")
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/projects?q=needle", nil)); !ok {
+		t.Error("the search arm is owned on a warm mirror since M5 (the q fallback; the ownership arm above)")
 	}
 	// A q that fails the schema (>200 chars) degrades to the DEFAULT arm
 	// server-side — which IS owned here.
@@ -228,8 +232,10 @@ func TestRegistryColdMirrorPassthrough(t *testing.T) {
 	reg := New(s)
 
 	// A cold mirror (no identity, no pull marker) owns nothing — the
-	// cold-start passthrough keeps first-run behavior live.
-	for _, target := range []string{"/api/projects", "/api/projects/p1/devboard"} {
+	// cold-start passthrough keeps first-run behavior live. The M5 search
+	// arm rides the SAME gate (G8): a cold mirror never fabricates an
+	// answer — the honest empty list is the WARM-mirror miss's own verdict.
+	for _, target := range []string{"/api/projects", "/api/projects?q=needle", "/api/projects/p1/devboard"} {
 		if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, target, nil)); ok {
 			t.Errorf("cold mirror: GET %s must fall through to the live server", target)
 		}
@@ -464,6 +470,38 @@ func TestProjectsListArms(t *testing.T) {
 	// The legacy vocab maps forward (pending → planning).
 	if got := get("/api/projects?status=pending"); len(got.Projects) != 0 {
 		t.Errorf("legacy status maps to planning: %+v", got.Projects)
+	}
+
+	// M5 (G3/D-03): the search arms — the web's own semantics over the
+	// mirrored rows (the FTS phrase match rides the v8-mirrored projects_fts;
+	// the spark arm is the S161 LIKE family with the S24 links degradation).
+	// The FTS title phrase finds the live project; the trashed row never
+	// matches (deleted_at is a cond, not an index fact).
+	if got := get("/api/projects?q=Board%20One"); len(got.Projects) != 1 || got.Projects[0].ID != "p1" {
+		t.Errorf("the FTS title phrase finds p1: %+v", got.Projects)
+	}
+	// The phrase is ORDER-sensitive — the reversed tokens never match (FTS5's
+	// own grammar, pinned in the store's v8 battery too).
+	if got := get("/api/projects?q=One%20Board"); len(got.Projects) != 0 {
+		t.Errorf("the reversed phrase never matches: %+v", got.Projects)
+	}
+	// A search without a status keeps the DEFAULT arm's spark exclusion
+	// (index.ts:130-135): sp1's description token would match, but sparks live
+	// on their own shelf — a non-spark search never returns them.
+	if got := get("/api/projects?q=sd"); len(got.Projects) != 0 {
+		t.Errorf("the non-spark search excludes the spark row (the shelf law): %+v", got.Projects)
+	}
+	// The honest EMPTY list on a miss — never an error, never a fabrication.
+	if got := get("/api/projects?q=zz%20no%20such%20phrase"); len(got.Projects) != 0 {
+		t.Errorf("the miss answers the honest empty list: %+v", got.Projects)
+	}
+	// The spark LIKE arm: the spark search finds sp1 by its title fragment,
+	// with the spark status scoping intact (p1 is never returned here).
+	if got := get("/api/projects?status=spark&q=Spark%20One"); len(got.Projects) != 1 || got.Projects[0].ID != "sp1" {
+		t.Errorf("the spark LIKE arm finds sp1: %+v", got.Projects)
+	}
+	if got := get("/api/projects?status=spark&q=Board"); len(got.Projects) != 0 {
+		t.Errorf("the spark arm is scoped to sparks (the developing row never matches): %+v", got.Projects)
 	}
 }
 
