@@ -298,6 +298,9 @@ func TestIslandPathsRedirectBack(t *testing.T) {
                 // shelf lanes join the island walk.
                 "/tasks", "/tasks.html",
                 "/archive", "/archive.html",
+                // M7 (offline-1to1 Phase 3 Tier 2): the calendar lane joins the
+                // island walk.
+                "/calendar", "/calendar.html",
         } {
                 req, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+p, nil)
                 resp, err := cl.Do(req)

@@ -93,6 +93,8 @@ var islandDocPaths = map[string]bool{
 	"/tasks.html":      true,
 	"/archive":         true, // the M6 archive shelf lane + its raw twin
 	"/archive.html":    true,
+	"/calendar":        true, // the M7 calendar lane + its raw twin
+	"/calendar.html":   true,
 }
 
 // Server is the F1 loopback server.

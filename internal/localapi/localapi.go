@@ -51,6 +51,7 @@ import (
 type Registry struct {
 	store   *store.Store
 	onWrite func() // the outbox-changed hook (SetOnWrite — the shell wires the hibana:outbox event)
+	baseURL string // the canonical public origin (SetBaseURL — the ICS export's UID/URL source, the SetOnWrite pattern)
 }
 
 // New builds the Lane B registry over the mirror.
@@ -122,6 +123,12 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	}
 	if h, ok := reg.lookupArchiveShelf(r, path); ok {
 		return h, true // M6: the archive shelf fragment (the bundled archive page's own htmx arm)
+	}
+	if h, ok := reg.lookupDashboard(r, path); ok {
+		return h, true // M7: the dashboard's aggregate read model (the JSON arm + the resume seed)
+	}
+	if h, ok := reg.lookupCalendar(r, path); ok {
+		return h, true // M7: the calendar range read + the ICS export
 	}
 	return reg.lookupRest(r, path)
 }
