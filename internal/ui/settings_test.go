@@ -2,6 +2,7 @@ package ui
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -226,9 +227,11 @@ func TestSetLanguageHappyPathPatchesAndUnStalesMe(t *testing.T) {
 }
 
 func TestSetLanguageOfflineResolvesHonestAndNeverTouchesMe(t *testing.T) {
-	// A dead host: the transport failure must resolve {ok:false} with the
-	// honest can't-reach message — never a rejected promise, never a claimed
-	// success, and a.me stays EXACTLY as it was.
+	// A dead host WITHOUT the persist hook wired (tests, or a shell whose
+	// mirror failed to open — M5's degradation arm): the transport failure
+	// must resolve {ok:false} with the honest can't-reach message — never a
+	// rejected promise, never a claimed success, and a.me stays EXACTLY as it
+	// was. (The WIRED bridge applies locally instead — the arms below.)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 		_, _ = w.Write([]byte(`{"error":"server_error"}`))
@@ -767,5 +770,340 @@ func TestTestGithubConnectionUnreachable(t *testing.T) {
 	}
 	if res.OK || res.Code != "unreachable" || res.Using != "typed" {
 		t.Fatalf("unreachable verdict = %+v, want {ok:false, unreachable, typed}", res)
+	}
+}
+
+// ---------------------------------------------------------------- the M5 language
+//
+// THE LOCAL-FIRST ROUND (offline-1to1 Phase 2, G4/D-04): a flip over a dead
+// network applies HERE and now; the server PATCH defers and rides the loop's
+// clean-round hook (FlushPendingLanguage — decision 130). The persist/clear
+// seats below are an in-memory twin of the mirror meta row main.go wires.
+
+// langMem is the in-memory ui.language_pending twin (the meta row's seats).
+type langMem struct {
+	mu    sync.Mutex
+	value string
+}
+
+func (m *langMem) persist(lang string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.value = lang
+	return nil
+}
+
+func (m *langMem) clear() error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.value = ""
+	return nil
+}
+
+func (m *langMem) load() string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.value
+}
+
+func TestSetLanguageOfflineAppliesLocallyAndDefersTheServer(t *testing.T) {
+	// A dead host + the persist seats wired: the flip applies NOW — the
+	// verdict {ok:true, applied:"local", pending:true}, the pending row
+	// written, LanguagePref answers the override, a.me stays the SERVER's
+	// truth (en — the snapshot must never claim a server record that never
+	// moved), and the emit carries {pending:true} so the live document
+	// follows without a reload.
+	c, err := api.New("http://127.0.0.1:1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := New(c, "t", "r")
+	a.SetAuthed(&api.Me{User: api.MeUser{ID: "u1", Email: "user@example.com", LanguagePref: "en"}}, true)
+	mem := &langMem{}
+	a.SetLangPersist(mem.persist, mem.clear)
+
+	var payloads []map[string]any
+	a.SetLanguageEmit(func(name string, payload map[string]any) {
+		if name != langEvent {
+			t.Errorf("the emit must stay on the hibana:lang contract: %v", name)
+		}
+		payloads = append(payloads, payload)
+	})
+
+	res, err := a.SetLanguage(LangFa)
+	if err != nil {
+		t.Fatalf("the offline flip must RESOLVE (never reject): %v", err)
+	}
+	if !res.OK || res.Lang != LangFa || res.Applied != "local" || !res.Pending {
+		t.Fatalf("res=%+v — the local-first arm resolves {ok, lang, applied:local, pending}", res)
+	}
+	if res.Message == "" {
+		t.Fatal("the local-first verdict must carry the honest will-sync message")
+	}
+	if mem.load() != LangFa {
+		t.Fatalf("the pending row must carry fa, got %q", mem.load())
+	}
+	if got := a.LanguagePref(); got != LangFa {
+		t.Fatalf("LanguagePref must answer the OVERRIDE (the stamp's truth), got %q", got)
+	}
+	snap := a.AuthState()
+	if snap.User == nil || snap.User.LanguagePref != "en" {
+		t.Fatalf("a.me must stay the server's truth until the flush confirms: %+v", snap)
+	}
+	pending, err := a.LanguagePending()
+	if err != nil || !pending.Pending || pending.Lang != LangFa {
+		t.Fatalf("LanguagePending must answer the standing owed write: %+v err=%v", pending, err)
+	}
+	if len(payloads) != 1 || payloads[0]["lang"] != LangFa || payloads[0]["pending"] != true {
+		t.Fatalf("the emit must fire once with {lang:fa, pending:true}: %v", payloads)
+	}
+}
+
+func TestSetLanguageOfflinePersistFailureResolvesHonest(t *testing.T) {
+	// The persist hook itself fails (a broken mirror): the flip must NOT
+	// claim a local apply it could not keep — the old honest refusal.
+	c, err := api.New("http://127.0.0.1:1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := New(c, "t", "r")
+	a.SetAuthed(&api.Me{User: api.MeUser{ID: "u1", Email: "user@example.com", LanguagePref: "en"}}, true)
+	a.SetLangPersist(func(string) error { return errors.New("disk on fire") }, func() error { return nil })
+
+	res, err := a.SetLanguage(LangFa)
+	if err != nil {
+		t.Fatalf("resolve, never reject: %v", err)
+	}
+	if res.OK || res.Pending {
+		t.Fatalf("res=%+v — a failed persist keeps the honest {ok:false} refusal", res)
+	}
+	if got := a.LanguagePref(); got != LangEn {
+		t.Fatalf("the flip never applied: %q", got)
+	}
+}
+
+func TestSetLanguageLiveFlipClearsAPendingRow(t *testing.T) {
+	// A pending fa exists (an offline flip from the last session — the seed);
+	// the network returns and the user flips to en THROUGH THE LIVE PATH: the
+	// live 2xx supersedes the older owed write — the row clears, the memory
+	// override goes with it, and LanguagePref answers the server's own en.
+	_, _, a, cap := settingsFake(t)
+	settingsSignin(t, a)
+	mem := &langMem{}
+	mem.persist(LangFa)
+	a.SetLangSeed(LangFa)
+	a.SetLangPersist(mem.persist, mem.clear)
+	if got := a.LanguagePref(); got != LangFa {
+		t.Fatalf("the seeded override must answer first, got %q", got)
+	}
+
+	res, err := a.SetLanguage(LangEn)
+	if err != nil || !res.OK || res.Applied != "live" || res.Pending {
+		t.Fatalf("res=%+v err=%v — the live flip resolves {ok, applied:live, no pending}", res, err)
+	}
+	if mem.load() != "" {
+		t.Fatalf("the live 2xx must clear the owed row, got %q", mem.load())
+	}
+	if got := a.LanguagePref(); got != LangEn {
+		t.Fatalf("the live flip's truth is the server's own record: %q", got)
+	}
+	pending, _ := a.LanguagePending()
+	if pending.Pending {
+		t.Fatalf("no write is owed after the live flip: %+v", pending)
+	}
+	if cap.count() != 1 {
+		t.Fatalf("exactly one PATCH must cross (the live flip), saw %d", cap.count())
+	}
+}
+
+func TestFlushPendingLanguageShipsAndClears(t *testing.T) {
+	// The loop's clean-round hook fires: one PATCH through the same write
+	// path ({language_pref} body, JSON type, Origin), 2xx → the row
+	// clears, a.me un-stales, and the emit carries {pending:false, synced:true}.
+	_, _, a, cap := settingsFake(t)
+	settingsSignin(t, a)
+	mem := &langMem{}
+	mem.persist(LangFa)
+	a.SetLangSeed(LangFa)
+	a.SetLangPersist(mem.persist, mem.clear)
+
+	var payloads []map[string]any
+	a.SetLanguageEmit(func(name string, payload map[string]any) { payloads = append(payloads, payload) })
+
+	a.FlushPendingLanguage()
+
+	if cap.count() != 1 {
+		t.Fatalf("the flush ships exactly one PATCH, saw %d", cap.count())
+	}
+	last := cap.last()
+	var wire map[string]string
+	if json.Unmarshal([]byte(last.body), &wire) != nil || wire["language_pref"] != LangFa {
+		t.Fatalf("the flush body must be the web's own shape, got %q", last.body)
+	}
+	if last.contentType != "application/json" || last.origin == "" {
+		t.Fatalf("the flush rides the same write gate (type %q, origin %q)", last.contentType, last.origin)
+	}
+	if mem.load() != "" {
+		t.Fatalf("the 2xx must clear the owed row, got %q", mem.load())
+	}
+	snap := a.AuthState()
+	if snap.User == nil || snap.User.LanguagePref != LangFa {
+		t.Fatalf("the flush's 2xx must un-stale a.me: %+v", snap)
+	}
+	if got := a.LanguagePref(); got != LangFa {
+		t.Fatalf("LanguagePref answers the flushed truth: %q", got)
+	}
+	if len(payloads) != 1 || payloads[0]["pending"] != false || payloads[0]["synced"] != true {
+		t.Fatalf("the flush emits {pending:false, synced:true} once: %v", payloads)
+	}
+	// Nothing owed → the second flush is the cheap no-op (no PATCH crosses).
+	a.FlushPendingLanguage()
+	if cap.count() != 1 {
+		t.Fatalf("the idle flush must not PATCH, saw %d", cap.count())
+	}
+}
+
+func TestFlushPendingLanguageDeadServerKeepsTheRow(t *testing.T) {
+	// The server still dead at the flush: the row STAYS (the next clean
+	// round retries) and nothing else moves.
+	c, err := api.New("http://127.0.0.1:1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := New(c, "t", "r")
+	a.SetAuthed(&api.Me{User: api.MeUser{ID: "u1", Email: "user@example.com", LanguagePref: "en"}}, true)
+	mem := &langMem{}
+	mem.persist(LangFa)
+	a.SetLangSeed(LangFa)
+	a.SetLangPersist(mem.persist, mem.clear)
+
+	a.FlushPendingLanguage()
+
+	if mem.load() != LangFa {
+		t.Fatalf("the dead-server flush keeps the owed row, got %q", mem.load())
+	}
+	if got := a.LanguagePref(); got != LangFa {
+		t.Fatalf("the override still answers: %q", got)
+	}
+	pending, _ := a.LanguagePending()
+	if !pending.Pending {
+		t.Fatalf("the write is still owed: %+v", pending)
+	}
+}
+
+func TestFlushPendingLanguageRefusalKeepsTheRow(t *testing.T) {
+	// The server ANSWERED and refused (a real verdict, not a connectivity
+	// fact): the row stays and the refusal is logged — losing the owed write
+	// would silently revert the user's flip at the next boot.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+		_, _ = w.Write([]byte(`{"error":"server_error"}`))
+	}))
+	t.Cleanup(srv.Close)
+	c, err := api.New(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := New(c, "t", "r")
+	a.SetAuthed(&api.Me{User: api.MeUser{ID: "u1", Email: "user@example.com", LanguagePref: "en"}}, true)
+	mem := &langMem{}
+	mem.persist(LangFa)
+	a.SetLangSeed(LangFa)
+	a.SetLangPersist(mem.persist, mem.clear)
+
+	a.FlushPendingLanguage()
+	if mem.load() != LangFa {
+		t.Fatalf("the refused flush keeps the owed row, got %q", mem.load())
+	}
+}
+
+func TestFlushPendingLanguageRaceGuard(t *testing.T) {
+	// The user flips AGAIN while the flush's PATCH is in flight: the 2xx must
+	// clear only the value it shipped — the NEW pending value stands and its
+	// own attempt rides the next clean round. The fake server performs the
+	// second flip INSIDE the PATCH handler (the deterministic mid-flight
+	// moment — the write is on the wire when the flip lands).
+	var shipped string
+	a := New(nil, "t", "r")
+	a.SetAuthed(&api.Me{User: api.MeUser{ID: "u1", Email: "user@example.com", LanguagePref: "en"}}, true)
+	mem := &langMem{}
+	a.SetLangPersist(mem.persist, mem.clear)
+	mem.persist(LangFa)
+	a.SetLangSeed(LangFa)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		shipped = string(body)
+		// The mid-flight second flip (offline): pending → en, exactly the
+		// write SetLanguage's local arm would make.
+		mem.persist(LangEn)
+		a.settingsMu.Lock()
+		a.langPending = LangEn
+		a.settingsMu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	}))
+	t.Cleanup(srv.Close)
+	c, err := api.New(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.client = c
+
+	a.FlushPendingLanguage()
+
+	if !strings.Contains(shipped, LangFa) {
+		t.Fatalf("the in-flight PATCH carried the OLDER value fa: %q", shipped)
+	}
+	if mem.load() != LangEn {
+		t.Fatalf("the race guard keeps the NEWER owed value, got %q", mem.load())
+	}
+	if got := a.LanguagePref(); got != LangEn {
+		t.Fatalf("the override answers the newer flip: %q", got)
+	}
+}
+
+func TestFlushPendingLanguage401RelaysAndKeepsTheRow(t *testing.T) {
+	// The session died between the round's pull and the flush's PATCH: the
+	// same relay the pull-401 fires reopens the card, and the row stays (the
+	// relogin path settles it at the next clean round).
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = w.Write([]byte(`{"error":"unauthorized"}`))
+	}))
+	t.Cleanup(srv.Close)
+	c, err := api.New(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := New(c, "t", "r")
+	a.SetAuthed(&api.Me{User: api.MeUser{ID: "u1", Email: "user@example.com", LanguagePref: "en"}}, true)
+	var lost []string
+	a.SetOnAuthLost(func(reason string) { lost = append(lost, reason) })
+	mem := &langMem{}
+	mem.persist(LangFa)
+	a.SetLangSeed(LangFa)
+	a.SetLangPersist(mem.persist, mem.clear)
+
+	a.FlushPendingLanguage()
+
+	if len(lost) != 1 || lost[0] != "settings-401" {
+		t.Fatalf("the flush's 401 must relay the card-reopen: %v", lost)
+	}
+	if mem.load() != LangFa {
+		t.Fatalf("the 401'd flush keeps the owed row, got %q", mem.load())
+	}
+}
+
+func TestSetLangSeedNormalizes(t *testing.T) {
+	// A corrupt row must never lock the direction: the seed normalizes like
+	// every other stored read.
+	a := New(nil, "t", "r")
+	a.SetLangSeed("garbage")
+	if got := a.LanguagePref(); got != LangEn {
+		t.Fatalf("a garbage seed reads the EN default, got %q", got)
+	}
+	pending, _ := a.LanguagePending()
+	if pending.Pending {
+		t.Fatalf("a garbage seed is not an owed write: %+v", pending)
 	}
 }

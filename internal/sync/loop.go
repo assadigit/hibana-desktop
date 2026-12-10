@@ -149,6 +149,16 @@ type LoopConfig struct {
 	// OnOutboxChange relays the hibana:outbox event (queued work moved —
 	// the badges, the count and the quiet line repaint from the queue).
 	OnOutboxChange func()
+	// OnServerReachable fires at the round's tail when the pull phase landed
+	// CLEAN (M5/G4: the server answered every scope — reachable AND the
+	// session live). main.go wires it to the bridge's deferred-preference
+	// flush (FlushPendingLanguage — decision 130): one PATCH through the
+	// same write path, bounded by its own deadline, a no-op when nothing is
+	// owed. It runs INSIDE the round, before RefreshChrome, so the same
+	// round's me-capture carries the flushed value; the round serializer
+	// makes it single-flight by construction. Nil = nothing is wired (the
+	// loop_test arms pin both directions).
+	OnServerReachable func()
 	// Logf is the loop's logger (nil = the stdlib log — the loop's rounds
 	// are the sync engine's own log lines' shape).
 	Logf func(format string, args ...any)
@@ -221,6 +231,14 @@ func (l *Loop) round(ctx context.Context, drainTimer *time.Timer) {
 		return
 	}
 	pulls, errs := e.PullAll(ctx)
+	// M5 (G4/D-04): a clean pull phase proves the server reachable AND the
+	// session live — the deferred-preference flush ships here, before
+	// the chrome refresh so the same round's me capture carries the new
+	// value (the hook is a no-op when nothing is owed; the 10s language
+	// deadline bounds the worst case, and the server was just proven up).
+	if len(errs) == 0 && l.cfg.OnServerReachable != nil {
+		l.cfg.OnServerReachable()
+	}
 	_ = e.RefreshChrome(ctx)
 	rows := 0
 	for _, p := range pulls {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -26,29 +27,54 @@ import (
 // OLD language on the reload reflex. The Go side must own the write, exactly
 // the way it owns login/logout/theme.
 //
-// SetLanguage mirrors SetTheme's discipline (a validated enum, never free
-// text) and the write path of the web's own settings page
-// (hibana-source routes/settings.ts PATCH /api/settings {language_pref} at
-// the pin — 200 {ok:true}; the calendar follows the language server-side):
+// M5 (offline-1to1 Phase 2, G4/D-04=A — "a preference should never need the
+// network"): the flip is now LOCAL-FIRST. The write path (SetLanguage) tries
+// the server PATCH first — the fast path is unchanged for the online case —
+// and on a TRANSPORT failure (the network gone) it applies the flip LOCALLY
+// instead of refusing it:
 //
-//      SetLanguage("fa")
+//      SetLanguage("fa") offline
 //        1. validate: allow-list {"en","fa"} — anything else is a rejected
 //           promise (the hostile-input law; errBadTheme's shape);
-//        2. PATCH /api/settings {"language_pref": lang} through the Go client —
-//           the SAME session/Origin machinery every write rides (the T6 gate);
-//        3. on 2xx: update a.me.LanguagePref under a.mu (the AuthState snapshot
-//           un-stales — __hibanaMe now tells the truth), then emit
-//           hibana:lang {lang} through the shell's emit relay;
-//        4. resolve {ok:true, lang}.
-//           On a transport/4xx/5xx failure: resolve {ok:false} with the honest
-//           message — the sheet shows "Couldn't reach hibana.ir — the language
-//           is unchanged." and the segmented control stays put. An offline flip
-//           must never claim success.
+//        2. PATCH /api/settings {"language_pref": lang} through the Go client
+//           — the same session/Origin machinery every write rides (T6);
+//        3. transport failure → THE LOCAL-FIRST ARM: persist the pending
+//           value to the ui.language_pending meta row (the SetThemePersist
+//           precedent; main.go wires mirror.SetMeta — busy_timeout rides the
+//           store's own Open, decision 122's law), keep it in memory as the
+//           live override, and emit hibana:lang {lang, pending:true}. The
+//           stamp (InjectShellState + the gateway's serve-time stamping) and
+//           __hibanaMe both read LanguagePref(), which answers the override
+//           FIRST — the flip is live at the next served document, no network
+//           needed. The sheet paints "applied — it will sync when
+//           hibana.ir is reachable" and resolves {ok:true, applied:"local"}.
+//           A live server's REFUSAL (4xx/5xx) still refuses the flip — the
+//           deferral is for the unreachable case, never a way around a real
+//           verdict;
+//        4. on 2xx: update a.me.LanguagePref under a.mu (the AuthState
+//           snapshot un-stales — __hibanaMe now tells the truth), clear any
+//           pending row (a live success supersedes an older owed write),
+//           emit hibana:lang {lang, pending:false}, resolve
+//           {ok:true, applied:"live", lang}.
+//
+// THE DEFERRED PATCH rides the M4 Loop's round tail (decision 130 — the
+// §8.4 rebase-law reasoning is in DECISIONS.md): LoopConfig.OnServerReachable
+// fires after a round's pull phase lands clean (the server reachable AND the
+// session live), and main.go points it at FlushPendingLanguage — one PATCH
+// through the same write path, bounded by the same langDeadline. On 2xx the
+// row clears + a.me moves + the flush emits hibana:lang {lang, pending:false,
+// synced:true}; on any failure the row STAYS and the next clean round retries
+// (a refusal is logged, never silently dropped). A sign-out wipe clears the
+// row with the account (ResetAccount prunes every non-keepMeta row): the owed
+// write belongs to the account that signed out, and the honest outcome of
+// abandoning an unshipped flip is that the server keeps its own record.
 //
 // The event name is the island controller's contract (the hibana:theme /
 // hibana:update-available family): main.go wires SetLanguageEmit →
-// EventsEmit("hibana:lang", …) so the live surfaces can follow a language
-// change without a reload.
+// EventsEmit("hibana:lang", …) so the live surfaces follow a language
+// change without a reload. The payload gained a "pending" field (M5): the
+// sheet's segmented control flips on either arm, and the standing
+// "waiting to sync" note rides the boolean.
 
 // LangEn / LangFa — the allow-list, exactly the web's own vocabulary
 // (routes/settings.ts prefsSchema: z.enum(['en','fa']) at the pin).
@@ -61,9 +87,16 @@ const (
 // tray and the settings sheet must agree — the hibana:theme precedent).
 const langEvent = "hibana:lang"
 
+// LangPendingMetaKey is the mirror meta row carrying the LOCAL-FIRST
+// override ("ui.language_pending", the SetThemePersist pattern): the row
+// exists exactly while the desktop owes the server a language write. The
+// boot read seeds it (main.go), the flush clears it on a confirmed 2xx,
+// and the sign-out wipe prunes it with the account.
+const LangPendingMetaKey = "ui.language_pending"
+
 // langDeadline bounds one language PATCH round-trip: the same 10s budget
 // Logout's best-effort server call uses — a dead host must never hang the
-// settings dialog.
+// settings dialog NOR the loop's round tail (the flush rides inside it).
 const langDeadline = 10 * time.Second
 
 // NormalizeLanguage is the single validation point for a stored-or-incoming
@@ -87,20 +120,67 @@ func (a *API) SetLanguageEmit(fn func(name string, payload map[string]any)) {
 	a.settingsMu.Unlock()
 }
 
+// SetLangSeed plants the boot-time pending override (main.go reads the meta
+// row). Seeds do NOT persist or emit — the row already exists and no
+// document is live yet. A value outside the allow-list seeds NOTHING: a
+// corrupt row must never lock the direction NOR mint a phantom owed write
+// (NormalizeLanguage's never-an-error law applies to the RENDER, not to what
+// the desktop claims to owe the server).
+func (a *API) SetLangSeed(lang string) {
+	if lang != LangEn && lang != LangFa {
+		return
+	}
+	a.settingsMu.Lock()
+	a.langPending = lang
+	a.settingsMu.Unlock()
+}
+
+// SetLangPersist wires the pending row's two seats (main.go): the persist
+// (mirror.SetMeta over ui.language_pending) and the clear
+// (mirror.DeleteMeta — an absent row IS the "nothing owed" state). nil
+// persist = the local-first arm degrades to the old honest refusal (the
+// not-wired verdicts' grammar); nil clear = the flush's 2xx keeps the row
+// (the next boot re-reads it; harmless — a fresh PATCH confirms idempotent).
+func (a *API) SetLangPersist(persist func(lang string) error, clear func() error) {
+	a.settingsMu.Lock()
+	a.langPersist, a.langClear = persist, clear
+	a.settingsMu.Unlock()
+}
+
+// langSeats snapshots the pending override + the two hooks under the
+// settings lock.
+func (a *API) langSeats() (pending string, persist func(lang string) error, clear func() error) {
+	a.settingsMu.Lock()
+	defer a.settingsMu.Unlock()
+	return a.langPending, a.langPersist, a.langClear
+}
+
+// emitLang relays the event through the wired hook (nil-safe).
+func (a *API) emitLang(lang string, payload map[string]any) {
+	a.settingsMu.Lock()
+	relay := a.langEmit
+	a.settingsMu.Unlock()
+	if relay != nil {
+		relay(langEvent, payload)
+	}
+}
+
 // SetLanguageResult is what the binding resolves to JS: {ok, lang} on a
-// successful server write, {ok:false, message} with the honest reason
-// otherwise (never a rejected promise for a failed write — the sheet branches
-// on the verdict, the loginFailCode shape).
+// server-confirmed write, {ok:false, message} with the honest reason for a
+// refusal, and (M5) {ok:true, applied:"local", pending:true} when the flip
+// applied locally and the server write is deferred.
 type SetLanguageResult struct {
 	OK      bool   `json:"ok"`
 	Lang    string `json:"lang,omitempty"`
+	Applied string `json:"applied,omitempty"` // "live" (server confirmed) | "local" (M5: applied now, PATCH deferred)
+	Pending bool   `json:"pending,omitempty"` // M5: a server write is owed (the sheet paints the will-sync note)
 	Message string `json:"message,omitempty"`
 }
 
 // SetLanguage is the bound write the settings sheet's segmented control
 // calls. Enum-validated (the hostile-input law), deadline-bounded, honest on
-// every failure path: the a.me snapshot moves ONLY on a confirmed 2xx, and
-// the emit fires only then too.
+// every path: the a.me snapshot moves ONLY on a confirmed 2xx, and the emit
+// fires on every applied flip (live or local) so the live document follows.
 func (a *API) SetLanguage(lang string) (SetLanguageResult, error) {
 	if lang != LangEn && lang != LangFa {
 		// A hostile/garbage value from the JS boundary — the errBadTheme shape
@@ -126,10 +206,38 @@ func (a *API) SetLanguage(lang string) (SetLanguageResult, error) {
 			a.NotifyAuthLost("settings-401")
 			return SetLanguageResult{Message: "Your session expired — sign in again."}, nil
 		}
-		// Transport-level (deadline/connection): the honest can't-reach verdict.
+		// Transport-level (deadline/connection): THE M5 LOCAL-FIRST ARM
+		// (G4/D-04 — "a preference should never need the network"). The flip
+		// applies here and now; the server PATCH defers until a round proves
+		// the server reachable (FlushPendingLanguage). A persist failure
+		// degrades to the old honest refusal — the flip must never claim a
+		// local apply it could not keep.
+		_, persist, _ := a.langSeats()
+		if persist != nil {
+			if perr := persist(lang); perr != nil {
+				log.Printf("hibana: language pending persist %s failed: %v", lang, perr)
+				return SetLanguageResult{Message: "Couldn't reach hibana.ir and couldn't save the preference on this computer — the language is unchanged."}, nil
+			}
+			a.settingsMu.Lock()
+			a.langPending = lang
+			a.settingsMu.Unlock()
+			a.emitLang(lang, map[string]any{"lang": lang, "pending": true})
+			return SetLanguageResult{
+				OK:      true,
+				Lang:    lang,
+				Applied: "local",
+				Pending: true,
+				Message: "Applied on this computer — it will sync to hibana.ir when the connection returns.",
+			}, nil
+		}
+		// No persist hook wired (tests / a shell without a mirror): the
+		// pre-M5 honest verdict stands.
 		return SetLanguageResult{Message: "Couldn't reach hibana.ir — the language is unchanged."}, nil
 	}
 	if resp.Status < 200 || resp.Status >= 300 {
+		// The server ANSWERED and refused: a real verdict, never a candidate
+		// for the local-first deferral (that arm exists for the unreachable
+		// case alone).
 		return SetLanguageResult{Message: "hibana.ir refused the change — the language is unchanged."}, nil
 	}
 
@@ -142,25 +250,120 @@ func (a *API) SetLanguage(lang string) (SetLanguageResult, error) {
 	}
 	a.mu.Unlock()
 
-	a.settingsMu.Lock()
-	relay := a.langEmit
-	a.settingsMu.Unlock()
-	if relay != nil {
-		relay(langEvent, map[string]any{"lang": lang})
+	// A live success supersedes any older owed write: the row clears (the
+	// server now agrees) and the memory override goes with it.
+	_, _, clear := a.langSeats()
+	if clear != nil {
+		if cerr := clear(); cerr != nil {
+			log.Printf("hibana: language pending clear after the live flip failed: %v", cerr)
+		}
 	}
-	return SetLanguageResult{OK: true, Lang: lang}, nil
+	a.settingsMu.Lock()
+	a.langPending = ""
+	a.settingsMu.Unlock()
+
+	a.emitLang(lang, map[string]any{"lang": lang, "pending": false})
+	return SetLanguageResult{OK: true, Lang: lang, Applied: "live"}, nil
 }
 
-// LanguagePref reports the live session language (the serve-time stamping
-// input — InjectShellState). Normalized on read; a signed-out or unknown
-// state reads 'en' (the island's pin default).
+// LanguagePref reports the effective language (the serve-time stamping
+// input — InjectShellState + the gateway's Prefs). The PENDING override
+// answers first (M5: the last flip is the local truth until the server
+// confirms it); otherwise the live session's own record. Normalized on
+// read; a signed-out or unknown state reads 'en' (the island's pin default).
 func (a *API) LanguagePref() string {
+	if pending, _, _ := a.langSeats(); pending != "" {
+		return NormalizeLanguage(pending)
+	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if !a.authed || a.me == nil {
 		return LangEn
 	}
 	return NormalizeLanguage(a.me.LanguagePref)
+}
+
+// LanguagePendingResult is what the LanguagePending binding resolves to JS:
+// whether a server write is owed and which value it carries (the settings
+// sheet paints the standing "waiting to sync" note from this read).
+type LanguagePendingResult struct {
+	Pending bool   `json:"pending"`
+	Lang    string `json:"lang,omitempty"`
+}
+
+// LanguagePending is the sheet's standing-state read: is a deferred
+// language write still owed to the server?
+func (a *API) LanguagePending() (LanguagePendingResult, error) {
+	pending, _, _ := a.langSeats()
+	if pending == "" {
+		return LanguagePendingResult{}, nil
+	}
+	return LanguagePendingResult{Pending: true, Lang: NormalizeLanguage(pending)}, nil
+}
+
+// FlushPendingLanguage ships the deferred language PATCH (the M5 deferral's
+// server half). Fired by the Loop's OnServerReachable hook — a round's pull
+// phase landed clean, so the server is reachable AND the session is live —
+// it runs INSIDE the round, before the chrome refresh (the same round's
+// me-capture then carries the new language; the loop's serializer makes the
+// call single-flight by construction). Bounded by langDeadline so a dead
+// network can never wedge the cadence. Every failure keeps the row (the
+// next clean round retries; a server refusal is logged, never silently
+// dropped — losing the owed write would silently revert the user's flip).
+func (a *API) FlushPendingLanguage() {
+	lang, _, clear := a.langSeats()
+	if lang == "" {
+		return // nothing owed — the cheap no-op every normal round takes
+	}
+	body, err := json.Marshal(map[string]string{"language_pref": lang})
+	if err != nil {
+		log.Printf("hibana: language flush marshal: %v", err)
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), langDeadline)
+	defer cancel()
+	resp, err := a.client.RequestFresh(ctx, http.MethodPatch, "/api/settings", body)
+	if err != nil {
+		var se *api.StatusError
+		if errors.As(err, &se) && se.Status == http.StatusUnauthorized {
+			// The session died between the round's pull and this PATCH (a
+			// mid-air revocation): the row stays, and the honest outcome is
+			// the same relay the pull-401 fires — the login card reopens and
+			// the relogin path settles the row at the next clean round.
+			a.NotifyAuthLost("settings-401")
+			return
+		}
+		log.Printf("hibana: language flush (still owed: %s): %v", lang, err)
+		return
+	}
+	if resp.Status < 200 || resp.Status >= 300 {
+		log.Printf("hibana: language flush REFUSED for %q (row kept): status %d", lang, resp.Status)
+		return
+	}
+	// 2xx. The RACE GUARD: only the flushed value's own row clears — if the
+	// user flipped again while this PATCH was in flight, the NEW pending
+	// value stands and its own flush attempt rides the next clean round.
+	if pending, _, _ := a.langSeats(); pending != lang {
+		return
+	}
+	if clear != nil {
+		if cerr := clear(); cerr != nil {
+			log.Printf("hibana: language pending clear failed (kept: %s): %v", lang, cerr)
+			return // the row stays — the next round's flush re-confirms, idempotent
+		}
+	}
+	a.settingsMu.Lock()
+	a.langPending = ""
+	a.settingsMu.Unlock()
+	// The server's record moved: un-stale the snapshot exactly like the
+	// live flip's 2xx arm (LanguagePref then answers a.me — same value).
+	a.mu.Lock()
+	if a.me != nil {
+		a.me.LanguagePref = lang
+	}
+	a.mu.Unlock()
+	log.Printf("hibana: language flushed to the server: %s", lang)
+	a.emitLang(lang, map[string]any{"lang": lang, "pending": false, "synced": true})
 }
 
 // errBadLanguage keeps the invalid-value path out of fmt (and the JS console
