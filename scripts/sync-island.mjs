@@ -397,6 +397,14 @@ const JS_FILES = [
   'js/sparks-page.js',     // v13 — the Ideas shelf page (the 30s htmx poll + the view/folder/search state, the drag-to-file, the pin toggle, the ⋯ menus, the folder dialog with the emoji picker + the 16 swatches, the banner flow, the promote dialog). The htmx.ajax shelf reloads + the native-fetch writes ride the router.
   'js/spark-page.js',      // v6 — the LEAN idea detail page (the title/desc/tags/folder/links/images fields, the S120 draft store, the meta line, the review queue, the pin + promote + delete, the gallery lightbox). Native fetch everywhere.
   'js/image-crop.js',      // v3 — the fixed-aspect crop dialog (the banner flow's 2.5:1 crop + the gallery's image tools). Pure client-side canvas; the UPLOAD rides Lane C online (S25's media lane).
+  // M7 (the Calendar embed — offline-1to1 Phase 3 Tier 2): the calendar
+  // page's own files. calendar-page.js is __hibanaPage-mounted (the shim's
+  // consumer) and speaks NATIVE fetch() through the router everywhere
+  // (Lane B answers /api/calendar + the owned families offline); its own
+  // Jalali math is inlined (the R9 fix) — jalaali-holidays.js carries the
+  // holiday tables flagsMap reads.
+  'js/jalali-holidays.js',  // v1 — the Jalali holiday tables (window.hibanaJalaliHolidays)
+  'js/calendar-page.js',    // v6 — the /calendar.html page (the month grid + the day panel + the composers)
   // S24: the ONE htmx member — sparks.html keeps the web's own htmx (the
   // shelf's transport: hx-get/hx-trigger/hx-include on #spark-shelf +
   // sparks-page.js's window.htmx.ajax reloads). Every other island page
@@ -3076,6 +3084,112 @@ function generateArchiveHtml(html) {
   return { html: lines.join('\n'), log }
 }
 
+
+// ---------------------------------------------------------------------------
+// THE CALENDAR PAGE (calendar.html) joins the island — M7 (offline-1to1
+// Phase 3 Tier 2): the day-grid aggregate whose read model is owned at
+// Lane B this round (calendar.go — GET /api/calendar + the ICS export).
+// The S19 sadhana shape, NOT the M6 static-shell shape: this page's whole
+// surface is its OWN controller (calendar-page.js, 911 lines — the month
+// grid, the Jalali⇄Gregorian switch, the day panel, the day-note/sticky/
+// task composers, native fetch through the router for every read + the
+// owned write families), so the controller + its holiday tables + the
+// i18n trio stay VERBATIM; htmx is STRIPPED (the page carries no hx-*
+// attributes — its transport is fetch), the web shell scripts + the 19
+// shared sheets collapse into the ONE bundle link, and the desktop-owned
+// chain (theme→shim→audio→wake→login) lands before the first kept script.
+// ---------------------------------------------------------------------------
+
+// The calendar-page extras beyond the M6 shared strip set: htmx (the page
+// has no hx- surface — the sadhana precedent: the strip when the page never
+// uses it), queue.js (the web offline queue), zen-mode (Ctrl+. — G18), the
+// page-loader splash, the nav rail mount.
+const CALENDAR_STRIP_LINES = m6StripOps('calendar', [
+  { name: 'strip vendor/htmx.min.js (calendar)', cite: 'calendar.html — no hx-* attributes anywhere on the page; fetch is the transport (the sadhana law)', line: '  <script src="/vendor/htmx.min.js" defer></script>' },
+  { name: 'strip js/queue.js (calendar)', cite: 'calendar.html — the web offline queue; the desktop sync owns the semantics', line: '  <script src="/js/queue.js?v=3" defer></script>' },
+  { name: 'strip js/zen-mode.js (calendar)', cite: 'calendar.html — Ctrl+. zen, shell chrome (G18)', line: '  <script src="/js/zen-mode.js?v=1" defer></script>' },
+  { name: 'strip the page loader div (calendar)', cite: 'calendar.html:53 — the app.js-painted splash (the sadhana strip set\'s own bytes)', line: '  <div id="hibana-page-loader" aria-hidden="true"><div class="hibana-page-loader-inner"><div class="hibana-loader-mark" aria-hidden="true"><span class="hibana-loader-glyph">H</span><span class="hibana-loader-orbit"><span class="hibana-loader-spark"></span></span></div><span class="hibana-page-loader-brand">Hibana</span><div class="hibana-loader-track" aria-hidden="true"><span class="hibana-loader-fill"></span></div></div></div>' },
+  { name: 'strip <div data-nav> (calendar)', cite: 'calendar.html:54 — nav.js is stripped', line: '  <div data-nav></div>' },
+])
+const CALENDAR_STRIP_BLOCKS = []
+const CALENDAR_INSERTS = [
+  {
+    name: 'insert the /icon.svg favicon link after the viewport meta (calendar page)',
+    anchor: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    insert: '  <link rel="icon" type="image/svg+xml" href="/icon.svg">',
+    position: 'after',
+  },
+  {
+    name: 'insert the /css/board-bundle.css link before the manrope font sheet (calendar page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+    position: 'before',
+  },
+  {
+    name: 'insert /css/desktop-login.css after the manrope font sheet (calendar page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    position: 'after',
+  },
+  {
+    name: 'insert the desktop-owned script block (theme + shim + audio + wake + login) before jalaali (calendar page)',
+    anchor: '<script src="/vendor/jalaali.min.js" defer></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>',
+    position: 'before',
+  },
+  {
+    name: 'insert the login gate markup after <body> (calendar page)',
+    anchor: '<body>',
+    insert: '__CALENDAR_GATE__',
+    position: 'after',
+  },
+  {
+    name: 'insert the Kanban back link at the main\'s head (calendar page)',
+    anchor: '<main class="shell" id="main" tabindex="-1">',
+    insert: `    <!-- M7: the desktop-owned back affordance — the page's own rail is
+         stripped (the web chrome); the board is the app's home surface. -->
+    <a class="btn ghost small" id="cal-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
+    position: 'after',
+  },
+]
+const CALENDAR_LOGIN_GATE = SADHANA_LOGIN_GATE
+
+function generateCalendarHtml(html) {
+  const lines = html.split('\n')
+  const log = []
+  for (const op of CALENDAR_STRIP_LINES) {
+    const hits = lines.filter((l) => l.trim() === op.line.trim())
+    if (hits.length !== 1) {
+      fail('CALENDAR HTML op "' + op.name + '" (' + op.cite + ') matched ' + hits.length +
+        ' lines (expected exactly 1) at ref ' + PIN_REF + ' — calendar.html drifted; re-record the op in sync-island.mjs (guide §3.3.4).')
+    }
+    const idx = lines.findIndex((l) => l.trim() === op.line.trim())
+    lines.splice(idx, 1)
+    log.push('stripped : [calendar] ' + op.name)
+  }
+  for (const op of CALENDAR_STRIP_BLOCKS) {
+    const n = lines.join('\n').split(op.find).length - 1
+    if (n !== 1) {
+      fail('CALENDAR HTML op "' + op.name + '" matched ' + n + ' times (expected exactly 1) at ref ' + PIN_REF + '.')
+    }
+    const joined = lines.join('\n').replace(op.find, '')
+    lines.length = 0
+    lines.push(...joined.split('\n'))
+    log.push('stripped : [calendar] ' + op.name)
+  }
+  for (const op of CALENDAR_INSERTS) {
+    const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
+    if (hits.length !== 1) {
+      fail('CALENDAR HTML op "' + op.name + '": anchor found ' + hits.length +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — calendar.html drifted; re-record the anchor in sync-island.mjs.')
+    }
+    const insert = op.insert === '__CALENDAR_GATE__' ? CALENDAR_LOGIN_GATE : op.insert
+    const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
+    lines.splice(insertAt, 0, insert)
+    log.push('inserted: [calendar] ' + op.name)
+  }
+  return { html: lines.join('\n'), log }
+}
 
 // ---------------------------------------------------------------------------
 // The seam patches (guide §4.1 the verified sites / §4.2 the patch strategy).
@@ -9641,6 +9755,99 @@ function verifyDist(outDir, fileMap, src) {
     }
   }
 
+  // (2s) THE M7 CALENDAR EMBED (offline-1to1 Phase 3 Tier 2): the day-grid
+  // aggregate joins the island — the S19 own-controller shape (calendar-
+  // page.js stays verbatim; htmx stripped: the page has no hx- surface).
+  {
+    const calHtml = fileMap['calendar.html'] || ''
+    if (!calHtml) {
+      problems.push('calendar.html: missing from dist (the M7 Calendar embed)')
+    } else {
+      const banned = [
+        '/vendor/htmx.min.js', '/vendor/idiomorph-ext.min.js', '/vendor/alpine.min.js',
+        '/js/boot.js', '/js/queue.js', '/js/app.js', '/js/hib-init.js', '/js/touch-drag.js',
+        '/js/nav.js', '/js/command-palette.js', '/js/mobile-nav.js', '/js/zen-mode.js',
+        '/js/micro-interactions.js', '/js/go-to.js', '/js/install-prompt.js',
+        'hibana-page-loader',
+        '<div data-nav',
+        '/css/variables.css', '/css/base.css', '/css/layout.css', '/css/dashboard.css',
+        '/css/dashboard-todo.css', '/css/components.css', '/css/canvas.css',
+        '/css/quicknotes.css', '/css/to-do-list.css', '/css/polish-ui.css',
+        '/css/calendar.css', '/css/notifications.css', '/css/polish-batch.css',
+        '/css/project-header.css', '/css/devboard.css', '/css/misc.css',
+        '/css/themes.css', '/css/claude-dark-theme.css', '/css/rtl.css',
+      ]
+      for (const b of banned) {
+        if (calHtml.includes(b)) problems.push('calendar.html: still references stripped chrome: "' + b + '"')
+      }
+      const kept = [
+        '<html lang="en">',
+        'data-i18n="a11y.skipToMain"',
+        '<script src="/vendor/jalaali.min.js" defer></script>',
+        '<script src="/js/jalali-holidays.js?v=1" defer></script>',
+        '<script src="/js/i18n-en.js?v=119" defer></script>',
+        '<script src="/js/i18n.js?v=172" defer></script>',
+        '<script src="/js/calendar-page.js?v=6" defer></script>',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+        '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+        '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+        'id="cal-grid"', 'id="cal-day-detail"', 'id="cal-title"',
+        'href="/api/export/calendar.ics"',
+        'data-cal-sys="jalali"', 'id="cal-today"', 'id="cal-add-sticky"',
+        // the desktop-owned inserts
+        'rel="icon" type="image/svg+xml" href="/icon.svg"',
+        'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
+        'class="theme-floater"',
+        'id="cal-back-board"', 'href="/kanban"', 'data-i18n="nav.kanban"',
+      ]
+      for (const k of kept) {
+        if (!calHtml.includes(k)) problems.push('calendar.html: the M7 embed is missing "' + k + '"')
+      }
+      // The desktop-owned chain order: theme → shim → audio → wake → login
+      // BEFORE the head's first kept script (vendor/jalaali.min.js).
+      const cThemeIdx = calHtml.indexOf('/js/desktop-theme.js')
+      const cShimIdx = calHtml.indexOf('/js/desktop-shim.js')
+      const cAudioIdx = calHtml.indexOf('/js/desktop-audio.js')
+      const cWakeIdx = calHtml.indexOf('/js/desktop-wake.js')
+      const cLoginIdx = calHtml.indexOf('/js/desktop-login.js')
+      const cFirstKeptIdx = calHtml.indexOf('<script src="/vendor/jalaali.min.js" defer></script>')
+      if (!(cThemeIdx !== -1 && cShimIdx !== -1 && cAudioIdx !== -1 && cWakeIdx !== -1 && cLoginIdx !== -1 && cFirstKeptIdx !== -1 &&
+          cThemeIdx < cShimIdx && cShimIdx < cAudioIdx && cAudioIdx < cWakeIdx && cWakeIdx < cLoginIdx && cLoginIdx < cFirstKeptIdx)) {
+        problems.push('calendar.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → jalaali order broken (got indices ' + cThemeIdx + '/' + cShimIdx + '/' + cAudioIdx + '/' + cWakeIdx + '/' + cLoginIdx + '/' + cFirstKeptIdx + ')')
+      }
+      // THE CSS CASCADE SHAPE: the ONE bundle link BEFORE the manrope sheet;
+      // the login css after manrope (no page-own sheet — the cascade ends at
+      // the login css).
+      const cBundleIdx = calHtml.indexOf('/css/board-bundle.css?v=4')
+      const cManropeIdx = calHtml.indexOf('/vendor/manrope/font-face.css')
+      const cLoginCssIdx = calHtml.indexOf('/css/desktop-login.css?v=3')
+      if (!(cBundleIdx !== -1 && cManropeIdx !== -1 && cLoginCssIdx !== -1 &&
+          cBundleIdx < cManropeIdx && cManropeIdx < cLoginCssIdx)) {
+        problems.push('calendar.html: the CSS cascade shape broken — bundle → manrope → desktop-login (got indices ' + cBundleIdx + '/' + cManropeIdx + '/' + cLoginCssIdx + ')')
+      }
+      // THE ASSET DRIFT GATE (spec §9.1): every local href/src resolves
+      // under dist. The exempted ROUTE hrefs: /kanban (the back link — a
+      // Lane A doc-lane route) and /api/export/calendar.ics (the ICS
+      // export anchor — an API route through Lane B, not an asset; the
+      // tasks gate's own exemption class).
+      const refReC = /(?:href|src)="([^"]+)"/g
+      let mC
+      while ((mC = refReC.exec(calHtml)) !== null) {
+        const ref = mC[1]
+        if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:') || ref.startsWith('#')) continue
+        const clean = ref.replace(/[?#].*$/, '')
+        if (clean === '' || clean === '/') continue
+        if (clean === '/kanban' || clean === '/api/export/calendar.ics') continue
+        if (!fs.existsSync(path.join(outDir, clean))) problems.push('calendar.html references missing dist file: ' + clean)
+      }
+      // The page's own controller is syntactically valid + its boot is the
+      // __hibanaPage registration (the shim's consumer — a page whose def
+      // never registers never mounts).
+      const calPageJs = readDistText(outDir, 'js/calendar-page.js')
+      if (!calPageJs.includes("window.__hibanaPage({")) problems.push('js/calendar-page.js: the __hibanaPage registration literal missing (the shim consumer — the page would never mount)')
+    }
+  }
+
   // The login gate (guide §5.5): the markup + both desktop-owned files must be
   // exactly what this script generates — a hand-edit anywhere in the chain fails here.
   for (const kept of ['id="login-gate"', 'id="login-gate-form"', 'class="auth-split"', 'class="auth-visual"', 'class="auth-form"', 'src="/logo-dark.png"', 'data-i18n="auth.welcomeBack"', 'data-i18n="auth.signIn"', 'rel="icon" type="image/svg+xml" href="/icon.svg"', 'css/desktop-login.css',
@@ -10463,6 +10670,14 @@ function main() {
   const archiveAdapted = generateArchiveHtml(archiveHtmlRaw.toString('utf8'))
   fileMap['archive.html'] = archiveAdapted.html
 
+  // M7 (offline-1to1 Phase 3 Tier 2): the CALENDAR page joins the island —
+  // the day-grid aggregate whose reads are owned at Lane B this round
+  // (calendar.go). The SAME pin (b6e32f80) — no re-pin, the page was
+  // already on the web as-is.
+  const calendarHtmlRaw = gitShow(src, PIN_REF, 'calendar.html')
+  const calendarAdapted = generateCalendarHtml(calendarHtmlRaw.toString('utf8'))
+  fileMap['calendar.html'] = calendarAdapted.html
+
   // The seam patches (guide §4.1/§4.2) — copies only, never the source.
   const patchLog = applySeamPatches(fileMap)
 
@@ -10522,9 +10737,10 @@ function main() {
   for (const line of sparkAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of tasksAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of archiveAdapted.log) process.stdout.write('  ' + line + '\n')
+  for (const line of calendarAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of patchLog) process.stdout.write('  ' + line + '\n')
-  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + icon.svg + web-ref.json\n')
-  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), THE S24 SPARKS EMBED (the strip ops + the KEPT htmx — the shelf\'s own transport, the ONE bundled page that keeps it — + the desktop-owned chain before it + the Kanban back link + the cascade shape + the asset drift gate + the fetch tripwires), THE S24 SPARK DETAIL EMBED (the same discipline on the lean page — no htmx, the wand anchor, the not-found trio), node --check\n')
+  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + calendar.html (M7) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + icon.svg + web-ref.json\n')
+  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), THE S24 SPARKS EMBED (the strip ops + the KEPT htmx — the shelf\'s own transport, the ONE bundled page that keeps it — + the desktop-owned chain before it + the Kanban back link + the cascade shape + the asset drift gate + the fetch tripwires), THE S24 SPARK DETAIL EMBED (the same discipline on the lean page — no htmx, the wand anchor, the not-found trio), THE M7 CALENDAR EMBED (the strip ops + the KEPT own-controller family [jalaali + jalali-holidays + the i18n trio + calendar-page.js] + the desktop-owned chain before jalaali + the Kanban back link + the cascade shape + the asset drift gate + the ICS route exemption), node --check\n')
   process.stdout.write('  checksums: ' + Object.keys(hashes).length + ' files -> ' + path.relative(REPO_ROOT, checksPath) + '\n')
   process.stdout.write('[sync-island] DONE. Island pinned at ' + PIN_REF + ' @ v' + PIN_PACKAGE_VERSION + '.\n')
 }

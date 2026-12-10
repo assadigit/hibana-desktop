@@ -1,6 +1,7 @@
 {
   "Login.webp": "101eb0a46c978df3dde42860633815f563dfc4eb74d7a04ce830d72d650327c7",
   "archive.html": "40678c5583964e1e02d7812e7ce1a9a3c20f0ad20863da273228058aad37271b",
+  "calendar.html": "cffe654cae033ecda14c9a4249f01c7af305271638ac31e80be28692e1eae256",
   "css/board-bundle.css": "ffe3e18f90f5f9e9e38160893f782150fee443f5157cccb10c684eb104233533",
   "css/desktop-login.css": "7af67f42ce7d1b618c7504a184e13d7e9875ce892def5ad59bb4848528dfcd97",
   "css/desktop-logout.css": "da5b3f1188ce08cade0fc2d3054aea77a0f2266face33754ab94948bd441f692",
@@ -20,6 +21,7 @@
   "icons/empty-state/problems-warning.png": "c3d80a034d4e2c81ed89317ef3f3a30b08f2e0f08b8d6d0ef29d87d58967f04f",
   "index.html": "ab3c70e0b24265d1e6878d4e30cb58a0146b10d36923428070dbb3f0554cdf1f",
   "js/board-page.js": "7862e429a75cbe4ae1067aa9baf0b21e71471768d7026387bfe67c392337b0ce",
+  "js/calendar-page.js": "2783aeae297fcf4fed0251d93a071a85335fe1a049b3b4f2292f7dbef9fa026d",
   "js/chip-render.js": "f44575b4ac4e947b1ddf05d7cfaca36494e607e9c9e0a7e18153cad24ca45765",
   "js/desktop-audio.js": "e3e9403b68b70f0e7b983d5e44c032c6ac554a1a15621ec8d238dd042ef96b52",
   "js/desktop-login.js": "bf65b2d55d70fa72f6c864035ff7d93ca7fc5a84b32bdcdaf80abd04a7182de2",
@@ -42,6 +44,7 @@
   "js/i18n.js": "dbf4c6fe52d9effe77a5ac8cb93af150f9bbd4af3645ebe437e0badaa0381e44",
   "js/image-crop.js": "4a8980f9c791707e51869119ca638a82ba1c3a7126a8070fa7ce13c9c45be16d",
   "js/image-resize.js": "b9f57a1db2f85f1cee389ab55f409a1943f5cc5316d835d31a1af110e3707f99",
+  "js/jalali-holidays.js": "44edd7b2d24d3e4bb207ceb55908f361e97f9f480d26e3e354d2a3c8217fadab",
   "js/jalali.js": "47d19fcc3c8e61f1a6825806f69329c20c53458f3ac302819f7ccd83bacd3454",
   "js/magic-wand.js": "31d24fade28a983299aad0b7c3221f5dc43236fdaa883a14f3baced71eb1e1ca",
   "js/notes-page.js": "29bd8cd5de555481e0a50480836e50244a3bd85365a314b5a963dd8805cfeef1",
