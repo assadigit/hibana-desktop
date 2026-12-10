@@ -89,6 +89,10 @@ var islandDocPaths = map[string]bool{
 	"/sparks.html":     true,
 	"/spark":           true,
 	"/spark.html":      true,
+	"/tasks":           true, // the M6 All-tasks lane + its raw twin
+	"/tasks.html":      true,
+	"/archive":         true, // the M6 archive shelf lane + its raw twin
+	"/archive.html":    true,
 }
 
 // Server is the F1 loopback server.

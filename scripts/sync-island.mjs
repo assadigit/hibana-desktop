@@ -2840,6 +2840,242 @@ function generateSparkHtml(html) {
   return { html: lines.join('\n'), log }
 }
 
+// ---------------------------------------------------------------------------
+// M6 (offline-1to1 Phase 3 Tier 1, spec §3.3 + the audit's G5 rows 19+23):
+// THE ALL-TASKS VIEW (tasks.html) + THE ARCHIVE SHELF (archive.html) join
+// the island — the two THIN gateway pages, static htmx shells whose ENTIRE
+// data surface is one fragment each (GET /api/ov-tasks?status=… +
+// GET /api/projects?archived=1 — both OWNED at Lane B this round). The S24
+// sparks shape exactly: htmx KEPT (the page's own transport — the ONE bundled
+// family trait it shares with sparks.html), idiomorph STRIPPED (the morph
+// swap is a web-page arm), no own-JS, no own-CSS — the shared 19-sheet set
+// collapses into the ONE bundle link, and the desktop-owned chain (theme →
+// shim → audio → wake → login) lands before the first kept script.
+// ---------------------------------------------------------------------------
+
+// The 19 SHARED stylesheet links both pages strip (tasks.html:10-28 /
+// archive.html:10-28 @ the M6 pin — the same set spark.html strips, minus
+// magic-wand.css, which neither page carries) → the ONE bundle link.
+const M6_SHARED_CSS_STRIP = [
+  { name: 'css/variables.css', cite: 'sheet 1 of 19', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
+  { name: 'css/base.css', cite: 'sheet 2 of 19', line: '  <link rel="stylesheet" href="/css/base.css?v=14">' },
+  { name: 'css/layout.css', cite: 'sheet 3 of 19', line: '  <link rel="stylesheet" href="/css/layout.css?v=67">' },
+  { name: 'css/dashboard.css', cite: 'sheet 4 of 19', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=43">' },
+  { name: 'css/dashboard-todo.css', cite: 'sheet 5 of 19', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=25">' },
+  { name: 'css/components.css', cite: 'sheet 6 of 19', line: '  <link rel="stylesheet" href="/css/components.css?v=11">' },
+  { name: 'css/canvas.css', cite: 'sheet 7 of 19', line: '  <link rel="stylesheet" href="/css/canvas.css?v=11">' },
+  { name: 'css/quicknotes.css', cite: 'sheet 8 of 19', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=51">' },
+  { name: 'css/to-do-list.css', cite: 'sheet 9 of 19', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
+  { name: 'css/polish-ui.css', cite: 'sheet 10 of 19', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=39">' },
+  { name: 'css/calendar.css', cite: 'sheet 11 of 19', line: '  <link rel="stylesheet" href="/css/calendar.css?v=10">' },
+  { name: 'css/notifications.css', cite: 'sheet 12 of 19', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'css/polish-batch.css', cite: 'sheet 13 of 19', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
+  { name: 'css/project-header.css', cite: 'sheet 14 of 19', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
+  { name: 'css/devboard.css', cite: 'sheet 15 of 19', line: '  <link rel="stylesheet" href="/css/devboard.css?v=48">' },
+  { name: 'css/misc.css', cite: 'sheet 16 of 19', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'css/themes.css', cite: 'sheet 17 of 19', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
+  { name: 'css/claude-dark-theme.css', cite: 'sheet 18 of 19', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
+  { name: 'css/rtl.css', cite: 'sheet 19 of 19 — rtl LAST inside the bundle', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
+]
+
+// The WEB SHELL scripts both pages strip. KEPT between them: htmx (the
+// page's own transport — the S24 keep), i18n-en.js, i18n.js. The shell
+// chrome (boot/app/hib-init/nav/palette/mobile-nav/micro/go-to/install) is
+// the desktop-owned chain's own surface.
+const M6_SHARED_SCRIPT_STRIP = [
+  { name: 'vendor/idiomorph-ext.min.js', cite: 'htmx morph swap — the fragments swap innerHTML, never morph', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
+  { name: 'js/boot.js', cite: 'the web pre-paint boot — desktop-theme.js + the shim own it here', line: '  <script src="/js/boot.js?v=7"></script>' },
+  { name: 'vendor/alpine.min.js', cite: 'neither page carries an x-data attribute', line: '  <script src="/vendor/alpine.min.js" defer></script>' },
+  { name: 'js/app.js', cite: 'the web shell — the toast chrome + the 401 guard', line: '  <script src="/js/app.js?v=222" defer></script>' },
+  { name: 'js/hib-init.js', cite: 'the web chrome badge + me memo — the shim owns the bridge', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'js/touch-drag.js', cite: 'touch long-press — irrelevant on desktop', line: '  <script src="/js/touch-drag.js?v=2" defer></script>' },
+  { name: 'js/nav.js', cite: 'the web rail — desktop-shim.js re-owns its __hibanaPage consumer', line: '  <script src="/js/nav.js?v=45" defer></script>' },
+  { name: 'js/command-palette.js', cite: 'shell chrome (G18 — the Phase-4 restoration round)', line: '  <script src="/js/command-palette.js?v=19" defer></script>' },
+  { name: 'js/mobile-nav.js', cite: 'shell chrome (N/A by platform)', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
+  { name: 'js/micro-interactions.js', cite: 'task-pop animations — shell chrome (G18)', line: '  <script src="/js/micro-interactions.js?v=1" defer></script>' },
+  { name: 'js/go-to.js', cite: 'Vim g-keys — shell chrome (G18)', line: '  <script src="/js/go-to.js?v=3" defer></script>' },
+  { name: 'js/install-prompt.js', cite: 'the PWA install banner', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
+]
+
+// The shared strip list (CSS + scripts + the per-page extras), with the
+// per-page name for the failure messages.
+function m6StripOps(page, extra) {
+  const ops = []
+  for (const c of M6_SHARED_CSS_STRIP) ops.push({ name: 'strip ' + c.name + ' (' + page + ')', cite: page + '.html — ' + c.cite, line: c.line })
+  for (const s of M6_SHARED_SCRIPT_STRIP) ops.push({ name: 'strip ' + s.name + ' (' + page + ')', cite: page + '.html — ' + s.cite, line: s.line })
+  for (const e of extra || []) ops.push(e)
+  return ops
+}
+
+// ---- tasks.html (the All-tasks view — the S126 static htmx shell) ----
+const TASKS_STRIP_LINES = m6StripOps('tasks', [
+  { name: 'strip <div data-nav> (tasks)', cite: 'tasks.html:50 — nav.js is stripped', line: '  <div data-nav></div>' },
+])
+const TASKS_STRIP_BLOCKS = []
+const TASKS_INSERTS = [
+  {
+    name: 'insert the /icon.svg favicon link after the viewport meta (tasks page)',
+    anchor: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    insert: '  <link rel="icon" type="image/svg+xml" href="/icon.svg">',
+    position: 'after',
+  },
+  {
+    name: 'insert the /css/board-bundle.css link before the manrope font sheet (tasks page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+    position: 'before',
+  },
+  {
+    name: 'insert /css/desktop-login.css after the manrope font sheet (tasks page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    position: 'after',
+  },
+  {
+    name: 'insert the desktop-owned script block (theme + shim + audio + wake + login) before htmx (tasks page)',
+    anchor: '<script src="/vendor/htmx.min.js" defer></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>',
+    position: 'before',
+  },
+  {
+    name: 'insert the login gate markup after <body> (tasks page)',
+    anchor: '<body>',
+    insert: '__TASKS_GATE__',
+    position: 'after',
+  },
+  {
+    name: 'insert the Kanban back link at the main\'s head (tasks page)',
+    anchor: '<main class="shell" id="main" tabindex="-1">',
+    insert: `    <!-- M6: the desktop-owned back affordance — the page's own rail is
+         stripped (the web chrome); the board is the app's home surface. -->
+    <a class="btn ghost small" id="tsk-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
+    position: 'after',
+  },
+]
+const TASKS_LOGIN_GATE = SADHANA_LOGIN_GATE
+
+function generateTasksHtml(html) {
+  const lines = html.split('\n')
+  const log = []
+  for (const op of TASKS_STRIP_LINES) {
+    const hits = lines.filter((l) => l.trim() === op.line.trim())
+    if (hits.length !== 1) {
+      fail('TASKS HTML op "' + op.name + '" (' + op.cite + ') matched ' + hits.length +
+        ' lines (expected exactly 1) at ref ' + PIN_REF + ' — tasks.html drifted; re-record the op in sync-island.mjs (guide §3.3.4).')
+    }
+    const idx = lines.findIndex((l) => l.trim() === op.line.trim())
+    lines.splice(idx, 1)
+    log.push('stripped : [tasks] ' + op.name)
+  }
+  for (const op of TASKS_STRIP_BLOCKS) {
+    const n = lines.join('\n').split(op.find).length - 1
+    if (n !== 1) {
+      fail('TASKS HTML op "' + op.name + '" matched ' + n + ' times (expected exactly 1) at ref ' + PIN_REF + '.')
+    }
+    const joined = lines.join('\n').replace(op.find, '')
+    lines.length = 0
+    lines.push(...joined.split('\n'))
+    log.push('stripped : [tasks] ' + op.name)
+  }
+  for (const op of TASKS_INSERTS) {
+    const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
+    if (hits.length !== 1) {
+      fail('TASKS HTML op "' + op.name + '": anchor found ' + hits.length +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — tasks.html drifted; re-record the anchor in sync-island.mjs.')
+    }
+    const insert = op.insert === '__TASKS_GATE__' ? TASKS_LOGIN_GATE : op.insert
+    const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
+    lines.splice(insertAt, 0, insert)
+    log.push('inserted: [tasks] ' + op.name)
+  }
+  return { html: lines.join('\n'), log }
+}
+
+// ---- archive.html (the S35 parked shelf — the static htmx shell) ----
+const ARCHIVE_STRIP_LINES = m6StripOps('archive', [
+  { name: 'strip js/zen-mode.js (archive)', cite: 'archive.html — Ctrl+. zen, shell chrome (G18)', line: '  <script src="/js/zen-mode.js?v=1" defer></script>' },
+  { name: 'strip <div data-nav> (archive)', cite: 'archive.html:48 — nav.js is stripped', line: '  <div data-nav></div>' },
+])
+const ARCHIVE_STRIP_BLOCKS = []
+const ARCHIVE_INSERTS = [
+  {
+    name: 'insert the /icon.svg favicon link after the viewport meta (archive page)',
+    anchor: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    insert: '  <link rel="icon" type="image/svg+xml" href="/icon.svg">',
+    position: 'after',
+  },
+  {
+    name: 'insert the /css/board-bundle.css link before the manrope font sheet (archive page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+    position: 'before',
+  },
+  {
+    name: 'insert /css/desktop-login.css after the manrope font sheet (archive page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    position: 'after',
+  },
+  {
+    name: 'insert the desktop-owned script block (theme + shim + audio + wake + login) before htmx (archive page)',
+    anchor: '<script src="/vendor/htmx.min.js" defer></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>',
+    position: 'before',
+  },
+  {
+    name: 'insert the login gate markup after <body> (archive page)',
+    anchor: '<body>',
+    insert: '__ARCHIVE_GATE__',
+    position: 'after',
+  },
+  {
+    name: 'insert the Kanban back link at the main\'s head (archive page)',
+    anchor: '<main class="shell" id="main" tabindex="-1">',
+    insert: `    <!-- M6: the desktop-owned back affordance — the page's own rail is
+         stripped (the web chrome); the board is the app's home surface. -->
+    <a class="btn ghost small" id="arc-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
+    position: 'after',
+  },
+]
+const ARCHIVE_LOGIN_GATE = SADHANA_LOGIN_GATE
+
+function generateArchiveHtml(html) {
+  const lines = html.split('\n')
+  const log = []
+  for (const op of ARCHIVE_STRIP_LINES) {
+    const hits = lines.filter((l) => l.trim() === op.line.trim())
+    if (hits.length !== 1) {
+      fail('ARCHIVE HTML op "' + op.name + '" (' + op.cite + ') matched ' + hits.length +
+        ' lines (expected exactly 1) at ref ' + PIN_REF + ' — archive.html drifted; re-record the op in sync-island.mjs (guide §3.3.4).')
+    }
+    const idx = lines.findIndex((l) => l.trim() === op.line.trim())
+    lines.splice(idx, 1)
+    log.push('stripped : [archive] ' + op.name)
+  }
+  for (const op of ARCHIVE_STRIP_BLOCKS) {
+    const n = lines.join('\n').split(op.find).length - 1
+    if (n !== 1) {
+      fail('ARCHIVE HTML op "' + op.name + '" matched ' + n + ' times (expected exactly 1) at ref ' + PIN_REF + '.')
+    }
+    const joined = lines.join('\n').replace(op.find, '')
+    lines.length = 0
+    lines.push(...joined.split('\n'))
+    log.push('stripped : [archive] ' + op.name)
+  }
+  for (const op of ARCHIVE_INSERTS) {
+    const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
+    if (hits.length !== 1) {
+      fail('ARCHIVE HTML op "' + op.name + '": anchor found ' + hits.length +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — archive.html drifted; re-record the anchor in sync-island.mjs.')
+    }
+    const insert = op.insert === '__ARCHIVE_GATE__' ? ARCHIVE_LOGIN_GATE : op.insert
+    const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
+    lines.splice(insertAt, 0, insert)
+    log.push('inserted: [archive] ' + op.name)
+  }
+  return { html: lines.join('\n'), log }
+}
+
 
 // ---------------------------------------------------------------------------
 // The seam patches (guide §4.1 the verified sites / §4.2 the patch strategy).
@@ -9244,6 +9480,167 @@ function verifyDist(outDir, fileMap, src) {
       if (skPageJs.includes('applyTheme')) problems.push('js/spark-page.js: a theme clobber appeared (the S24 pin was clean — record the seam or re-check; desktop-theme.js owns the pre-paint)')
     }
   }
+  // (2q) THE M6 TASKS EMBED (offline-1to1 Phase 3 Tier 1): the ALL-TASKS view
+  // joins the island — the S126 static htmx shell (the whole surface is
+  // GET /api/ov-tasks?status=…, OWNED at Lane B since this round); htmx KEPT
+  // (the sparks-family transport keep), no own-JS, no own-CSS.
+  {
+    const tasksHtml = fileMap['tasks.html'] || ''
+    if (!tasksHtml) {
+      problems.push('tasks.html: missing from dist (the M6 All-tasks embed)')
+    } else {
+      const banned = [
+        '/vendor/idiomorph-ext.min.js', '/vendor/alpine.min.js',
+        '/js/boot.js', '/js/app.js', '/js/hib-init.js', '/js/touch-drag.js',
+        '/js/nav.js', '/js/command-palette.js', '/js/mobile-nav.js',
+        '/js/micro-interactions.js', '/js/go-to.js', '/js/install-prompt.js',
+        '<div data-nav>',
+        '/css/variables.css', '/css/base.css', '/css/layout.css', '/css/dashboard.css',
+        '/css/dashboard-todo.css', '/css/components.css', '/css/canvas.css',
+        '/css/quicknotes.css', '/css/to-do-list.css', '/css/polish-ui.css',
+        '/css/calendar.css', '/css/notifications.css', '/css/polish-batch.css',
+        '/css/project-header.css', '/css/devboard.css', '/css/misc.css',
+        '/css/themes.css', '/css/claude-dark-theme.css', '/css/rtl.css',
+      ]
+      for (const b of banned) {
+        if (tasksHtml.includes(b)) problems.push('tasks.html: still references stripped chrome: "' + b + '"')
+      }
+      const kept = [
+        '<html lang="en">',
+        'data-i18n="a11y.skipToMain"',
+        '<script src="/vendor/htmx.min.js" defer></script>',
+        '<script src="/js/i18n-en.js?v=119" defer></script>',
+        '<script src="/js/i18n.js?v=172" defer></script>',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+        '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+        '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+        'id="tasks-body"', 'hx-get="/api/ov-tasks?status=planned"', 'hx-trigger="load"', 'hx-swap="innerHTML"',
+        "document.getElementById('tasks-body').setAttribute('hx-get', '/api/ov-tasks?status=' + s)",
+        "['idea', 'planned', 'in_progress', 'bug'].indexOf(s) !== -1",
+        // the desktop-owned inserts
+        'rel="icon" type="image/svg+xml" href="/icon.svg"',
+        'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
+        'class="theme-floater"',
+        'id="tsk-back-board"', 'href="/kanban"', 'data-i18n="nav.kanban"',
+      ]
+      for (const k of kept) {
+        if (!tasksHtml.includes(k)) problems.push('tasks.html: the M6 embed is missing "' + k + '"')
+      }
+      // The desktop-owned chain order: theme → shim → audio → wake → login
+      // BEFORE the head's first kept script (htmx — the S24 anchor shape).
+      const tThemeIdx = tasksHtml.indexOf('/js/desktop-theme.js')
+      const tShimIdx = tasksHtml.indexOf('/js/desktop-shim.js')
+      const tAudioIdx = tasksHtml.indexOf('/js/desktop-audio.js')
+      const tWakeIdx = tasksHtml.indexOf('/js/desktop-wake.js')
+      const tLoginIdx = tasksHtml.indexOf('/js/desktop-login.js')
+      const tFirstKeptIdx = tasksHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
+      if (!(tThemeIdx !== -1 && tShimIdx !== -1 && tAudioIdx !== -1 && tWakeIdx !== -1 && tLoginIdx !== -1 && tFirstKeptIdx !== -1 &&
+          tThemeIdx < tShimIdx && tShimIdx < tAudioIdx && tAudioIdx < tWakeIdx && tWakeIdx < tLoginIdx && tLoginIdx < tFirstKeptIdx)) {
+        problems.push('tasks.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → htmx order broken (got indices ' + tThemeIdx + '/' + tShimIdx + '/' + tAudioIdx + '/' + tWakeIdx + '/' + tLoginIdx + '/' + tFirstKeptIdx + ')')
+      }
+      // THE CSS CASCADE SHAPE: the ONE bundle link BEFORE the manrope sheet;
+      // the login css after manrope (no page-own sheet — the cascade ends at
+      // the login css, the page carries none of its own).
+      const tBundleIdx = tasksHtml.indexOf('/css/board-bundle.css?v=4')
+      const tManropeIdx = tasksHtml.indexOf('/vendor/manrope/font-face.css')
+      const tLoginCssIdx = tasksHtml.indexOf('/css/desktop-login.css?v=3')
+      if (!(tBundleIdx !== -1 && tManropeIdx !== -1 && tLoginCssIdx !== -1 &&
+          tBundleIdx < tManropeIdx && tManropeIdx < tLoginCssIdx)) {
+        problems.push('tasks.html: the CSS cascade shape broken — bundle → manrope → desktop-login (got indices ' + tBundleIdx + '/' + tManropeIdx + '/' + tLoginCssIdx + ')')
+      }
+      // THE ASSET DRIFT GATE (spec §9.1): every local href/src resolves
+      // under dist. The exempted ROUTE href: /kanban (the back link — a
+      // Lane A doc-lane route, not an asset).
+      const refReT = /(?:href|src)="([^"]+)"/g
+      let mT
+      while ((mT = refReT.exec(tasksHtml)) !== null) {
+        const ref = mT[1]
+        if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:') || ref.startsWith('#')) continue
+        const clean = ref.replace(/[?#].*$/, '')
+        if (clean === '' || clean === '/') continue
+        if (clean === '/kanban') continue
+        if (!fs.existsSync(path.join(outDir, clean))) problems.push('tasks.html references missing dist file: ' + clean)
+      }
+    }
+  }
+
+  // (2r) THE M6 ARCHIVE EMBED (offline-1to1 Phase 3 Tier 1): the S35 parked
+  // shelf joins the island — the static htmx shell over
+  // GET /api/projects?archived=1 (OWNED at Lane B since this round, with the
+  // shelf Restore's own ?shelf=1 re-render arm); the page loader KEPT (the
+  // sparks keep), zen-mode stripped (shell chrome).
+  {
+    const archiveHtml = fileMap['archive.html'] || ''
+    if (!archiveHtml) {
+      problems.push('archive.html: missing from dist (the M6 archive shelf embed)')
+    } else {
+      const banned = [
+        '/vendor/idiomorph-ext.min.js', '/vendor/alpine.min.js',
+        '/js/boot.js', '/js/app.js', '/js/hib-init.js', '/js/touch-drag.js',
+        '/js/nav.js', '/js/command-palette.js', '/js/mobile-nav.js', '/js/zen-mode.js',
+        '/js/micro-interactions.js', '/js/go-to.js', '/js/install-prompt.js',
+        '<div data-nav>',
+        '/css/variables.css', '/css/base.css', '/css/layout.css', '/css/dashboard.css',
+        '/css/dashboard-todo.css', '/css/components.css', '/css/canvas.css',
+        '/css/quicknotes.css', '/css/to-do-list.css', '/css/polish-ui.css',
+        '/css/calendar.css', '/css/notifications.css', '/css/polish-batch.css',
+        '/css/project-header.css', '/css/devboard.css', '/css/misc.css',
+        '/css/themes.css', '/css/claude-dark-theme.css', '/css/rtl.css',
+      ]
+      for (const b of banned) {
+        if (archiveHtml.includes(b)) problems.push('archive.html: still references stripped chrome: "' + b + '"')
+      }
+      const kept = [
+        '<html lang="en">',
+        'id="hibana-page-loader"',
+        'data-i18n="a11y.skipToMain"',
+        '<script src="/vendor/htmx.min.js" defer></script>',
+        '<script src="/js/i18n-en.js?v=119" defer></script>',
+        '<script src="/js/i18n.js?v=172" defer></script>',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+        '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+        '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+        'data-i18n="pages.archive"', 'data-i18n="archive.hint"',
+        'id="archive-list"', 'hx-get="/api/projects?archived=1"', 'hx-trigger="load"', 'hx-swap="innerHTML"',
+        // the desktop-owned inserts
+        'rel="icon" type="image/svg+xml" href="/icon.svg"',
+        'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
+        'class="theme-floater"',
+        'id="arc-back-board"', 'href="/kanban"', 'data-i18n="nav.kanban"',
+      ]
+      for (const k of kept) {
+        if (!archiveHtml.includes(k)) problems.push('archive.html: the M6 embed is missing "' + k + '"')
+      }
+      const aThemeIdx = archiveHtml.indexOf('/js/desktop-theme.js')
+      const aShimIdx = archiveHtml.indexOf('/js/desktop-shim.js')
+      const aAudioIdx = archiveHtml.indexOf('/js/desktop-audio.js')
+      const aWakeIdx = archiveHtml.indexOf('/js/desktop-wake.js')
+      const aLoginIdx = archiveHtml.indexOf('/js/desktop-login.js')
+      const aFirstKeptIdx = archiveHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
+      if (!(aThemeIdx !== -1 && aShimIdx !== -1 && aAudioIdx !== -1 && aWakeIdx !== -1 && aLoginIdx !== -1 && aFirstKeptIdx !== -1 &&
+          aThemeIdx < aShimIdx && aShimIdx < aAudioIdx && aAudioIdx < aWakeIdx && aWakeIdx < aLoginIdx && aLoginIdx < aFirstKeptIdx)) {
+        problems.push('archive.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → htmx order broken (got indices ' + aThemeIdx + '/' + aShimIdx + '/' + aAudioIdx + '/' + aWakeIdx + '/' + aLoginIdx + '/' + aFirstKeptIdx + ')')
+      }
+      const aBundleIdx = archiveHtml.indexOf('/css/board-bundle.css?v=4')
+      const aManropeIdx = archiveHtml.indexOf('/vendor/manrope/font-face.css')
+      const aLoginCssIdx = archiveHtml.indexOf('/css/desktop-login.css?v=3')
+      if (!(aBundleIdx !== -1 && aManropeIdx !== -1 && aLoginCssIdx !== -1 &&
+          aBundleIdx < aManropeIdx && aManropeIdx < aLoginCssIdx)) {
+        problems.push('archive.html: the CSS cascade shape broken — bundle → manrope → desktop-login (got indices ' + aBundleIdx + '/' + aManropeIdx + '/' + aLoginCssIdx + ')')
+      }
+      const refReA = /(?:href|src)="([^"]+)"/g
+      let mA
+      while ((mA = refReA.exec(archiveHtml)) !== null) {
+        const ref = mA[1]
+        if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:') || ref.startsWith('#')) continue
+        const clean = ref.replace(/[?#].*$/, '')
+        if (clean === '' || clean === '/') continue
+        if (clean === '/kanban') continue
+        if (!fs.existsSync(path.join(outDir, clean))) problems.push('archive.html references missing dist file: ' + clean)
+      }
+    }
+  }
+
   // The login gate (guide §5.5): the markup + both desktop-owned files must be
   // exactly what this script generates — a hand-edit anywhere in the chain fails here.
   for (const kept of ['id="login-gate"', 'id="login-gate-form"', 'class="auth-split"', 'class="auth-visual"', 'class="auth-form"', 'src="/logo-dark.png"', 'data-i18n="auth.welcomeBack"', 'data-i18n="auth.signIn"', 'rel="icon" type="image/svg+xml" href="/icon.svg"', 'css/desktop-login.css',
@@ -10055,6 +10452,17 @@ function main() {
   const sparkAdapted = generateSparkHtml(sparkHtmlRaw.toString('utf8'))
   fileMap['spark.html'] = sparkAdapted.html
 
+  // M6 (offline-1to1 Phase 3 Tier 1): the ALL-TASKS view + the ARCHIVE shelf
+  // join the island — the two thin static htmx shells whose fragment reads
+  // are owned at Lane B this round (ovtasks.go + archshelf.go). The SAME pin
+  // (b6e32f80) — no re-pin, the pages were already on the web as-is.
+  const tasksHtmlRaw = gitShow(src, PIN_REF, 'tasks.html')
+  const archiveHtmlRaw = gitShow(src, PIN_REF, 'archive.html')
+  const tasksAdapted = generateTasksHtml(tasksHtmlRaw.toString('utf8'))
+  fileMap['tasks.html'] = tasksAdapted.html
+  const archiveAdapted = generateArchiveHtml(archiveHtmlRaw.toString('utf8'))
+  fileMap['archive.html'] = archiveAdapted.html
+
   // The seam patches (guide §4.1/§4.2) — copies only, never the source.
   const patchLog = applySeamPatches(fileMap)
 
@@ -10112,8 +10520,10 @@ function main() {
   for (const line of notesAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of sparksAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of sparkAdapted.log) process.stdout.write('  ' + line + '\n')
+  for (const line of tasksAdapted.log) process.stdout.write('  ' + line + '\n')
+  for (const line of archiveAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of patchLog) process.stdout.write('  ' + line + '\n')
-  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + icon.svg + web-ref.json\n')
+  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + icon.svg + web-ref.json\n')
   process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), THE S24 SPARKS EMBED (the strip ops + the KEPT htmx — the shelf\'s own transport, the ONE bundled page that keeps it — + the desktop-owned chain before it + the Kanban back link + the cascade shape + the asset drift gate + the fetch tripwires), THE S24 SPARK DETAIL EMBED (the same discipline on the lean page — no htmx, the wand anchor, the not-found trio), node --check\n')
   process.stdout.write('  checksums: ' + Object.keys(hashes).length + ' files -> ' + path.relative(REPO_ROOT, checksPath) + '\n')
   process.stdout.write('[sync-island] DONE. Island pinned at ' + PIN_REF + ' @ v' + PIN_PACKAGE_VERSION + '.\n')
