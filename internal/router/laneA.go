@@ -57,6 +57,16 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// the page's own #spark-notfound).
 	sparksshelf := bridge.SparksMiddleware(media)
 	sparkdetail := bridge.SparkDetailMiddleware(media)
+	// THE M6 GATEWAY LANES (offline-1to1 Phase 3 Tier 1, spec §3.3): the
+	// two THIN gateway pages join the island — the All-tasks view
+	// (tasks.html — the /tasks canonical route + the raw /tasks.html, the
+	// web's own extensionless grammar) and the Archive shelf (archive.html
+	// — /archive + the raw twin). Both are static htmx shells whose
+	// fragment reads are owned at Lane B this round; the ?status=
+	// deep-link rides through untouched (the page's own inline script
+	// reads it before htmx boots).
+	tasksshelf := bridge.TasksMiddleware(media)
+	archiveshelf := bridge.ArchiveMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
 			r.URL.Path = "/"
@@ -85,6 +95,16 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 		if p := r.URL.Path; p == "/spark" || p == "/spark.html" {
 			r.URL.Path = "/spark.html"
 			sparkdetail.ServeHTTP(w, r)
+			return
+		}
+		if p := r.URL.Path; p == "/tasks" || p == "/tasks.html" {
+			r.URL.Path = "/tasks.html"
+			tasksshelf.ServeHTTP(w, r)
+			return
+		}
+		if p := r.URL.Path; p == "/archive" || p == "/archive.html" {
+			r.URL.Path = "/archive.html"
+			archiveshelf.ServeHTTP(w, r)
 			return
 		}
 		root.ServeHTTP(w, r)

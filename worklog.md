@@ -1,3 +1,112 @@
+# Worklog M6 — Phase 3 Tier 1 of OFFLINE-1TO1: the gateway-page tier offline → v0.1.83 (2026-12-10)
+
+The owner's finalize pass (2026-12-10) adopted all ten decisions (D-01–D-10);
+this session executed Phase 3 Tier 1 (docs/specs/offline-1to1.md §3.3 +
+the audit's G5 rows 19/23 + G19) — the tier of THIN gateway reads — through
+the merge law to the release.
+
+## What was built
+
+1. THE HEALTH CHECK (§16A-A): the sandbox was fresh — the Go SDK 1.27.4
+   re-provisioned at /tmp/go-sdk, bun install + the Playwright Chromium at
+   /tmp/pw-browsers; CI green at the pushed head 54462e8 (run 48583047812);
+   vet linux+windows PASS; go test -race ./... 16/16; the island gate OK
+   (76 files @ b6e32f80); gofmt = the 34 legacy; source main = the pin,
+   unmoved. Session line: M6: Phase 3 Tier 1 (the projects list · the
+   archive · all-tasks · notifications offline).
+
+2. THE TIER'S COST CALLS (the honest evaluation, BEFORE any code —
+   decisions 132/133 + RECON §37.1): projects.html DEFERRED (its fragment
+   family spans five view renderers + the donut + the glance rail + the
+   signals/progress strips and queries backlog_docs + hurdles — unmirrored
+   tables; the READ is offline since S15+M5); the notifications PAGE
+   DEFERRED (its aggregate needs the client-tasks table — the Tier-3
+   clients round; the READ IS the S15 chrome cache, row 267; the web has NO
+   mark-read/mute write arms — nothing to port); tasks.html + archive.html
+   SHIPPED (82 + 69 lines, static htmx shells over ONE fragment each,
+   both over already-mirrored families — the S24 sparks shape).
+
+3. THE LANE B FAMILY (ovtasks.go + ovtasks_render.go + archshelf.go +
+   archshelf_render.go): GET /api/ov-tasks owned on a warm mirror — the
+   JSON {status,tasks} arm + the etag-wrapped fragment (the 4-status
+   allowlist, the 400 invalid_status, the COALESCE order + the 200 cap,
+   the category chip, projectHueVar's 12 real hue tokens); the archived=1
+   htmx fragment (the S24 spark-exception's twin — the list's OTHER
+   fragments stay Lane C, pinned by the battery's fall-through gates); the
+   unarchive shelf=1 htmx re-render (S17's owned write unchanged; M6 owns
+   the RESPONSE — the remaining parked rows in the web's own
+   updated_at DESC order). The shared render twins gained the six stage
+   glyphs (compass/hourglass/play/pause/idea/rocket — byte-exact).
+
+4. THE M6 DIFFERENTIAL BATTERY (difftest_ovtasks_test.go, the M5 q-arm
+   precedent): the ov JSON arms ×6 (four statuses + the default + the
+   honest-empty bug arm), the 400 body, the fragments ×5 EN byte-exact,
+   the FA round (the live PATCH + RefreshChrome → the FA fragments
+   byte-exact), the shelf fragment, THE UNARCHIVE WRITE ARM (the local
+   Restore through the real router → the row leaves the fragment + the
+   outbox 1 → the drain → the LIVE shelf truth byte-equal), and the
+   fall-through gates (the toast arm + the other list fragments decline).
+   Green ×3; the whole standing differential suite green at the change.
+   THE BATTERY'S OWN CATCH: the first port shipped projectHueVar as
+   var(--NaN) off a misread "wart" — the diff showed the REAL tokens
+   (ident-moss…), the od -c dump revealed the true `[h % length]`
+   expression, and the port now carries the real function (RECON §37.3:
+   a byte-exact battery is the arbiter; the false wart never left the
+   session).
+
+5. THE EMBEDS (sync-island.mjs): the strip/insert op sets for both pages
+   (the S24 discipline — htmx KEPT, the 19 shared sheets collapsed into
+   the bundle link, the desktop-owned chain [theme→shim→audio→wake→login]
+   before htmx, the login gate + floater, the Kanban back link) + the
+   verifyDist gates (banned/kept/order/cascade/drift) + the 78-file
+   checksums at the SAME pin b6e32f80 (no re-pin — the pages were already
+   on the web); the whole dist regeneration byte-identical for every
+   pre-existing file. Lane A: ui.TasksMiddleware + ui.ArchiveMiddleware +
+   the /tasks,/tasks.html,/archive,/archive.html dispatch; the loopback
+   islandDocPaths twins; the lane walk extended to 13 routes.
+
+6. THE PROBE ROUND (probe-tier1.mjs + the m6 harness): the two pages
+   through the REAL chain with the server killed — the doc lanes + the
+   login card round-trip, the fragments through the pages' OWN htmx
+   (online from the mirror, OFFLINE with the server dead — the tier's
+   own claim), the ?status= deep-links (the seeded bug row + the honest
+   idea empty + the bogus guard), THE OFFLINE WRITE (the Restore click:
+   the row disappears in place + the outbox binding), the reconnect
+   round (the real SyncNow + the drained truth), the FA pass (the M5
+   local-first override OFFLINE — the stamp + the client i18n flip; the
+   fragment words keep the me-cache law, RECON §36.3), the dark pass,
+   the end-of-run revive law. 28 checks green ×3 locally; probe-online.mjs:
+   the two pages LEAVE the online battery (the S24 precedent); the M6
+   probe job + the artifact upload wired into the desktop.yml probe lane.
+
+7. THE FINDS (RECON §37.4): the laneA dispatch assert-crash (a spaces-vs-
+   tabs anchor swallowed the dispatch edit; the probe's first run caught
+   it — the pages served the LIVE web docs; root-caused + re-applied; the
+   intermediate commit acfee73 is the honest red, fixed at f886aa1) + the
+   blanket-gofmt legacy churn TWICE (sadhana_write.go + difftest_todo in
+   the Lane B commit, loopback_test.go in the embed commit — all restored
+   byte-exact; the gofmt -l baseline re-verified at exactly 34) + the m6
+   harness's missing language seats (the offline FA pass needs main.go's
+   SetLangPersist wiring; wired; the first draft got the pre-M5 refusal).
+
+## Verification
+
+- The M6 differential battery green ×3 (every arm above) + the WHOLE
+  standing differential suite green at the change (the S15/S16/S17/S19/
+  S20/S21/S22/S23/S24/S25 batteries).
+- probe-tier1 ALL GREEN (28 checks) ×3; the S10 online battery green with
+  the M6 edits; the SKIP grep shows all 10 probe gates.
+- vet linux+windows PASS · gofmt = the 34 legacy (re-verified after the
+  restores) · go test -race ./... 16/16 fresh · the island gate OK (78
+  files @ b6e32f80) · the secrets scan PASS.
+- TestIslandPathsRedirectBack walks all 13 doc routes (the M6 lanes'
+  handoffs pinned); the registry gate arms + the cold-passthrough arms in
+  the unit battery (owned: the ov arms + the shelf arms + the shelf
+  restore; not-owned: the other list fragments + the toast arm + POST
+  /api/ov-tasks).
+
+## Credentials used, not stored.
+
 # Worklog M5 — Phase 2 of OFFLINE-1TO1: the offline search + the language, local-first → v0.1.82 (2026-12-10)
 
 The gate stayed open with the owner's all-ten finalize pass carried; this
@@ -62,8 +171,17 @@ session executed Phase 2's four-item package (docs/specs/offline-1to1.md
 
 ## Status
 
-Done and verified (the release tail in the PROGRESS row; the merge law
-fired at the green gate).
+Done and verified live — the merge law fired at the green gate (CI 5/5 at
+the pushed head 5aaadd4) and the release is CONFIRMED: the merge 4665fba
+(full-port → main, the M5 release message) → the autorelease's lockstep
+bump f2410eaf + the tag v0.1.82-desktop → the tag lane 5/5 green + the
+main lane green at BOTH heads (the S10 stageDeadSession arm green on every
+lane — the widened belt's first gate run) → the release published
+2026-12-10T15:32:45Z: hibana-amd64-installer.exe 11,065,695 B (sha256
+d17e0d16…) + hibana-portable-0.1.82.zip 9,457,893 B (sha256 82b94925…) +
+checksums.txt 266 B (the raw hibana.exe's 3ed20ee7… hashed from the zip's
+own bytes) — every digest re-checked against the release API's own: match;
+/releases/latest answers v0.1.82-desktop (the update path from v0.1.81).
 
 # Worklog M4 — Phase 1 of OFFLINE-1TO1: the three auto-sync triggers + the polish set → v0.1.81 (2026-12-10)
 

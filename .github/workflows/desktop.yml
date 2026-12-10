@@ -373,7 +373,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 52   # S18+S21+S22+S24+S25+S27: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture probes + two localnode boots
+    timeout-minutes: 58   # S18+S21+S22+S24+S25+S27+M6: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1 probes + two localnode boots
     steps:
       - uses: actions/checkout@v7
 
@@ -633,6 +633,34 @@ jobs:
           HIBANA_S28_PROBE: "1"
           HIBANA_S28_SRC: ${{ runner.temp }}/hibana-source-sync
           HIBANA_S28_OUT: ${{ runner.temp }}/probe-settings-out
+
+      # M6 (offline-1to1 Phase 3 Tier 1, spec §3.3): THE GATEWAY-PAGE TIER
+      # PROBE — the two THIN gateway pages (the All-tasks view + the archive
+      # shelf) through the real chain with the server killed: the pages boot
+      # from the island (Lane A — the M6 embeds), the ov fragment + the shelf
+      # render the REAL mirrored data (Lane B — this round's own lane) through
+      # the pages' OWN htmx, the ?status= deep-links (the seeded bug row +
+      # the honest idea empty + the bogus guard), THE OFFLINE WRITE (the
+      # Restore button: S17's owned unarchive + this round's shelf re-render —
+      # the row disappears in place, the outbox counts it), the reconnect
+      # round (the real SyncNow + the server truth), the FA pass (the M5
+      # local-first override riding the new pages, offline), and the dark
+      # pass. The same SYNC_REF server pin as the rounds above (decision 76).
+      - name: The M6 gateway-page tier probe (Playwright through the real offline chain)
+        run: go test -run '^TestM6OvPagesProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_M6_PROBE: "1"
+          HIBANA_M6_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_M6_OUT: ${{ runner.temp }}/probe-tier1-out
+
+      - name: The M6 tier probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m6-tier1-evidence
+          path: ${{ runner.temp }}/probe-tier1-out/
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: The S28 Settings probe artifacts (results + screenshots)
         if: always()

@@ -294,6 +294,10 @@ func TestIslandPathsRedirectBack(t *testing.T) {
                 "/notes", "/notes.html",
                 "/sparks", "/sparks.html",
                 "/spark", "/spark.html",
+                // M6 (offline-1to1 Phase 3 Tier 1): the All-tasks + archive
+                // shelf lanes join the island walk.
+                "/tasks", "/tasks.html",
+                "/archive", "/archive.html",
         } {
                 req, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+p, nil)
                 resp, err := cl.Do(req)

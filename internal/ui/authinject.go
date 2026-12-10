@@ -223,6 +223,26 @@ func (a *API) SparkDetailMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/spark.html")
 }
 
+// TasksMiddleware serves the M6-embedded ALL-TASKS document (tasks.html —
+// the S126 static htmx shell whose whole surface is GET /api/ov-tasks,
+// owned at Lane B since M6) with the same live-auth + Wails-runtime
+// injections as the kanban/sprint/sadhana/notes/sparks lanes (the S249
+// lesson applies word for word: without the lane the embedded login gate
+// paints over a LIVE session and every bridge call dies unwired). The
+// router's Lane A dispatch points the web's own /tasks route and the raw
+// /tasks.html at this lane.
+func (a *API) TasksMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/tasks.html")
+}
+
+// ArchiveMiddleware serves the M6-embedded ARCHIVE shelf document
+// (archive.html — the S35 parked shelf over GET /api/projects?archived=1,
+// owned at Lane B since M6 with the Restore button's own ?shelf=1
+// re-render arm) with the same live-auth + Wails-runtime injections.
+func (a *API) ArchiveMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/archive.html")
+}
+
 func (a *API) indexMiddleware(next http.Handler, injectWailsRuntime bool, docPaths ...string) http.Handler {
 	docs := make(map[string]struct{}, len(docPaths))
 	for _, p := range docPaths {

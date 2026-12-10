@@ -14,8 +14,8 @@
 //      sign-in card → the real login POST (the bridge ritual) → the page
 //      reloads and renders authenticated (the S09 known limit, owned here).
 //   2. EVERY ONLINE ROW OF SPEC §7 (dashboard, projects, project detail,
-//      calendar, canvas, whiteboard, gallery, archive, reports,
-//      notifications, clients, tasks, settings' included sections, signup,
+//      calendar, canvas, whiteboard, gallery, reports,
+//      notifications, clients, settings' included sections, signup,
 //      reset, confirm, the 404 page): the page LOADS through the loopback
 //      against the local real web app, and performs its PRIMARY ACTION (a
 //      write for each page that has one; a read/filter/navigation for the
@@ -420,19 +420,13 @@ async function stagePages(ctx) {
   check('probe-online:gallery: the image bytes load (naturalWidth > 0)', imgOk)
   await gal.close()
 
-  // --- archive (§7 row 19) — pre-seed an archived project (harness-side) -----
-  const archived = await seedApi('POST', '/api/projects', { title: 'LN S10 archived project', description: 'Archived by the S10 probe.', type: 'personal', status: 'planning' })
-  await seedApi('POST', '/api/projects/' + archived.id + '/archive', {})
-  const arc = await ctx.newPage()
-  await arc.goto(BASE + '/archive.html', { waitUntil: 'load' })
-  await arc.waitForSelector('#archive-list article.arc-row[data-project-id]', { timeout: 15000 })
-  const arcRow = arc.locator(`#archive-list article.arc-row[data-project-id="${archived.id}"]`)
-  check('probe-online:archive: loads (the seeded archived row renders)', await arcRow.count() === 1)
-  // Primary action (a WRITE): the row's Restore (unarchive) through the gateway.
-  await arcRow.locator('button[hx-post$="/unarchive?shelf=1"]').click()
-  await arc.waitForFunction((id) => !document.querySelector(`#archive-list article.arc-row[data-project-id="${id}"]`), archived.id, undefined, { timeout: 15000 })
-  check('probe-online:archive: Restore writes (the row leaves the archive list)', true)
-  await arc.close()
+  // --- archive (§7 row 19) — M6 (offline-1to1 Phase 3 Tier 1): the page LEFT the
+  // gateway battery — it is a bundled island document now (tasks of the same
+  // round: the archive shelf renders from the mirror + the Restore write
+  // offline + the FA/dark passes — probe-tier1.mjs owns the whole story, the
+  // S24 sparks precedent). The loopback doc-lane handoff is pinned by the
+  // TestIslandPathsRedirectBack walk; the shelf's offline read is PARITY
+  // row 19's own test name.
 
   // --- reports (§7 row 20) ---------------------------------------------------
   const rep = await ctx.newPage()
@@ -503,40 +497,13 @@ async function stagePages(ctx) {
     cli.url().includes('project.html?id='))
   await cli.close()
 
-  // --- tasks (§7 row 23 — the all-tasks view) ---------------------------------
-  const tsk = await ctx.newPage()
-  await tsk.goto(BASE + '/tasks.html', { waitUntil: 'load' })
-  await tsk.waitForSelector('#tasks-body .ovt[data-ovt-status]', { timeout: 15000 })
-  const tskRows = await tsk.locator('#tasks-body .ovt-list a.ov-item, #tasks-body .ovt-list li').count()
-  check('probe-online:tasks: loads (the status section + the fixture rows render)',
-    tskRows >= 1, `rows=${tskRows}`)
-  // Primary action (a READ/navigation): the status chips.
-  // The chip's SOFT navigation: the URL changes (the pushState — the token
-  // prefix preserved by the injected patch). The BODY swap aborts on this
-  // HARNESS ONLY: the localnode static path serves some .css as text/plain
-  // (the strict MIME check refuses), and nav.js's stylesheet step dies
-  // mid-swap — a harness MIME gap, not a desktop gap (the real web serves
-  // text/css). The view render is proven by the direct navigation (the
-  // desktop's own full-navigation path) right after.
-  await tsk.locator('a.chip.ovt-switch-chip[href*="status=in_progress"]').first().click()
-  await tsk.waitForFunction(() => location.search.includes('status=in_progress'), undefined, { timeout: 8000 })
-  const softUrlOk = tsk.url().includes('status=in_progress')
-  await tsk.goto(BASE + '/tasks.html?status=in_progress', { waitUntil: 'load' })
-  try {
-    await tsk.waitForFunction(() => {
-      const s = document.querySelector('#tasks-body .ovt[data-ovt-status]')
-      return !!s && s.getAttribute('data-ovt-status') === 'in_progress'
-    }, undefined, { timeout: 15000 })
-  } catch (e) {
-    const dump = await tsk.evaluate(() => {
-      const s = document.querySelector('#tasks-body .ovt[data-ovt-status]')
-      return { status: s ? s.getAttribute('data-ovt-status') : null, url: location.pathname.slice(-44) + location.search }
-    }).catch(() => null)
-    throw new Error('the tasks status switch never re-rendered: ' + JSON.stringify(dump))
-  }
-  check('probe-online:tasks: the status switch chip acts (the soft-nav URL) + the view renders for the new status (the direct navigation)',
-    softUrlOk, `softUrl=${tsk.url().slice(-52)} (the soft-nav body swap aborts on the harness's .css MIME gap — recorded)`)
-  await tsk.close()
+  // --- tasks (§7 row 23 — the all-tasks view) — M6 (offline-1to1 Phase 3
+  // Tier 1): the page LEFT the gateway battery — it is a bundled island
+  // document now (the ov fragment renders from the mirror offline + the
+  // ?status= deep-links + the FA/dark passes — probe-tier1.mjs owns the
+  // whole story, the S24 sparks precedent). The loopback doc-lane handoff
+  // is pinned by the TestIslandPathsRedirectBack walk; the read is PARITY
+  // row 268's own test name.
 
   // --- 404 (§7 row 32) ----------------------------------------------------------
   const nf = await ctx.newPage()
@@ -997,8 +964,8 @@ async function stageOffline(ctx) {
     ['dashboard', '/dashboard.html'], ['projects', '/projects.html'],
     ['project', '/project.html?id=' + state.ids.kanbanProjectId], ['calendar', '/calendar.html'],
     ['canvas', '/canvas.html'], ['whiteboard', '/whiteboard.html'], ['gallery', '/gallery.html'],
-    ['archive', '/archive.html'], ['reports', '/reports.html'], ['notifications', '/notifications.html'],
-    ['clients', '/clients.html'], ['tasks', '/tasks.html'], ['settings', '/settings.html'],
+    ['reports', '/reports.html'], ['notifications', '/notifications.html'],
+    ['clients', '/clients.html'], ['settings', '/settings.html'],
     ['signup', '/signup.html'], ['reset', '/reset.html'], ['confirm', '/confirm.html'],
     ['unknown-path', '/still-nothing-here'],
   ]

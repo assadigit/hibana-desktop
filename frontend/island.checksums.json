@@ -1,5 +1,6 @@
 {
   "Login.webp": "101eb0a46c978df3dde42860633815f563dfc4eb74d7a04ce830d72d650327c7",
+  "archive.html": "40678c5583964e1e02d7812e7ce1a9a3c20f0ad20863da273228058aad37271b",
   "css/board-bundle.css": "ffe3e18f90f5f9e9e38160893f782150fee443f5157cccb10c684eb104233533",
   "css/desktop-login.css": "7af67f42ce7d1b618c7504a184e13d7e9875ce892def5ad59bb4848528dfcd97",
   "css/desktop-logout.css": "da5b3f1188ce08cade0fc2d3054aea77a0f2266face33754ab94948bd441f692",
@@ -56,6 +57,7 @@
   "spark.html": "249ab79bb6461ca2deae42cc481ef031180340311a52dea763a3ffde15911f8e",
   "sparks.html": "7f6403485fc98a1b19677c6ae8988d9da17023d11771868c0a25f9117493de0d",
   "sprint.html": "d0037d052323085c7b7882d3ba92e01e141348f6563ec7364da1f81d7a8ae805",
+  "tasks.html": "1a0da64969dae598e41f2d7a2dbf86629a7885d9467a4da449fbc85251d94ef8",
   "vendor/general-sans/GeneralSans-400.woff2": "3ec2be771caf168b077ca05af4df1dace77088e2b3a27da570036e61be58a039",
   "vendor/general-sans/GeneralSans-500.woff2": "c30377df1de8444d07161725c751f458beec07c28034df2fd275d1aa587a239f",
   "vendor/general-sans/GeneralSans-600.woff2": "94a2a0e1ef59728eb65498ed7fe26e5af7e2858a3a4a278a89ac1f83a0544945",
