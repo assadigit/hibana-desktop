@@ -3272,3 +3272,175 @@ source AT THE PIN — without the move the belt never reaches their localnode
 boots. THE LOCAL PROOF: the S10 probe ×2 ALL GREEN (79/79, 0 SKIP lines)
 against the belted source at the new pin; vet linux+windows; gofmt = the 34
 legacy; the secrets scan PASS. Decision 139 carries the round's call.
+
+## §40. The M9 chrome-restoration facts (offline-1to1 Phase 4 — the keep-set extension, the four app.js seams, the rail read model, the go-to find)
+Recorded 2026-12-11, session M9. Sources: docs/specs/offline-1to1.md §3.4
++ §8's D-07; the audit's G18 row; RECON §39.5 (the gate's own plan); the
+M6/M7 embed laws (§37.1/§38.2 — the SAME-pin checksum regeneration); the
+live code surface at hibana-source 102b6c66.
+
+§40.1 THE KEEP-SET (through the pipeline, the S24 sparks-kept-htmx
+precedent — every op moved from strip to keep, never a hand-edit). The
+chrome chain restored on ALL NINE island pages: app.js (v222, 4417 lines) +
+queue.js (v3) + nav.js (v45) + command-palette.js (v19) + zen-mode.js (v1)
++ micro-interactions.js (v1) + go-to.js (v3) + touch-drag.js (v2) + the FAB
+stack markup (sadhana/notes/sparks — the pages that carry it) + the
+page-loader veil + the [data-nav] rail mount. STILL STRIPPED everywhere:
+boot.js (the SW registration + the web pre-paint — the desktop owns both),
+hib-init.js (see §40.3), mobile-nav.js (N/A by platform, D-07),
+install-prompt.js (PWA chrome — the desktop is not a PWA), alpine +
+idiomorph (zero x-data/morph surfaces on the island pages; sparks keeps
+its own htmx — the S24 exception). The manifest: +8 chrome JS files + the
+rail brand's two square logos (logo-square-light/dark.png — the nav
+partial's <img>s) + js/desktop-nav.js (the one desktop-owned addition) —
+the island grew 81→92 files at the SAME pin 102b6c66 (NO re-pin — the
+chrome files are already on the web as-is; the M6/M7 embed law), the
+verifyDist gates re-pinned per page (banned lists shrunk to the still-
+stripped set, kept lists gained the exact chrome tags, the order gates
+assert the desktop chain before the first kept script + the chrome chain
+after it). The CSS side needed ZERO additions — the chrome's styles
+(palette/zen/FAB/goto-hint/rail) live in the 19 shared sheets, all inside
+css/board-bundle.css already.
+
+§40.2 THE FOUR app.js SEAMS (the recorded mechanism — each exists because
+the desktop-owned chain owns the contract the web shell would otherwise
+fight for): (1) the theme — the top-level pre-paint block + currentTheme()
+resolve dataset-FIRST (the Go-stamped data-theme is the authority; the
+localStorage/OS resolution would clobber desktop-theme.js), + the
+matchMedia OS-flip listener neutralized (desktop-theme.js carries its own);
+(2) window.__hibanaMe — the redefinition guarded (desktop-login.js's Go
+AuthState hook owns the identity; app.js's /api/auth/me fetch never fires
+on the island); (3) handle401 — the /login.html bounce neutralized (the
+island's login gate owns the 401 recovery via the hibana:auth-required
+flow; the truth value survives for the callers' guards); (4) the final
+window.hibana assignment — the IIFE renamed to a local + MERGED onto the
+seam-shim's object so the shim's toast/confirm/focusTrap STAY the owners
+(the watch-out (a) law — identical 1:1 ports, single ownership). queue.js
+rides VERBATIM: its IndexedDB flush POSTs through the router to the
+ALREADY-OWNED Lane B write families (S17/S22/S24) which queue offline
+through the real outbox — the M9 watch-out (c) resolved by the S24
+kept-htmx shape itself (the probe proves all three FAB writes landing in
+the real outbox offline). nav.js rides VERBATIM: its __hibanaPage consumer
+supersedes the shim's inert port (identical nav.js:24-54 semantics — the
+port stays as an order-safe belt), its soft-nav fetches the island
+documents through the router, and its rail panel reads /api/rail (§40.4).
+The palette's /api/search arm stays ONLINE (Lane D — the §38.1 coupling:
+the route spans backlog_docs_fts + canvas + the vault FTS; offline the
+palette answers its own honest best-effort empty groups, never fabricated
+— the probe pins both directions).
+
+§40.3 THE ONE DESKTOP-OWNED ADDITION: js/desktop-nav.js (the generated
+rail mounter — the desktop-logout.js/desktop-theme.js precedent). hib-
+init.js stays stripped; the mounter re-owns its RAIL role through the GO
+bindings: the /api/nav partial mount (fetch → every [data-nav] host —
+the chrome cache serves the last-known partial offline; a cold cache
+answers the honest 503 and the mount stays empty), the i18n re-apply +
+app.js's own paintThemeButton over the mounted rail, the account chip
+(the /api/auth/me chrome cache → avatar + name; the avatar <img> is a Lane
+C asset — onerror keeps the letter tile; the owner row unhides for
+role==='owner'), the attention badge (the /api/notifications chrome
+cache → the chip's corner pill + the menu row's pill + the smart
+deep-link — hib-init's own paint, the ?counts=1 shape derived client-
+side from the full list), [data-logout] → the Go Logout binding +
+location.reload() (the web's POST + /login.html redirect never runs), and
+[data-cmdk-open] → window.hibanaCmdK.open() (the palette's own API). The
+rail's [data-theme-toggle] is owned by desktop-theme.js's newly-DELEGATED
+click law (the one-time querySelectorAll at DOMContentLoaded would miss
+the late-mounted rail toggle; document-level delegation covers every
+late surface — the nav.js soft-nav law's own shape).
+
+§40.4 THE LANE B RAIL READ MODEL: internal/localapi/rail.go owns GET
+/api/rail on a warm mirror (rail.ts:72-169's nine queries verbatim —
+projects/sparks/sparkFolders/folders/notes/todos/todoNames/projectTasks +
+todoOrder from the quadrant-order row; the route's own no-store header
+law). THE DEGRADED LIST: tasks — the CLIENT-tasks table is NOT mirrored
+(§39.2/decision 135's other half) — the honest local answer is the EMPTY
+list (the solvedThisWeek class), never an error, never a fabrication; the
+Tier-3 clients round's mirror v9 owns the real list. THE WALK:
+TestM9DifferentialRail (the M7 battery shape) — the deep compare vs the
+real localnode ×2 green (the fixture seeds every family + NO client
+tasks), the degradation pinned EXPLICITLY on a live client task (the
+server's Coming-up row answers while the local arm stays honestly empty),
+the header law, + the shape-blind ownership gate (the route has no isHtmx
+branch). The TestM7RegistryGates amendment: the cold-mirror decline +
+the WARM arm now OWNS (decision 135's desktop half closed by the chrome
+round — the recorded gate change, never a weakened test: the M9
+amendment flips the assert's direction with its own reason line).
+
+§40.5 THE GO-TO FIND (a real web-side race the probe caught): pressing g
++ the follow-up key within ONE animation frame lets go-to.js's hint-pill
+rAF callback fire AFTER hideHint() nulled hintPill — `hintPill.classList`
+throws (TypeError: Cannot read properties of null — go-to.js:32, a page
+error on every fast g-key use; the same bytes race the live web). The
+desktop's seam patch captures the pill element in the closure (the
+recorded mechanism); the WEB-SIDE twin rides the next hibana-source round
+under the shared-feature law (spec §7) — recorded here so the round's
+agent finds it. THE SECOND find of the same class: the rail panel's
+boot-restore render can collide with a fast user's icon click (nav.js's
+supersede guard leaves the panel at its Loading row) — a settle-and-
+retry in the probe covers it; the web has the same benign shape (the
+next click re-renders); no fix attempted (not a desktop regression — the
+direct fetch + the re-render answer correctly).
+
+§40.6 THE PROBE (probe-chrome.mjs + the m9 harness — the tier-probe
+shape, 28 checks ALL GREEN ×3 consecutive runs): the chrome doc shape
+(kept tags + the FAB + the rail mount + the still-stripped set), the
+login round-trip, THE RAIL mounts online + offline through the chrome
+cache, the rail panel renders from the MIRROR offline (the seeded
+families; the Coming-up degraded — §40.4), the palette ONLINE search
+(Lane D) + the HONEST offline failure + the usable-palette belt, zen
+toggles + the exit pill, the g-keys navigate (g k → the board doc), the
+micro-interactions delegated listener live (a real change event picks up
+is-just-done within the 0.32s window — the pop's OWN surface is the
+dashboard's to-do preview, deferred with decision 134), THE FAB's three
+writes OFFLINE (the quick note through S22's family, the idea through
+queue.js's flush → S17/S24's family, the project through S17's) + the
+REAL outbox counting all three, the reconnect round (SyncNow ships, the
+outbox reaches zero, the drained truth reads back through the page's own
+rail transport — the shelf's card list renders inside the OPEN folder,
+so the group headers alone never carried the card text), the FA pass
+(the M5 override law — the FAB's own title flips to Persian), the dark
+pass, ZERO page errors, + the end-of-run revive. THE STANDING BATTERIES
+re-run GREEN at the change (the chrome's presence breaks nothing): the
+S10 + S19 + S22 + S24 + M6 + M7 probes all ok.
+
+§40.7 THE D-07 GATE'S OWN DECISIONS (the round's re-opened asks —
+decisions 140/141): (a) THE FIRST-RUN TOUR (tour.js v8): SKIP on the
+desktop this round — the tour is a DASHBOARD-page surface (carried only
+by dashboard.html; its trigger is the first dashboard visit + its
+coachmarks walk the dashboard's own surfaces). The dashboard PAGE is
+deferred by decision 134, so the tour rides THAT round (where a desktop
+variant can be authored against the real page — the web's coachmarks vs
+the desktop's own surfaces); the chrome restoration already brings the
+palette + the FAB + the theme toggle to every island page where the
+owner discovers them naturally. (b) THE #notebook WIDGET: rides with
+the dashboard's Tier-2 round — confirmed (the widget is the dashboard's
+own Lane C htmx fragment; the S15 law + decision 134 both hold). THE
+DASHBOARD + PROJECTS RE-EVALUATION (the prompt's item 4): the PAGE-tier
+blocker is now LIFTED (the chrome chain that decisions 134/137 recorded
+as the interaction-layer blocker is live) — the pages' embeds are the
+follow-on (the M6/M7 shapes); the projects page's fragment family still
+needs backlog_docs + hurdles (decision 137's DATA-tier blocker — the
+clients/hurdles rounds own it); THE HONEST SPLIT: M9b (the two page
+embeds + their read models + their probes) — the session's budget spent
+on the chrome core + the rail read + the round's own probe + batteries.
+
+§40.8 THE M9 TEETH. The §16A-A health check re-provisioned the sandbox
+(Go 1.27.5 at /home/z/my-project/.tools/go, bun 1.3.14, the Playwright
+chromium cache at PLAYWRIGHT_BROWSERS_PATH) + re-verified every green
+before it was trusted (the §16A-A law). At the C1 head d761e1e: the sync
+green (92 files @ 102b6c66 — the SAME pin, no re-pin, desktop-owned
+bytes only: the ten manifest additions + desktop-nav.js + the six seam-
+patched chrome bytes); the island --check OK; the rail battery ×2; the
+chrome probe ×3; the standing probes (S10/S19/S22/S24/M6/M7) all green;
+go vet linux+windows PASS; go test -race 16/16 PASS; gofmt = the 34
+legacy files (m9_test.go formatted at the file level — never the
+directory, the §37.4(b) lesson); the secrets scan PASS; the SKIP grep 0
+in every green probe run. THE CI-LANE OBSERVATION LIMIT, recorded
+honestly: this sandbox's token answers the GIT transport (the push
+lands) but the REST API 401s (Bad credentials — the token's REST access
+was rotated since M8; the anonymous API is rate-limited from this IP),
+so the lanes' verdict is unobservable HERE — the local re-runs of the
+same batteries the lanes run are the gate evidence (the M8-era precedent
+shape: the release confirmation rides the public /releases/latest page
++ the tag lane's own record).
