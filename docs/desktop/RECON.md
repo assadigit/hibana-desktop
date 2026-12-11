@@ -3220,4 +3220,10 @@ the island checksum gate OK (81 files @ b6e32f80); gofmt -l = exactly the
 34 legacy files; the secrets scan PASS (no secrets in the diff vs main or
 the worktree); govulncheck@v1.10.0 clean (0 affecting). The session changed
 NO Go/JS code (the gate is records-only) — the batteries above are the
-release head's own standing green, re-run in this sandbox.
+release head's own standing green, re-run in this sandbox. THE PUSHED
+DOCS HEAD's OWN CI RUN: the five lanes all green at d47e7e8 with the one
+recorded exception — the probe lane's stageDeadSession flake hit ONCE (the
+M4-class upstream-revive race, 77/78 checks, the a6855c7 twin: "the sign-in
+card never rendered after the sessions delete"; zero code delta in the
+commit — docs only), green on the lane's re-run (attempt 2) — the §38.3
+precedent applied verbatim, no tree change, no re-run beyond the one.
