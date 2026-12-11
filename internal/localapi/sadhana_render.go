@@ -186,6 +186,12 @@ func iconBody(name string) string {
 		return `<path d="M12 5v14M5 12h14"/>`
 	case "calendar":
 		return `<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>`
+	case "chevron-left":
+		return `<path d="M14.5 5.5 8 12l6.5 6.5"/>`
+	case "chevron-right":
+		return `<path d="M9.5 5.5 16 12l-6.5 6.5"/>`
+	case "arrow-up-right":
+		return `<path d="M7 7h10v10M7 17 17 7"/>`
 	case "clock":
 		return `<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>`
 	case "alert":

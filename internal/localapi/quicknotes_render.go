@@ -495,6 +495,7 @@ type qnRow struct {
 	NoteDate  string // "" = NULL
 	Color     string
 	Done      int
+	CreatedAt string // M9b: the dashboard card's stamp (formatNoteDay + HH:MM)
 	UpdatedAt string
 }
 
