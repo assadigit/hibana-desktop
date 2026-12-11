@@ -3444,3 +3444,81 @@ so the lanes' verdict is unobservable HERE — the local re-runs of the
 same batteries the lanes run are the gate evidence (the M8-era precedent
 shape: the release confirmation rides the public /releases/latest page
 + the tag lane's own record).
+
+## §41. The S289 go-to.js re-pin facts (the M10 session's opening half — the shared-feature-law twin of hibana-source S289, and the seam close)
+Recorded 2026-12-12, session M10 (Part 2 of the session's order: the small
+web round FIRST, then this re-pin — ONE round, the law's own pairing). Sources:
+hibana-source S289 @ 95c20fbb/v0.4.1.70 (its commit + its Changelogs row 288 +
+its worklog S289 entry); RECON §40.5 (the race's original record); the M8
+re-pin template (4b4d3ee); the re-pin's own local battery runs.
+
+§41.1 THE WEB HALF (hibana-source, its own protocol, closed before this half):
+the one-liner at public/js/go-to.js:32 — the hint-pill rAF callback captured
+the ELEMENT in the closure (`const __pill = hintPill; requestAnimationFrame(() =>
+__pill.classList.add('visible'))`), adopting the desktop seam's EXACT recorded
+shape byte-for-byte (deliberate: the seam deletes cleanly). Carriers: go-to.js
+?v=3 → ?v=4 on all 20 referencing pages + sw.js hibana-v474 → v475 (the shell
+re-fetch). The 7 SW-ladder tripwire tests re-keyed (the carriers-move-with-
+the-bump house pattern). verify 137 files / 1382 tests green + the gates
+(cache-bust, precache 2394 KB @ the 2396 budget, css-bundles, i18n 1909/1909).
+CI green on main 95c20fbb (run 48879664192: ci + e2e(1) + e2e(2) all success —
+THE M9 CI-OBSERVATION LIMIT IS LIFTED this session: the REST API answers 200
+with this round's token, so the lanes' verdicts are OBSERVED directly) + CD
+green (run 48881698959) → both workers live-verified with real calls
+({ok:true, schema 75} on prod + dev) + the served bytes checked BOTH ways:
+the raw /js/go-to.js?v=4 carries the __pill line AND the wired hashed build
+(/dist/go-to.f43f83ca.js) carries the minified closure capture (const t=e;
+requestAnimationFrame(...)) + sw.js answers hibana-v475. THE HONEST ARM: the
+interactive live g-key ride could not run — the owner-supplied test account
+answers 403 forbidden on BOTH workers (two careful attempts, stopped before
+any limiter; the recorded credential-rotation class, RECON §39.1's precedent)
+— the behavioral pin is this repo's own chrome probe g-keys arm below, which
+presses g k through a real browser against the SAME fixed bytes.
+
+§41.2 THE SEAM CLOSE (this round's one real trap, walked deliberately): the
+web now carries the fix in the seam's exact bytes, so sync-island.mjs's go-to
+seam rule (~3304–3317 at the M9 head) is DELETED — the island's go-to.js is
+copied VERBATIM from the web (web-identical; the desktop-owned byte delta
+closes; §40.5's record is hereby marked CLOSED UPSTREAM). The deletion is the
+S258 board-page clear-done precedent's own shape: when the web retires the
+subject matter of a seam, the rule goes — never a no-op pipeline, never a
+soft-skip. The diff proves the close: `diff <(git show 95c20fbb:public/js/
+go-to.js) frontend/dist/js/go-to.js` is EMPTY at the re-pin head, and the
+island's js/go-to.js checksum does NOT move (the web's fixed bytes are
+byte-identical to what the seam produced — the seam was, by construction, a
+preview of the web's own fix).
+
+§41.3 THE RE-PIN'S BYTE ACCOUNTING (unlike the S288 src-only belt re-pin, this
+round's island bytes MOVE): the nine island pages' go-to <script> tags
+(?v=3 → ?v=4 — index/sprint/sadhana/notes/sparks/spark/tasks/archive/
+calendar; the web's own 20-page cache-bust, nine of which are island pages) +
+the sealed-pin metadata (web-ref.json ref/packageVersion → 95c20fbb/0.4.1.70 +
+desktop-settings.js's PIN_PACKAGE_VERSION line). js/go-to.js: ZERO delta (its
+checksum unmoved — §41.2). Everything else: 62 manifest files verbatim, the
+seam counts unchanged (the go-to rule's deletion removes a DELETED rule, not
+a live patch — the applied-patch set is the M9 set minus go-to). The nine
+verifyDist kept-list tripwires re-recorded to ?v=4 (the drift gates' own law:
+re-record any drifted op/tripwire at the pin).
+
+§41.4 THE TEETH at the re-pin head (all local, this sandbox, this session):
+the island gate OK (92 files @ 95c20fbb, sync-island --check green twice —
+the regeneration + the re-verify); the S10 probe ×2 ALL GREEN against the
+source at the new pin (0 '--- SKIP:' lines on both green logs); the M9 chrome
+probe re-run GREEN (its g-keys arm — the fix's behavioral pin — navigates
+g k through the real browser against the re-pinned bytes; 0 '--- SKIP:'
+lines); TestM9DifferentialRail ×2 green (the rail read model untouched by the
+round, the belt re-prove); go test -race ./... 16/16 PASS; go vet linux+
+windows PASS; gofmt = the 34 legacy files; the secrets scan PASS (both
+scopes). THE PIN'S TWINS moved together (the DT-1 law): desktop.yml's
+WEB_REF/WEB_VERSION/SYNC_REF → 95c20fbb/"0.4.1.70" + the SYNC_REF
+deliberate-move note (the SAME wire: a public-js-only race fix — no
+endpoint/scopes/shape change; the sync contract at this ref is the 102b6c66
+generation's, the scenarios + differential batteries hold verbatim).
+
+§41.5 WHAT THIS ROUND DID NOT CHANGE: no Go code (the race was web-side
+bytes; the desktop's own validators/handlers untouched); no sync contract; no
+PARITY row (no endpoint moved — the counts stay OFFLINE 127 · ONLINE 90 ·
+AUTH 5 · EXCLUDED 18 · n/a 15); no migration; no schema. The paired release
+(v0.1.87) rides the M10 certification package's own merge law at the session's
+close — the re-pin half lands C1 (+C2 records) here, per the session prompt's
+own order.
