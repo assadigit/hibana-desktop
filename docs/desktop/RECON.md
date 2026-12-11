@@ -3227,3 +3227,48 @@ M4-class upstream-revive race, 77/78 checks, the a6855c7 twin: "the sign-in
 card never rendered after the sessions delete"; zero code delta in the
 commit — docs only), green on the lane's re-run (attempt 2) — the §38.3
 precedent applied verbatim, no tree change, no re-run beyond the one.
+
+§39.7 THE FORCED WEB ROUND — THE BELT (the C3 checkpoint fired; the red
+gate's root cause lived in hibana-source). The pushed docs heads' CI went
+RED TWICE at the same stage (stageDeadSession, 77/78 — the recorded M4/M7
+flake family, this time 2-for-2 at d47e7e8 + a5923dd, both docs-only
+commits). Per the repo's own law (never a third blind re-run; root-cause
+only) the chase ran: the 503 evidence (the upstream unreachable for 40+s
+AFTER the revive-health PASS), the stage's mechanism read line-by-line
+(scripts/probe-online.mjs:987 — the DELETE FROM sessions + the verify
+loops + the two cache-busted /app navigations), the harness's revive path
+(s10_test.go's ctl routes + boot(false) + the CLI's boot catch), and the
+ROOT: createSqliteDb's connection (src/db/sqlite.ts) was the THIRD,
+UNBELTED side of the busy_timeout discipline — the probe's dbRun (the S11
+belt) and the CLI's INSERT connection (the S30/decision-122 belt) serialize
+against everyone EXCEPT the SERVER's own connection. The two-process proof
+(the decision-122 shape, run in this session): an external writer holding
+the WAL write lock 600ms; the adapter's write UNBELTED bounces INSTANTLY
+('database is locked'); BELTED it waits 478ms for the release and lands.
+The failure's exact chain: the revived CLI's boot-login INSERT meets the
+probe's DELETE window → instant bounce → the 500 → the CLI's boot catch
+SIGKILLs the just-revived server child → the gateway (correctly, its
+transport honest) answers the offline 503s → the stage's sign-in card
+never renders. THE ROUND (the shared-feature law, the C3 checkpoint):
+hibana-source 102b6c66/v0.4.1.69 — `PRAGMA busy_timeout = 8000` in
+createSqliteDb + applyMigrations (the third side; D1 serializes writers so
+the Worker path never had the class — prod behavior UNCHANGED, local-path
+parity only; zero public/ bytes, no carriers, no migration) +
+src/tests/sqlite-belt.test.ts (2 tests: the pragma-shape pin + the
+two-process wait-and-land proof) + the Changelogs row 287 + the worklog
+S288 + package.json 0.4.1.68→0.4.1.69; `bun run verify` green (137 files /
+1382 tests + tsc/eslint/build/portability/fn-lengths/import-boundaries);
+CI green on main → the CD lane deployed dev+prod (run 48762506524) → both
+workers live-verified with real calls (prod hibana.ir + dev
+workers.dev: {ok:true, schema 75, no migration this round}). THE DESKTOP
+HALF (the same round): the re-pin — PIN_REF/PIN_PACKAGE_VERSION →
+102b6c66/0.4.1.69 + desktop.yml's WEB_REF/WEB_VERSION/SYNC_REF twins (the
+SYNC_REF note recorded: the SAME wire, no contract change). A SRC-ONLY
+re-pin: every web-copied island byte IDENTICAL (the git diff carries ONLY
+the sealed pin — web-ref.json + the generated settings-sheet version line
++ the two checksums for those desktop-owned files); the island gate OK (81
+files @ 102b6c66); the pin HAD to move because the CI probe lanes boot the
+source AT THE PIN — without the move the belt never reaches their localnode
+boots. THE LOCAL PROOF: the S10 probe ×2 ALL GREEN (79/79, 0 SKIP lines)
+against the belted source at the new pin; vet linux+windows; gofmt = the 34
+legacy; the secrets scan PASS. Decision 139 carries the round's call.

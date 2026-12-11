@@ -291,8 +291,19 @@ import { fileURLToPath } from 'node:url'
 // Lane B's own since S17 — the write core + the outbox's project.create
 // entity own the offline path), the G17 PARITY rows (the two 0076 recovery
 // endpoints + the recover.html note), and the RECON wart retirements.
-const PIN_REF = 'b6e32f80'
-const PIN_PACKAGE_VERSION = '0.4.1.68'
+// S288/M8 (the belt re-pin, the gate round's forced web half): the pin
+// moved to 102b6c66 (web v0.4.1.69 — the third side of the SQLite belt:
+// busy_timeout on the Node adapter's own connection, src/db only). A
+// SRC-ONLY round: ZERO island bytes change — every checksum below stays
+// byte-identical; only the sealed pin moves (the CI lanes boot the source
+// AT THE PIN, which is why the pin must move for the belt to reach the
+// localnode boots of the probe lanes). The root cause it closes: the
+// S10 probe lane's stageDeadSession flake (2-for-2 at the M8 gate's pushed
+// heads — the revived server's boot-login INSERT bouncing off the probe's
+// DELETE on the unbelted adapter connection, the CLI's boot catch SIGKILL,
+// the gateway's offline 503s). RECON §39.6/§39.7 carry the record.
+const PIN_REF = '102b6c66'
+const PIN_PACKAGE_VERSION = '0.4.1.69'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
