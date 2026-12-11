@@ -130,6 +130,9 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	if h, ok := reg.lookupCalendar(r, path); ok {
 		return h, true // M7: the calendar range read + the ICS export
 	}
+	if h, ok := reg.lookupRail(r, path); ok {
+		return h, true // M9: the rail read model (the chrome restoration's nav.js consumer)
+	}
 	return reg.lookupRest(r, path)
 }
 

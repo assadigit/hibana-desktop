@@ -52,17 +52,28 @@
 //
 // WHAT IT MUST NEVER OWN (guide §4.3: "Owns NOTHING else"):
 //   - No theme bootstrap (boot.js's job on the web — the desktop shell owns theme
-//     natively, UI-UX §7.2 + guide §5.6). No service worker, no soft navigation, no
-//     link interception, no command palette, no quick-add, no i18n (the i18n trio
+//     natively, UI-UX §7.2 + guide §5.6). No service worker, no i18n (the i18n trio
 //     carries it unchanged).
+//   - M9 (the chrome restoration): the SOFT NAVIGATION + the COMMAND PALETTE + the
+//     quick-add family are no longer the shim's "never-own" list — they are the KEPT
+//     web shell's own (app.js + nav.js + command-palette.js ride the island pages,
+//     seam-patched where they fight the desktop chain: app.js's window.hibana merge
+//     keeps the shim's toast/confirm/focusTrap as the owners, its __hibanaMe
+//     redefinition is guarded, its theme resolution reads the live attribute, and
+//     handle401's login bounce is neutralized). The shim itself still owns none of
+//     them.
+//   - The __hibanaPage port below is SUPERSEDED on every island page by nav.js's own
+//     consumer (identical semantics — the port was verbatim from nav.js:24-54; the
+//     kept file re-owns the live registration; the port stays as an inert,
+//     order-safe belt for a page that ever shipped without nav.js).
 //   - No credentials, no cookie jar, no Origin forging (guide §4.4: since S17b the
 //     fetch path IS the HTTP path — the router's proxy owns the cookie + the trusted
 //     Origin on Lane C, and a same-origin fetch never needs them client-side; the
 //     bound surface that remains is the XHR upload stream below, whose Request-
 //     method sibling stays bound Go-side for its own callers).
-//   - window.hibana.handle401 is deliberately NOT provided: board-page.js:288 guards
-//     it, so a 401 degrades to the caller's error path; M3's login window owns 401
-//     recovery (guide §5.5).
+//   - window.hibana.handle401 is deliberately NOT provided by the SHIM: app.js
+//     (kept, seam-patched to never bounce) carries its own; M3's login gate owns
+//     401 recovery (guide §5.5).
 (function () {
   'use strict'
 

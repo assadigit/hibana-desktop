@@ -12,16 +12,25 @@
   <link rel="stylesheet" href="/vendor/manrope/font-face.css">
   <link rel="stylesheet" href="/css/desktop-login.css?v=3">
   <link rel="stylesheet" href="/css/magic-wand.css?v=7">
-  <script src="/js/i18n-en.js?v=119" defer></script>
-  <script src="/js/i18n.js?v=172" defer></script>
-  <!-- S169 (owner report): the AI-assist wand rides the lean page's fields — the CSS
-       was loaded but the JS never was, so no icon could ever appear. Same head slot
-       as every other wand surface (sparks.html). -->
 <script src="/js/desktop-theme.js"></script>
 <script src="/js/desktop-shim.js"></script>
 <script src="/js/desktop-audio.js"></script>
 <script src="/js/desktop-wake.js"></script>
 <script src="/js/desktop-login.js"></script>
+<script src="/js/desktop-nav.js"></script>
+  <script src="/js/queue.js?v=3" defer></script>
+  <script src="/js/app.js?v=222" defer></script>
+  <script src="/js/touch-drag.js?v=2" defer></script>
+  <script src="/js/nav.js?v=45" defer></script>
+  <script src="/js/command-palette.js?v=19" defer></script>
+  <script src="/js/zen-mode.js?v=1" defer></script>
+  <script src="/js/micro-interactions.js?v=1" defer></script>
+  <script src="/js/go-to.js?v=3" defer></script>
+  <script src="/js/i18n-en.js?v=119" defer></script>
+  <script src="/js/i18n.js?v=172" defer></script>
+  <!-- S169 (owner report): the AI-assist wand rides the lean page's fields — the CSS
+       was loaded but the JS never was, so no icon could ever appear. Same head slot
+       as every other wand surface (sparks.html). -->
   <script src="/js/magic-wand.js?v=17" defer></script>
 </head>
 <body>
@@ -102,6 +111,7 @@
   <a class="skip-link" href="#main" data-i18n="a11y.skipToMain">Skip to content</a>
 
   <div id="hibana-page-loader" aria-hidden="true"><div class="hibana-page-loader-inner"><div class="hibana-loader-mark" aria-hidden="true"><span class="hibana-loader-glyph">H</span><span class="hibana-loader-orbit"><span class="hibana-loader-spark"></span></span></div><span class="hibana-page-loader-brand">Hibana</span><div class="hibana-loader-track" aria-hidden="true"><span class="hibana-loader-fill"></span></div></div></div>
+  <div data-nav></div>
   <!-- S161 (spec #6): the LEAN idea detail page — title/description/tags/folder/links/
        images only. The Kanban board, Sprints, Categories, Notes/Problems/Plans tabs and
        the Latest Activity bar stay EXCLUSIVE to the heavy project template; a spark

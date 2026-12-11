@@ -21,16 +21,23 @@
   <!-- Hibana shell chrome: offline queue, global app (nav partial fetch, theme, SW,
        auth guard), i18n (topbar + title translation), soft-nav, command palette,
        mobile bottom bar, PWA install prompt. No Alpine/htmx — the board is plain JS. -->
-  <!-- Phase 6 item 2: the full emoji library + the shared picker dialog -->
-  <!-- M7: emoji-data.js lazy-loaded by emoji-picker.js on first open (saves 49KB on every page load) -->
 <script src="/js/desktop-theme.js"></script>
 <script src="/js/desktop-shim.js"></script>
 <script src="/js/desktop-audio.js"></script>
 <script src="/js/desktop-wake.js"></script>
 <script src="/js/desktop-login.js"></script>
+<script src="/js/desktop-nav.js"></script>
+  <script src="/js/queue.js?v=3" defer></script>
+  <!-- Phase 6 item 2: the full emoji library + the shared picker dialog -->
+  <!-- M7: emoji-data.js lazy-loaded by emoji-picker.js on first open (saves 49KB on every page load) -->
   <script src="/js/emoji-picker.js?v=4" defer></script>
+  <script src="/js/app.js?v=222" defer></script>
+  <script src="/js/touch-drag.js?v=2" defer></script>
   <script src="/js/i18n-en.js?v=119" defer></script>
   <script src="/js/i18n.js?v=172" defer></script>
+  <script src="/js/nav.js?v=45" defer></script>
+  <script src="/js/command-palette.js?v=19" defer></script>
+  <script src="/js/go-to.js?v=3" defer></script>
     <link rel="stylesheet" href="/css/sadhana-board.css?v=28">
 </head>
 <body class="sadhana-body">
@@ -110,9 +117,11 @@
   </div>
   <a class="skip-link" href="#main" data-i18n="a11y.skipToMain">Skip to content</a>
 
+  <div id="hibana-page-loader" aria-hidden="true"><div class="hibana-page-loader-inner"><div class="hibana-loader-mark" aria-hidden="true"><span class="hibana-loader-glyph">H</span><span class="hibana-loader-orbit"><span class="hibana-loader-spark"></span></span></div><span class="hibana-page-loader-brand">Hibana</span><div class="hibana-loader-track" aria-hidden="true"><span class="hibana-loader-fill"></span></div></div></div>
 <!-- Unified Hibana chrome: the topbar partial (brand, nav links incl. To-do list,
      user menu, language, theme) injects here via app.js; ≤720px it is hidden and
      mobile-nav.js builds the bottom tab bar instead. -->
+<div data-nav></div>
 
 <!-- a11y (S51-A): main landmark — was a plain div; every class-based selector in
      sadhana-board.css / dashboard-todo.css / sadhana-page.js keeps matching (element
@@ -308,7 +317,34 @@
 </main><!-- /.sadhana-wrap — everything the board styles lives in here; the Hibana
           chrome (topbar + bottom bar + cmdk + toasts) sits outside and keeps app.css -->
 
-
+  <!-- S46.2: the unified + chooser (new note / new idea / new project) — same markup
+       as the dashboard's. The header «＋ Add Task» button stays as a sadhana-specific
+       quadrant composer; this FAB is the consistent cross-surface capture. -->
+  <div class="fab-stack" data-fab>
+    <div class="fab-menu" data-fab-menu hidden role="menu">
+      <button type="button" class="fab-item" data-quickadd-open role="menuitem" aria-label="New idea" data-i18n-title="fab.idea" title="New idea">
+        <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4.2 12.6c.9.7 1.2 1.6 1.2 2.4h6c0-.8.3-1.7 1.2-2.4A7 7 0 0 0 12 2Z"/></svg></span>
+        <span data-i18n="fab.idea">New idea</span>
+      </button>
+      <button type="button" class="fab-item" data-projectquickadd role="menuitem" aria-label="New project" data-i18n-title="fab.project" title="New project">
+        <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M12 11v4M10 13h4"/></svg></span>
+        <span data-i18n="fab.project">New project</span>
+      </button>
+      <!-- S54: the vault joins the canonical capture set — idea / project / long note /
+           quick note. Lands on /notes?new=1 (soft-nav), which boots a fresh note. -->
+      <a class="fab-item" href="/notes.html?new=1" role="menuitem" aria-label="New note" data-i18n-title="fab.vault" title="New note">
+        <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 5h9l5 5v9a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6.5A1.5 1.5 0 0 1 5.5 5Z"/><path d="M8 12h8M8 15.5h5"/></svg></span>
+        <span data-i18n="fab.vault">New note</span>
+      </a>
+      <button type="button" class="fab-item" data-notequickadd role="menuitem" aria-label="New quick note" data-i18n-title="fab.note" title="New quick note">
+        <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 5h9l5 5v9a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6.5A1.5 1.5 0 0 1 5.5 5Z"/><path d="M8 12h8M8 15.5h5"/></svg></span>
+        <span data-i18n="fab.note">Quick note</span>
+      </button>
+    </div>
+    <button class="fab" data-fab-toggle type="button" aria-expanded="false" aria-label="New" data-i18n-title="fab.new" title="New">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
 
   <script src="/js/jalali.js?v=2" defer></script>
   <script src="/js/sadhana-data.js?v=1" defer></script>

@@ -374,7 +374,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 62   # S18+S21+S22+S24+S25+S27+M6+M7: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2 probes + two localnode boots
+    timeout-minutes: 66   # S18+S21+S22+S24+S25+S27+M6+M7+M9: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2/Chrome probes + two localnode boots
     steps:
       - uses: actions/checkout@v7
 
@@ -694,6 +694,42 @@ jobs:
         with:
           name: probe-tier2
           path: ${{ runner.temp }}/probe-tier2-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # M9 (offline-1to1 Phase 4): THE CHROME RESTORATION PROBE — the
+      # restored shell chrome (app.js + queue.js + nav.js + the palette +
+      # zen + micro-interactions + go-to + touch-drag + the FAB stack + the
+      # rail mount) through the real chain with the server killed: the
+      # chrome-restored sparks page boots from the island (Lane A — the kept
+      # chain + the desktop-owned chain + desktop-nav.js), the rail mounts
+      # through the chrome cache + the panel renders the MIRRORED families
+      # through this round's own Lane B read model (GET /api/rail — the
+      # eight mirrored lists; the Coming-up client-tasks list is the honest
+      # degraded empty until the Tier-3 clients round), the palette opens
+      # (Ctrl+K) + its search arm answers ONLINE (Lane D) + the honest
+      # failure OFFLINE (never fabricated — the §38.1 coupling), zen mode
+      # toggles, the g-keys navigate, the To-do pop rides the restored
+      # micro-interactions, THE FAB'S THREE WRITES land OFFLINE (the quick
+      # note + the idea + the project — the owned Lane B families + the real
+      # outbox binding counting all three), the reconnect round (the
+      # outbox zero + the drained truth re-rendering on the shelf), the FA
+      # pass (the M5 override law, offline), the dark pass, ZERO page
+      # errors, and the end-of-run revive law. The same SYNC_REF server pin
+      # as the rounds above (decision 76).
+      - name: The M9 chrome restoration probe (Playwright through the real offline chain)
+        run: go test -run '^TestM9ChromeProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_M9_PROBE: "1"
+          HIBANA_M9_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_M9_OUT: ${{ runner.temp }}/probe-chrome-out
+
+      - name: The M9 chrome probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-chrome
+          path: ${{ runner.temp }}/probe-chrome-out/
           retention-days: 7
           if-no-files-found: ignore
 

@@ -735,6 +735,7 @@ func TestM7RegistryGates(t *testing.T) {
 		{"cold /api/calendar", http.MethodGet, "/api/calendar", false},
 		{"cold /api/export/calendar.ics", http.MethodGet, "/api/export/calendar.ics", false},
 		{"cold /api/dashboard htmx", http.MethodGet, "/api/dashboard", true},
+		{"cold /api/rail", http.MethodGet, "/api/rail", false}, // M9: the rail read model
 	}
 	for _, d := range declines {
 		req := httptest.NewRequest(d.method, d.path, nil)
@@ -770,8 +771,12 @@ func TestM7RegistryGates(t *testing.T) {
 	if _, ok := reg.Lookup(hxWarm); ok {
 		t.Error("warm: the dashboard htmx fragment arm must stay Lane C (the S15 law, decision 134)")
 	}
-	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/rail", nil)); ok {
-		t.Error("warm: /api/rail must stay Lane C (decision 135)")
+	// M9 (the chrome restoration): /api/rail is OWNED warm — nav.js's rail panel
+	// (the restored chrome's consumer) reads the eight mirrored lists through
+	// this arm; decision 135's other half (the Coming-up client-tasks list) stays
+	// degraded until the Tier-3 clients round.
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/rail", nil)); !ok {
+		t.Error("warm: GET /api/rail must be owned (M9 — the rail read model; the chrome restoration)")
 	}
 	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/export/calendar.ics", nil)); ok {
 		t.Error("warm: the ICS arm without a wired base URL must decline (the honest pass-through)")
