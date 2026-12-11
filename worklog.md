@@ -5,7 +5,7 @@ Session M7 (2026-12-11). Branch full-port: d3f28d9 + cb1d49f + a6855c7 + c42a85d
 - THE PAGE: calendar.html embeds as the island's 13th document (the S19 own-controller shape — calendar-page.js + jalali-holidays.js verbatim, htmx stripped, the 81-file island at the SAME pin); probe-tier2 green ×3 (27 checks) + in the CI lane; the S10 calendar arm retires (the sparks precedent).
 - THE TEETH + CI: the security lane's vuln-DB drift root-fixed (the toolchain bump c42a85d); the one stageDeadSession flake (the M4 class) green on first try at the fix head; CI 5/5 at c42a85d.
 - The merge law fires next: full-port → main → the autorelease cuts v0.1.84.
-Status: Done in code — the release confirmation rides the merge + the tail commit.
+Status: Done and verified live — the release record lives in PROGRESS's M7 row (v0.1.84-desktop published 2026-12-11T00:44:53Z, every asset digest re-checked against the release API's own: MATCH).
 
 # Worklog M6 — Phase 3 Tier 1 of OFFLINE-1TO1: the gateway-page tier offline → v0.1.83 (2026-12-10)
 
