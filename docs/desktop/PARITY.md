@@ -17,6 +17,20 @@ already ships.
 
 Endpoint mode counts: AUTH 5 · EXCLUDED 18 · OFFLINE 126 · ONLINE 91 · n/a 15 (the R3 walk moved POST /api/projects/reorder OFFLINE→ONLINE, decision 107; the M3/G17 hygiene added the two 0076 recovery endpoints as AUTH — the desktop bridge's own card; M6 moved GET /api/ov-tasks ONLINE→OFFLINE; M7 moved GET /api/calendar + GET /api/dashboard + GET /api/dashboard/resume-seed + GET /api/export/calendar.ics ONLINE→OFFLINE).
 
+**The M8 decision-gate note (2026-12-11):** the D-06 gate closed (decision 138,
+RECON §39) with the Tier 3/4 ladder recorded — no row moved this session (the
+five gateway families stay Done as honest ONLINE surfaces: rows 16/17/18/20/22
++ their B-table endpoint rows). The gate's measured facts for the record: every
+one of the five pages (canvas, whiteboard, gallery, reports, clients) carries
+the same app.js chrome chain as the deferred dashboard/projects pages (G18,
+decisions 134/137) — the Phase-4 chrome restoration is the shared page-tier
+unblocker; the data-tier blockers are per-family (clients: tasks+payments
+unstamped [0006]; reports: hurdles [0003]; canvas/whiteboard:
+canvas_elements [the LWW document table]; gallery: the §36.6 media-cache
+completeness). The ladder's order: M9 chrome → clients round → reports/hurdles
+→ canvas/whiteboard → gallery. The mode counts stay OFFLINE 126 · ONLINE 91 ·
+AUTH 5 · EXCLUDED 18 · n/a 15.
+
 **The S30 / R4 FINAL walk (2026-12-09):** every row of every table walked one
 last time, three ways. (1) CITATION RESOLUTION: every Test-column citation
 was resolved against the repo — 374 citations map to a real test

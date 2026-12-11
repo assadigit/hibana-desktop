@@ -3037,3 +3037,238 @@ d3f28d9/cb1d49f carried the transitional S10-calendar-arm red (the
 island lane landed in the Lane B commit before the probe-online arm
 retired in the probe commit — the recorded known-red-intermediate
 pattern, M6's laneA dispatch twin, superseded at a6855c7).
+
+## §39. The M8 decision-gate facts (offline-1to1 Phase 3's D-06 gate — the Tier 3/4 evaluation with real usage, the ladder's order, the Phase-4 plan)
+Recorded 2026-12-11, session M8. Sources: docs/specs/offline-1to1.md §3.3's
+D-06 gate + the §8 register (D-06/D-07); the audit's G5/G18/G19 rows; RECON
+§36.6/§37.1/§38.1 (the recorded dependency graph); the live code surface at
+hibana-source b6e32f80; the real-chain measurements below.
+
+§39.1 THE EVALUATION'S METHOD (three evidence classes, honestly bounded).
+(a) THE RECORDED GRAPH: the decisions 132-137 deferrals + §37.1/§38.1's
+cost-call precedents are the primary evidence — the gate evaluates the FIVE
+families against them. (b) THE REAL CODE SURFACE at the pin b6e32f80: every
+family's routes read line-by-line (module.ts, reports.ts, core/canvas.ts,
+core/media.ts, notifications.ts, rail.ts, search.ts) + the DDLs (0006
+tasks/payments, 0003 hurdles, 0011 canvas_elements) + every gateway page's
+script chain. (c) THE REAL CHAIN: the localnode booted at SYNC_REF with the
+fixture user, and a measurement driver (scripts/m8-gate-eval.mjs shape, run
+in-session) exercised every family's real surface — the client-project +
+tasks + payments round-trip through the real write arms, /api/clients's two
+arms, the three reports reads, the canvas LWW sync POST + the viewport GET,
+/api/media, /api/rail, /api/notifications. THE LIVE ACCOUNT ARM IS ABSENT,
+RECORDED: the owner's test account (aliassadi@live.com) answered
+invalid_credentials on five careful attempts (the exact payload verified
+byte-for-byte; the Origin/T6 header sent) — the STANDING precedent: the
+same account's prompt password was already rejected at S06 (the PROGRESS
+risks row: 4 careful attempts, well under the 30/60s account limiter) and
+again at the S278 close-out; the prompt's credential block is stale, the
+account itself exists (S06 verified it read-only). Per the anti-brute-force
+law the arm stopped at five and the evaluation rode classes (a)+(b)+(c). The web-side
+usage proxy that IS available: the source's Changelogs — the recent era
+(S270s MCP v2, S285-S287 maintenance) never touches canvas/clients/reports/
+gallery — the owner's live attention is core-app + MCP.
+
+§39.2 THE FIVE FAMILIES, MEASURED (the real-usage facts the decision rides).
+• CLIENTS (Tier 3): the read family is /api/clients (module.ts:26) — projects
+WHERE type='client' + grouped tasks + payments (the S200 chunked fetch) →
+{rows:[{project,tasks,payments,progress,elapsed}]} (JSON) and the 3.8KB htmx
+fragment (measured: 5 hx-patch + 3 hx-post + the reminders/tasks/payments
+composer forms — the whole surface is htmx). The writes: POST /api/projects/
+:projectId/tasks|payments, PATCH/DELETE /api/tasks/:id + /api/payments/:id,
+POST /api/projects/:projectId/reminders — measured 201s on the real chain.
+THE SYNC FACT: tasks (7 cols: id, project_id, title, done, due_date,
+created_at, completed_at) and payments (8 cols: id, project_id, label,
+amount, currency, status, paid_at, created_at) have NO updated_at column
+(0006 DDL) and their DELETEs are bare hard-DELETEs with no tombstone write —
+the round needs the S05-class stamping migration + the tombstone seams + the
+delta collections + the new scope name + the C3 deploy (the S04+S05+S06
+shape, one source session) BEFORE the desktop half (the mirror v9 + the
+pull-scope extension, the S12+S14 shape, one desktop session) BEFORE the
+reads + the page (the M6/M7 shape, one tier session). A THREE-SESSION
+SUB-PROJECT minimum. THE LEVERAGE, CONFIRMED LIVE: the seeded client task
+appeared in /api/rail's `tasks` list AND /api/calendar's kind:'task' arm AND
+/notifications' tasks read (notifications.ts:51 SELECT t.id, t.project_id,
+t.title, t.due_date FROM tasks) — the clients round is the ONE mirror
+addition that unblocks decision 133 (the notifications page fragment — its
+page is THIN: notifications-page.js is 95 lines, the thinnest gateway page),
+decision 136 (the calendar client-tasks list — the island's 13th document's
+own recorded degradation), and decision 135 (the rail Coming-up list — whose
+CONSUMER nav.js is the chrome family's own file).
+• REPORTS (Tier 3): the three reads (reports.ts:48/134/188) ride nearly
+everything mirrored — projects, dev_tasks, dev_task_tags+tags, sprints,
+sadhana_tasks (cleared_at IS served — delta-collections.ts:106),
+sadhana_recur_history, quick_notes — and the ONE unmirrored family is
+`hurdles` (the summary's totalHurdles + the activity's hurdlesCompleted +
+the heatmap's hurdles field → the honest-0 degradation class, solvedThisWeek
+twin). hurdles is ALSO decision 137's projects-page-fragment blocker (0003
+DDL: 7 cols, no updated_at) — the same scope-addition class, one shared
+round. The page itself (reports.html) carries the FULL chrome chain
+(app.js + queue + nav + command-palette + zen + micro + go-to + install-
+prompt + reports-page.js 361 lines) — the shared blocker below.
+• CANVAS + WHITEBOARD (Tier 4): ONE table, two boards — canvas_elements
+(19 columns measured: the type set note/stroke/image/frame/shape/comment/
+block/sticky, x/y/w/h/color/content/font_size/text_align/promoted_project_id/
+z_index/deleted/locked/angle/created_at/updated_at/board). The protocol is
+REAL and already offline-shaped server-side: GET /api/canvas (the viewport
+arithmetic) + GET /api/canvas/full (the whole board + serverUpdatedAt) +
+POST /api/canvas/sync (the idempotent LWW batch upsert: per-element zod,
+newest-per-id dedupe, ≤500 elements, ON CONFLICT upsert WHERE updated_at
+newer, the 7-day deleted sweep) + POST /api/canvas/elements/:id/promote (a
+cross-family write: a project + a history row + the element's stamp).
+Measured live: 3 elements applied, the viewport query filtered correctly.
+The PAGES are the app's heaviest script surfaces: canvas.js 3213 lines (its
+own IndexedDB offline queue — the web's own conflict machinery) + sticky.js +
+whiteboard.js 1789 lines (the notebook board) — the desktop round would
+mirror the table + own the GET/full/sync/promote family + re-own the page's
+queue semantics. THE LARGEST sub-project of the five (S12+S14+S16/S17 class
+× the document-table conflict model).
+• GALLERY (Tier 4): the listing read /api/media (core/media.ts:64) is a
+JOIN over screenshots + projects + dev_tasks — ALL THREE MIRRORED (the
+cheapest read of the five; measured: 2 shots, the joined fields render).
+The page's VALUE is the bytes themselves — /api/media/screenshots/:id/file,
+the §36.6 media-cache completeness question (the warm-media prefetch =
+out-of-scope-unless-asked, the standing record) + the Delete All + per-shot
+writes. The listing-with-placeholder-tiles offline page is exactly the
+shape §36.6 recorded as NOT worth building without the owner's ask.
+
+§39.3 THE DEPENDENCY-GRAPH VERDICT (the shared blocker is THE fact).
+Every ONE of the five gateway pages carries the SAME script chain — app.js
+(4417 lines) + queue.js + nav.js (1633) + command-palette.js (781) + zen-
+mode + micro-interactions + go-to + touch-drag + install-prompt (+ per-page
+controllers) — the EXACT G18 chrome family that decision 134 recorded as the
+dashboard page's blocker and decision 137 as the projects page's. MEASURED
+on reports.html, clients.html, canvas.html, whiteboard.html, gallery.html:
+the identical chain. So the gate's real graph is TWO-DIMENSIONAL: the DATA
+tier (per-family mirror additions: clients = tasks+payments; reports =
+hurdles; canvas/whiteboard = canvas_elements; gallery = the media-cache
+completeness) and the PAGE tier (the ONE shared chrome restoration that
+unblocks all seven deferred pages — dashboard 134, projects 137, reports,
+clients, canvas, whiteboard, gallery — plus the rail's consumer nav.js
+[135] and the palette's search arm [§38.1: /api/search spans
+backlog_docs_fts + canvas + the vault FTS — the palette round's offline
+search ride is therefore COUPLED to the T3/T4 tables too]). The spec's own
+§3.4 already scheduled the chrome restoration as Phase 4/M9 — the gate
+CONFIRMS that order (the chrome is the certification's critical path: the
+1:1 bar names it; the T3/T4 pages' PARITY rows are already Done as honest
+ONLINE surfaces and are NOT on the certification's critical path).
+
+§39.4 THE DECISION (D-06's gate closes; decision 138) + THE LADDER'S
+RECORDED ORDER. NOTHING in Tier 3/4 is green to execute as code inside M8:
+each family is a real multi-session sub-project (the measured facts above),
+every family's page is behind the shared chrome blocker, and the honest
+split forbids scope-creeping any of them into a thin session (the watch-out
+(b) law: the scope + conflict model is designed BEFORE any code). THE
+LADDER'S ORDER (the recommendation the gate records): (1) M9 = the Phase-4
+CHROME RESTORATION (the spec's own slot — the shared unblocker; the plan
+below); (2) the Tier-3 CLIENTS ROUND is the first post-chrome sub-project
+(the highest-leverage mirror addition: unblocks decisions 133/135/136 + the
+thin notifications page + the calendar completion; the three-session ladder:
+the source scope round [S05-class stamps + tombstones + the delta
+collections + the C3 deploy] → the desktop mirror v9 + pull-scope round
+[S12/S14-class] → the reads + page round [M6/M7-class]); (3) the REPORTS/
+HURDLES round shares the projects-page-fragment unblock (decision 137's
+other blocker — the same scope-addition class, ordered after clients; its
+reads would ship with the honest-0 hurdles degradations if ever owned
+before the hurdles mirror); (4) CANVAS + WHITEBOARD are the largest
+sub-projects (the LWW document-table conflict model + the page queues) —
+the post-certification era unless the owner asks; (5) GALLERY stays behind
+the §36.6 unless-asked law (the media-cache completeness sub-project). The
+owner re-opens any of this by asking — the ladder is the recorded
+recommendation, not a lock.
+
+§39.5 THE PHASE-4 CHROME RESTORATION'S PLAN (M9's package, recorded here as
+the gate's own deliverable — the G18/D-07 round). THE LAW: through the
+web→island pipeline, never a hand-edit (the strip/insert op sets in
+scripts/sync-island.mjs extended to KEEP the chrome chain — the S24
+sparks-kept-htmx precedent is the machinery; the pin stays b6e32f80 unless a
+web-side fix forces a source round — the chrome files are already on the
+web as-is, the island's own keep-set + the 81→N-file checksums regenerate
+at the SAME pin [the M6/M7 embed law]). THE ROUND'S HONEST SPLIT (the
+spec's own session-sizing): M9 part 1 — the chrome core onto the ISLAND
+pages (app.js + queue.js + nav.js + command-palette + zen-mode + micro-
+interactions + go-to + touch-drag + the FAB stack) with the verifyDist
+gates (the banned/kept/order/cascade/drift checks re-pinned per page) + the
+probe arms (the palette opens + its search arm's HONEST offline behavior
+recorded — the §38.1 coupling: the search route stays Lane D until the
+T3/T4 tables land; zen toggles; the FAB's quick-note/idea/project writes
+ride the ALREADY-OWNED Lane B write families [S22/S24/S17] and queue
+offline through the real outbox binding; the rail's eight mirrored lists
+re-own [the Coming-up list stays degraded until the clients round]); the
+TOUR + #NOTEBOOK decisions re-open at the round's own gate (D-07's text:
+tour = a desktop variant vs skip; #notebook = rides the dashboard's own
+round). M9 part 2 (the same session if the budget holds, else the M9b
+split) — the DASHBOARD + PROJECTS pages re-evaluate with the chrome present
+(their reads already offline since M7 [rows 205/206 + the projects JSON
+since S15+M5]; the projects page's fragment family still needs backlog_docs
++ hurdles [decision 137's other half — the data-tier blocker the clients/
+hurdles rounds own]). THE RISKS RECORDED: app.js vs the desktop-owned
+chain (theme→shim→audio→wake→login — the seam-shim owns confirm/toast; the
+M9 probes will surface any double-ownership), the 19-sheet collapse (the
+chrome files join the ONE bundle link), and the queue.js offline semantics
+(app.js's own queue is the WEB's IndexedDB queue — the desktop's outbox is
+the real one; the restoration keeps queue.js's UI arms and routes the
+writes through the owned Lane B families — the S24 kept-htmx shape).
+
+§39.6 THE M8 TEETH. The §16A-A health check re-provisioned the sandbox
+(Go 1.27.5 = the c42a85d toolchain pin; bun 1.3.14; the Playwright
+chromium cache) and re-verified before any work was trusted: git status
+clean; CI green at the pushed head aaf29f2 (the one a6855c7 failure is the
+recorded stageDeadSession flake, superseded at c42a85d per the M7 record);
+go vet linux+windows PASS; go test -race ./... all 16 packages + root PASS;
+the island checksum gate OK (81 files @ b6e32f80); gofmt -l = exactly the
+34 legacy files; the secrets scan PASS (no secrets in the diff vs main or
+the worktree); govulncheck@v1.10.0 clean (0 affecting). The session changed
+NO Go/JS code (the gate is records-only) — the batteries above are the
+release head's own standing green, re-run in this sandbox. THE PUSHED
+DOCS HEAD's OWN CI RUN: the five lanes all green at d47e7e8 with the one
+recorded exception — the probe lane's stageDeadSession flake hit ONCE (the
+M4-class upstream-revive race, 77/78 checks, the a6855c7 twin: "the sign-in
+card never rendered after the sessions delete"; zero code delta in the
+commit — docs only), green on the lane's re-run (attempt 2) — the §38.3
+precedent applied verbatim, no tree change, no re-run beyond the one.
+
+§39.7 THE FORCED WEB ROUND — THE BELT (the C3 checkpoint fired; the red
+gate's root cause lived in hibana-source). The pushed docs heads' CI went
+RED TWICE at the same stage (stageDeadSession, 77/78 — the recorded M4/M7
+flake family, this time 2-for-2 at d47e7e8 + a5923dd, both docs-only
+commits). Per the repo's own law (never a third blind re-run; root-cause
+only) the chase ran: the 503 evidence (the upstream unreachable for 40+s
+AFTER the revive-health PASS), the stage's mechanism read line-by-line
+(scripts/probe-online.mjs:987 — the DELETE FROM sessions + the verify
+loops + the two cache-busted /app navigations), the harness's revive path
+(s10_test.go's ctl routes + boot(false) + the CLI's boot catch), and the
+ROOT: createSqliteDb's connection (src/db/sqlite.ts) was the THIRD,
+UNBELTED side of the busy_timeout discipline — the probe's dbRun (the S11
+belt) and the CLI's INSERT connection (the S30/decision-122 belt) serialize
+against everyone EXCEPT the SERVER's own connection. The two-process proof
+(the decision-122 shape, run in this session): an external writer holding
+the WAL write lock 600ms; the adapter's write UNBELTED bounces INSTANTLY
+('database is locked'); BELTED it waits 478ms for the release and lands.
+The failure's exact chain: the revived CLI's boot-login INSERT meets the
+probe's DELETE window → instant bounce → the 500 → the CLI's boot catch
+SIGKILLs the just-revived server child → the gateway (correctly, its
+transport honest) answers the offline 503s → the stage's sign-in card
+never renders. THE ROUND (the shared-feature law, the C3 checkpoint):
+hibana-source 102b6c66/v0.4.1.69 — `PRAGMA busy_timeout = 8000` in
+createSqliteDb + applyMigrations (the third side; D1 serializes writers so
+the Worker path never had the class — prod behavior UNCHANGED, local-path
+parity only; zero public/ bytes, no carriers, no migration) +
+src/tests/sqlite-belt.test.ts (2 tests: the pragma-shape pin + the
+two-process wait-and-land proof) + the Changelogs row 287 + the worklog
+S288 + package.json 0.4.1.68→0.4.1.69; `bun run verify` green (137 files /
+1382 tests + tsc/eslint/build/portability/fn-lengths/import-boundaries);
+CI green on main → the CD lane deployed dev+prod (run 48762506524) → both
+workers live-verified with real calls (prod hibana.ir + dev
+workers.dev: {ok:true, schema 75, no migration this round}). THE DESKTOP
+HALF (the same round): the re-pin — PIN_REF/PIN_PACKAGE_VERSION →
+102b6c66/0.4.1.69 + desktop.yml's WEB_REF/WEB_VERSION/SYNC_REF twins (the
+SYNC_REF note recorded: the SAME wire, no contract change). A SRC-ONLY
+re-pin: every web-copied island byte IDENTICAL (the git diff carries ONLY
+the sealed pin — web-ref.json + the generated settings-sheet version line
++ the two checksums for those desktop-owned files); the island gate OK (81
+files @ 102b6c66); the pin HAD to move because the CI probe lanes boot the
+source AT THE PIN — without the move the belt never reaches their localnode
+boots. THE LOCAL PROOF: the S10 probe ×2 ALL GREEN (79/79, 0 SKIP lines)
+against the belted source at the new pin; vet linux+windows; gofmt = the 34
+legacy; the secrets scan PASS. Decision 139 carries the round's call.

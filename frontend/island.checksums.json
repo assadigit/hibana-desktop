@@ -28,7 +28,7 @@
   "js/desktop-logout.js": "a75c1dd14f0d4a1798b8742c3d3f3f63b6c7f9a89748f0d7412a8489e9a5e73a",
   "js/desktop-newproject.js": "49831c1dd86a2f781e6e44353d1d88d0b9f8f2ff30c69c68417e6d5f7ca02df6",
   "js/desktop-refresh.js": "03e15eb258983b811259be83080d1bf58876c082293fa69e0cdaea011b075a45",
-  "js/desktop-settings.js": "c8865e48edc79ad70746551dceb9eaca2559eb1af378378352f05b4c29b1e69d",
+  "js/desktop-settings.js": "1b2cd0e192efd2af8315a83535a6ff6de9a73ebf8d85398424c4fa47f3877600",
   "js/desktop-shim.js": "31dfae0be6444261e67943a316541d8563bb11ad98320b64d0b8ffe0f62d77f4",
   "js/desktop-sync.js": "0b733b2f6d6b4bd3fb61057a657260358bc8381588dfd46c2b5b22fd2422685a",
   "js/desktop-theme.js": "bdfccdf77656cc1bf9dab3f3ea61d3ecac92dc8da625e4aba9c5f8e08ba62bb3",
@@ -79,5 +79,5 @@
   "vendor/vazir/Vazir-Regular.woff2": "d783603a0dd07db6896ecd8a3460e2256a48dca62373a0478706a05490c1a2d8",
   "vendor/vazir/Vazir-Thin.woff2": "ad3cd4cbda94aee8578c1b622b9002f9dfe345c05870eb375a02da853d08f072",
   "vendor/vazir/font-face.css": "6cd803f9783c7559ab145e9648ebfd80c1c0f944d3b3d46226a64e8cb10cfe96",
-  "web-ref.json": "42e9427b176352b0c38617f549e574ff1a8894c4c64bb1f7b09a207656081ba0"
+  "web-ref.json": "02040f4be2f3f4b92bd7bf5b5e5ef04d9d7780ad3502965ef3e2fcca6a986504"
 }

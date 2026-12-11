@@ -26,17 +26,18 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: b6e32f80          # the island pin (must match scripts/sync-island.mjs) — the S287/M3 warts-round re-pin (web v0.4.1.68: let undoTimer + the vault-boot catch tap + the folder icon case)
-  WEB_VERSION: "0.4.1.68"   # the pin's package version (Release notes carry BOTH)
+  WEB_REF: 102b6c66         # the island pin (must match scripts/sync-island.mjs) — the S288/M8 belt re-pin (web v0.4.1.69: busy_timeout on the Node adapter's own connection — src-only, zero island bytes; the pin moves so the CI lanes' localnode boots carry the belt)
+  WEB_VERSION: "0.4.1.69"   # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
-  # first time — the two pins now coincide; the S06 sync contract at this ref
-  # is the version the scenarios + differential batteries were proven on, and
-  # the ISLAND rides the same bytes' generation). The sync lanes keep their
-  # own SYNC_REF name + ritual so a future island re-pin that outpaces the
-  # sync contract's verified generation stays a DELIBERATE move, never a
+  # first time — the two pins have coincided since, incl. the S288/M8 belt
+  # re-pin: the sync contract at this ref is the SAME wire (a src-only belt,
+  # no endpoint/scopes/shape change) — the scenarios + differential batteries
+  # proven on the b6e32f80 generation hold verbatim). The sync lanes keep
+  # their own SYNC_REF name + ritual so a future island re-pin that outpaces
+  # the sync contract's verified generation stays a DELIBERATE move, never a
   # silent drift.
-  SYNC_REF: b6e32f80
+  SYNC_REF: 102b6c66
 
 jobs:
   build:
