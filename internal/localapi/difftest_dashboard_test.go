@@ -324,10 +324,17 @@ func TestM7DifferentialDashboardCalendar(t *testing.T) {
 		if _, ok := reg.Lookup(hx); ok {
 			t.Error("the dashboard htmx fragment arm must stay Lane C (only the JSON arm is M7's)")
 		}
-		// /api/rail is NOT owned (decision 135 — the client-tasks dependency
-		// + the chrome-round consumer).
-		if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/rail", nil)); ok {
-			t.Error("/api/rail must stay Lane C this tier (decision 135)")
+		// M9 (the chrome restoration): /api/rail is OWNED warm — nav.js's rail
+		// panel (the restored chrome's consumer) reads the eight mirrored lists
+		// through this arm; decision 135's other half (the Coming-up client-tasks
+		// list) stays degraded until the Tier-3 clients round. This gate is the
+		// twin the M9 amendment of TestM7RegistryGates (localapi_test.go:774)
+		// missed — the first CI observation that could see the lanes (M10, the
+		// REST API restored) caught it red; the assert flips with the same
+		// reason line, never a weakened test (the ownership CHANGE is the
+		// recorded M9 decision itself).
+		if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/rail", nil)); !ok {
+			t.Error("warm: GET /api/rail must be owned (M9 — the rail read model; the chrome restoration)")
 		}
 		// The client-task write arms are not owned (Tier 3's own).
 		if _, ok := reg.Lookup(httptest.NewRequest(http.MethodPost, "/api/projects/"+datedProjectID+"/tasks", nil)); ok {

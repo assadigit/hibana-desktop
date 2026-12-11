@@ -302,8 +302,29 @@ import { fileURLToPath } from 'node:url'
 // heads — the revived server's boot-login INSERT bouncing off the probe's
 // DELETE on the unbelted adapter connection, the CLI's boot catch SIGKILL,
 // the gateway's offline 503s). RECON §39.6/§39.7 carry the record.
-const PIN_REF = '102b6c66'
-const PIN_PACKAGE_VERSION = '0.4.1.69'
+// S289 (the go-to.js rAF-race fix's re-pin, the M9 chrome round's recorded web
+// twin — RECON §41): the pin moved to 95c20fbb (web v0.4.1.70 — public/js/go-to.js
+// captures the hint-pill element in the closure so the rAF callback can never fire
+// on a nulled hintPill; the fix adopted the desktop seam's EXACT recorded shape,
+// so the seam rule below DELETED and the island's go-to.js is now WEB-IDENTICAL —
+// the desktop-owned byte delta closes). THE ISLAND BYTE ACCOUNTING (unlike the
+// S288 src-only belt re-pin): js/go-to.js itself is ZERO-delta (the web's fixed
+// bytes are byte-identical to what the seam produced — its checksum does NOT
+// move); the bytes that move are the nine island pages' go-to <script> tags
+// (?v=3 → ?v=4, the web's cache-bust riding the pin) + the sealed-pin metadata
+// (web-ref.json + desktop-settings.js's version line). Everything else stays
+// byte-identical. The seam close + the race's record: RECON §40.5 + §41.
+// S290 (the command palette's Alt guard's re-pin, the M10 certification
+// round's CI-red web half — RECON §42): the pin moved to dae2fc6 (web v0.4.1.71 —
+// command-palette.js:742 gains !e.altKey: the palette's Ctrl+K arm no longer fires
+// on Alt-held combos; the S28 settings probe's conflict arm caught the interception
+// through the restored chrome). The island byte-delta: js/command-palette.js (the
+// one-token guard, copied verbatim from the now-fixed web) + the nine island pages'
+// palette <script> tags (?v=19 → ?v=20) + the sealed-pin metadata. Everything else
+// byte-identical. NO seam involved (the palette rides verbatim; the guard is the
+// web's own fix, the shared-feature law's second closed cycle).
+const PIN_REF = 'dae2fc6'
+const PIN_PACKAGE_VERSION = '0.4.1.71'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -447,10 +468,10 @@ const JS_FILES = [
   'js/app.js',              // v222 — the web shell (the FAB handlers, the quick-add/project/task modals, the queue wiring, the 401 guard, the toast/confirm/focusTrap ports, the md-copy + share-target arms) — PATCHED (4 seams, above)
   'js/queue.js',            // v3 — the web offline queue (IndexedDB; canvas + project creates) — its flush POSTs ride the router to the owned Lane B families; the badge paints [data-syncbadge]
   'js/nav.js',              // v45 — the soft navigation + the rail panel (the /api/rail consumer; the eight mirrored lists render, the Coming-up client-tasks list degrades until the Tier-3 clients round — decision 135's other half)
-  'js/command-palette.js',  // v19 — the Ctrl+K palette (the search arm rides Lane D online; the honest failure offline)
+  'js/command-palette.js',  // v20 (the S290 re-pin @ dae2fc6 — the Alt guard: the Ctrl+K arm never fires on Alt-held combos; the S28 probe's find, fixed web-first) — the Ctrl+K palette (the search arm rides Lane D online; the honest failure offline)
   'js/zen-mode.js',         // v1 — the Ctrl+. focus mode (body.zen-mode + the exit pill)
   'js/micro-interactions.js', // v1 — the task-pop animation (delegated on document; zero deps)
-  'js/go-to.js',            // v3 — the Vim g-keys (g d/g p/g s/g o/g t/g c/g n/g r/g a/g e/g l/g f/g k)
+  'js/go-to.js',            // v4 (the S289 re-pin @ 95c20fbb — WEB-IDENTICAL since the round: the hint-pill rAF race's one-line closure fix adopted the old seam's exact shape, the seam rule deleted, zero desktop-owned bytes) — the Vim g-keys (g d/g p/g s/g o/g t/g c/g n/g r/g a/g e/g l/g f/g k)
   'js/touch-drag.js',       // v2 — the touch/pen drag fallback (a no-op on a mouse-only surface, kept for 1:1 byte parity with the web chain)
   // S24: the ONE htmx member — sparks.html keeps the web's own htmx (the
   // shelf's transport: hx-get/hx-trigger/hx-include on #spark-shelf +
@@ -3301,20 +3322,13 @@ const SEAM_PATCHES = [
     find: "  applyTheme(PREFS.theme==='claude-dark');",
     replace: "  /* S19 island seam: desktop-theme.js owns the pre-paint theme (the Go meta row); the page must not clobber data-theme */",
   },
-  {
-    // go-to.js's rAF-vs-hideHint race (a REAL find the probe caught): pressing
-    // g + the follow-up key within one animation frame lets the rAF callback
-    // fire AFTER hideHint() nulled hintPill — `hintPill.classList` throws
-    // (TypeError: Cannot read properties of null). The pill element is
-    // captured in the closure so the frame callback addresses the ELEMENT,
-    // never the shared variable. The same bytes race on the live web — the
-    // web-side twin rides the next source round under the shared-feature law
-    // (recorded RECON §40); the seam patch is the desktop's own mechanism.
-    file: 'js/go-to.js',
-    name: "go-to.js's hint-pill rAF captures the element (the null-race the probe caught — go-to.js:32)",
-    find: "    requestAnimationFrame(() => hintPill.classList.add('visible'))",
-    replace: "    const __pill = hintPill; requestAnimationFrame(() => __pill.classList.add('visible'))",
-  },
+  // S289: the go-to.js seam is DELETED — the web-side twin (hibana-source 95c20fbb,
+  // v0.4.1.70) adopted this seam's EXACT recorded shape byte-for-byte
+  // (`const __pill = hintPill; requestAnimationFrame(() => __pill.classList.add('visible'))`),
+  // so the island's go-to.js is now copied VERBATIM from the web (web-identical —
+  // the desktop-owned byte delta closes; the race's record: RECON §40.5, the
+  // close: RECON §41). The patch rule is retired the same way the S258 board-page
+  // clear-done rule was when the web retired its subject matter.
   // ---- app.js (M9 — the chrome restoration's FOUR seams; the S19/S24 discipline
   // applied to the restored web shell: each is an exact recorded replace, and each
   // exists because the desktop-owned chain owns the contract the web shell would
@@ -9401,10 +9415,10 @@ function verifyDist(outDir, fileMap, src) {
     '<script src="/js/app.js?v=222" defer></script>',
     '<script src="/js/touch-drag.js?v=2" defer></script>',
     '<script src="/js/nav.js?v=45" defer></script>',
-    '<script src="/js/command-palette.js?v=19" defer></script>',
+    '<script src="/js/command-palette.js?v=20" defer></script>',
     '<script src="/js/zen-mode.js?v=1" defer></script>',
     '<script src="/js/micro-interactions.js?v=1" defer></script>',
-    '<script src="/js/go-to.js?v=3" defer></script>',
+    '<script src="/js/go-to.js?v=4" defer></script>',
     '<script src="/js/desktop-nav.js"></script>',
     'id="hibana-page-loader"',
     '<div data-nav></div>',
@@ -9476,10 +9490,10 @@ function verifyDist(outDir, fileMap, src) {
     for (const kept of [
       '<script src="/js/app.js?v=222" defer></script>',
       '<script src="/js/nav.js?v=45" defer></script>',
-      '<script src="/js/command-palette.js?v=19" defer></script>',
+      '<script src="/js/command-palette.js?v=20" defer></script>',
       '<script src="/js/zen-mode.js?v=1" defer></script>',
       '<script src="/js/micro-interactions.js?v=1" defer></script>',
-      '<script src="/js/go-to.js?v=3" defer></script>',
+      '<script src="/js/go-to.js?v=4" defer></script>',
       '<script src="/js/desktop-nav.js"></script>',
       'id="hibana-page-loader"',
       '<div data-nav></div>',
@@ -9566,8 +9580,8 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/app.js?v=222" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=45" defer></script>',
-        '<script src="/js/command-palette.js?v=19" defer></script>',
-        '<script src="/js/go-to.js?v=3" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
+        '<script src="/js/go-to.js?v=4" defer></script>',
         '<script src="/js/desktop-nav.js"></script>',
         'id="hibana-page-loader"',
         '<div data-nav></div>',
@@ -9711,10 +9725,10 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/app.js?v=222" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=45" defer></script>',
-        '<script src="/js/command-palette.js?v=19" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
-        '<script src="/js/go-to.js?v=3" defer></script>',
+        '<script src="/js/go-to.js?v=4" defer></script>',
         '<script src="/js/desktop-nav.js"></script>',
         '<div data-nav></div>',
         'class="fab-stack"', 'data-fab-toggle', 'data-notequickadd', 'data-projectquickadd', 'data-quickadd-open',
@@ -9856,10 +9870,10 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/app.js?v=222" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=45" defer></script>',
-        '<script src="/js/command-palette.js?v=19" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
-        '<script src="/js/go-to.js?v=3" defer></script>',
+        '<script src="/js/go-to.js?v=4" defer></script>',
         '<script src="/js/desktop-nav.js"></script>',
         '<div data-nav></div>',
         'class="fab-stack"', 'data-fab-toggle', 'data-notequickadd', 'data-projectquickadd', 'data-quickadd-open',
@@ -9978,10 +9992,10 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/app.js?v=222" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=45" defer></script>',
-        '<script src="/js/command-palette.js?v=19" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
-        '<script src="/js/go-to.js?v=3" defer></script>',
+        '<script src="/js/go-to.js?v=4" defer></script>',
         '<script src="/js/desktop-nav.js"></script>',
         '<div data-nav></div>',
       ]
@@ -10071,9 +10085,9 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/app.js?v=222" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=45" defer></script>',
-        '<script src="/js/command-palette.js?v=19" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
-        '<script src="/js/go-to.js?v=3" defer></script>',
+        '<script src="/js/go-to.js?v=4" defer></script>',
         '<script src="/js/desktop-nav.js"></script>',
         '<div data-nav></div>',
 ]
@@ -10169,10 +10183,10 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/app.js?v=222" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=45" defer></script>',
-        '<script src="/js/command-palette.js?v=19" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
-        '<script src="/js/go-to.js?v=3" defer></script>',
+        '<script src="/js/go-to.js?v=4" defer></script>',
         '<script src="/js/desktop-nav.js"></script>',
         '<div data-nav></div>',
 ]
@@ -10262,10 +10276,10 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/app.js?v=222" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=45" defer></script>',
-        '<script src="/js/command-palette.js?v=19" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
-        '<script src="/js/go-to.js?v=3" defer></script>',
+        '<script src="/js/go-to.js?v=4" defer></script>',
         '<script src="/js/desktop-nav.js"></script>',
         'id="hibana-page-loader"',
         '<div data-nav></div>',

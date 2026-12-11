@@ -16,6 +16,13 @@ STEP 2 — FIND OUT WHICH SESSION THIS IS
 4. Say in one line: "Session Sxx: <package title>".
 
 HOW TO WORK
+- THE SHARED-FEATURE LAW (the standing rule since the offline-1to1 certification, M10 — spec offline-1to1.md §7; Ali's own law: "every change we do in hibana web must be applied to hibana desktop for a consistent experience"):
+  1. One feature, both apps: every user-facing change starts WEB-FIRST in hibana-source, under that repo's own session protocol (its AGENTS.md, its verify battery, its Changelogs/worklog records).
+  2. The SAME round re-pins the island and lands the desktop half: scripts/sync-island.mjs's PIN_REF/PIN_PACKAGE_VERSION + .github/workflows/desktop.yml's WEB_REF/WEB_VERSION/SYNC_REF twins move to the new web head; the island regenerates THROUGH THE PIPELINE (never a hand-edit); a desktop-owned seam whose subject matter the web adopts gets DELETED (the S289 precedent); the island gate + the probe batteries re-run at the new pin.
+  3. PARITY gets or updates its row at pin time — PARITY never goes grey.
+  4. Web deploy + desktop release ship TOGETHER: a web change without its desktop half is an unfinished round; the paired desktop release rides the merge law (full-port → main at a green gate fires the autorelease).
+  5. Desktop-native features (tray, hotkeys, capture window, auto-update) land desktop-first; any web-visible half of them goes web-first per 1.
+  6. The five verification lanes always; the merge law unchanged.
 - Do ONLY the work package of this session's row in Section 15A of the spec, with its exit checks. Do not start the next package. Do not merge two packages. Never start something you cannot finish and verify in this session.
 - Work in small steps. After each step run the relevant tests, build and lint; fix failures properly. Never weaken, skip or delete a test or check to get green. Never ignore an error.
 - Checkpoints (Section 16A part B), done automatically and without asking:

@@ -26,18 +26,18 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: 102b6c66         # the island pin (must match scripts/sync-island.mjs) — the S288/M8 belt re-pin (web v0.4.1.69: busy_timeout on the Node adapter's own connection — src-only, zero island bytes; the pin moves so the CI lanes' localnode boots carry the belt)
-  WEB_VERSION: "0.4.1.69"   # the pin's package version (Release notes carry BOTH)
+  WEB_REF: dae2fc6         # the island pin (must match scripts/sync-island.mjs) — the S290 palette Alt-guard re-pin (web v0.4.1.71: the Ctrl+K arm never fires on Alt-held combos — the S28 probe's CI-red find fixed web-first; the island byte-delta = command-palette.js [the one-token guard, verbatim] + the nine pages' ?v=20 tags + the sealed-pin metadata)
+  WEB_VERSION: "0.4.1.71"   # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
-  # first time — the two pins have coincided since, incl. the S288/M8 belt
-  # re-pin: the sync contract at this ref is the SAME wire (a src-only belt,
-  # no endpoint/scopes/shape change) — the scenarios + differential batteries
-  # proven on the b6e32f80 generation hold verbatim). The sync lanes keep
-  # their own SYNC_REF name + ritual so a future island re-pin that outpaces
-  # the sync contract's verified generation stays a DELIBERATE move, never a
-  # silent drift.
-  SYNC_REF: 102b6c66
+  # first time — the two pins have coincided since, incl. the S290 palette
+  # re-pin: the sync contract at this ref is the SAME wire (a public-js-only
+  # keyboard guard, no endpoint/scopes/shape change) — the scenarios +
+  # differential batteries proven on the 102b6c66 generation hold verbatim).
+  # The sync lanes keep their own SYNC_REF name + ritual so a future island
+  # re-pin that outpaces the sync contract's verified generation stays a
+  # DELIBERATE move, never a silent drift.
+  SYNC_REF: dae2fc6
 
 jobs:
   build:
