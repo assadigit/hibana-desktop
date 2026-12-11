@@ -1,3 +1,8 @@
+## The M10 tail — the v0.1.87 release CONFIRMED (2026-12-12)
+The release record: the merge law fired at the observed-green gate (the merge fbffc52, --no-ff, the M10 release message carrying BOTH versions: hibana 0.1.87 + the island @ dae2fc6) → the autorelease's lockstep bump (8ccb6929, the tag the ONE source) + the annotated tag v0.1.87-desktop → the tag lane GREEN → THE RELEASE PUBLISHED 2026-12-11T22:53:28Z: the installer 11,314,379 B [sha256 874299b5…] + the portable zip 9,712,518 B [sha256 1f014da6…] + checksums.txt 266 B — every asset downloaded + every digest re-checked against the release API's own: MATCH; /releases/latest answers v0.1.87-desktop; the release name carries the island pin (Hibana 0.1.87 [island @ dae2fc6]). The installed fleet auto-updates to it within two hours. The certification stands recorded: the three bars answered, the honest exceptions listed (the FINAL-REPORT addendum), the D2 human round offered (ACCEPTANCE.md v2's twelve steps are it). The ladder's next rung: M11 = the M9b embeds round.
+
+## Credentials used, not stored.
+
 ## S290-desktop — the M10 CI-red round: the palette Alt-guard's desktop half (the second re-pin, the law's second closed cycle)
 Session S290-desktop (2026-12-12), inside the M10 certification session (the CI observation restored this round surfaced two latent reds on the M9 heads; this is the second one's fix; the first — the M7 twin amendment — rides the same commit). Branch full-port: this commit.
 
