@@ -1,3 +1,12 @@
+## M7 — Phase 3 Tier 2 of OFFLINE-1TO1: the aggregate tier goes offline (v0.1.84)
+Session M7 (2026-12-11). Branch full-port: d3f28d9 + cb1d49f + a6855c7 + c42a85d (+ the docs tail). The tier's shape (the M6 pattern: the honest cost call FIRST, then the reads, then the page that earns its embed):
+- THE COST CALL: the dashboard family re-evaluated against the real query graph (the S115 signal retirement means the dashboard fragment renders NO backlog/hurdles data — only solvedThisWeek reads hurdles, one chip + one JSON field, degraded to 0 with the honest record); the dashboard PAGE defers (decision 134 — the app.js interaction layer is the G18 chrome family); the rail defers (decision 135); the projects-page re-evaluation concludes (decision 137 — the shared blockers); the search endpoint's scoping recorded.
+- THE READS: GET /api/dashboard's JSON arm + the resume seed + GET /api/calendar + GET /api/export/calendar.ics owned at Lane B over the mirrored families (the ICS's canonical origin through the Registry's new SetBaseURL); the M7 differential battery green ×3 vs the real localnode (+ the whole standing suite ×2); the client-tasks + rate-limiter + sort-twin degradations recorded (RECON §38.2).
+- THE PAGE: calendar.html embeds as the island's 13th document (the S19 own-controller shape — calendar-page.js + jalali-holidays.js verbatim, htmx stripped, the 81-file island at the SAME pin); probe-tier2 green ×3 (27 checks) + in the CI lane; the S10 calendar arm retires (the sparks precedent).
+- THE TEETH + CI: the security lane's vuln-DB drift root-fixed (the toolchain bump c42a85d); the one stageDeadSession flake (the M4 class) green on first try at the fix head; CI 5/5 at c42a85d.
+- The merge law fires next: full-port → main → the autorelease cuts v0.1.84.
+Status: Done in code — the release confirmation rides the merge + the tail commit.
+
 # Worklog M6 — Phase 3 Tier 1 of OFFLINE-1TO1: the gateway-page tier offline → v0.1.83 (2026-12-10)
 
 The owner's finalize pass (2026-12-10) adopted all ten decisions (D-01–D-10);

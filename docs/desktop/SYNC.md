@@ -413,3 +413,7 @@ mirror additions that belong to a real scope round, not a thin tier) and
 the notifications PAGE (its aggregate needs the client-tasks table — the
 Tier-3 clients round). The notifications READ stays the S15 chrome cache
 (row 267) — the last-known list, never failing, never fabricating.
+
+### M7's note — the calendar tier (offline-1to1 Phase 3 Tier 2)
+
+- M7 (Phase 3 Tier 2, 2026-12-11): the tier is READS-ONLY on the sync side — no new tables, no scope changes, no pull/drain changes (the reads answer from the already-mirrored projects + dev_tasks + quick_notes + vault_notes + sadhana_tasks families); the one new Registry dependency is SetBaseURL (the ICS export's canonical-origin UIDs — a constructor-config value, never a sync artifact); the pin stays b6e32f80 (no re-pin — the calendar page was already on the web as-is).
