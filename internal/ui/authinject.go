@@ -243,6 +243,16 @@ func (a *API) ArchiveMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/archive.html")
 }
 
+// CalendarMiddleware serves the M7-embedded CALENDAR document
+// (calendar.html — the day-grid aggregate over GET /api/calendar + the
+// ICS export, both owned at Lane B since M7) with the same live-auth +
+// Wails-runtime injections as the kanban/sprint/sadhana/notes/sparks
+// lanes. The router's Lane A dispatch points the web's own
+// /calendar.html route and the desktop's /calendar alias at this lane.
+func (a *API) CalendarMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/calendar.html")
+}
+
 func (a *API) indexMiddleware(next http.Handler, injectWailsRuntime bool, docPaths ...string) http.Handler {
 	docs := make(map[string]struct{}, len(docPaths))
 	for _, p := range docPaths {

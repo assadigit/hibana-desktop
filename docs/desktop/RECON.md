@@ -2952,3 +2952,88 @@ before exit — the first probe draft forgot, and the harness's own end-of-run
 check failed twice before the revive arm landed). The probe's FA arms
 assert the STAMP + the client words (dir=rtl + lang=fa + the translated
 back link / the page's own h1), NEVER the fragment words — the §36.3 law.
+
+## §38. The M7 calendar-tier facts (offline-1to1 Phase 3 Tier 2 — the cost call, the calendar embed, the degradations, the CI finds)
+Recorded 2026-12-11, session M7. Sources: docs/specs/offline-1to1.md §3.3 + the
+audit's G5 rows 5/15; the PARITY rows 5/15/194/205/206/219/320 carry the
+per-row records.
+
+§38.1 THE COST CALL (ran before any code, the M6 precedent). The dashboard
+family's REAL query graph differs from the recorded expectation: the S115
+signal retirement means the fragment renders NO backlog/hurdles data at all
+(only the bug bubble reads sigMap, and dev_tasks feeds it; the sigBl/sigH
+rows are fetched-then-unrendered, and their own .catch arms answer [] on a
+server without the tables — the same shape the local arm's omission takes).
+The §37.1 fact ("the signals/progress strips need backlog_docs + hurdles")
+is TRUE for the PROJECTS page's fragment family, NOT the dashboard's. The
+dashboard's only unmirrored RENDER dependency is solvedThisWeek (hurdles —
+the one todo-section chip + the JSON field): the local arm answers 0, the
+chip renders only when > 0, the battery's fixture seeds no hurdles so the
+parity is byte-true — the degradation is the recorded truth for accounts
+with freshly-solved hurdles (never an error, never a fabrication). EVEN
+SO, the page defers (decision 134): the interaction layer (app.js + six
+more page scripts) is the G18 chrome family — a static-shell embed ships a
+dead dashboard. The READS shipped: the JSON arm + resume-seed. The htmx
+FRAGMENT arm stays Lane C (the S15 law — fragments are owned only when a
+BUNDLED page drives them; the gateway dashboard page's own htmx is a web
+surface). THE RAIL deferred (decision 135 — the client-tasks list + no
+consumer until the chrome round re-owns nav.js). THE PROJECTS-PAGE
+RE-EVALUATION concluded (decision 137 — the shared blockers: backlog_docs
++ hurdles for the fragment family + the same app.js layer; the READ stays
+offline since S15+M5). THE SEARCH endpoint (GET /api/search — the command
+palette's route) is OUT of the tier's named family (the round's scope: the
+dashboard + the rail) and spans backlog_docs_fts + canvas + the vault FTS
+— the G18 chrome round's own concern; recorded so the scoping is honest.
+
+§38.2 THE CALENDAR EMBED + THE DEGRADATIONS (decision 136). The page is
+the island's 13th document — the S19 own-controller shape (its 911-line
+calendar-page.js + jalali-holidays.js stay VERBATIM; htmx stripped — zero
+hx- attributes on the page; the 19 shared sheets collapse to the bundle;
+the desktop chain before jalaali; the login gate + the Kanban back link;
+81 checksummed files at the SAME pin b6e32f80 — no re-pin, the page was
+already on the web). THE READS: GET /api/calendar (the range read over
+projects.due_date + sadhana_tasks.due_date + quick_notes.note_date; the
+CLIENT tasks list is the unmirrored arm — the M5 links-degradation class)
++ GET /api/export/calendar.ics (the RFC 5545 emitter VERBATIM: the
+UTF-16-unit fold twin, the escapeText, the UID scheme, the month
+arithmetic with the forward-rolling overflow). THE ICS's canonical
+origin: loadIcsEvents derives UIDs/URLs from appUrlOf(cfg) — the localnode
+leaves APP_URL unset so its own server answers the https://hibana.ir
+DEFAULT; the Registry's SetBaseURL carries that same value in production
+AND in the battery — the parity is with the server's own answer, and the
+production feed's UIDs stay stable across web/desktop so calendar apps
+dedupe re-imports. THE BATTERY'S OWN FINDS: (a) the calDateRe transcription
+lacked the capture groups icsDateValue reads (the server's own toDateValue
+carries them) — the first ICS render panicked; fixed; (b) the battery's
+first SetBaseURL(st.Base) was WRONG — the server answers the default
+origin, not its own base (the battery now pins the parity against
+appUrlOf's true answer); (c) the "malformed day" 400-arm datum
+(2026-13-01) passed the shape-only isoDateSchema (month 13 is
+shape-valid!) — the server answers 200/empty for it; the arm now uses a
+true shape-invalid day. THE STANDING BOUNDARIES (recorded, battery-pinned
+on same-case fixtures): the ICS same-date sort twin (the two-level
+case-fold vs the runtime's ICU collation — equal for ASCII + Persian),
+the notes' 80-unit title cap (the rune-cap twin — the qnRunesCapLocal
+precedent), the rate limiter (the server's shared-origin protection — the
+local single-user feed serves without it).
+
+§38.3 THE TEETH + THE CI FINDS. The battery green ×3; probe-tier2 green
+×3 + in the CI lane (27 checks: the island doc lane, the login
+round-trip, the grid through the page's OWN controller, the day panel +
+the ?date= deep-link, THE OFFLINE RELOAD with the server dead, THE
+OFFLINE WRITE [the day-note composer through S22's owned POST + the
+page's own dayRefresh + the outbox binding], THE ICS FEED OFFLINE, the
+reconnect round, the FA pass riding the M5 override law [§36.3/36.4],
+the dark pass, ZERO page errors, the end-of-run revive law [§37.5]); the
+SKIP grep shows the one opt-in gate. CI: the security lane went RED at
+every M7 code commit — the vuln DB drifted past go.mod's toolchain
+go1.27.4 mid-session (four stdlib advisories, all fixed-in 1.27.5) — the
+ROOT FIX is the toolchain bump (c42a85d: the lane installs 1.27.5, the
+local govulncheck@v1.10.0 answers clean; the `go` directive stays 1.26.0,
+go.sum untouched). The probe lane hit the recorded stageDeadSession
+flake ONCE at a6855c7 (the M4 class — the upstream-revive race; green on
+the first try at c42a85d, no re-run needed). The intermediate commits
+d3f28d9/cb1d49f carried the transitional S10-calendar-arm red (the
+island lane landed in the Lane B commit before the probe-online arm
+retired in the probe commit — the recorded known-red-intermediate
+pattern, M6's laneA dispatch twin, superseded at a6855c7).

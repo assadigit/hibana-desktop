@@ -367,6 +367,10 @@ func main() {
         // moment it is warm; the chrome trio serves the cached copies;
         // everything else keeps riding the live client.
         localAPI := localapi.New(mirror)
+        // M7: the ICS export derives its UIDs + deep links from the canonical
+        // public origin exactly as the server's appUrlOf(cfg) does — the
+        // Registry learns it through the SetOnWrite-style setter.
+        localAPI.SetBaseURL(baseURL)
 
         // THE QUICK-ACCESS WIRING (the owner's taskbar ask): the persisted
         // start-with-Windows preference (default ON — "must have an automatic

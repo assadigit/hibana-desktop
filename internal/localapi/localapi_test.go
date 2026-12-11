@@ -709,3 +709,75 @@ func TestWeakETagGrammar(t *testing.T) {
 		t.Errorf("fnv1a(astral): %s", et)
 	}
 }
+
+// TestM7RegistryGates pins the M7 ownership gates at the unit level (no
+// localnode): a COLD mirror declines every M7 arm (the G8 passthrough),
+// and the dashboard's htmx fragment arm declines even warm (the S15
+// web-page-surface law — the fragment stays Lane C, decision 134).
+func TestM7RegistryGates(t *testing.T) {
+	s, err := store.Open(t.TempDir() + "/m7-gates.db")
+	if err != nil {
+		t.Fatalf("store.Open: %v", err)
+	}
+	t.Cleanup(func() { s.Close() })
+	reg := New(s)
+
+	// COLD: every M7 arm declines (the G8 passthrough — a cold mirror never
+	// fabricates an answer), the htmx fragment arm included.
+	declines := []struct {
+		name   string
+		method string
+		path   string
+		htmx   bool
+	}{
+		{"cold /api/dashboard", http.MethodGet, "/api/dashboard", false},
+		{"cold /api/dashboard/resume-seed", http.MethodGet, "/api/dashboard/resume-seed", false},
+		{"cold /api/calendar", http.MethodGet, "/api/calendar", false},
+		{"cold /api/export/calendar.ics", http.MethodGet, "/api/export/calendar.ics", false},
+		{"cold /api/dashboard htmx", http.MethodGet, "/api/dashboard", true},
+	}
+	for _, d := range declines {
+		req := httptest.NewRequest(d.method, d.path, nil)
+		if d.htmx {
+			req.Header.Set("HX-Request", "true")
+		}
+		if h, ok := reg.Lookup(req); ok {
+			t.Errorf("[%s] a cold mirror must decline (G8) — got %T", d.name, h)
+		}
+	}
+
+	// WARM (the pull marker opens the gate): the JSON arms own, the fragment
+	// arm still declines, /api/rail stays Lane C (decision 135), and the ICS
+	// arm owns only once the canonical origin is wired (SetBaseURL).
+	ctx := context.Background()
+	if err := s.SetMirrorUserID(ctx, "u-1"); err != nil {
+		t.Fatalf("identity: %v", err)
+	}
+	if err := s.MarkPulled(ctx); err != nil {
+		t.Fatalf("pulled: %v", err)
+	}
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/dashboard", nil)); !ok {
+		t.Error("warm: GET /api/dashboard must be owned (the JSON arm)")
+	}
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/dashboard/resume-seed", nil)); !ok {
+		t.Error("warm: GET /api/dashboard/resume-seed must be owned")
+	}
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/calendar", nil)); !ok {
+		t.Error("warm: GET /api/calendar must be owned")
+	}
+	hxWarm := httptest.NewRequest(http.MethodGet, "/api/dashboard", nil)
+	hxWarm.Header.Set("HX-Request", "true")
+	if _, ok := reg.Lookup(hxWarm); ok {
+		t.Error("warm: the dashboard htmx fragment arm must stay Lane C (the S15 law, decision 134)")
+	}
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/rail", nil)); ok {
+		t.Error("warm: /api/rail must stay Lane C (decision 135)")
+	}
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/export/calendar.ics", nil)); ok {
+		t.Error("warm: the ICS arm without a wired base URL must decline (the honest pass-through)")
+	}
+	reg.SetBaseURL("http://127.0.0.1:9")
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/export/calendar.ics", nil)); !ok {
+		t.Error("warm + SetBaseURL: the ICS export must be owned")
+	}
+}

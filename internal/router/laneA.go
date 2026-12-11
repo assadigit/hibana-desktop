@@ -67,6 +67,7 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// reads it before htmx boots).
 	tasksshelf := bridge.TasksMiddleware(media)
 	archiveshelf := bridge.ArchiveMiddleware(media)
+	calendar := bridge.CalendarMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
 			r.URL.Path = "/"
@@ -105,6 +106,18 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 		if p := r.URL.Path; p == "/archive" || p == "/archive.html" {
 			r.URL.Path = "/archive.html"
 			archiveshelf.ServeHTTP(w, r)
+			return
+		}
+		// THE M7 CALENDAR LANE (offline-1to1 Phase 3 Tier 2): the day-grid
+		// aggregate joins the island — its whole surface is its OWN page JS
+		// (calendar-page.js, native fetch through the router) over the
+		// Lane B reads owned this round (GET /api/calendar + the ICS
+		// export). The web's own route is /calendar.html (the nav rail's
+		// link); /calendar is the desktop's extensionless twin (the M6
+		// /tasks pattern).
+		if p := r.URL.Path; p == "/calendar" || p == "/calendar.html" {
+			r.URL.Path = "/calendar.html"
+			calendar.ServeHTTP(w, r)
 			return
 		}
 		root.ServeHTTP(w, r)

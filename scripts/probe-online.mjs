@@ -14,7 +14,7 @@
 //      sign-in card → the real login POST (the bridge ritual) → the page
 //      reloads and renders authenticated (the S09 known limit, owned here).
 //   2. EVERY ONLINE ROW OF SPEC §7 (dashboard, projects, project detail,
-//      calendar, canvas, whiteboard, gallery, reports,
+//      canvas, whiteboard, gallery, reports,
 //      notifications, clients, settings' included sections, signup,
 //      reset, confirm, the 404 page): the page LOADS through the loopback
 //      against the local real web app, and performs its PRIMARY ACTION (a
@@ -36,8 +36,9 @@
 //      blob-download pipeline deliberately left to the browser default —
 //      the WebView2 halves live in the Windows smoke's S10 battery).
 //   6. THE SAVE-AS COMPOSITION ON THE REAL EXPORT BUTTONS: the settings
-//      page's export family (json + md + csv + obsidian.zip + calendar.ics)
-//      and the calendar page's .ics anchor — every clicked anchor lands
+//      page's export family (json + md + csv + obsidian.zip + calendar.ics —
+//      the calendar page's own .ics anchor arm moved to the M7 tier probe
+//      with the page) — every clicked anchor lands
 //      through the Save seam (no browser download event, the page stays),
 //      and the SAME endpoint page-fetched keeps streaming at the page with
 //      byte-identical content (the decision-35 composition rule, live on
@@ -329,19 +330,10 @@ async function stagePages(ctx) {
   check('probe-online:project: the detail tabs render', tabs >= 3, `tabs=${tabs}`)
   await pd.close()
 
-  // --- calendar (§7 row 15) --------------------------------------------------
-  const cal = await ctx.newPage()
-  await cal.goto(BASE + '/calendar.html', { waitUntil: 'load' })
-  await cal.waitForSelector('#cal-grid .cal-cell[data-date]', { timeout: 15000 })
-  check('probe-online:calendar: loads (the real month grid renders)', true)
-  // Primary action (a READ): the day detail opens on a cell click.
-  await cal.locator('#cal-grid .cal-cell[data-date]').first().click()
-  await cal.waitForSelector('#cal-day-detail', { state: 'visible', timeout: 8000 })
-  check('probe-online:calendar: the day detail opens (the read path)', true)
-  // The ICS export anchor is present (its Save-as flow runs in the export stage).
-  check('probe-online:calendar: the .ics export anchor exists',
-    (await cal.locator('a.ghost[href="/api/export/calendar.ics"][download]').count()) === 1)
-  await cal.close()
+  // --- calendar: MOVED to the M7 tier probe (probe-tier2.mjs) — the page
+  // --- is an island document since M7 (offline-1to1 Phase 3 Tier 2); the
+  // --- S24 sparks precedent: the story moves to the tier probe, the Go
+  // --- lane-walk pins the doc-lane handoff.
 
   // --- canvas (§7 row 16) ----------------------------------------------------
   const cv = await ctx.newPage()
@@ -962,7 +954,7 @@ async function stageOffline(ctx) {
   // serves the bundled offline page (never a browser error page).
   const paths = [
     ['dashboard', '/dashboard.html'], ['projects', '/projects.html'],
-    ['project', '/project.html?id=' + state.ids.kanbanProjectId], ['calendar', '/calendar.html'],
+    ['project', '/project.html?id=' + state.ids.kanbanProjectId],
     ['canvas', '/canvas.html'], ['whiteboard', '/whiteboard.html'], ['gallery', '/gallery.html'],
     ['reports', '/reports.html'], ['notifications', '/notifications.html'],
     ['clients', '/clients.html'], ['settings', '/settings.html'],
