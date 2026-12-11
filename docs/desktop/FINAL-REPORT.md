@@ -194,3 +194,99 @@ this file. The spec: `HIBANA-DESKTOP-SPEC.md` (repo root).
 *Credentials used, not stored. The port's development sessions had live
 credentials; when everything is accepted, rotate the tokens that were
 shared with the agent sessions.*
+
+---
+
+# The addendum — the OFFLINE-1TO1 certification (M10, 2026-12-12)
+
+The offline-1to1 program (docs/specs/offline-1to1.md, the owner's 2026-12-10
+directive: "a 1:1 version for desktop, then all options available offline,
+with sync button and automatic sync") is **certified**. This addendum is the
+certification statement against the program's three bars, with the honest
+exception list each bar carries. The evidence: the M10 PARITY re-walk (every
+row re-verified at the head — PARITY.md's M10 note), the standing batteries
+re-run at the certification head, and the release that carries this record.
+
+## The three bars
+
+**1:1 — CERTIFIED, with the recorded platform exceptions.** Every
+user-visible capability of the web app exists and works inside the desktop
+app. The M10 re-walk walked all 303 PARITY rows (A+D 40 feature rows, B 14
+routes, C 255 endpoints) at the re-pin head: every row is Done or a RECORDED
+exception — never a silent gap. The shell chrome restoration (M9: the
+palette, zen mode, soft navigation, the Vim g-keys, micro-interactions, the
+FAB stack, the rail) closed the last interaction-tier gap; the S289 round
+then closed the chrome's one recorded race (the go-to.js hint-pill rAF race)
+web-first with the desktop seam deleted — the island's go-to.js is now
+byte-identical to the web's, the program's first fully closed shared-feature
+cycle (RECON §41). The strict endpoint counts: OFFLINE 128 · ONLINE 89 ·
+AUTH 5 · EXCLUDED 18 · n/a 15 (the summary line's historical off-by-one
+corrected by the re-walk — the rows never disagreed).
+
+**2: Full offline — CERTIFIED, with the inherent-online list honest.** With
+the network completely absent, a signed-in user with a warm mirror boots
+straight into the board (D-01's presumed-live session — no login wall), uses
+every core area's full read/write surface (Kanban, To-do incl. recurrence and
+the journal, Notes incl. the vault, Ideas incl. folders and banners), search,
+the language switch, the desktop Settings sheet, the keyboard chrome, the
+FAB's three captures — every write queues in the real outbox and converges
+automatically when the internet returns. Images added offline queue and
+upload on reconnect (the 500 MB LRU cache). The inherent-online surfaces are
+recorded, never silently broken: first sign-in on a new machine, signup,
+password recovery (both channels), invites, the AI-access (MCP) server side,
+the server-side integrations (email/Telegram), app updates, the admin
+console — honestly online by nature (the audit's §5 list).
+
+**3: Sync button + automatic sync — CERTIFIED, all six triggers live.** The
+original §10 contract is complete: on start ✓ · every 5 minutes (configurable
+1–60) ✓ · window focus (throttled ≥30 s) ✓ · ~2 s after the last local write
+(the debounced drain) ✓ · when the internet returns (the reconnect trigger) ✓
+· the manual button ✓ — plus the polish set (pending media visible in the
+badge/quiet line/sheet; the sheet's Retry/Restore runs a full round; the
+backoff tick drains media; the §9 markAllSyncing vocabulary; the tray
+"Sync now"). The probe arms proved each trigger's behavior in a real browser.
+
+## The honest exception list (what certification does NOT claim)
+
+- **The D-08 platform exclusions** (recorded since the port): the admin
+  console, the web clipper and the owner tools stay browser/server surfaces
+  — offered as "open in browser", not rebuilt.
+- **The deferred page embeds (M9b)**: the dashboard PAGE and the projects
+  PAGE still open through the gateway (online) rather than as bundled
+  offline pages. Their data is offline every way it can be read (the reads
+  are Lane B-owned since M6/M7); the pages' own embeds are the recorded
+  next rung (decision 134/137's split; the projects page's fragment family
+  still needs the backlog_docs/hurdles mirror).
+- **The Tier-3/4 ONLINE pages (decision 138's ladder)**: reports, client
+  work, canvas, whiteboard, gallery remain honest ONLINE surfaces — each
+  is a real multi-session sub-project (new mirrors, sync scopes, conflict
+  models), recorded with its dependency graph and deliberately not rushed.
+  The ladder's order: M9b → the clients round → reports/hurdles →
+  canvas/whiteboard → gallery.
+- **The tour + the #notebook widget (decisions 140/141)**: the first-run
+  tour is a dashboard-page surface; the #notebook is the dashboard's own
+  fragment — both ride the dashboard's embed round (M9b), never silently
+  dropped.
+- **The client-tasks "Coming-up" rail list**: honestly degraded to empty
+  offline (the client-tasks table is unmirrored until the Tier-3 clients
+  round — decision 135's other half); the rail panel itself renders
+  offline from the mirror.
+- **The palette's search arm** is online-only by its data's nature (it
+  spans unmirrored FTS families); offline it answers its own honest
+  best-effort empty groups — never fabricated.
+- **D2, the interactive human round**: the one arm the machines cannot
+  close for Ali — [`ACCEPTANCE.md`](ACCEPTANCE.md) v2's twelve steps are
+  it (the offline boot, the hands-off reconnect, the 2-second ship, the
+  keyboard chrome, the FAB, plus the ten v1 steps); whenever he takes his
+  ~10 minutes, the certification's last open arm closes.
+
+## What could NOT be verified, and by whom it was
+
+The Windows-runtime arms (the real hotkey surface, the real DPAPI wrap at
+rest, the installer's SmartScreen path) verify on the CI's Windows lane —
+no Windows host exists in this build sandbox (the standing law since S02).
+The interactive human round above is Ali's own optional pass. Everything
+else in this statement was re-run or re-walked at the certification head
+in this session, and the release that carries the record is confirmed by
+its own artifacts (installer + portable zip + checksums, every digest
+re-checked against the release API's own).

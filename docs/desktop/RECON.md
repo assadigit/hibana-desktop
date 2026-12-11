@@ -3522,3 +3522,75 @@ AUTH 5 · EXCLUDED 18 · n/a 15); no migration; no schema. The paired release
 (v0.1.87) rides the M10 certification package's own merge law at the session's
 close — the re-pin half lands C1 (+C2 records) here, per the session prompt's
 own order.
+
+## §42. The M10 CI-red round facts (the two latent reds the restored observation surfaced — the M7 twin amendment + the S290 palette Alt-guard round + the second re-pin)
+Recorded 2026-12-12, session M10. Context: this session's token answers the
+REST API (200s — the M9 §40.8 observation limit lifted), so the desktop lanes'
+verdicts are OBSERVABLE for the first time since M9. The first observation
+surfaced TWO latent reds sitting on the M9 heads (the M9 docs tail 0dfde92's
+own run 48803161967 carries the same two failed lanes — unobservable then, the
+honest recorded gap; never caused by this session's re-pins, which touched zero
+Go code before the fixes below).
+
+§42.1 LATENT RED #1 — the M7 dashboard battery's stale /api/rail twin gate
+(sync-scenarios lane: TestM7DifferentialDashboardCalendar/the_fall_through_gates,
+"difftest_dashboard_test.go:330 — /api/rail must stay Lane C this tier
+(decision 135)" FAILED). The root cause: M9's ownership change (GET /api/rail
+→ Lane B warm, the rail read model) amended ONE gate (TestM7RegistryGates,
+localapi_test.go:774-780 — flipped with its reason line) but MISSED the twin
+assert inside the M7 DASHBOARD battery; the battery is env-gated
+(HIBANA_S13_SCENARIOS=1), so the M9 session's local teeth (the rail battery
+×2, the chrome probe, the race suite) never executed it, and the CI red was
+unobservable (§40.8). THE FIX (the M9 amendment's own shape, applied to the
+twin): the assert flips to warm-owned with the same reason line — never a
+weakened test (the ownership CHANGE is the recorded M9 decision itself;
+asserting the old ownership was the stale arm). Proven green locally with the
+gate on (×2). Decision 143.
+
+§42.2 LATENT RED #2 — the S28 settings probe's 1 failing assertion (probe
+lane: the palette's dialog intercepting the click after the hotkey editor's
+conflict arm). The root cause chain: the probe presses Ctrl+Alt+K (the
+never-silent conflict line's test combo); the M9-restored command palette's
+global arm — (e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K'),
+NO Alt exclusion (command-palette.js:742) — matched the Ctrl-held K and
+OPENED over the settings sheet; the palette's dialog then intercepted the
+probe's next click (the ESC-cancel arm's chip click). THE BUG IS WEB-SIDE
+(the same bytes on the live web: any Alt-combo with K opened the palette;
+the desktop hotkey namespace is Ctrl+Alt+letter — and AltGr is Ctrl+Alt, the
+classic false-trigger class). THE FIX, web-first under the shared-feature law
+(hibana-source S290 @ dae2fc6/v0.4.1.71): !e.altKey joins the guard — the
+go-to.js modifier discipline (single-key chrome never fires on multi-modifier
+combos) adopted for the palette; it opens on plain Ctrl+K / Cmd+K exactly as
+documented. Carriers: command-palette.js v19→v20 (19 pages) + sw.js v475→v476.
+Proven web-side by a real-browser local check (Ctrl+Alt+K does NOT open,
+Ctrl+K DOES, 0 page errors) + the S290 web verify (137/1382 + the gates) +
+CI/CD green + both workers live-verified ({ok:true, schema 75}) + the served
+hashed build carries the guard. Decision 144.
+
+§42.3 THE SECOND RE-PIN (the S289/§41 template, one round with the web fix):
+PIN_REF/PIN_PACKAGE_VERSION → dae2fc6/0.4.1.71 + the desktop.yml
+WEB_REF/WEB_VERSION/SYNC_REF twins + the regenerated sealed pin. The island
+byte-delta: js/command-palette.js (the one-token guard, copied verbatim —
+web-identical, zero desktop-owned bytes; no seam involved) + the nine island
+pages' palette tags (?v=19→?v=20) + the sealed-pin metadata (web-ref.json +
+desktop-settings.js's version line). The nine verifyDist kept-list tripwires
+re-recorded to ?v=20.
+
+§42.4 THE TEETH at the second re-pin head (all local, this session): the
+island gate OK (92 files @ dae2fc6 — the regeneration + --check); the S28
+SETTINGS PROBE GREEN (the fix's behavioral pin — the conflict arm's Ctrl+Alt+K
+press records cleanly now, the palette stays closed, 172 checks PASS, 0 '---
+SKIP:' lines); the S10 probe ×2 ALL GREEN (0 SKIP both); the M9 chrome probe
+GREEN (the palette's four arms + the g-keys arm; 0 SKIP); TestM9DifferentialRail
+×2 green; TestM7DifferentialDashboardCalendar green ×2 (the amended twin);
+go test -race ./... 16/16; vet linux+windows; gofmt = the 34 (the twin
+amendment's file formatted with gofmt -w after the edit — the §37.4(b) law);
+the secrets scan PASS (both scopes).
+
+§42.5 WHAT THIS CHANGED IN THE CERTIFICATION RECORDS: the PARITY M10 note's
+head reference + row 33's citation now carry the S290 round (the palette's
+guard is part of the shell-chrome story); the certification statement (the
+FINAL-REPORT addendum) rides the final head; the honest CI story is now part
+of the record — the M9-era observation gap closed by the first session that
+could see the lanes, the two latent reds root-caused (one desktop-test twin,
+one web-side bug), both fixed under their own laws, never a weakened test.

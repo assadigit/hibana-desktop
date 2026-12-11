@@ -26,18 +26,47 @@ Kanban-only app at [`assadigit/hibana-kanban@95b66d6`](https://github.com/assadi
 in place (the Kanban-only maintenance line lives on in hibana-kanban).
 Port work lived on branch `full-port`; `main` moved only at the release gates.
 
+## Working on Hibana from now on: the shared-feature law (the standing rule)
+
+Since the offline-1to1 program's certification (M10, 2026-12-12), the two apps
+are maintained **as one product on two platforms** — Ali's own standing rule,
+codified in `docs/specs/offline-1to1.md` §7:
+
+1. **One feature, both apps.** Every user-facing change starts **web-first** in
+   [hibana-source](https://github.com/assadigit/hibana-source), under that
+   repo's own session protocol (its AGENTS.md, its verify battery, its records).
+2. **The same round re-pins the island.** The desktop half lands in the SAME
+   round: `scripts/sync-island.mjs`'s `PIN_REF`/`PIN_PACKAGE_VERSION` + the
+   `desktop.yml` `WEB_REF`/`WEB_VERSION`/`SYNC_REF` twins move to the new web
+   head, the island regenerates through the pipeline (never a hand-edit — any
+   desktop-owned delta is a recorded seam in the script, and a seam whose
+   subject matter the web adopts gets DELETED, as S289 did), and the gates
+   re-run at the new pin.
+3. **PARITY gets or updates its row at pin time** — PARITY never goes grey.
+4. **Web deploy + desktop release ship together.** A web change without its
+   desktop half is an unfinished round; the paired desktop release rides the
+   merge law (full-port → main at a green gate fires the autorelease).
+5. **Desktop-native features** (tray, hotkeys, capture, auto-update) land
+   desktop-first; any web-visible half of them goes web-first per 1.
+6. **The five verification lanes always**; the merge law unchanged.
+
+The first fully closed cycles under this law: **S289** (the go-to.js hint-pill
+rAF race — web fix + same-round re-pin + the seam deleted; RECON §41) and
+**S290** (the command palette's Alt guard — a real web bug the desktop's own
+probe caught; RECON §42).
+
 ## The desktop-only docs (the port's own record)
 
 | Doc | What it holds |
 |---|---|
 | [`docs/desktop/PROGRESS.md`](docs/desktop/PROGRESS.md) | the 30-session ledger, gate checklists R1–R4, every decision (1–120+), risks, deviations |
 | [`docs/desktop/PARITY.md`](docs/desktop/PARITY.md) | the parity audit: every page, feature and ~253 endpoints, each with its test evidence |
-| [`docs/desktop/RECON.md`](docs/desktop/RECON.md) | the recon facts, session by session (§1–§33) |
+| [`docs/desktop/RECON.md`](docs/desktop/RECON.md) | the recon facts, session by session (§1–§41) |
 | [`docs/desktop/SYNC.md`](docs/desktop/SYNC.md) | the sync contract (scopes, collections, the pull protocol, tombstones) |
 | [`docs/desktop/SECURITY.md`](docs/desktop/SECURITY.md) | the §13 security review: threats, walls, what is not protected, token rotation |
 | [`docs/desktop/TESTING.md`](docs/desktop/TESTING.md) | the scale budgets (scenario 12) and how to reproduce them |
 | [`docs/desktop/INSTALL.md`](docs/desktop/INSTALL.md) | install + first run (installer vs portable, what works offline) |
-| [`docs/desktop/ACCEPTANCE.md`](docs/desktop/ACCEPTANCE.md) | the ten numbered owner-acceptance steps (optional, 5 minutes) |
+| [`docs/desktop/ACCEPTANCE.md`](docs/desktop/ACCEPTANCE.md) | the owner-acceptance steps (v2: twelve steps incl. the offline boot, the hands-off reconnect, the keyboard chrome) |
 | [`docs/desktop/FINAL-REPORT.md`](docs/desktop/FINAL-REPORT.md) | the end-of-port report (spec §18) |
 
 ## Layout (the full app)
@@ -82,22 +111,22 @@ installer/hibana.nsi        the NSIS installer spec (per-user, leaves-no-residue
 
 ## The island pin (the parity contract)
 
-`frontend/web-ref.json` records the sealed web ref this island was synced from —
-**`cae1f1f6` / `v0.4.1.66`** (the S19 re-pin; the same ref is the sync-contract pin
-SYNC_REF). CI's `sync-island.mjs --check` FAILS if the island drifts from the pin;
+`frontend/dist/web-ref.json` records the sealed web ref this island was synced from —
+**`dae2fc6` / `v0.4.1.71`** (the S290 palette Alt-guard re-pin; the same ref is the
+sync-contract pin SYNC_REF). CI's `sync-island.mjs --check` FAILS if the island drifts from the pin;
 moving the island = bump the pin consts in the script, re-sync, release. Both versions
 (desktop semver + web ref) are stamped into the binary:
 
 ```bash
 wails build -platform windows/amd64 \
-  -ldflags "-s -w -X main.Version=<version> -X main.WebRef=cae1f1f6"
+  -ldflags "-s -w -X main.Version=<version> -X main.WebRef=dae2fc6"
 ```
 
 A plain-Go cross-build from Linux works too (the Windows target is cgo-free):
 
 ```bash
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
-  -ldflags "-s -w -X main.Version=<version> -X main.WebRef=cae1f1f6" -o hibana.exe .
+  -ldflags "-s -w -X main.Version=<version> -X main.WebRef=dae2fc6" -o hibana.exe .
 ```
 
 The canonical build host is Windows (or the CI's `windows-latest`) — `wails build`
@@ -108,7 +137,7 @@ adds the icon/VERSIONINFO resources and can emit the NSIS installer (`-nsis`).
 ```bash
 go vet ./... && GOOS=windows go vet ./...   # vet, both targets
 go test -race ./...                          # the whole pure-Go core (runs anywhere)
-node scripts/sync-island.mjs --ref cae1f1f6 --check   # the island drift gate
+node scripts/sync-island.mjs --ref dae2fc6 --check   # the island drift gate
 
 # The opt-in batteries (the exact env-gates the CI lanes set):
 HIBANA_S13_SCENARIOS=1 HIBANA_S13_SRC=../hibana-source \

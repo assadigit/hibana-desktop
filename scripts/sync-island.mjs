@@ -314,8 +314,17 @@ import { fileURLToPath } from 'node:url'
 // (?v=3 → ?v=4, the web's cache-bust riding the pin) + the sealed-pin metadata
 // (web-ref.json + desktop-settings.js's version line). Everything else stays
 // byte-identical. The seam close + the race's record: RECON §40.5 + §41.
-const PIN_REF = '95c20fbb'
-const PIN_PACKAGE_VERSION = '0.4.1.70'
+// S290 (the command palette's Alt guard's re-pin, the M10 certification
+// round's CI-red web half — RECON §42): the pin moved to dae2fc6 (web v0.4.1.71 —
+// command-palette.js:742 gains !e.altKey: the palette's Ctrl+K arm no longer fires
+// on Alt-held combos; the S28 settings probe's conflict arm caught the interception
+// through the restored chrome). The island byte-delta: js/command-palette.js (the
+// one-token guard, copied verbatim from the now-fixed web) + the nine island pages'
+// palette <script> tags (?v=19 → ?v=20) + the sealed-pin metadata. Everything else
+// byte-identical. NO seam involved (the palette rides verbatim; the guard is the
+// web's own fix, the shared-feature law's second closed cycle).
+const PIN_REF = 'dae2fc6'
+const PIN_PACKAGE_VERSION = '0.4.1.71'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -459,7 +468,7 @@ const JS_FILES = [
   'js/app.js',              // v222 — the web shell (the FAB handlers, the quick-add/project/task modals, the queue wiring, the 401 guard, the toast/confirm/focusTrap ports, the md-copy + share-target arms) — PATCHED (4 seams, above)
   'js/queue.js',            // v3 — the web offline queue (IndexedDB; canvas + project creates) — its flush POSTs ride the router to the owned Lane B families; the badge paints [data-syncbadge]
   'js/nav.js',              // v45 — the soft navigation + the rail panel (the /api/rail consumer; the eight mirrored lists render, the Coming-up client-tasks list degrades until the Tier-3 clients round — decision 135's other half)
-  'js/command-palette.js',  // v19 — the Ctrl+K palette (the search arm rides Lane D online; the honest failure offline)
+  'js/command-palette.js',  // v20 (the S290 re-pin @ dae2fc6 — the Alt guard: the Ctrl+K arm never fires on Alt-held combos; the S28 probe's find, fixed web-first) — the Ctrl+K palette (the search arm rides Lane D online; the honest failure offline)
   'js/zen-mode.js',         // v1 — the Ctrl+. focus mode (body.zen-mode + the exit pill)
   'js/micro-interactions.js', // v1 — the task-pop animation (delegated on document; zero deps)
   'js/go-to.js',            // v4 (the S289 re-pin @ 95c20fbb — WEB-IDENTICAL since the round: the hint-pill rAF race's one-line closure fix adopted the old seam's exact shape, the seam rule deleted, zero desktop-owned bytes) — the Vim g-keys (g d/g p/g s/g o/g t/g c/g n/g r/g a/g e/g l/g f/g k)
@@ -9406,7 +9415,7 @@ function verifyDist(outDir, fileMap, src) {
     '<script src="/js/app.js?v=222" defer></script>',
     '<script src="/js/touch-drag.js?v=2" defer></script>',
     '<script src="/js/nav.js?v=45" defer></script>',
-    '<script src="/js/command-palette.js?v=19" defer></script>',
+    '<script src="/js/command-palette.js?v=20" defer></script>',
     '<script src="/js/zen-mode.js?v=1" defer></script>',
     '<script src="/js/micro-interactions.js?v=1" defer></script>',
     '<script src="/js/go-to.js?v=4" defer></script>',
@@ -9481,7 +9490,7 @@ function verifyDist(outDir, fileMap, src) {
     for (const kept of [
       '<script src="/js/app.js?v=222" defer></script>',
       '<script src="/js/nav.js?v=45" defer></script>',
-      '<script src="/js/command-palette.js?v=19" defer></script>',
+      '<script src="/js/command-palette.js?v=20" defer></script>',
       '<script src="/js/zen-mode.js?v=1" defer></script>',
       '<script src="/js/micro-interactions.js?v=1" defer></script>',
       '<script src="/js/go-to.js?v=4" defer></script>',
@@ -9571,7 +9580,7 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/app.js?v=222" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=45" defer></script>',
-        '<script src="/js/command-palette.js?v=19" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
         '<script src="/js/desktop-nav.js"></script>',
         'id="hibana-page-loader"',
@@ -9716,7 +9725,7 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/app.js?v=222" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=45" defer></script>',
-        '<script src="/js/command-palette.js?v=19" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
@@ -9861,7 +9870,7 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/app.js?v=222" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=45" defer></script>',
-        '<script src="/js/command-palette.js?v=19" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
@@ -9983,7 +9992,7 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/app.js?v=222" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=45" defer></script>',
-        '<script src="/js/command-palette.js?v=19" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
@@ -10076,7 +10085,7 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/app.js?v=222" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=45" defer></script>',
-        '<script src="/js/command-palette.js?v=19" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
         '<script src="/js/desktop-nav.js"></script>',
@@ -10174,7 +10183,7 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/app.js?v=222" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=45" defer></script>',
-        '<script src="/js/command-palette.js?v=19" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
@@ -10267,7 +10276,7 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/app.js?v=222" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=45" defer></script>',
-        '<script src="/js/command-palette.js?v=19" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',

@@ -15,7 +15,7 @@ n/a = not an app surface (server-side/dev/redirect). **Status:** nothing is "don
 until its row has a passing test; "Done (existing)" marks behavior the Kanban app
 already ships.
 
-Endpoint mode counts: AUTH 5 · EXCLUDED 18 · OFFLINE 127 · ONLINE 90 · n/a 15 (the R3 walk moved POST /api/projects/reorder OFFLINE→ONLINE, decision 107; the M3/G17 hygiene added the two 0076 recovery endpoints as AUTH — the desktop bridge's own card; M6 moved GET /api/ov-tasks ONLINE→OFFLINE; M7 moved GET /api/calendar + GET /api/dashboard + GET /api/dashboard/resume-seed + GET /api/export/calendar.ics ONLINE→OFFLINE; M9 moved GET /api/rail ONLINE→OFFLINE — the chrome restoration's own read model).
+Endpoint mode counts: AUTH 5 · EXCLUDED 18 · OFFLINE 128 · ONLINE 89 · n/a 15 (the M10 re-walk's STRICT ROW WALK corrected the summary line's off-by-one — carried since the S25-era cache-lane reclassification; the ROWS never disagreed: the two rows whose Mode cell reads 'OFFLINE (the cache lane; a miss rides the wire)' count OFFLINE, and decision 107's reclassified row counts ONLINE. The prior claimed line read OFFLINE 127 · ONLINE 90, every era's move arithmetic was internally consistent, but the absolute baseline was one row off. The R3 walk moved POST /api/projects/reorder OFFLINE→ONLINE, decision 107; the M3/G17 hygiene added the two 0076 recovery endpoints as AUTH — the desktop bridge's own card; M6 moved GET /api/ov-tasks ONLINE→OFFLINE; M7 moved GET /api/calendar + GET /api/dashboard + GET /api/dashboard/resume-seed + GET /api/export/calendar.ics ONLINE→OFFLINE; M9 moved GET /api/rail ONLINE→OFFLINE — the chrome restoration's own read model).
 
 **The M8 decision-gate note (2026-12-11):** the D-06 gate closed (decision 138,
 RECON §39) with the Tier 3/4 ladder recorded — no row moved this session (the
@@ -30,6 +30,43 @@ canvas_elements [the LWW document table]; gallery: the §36.6 media-cache
 completeness). The ladder's order: M9 chrome → clients round → reports/hurdles
 → canvas/whiteboard → gallery. The mode counts stay OFFLINE 126 · ONLINE 91 ·
 AUTH 5 · EXCLUDED 18 · n/a 15.
+
+**The M10 note (2026-12-12, the certification re-walk):** every row of every table
+walked against the real tree at the certification head (the S30/R4 final-walk
+shape), after the two same-round re-pins the certification carried (the
+S289-desktop go-to.js seam close — RECON §41; the S290-desktop palette
+Alt-guard — RECON §42; the final pin dae2fc6/v0.4.1.71; zero route changes
+across the pins: `git diff 102b6c66..dae2fc6 -- src/routes/ src/app.ts` is
+EMPTY, so the endpoint set is unchanged and the walk re-validates the same
+255 rows).
+(1) ROWS: 303 data rows (A+D 40 feature rows · B 14 routes in 8 rows · C 255
+endpoint rows) — EVERY row Done or a recorded exception: the 15 honest n/a
+server-side rows, the 18 EXCLUDED rows (D-08's recorded platform exclusions,
+blocklist-proven), the 5 AUTH rows (the bridge + probe evidence), the deferred
+T3/T4 ONLINE pages (decision 138's ladder), the M9b dashboard/projects deferral
+(decision 134/137), the tour/#notebook (140/141) — every deferral a RECORDED
+exception, never a silent gap. Row 33's citation carries the seam-close
+amendment. (2) CITATIONS: 43 distinct citations / 199 instances resolved against
+the tree — zero dangling (the three walker flags were the S30-recorded
+TestS20* family glob resolving to TestS20TodoScenarios + TestS20DifferentialTodoWrites,
+plus two real probe-online.mjs arms: i18n + external-links). (3) THE COUNTS:
+the strict row walk of section C = **OFFLINE 128 · ONLINE 89 · AUTH 5 ·
+EXCLUDED 18 · n/a 15** — the summary line's off-by-one corrected this round
+(the header line above now reads the strict count; the rows never disagreed).
+(4) THE LOCAL RE-RUNS at the certification head: the island checksum gate
+(92 files @ dae2fc6, --check green twice), the S10 online probe ×2 ALL GREEN
+against the source at the pin (0 '--- SKIP:' lines), the M9 chrome probe
+re-run GREEN (the g-keys arm = the go-to fix's own behavioral pin; the
+palette's arms = the Alt-guard's), the S28 settings probe GREEN (the
+palette-guard round's behavioral pin, 172 checks, 0 SKIP),
+TestM9DifferentialRail ×2, TestM7DifferentialDashboardCalendar ×2 (the
+amended twin — decision 143), `go test -race ./...` 16/16, vet linux+windows,
+gofmt = the 34, the secrets scan PASS — plus the CI lanes' own verdicts at
+the head (observed via the API this session; the M9 REST-observation limit
+lifted). (5) THE 1:1 BAR ANSWERED:
+every web page/endpoint/feature exists and works in the desktop app, minus
+only the recorded platform exceptions — the certification statement + the honest
+exception list live in the FINAL-REPORT addendum.
 
 **The M9 note (2026-12-11):** the D-07 chrome restoration CLOSED — the web
 shell chrome (app.js + queue.js + nav.js + command-palette.js + zen-mode.js +
@@ -151,7 +188,7 @@ offline endpoint families wait for their own sessions.
 | 30 | Telegram, MCP server, email reminders | server-side | n/a | Unchanged; configured through Settings (row 24). | server | — | n/a |
 | 31 | External links | everywhere | all | Open in the system browser. | gateway | probe-online:external-links | Done (S10: probe-online:external-links — the interceptor's full scope on the real pages: the cross-host click → the system-browser seam, window.open intercepted, the same-host swallow, the modified-click edge + the /__extopen refusals; the S10 Windows smoke proved the blob-download + the modified-click WebView2 halves) |
 | 32 | 404 / unknown path | any | all | Friendly bundled page. | router (bundled 404) | probe-online:unknown-path | Done (S10: probe-online:unknown-path — the friendly 404 renders through the gateway) |
-| 33 | Shell chrome: command palette (Ctrl+K), zen mode (Ctrl+.), soft navigation, Vim g-keys, micro-interactions, the FAB stack | every island page (the web pages' own chain) | OFFLINE | The web shell chrome works inside the island pages: the palette opens + its search arm rides Lane D online + the honest offline failure; zen toggles; the g-keys navigate the island docs; the FAB's writes land offline through the owned Lane B families + the real outbox. | the kept web chain + the app.js seams + desktop-nav.js (the rail mounter) | probe-chrome (M9) + diff:rail (M9) | Done (M9: THE CHROME RESTORATION — the keep-set extension through the pipeline [app.js + queue.js + nav.js + command-palette.js + zen-mode.js + micro-interactions.js + go-to.js + touch-drag.js + the FAB stack + the rail mount at the SAME pin 102b6c66, 81→92 files, RECON §40]; app.js's four seams keep the desktop-owned contracts single-owner [the shim's toast/confirm/focusTrap, the Go identity hook, the login gate's 401 recovery, desktop-theme's pre-paint]; queue.js's flush rides the router to the owned families — the S24 kept-htmx shape; the go-to.js rAF race seam-patched [the probe's find]; probe-chrome 28 checks green ×3 + the standing batteries re-run green [S10/S19/S22/S24/M6/M7]). The tour + #notebook decisions closed (140/141 — both ride the dashboard's own round). |)
+| 33 | Shell chrome: command palette (Ctrl+K), zen mode (Ctrl+.), soft navigation, Vim g-keys, micro-interactions, the FAB stack | every island page (the web pages' own chain) | OFFLINE | The web shell chrome works inside the island pages: the palette opens + its search arm rides Lane D online + the honest offline failure; zen toggles; the g-keys navigate the island docs; the FAB's writes land offline through the owned Lane B families + the real outbox. | the kept web chain + the app.js seams + desktop-nav.js (the rail mounter) | probe-chrome (M9) + diff:rail (M9) | Done (M9: THE CHROME RESTORATION — the keep-set extension through the pipeline [app.js + queue.js + nav.js + command-palette.js + zen-mode.js + micro-interactions.js + go-to.js + touch-drag.js + the FAB stack + the rail mount at the SAME pin 102b6c66, 81→92 files, RECON §40]; app.js's four seams keep the desktop-owned contracts single-owner [the shim's toast/confirm/focusTrap, the Go identity hook, the login gate's 401 recovery, desktop-theme's pre-paint]; queue.js's flush rides the router to the owned families — the S24 kept-htmx shape; the go-to.js rAF race seam-patched then CLOSED UPSTREAM (S289: the web twin landed at 95c20fbb — the island's go-to.js web-identical, the seam rule deleted, RECON §41; the chrome probe re-run green at the re-pin head with the g-keys arm as the fix's behavioral pin) + probe-chrome 28 checks green ×3 at M9 + the M10 re-run green [S10/S19/S22/S24/M6/M7 standing batteries re-run green at M9]). The tour + #notebook decisions closed (140/141 — both ride the dashboard's own round). |)
 
 ### Desktop-only extras (spec §7 tail; D5)
 

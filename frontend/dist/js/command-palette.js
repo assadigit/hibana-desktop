@@ -739,7 +739,7 @@
   // ---- Global key listener ---------------------------------------------------
   document.addEventListener('keydown', (e) => {
     // Ctrl+K / Cmd+K opens
-    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) {
       e.preventDefault()
       open()
       return
