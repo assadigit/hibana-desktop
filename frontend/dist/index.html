@@ -17,6 +17,13 @@
   <link rel="stylesheet" href="/css/desktop-refresh.css?v=1">
   <link rel="stylesheet" href="/css/desktop-update.css?v=1">
   <link rel="stylesheet" href="/css/desktop-settings.css?v=1">
+  <script src="/js/app.js?v=222" defer></script>
+  <script src="/js/touch-drag.js?v=2" defer></script>
+  <script src="/js/nav.js?v=45" defer></script>
+  <script src="/js/command-palette.js?v=19" defer></script>
+  <script src="/js/zen-mode.js?v=1" defer></script>
+  <script src="/js/micro-interactions.js?v=1" defer></script>
+  <script src="/js/go-to.js?v=3" defer></script>
   <script src="/js/i18n-en.js?v=119" defer></script>
   <script src="/js/i18n.js?v=172" defer></script>
   <script src="/vendor/jalaali.min.js" defer></script>
@@ -37,6 +44,7 @@
 <script src="/js/desktop-refresh.js"></script>
 <script src="/js/desktop-update.js"></script>
 <script src="/js/desktop-settings.js"></script>
+<script src="/js/desktop-nav.js"></script>
 <script src="/js/devboard.js?v=41" defer></script>
 </head>
 <body>
@@ -571,6 +579,8 @@
     </form>
   </dialog>
 
+  <div id="hibana-page-loader" aria-hidden="true"><div class="hibana-page-loader-inner"><div class="hibana-loader-mark" aria-hidden="true"><span class="hibana-loader-glyph">H</span><span class="hibana-loader-orbit"><span class="hibana-loader-spark"></span></span></div><span class="hibana-page-loader-brand">Hibana</span><div class="hibana-loader-track" aria-hidden="true"><span class="hibana-loader-fill"></span></div></div></div>
+  <div data-nav></div>
   <!-- shell-flush (batch p): the board page goes FULL-WIDTH (user request 2026-09-06) —
        the five columns take the whole viewport instead of the 64rem reading measure. -->
   <!-- S206 (owner ask): shell-flush + board-shell — the board pages are TRULY

@@ -136,8 +136,15 @@
         try { setTheme(next).catch(function () {}) } catch (e) {}
       }
     }
-    var buttons = document.querySelectorAll('[data-theme-toggle], .theme-floater')
-    for (var i = 0; i < buttons.length; i++) buttons[i].addEventListener('click', flip)
+    // M9 (the chrome restoration): the wiring is DELEGATED at the document level —
+    // the restored rail's [data-theme-toggle] mounts ASYNC (desktop-nav.js fetches
+    // the /api/nav partial after DOMContentLoaded), so a one-time querySelectorAll
+    // at DCL would miss it. Delegation covers every late-mounted surface and every
+    // page-swap survivor (the nav.js soft-nav law's own shape).
+    document.addEventListener('click', function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest('[data-theme-toggle], .theme-floater') : null
+      if (el) flip(ev)
+    })
 
     // ---- 4. tray-driven changes: Go emits hibana:theme with the new pref
     //      (Light / Dark / Follow system — internal/tray's submenu). ----
