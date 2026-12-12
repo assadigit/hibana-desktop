@@ -171,8 +171,12 @@ const main = async () => {
   // The gateway page loaded while the server is alive (the banner rides a
   // LOADED page's own watcher — the s10 pattern; a navigation with the
   // server dead serves the 503 contract body, never the stamped page).
+  // M11 (the M9b embeds round): the parked gateway page moved from
+  // /projects.html (now an ISLAND lane — the loopback answers the island
+  // handoff 302, never the gateway proxy) to /reports.html (a still-gateway
+  // page; the banner is a loaded-page subject, the 143-class amendment).
   const gw = await context.newPage()
-  await gw.goto(BASE + '/projects.html', { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await gw.goto(BASE + '/reports.html', { waitUntil: 'domcontentloaded', timeout: 20000 })
 
   // ---------------------------------------------------------- 2. THE OFFLINE PHASE
   await ctl('/kill')
