@@ -3926,3 +3926,143 @@ ladder and the M12 prompt's own watch-out (b) (never squeeze the mirror
 extension into a re-pin round); the clients page itself stays a gateway page
 (the tier's third session — the reads + the page); the owner's data untouched
 (the verify rows were the throwaway's own, deleted to zero on both DBs).
+## §45. The M13 clients-mirror round facts (the Tier-3 clients round part 2 — the desktop mirror v9 + the pull-scope extension + the tombstone vocabulary flip)
+
+### 45.1 THE ROUND'S SHAPE (one desktop session, zero web bytes, no re-pin)
+
+Decision 138's ladder rung 2 (RECON §39.2's three-session shape; decision 149c's
+deferred consumption, landing now): the server half went LIVE in M12 (the
+wire: migration 0007's stamps + module.ts's S05 seams + the sixth `clients`
+scope + the two tombstone kinds — both D1s schema 76, live-verified 19/19 on
+both workers); THIS round makes the desktop CONSUME it. NO re-pin (the island
+stays @ ec1df37d/v0.4.1.72 — the wire is unchanged since round 1; the island
+gate green at the same pin before and after), NO page embed and NO Lane B
+reads (rung 3's own package, the M6/M7 shape), NO server bytes touched. The
+package moved as ONE commit per the S12+S14 law (the Registry + the pull
+scope + the drift gates move TOGETHER — never split).
+
+### 45.2 THE MIRROR V9 (schema_v9.go + the migrations ladder's ninth arm)
+
+The tasks + payments mirror tables carry the delta collections' EXACT
+allow-listed columns (the served shape IS the contract — never SELECT *'s
+superset): tasks [id, project_id, title, done, due_date, created_at,
+completed_at, updated_at] and payments [id, project_id, label, amount,
+currency, status, paid_at, created_at, updated_at] — delta-collections.ts's
+two `clients` collections verbatim. Column types/defaults/CHECKs are 0006 +
+0007's own DDL verbatim (payments.status CHECK (status IN ('pending','paid'));
+payments.created_at KEEPS its 0006 SQL-default clock — RECON §44.2's
+"store what is served, never fabricate"; updated_at stays NULLABLE, the
+honest-era window 0007/0061 recorded). The FK is DROPPED per the
+mirrorSchemaV5 doctrine (pull-applied cache; the tombstone phase owns the
+cascade, not insert-time FKs), and NO user_id column exists by the wire's own
+design (the rows scope through the projects JOIN server-side — the dev_tasks
+precedent; the desktop never re-implements scoping). Two LOCAL-ONLY
+idx_mirror_* project indexes (the localSchemaV2 pattern) pre-serve rung 3's
+Lane B reads. The ladder's v9 arm is ADDITIVE-ONLY (two CREATE TABLEs): a warm
+v8 mirror upgrades in place — TestV9MigrationUpgradesAWarmV8Mirror builds a
+TRUE v8-era file (the ladder applied version-by-version to 8, rows seeded
+pre-v9), reopens through the production Open(), and proves every v8-era row
+survives (projects, dev_tasks, the FTS still answering) while the two tables
+go live. The store's ResetAccount wipes the two tables with the account
+(children before projects on the wipe list — account-scoped mirrored data
+leaves with the session). The ladder-tail pins the v4/v5-era tests carry
+(store_v5_test.go's three `want 8` arms) amended to 9 — the recorded
+ladder-growth pattern, not a weakened assertion.
+
+### 45.3 THE REGISTRY + THE DRIFT GATES (dao_delta.go + the vocabulary pins)
+
+The Registry gains both collections: deltaUpsertOrder (appended AFTER
+vault_notes — parent-first holds; the family references projects alone),
+deltaColumns (the two allow-lists), deltaPK (single-column ids), and
+deltaTableFamily pins the rung-3 write families' spellings ("task" /
+"payment" — decision 54's vocabulary: the entity spelling; no op family exists
+yet, so the dirty seam reads these rows clean until the write round adopts
+the names). THE DRIFT GATES: (a) the static gate —
+TestV9MirrorCoversDeltaAllowLists pins the mirror tables' columns to the
+served sets EXACTLY (the v5 gate's precedent; a future server migration that
+adds a served column without a mirror change fails before the pull lands);
+(b) the scope-vocabulary gate —
+TestSyncScopesVocabularyPinsTheServersCanonicalOrder pins the six members,
+the canonical order, clients LAST, and the pre-M13 prefix UNMOVED (decision
+149b); (c) the LIVE gate — the scenario battery's absent-scope probe walks
+the REAL server's six-family answer (the wire's own shape: the scope NAMES
+ride the cursor, never the body — the probe reads the served collection KEYS,
+and the M13 session learned this by failing its first draft against the real
+wire).
+
+### 45.4 THE TOMBSTONE VOCABULARY FLIP (delta_tombstones.go)
+
+tombstoneTable + tombstoneFamily gain task→tasks + payment→payments: the two
+M12 server kinds now APPLY instead of falling to the ignored default arm (the
+class RECON §44.4 recorded as the forward-compat claim). deleteMirroredEntityTx
+gains the two row deletes (no children, no trash view — the family is
+hard-DELETE-only), and the PROJECT cascade case sweeps the family (the S04
+cascade law: the project's own tombstone removes its tasks + payments; the
+server writes no per-child tombstones in the cascade). The flip rides its own
+test (TestApplyDeltaClientsTombstones): the task/payment tombstones APPLY, a
+same-page newer upsert wins (the 5s overlap's real race), a NULL-stamped row
+(the 0007 honest window) loses to any tombstone, the project cascade sweeps,
+and the truly-unmirrored stay ignored (the backlog_doc pin re-proven — the
+vocabulary grew by EXACTLY two kinds). THE NOT-SCOPE-FILTERED LAW, PROVEN ON
+THE WIRE: the scenario battery deletes a task + a payment through the real
+API, then fetches a FIVE-SCOPE page (the pre-M13 desktop's own csv —
+projects,kanban,todo,notes,ideas, NO clients) and asserts BOTH tombstones
+ride it verbatim (SYNC.md §4; rung 2 needs no six-scope pull for the
+tombstones to arrive — only the APPLY arm was missing), then the six-scope
+PullAll removes the mirrored rows (the flip's live proof).
+
+### 45.5 THE PULL-SCOPE EXTENSION (pull.go's SyncScopes)
+
+SyncScopes gains `clients` APPENDED LAST — the server's own canonical order
+(hibana-source delta.ts's SYNC_SCOPES), decision 149b's contract: every
+pre-M13 desktop's explicit five-scope pulls + cursors stay valid verbatim.
+The scope is DELTA-ONLY (no whole-table sets ride it; the omission law holds
+— an absent collection in a page means "no change", pinned live by the
+scenario battery's nothing-moved arm: the second pull serves/304s ZERO client
+rows and NEVER wipes the mirrored set). A 404 on the scope records
+NoFallback (born with the delta endpoint, no v1 shape exists — the
+todo/notes/ideas class). The sheet's Scopes list renders generically (six
+rows now; no UI byte moved — the sheet JS renders AREAS, never scopes).
+
+### 45.6 THE BATTERIES (the M13 session's own runs)
+
+TestM13ClientsMirrorScenarios — the S12-shape scenario battery against the
+REAL server at SYNC_REF through the localnode (the shared harness; §14.3's
+assertion rule: server state read back through the real API): (1) the
+six-scope pull from a cold mirror — all six scopes applied + watermarked,
+clients walks LAST, the mirror's rows EQUAL the served pages COLUMN FOR
+COLUMN (the localnode differential), the live six-family drift gate, and the
+scoping corollary (zero orphan client rows outside the user's projects);
+(2) the stamps — PATCH done / PATCH status move updated_at past the
+watermark, the next pull serves EXACTLY the two moved rows (the 5s overlap
+window cleared BEFORE the first pull — the session's one honest lesson: the
+first draft asserted counts inside the overlap's idempotent re-fetch window
+and the real wire corrected it), completed_at + paid_at land, the mirror's
+stamps equal the served ones; (3) the tombstone wire-proof (45.4); (4) the
+trashed-project law — a soft-deleted client project's row stays (its own
+deleted_at wins; the trash view owns it) AND its family STAYS MIRRORED (the
+recorded design: the rows ride until the project's own tombstone removes
+them); (5) the omission law. Joined to the sync-scenarios CI lane
+(desktop.yml). THE STANDING TEETH at the change: gofmt = the 34 legacy files
+exactly (zero new flags — the session's Python patchers kept byte-exact
+whitespace after the Edit tool's space-for-tab rewrite was caught by the
+gate); go vet linux + GOOS=windows PASS; go test -race ./... 16/16 PASS;
+the island gate --check OK (100 files @ ec1df37d); the secrets scan PASS
+(both scopes); the S10 online probe ×2 ALL GREEN (77/77 both, 0 '--- SKIP:'
+lines both); the S18 AIRPLANE E2E green (123.8s, 0 SKIP, the real offline
+chain at the same SYNC_REF); the store battery green fresh (-count=1). The
+scenario-battery re-run + the five CI lanes' green + the release ride the
+records below.
+
+### 45.7 WHAT THE ROUND DID NOT CHANGE
+
+NO island byte (no re-pin — the S288-class sealed pin stands @ ec1df37d);
+NO server byte (the wire is round 1's own; a server round only if the
+differential caught a REAL gap — it caught none); NO page embed, NO Lane B
+read, NO outbox op family (rung 3's own package: the clients PAGE + its
+reads + the write families that must adopt the "task"/"payment" spellings);
+NO PARITY row moved (the route set is unchanged — the counts stay OFFLINE
+128 · ONLINE 89 · AUTH 5 · EXCLUDED 18 · n/a 15); the owner's data untouched
+(the scenario rows are the harness's own throwaway worlds inside the
+localnode's temp SQLite — never a live DB).
+

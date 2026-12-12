@@ -512,3 +512,7 @@ offline endpoint families wait for their own sessions.
 | POST | /oauth/register | src/routes/mcp/oauth.ts:146 | n/a | — (server-side: MCP OAuth for external clients) | — | n/a (server-side; never an app surface — the class PARITY's own header carries) |
 | POST | /oauth/revoke | src/routes/mcp/oauth.ts:313 | n/a | — (server-side: MCP OAuth for external clients) | — | n/a (server-side; never an app surface — the class PARITY's own header carries) |
 | POST | /oauth/token | src/routes/mcp/oauth.ts:277 | n/a | — (server-side: MCP OAuth for external clients) | — | n/a (server-side; never an app surface — the class PARITY's own header carries) |
+
+### M13's note — the clients mirror round (no row moved)
+
+- M13 (2026-12-13): NO PARITY ROW MOVED — the round is ENGINE-TIER (the mirror v9 + the sixth pull scope + the tombstone vocabulary flip); the route set is unchanged, no page embedded, no Lane B read added. The endpoint counts stay OFFLINE 128 · ONLINE 89 · AUTH 5 · EXCLUDED 18 · n/a 15. The clients PAGE + its Lane B reads are rung 3's own package (the M6/M7 shape) — those rows move in THAT round, at ITS pin.

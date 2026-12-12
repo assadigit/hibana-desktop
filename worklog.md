@@ -1,3 +1,80 @@
+# Worklog M13 — THE TIER-3 CLIENTS ROUND PART 2: the desktop mirror v9 + the pull-scope extension (v0.1.90)
+
+Session M13 (2026-12-13) — decision 138's ladder rung 2 (RECON §45 is this
+round's own record). The server half went live in M12 (the stamps + the
+seams + the sixth `clients` scope + the two tombstone kinds, both D1s schema
+76, live-verified 19/19 on both workers); THIS round made the desktop consume
+it — the desktop half of the contract, landed as ONE commit per the S12+S14
+law (the Registry + the pull scope + the drift gates move TOGETHER, never
+split). NO re-pin (the island stays @ ec1df37d/v0.4.1.72; the wire is round
+1's own), NO page embed, NO Lane B reads (rung 3's own package).
+
+## What was built
+
+1. THE MIRROR V9 (schema_v9.go + the ladder's ninth arm): the tasks +
+   payments mirror tables carrying the delta collections' EXACT allow-listed
+   columns (the served shape IS the contract — never SELECT *'s superset),
+   0006+0007 DDL verbatim (payments.status's CHECK; the payments' created_at
+   keeps its 0006 SQL-default clock; updated_at stays nullable — the
+   honest-era window), FK dropped per the mirrorSchemaV5 doctrine, no user_id
+   column by the wire's own design (the projects JOIN scopes server-side),
+   two local idx_mirror_* project indexes for rung 3's reads. Additive-only:
+   a warm v8 mirror upgrades in place (TestV9MigrationUpgradesAWarmV8Mirror —
+   a TRUE v8-era file, every v8 row surviving, the FTS still answering).
+   ResetAccount wipes the two tables with the account.
+2. THE REGISTRY + THE DRIFT GATES (dao_delta.go): deltaUpsertOrder/columns/pk
+   gain both collections; deltaTableFamily pins the rung-3 write families'
+   'task'/'payment' spellings (decision 54's vocabulary). The gates: the
+   mirror-columns gate (TestV9MirrorCoversDeltaAllowLists — the v5 gate's
+   precedent), the scope-vocabulary static gate
+   (TestSyncScopesVocabularyPinsTheServersCanonicalOrder — six members, the
+   canonical order, clients LAST, the pre-M13 prefix unmoved), and the LIVE
+   six-family gate (the scenario battery's absent-scope probe reading the
+   served collection keys).
+3. THE TOMBSTONE VOCABULARY FLIP (delta_tombstones.go): tombstoneTable/Family
+   gain task→tasks + payment→payments — the M12 kinds APPLY now instead of
+   falling to the ignored default arm; the project cascade sweeps the family
+   (the S04 cascade law); the backlog_doc pin stays for the truly-unmirrored.
+   The flip rides its own test (TestApplyDeltaClientsTombstones) — the APPLY
+   arms, the same-page newer-upsert race, the NULL-stamp window, the cascade,
+   the ignored pin.
+4. THE PULL-SCOPE EXTENSION (pull.go): SyncScopes gains `clients` APPENDED
+   LAST (the server's canonical order — decision 149b; the pre-M13 five-scope
+   pulls + cursors stay valid verbatim); the scope is delta-only; a 404
+   records NoFallback (no v1 shape exists for a scope born with the endpoint).
+5. THE BATTERIES: TestM13ClientsMirrorScenarios — the S12-shape scenario
+   battery against the REAL server at SYNC_REF through the localnode: the
+   six-scope pull + the column-for-column localnode differential + the live
+   six-family gate + the stamps moving past the watermark (exactly the two
+   moved rows served once the 5s overlap window is cleared — the session's
+   one honest lesson, the first draft asserted counts inside the window) +
+   the tombstone wire-proof through a FIVE-SCOPE page (the not-scope-filtered
+   law — the pre-M13 desktop already received them; the flip supplies the
+   missing APPLY arm) + the trashed-project family law + the omission law.
+   Joined to the sync-scenarios CI lane (desktop.yml).
+
+## The teeth (all green this session, all run here)
+
+The scenario battery ALL FIVE green (×1 on the M13 head; the S14 scenario13
+ladder pin joined the v9 amendment + re-verified green). The sync-scenarios
+lane's whole local set green (S13 + S14 + S18 + S20 + S21 + S23 + M4 +
+S25-media + S29-scale [COLD PULL 783ms across 6 scopes, every budget held]
++ the eleven localapi differentials). go test -race ./... 16/16; go vet
+linux + GOOS=windows; gofmt = the 34 legacy files EXACTLY (zero new flags —
+the Edit tool's whitespace-flexible matching once rewrote tabs as spaces;
+the gofmt gate caught it and the patch went byte-exact through Python
+patchers). The island gate --check OK (100 files @ ec1df37d — the pin
+UNMOVED). The secrets scan PASS (both scopes). The S10 online probe ×2
+(77/77 both, 0 '--- SKIP:' lines both). The S18 airplane E2E (123.8s,
+0 SKIP). The store battery fresh (-count=1). The §16A-A health check:
+go1.27.5 stdlib-verified (30s build std), bun 1.3.14, the Playwright
+chromium-1248 build-match.
+
+## Status: DONE (the release v0.1.90 rides the merge law at the observed-green
+gate — the record lands in the tail commit). Rung 3 (the clients PAGE + its
+Lane B reads + the three consumers [decisions 133/135/136]) is the next
+session's own package. credentials used, not stored.
+
 ## The M12 tail — the v0.1.89 release CONFIRMED (2026-12-12)
 The release record: the merge law fired at the observed-green gate (the records
 head de70fbc's own five-lane run 49002313270 ALL GREEN observed first) — the
