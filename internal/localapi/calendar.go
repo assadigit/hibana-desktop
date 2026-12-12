@@ -12,16 +12,12 @@ package localapi
 //     emitter, VERBATIM: the folding, the escaping, the UID scheme, the
 //     month arithmetic)
 //
-// THE ONE DEGRADED LIST: the CLIENT tasks table (kind 'task' — the
-// /clients.html checklist rows, tasks.due_date) is NOT mirrored — the
-// Tier-3 clients round's own dependency (decision 133's twin; watch-out
-// (c): defer, do not mirror). The local arm answers the three mirrored
-// families (projects.due_date + sadhana_tasks.due_date +
-// quick_notes.note_date) and simply has no tasks source — the M5 links-
-// degradation class (the mirror carries no table; the owned families
-// carry the offline answer; the battery's fixture seeds no client tasks
-// so both sides agree). Recorded: an account with dated client-checklist
-// rows loses those rows offline until Tier 3. RECON §38.2, decision 136.
+// M14 (decision 136's close): the CLIENT tasks family (kind 'task' — the
+// /clients.html checklist rows, tasks.due_date) READS the mirror v9 now —
+// BOTH the month-grid arm and the ICS feed (the recorded degradation is
+// CLOSED; the historical M7-era note: the local arm answered the three
+// mirrored families and had no tasks source — the honest M5 links-
+// degradation class, never fabricated — RECON §38.2, decision 136).
 //
 // The ICS export's rate limiter (RATE_RULES.export — 10/min per IP) is
 // the SERVER's own shared-origin protection; the local arm serves the
@@ -116,10 +112,10 @@ func (reg *Registry) serveCalendarJSON(w http.ResponseWriter, r *http.Request) {
 	}
 	db := reg.store.DB()
 
-	// The three mirrored families (calendar.ts:56-84, verbatim conds). The
-	// CLIENT tasks query (calendar.ts:61-70) is NOT the local arm's: the
-	// tasks table is unmirrored (the Tier-3 dependency, decision 136) —
-	// the degradation is recorded above.
+	// The four families (calendar.ts:56-84, verbatim conds). The CLIENT
+	// tasks query (calendar.ts:61-70) reads the mirror v9's tasks table —
+	// decision 136's close; the item order within a day is the source
+	// order (projects, TASKS, sadhana, notes — calendar.ts:87-107).
 	var items []calItem
 	{
 		rows, qerr := db.QueryContext(ctx,
@@ -143,6 +139,40 @@ func (reg *Registry) serveCalendarJSON(w http.ResponseWriter, r *http.Request) {
 		if err := rows.Err(); err != nil {
 			rows.Close()
 			http.Error(w, "localapi: calendar projects walk", http.StatusInternalServerError)
+			return
+		}
+		rows.Close()
+	}
+	{
+		rows, qerr := db.QueryContext(ctx,
+			// No ORDER BY in the source (calendar.ts:66-68) — the live
+			// localnode's plan walks the tasks table in rowid (creation)
+			// order, so the local twin pins created_at ASC (the observed
+			// order; a same-ms tie pair could still differ — the M7
+			// ms-apart-stamps fixture law, never weakened).
+			`SELECT t.id, t.project_id, t.title, t.done, t.due_date FROM tasks t
+			 JOIN projects p ON p.id = t.project_id
+			 WHERE p.user_id = ? AND p.deleted_at IS NULL AND p.type = 'client' AND t.due_date IS NOT NULL AND t.due_date >= ? AND t.due_date <= ?
+			 ORDER BY t.created_at ASC`,
+			user, start, end)
+		if qerr != nil {
+			http.Error(w, "localapi: calendar tasks", http.StatusInternalServerError)
+			return
+		}
+		for rows.Next() {
+			var id, pid, title, due string
+			var done int64
+			if err := rows.Scan(&id, &pid, &title, &done, &due); err != nil {
+				rows.Close()
+				http.Error(w, "localapi: calendar tasks scan", http.StatusInternalServerError)
+				return
+			}
+			items = append(items, calItem{due, `{"date":` + jsonStr(due) + `,"kind":"task","id":` + jsonStr(id) +
+				`,"title":` + jsonStr(title) + `,"done":` + boolJSON(done == 1) + `,"href":"/clients.html#task-` + id + `"}`})
+		}
+		if err := rows.Err(); err != nil {
+			rows.Close()
+			http.Error(w, "localapi: calendar tasks walk", http.StatusInternalServerError)
 			return
 		}
 		rows.Close()
@@ -204,9 +234,8 @@ func (reg *Registry) serveCalendarJSON(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// byDay (calendar.ts:109-111): day keys in first-appearance order, the
-	// item order within a day the source order (projects, sadhana, notes —
-	// the tasks family rides between projects and sadhana on the server;
-	// locally it is absent).
+	// item order within a day the source order (projects, tasks, sadhana,
+	// notes — the full four-family set since M14).
 	var dayOrder []string
 	byDay := map[string][]string{}
 	for _, it := range items {
@@ -327,6 +356,52 @@ func (reg *Registry) serveCalendarICS(w http.ResponseWriter, r *http.Request) {
 		rows.Close()
 	}
 	{
+		// M14: the client tasks (ics-export.ts:128-137) — the ▢/✓ summary
+		// glyphs, the "Task in: {project}" description + categories, the
+		// PROJECT-page URL (the ICS's own deep-link, not the calendar's).
+		// The source query carries NO type filter (ics-export.ts's own
+		// shape — the table's only writer is the clients UI, the S100
+		// fact); ported verbatim anyway.
+		rows, qerr := db.QueryContext(ctx,
+			`SELECT t.id, t.project_id, t.title, t.done, t.due_date, p.title AS project_title
+			 FROM tasks t JOIN projects p ON p.id = t.project_id
+			 WHERE p.user_id = ? AND p.deleted_at IS NULL AND t.due_date IS NOT NULL AND t.due_date >= ? AND t.due_date <= ?`,
+			user, start, end)
+		if qerr != nil {
+			http.Error(w, "localapi: ics tasks", http.StatusInternalServerError)
+			return
+		}
+		for rows.Next() {
+			var id, pid, title, due, projectTitle string
+			var done int64
+			if err := rows.Scan(&id, &pid, &title, &done, &due, &projectTitle); err != nil {
+				rows.Close()
+				http.Error(w, "localapi: ics tasks scan", http.StatusInternalServerError)
+				return
+			}
+			glyph := "▢ "
+			desc := "Task in: " + projectTitle
+			if done == 1 {
+				glyph = "✓ "
+				desc += " (done)"
+			}
+			events = append(events, icsEvent{
+				uid:         "hibana-task-" + id + "@" + uidHost,
+				summary:     glyph + title,
+				description: desc,
+				categories:  projectTitle,
+				date:        due,
+				url:         appURL + "/project.html?id=" + pid,
+			})
+		}
+		if err := rows.Err(); err != nil {
+			rows.Close()
+			http.Error(w, "localapi: ics tasks walk", http.StatusInternalServerError)
+			return
+		}
+		rows.Close()
+	}
+	{
 		rows, qerr := db.QueryContext(ctx,
 			`SELECT id, title, done, due_date FROM sadhana_tasks
 			 WHERE user_id = ? AND deleted_at IS NULL AND due_date IS NOT NULL AND due_date >= ? AND due_date <= ?`,
@@ -429,11 +504,33 @@ func (reg *Registry) serveCalendarICS(w http.ResponseWriter, r *http.Request) {
 // Persian compare equal to the runtime's default collation; the boundary
 // is recorded in the file comment.
 func icsSummaryLess(a, b string) bool {
+	// M14: the client-task summaries carry the route's own ▢/✓ glyphs
+	// (ics-export.ts:132) and the notes' 📌 (:152) — the ICU default
+	// collation sorts these SYMBOLS before every letter/digit, so the
+	// local twin gains the glyph tier FIRST (the recorded §38.2 boundary
+	// was exactly this class: byte-order-only divergence on exotic pairs;
+	// with the tier pinned, the glyph-led summaries order identically).
+	ka, kb := icsGlyphTier(a), icsGlyphTier(b)
+	if ka != kb {
+		return ka < kb
+	}
 	fa, fb := strings.ToLower(a), strings.ToLower(b)
 	if fa != fb {
 		return fa < fb
 	}
 	return a < b
+}
+
+// icsGlyphTier classifies a summary by its leading glyph: 0 = a symbol-led
+// summary (▢ ✓ 📌 — the route's own prefixes), 1 = everything else. Within
+// the symbol tier the fold below orders by code point (▢ U+25A2 < ✓ U+2713
+// < 📌 U+1F4CC — the ICU default's own order for these three).
+func icsGlyphTier(s string) int {
+	switch {
+	case strings.HasPrefix(s, "▢ "), strings.HasPrefix(s, "✓ "), strings.HasPrefix(s, "📌 "):
+		return 0
+	}
+	return 1
 }
 
 // buildIcsBody is buildIcs (ics-export.ts:74-101), VERBATIM: the header
