@@ -67,7 +67,35 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// reads it before htmx boots).
 	tasksshelf := bridge.TasksMiddleware(media)
 	archiveshelf := bridge.ArchiveMiddleware(media)
+	// THE M7 CALENDAR LANE (offline-1to1 Phase 3 Tier 2): the day-grid
+	// aggregate joins the island — its whole surface is its OWN page JS
+	// (calendar-page.js, native fetch through the router) over the
+	// Lane B reads owned that round (GET /api/calendar + the ICS
+	// export). The web's own route is /calendar.html (the nav rail's
+	// link); /calendar is the desktop's extensionless twin (the M6
+	// /tasks pattern).
 	calendar := bridge.CalendarMiddleware(media)
+	// THE M11 DASHBOARD LANE (offline-1to1's M9b embeds round — the
+	// post-certification ladder's first rung): the web app's own HOME
+	// page joins the island. Three routes point at the one doc: the
+	// web's own /dashboard.html, the desktop's extensionless /dashboard
+	// twin (the M6 pattern), and the web's own AUTHENTICATED SHELL
+	// route /app (app.ts:451 — requireAuth + dashboard.html's bytes;
+	// the board toolbar's v0.1.69 Dashboard anchor href /app lands on
+	// the island doc now, not on the gateway). The page's own
+	// transport is htmx (the main's hx-get — the S24 sparks keep
+	// shape); the fragment arm + the #notebook widget arms + the
+	// resume seed are owned at Lane B (M9b-1); the tour's desktop
+	// variant (js/desktop-tour.js — decision 140) rides the doc.
+	dashboard := bridge.DashboardMiddleware(media)
+	// THE M11 PROJECTS LANE (the M9b round's second page): the projects
+	// home joins the island — /projects.html (the web's own route) +
+	// the desktop's extensionless /projects twin. The page keeps BOTH
+	// its vendors (htmx for the filters form + the list mount; alpine
+	// for the ONE x-data surface — the tags chips); the five views'
+	// fragment family is owned at Lane B (M9b-2, the honest degraded
+	// embed — decision 137's session-gate answer).
+	projects := bridge.ProjectsMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
 			r.URL.Path = "/"
@@ -118,6 +146,23 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 		if p := r.URL.Path; p == "/calendar" || p == "/calendar.html" {
 			r.URL.Path = "/calendar.html"
 			calendar.ServeHTTP(w, r)
+			return
+		}
+		// THE M11 DASHBOARD LANE: /dashboard.html + /dashboard +
+		// the web's own authenticated shell route /app all rewrite
+		// onto the one island doc (the /app requireAuth-gated bytes
+		// are the login gate's own subject here — the island doc
+		// stamps the live auth state and the login gate owns the
+		// unauthed boot, every island page's law).
+		if p := r.URL.Path; p == "/dashboard" || p == "/dashboard.html" || p == "/app" {
+			r.URL.Path = "/dashboard.html"
+			dashboard.ServeHTTP(w, r)
+			return
+		}
+		// THE M11 PROJECTS LANE: the projects home's own routes.
+		if p := r.URL.Path; p == "/projects" || p == "/projects.html" {
+			r.URL.Path = "/projects.html"
+			projects.ServeHTTP(w, r)
 			return
 		}
 		root.ServeHTTP(w, r)

@@ -182,7 +182,14 @@ func TestWrongTokenAlso404(t *testing.T) {
 // 1c. The path-prefix arm serves.
 func TestPathTokenServes(t *testing.T) {
         lb, _, _ := newF1(t, plainPages(nil), nil)
-        resp, err := http.Get("http://" + lb.Addr() + "/" + lb.Token() + "/dashboard.html")
+        // M11 (the M9b embeds round): /dashboard.html left the Lane D class
+        // for the island lanes (islandDocPaths + laneA.go's dispatch) — the
+        // token'd URL now answers the island handoff (302 → wails.localhost,
+        // where Lane A serves the M11-embedded doc). The TOKEN ARM's
+        // representative page moves to /reports.html (a still-Lane D page);
+        // a second arm pins the dashboard's NEW ownership — the island
+        // redirect — so the M11 lane is asserted, not merely avoided.
+        resp, err := http.Get("http://" + lb.Addr() + "/" + lb.Token() + "/reports.html")
         if err != nil {
                 t.Fatal(err)
         }
@@ -191,8 +198,20 @@ func TestPathTokenServes(t *testing.T) {
         if resp.StatusCode != http.StatusOK {
                 t.Fatalf("token'd page status = %d, want 200", resp.StatusCode)
         }
-        if !strings.Contains(string(body), "dashboard.html") {
+        if !strings.Contains(string(body), "reports.html") {
                 t.Fatalf("the page body did not arrive: %.80s", body)
+        }
+        // The M11 island-lane ownership arm (the dashboard): the no-follow
+        // client must see the 302 whose Location is the island handoff.
+        cl := f1Client(t)
+        req, _ := http.NewRequest(http.MethodGet, "http://"+lb.Addr()+"/"+lb.Token()+"/dashboard.html", nil)
+        dresp, err := cl.Do(req)
+        if err != nil {
+                t.Fatal(err)
+        }
+        dresp.Body.Close()
+        if dresp.StatusCode != http.StatusFound || dresp.Header.Get("Location") != "http://wails.localhost/dashboard.html" {
+                t.Fatalf("token'd /dashboard.html → %d %q, want the M11 island handoff 302 → wails.localhost (the page left Lane D)", dresp.StatusCode, dresp.Header.Get("Location"))
         }
 }
 
@@ -202,8 +221,11 @@ func TestCookieTokenArmServes(t *testing.T) {
         lb, _, _ := newF1(t, plainPages(nil), nil)
         base := "http://" + lb.Addr()
 
+        // M11: /settings.html — the cookie arm's Lane D representative
+        // (the dashboard/projects pages left Lane D for the island lanes;
+        // the cookie arm is a Lane D subject, so a Lane D page carries it).
         cl := f1Client(t)
-        req, _ := http.NewRequest(http.MethodGet, base+"/dashboard.html", nil)
+        req, _ := http.NewRequest(http.MethodGet, base+"/settings.html", nil)
         req.AddCookie(&http.Cookie{Name: CookieName, Value: lb.Token()})
         resp, err := cl.Do(req)
         if err != nil {
@@ -357,6 +379,17 @@ func TestFivePagesThroughTheRealServer(t *testing.T) {
                         }
                         continue
                 }
+                if p == "/dashboard.html" {
+                        // M11 (the M9b embeds round): the dashboard left Lane D
+                        // for the ISLAND LANES — the token'd URL answers the island
+                        // handoff (302 → wails.localhost, where Lane A serves the
+                        // M11-embedded document). The ownership change is asserted,
+                        // not merely avoided (the decision-143 amendment class).
+                        if resp.StatusCode != http.StatusFound || resp.Header.Get("Location") != "http://wails.localhost/dashboard.html" {
+                                t.Fatalf("dashboard → %d %q, want the M11 island handoff 302 → wails.localhost", resp.StatusCode, resp.Header.Get("Location"))
+                        }
+                        continue
+                }
                 if resp.StatusCode != http.StatusOK {
                         t.Fatalf("page %s → %d, want 200", p, resp.StatusCode)
                 }
@@ -460,7 +493,13 @@ func TestLaneDHandoffFromAssetChain(t *testing.T) {
         base := "http://" + lb.Addr()
 
         // The asset-chain shape: a plain request (no mark) straight to the router.
-        req := httptest.NewRequest(http.MethodGet, "/dashboard.html", nil)
+        // M11 (the M9b embeds round): the handoff walk's representative page
+        // moves to /settings.html — /dashboard.html left the Lane D class for
+        // the island lanes (a token'd dashboard URL now answers the island
+        // handoff, not the upstream proxy), so a still-Lane D page carries
+        // the handoff subject (the decision-143 amendment class: assert the
+        // page class the subject owns).
+        req := httptest.NewRequest(http.MethodGet, "/settings.html", nil)
         req.Header.Set("Accept", "text/html,application/xhtml+xml")
         rec := httptest.NewRecorder()
         rt.ServeHTTP(rec, req)
@@ -469,8 +508,8 @@ func TestLaneDHandoffFromAssetChain(t *testing.T) {
                 t.Fatalf("asset-chain Lane D status = %d, want 302 (the F1 handoff)", rec.Code)
         }
         loc := rec.Header().Get("Location")
-        if !strings.HasPrefix(loc, base+"/") || !strings.HasSuffix(loc, "/dashboard.html") {
-                t.Fatalf("handoff Location = %q, want %s/<token>/dashboard.html", loc, base)
+        if !strings.HasPrefix(loc, base+"/") || !strings.HasSuffix(loc, "/settings.html") {
+                t.Fatalf("handoff Location = %q, want %s/<token>/settings.html", loc, base)
         }
         var cookie string
         for _, c := range rec.Result().Cookies() {
@@ -577,8 +616,13 @@ func TestSignInThroughLoopback(t *testing.T) {
 // 8. The 401 gate: an upstream 401 on a page navigation (Accept:
 // text/html) serves the sign-in card instead — through the real server.
 func TestUpstream401ServesCardThroughLoopback(t *testing.T) {
+        // M11 (the M9b embeds round): the gate's representative page moves to
+        // /reports.html — /dashboard.html left Lane D for the island lanes (the
+        // loopback never proxies it upstream anymore, so an upstream 401 keyed
+        // on the dashboard is unreachable by construction); a still-Lane D
+        // page carries the gate subject (the decision-143 amendment class).
         up := func(w http.ResponseWriter, r *http.Request) {
-                if r.URL.Path == "/dashboard.html" {
+                if r.URL.Path == "/reports.html" {
                         w.Header().Set("Content-Type", "text/html; charset=utf-8")
                         w.WriteHeader(http.StatusUnauthorized)
                         _, _ = w.Write([]byte("<!doctype html><html><body>denied</body></html>"))
@@ -589,7 +633,7 @@ func TestUpstream401ServesCardThroughLoopback(t *testing.T) {
         lb, _, _ := newF1(t, up, func(ctx context.Context, l, p string) (bool, string) { return true, "" })
         base := "http://" + lb.Addr() + "/" + lb.Token()
 
-        req, _ := http.NewRequest(http.MethodGet, base+"/dashboard.html", nil)
+        req, _ := http.NewRequest(http.MethodGet, base+"/reports.html", nil)
         req.Header.Set("Accept", "text/html,application/xhtml+xml")
         resp, err := http.DefaultClient.Do(req)
         if err != nil {
@@ -611,9 +655,13 @@ func TestUpstream401ServesCardThroughLoopback(t *testing.T) {
 // 9. The login-redirect gate: an upstream 3xx to /login.html on a page
 // navigation serves the card (the second shape of §6.4's trigger).
 func TestLoginRedirectServesCardThroughLoopback(t *testing.T) {
+        // M11 (the M9b embeds round): the representative page moves to
+        // /reports.html — /dashboard.html left Lane D for the island lanes
+        // (the loopback never proxies it upstream anymore); a still-Lane D
+        // page carries the redirect-gate subject (the 143-class amendment).
         up := func(w http.ResponseWriter, r *http.Request) {
-                if r.URL.Path == "/dashboard.html" {
-                        w.Header().Set("Location", "/login.html?next=/dashboard.html")
+                if r.URL.Path == "/reports.html" {
+                        w.Header().Set("Location", "/login.html?next=/reports.html")
                         w.WriteHeader(http.StatusFound)
                         return
                 }
@@ -622,7 +670,7 @@ func TestLoginRedirectServesCardThroughLoopback(t *testing.T) {
         lb, _, _ := newF1(t, up, nil)
         base := "http://" + lb.Addr() + "/" + lb.Token()
 
-        req, _ := http.NewRequest(http.MethodGet, base+"/dashboard.html", nil)
+        req, _ := http.NewRequest(http.MethodGet, base+"/reports.html", nil)
         req.Header.Set("Accept", "text/html,application/xhtml+xml")
         resp, err := f1Client(t).Do(req) // no-follow: we assert OUR card, not the upstream redirect
         if err != nil {

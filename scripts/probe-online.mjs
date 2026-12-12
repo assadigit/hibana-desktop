@@ -168,7 +168,12 @@ async function stageSignIn(ctx) {
   // Unauthenticated: the gateway serves the STATIC page fine, the page's own
   // boot guard fetches /api/auth/me → the real 401 → the bounce to
   // /login.html → the router serves the DESKTOP card.
-  await page.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
+  // M11 (the M9b embeds round): the dashboard/projects pages left the gateway
+  // class for the island lanes (loopback islandDocPaths + laneA.go) — this
+  // stage's host page moves to /reports.html (a still-gateway page; the
+  // boot-guard bounce + the card + the live login round-trip are page-class
+  // subjects, the decision-143 amendment class).
+  await page.goto(BASE + '/reports.html', { waitUntil: 'load' })
   await page.waitForSelector('#go', { timeout: 15000 }) // the card's submit button
   const cardTitle = await page.locator('h1', { hasText: 'Sign in to Hibana' }).count()
   check('probe-online:sign-in-card: the live 401 → boot-guard bounce → the card (unauthenticated navigation)',
@@ -192,122 +197,170 @@ async function stageSignIn(ctx) {
   console.log('[probe-online][diag] /__signin pre-flight from the card page: ' + JSON.stringify(pre))
   await page.click('#go')
   try {
-    await page.waitForSelector('#notebook', { timeout: 20000 }) // the authed dashboard's quick-notes widget
+    await page.waitForSelector('#report-body', { timeout: 20000 }) // the authed reports page's own mount
   } catch (e) {
     const errText = await page.locator('#err').textContent().catch(() => '?')
     throw new Error('the card login did not reach the authed page — #err=' + JSON.stringify(errText) + ' url=' + page.url())
   }
   check('probe-online:sign-in-card: the LIVE round-trip (login → reload → the authenticated page renders)',
-    page.url().includes('/dashboard.html') || page.url().includes('/app'),
+    page.url().includes('/reports.html'),
     `url=${page.url()}`)
 
-  // /app — the SERVER-side auth-gated route through the gateway (now with
-  // the live session): renders the dashboard content.
+  // /app — THE M11 OWNERSHIP CHANGE (the M9b embeds round): the web's own
+  // authenticated-shell route is now an ISLAND LANE (islandDocPaths carries
+  // /app; laneA.go serves the M11-embedded dashboard doc at it). The
+  // gateway-served /app render is GONE by the recorded decision; the arm's
+  // answer is the G2 pattern (the loopback's island handoff 302): the
+  // request must be answered with Location: http://wails.localhost/
+  // dashboard.html — the island origin, never the gateway proxy. (The authed
+  // /app RENDER — the island doc + the fragment — is the M11 dashboard
+  // probe's own /app arm; the S10 battery pins the handoff here.)
   const app = await ctx.newPage()
-  await app.goto(BASE + '/app', { waitUntil: 'load' })
-  await app.waitForSelector('#notebook', { timeout: 15000 })
-  check('probe-online:sign-in-card: the server-side-gated /app renders authenticated through the gateway',
-    app.url().includes('/app'), `url=${app.url()}`)
+  let appHandoff = null
+  try {
+    const [handoff] = await Promise.all([
+      app.waitForResponse((r) => (r.headers()['location'] || '').startsWith('http://wails.localhost/'), { timeout: 15000 }).catch(() => null),
+      app.goto(BASE + '/app', { waitUntil: 'load' }).catch(() => null),
+    ])
+    appHandoff = handoff
+  } catch {}
+  // The handoff preserves the ROUTE's own path (/app — the Lane A dispatch
+  // rewrites it onto the dashboard doc AT the asset server; the loopback's
+  // redirect keeps the original path).
+  check('probe-online:sign-in-card: the M11 island handoff at /app (the route left the gateway class — the 302 → wails.localhost/app)',
+    !!appHandoff && appHandoff.headers()['location'] === 'http://wails.localhost/app',
+    `Location=${appHandoff ? appHandoff.headers()['location'] : 'none'}`)
   await app.close()
   await page.close()
 }
 
 // 2. EVERY ONLINE PAGE: loads + its primary action.
 async function stagePages(ctx) {
-  // --- dashboard (§7 row 5) -------------------------------------------------
-  const dash = await ctx.newPage()
-  await dash.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
-  await dash.waitForSelector('#notebook', { timeout: 15000 })
-  await dash.waitForSelector('.dash-todo-quadrant[data-dash-quadrant]', { timeout: 15000 })
-  check('probe-online:dashboard: loads (widgets render from the real API)', true)
-  // Primary action (a WRITE): the quick-notes widget composes a note.
-  const noteCount = await dash.locator('#notebook .note-card-dash').count()
-  await dash.fill('#note-compose-box', 'S10 online probe quick note')
-  await dash.click('#notebook .qa-btn')
-  await dash.waitForFunction(
-    (n) => document.querySelectorAll('#notebook .note-card-dash').length > n,
-    noteCount, undefined, { timeout: 15000 })
-  check('probe-online:dashboard: the quick-notes widget writes through the gateway', true)
-  // Global search (a READ): the rail's command palette.
-  await dash.locator('[data-nav] [data-cmdk-open]').first().click()
-  await dash.waitForSelector('#cmdk-dialog[open]', { timeout: 8000 })
-  await dash.fill('#cmdk-input', 'Localnode')
-  await dash.waitForSelector('#cmdk-list li.cmdk-item', { timeout: 10000 })
-  const hits = await dash.locator('#cmdk-list li.cmdk-item').count()
-  check('probe-online:dashboard: global search returns the fixture data', hits >= 1, `hits=${hits}`)
-  await dash.keyboard.press('Escape')
-  // The rail (§7 row 29): the nav partial rendered through the gateway and a
-  // gateway rail link navigates inside the app. (The rail's ISLAND links are
-  // asserted present but not clicked — the island handoff target
-  // wails.localhost does not resolve on a Linux probe box by design.)
-  const islandRailLinks = await dash.locator('[data-nav] a[href^="/kanban"], [data-nav] a[href^="/board"], [data-nav] a[href^="/sprint"]').count()
+  // --- dashboard + projects (§7 rows 5 + 7) — THE M11 OWNERSHIP CHANGE ---
+  // The two pages left the GATEWAY class for the ISLAND lanes (the M9b embeds
+  // round: loopback islandDocPaths + laneA.go now serve the M11-embedded
+  // documents at /dashboard.html + /dashboard + /app and /projects.html +
+  // /projects). The gateway renders + the in-page writes are the M11 probes'
+  // own arms now (scripts/probe-dashboard.mjs + probe-projects.mjs — the
+  // fragment render online + offline, the #notebook write, the soft-delete);
+  // THIS battery's arms are the ownership assertions (the G2 pattern: the
+  // loopback's island-handoff 302), so the walk stays honest about what the
+  // gateway class still owns.
+  for (const [name, path, loc] of [
+    ['dashboard', '/dashboard.html', 'http://wails.localhost/dashboard.html'],
+    ['projects', '/projects.html', 'http://wails.localhost/projects.html'],
+  ]) {
+    const ip = await ctx.newPage()
+    let handoff = null
+    try {
+      const [resp] = await Promise.all([
+        ip.waitForResponse((r) => (r.headers()['location'] || '').startsWith('http://wails.localhost/'), { timeout: 15000 }).catch(() => null),
+        ip.goto(BASE + path, { waitUntil: 'load' }).catch(() => null),
+      ])
+      handoff = resp
+    } catch {}
+    check(`probe-online:${name}: THE M11 island handoff (the page left the gateway class — the 302 → wails.localhost)`,
+      !!handoff && handoff.headers()['location'] === loc,
+      `Location=${handoff ? handoff.headers()['location'] : 'none'}`)
+    await ip.close()
+  }
+
+  // The palette search (the rail chrome's command palette — a gateway-page
+  // surface, any web page carries it): moved to /reports.html (the M11 host
+  // swap; the search arm rides the chrome, page-agnostic).
+  const rp = await ctx.newPage()
+  await rp.goto(BASE + '/reports.html', { waitUntil: 'load' })
+  await rp.waitForSelector('#report-body', { timeout: 15000 })
+  await rp.locator('[data-nav] [data-cmdk-open]').first().click()
+  await rp.waitForSelector('#cmdk-dialog[open]', { timeout: 8000 })
+  await rp.fill('#cmdk-input', 'Localnode')
+  await rp.waitForSelector('#cmdk-list li.cmdk-item', { timeout: 10000 })
+  const hits = await rp.locator('#cmdk-list li.cmdk-item').count()
+  check('probe-online:dashboard: global search returns the fixture data (the palette — any web page’s chrome)', hits >= 1, `hits=${hits}`)
+  await rp.keyboard.press('Escape')
+  // The rail (§7 row 29): the nav partial rendered through the gateway and
+  // the gateway’s island handoff links exist (the G2 class).
+  const islandRailLinks = await rp.locator('[data-nav] a[href^="/kanban"], [data-nav] a[href^="/board"], [data-nav] a[href^="/sprint"]').count()
   check('probe-online:rail: the nav renders through the gateway + the island handoff links exist',
     islandRailLinks >= 1, `island links=${islandRailLinks}`)
-  // The rail's own visible gateway link: the brand (→ /dashboard.html). The
-  // rail's area links open secondary panels; the brand is the always-visible
-  // gateway navigation.
-  await dash.locator('[data-nav] a.rail-brand[href="/dashboard.html"]').first().click()
-  await dash.waitForSelector('#notebook', { timeout: 15000 })
-  check('probe-online:rail: a gateway rail link navigates inside the app', dash.url().includes('/dashboard.html'))
-  await shot(dash, 'dashboard')
-
-  // G2 (offline-1to1 Phase 0): the rail arm now CLICKS an island link. The
+  // G2 (offline-1to1 Phase 0) — the rail arm CLICKS an island link. The
   // wails.localhost handoff target does not resolve on a Linux probe box by
   // design (and a redirect-follow target is not route-interceptable there —
   // proven while building the arm), so the PROOF is the handoff's own 302:
   // the To-do rail link's navigation must be answered by the loopback with
   // Location: http://wails.localhost/to-do-list — the island origin, never
-  // the router's Lane D to the web page. The rail's To-do destination is a
-  // HARD page (nav.js's HARD_PAGES): the click is a REAL navigation, not a
-  // soft fetch. The failed follow-up to wails.localhost leaves the page on
-  // the browser's error screen — this arm is the dash page's last act.
-  const todoRail = dash.locator('[data-nav] a.rail-btn[href="/to-do-list"]')
+  // the router's Lane D to the web page. The click is a REAL navigation:
+  // the failed follow leaves the page on the browser's error screen — the
+  // host page's LAST act (M11: the host is the reports page).
+  const todoRail = rp.locator('[data-nav] a.rail-btn[href="/to-do-list"]')
   const todoRailCount = await todoRail.count()
   if (todoRailCount === 1) {
     const [handoff] = await Promise.all([
-      dash.waitForResponse((r) => (r.headers()['location'] || '').startsWith('http://wails.localhost/'), { timeout: 15000 }),
+      rp.waitForResponse((r) => (r.headers()['location'] || '').startsWith('http://wails.localhost/'), { timeout: 15000 }).catch(() => null),
       todoRail.click(),
-    ])
+    ]).catch(() => [null])
     check('probe-online:rail: the To-do rail link CLICKS through to the ISLAND origin (the loopback island handoff, online)',
-      handoff.headers()['location'] === 'http://wails.localhost/to-do-list', `Location=${handoff.headers()['location']}`)
+      !!handoff && handoff.headers()['location'] === 'http://wails.localhost/to-do-list', `Location=${handoff ? handoff.headers()['location'] : 'none'}`)
   } else {
     check('probe-online:rail: the To-do rail link present for the click arm', false, `rail links=${todoRailCount}`)
   }
-  await dash.close()
+  await rp.close()
 
-  // --- projects (§7 row 7) ---------------------------------------------------
-  const proj = await ctx.newPage()
-  await proj.goto(BASE + '/projects.html', { waitUntil: 'load' })
-  try {
-    // The default view renders the overview (the glance strip by status/type
-    // — the fixture project's status boxes carry its counts); the card views
-    // render on demand. The glance strip with data IS the load marker.
-    await proj.waitForSelector('#project-list .pglance-box', { timeout: 15000 })
-    const glanceCounts = await proj.evaluate(() => {
-      const boxes = [...document.querySelectorAll('#project-list .pglance-box')]
-      const withData = boxes.filter((b) => !b.classList.contains('is-empty')).length
-      return { total: boxes.length, withData }
+  // The rail’s own visible gateway link: the brand (→ /dashboard.html) —
+  // the M11 class: the brand link now points at an ISLAND lane; the click’s
+  // answer is the handoff 302 (the G2 pattern), never the gateway proxy. Its
+  // OWN page (the click's navigation lands on the unresolvable island
+  // origin's error screen — the page's last act).
+  const rb = await ctx.newPage()
+  await rb.goto(BASE + '/reports.html', { waitUntil: 'load' })
+  await rb.waitForSelector('#report-body', { timeout: 15000 })
+  const brandHandoff = await Promise.all([
+    rb.waitForResponse((r) => (r.headers()['location'] || '').startsWith('http://wails.localhost/'), { timeout: 15000 }).catch(() => null),
+    rb.locator('[data-nav] a.rail-brand[href="/dashboard.html"]').first().click(),
+  ]).then(([r]) => r).catch(() => null)
+  check('probe-online:rail: the brand link hands back to the ISLAND dashboard (the M11 ownership — the 302, never the proxy)',
+    !!brandHandoff && brandHandoff.headers()['location'] === 'http://wails.localhost/dashboard.html',
+    `Location=${brandHandoff ? brandHandoff.headers()['location'] : 'none'}`)
+  await rb.close()
+
+  // --- projects (§7 row 7) — THE M11 OWNERSHIP CHANGE ---------------------
+  // The page left the gateway class for the island lanes (the M9b embeds
+  // round): the LOAD + the list arms are the M11 projects probe's own now
+  // (scripts/probe-projects.mjs — the five views' family + the tags chips +
+  // the offline soft-delete), and THIS battery's ownership arm is above (the
+  // island-handoff 302). The CREATE-WRITE the old section drove through the
+  // page dialog is kept honestly through the page-class it still belongs to:
+  // the same POST /api/projects the dialog rides, driven from a gateway
+  // page's own context (the reports host above) + the landing project.html
+  // (a still-gateway page) rendering the created project.
+  const rc = await ctx.newPage()
+  await rc.goto(BASE + '/reports.html', { waitUntil: 'load' })
+  await rc.waitForSelector('#report-body', { timeout: 15000 })
+  const created = await rc.evaluate(async () => {
+    const r = await fetch('/api/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: 'LN S10 probe project', description: 'the S10 gateway create write', status: 'developing' }),
     })
-    if (glanceCounts.withData < 1) throw new Error('the glance strip rendered but no status box carries data: ' + JSON.stringify(glanceCounts))
-  } catch (e) {
-    const dump = await proj.evaluate(() => ({
-      listLen: (document.querySelector('#project-list')?.innerHTML || '').length,
-      listHead: (document.querySelector('#project-list')?.innerHTML || '').slice(0, 300),
-      loading: document.querySelectorAll('#list-loading, .hibana-loading-row').length,
-    })).catch(() => null)
-    throw new Error('the projects list never rendered: ' + JSON.stringify(dump))
+    const b = await r.json().catch(() => ({}))
+    return { status: r.status, id: b.id } // the create's own shape: { ok, id }
+  })
+  check('probe-online:projects: the create write lands through the gateway (POST /api/projects from a real page context)',
+    created.status === 201 && !!(created.id), JSON.stringify(created))
+  const proj = await ctx.newPage()
+  let s10ProjectUrl = ''
+  if (created.id) {
+    await proj.goto(BASE + '/project.html?id=' + created.id, { waitUntil: 'load' })
+    await proj.waitForSelector('#pd-title', { timeout: 15000 })
+    const t = (await proj.locator('#pd-title').textContent() || '').trim()
+    check('probe-online:projects: the created project renders on its detail page (the write + the navigation)',
+      t.includes('LN S10 probe project'), `title=${t}`)
+    s10ProjectUrl = proj.url()
+  } else {
+    check('probe-online:projects: the created project renders on its detail page', false, 'no created id')
   }
-  check('probe-online:projects: loads (the fixture data renders — the overview glance carries its counts)', true)
-  // Primary action (a WRITE): create a project through the real dialog.
-  await proj.locator('[data-projectquickadd]').first().click()
-  await proj.waitForSelector('#projectadd-dialog[open]', { timeout: 8000 })
-  await proj.fill('#pa-title', 'LN S10 probe project')
-  await proj.click('#pa-save')
-  await proj.waitForURL(/project\.html\?id=/, { timeout: 15000 })
-  check('probe-online:projects: create lands on the new project page (the write + the navigation)',
-    proj.url().includes('project.html?id='))
-  const s10ProjectUrl = proj.url()
   await proj.close()
+  await rc.close()
 
   // --- project detail (§7 row 8) — the fixture Kanban project ----------------
   const pd = await ctx.newPage()
@@ -506,9 +559,12 @@ async function stagePages(ctx) {
   await nf.close()
 
   // --- the i18n/serve-time stamping (§7 row 28, the EN half) --------------------
+  // M11: the host page moved to /reports.html (the dashboard left the
+  // gateway class for the island lanes; the serve-time stamping is a
+  // page-class subject).
   const i18 = await ctx.newPage()
-  await i18.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
-  await i18.waitForSelector('#notebook', { timeout: 15000 })
+  await i18.goto(BASE + '/reports.html', { waitUntil: 'load' })
+  await i18.waitForSelector('#report-body', { timeout: 15000 })
   const stamped = await i18.evaluate(() => ({
     lang: document.documentElement.getAttribute('lang'),
     dir: document.documentElement.getAttribute('dir'),
@@ -673,9 +729,11 @@ async function stageSettings(ctx) {
 
 // 4. THE SECURITY LIST (§14.6 + the S09 surfaces) ON REAL PAGES.
 async function stageSecurity(ctx) {
+  // M11: the parked host page moved to /reports.html (the dashboard left the
+  // gateway class; the security arms are page-context subjects).
   const p = await ctx.newPage()
-  await p.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
-  await p.waitForSelector('#notebook', { timeout: 15000 })
+  await p.goto(BASE + '/reports.html', { waitUntil: 'load' })
+  await p.waitForSelector('#report-body', { timeout: 15000 })
 
   // The blocklist: the admin console page + its API family + the encoded variant.
   const adm = await ctx.newPage()
@@ -897,10 +955,19 @@ async function stageAuthPages(ctx) {
   // Go-side, stripped from the web view per the F1 chain) → HX-Redirect /app
   // → the authed dashboard renders as the seeded user.
   await cf.fill('#code-input', code)
-  await cf.locator('form[hx-post="/api/auth/verify"] button[type="submit"]').first().click()
-  await cf.waitForSelector('#notebook', { timeout: 20000 })
-  check('probe-online:confirm: the FULL verify round-trip (the code consumed → the session captured Go-side → /app renders authed)',
-    cf.url().includes('/app'), `url=${cf.url()}`)
+  // M11: /app left the gateway class for the island lanes — the verify
+  // response's HX-Redirect /app + the session row are the honest landing
+  // asserts now (the /app authed RENDER is the M11 dashboard probe's own
+  // /app arm; the browser's follow of the redirect hits the island handoff,
+  // unresolvable in the harness by design).
+  let hxRedirect = ''
+  try {
+    const vr = await cf.waitForResponse((r) => r.url().includes('/api/auth/verify') && !!r.headers()['hx-redirect'], { timeout: 20000 })
+    hxRedirect = vr.headers()['hx-redirect'] || ''
+  } catch {}
+  const sessRows = await dbRun((db) => db.prepare('SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?').get('s10-' + userTag)).catch(() => null)
+  check('probe-online:confirm: the FULL verify round-trip (the code consumed → the HX-Redirect /app + the session captured Go-side)',
+    hxRedirect === '/app' && !!sessRows && sessRows.n >= 1, `hx-redirect=${hxRedirect} sessions=${sessRows ? sessRows.n : '?'}`)
   await shot(cf, 'confirm-success')
   await cf.close()
 }
@@ -908,10 +975,11 @@ async function stageAuthPages(ctx) {
 // 6. THE OFFLINE PACKAGE: the banner on a loaded page, then every page's
 //    offline state (the upstream killed through the control route).
 async function stageOffline(ctx) {
-  // Park a live dashboard first.
+  // Park a live gateway page first (M11: the dashboard left the gateway
+  // class for the island lanes; the banner is a loaded-page subject).
   const p = await ctx.newPage()
-  await p.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
-  await p.waitForSelector('#notebook', { timeout: 15000 })
+  await p.goto(BASE + '/reports.html', { waitUntil: 'load' })
+  await p.waitForSelector('#report-body', { timeout: 15000 })
   await ctl('kill')
   await sleep(400)
   // The in-page banner: the page's own fetch answers the 503 desktop_offline
@@ -952,8 +1020,10 @@ async function stageOffline(ctx) {
 
   // Every online row + the 404: with the upstream dead, each navigation
   // serves the bundled offline page (never a browser error page).
+  // M11: the dashboard + projects rows LEFT the walk — the two pages are
+  // island lanes now (their loopback answer is the island-handoff 302, never
+  // the offline page; the M11 probes own their offline stories).
   const paths = [
-    ['dashboard', '/dashboard.html'], ['projects', '/projects.html'],
     ['project', '/project.html?id=' + state.ids.kanbanProjectId],
     ['canvas', '/canvas.html'], ['whiteboard', '/whiteboard.html'], ['gallery', '/gallery.html'],
     ['reports', '/reports.html'], ['notifications', '/notifications.html'],
@@ -1007,16 +1077,17 @@ async function stageDeadSession(ctx) {
   if (left && left.n) {
     throw new Error("stageDeadSession: the sessions table never stayed empty (a keep-alive keeps recreating rows — the belt's own honest escape)")
   }
-  // /app — the server-side-gated route: the upstream 302 → /login.html → the
-  // router's gate serves the CARD (the gateWriter shape). The navigation is
-  // CACHE-BUSTED (the S11/S13 flake class, RECON §13.1's stale-cache family:
-  // a plain /app goto can answer from the browser cache STILL AUTHED, so the
-  // redirect never fires and the card never renders) and carries ONE retry
-  // belt — the S11 row's prescribed close.
+  // The server-side-gated route's MID-SESSION-401 story (M11: /app left the
+  // gateway class for the island lanes — the host page is a still-gateway
+  // page; the cache-busted navigation + the card + the re-sign-in are the
+  // stage's subjects): the upstream 302 → /login.html → the router's gate
+  // serves the CARD (the gateWriter shape). The navigation is CACHE-BUSTED
+  // (the S11/S13 flake class, RECON §13.1's stale-cache family) and carries
+  // ONE retry belt — the S11 row's prescribed close.
   const p = await ctx.newPage()
   let onCardReady = false
   for (let attempt = 0; attempt < 2 && !onCardReady; attempt++) {
-    await p.goto(BASE + '/app?_dead=' + Date.now() + '-' + attempt, { waitUntil: 'load' })
+    await p.goto(BASE + '/reports.html?_dead=' + Date.now() + '-' + attempt, { waitUntil: 'load' })
     try {
       await p.waitForSelector('#go', { timeout: 20000 })
       onCardReady = true
@@ -1027,13 +1098,15 @@ async function stageDeadSession(ctx) {
   const onCard = (await p.locator('h1', { hasText: 'Sign in to Hibana' }).count()) === 1
   check('probe-online:sign-in-card: the LIVE mid-session 401 (dead cookie → the server redirect → the card)',
     onCard, `url=${p.url()}`)
-  // Re-sign-in through the card → the reload renders /app authenticated.
+  // Re-sign-in through the card → the reload renders the host page
+  // authenticated (M11: the /app landing is the island lane now — the
+  // reports host carries the landing assert).
   await p.fill('#login', state.user)
   await p.fill('#password', state.password)
   await p.click('#go')
-  await p.waitForSelector('#notebook', { timeout: 20000 })
+  await p.waitForSelector('#report-body', { timeout: 20000 })
   check('probe-online:sign-in-card: the re-sign-in round-trip (card → login → the page renders authenticated)',
-    p.url().includes('/app') || p.url().includes('/dashboard.html'), `url=${p.url()}`)
+    p.url().includes('/reports.html'), `url=${p.url()}`)
   await p.close()
 }
 
