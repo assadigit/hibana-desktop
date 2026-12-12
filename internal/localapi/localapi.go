@@ -142,6 +142,9 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	if h, ok := reg.lookupRail(r, path); ok {
 		return h, true // M9: the rail read model (the chrome restoration's nav.js consumer)
 	}
+	if h, ok := reg.lookupClients(r, path); ok {
+		return h, true // M14: the client-work family's read (the JSON arm + the bundled page's fragment)
+	}
 	return reg.lookupRest(r, path)
 }
 
