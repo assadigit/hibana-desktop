@@ -323,8 +323,29 @@ import { fileURLToPath } from 'node:url'
 // palette <script> tags (?v=19 → ?v=20) + the sealed-pin metadata. Everything else
 // byte-identical. NO seam involved (the palette rides verbatim; the guard is the
 // web's own fix, the shared-feature law's second closed cycle).
-const PIN_REF = 'dae2fc6'
-const PIN_PACKAGE_VERSION = '0.4.1.71'
+// M12 (the Tier-3 clients round's S05-class stamping re-pin — the shared-feature
+// law's third closed cycle, RECON §44): the pin moved to ec1df37d (web v0.4.1.72 —
+// the clients family's stamping half, the schema change under Ali's written
+// approval: migration 0007 [tasks+payments updated_at, additive + nullable, the
+// 0061 COALESCE backfills, the rule-9 indexes — the ORIGINAL 0007 gap filled
+// deliberately, re-uniting the family with its 0006 birth migration in the
+// file-order walk] + module.ts's S05 seams [every visible mutation stamps; the
+// two hard-DELETEs write their tombstones same-tx, pre-read-gated, the {ok:true}
+// contract kept] + the sixth sync scope 'clients' appended LAST [two delta
+// collections with explicit allow-lists; every pre-M12 desktop's explicit
+// five-scope pulls + cursors stay valid verbatim]). A SRC-ONLY round — the
+// S288 belt class: ZERO public JS/CSS/HTML bytes changed, so every one of the
+// 100 island product files stays byte-identical; the island byte-delta is the
+// sealed-pin metadata ALONE (web-ref.json + desktop-settings.js's version
+// line). The pin moves so the CI lanes boot the source AT THE PIN (the belt's
+// own reason). THE DESKTOP CONSUMES NOTHING YET: the mirror v9 + the
+// pull-scope extension is the next session (decision 138's ladder, RECON
+// §39.2); the engine's forward-compat re-verified this round
+// (delta_tombstones.go's default arm ignores the new task/payment entities —
+// the backlog_doc test pin's class; the five SyncScopes never request
+// 'clients'; dao_delta's unknown-keys law).
+const PIN_REF = 'ec1df37d'
+const PIN_PACKAGE_VERSION = '0.4.1.72'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 

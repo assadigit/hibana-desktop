@@ -1,3 +1,89 @@
+# Worklog M12 — THE TIER-3 CLIENTS ROUND PART 1: the S05-class stamping round (v0.1.89)
+Session M12 (2026-12-12) — the Tier-3 clients round opened per decision 138's
+recorded three-session ladder (RECON §39.2; RECON §44 is this round's own
+record). Two sessions carried it: the first built the whole source half —
+migration 0007 + module.ts's S05 seams + the sixth `clients` scope + the
+23-test both-adapter battery — committed it (hibana-source `ec1df37d`,
+package.json already 0.4.1.72) and wrote the worklog entry, then died at the
+migration gate holding the A/B/C ask; the continuation session (a fresh
+sandbox — the §16A-A re-provision again: the Go SDK 1.27.5 stdlib-verified,
+bun, the Playwright chromium re-downloaded [the v1248 build mismatch re-hit,
+the S276 class]) opened with Ali's answer ("A — Approve the full round now"),
+re-ran the source ladder green, executed the 0074 ritual, live-verified both
+workers, and landed this desktop ride.
+
+## What was built
+
+1. THE SOURCE HALF (hibana-source @ ec1df37d/v0.4.1.72, under its own
+   protocol — RECON §44.2): migration 0007 (the ORIGINAL 0007 gap filled
+   deliberately, Ali's written approval per the source repo's rule 4) + the
+   S05 seams + the sixth scope + the battery; the 0074 deploy (bookmarks
+   dev `0000193b…` + prod `0000327e…` at schema 75 → both D1s schema 76 →
+   CI 48999537374 + CD 49000757326 green → the release lane cut v0.4.1.72);
+   the live real-call verify 19/19 on BOTH workers (zero residue; the owner
+   test account answers 401 invalid_credentials — the recorded rotation
+   class, the S06 finding verbatim).
+2. THE RE-PIN (the S288 src-only-belt class — RECON §44.3):
+   PIN_REF/PIN_PACKAGE_VERSION → ec1df37d/0.4.1.72 + the desktop.yml
+   WEB_REF/WEB_VERSION/SYNC_REF twins (the first SYNC_REF move since S19
+   where the wire genuinely changed — the deliberate-move note recorded) +
+   the regenerated sealed pin. The island byte-delta is the sealed-pin
+   metadata ALONE (web-ref.json + desktop-settings.js's version line +
+   island.checksums.json's metadata) — every one of the 100 product
+   checksums unmoved.
+3. THE FORWARD-COMP RE-VERIFICATION (RECON §44.4): the engine's arms
+   re-read + re-run (delta_tombstones' default ignored arm — the new
+   task/payment kinds fall through, the backlog_doc pin's class, re-executed
+   green; pull.go's five SyncScopes — `clients` never requested; dao_delta's
+   unknown-keys law) + the live proof: the S10 probe ×2 + THE S18 AIRPLANE
+   E2E at the NEW SYNC_REF generation (the first airplane E2E ever run at a
+   genuinely-changed contract — green on the first ride).
+4. THE RECORDS: RECON §44 + decision 149 + the PROGRESS header/row + this
+   entry + SYNC.md's M12 note + PARITY's M12 note + the M13 prompt.
+
+## What happened
+
+1. The health check (§16A A): the fresh sandbox re-provisioned; the desktop
+   tree clean at 2b80b66; the pre-pin island gate OK (100 @ dae2fc6).
+2. The source half executed: the full ladder re-run (verify 138 files /
+   1405 tests + all eight gates) → the bookmarks → the both-D1 apply + the
+   read-only verify GREEN → the push (CI/CD green) → the live verifies ×2 →
+   the records pushed (`1ecdcb9c`: Changelogs row 290 + the §1 rotation +
+   worklog M12) → the zip ritual (hibana.0.4.1.72.zip to the owner's
+   download folder).
+3. The desktop ride: the re-pin + the twins + the batteries + this records
+   commit; the paired release through the merge law at the observed-green
+   gate (C4) — the confirmation lands in this round's tail record.
+
+## Verification
+
+- The island gates: --check OK ×2 (the pre-pin 100 @ dae2fc6 + the post-pin
+  100 @ ec1df37d/v0.4.1.72).
+- The S10 online probe ×2 against the source at the new pin: 77/77 ALL GREEN
+  both, 0 '--- SKIP:' lines both (the decision-108 law).
+- The S18 airplane E2E at the new SYNC_REF generation: ALL GREEN (123s,
+  0 SKIP).
+- go vet ./... (linux) + GOOS=windows go vet ./...: PASS. go test -race
+  ./...: 16/16 + root GREEN (+ fresh -count=1: internal/sync + 
+  internal/store). gofmt: the 34 legacy files (no Go file touched).
+- The secrets scan: PASS (both scopes).
+- The live workers: health {ok:true, schema_version:"76"} both; the 19/19
+  real-call battery both; zero residue on both DBs.
+
+## Credentials used, not stored.
+
+## Status
+
+M12 DONE — every exit check green: the migration approved + applied +
+deployed (the real-call verifies recorded on both workers); the desktop
+re-pin landed with the island gate green at the new pin + the standing
+batteries re-run; the PARITY rows updated at pin time (the M12 note — no row
+moved, the counts unchanged); the paired release cut through the merge law;
+the records refreshed (RECON §44 + PROGRESS + this worklog + SYNC + the
+prompt → M13: the desktop mirror v9 + the pull-scope extension, rung 2 of
+the ladder). M13 is next.
+
+
 ## The M11 tail — the v0.1.88 release CONFIRMED (2026-12-12)
 The release record: the merge law fired at the observed-green gate (the records
 head 662b484's own five-lane run 48973431937 ALL GREEN observed first) — the

@@ -26,18 +26,23 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: dae2fc6         # the island pin (must match scripts/sync-island.mjs) — the S290 palette Alt-guard re-pin (web v0.4.1.71: the Ctrl+K arm never fires on Alt-held combos — the S28 probe's CI-red find fixed web-first; the island byte-delta = command-palette.js [the one-token guard, verbatim] + the nine pages' ?v=20 tags + the sealed-pin metadata)
-  WEB_VERSION: "0.4.1.71"   # the pin's package version (Release notes carry BOTH)
+  WEB_REF: ec1df37d        # the island pin (must match scripts/sync-island.mjs) — the M12 clients-stamping re-pin (web v0.4.1.72: migration 0007 + the S05 seams + the sixth 'clients' scope, the schema change under Ali's written approval — SERVER-ONLY, zero public bytes; the island byte-delta = the sealed-pin metadata alone, the S288 belt class)
+  WEB_VERSION: "0.4.1.72"   # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
-  # first time — the two pins have coincided since, incl. the S290 palette
-  # re-pin: the sync contract at this ref is the SAME wire (a public-js-only
-  # keyboard guard, no endpoint/scopes/shape change) — the scenarios +
-  # differential batteries proven on the 102b6c66 generation hold verbatim).
+  # first time; the two pins have coincided since. M12 is the first move since
+  # S19 where the moved ref genuinely CHANGES the sync contract's wire: the
+  # sixth scope 'clients' + the task/payment tombstone kinds + the stamps are
+  # live server-side. The scenarios + differential batteries still hold
+  # verbatim at the new pin because the pre-M12 desktop consumes none of it:
+  # the five SyncScopes never request 'clients', delta_tombstones' default
+  # arm ignores the new entities, dao_delta ignores unknown keys — the
+  # forward-compat re-verified in RECON §44; the batteries re-run at this
+  # pin this round).
   # The sync lanes keep their own SYNC_REF name + ritual so a future island
   # re-pin that outpaces the sync contract's verified generation stays a
   # DELIBERATE move, never a silent drift.
-  SYNC_REF: dae2fc6
+  SYNC_REF: ec1df37d
 
 jobs:
   build:
