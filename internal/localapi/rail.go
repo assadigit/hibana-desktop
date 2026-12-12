@@ -16,14 +16,12 @@ package localapi
 //   notes        — the vault note cards (40 newest)
 //   todos        — the sadhana tasks (60, open first, dated first)
 //   todoNames    — the quadrant names + accent colors
-//   tasks        — THE DEGRADED LIST: the CLIENT-tasks table (the `tasks`
-//                  family) is NOT mirrored (the §39.2/decision-135 fact — the
-//                  Coming-up list needs the Tier-3 clients round's mirror
-//                  v9). The honest local answer is the EMPTY list, exactly
-//                  the solvedThisWeek/hurdles degradation class (RECON
-//                  §38.1): never an error, never a fabrication. The battery
-//                  pins the parity on a fixture that seeds NO client tasks,
-//                  so both sides answer [].
+//   tasks        — M14 (decision 135's close): the Coming-up list reads
+//                  the mirror v9's tasks table now (rail.ts:126-133 — the
+//                  CLIENT-scoped JOIN, the [today, today+14] window in the
+//                  USER's timezone, 15 rows, due_date ASC). The M7-era
+//                  degraded empty (the solvedThisWeek/hurdles class, RECON
+//                  §38.1) is closed; the battery's arm flipped with it.
 //   projectTasks — each live project's progress-BOX dev tasks
 //   todoOrder    — the user's quadrant order, parsed (the ONE users-row
 //                  value the mirror carries — the sync_state_markers row,
@@ -340,13 +338,57 @@ func (reg *Registry) serveRailJSON(w http.ResponseWriter, r *http.Request) {
 	}
 	b.WriteString(`]`)
 
-	// tasks (rail.ts:124-141) — THE DEGRADED LIST: the `tasks` table (the
-	// CLIENT-tasks family) is NOT mirrored (§39.2/decision 135 — the Coming-up
-	// list needs the Tier-3 clients round's mirror v9). The honest local
-	// answer is the empty list — never an error, never a fabrication. The
-	// window's today/in14 bounds are the server's own; the local arm has no
-	// rows to bound.
-	b.WriteString(`,"tasks":[]`)
+	// tasks (rail.ts:126-133) — the Coming-up list over the mirror v9's
+	// tasks table (decision 135's close). The window's day bounds are the
+	// USER's timezone (todayIn — the me-cache's tz, the sadhanaCtx pattern;
+	// the M7-era arm had no rows to bound, so the ctx never loaded).
+	b.WriteString(`,"tasks":[`)
+	{
+		bctx, okCtx := reg.loadSadhanaCtx(ctx)
+		if !okCtx {
+			http.Error(w, "localapi: rail tasks ctx", http.StatusInternalServerError)
+			return
+		}
+		rows, terr := db.QueryContext(ctx,
+			`SELECT t.id, t.title, t.due_date, t.project_id FROM tasks t
+			 JOIN projects p ON p.id = t.project_id
+			 WHERE p.user_id = ? AND p.deleted_at IS NULL AND p.type = 'client'
+			   AND t.due_date IS NOT NULL AND t.due_date >= ? AND t.due_date <= ?
+			 ORDER BY t.due_date ASC LIMIT 15`, user, bctx.today, addIsoDays(bctx.today, 14))
+		if terr != nil {
+			http.Error(w, "localapi: rail tasks", http.StatusInternalServerError)
+			return
+		}
+		firstTask := true
+		for rows.Next() {
+			var id, title, due, projectID string
+			if err := rows.Scan(&id, &title, &due, &projectID); err != nil {
+				rows.Close()
+				http.Error(w, "localapi: rail tasks scan", http.StatusInternalServerError)
+				return
+			}
+			if !firstTask {
+				b.WriteString(",")
+			}
+			firstTask = false
+			b.WriteString(`{"id":`)
+			b.WriteString(jsonStr(id))
+			b.WriteString(`,"title":`)
+			b.WriteString(jsonStr(title))
+			b.WriteString(`,"due_date":`)
+			b.WriteString(jsonStr(due))
+			b.WriteString(`,"project_id":`)
+			b.WriteString(jsonStr(projectID))
+			b.WriteString(`}`)
+		}
+		if err := rows.Err(); err != nil {
+			rows.Close()
+			http.Error(w, "localapi: rail tasks walk", http.StatusInternalServerError)
+			return
+		}
+		rows.Close()
+	}
+	b.WriteString(`]`)
 
 	// projectTasks (rail.ts:143-159): each live project's progress-BOX dev
 	// tasks, priority-first like the board. NO LIMIT (the S188 uncap).
