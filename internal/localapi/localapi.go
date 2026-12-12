@@ -77,6 +77,13 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 			return h, true
 		}
 	}
+	// M14 (decision 133): the notifications FRAGMENT arm owns BEFORE the
+	// chrome lane — the page's own body renders from the mirror (the
+	// overdue-tasks arm's family is mirrored since rung 2); a decline falls
+	// through to the chrome cache's last-known JSON exactly as before.
+	if h, ok := reg.lookupNotifFragment(r); ok {
+		return h, true
+	}
 	if h, ok := reg.lookupChrome(r, chromeNames[path]); ok && isChromePath(path) && r.Method == http.MethodGet {
 		return h, true
 	}
