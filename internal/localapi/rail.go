@@ -50,11 +50,17 @@ func railJSON(w http.ResponseWriter, body string) {
 }
 
 // lookupRail owns the rail family's read on a warm mirror (the M7 tier's
-// lookupCalendar shape — the route has no htmx arm).
+// lookupCalendar shape — the route has no htmx arm). M14: the Coming-up
+// window needs the me-cache's tz (todayIn) — the gate matches the fragment
+// arms' (a warm mirror without the me-cache declines to Lane C; the real
+// app's login round captures the trio, so warm-in-practice implies it).
 func (reg *Registry) lookupRail(r *http.Request, path string) (http.Handler, bool) {
 	if path == "/api/rail" && r.Method == http.MethodGet {
 		if !reg.store.MirrorWarm(r.Context()) {
 			return nil, false // G8 cold passthrough
+		}
+		if _, ok, err := reg.store.GetChrome(r.Context(), "me"); err != nil || !ok {
+			return nil, false // the tz window needs the me cache — Lane C answers
 		}
 		return http.HandlerFunc(reg.serveRailJSON), true
 	}
@@ -67,6 +73,11 @@ func (reg *Registry) serveRailJSON(w http.ResponseWriter, r *http.Request) {
 	user, ok, err := reg.store.MirrorUserID(ctx)
 	if err != nil || !ok {
 		notFound(w)
+		return
+	}
+	bctx, okCtx := reg.loadSadhanaCtx(ctx)
+	if !okCtx {
+		notFound(w) // the gated path always carries the me-cache — the belt
 		return
 	}
 	db := reg.store.DB()
@@ -344,11 +355,6 @@ func (reg *Registry) serveRailJSON(w http.ResponseWriter, r *http.Request) {
 	// the M7-era arm had no rows to bound, so the ctx never loaded).
 	b.WriteString(`,"tasks":[`)
 	{
-		bctx, okCtx := reg.loadSadhanaCtx(ctx)
-		if !okCtx {
-			http.Error(w, "localapi: rail tasks ctx", http.StatusInternalServerError)
-			return
-		}
 		rows, terr := db.QueryContext(ctx,
 			`SELECT t.id, t.title, t.due_date, t.project_id FROM tasks t
 			 JOIN projects p ON p.id = t.project_id

@@ -23,6 +23,13 @@ func TestM9RailServeQuick(t *testing.T) {
 	if err := s.MarkPulled(ctx); err != nil {
 		t.Fatal(err)
 	}
+	// M14: the rail's Coming-up window needs the me-cache's tz — the gate
+	// matches the fragment arms' (the real app's login round captures the
+	// trio, so a warm mirror carries it; the quick test seeds the same
+	// state the boot produces).
+	if err := s.PutChrome(ctx, "me", "application/json", "", `{"user":{"id":"u-rail","language_pref":"en","timezone":"UTC"}}`); err != nil {
+		t.Fatal(err)
+	}
 	reg := New(s)
 	req := httptest.NewRequest(http.MethodGet, "/api/rail", nil)
 	rec := httptest.NewRecorder()

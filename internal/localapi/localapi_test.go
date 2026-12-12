@@ -776,11 +776,14 @@ func TestM7RegistryGates(t *testing.T) {
 		t.Error("warm: the dashboard htmx fragment arm must stay Lane C (the S15 law, decision 134)")
 	}
 	// M9 (the chrome restoration): /api/rail is OWNED warm — nav.js's rail panel
-	// (the restored chrome's consumer) reads the eight mirrored lists through
-	// this arm; decision 135's other half (the Coming-up client-tasks list) stays
-	// degraded until the Tier-3 clients round.
+	// (the restored chrome's consumer) reads the nine lists through this arm;
+	// M14 (decision 135's close): the Coming-up client-tasks list rides the
+	// mirror v9 + the me-cache's tz window (the gate's own me condition —
+	// the fragment arms' pattern; the login round captures the trio in the
+	// real app, and the warm fixture below seeds the same state).
+	s.PutChrome(ctx, "me", "application/json", "", `{"user":{"id":"u-1","language_pref":"en","timezone":"UTC"}}`)
 	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/rail", nil)); !ok {
-		t.Error("warm: GET /api/rail must be owned (M9 — the rail read model; the chrome restoration)")
+		t.Error("warm: GET /api/rail must be owned (M9 + M14 — the rail read model; the chrome restoration)")
 	}
 	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/export/calendar.ics", nil)); ok {
 		t.Error("warm: the ICS arm without a wired base URL must decline (the honest pass-through)")
