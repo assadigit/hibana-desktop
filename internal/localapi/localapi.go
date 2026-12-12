@@ -112,6 +112,9 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
         if h, ok := reg.lookupVaultWrites(r, path); ok {
                 return h, true // the S23 vault writes (the note/folder lifecycle + the imports)
         }
+	if h, ok := reg.lookupProjectsFragment(r); ok {
+		return h, true // M9b: the projects page's own fragment arm (the five views + the glance rail + the stale view)
+	}
         if h, ok := reg.lookupSparks(r, path); ok {
                 return h, true // the S24 ideas reads (the spark shelf fragment + folders + dup-check + the spark detail)
         }

@@ -203,6 +203,31 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
         seed(http.MethodPost, "/api/sadhana/tasks", []byte(`{"quadrant":3,"title":"M11 Diff Todo B","due_date":"`+time.Now().UTC().AddDate(0, 0, 5).Format("2006-01-02")+`"}`))
         seed(http.MethodPost, "/api/notes", []byte(`{"kind":"note","content":"M11 Diff sticky","color":"pink"}`))
 
+        // The honest fixture arm (the M7 precedent): the localnode seeds ONE
+        // backlog doc on the Kanban fixture project — the signals' backlog arm
+        // would render live-only (the table is unmirrored — the M9b decision's
+        // recorded decline). Delete the sacrificial row through the REAL API so
+        // both sides answer the same backlog zeros; the degradation for accounts
+        // WITH backlog rows is the recorded truth, never fabricated, never a
+        // weakened arm.
+        {
+                list, lerr := client.RequestFresh(ctx, http.MethodGet, "/api/projects/"+st.Ids.KanbanProjectID+"/backlog", nil)
+                if lerr == nil && list.Status == 200 {
+                        var docs struct {
+                                Docs []struct {
+                                        ID string `json:"id"`
+                                } `json:"docs"`
+                        }
+                        if err := json.Unmarshal(list.Body, &docs); err == nil {
+                                for _, d := range docs.Docs {
+                                        if resp, derr := client.RequestFresh(ctx, http.MethodDelete, "/api/backlog/docs/"+d.ID, nil); derr != nil || resp.Status >= 300 {
+                                                t.Logf("backlog doc delete %s: %v (kept — the arm rides the real zeros anyway)", d.ID, derr)
+                                        }
+                                }
+                        }
+                }
+        }
+
         // re-pull the live truth (the seeds above must be IN the mirror).
         engine := hibanasync.New(client, mirror)
         engine.SetRelogin(func(ctx context.Context) error {
@@ -245,6 +270,7 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
                         t.Errorf("projects fragment %s status: live %d local %d", arm, sLive, sLoc)
                 }
                 m11Diff(t, "GET "+arm, vLive, vLoc)
+		m11Dump(strings.ReplaceAll(strings.TrimPrefix(arm, "/api/projects?"), "&", "-"), vLive, vLoc)
         }
 
         // (4) the fall-through gates.

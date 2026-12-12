@@ -255,17 +255,21 @@ func TestRegistryOwnershipRules(t *testing.T) {
 	if _, ok := reg.Lookup(hxRestore); !ok {
 		t.Error("M6: the shelf's Restore arm (htmx + shelf=1) is owned")
 	}
-	// NOT owned: the list's other htmx arms (the S15 law holds past M6's
-	// exception), the toast unarchive arm, the non-GET ov-tasks methods.
+	// M9b (the recorded gate change — the M9 amendment's own shape, never a
+	// weakened test): the projects PAGE is now a bundled island document,
+	// so the S15 law flips for its own fragment arms — the list's NON-SPARK,
+	// NON-ARCHIVED htmx shapes (status/other-view/archived=0) are the bundled
+	// page's own surface and OWN at Lane B (lookupProjectsFragment). The
+	// toast unarchive arm + the non-GET ov-tasks methods below stay Lane C.
 	hxOther := httptest.NewRequest(http.MethodGet, "/api/projects?status=planning", nil)
 	hxOther.Header.Set("HX-Request", "true")
-	if _, ok := reg.Lookup(hxOther); ok {
-		t.Error("the list's other htmx arms must stay Lane C (M6 owns ONLY archived=1)")
+	if _, ok := reg.Lookup(hxOther); !ok {
+		t.Error("M9b: the projects page's own htmx fragment arm (status=planning) is owned — the bundled page drives it")
 	}
 	hxArch0 := httptest.NewRequest(http.MethodGet, "/api/projects?archived=0", nil)
 	hxArch0.Header.Set("HX-Request", "true")
-	if _, ok := reg.Lookup(hxArch0); ok {
-		t.Error("archived=0 htmx is not the shelf — Lane C")
+	if _, ok := reg.Lookup(hxArch0); !ok {
+		t.Error("M9b: archived=0 is the ordinary (non-shelf) list — the bundled page's own arm owns it")
 	}
 	hxToast := httptest.NewRequest(http.MethodPost, "/api/projects/p1/unarchive", nil)
 	hxToast.Header.Set("HX-Request", "true")
