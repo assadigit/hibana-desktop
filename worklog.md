@@ -1,3 +1,24 @@
+## The M12 tail — the v0.1.89 release CONFIRMED (2026-12-12)
+The release record: the merge law fired at the observed-green gate (the records
+head de70fbc's own five-lane run 49002313270 ALL GREEN observed first) — the
+merge 2de5ad8 (--no-ff, the M12 release message carrying BOTH versions: hibana
+0.1.89 + the island @ ec1df37d/v0.4.1.72) → the merge-head lane 49003340759
+success → the autorelease's lockstep bump 86206f3 (chore(release): bump to
+0.1.89 — the tag the ONE source) + the annotated tag v0.1.89-desktop → the tag
+lane 49003355378 green + the bump-push lane 49003354779 green → the RELEASE
+PUBLISHED 2026-12-12T17:28:38Z: hibana-amd64-installer.exe 11,459,546 B [sha256
+71ac66a9a8c649a651870a6416268cf841684d24d3d856a0de9349eee9128838] +
+hibana-portable-0.1.89.zip 9,851,054 B [sha256
+ae905f0cecd6952715c1e2f9642455d4155ea7a43f09ca5d67e9b015d1e867e6] +
+checksums.txt 266 B [sha256 ae73584fa5117a537b7ddd9c790b7a1e9f6a12b5dcbc71cd1
+351d9f134e57909] — every asset downloaded + every digest re-checked against
+the release API's own: MATCH; /releases/latest answers v0.1.89-desktop; the
+release name carries the island pin [Hibana 0.1.89 (island @ ec1df37d)].
+PROGRESS: the M12 row's Verified column carries the release confirmation + the
+Last handoff refreshed (NEXT-SESSION-PROMPT → M13, the Tier-3 clients round
+part 2: the desktop mirror v9 + the pull-scope extension — decision 138's
+ladder rung 2). credentials used, not stored.
+
 # Worklog M12 — THE TIER-3 CLIENTS ROUND PART 1: the S05-class stamping round (v0.1.89)
 Session M12 (2026-12-12) — the Tier-3 clients round opened per decision 138's
 recorded three-session ladder (RECON §39.2; RECON §44 is this round's own
