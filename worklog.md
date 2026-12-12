@@ -1,3 +1,25 @@
+## The M13 tail — the v0.1.90 release CONFIRMED (2026-12-13)
+
+The release record: the merge law fired at the observed-green gate (the
+records head 94f7ac8's own five-lane run 49016953661 ALL GREEN observed
+first; the pin-fix head 4deda01's run 49016752047 ALL GREEN with the M13
+battery in the lane's list; the first engine head 76054bf's red was the
+scenario13 ladder pin — closed by 4deda01, the recorded follow-up class) —
+the merge 3f9a614 (--no-ff, the M13 release message carrying BOTH versions:
+hibana 0.1.90 + the island @ ec1df37d/v0.4.1.72) → the autorelease's
+lockstep bump 48a9729 (wails.json 0.1.90 verified at the bump tree + the
+annotated tag v0.1.90-desktop the ONE source) → the tag/bump lanes ALL GREEN
+→ THE RELEASE PUBLISHED 2026-12-12T19:52:47Z: hibana-amd64-installer.exe
+11,460,340 B [sha256 250179db…] + hibana-portable-0.1.90.zip 9,851,253 B
+[sha256 3263a485…] + checksums.txt 266 B [sha256 adea3dfd…] — every asset
+downloaded + every digest re-checked against the release API's own: MATCH;
+/releases/latest answers v0.1.90-desktop; the release name carries the
+island pin [Hibana 0.1.90 (island @ ec1df37d)]. PROGRESS: the M13 row's
+Verified column carries the release confirmation + the Last handoff stays
+the M14 prompt (rung 3 — the clients PAGE + its Lane B reads + the three
+consumers [decisions 133/135/136] + the write families' pinned spellings).
+credentials used, not stored.
+
 # Worklog M13 — THE TIER-3 CLIENTS ROUND PART 2: the desktop mirror v9 + the pull-scope extension (v0.1.90)
 
 Session M13 (2026-12-13) — decision 138's ladder rung 2 (RECON §45 is this
