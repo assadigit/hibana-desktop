@@ -1,3 +1,27 @@
+## The M11 tail — the v0.1.88 release CONFIRMED (2026-12-12)
+The release record: the merge law fired at the observed-green gate (the records
+head 662b484's own five-lane run 48973431937 ALL GREEN observed first) — the
+merge e209d4e (--no-ff, the M11 release message carrying BOTH versions: hibana
+0.1.88 + the island @ dae2fc6) → the autorelease's lockstep bump 4cfb31c
+(chore(release): bump to 0.1.88 — wails.json 0.1.88 + versioninfo + main.go
+0.1.88-dev + the desktop.yml dev placeholder + make-portable 0.1.88, the tag the
+ONE source) + the annotated tag v0.1.88-desktop → THE TAG LANE GREEN + THE MAIN
+LANE GREEN at BOTH heads (the tag/bump lane 48974285844 success + the merge lane
+48974270911 success + the bump push lane 48974285757 success — all observed via
+the API this session) → the RELEASE PUBLISHED 2026-12-12T12:34:33Z:
+hibana-amd64-installer.exe 11,459,529 B [sha256 8f30c3ef2b902f6b783d32cc4064f76
+3eb70b05ab2991a78a6a54e4e60c50b7] + hibana-portable-0.1.88.zip 9,851,051 B
+[sha256 37245b781c82ff84d53af5ce95f03393d61c904aace79c9913e6d6aa295df207] +
+checksums.txt 266 B [the raw exe's c83a7c52f124f812f20d94097378c5a15f825f701df2
+8ede36fb88b07a8ec2a8 hashed from the zip's own bytes] — every asset downloaded +
+every digest re-checked against the release API's own: MATCH (the installer's,
+the zip's, AND the raw exe extracted from the zip); /releases/latest answers
+v0.1.88-desktop; the release name carries the island pin [Hibana 0.1.88 (island
+@ dae2fc6)]. PROGRESS: the header set to M11 DONE + the M11 row's Verified column
+carries the release confirmation + the Last handoff refreshed (NEXT-SESSION-
+PROMPT → M12, the Tier-3 clients round part 1: the S05-class stamping round —
+decision 138's ladder). credentials used, not stored.
+
 # Worklog M11 — THE M9b EMBEDS ROUND: the dashboard + projects pages go offline (v0.1.88)
 Session M11 (2026-12-12) — the post-certification ladder's first rung (decision 138's
 recorded order; the M9b ledger row's package). Two sessions carried it: the first
@@ -72,12 +96,11 @@ and writes the records + the release.
 
 ## Status
 
-M11 DONE — the M9b package's exit checks green: both pages embedded through the
-pipeline at the same pin + their probes green + the PARITY rows moved (5/7
-ONLINE→OFFLINE; rows 13/29 + the three endpoint rows amended; the counts
-unchanged) + the records written (RECON §43 + decisions 145-148 + SYNC.md's note
-+ this entry). The release v0.1.88 rides the merge law at the session's close
-(the tail confirms).
+M11 DONE AND VERIFIED LIVE — the M9b package's exit checks green: both pages
+embedded through the pipeline at the same pin + their probes green + the PARITY
+rows moved (5/7 ONLINE→OFFLINE; rows 13/29 + the three endpoint rows amended;
+the counts unchanged) + the records written (RECON §43 + decisions 145-148 +
+SYNC.md's note + this entry) + THE RELEASE CONFIRMED (the tail entry below).
 
 ## The M10 tail — the v0.1.87 release CONFIRMED (2026-12-12)
 The release record: the merge law fired at the observed-green gate (the merge fbffc52, --no-ff, the M10 release message carrying BOTH versions: hibana 0.1.87 + the island @ dae2fc6) → the autorelease's lockstep bump (8ccb6929, the tag the ONE source) + the annotated tag v0.1.87-desktop → the tag lane GREEN → THE RELEASE PUBLISHED 2026-12-11T22:53:28Z: the installer 11,314,379 B [sha256 874299b5…] + the portable zip 9,712,518 B [sha256 1f014da6…] + checksums.txt 266 B — every asset downloaded + every digest re-checked against the release API's own: MATCH; /releases/latest answers v0.1.87-desktop; the release name carries the island pin (Hibana 0.1.87 [island @ dae2fc6]). The installed fleet auto-updates to it within two hours. The certification stands recorded: the three bars answered, the honest exceptions listed (the FINAL-REPORT addendum), the D2 human round offered (ACCEPTANCE.md v2's twelve steps are it). The ladder's next rung: M11 = the M9b embeds round.
