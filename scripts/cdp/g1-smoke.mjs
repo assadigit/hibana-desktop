@@ -124,7 +124,9 @@ const checks = [];
 // ------------------------------------------------------ the page-side driver
 // Served as /_smoke/driver.js through Lane D (a JS asset through the
 // router is itself part of the proof). Every page reports itself; the
-// dashboard runs the API scenarios; the pages chain to each other; the
+// notifications page runs the API scenarios (M11: the chain's first page moved
+  // off /dashboard.html — now an island lane served by the asset server's Lane A,
+  // the gateway-class stub + driver never reach it; the pages chain to each other; the
 // /reports.html landing posts the completion. At S08 the chain rides the
 // F1 loopback (the 302 handoff); the FIRST F1 document carries the token
 // in its path — remembered in sessionStorage so later (root-relative)
@@ -162,7 +164,7 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
   const f1 = location.origin.startsWith('http://127.0.0.1');
   await post({ phase: 'page', path, marker, url: location.href, f1, origin: location.origin });
 
-  if (path === '/dashboard.html') {
+  if (path === '/notifications.html') { // M11: the scenario host — the chain's first gateway page
     const loginBody = JSON.stringify({ login: 'bench@local.test', password: 'localnode-fixture-password' });
     const lr = await fetch('/api/auth/login', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: loginBody,
@@ -283,7 +285,7 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
       document.body.appendChild(a);
       a.click();
       a.remove();
-      await post({ phase: 'saveAsClick', fired: true, stillHere: location.pathname.indexOf('dashboard') >= 0 });
+      await post({ phase: 'saveAsClick', fired: true, stillHere: location.pathname.indexOf('notifications') >= 0 });
     } catch (e) { await post({ phase: 'saveAsClick', fired: false, err: String(e) }); }
 
     // S09-2: EXTERNAL LINKS — a cross-host anchor click must NEVER
@@ -654,7 +656,7 @@ function startUpstream(port) {
     }
 
     const pages = {
-      '/dashboard.html': 'g1-dashboard-marker',
+      '/notifications.html': 'g1-notifications-marker', // M11: the chain's first page (the dashboard left the gateway class for the island lanes)
       '/project.html': 'g1-project-marker',
       '/settings.html': 'g1-settings-marker',
       '/reports.html': 'g1-reports-marker',
@@ -696,7 +698,7 @@ if (!fs.existsSync(exe)) {
 
 const upstream = await startUpstream(UP_PORT);
 log(`fake upstream listening on ${BASE}`);
-log(`launching ${exe} with HIBANA_BASE_URL=${BASE}, HIBANA_SMOKE_NAV=/dashboard.html`);
+log(`launching ${exe} with HIBANA_BASE_URL=${BASE}, HIBANA_SMOKE_NAV=/notifications.html`);
 
 const APPLOG = path.join(ARTDIR, 'app.log');
 // The S09 CI-only hooks (the HIBANA_SMOKE_NAV family — never set in any
@@ -709,7 +711,7 @@ const child = spawn(exe, [], {
   env: {
     ...process.env,
     HIBANA_BASE_URL: BASE,
-    HIBANA_SMOKE_NAV: '/dashboard.html',
+    HIBANA_SMOKE_NAV: '/notifications.html',
     HIBANA_LOGFILE: APPLOG, // CI-only by contract (the HIBANA_SMOKE_NAV family) — the windowsgui build's stdout is detached, this is how the harness sees the boot log
     HIBANA_SMOKE_SAVEAS: SAVEAS_FILE, // CI-only: skip the Save-as dialog, land the download here
     HIBANA_SMOKE_EXTOPEN: EXTOPEN_FILE, // CI-only: record external opens instead of spawning a browser
@@ -788,14 +790,14 @@ try {
 
   // ---- the F1 mount: the chain rode the loopback origin -------------------
   const pageReports = phase('page');
-  const dash = pageReports.find((r) => r.path === '/dashboard.html');
+  const first = pageReports.find((r) => r.path === '/notifications.html');
   check('THE F1 HANDOFF: the gateway page rode the loopback origin (the 302 from the asset chain)',
-    !!dash && dash.f1 === true && (dash.origin || '').startsWith('http://127.0.0.1:'),
-    dash ? `origin=${dash.origin} path=${dash.path}` : 'no dashboard page report');
+    !!first && first.f1 === true && (first.origin || '').startsWith('http://127.0.0.1:'),
+    first ? `origin=${first.origin} path=${first.path}` : 'no notifications page report');
 
   // ---- scenario 1: the gateway pages (through the real HTTP server) -------
   for (const [route, marker] of [
-    ['/dashboard.html', 'g1-dashboard-marker'],
+    ['/notifications.html', 'g1-notifications-marker'],
     ['/project.html', 'g1-project-marker'],
     ['/settings.html', 'g1-settings-marker'],
     ['/reports.html', 'g1-reports-marker'],
