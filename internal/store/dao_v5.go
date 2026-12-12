@@ -188,8 +188,9 @@ type MediaCacheEntry struct {
 	LastUsedAt string // last_used_at (the LRU clock)
 }
 
-// SyncStateRow is one scope's pull bookkeeping (SYNC.md §3) — the five scopes
-// projects, kanban, todo, notes, ideas. Cursor is the applied watermark
+// SyncStateRow is one scope's pull bookkeeping (SYNC.md §3) — the six scopes
+// projects, kanban, todo, notes, ideas, clients (M13's sixth). Cursor is the
+// applied watermark
 // (server_time of the last FULLY-applied pull; NULL = never pulled).
 type SyncStateRow struct {
 	Scope          string  // scope

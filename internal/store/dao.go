@@ -975,6 +975,8 @@ func (s *Store) ResetAccount(ctx context.Context, keepMeta ...string) error {
 		"project_archives",
 		"screenshots",
 		"local_grace_tasks",
+		"tasks",
+		"payments",
 		"projects",
 		"outbox",
 		"sadhana_tags",

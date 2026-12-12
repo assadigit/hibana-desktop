@@ -91,7 +91,12 @@ type DeltaApplyResult struct {
 // v4-era kanban tables kept their FKs — strategies reference projects,
 // sprints reference strategies).
 var deltaUpsertOrder = []string{"projects", "strategies", "sprints", "dev_tasks",
-        "sadhana_tasks", "quick_notes", "note_folders", "vault_notes"}
+        "sadhana_tasks", "quick_notes", "note_folders", "vault_notes",
+        // M13 (the clients round's desktop half): the `clients` scope's two delta
+        // collections ride LAST — parent-first holds (the family references
+        // projects alone, and projects walks first), and the v9-era mirror
+        // tables carry no FKs so the order is belt, not constraint.
+        "tasks", "payments"}
 
 // deltaColumns pins each delta collection's served column set.
 var deltaColumns = map[string][]string{
@@ -118,6 +123,14 @@ var deltaColumns = map[string][]string{
                 "created_at", "updated_at", "icon"},
         "vault_notes": {"id", "user_id", "folder_id", "title", "content", "tags",
                 "starred", "deleted_at", "created_at", "updated_at", "icon", "sort_order"},
+        // M13 — the `clients` scope's two delta collections (delta-collections.ts's
+        // explicit allow-lists verbatim; no user_id — the rows scope through the
+        // projects JOIN server-side, the dev_tasks precedent; no deleted_at — the
+        // family is hard-DELETE-only, its tombstones ride module.ts's seams).
+        "tasks": {"id", "project_id", "title", "done", "due_date",
+                "created_at", "completed_at", "updated_at"},
+        "payments": {"id", "project_id", "label", "amount", "currency",
+                "status", "paid_at", "created_at", "updated_at"},
 }
 
 // deltaTableFamily maps the served collection name to the outbox entity
@@ -128,13 +141,18 @@ var deltaTableFamily = map[string]string{
         "strategies": "strategy", "sadhana_tasks": "sadhana_task",
         "quick_notes": "quick_note", "note_folders": "note_folder",
         "vault_notes": "vault_note",
+        // M13: the clients family's outbox vocabulary — rung 3's Lane B write
+        // families MUST spell themselves "task"/"payment" (the tombstone kinds'
+        // own names, tombstoneFamily below); until then no op family exists and
+        // the dirty seam reads these rows clean.
+        "tasks": "task", "payments": "payment",
 }
 
 // deltaPK is each upsert table's conflict key (single-column ids everywhere).
 var deltaPK = map[string]string{
         "projects": "id", "dev_tasks": "id", "sprints": "id", "strategies": "id",
         "sadhana_tasks": "id", "quick_notes": "id", "note_folders": "id",
-        "vault_notes": "id",
+        "vault_notes": "id", "tasks": "id", "payments": "id",
 }
 
 // wholeSets is the whole-table family registry (SYNC.md §2) with each

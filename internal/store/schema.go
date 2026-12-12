@@ -276,7 +276,8 @@ CREATE INDEX idx_sprints_strategy ON sprints(strategy_id);
 // SYNC_STATE: the per-scope pull bookkeeping (spec §8.1: "per-collection
 // cursor, last server time, last ETag, last success"). "Per-collection" in
 // the spec's wording is per-SCOPE in the endpoint's vocabulary (SYNC.md §2:
-// the five scopes projects, kanban, todo, notes, ideas) — the cursor is the
+// the scopes projects, kanban, todo, notes, ideas, clients [M13's sixth]) —
+// the cursor is the
 // watermark (server_time of the last fully-applied pull; NULL = never
 // pulled), kept separate from the last observed server_time so an incomplete
 // pull can record what it saw without advancing the applied cursor.
