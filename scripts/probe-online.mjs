@@ -980,6 +980,11 @@ async function stageOffline(ctx) {
   const p = await ctx.newPage()
   await p.goto(BASE + '/reports.html', { waitUntil: 'load' })
   await p.waitForSelector('#report-body', { timeout: 15000 })
+  // The rail mounts async (/api/nav) — wait for it BEFORE the kill: the
+  // offline rail-click arm reads the parked page's rail after the server is
+  // dead (the rail's link count is the arm's gate — a not-yet-mounted rail
+  // reads zero links and fails the arm on a lost race).
+  await p.waitForSelector('[data-nav] a.rail-btn[href="/to-do-list"]', { timeout: 15000 }).catch(() => {})
   await ctl('kill')
   await sleep(400)
   // The in-page banner: the page's own fetch answers the 503 desktop_offline
