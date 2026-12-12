@@ -95,6 +95,11 @@ var islandDocPaths = map[string]bool{
 	"/archive.html":    true,
 	"/calendar":        true, // the M7 calendar lane + its raw twin
 	"/calendar.html":   true,
+	"/dashboard":       true, // the M11 dashboard lane + its raw twin + the web's own /app shell route
+	"/dashboard.html":  true,
+	"/app":             true,
+	"/projects":        true, // the M11 projects lane + its raw twin
+	"/projects.html":   true,
 }
 
 // Server is the F1 loopback server.

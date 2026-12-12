@@ -316,13 +316,16 @@ func TestM7DifferentialDashboardCalendar(t *testing.T) {
 
 	// ---- ARM 5: the fall-through gates (the S15 law holds) -----------------
 	t.Run("the_fall_through_gates", func(t *testing.T) {
-		// The dashboard's htmx fragment arm is a web-page surface: the
-		// registry itself must decline it (the gateway dashboard page's
-		// own htmx — decision 134).
+		// M9b (the embeds round): the dashboard's htmx fragment arm is
+		// OWNED warm — the bundled dashboard page drives it (the S15
+		// law; decision 134's lift executed as M9b-1). The assert flips
+		// with the same reason line as its /api/rail twin below (the
+		// decision-143 shape — the ownership CHANGE is the recorded
+		// decision itself, never a weakened test).
 		hx := httptest.NewRequest(http.MethodGet, "/api/dashboard", nil)
 		hx.Header.Set("HX-Request", "true")
-		if _, ok := reg.Lookup(hx); ok {
-			t.Error("the dashboard htmx fragment arm must stay Lane C (only the JSON arm is M7's)")
+		if _, ok := reg.Lookup(hx); !ok {
+			t.Error("warm: the dashboard htmx fragment arm must be owned (M9b — the bundled page drives it; decision 134's lift)")
 		}
 		// M9 (the chrome restoration): /api/rail is OWNED warm — nav.js's rail
 		// panel (the restored chrome's consumer) reads the eight mirrored lists

@@ -100,6 +100,9 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	if h, ok := reg.lookupQuickNotes(r, path); ok {
 		return h, true // the S22 quick-notes reads (list JSON, archive/attach fragments)
 	}
+	if h, ok := reg.lookupNotebookWidget(r, path); ok {
+		return h, true // M9b: the #notebook widget's dashboard-flagged htmx arms (decision 141 — the bundled page drives them)
+	}
 	if h, ok := reg.lookupQuickNotesWrites(r, path); ok {
 		return h, true // the S22 quick-notes writes (the note/list lifecycle + items)
 	}
@@ -108,6 +111,9 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	}
 	if h, ok := reg.lookupVaultWrites(r, path); ok {
 		return h, true // the S23 vault writes (the note/folder lifecycle + the imports)
+	}
+	if h, ok := reg.lookupProjectsFragment(r); ok {
+		return h, true // M9b: the projects page's own fragment arm (the five views + the glance rail + the stale view)
 	}
 	if h, ok := reg.lookupSparks(r, path); ok {
 		return h, true // the S24 ideas reads (the spark shelf fragment + folders + dup-check + the spark detail)
@@ -126,6 +132,9 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	}
 	if h, ok := reg.lookupDashboard(r, path); ok {
 		return h, true // M7: the dashboard's aggregate read model (the JSON arm + the resume seed)
+	}
+	if h, ok := reg.lookupDashboardFragment(r); ok {
+		return h, true // M9b: the dashboard's htmx fragment arm (the bundled page's own surface — decision 134's lift)
 	}
 	if h, ok := reg.lookupCalendar(r, path); ok {
 		return h, true // M7: the calendar range read + the ICS export

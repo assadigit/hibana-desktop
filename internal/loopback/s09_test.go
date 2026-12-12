@@ -273,7 +273,12 @@ func TestS09SignInCardLinks(t *testing.T) {
                 _, _ = w.Write([]byte("unauthorized"))
         }
         lb2, _ := newF1S09(t, up401, nil, nil)
-        req, _ := http.NewRequest(http.MethodGet, "http://"+lb2.Addr()+"/"+lb2.Token()+"/dashboard.html", nil)
+        // M11 (the M9b embeds round): the gated-card walk's representative
+        // page moves to /settings.html — /dashboard.html left Lane D for the
+        // island lanes (the loopback answers it with the island handoff, so
+        // the upstream 401 the gate answers never fires); a still-Lane D page
+        // carries the gated-card subject (the 143-class amendment).
+        req, _ := http.NewRequest(http.MethodGet, "http://"+lb2.Addr()+"/"+lb2.Token()+"/settings.html", nil)
         req.Header.Set("Accept", "text/html,application/xhtml+xml")
         resp2, err := f1Client(t).Do(req)
         if err != nil {

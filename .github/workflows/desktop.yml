@@ -374,7 +374,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 66   # S18+S21+S22+S24+S25+S27+M6+M7+M9: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2/Chrome probes + two localnode boots
+    timeout-minutes: 74   # S18+S21+S22+S24+S25+S27+M6+M7+M9+M11: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2/Chrome/M11-embeds probes + three localnode boots
     steps:
       - uses: actions/checkout@v7
 
@@ -730,6 +730,38 @@ jobs:
         with:
           name: probe-chrome
           path: ${{ runner.temp }}/probe-chrome-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # M11 (offline-1to1's M9b embeds round — the post-certification ladder's
+      # first rung): THE DASHBOARD + PROJECTS PAGE PROBES — the web app's own
+      # home page + the projects home through the real chain with the server
+      # killed: both pages boot from the island (Lane A — the M11 embeds; the
+      # S24 kept-htmx shape, the projects page's alpine kept too [the ONE
+      # x-data surface: the filters form's tags chips]), the dashboard
+      # fragment + the #notebook widget + the resume strip + the projects list
+      # render the REAL mirrored data (Lane B — the M9b-1/M9b-2 halves), THE
+      # DESKTOP TOUR VARIANT (decision 140: the 15-step walk fires on the fresh
+      # fixture account + walked + skipped + the TOUR_KEY set), the /app shell
+      # route serving the island doc, THE OFFLINE WRITES (the #notebook
+      # composer + the projects soft-delete — the owned families + the real
+      # outbox), the view/filter flips + the alpine tags chips, the reconnect
+      # rounds, the FA passes (the M5 override law, offline), the dark passes,
+      # ZERO page errors, and the end-of-run revive law. The same SYNC_REF
+      # server pin as the rounds above (decision 76).
+      - name: The M11 embeds probes (Playwright through the real offline chain)
+        run: go test -run '^TestM11EmbedsProbe$' ./internal/loopback -v -count=1 -timeout 25m
+        env:
+          HIBANA_M11_PROBE: "1"
+          HIBANA_M11_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_M11_OUT: ${{ runner.temp }}/probe-m11-out
+
+      - name: The M11 embeds probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-m11
+          path: ${{ runner.temp }}/probe-m11-out/
           retention-days: 7
           if-no-files-found: ignore
 

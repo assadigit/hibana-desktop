@@ -315,7 +315,14 @@ func TestLaneDGatewayPagesAndRedirect(t *testing.T) {
 	lb, fake := newLoopback(t)
 	before := fake.hits.Load()
 
-	for _, p := range []string{"/dashboard.html", "/project.html", "/settings.html"} {
+	// M11 (the M9b embeds round): /dashboard.html left the Lane D class for
+	// the island lanes (loopback.go's islandDocPaths + laneA.go's dispatch) —
+	// it would answer the island handoff here, not the upstream proxy, and
+	// the hits count would drop. /reports.html (a still-Lane D page) carries
+	// the walk (the decision-143 amendment class: assert the page class the
+	// subject owns; the M11 ownership is pinned in the loopback package's own
+	// island-lane arms).
+	for _, p := range []string{"/reports.html", "/project.html", "/settings.html"} {
 		resp, body := httpDo(t, lb.URL, http.MethodGet, p, nil, nil)
 		if resp.StatusCode != http.StatusOK || !strings.Contains(body, "<title>"+p+"</title>") {
 			t.Fatalf("%s: %d %.100s", p, resp.StatusCode, body)

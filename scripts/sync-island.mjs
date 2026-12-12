@@ -479,6 +479,18 @@ const JS_FILES = [
   // strips the vendor tags; this file ships so the drift gate resolves
   // (sparks.html references it as a plain <script src>).
   'vendor/htmx.min.js',    // 2.0.4 (the pin's own bytes, verbatim — copied, never patched)
+  // M11 (offline-1to1's M9b EMBEDS round — the post-certification ladder's first
+  // rung): the DASHBOARD + PROJECTS pages' own families. Both pages KEEP the
+  // web's own htmx (the S24 sparks precedent — the pages' transports are htmx
+  // fragments: the dashboard's main hx-get + the projects filters/list forms)
+  // and the projects page KEEPS alpine (the ONE page with real x-data — the
+  // filters form's tags chips), so alpine joins the manifest as the SECOND
+  // kept vendor file. The pages' JS families speak native fetch + htmx.ajax
+  // through the router (the S17b law) — ZERO seam patches.
+  'js/resume.js',          // v15 — the dashboard's own "continue where you left off" strip (GET /api/dashboard/resume-seed — owned since M7's read model). Stripped from sparks (a dashboard surface); KEPT on its own page this round.
+  'js/ai-autopolish.js',   // v1 — the quick-note composer's polish pass (POST /api/ai/text rides Lane C online — the honest failure offline; PATCH /api/notes/:id rides the owned S22 family; the htmx.ajax note reload rides the owned arms).
+  'js/projects-page.js',   // v8 — the /projects.html page controller (the five views' state, the saved-filter chips, the context menus: edit dialog [GET/PATCH /api/projects/:id — the owned S17 arms], soft-delete + the Undo toast [the owned arms], the drag reorder [POST /api/projects/reorder — Lane C until the clients round, the row's own record], the drag status move [the owned patch]).
+  'vendor/alpine.min.js',  // 3.x (the pin's own bytes, verbatim) — projects.html's filters form carries the ONE x-data surface in the family (x-init fetch('/api/tags') → the owned S16 tags read); every other island page strips alpine (zero x-data).
 ]
 
 // The login gate's photo panel + corner brand (v0.1.2 — the owner ask: "Use the same
@@ -550,7 +562,18 @@ const NOTES_OWN_CSS = [
   'css/magic-wand.css',   // v7 — the hover wand popover (the vault editor's Ask-AI twin rides it) — the web page's LAST sheet, kept last here too
 ]
 
-const COPY_MANIFEST = [...CSS_SHEETS, ...FONT_CSS, ...FONT_FILES, ...JS_FILES, ...LOGIN_ASSETS, ...RAIL_LOGOS, ...EMPTY_STATE_ICONS, ...SADHANA_OWN_CSS, ...NOTES_OWN_CSS]
+// M11 (the M9b EMBEDS round): the DASHBOARD page's own sheet — task-controls.css
+// is carried ONLY by dashboard.html @ the pin (the todo quadrants' card controls:
+// the checkbox/composer/pin/progress widgets the fragment renders). The web
+// cascade order: the 19 shared sheets → task-controls.css → manrope — the
+// island's answer is the notes/sparks own-sheet shape (re-linked AFTER
+// desktop-login.css; its .tcon-* namespace never collides with the login
+// gate's .auth-* namespace).
+const M11_OWN_CSS = [
+  'css/task-controls.css', // v6 — the dashboard's todo-quadrant card controls
+]
+
+const COPY_MANIFEST = [...CSS_SHEETS, ...FONT_CSS, ...FONT_FILES, ...JS_FILES, ...LOGIN_ASSETS, ...RAIL_LOGOS, ...EMPTY_STATE_ICONS, ...SADHANA_OWN_CSS, ...NOTES_OWN_CSS, ...M11_OWN_CSS]
 
 // ---------------------------------------------------------------------------
 // KNOWN-REMAINS (documented, deliberate). S256/DT-5 PRUNE: items 1, 3 and 4 of the
@@ -3175,6 +3198,278 @@ function generateCalendarHtml(html) {
     const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
     lines.splice(insertAt, 0, insert)
     log.push('inserted: [calendar] ' + op.name)
+  }
+  return { html: lines.join('\n'), log }
+}
+
+// ---------------------------------------------------------------------------
+// M11 (offline-1to1's M9b EMBEDS round — the post-certification ladder's first
+// rung): the DASHBOARD + PROJECTS pages join the island. The page-tier blocker
+// is lifted (M9's chrome restoration — decisions 134/137's interaction-layer
+// half); the Lane B read models landed as M9b-1/M9b-2 (the dashboard fragment
+// arm + the #notebook widget arms + the projects fragment family, all with the
+// honest degradations recorded). These embeds are the ISLAND half: the same
+// strip/insert discipline (the S24 sparks + M6/M7 shapes), at the SAME pin
+// dae2fc6 — no re-pin, both pages were already on the web as-is.
+// ---------------------------------------------------------------------------
+
+const DASHBOARD_STRIP_LINES = [
+  // The 19 SHARED stylesheet links (dashboard.html:7-25 @ the pin — the same
+  // set + the same ?v= numbers as sparks.html's, verified) → the ONE
+  // /css/board-bundle.css insert. A web-side sheet bump makes these MISS and
+  // the sync fails loudly (the drift gate).
+  { name: 'strip css/variables.css', cite: 'dashboard.html:7 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
+  { name: 'strip css/base.css', cite: 'dashboard.html:8 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=14">' },
+  { name: 'strip css/layout.css', cite: 'dashboard.html:9 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=67">' },
+  { name: 'strip css/dashboard.css', cite: 'dashboard.html:10 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=43">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'dashboard.html:11 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=25">' },
+  { name: 'strip css/components.css', cite: 'dashboard.html:12 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=11">' },
+  { name: 'strip css/canvas.css', cite: 'dashboard.html:13 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=11">' },
+  { name: 'strip css/quicknotes.css', cite: 'dashboard.html:14 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=51">' },
+  { name: 'strip css/to-do-list.css', cite: 'dashboard.html:15 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
+  { name: 'strip css/polish-ui.css', cite: 'dashboard.html:16 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=39">' },
+  { name: 'strip css/calendar.css', cite: 'dashboard.html:17 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=10">' },
+  { name: 'strip css/notifications.css', cite: 'dashboard.html:18 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/polish-batch.css', cite: 'dashboard.html:19 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
+  { name: 'strip css/project-header.css', cite: 'dashboard.html:20 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
+  { name: 'strip css/devboard.css', cite: 'dashboard.html:21 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=48">' },
+  { name: 'strip css/misc.css', cite: 'dashboard.html:22 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/themes.css', cite: 'dashboard.html:23 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
+  { name: 'strip css/claude-dark-theme.css', cite: 'dashboard.html:24 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
+  { name: 'strip css/rtl.css (rtl LAST inside the bundle)', cite: 'dashboard.html:25 (sheet 19 of 19 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
+  { name: 'strip css/task-controls.css (the page\'s OWN sheet — re-linked after the login css, the notes/sparks own-sheet shape)', cite: 'dashboard.html:29 (the page\'s own; carried ONLY by dashboard.html @ the pin)', line: '  <link rel="stylesheet" href="/css/task-controls.css?v=6">' },
+  { name: 'strip css/magic-wand.css (the page\'s SECOND own sheet — re-linked after task-controls, the web\'s own trailing order)', cite: 'dashboard.html:30 (the second own sheet — after task-controls in the web cascade)', line: '  <link rel="stylesheet" href="/css/magic-wand.css?v=7">' },
+  // The WEB SHELL scripts (dashboard.html:32-55 @ the pin). KEPT between them:
+  // /vendor/htmx.min.js (32 — the page's OWN transport, the S24 keep: the main's
+  // hx-get + the fragment's own hx- arms) + the restored chrome chain (queue.js 36,
+  // app.js 38, touch-drag 40, nav 46, command-palette 47, zen 49, micro 50, go-to
+  // 51) + emoji-picker.js (37) + the i18n trio (41/42) + the page's OWN family
+  // (resume.js 43 — GET /api/dashboard/resume-seed, the owned M7 read; magic-wand
+  // 44; ai-autopolish 45). STILL STRIPPED: idiomorph (zero hx-morph), boot.js (the
+  // desktop owns the pre-paint), alpine (ZERO x-data on the page — verified), 
+  // hib-init.js (desktop-nav.js re-owns its rail role), mobile-nav.js (N/A by
+  // platform), install-prompt.js (PWA chrome), tour.js (RETIRED this round — the
+  // desktop VARIANT rides its slot: js/desktop-tour.js, decision 140).
+  { name: 'strip vendor/idiomorph-ext.min.js (the dashboard page carries zero hx-morph attributes)', cite: 'dashboard.html:33', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
+  { name: 'strip js/boot.js (the web pre-paint boot — desktop-theme.js + the shim own it here)', cite: 'dashboard.html:34', line: '  <script src="/js/boot.js?v=7"></script>' },
+  { name: 'strip vendor/alpine.min.js (the dashboard page has zero x-data attributes)', cite: 'dashboard.html:35', line: '  <script src="/vendor/alpine.min.js" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'dashboard.html:41', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'dashboard.html:50', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
+  { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'dashboard.html:54', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
+  { name: 'strip js/tour.js (the web tour RETIRES on the island — the DESKTOP VARIANT rides its slot: js/desktop-tour.js, decision 140)', cite: 'dashboard.html:55', line: '  <script src="/js/tour.js?v=8" defer></script>' },
+]
+const DASHBOARD_STRIP_BLOCKS = []
+const DASHBOARD_INSERTS = [
+  {
+    name: 'insert the /icon.svg favicon link after the viewport meta (dashboard page)',
+    anchor: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    insert: '  <link rel="icon" type="image/svg+xml" href="/icon.svg">',
+    position: 'after',
+  },
+  {
+    name: 'insert the /css/board-bundle.css link before the manrope font sheet (dashboard page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+    position: 'before',
+  },
+  {
+    name: 'insert /css/desktop-login.css after the manrope font sheet (dashboard page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    position: 'after',
+  },
+  {
+    name: 'insert /css/task-controls.css after the login css (the page\'s own sheet, re-linked — the notes/sparks own-sheet shape)',
+    anchor: '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    insert: '  <link rel="stylesheet" href="/css/task-controls.css?v=6">',
+    position: 'after',
+  },
+  {
+    name: 'insert /css/magic-wand.css after task-controls.css (the web\'s own trailing order — wand AFTER task-controls, both after the login css)',
+    anchor: '<link rel="stylesheet" href="/css/task-controls.css?v=6">',
+    insert: '  <link rel="stylesheet" href="/css/magic-wand.css?v=7">',
+    position: 'after',
+  },
+  {
+    // The same anchor law as sparks: the head's first KEPT script is htmx
+    // itself (the page's own transport), the desktop chain anchors BEFORE it.
+    name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before htmx (dashboard page)',
+    anchor: '<script src="/vendor/htmx.min.js" defer></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
+    position: 'before',
+  },
+  {
+    name: 'insert the login gate markup after <body> (dashboard page)',
+    anchor: '<body>',
+    insert: '__DASHBOARD_GATE__',
+    position: 'after',
+  },
+  {
+    name: 'insert the Kanban back link at the main\'s head (dashboard page)',
+    anchor: '<main class="shell shell-dash" id="main" tabindex="-1" hx-get="/api/dashboard" hx-trigger="load" hx-swap="innerHTML" aria-busy="true">',
+    insert: `    <!-- M11: the desktop-owned back affordance — the board is the app's
+         home surface (the dashboard is the WEB app's home; the desktop
+         boots to the board). hx-preserve — the h1's own law: the element
+         sits INSIDE the main's innerHTML swap target, so the fragment
+         swaps must never wipe it (the probe's first find: the first
+         swap had already eaten the link before the shape arm ran). -->
+    <a class="btn ghost small" id="dsh-back-board" hx-preserve="true" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
+    position: 'after',
+  },
+  {
+    // Decision 140's execution: the desktop tour VARIANT rides the web
+    // tour's exact slot (the last deferred script — after go-to.js).
+    name: 'insert js/desktop-tour.js after go-to.js (the web tour\'s slot — the desktop variant, decision 140)',
+    anchor: '<script src="/js/go-to.js?v=4" defer></script>',
+    insert: '  <script src="/js/desktop-tour.js?v=1" defer></script>',
+    position: 'after',
+  },
+]
+const DASHBOARD_LOGIN_GATE = SADHANA_LOGIN_GATE
+
+function generateDashboardHtml(html) {
+  const lines = html.split('\n')
+  const log = []
+  for (const op of DASHBOARD_STRIP_LINES) {
+    const hits = lines.filter((l) => l.trim() === op.line.trim())
+    if (hits.length !== 1) {
+      fail('DASHBOARD HTML op "' + op.name + '" (' + op.cite + ') matched ' + hits.length +
+        ' lines (expected exactly 1) at ref ' + PIN_REF + ' — dashboard.html drifted; re-record the op in sync-island.mjs (guide §3.3.4).')
+    }
+    const idx = lines.findIndex((l) => l.trim() === op.line.trim())
+    lines.splice(idx, 1)
+    log.push('stripped : [dashboard] ' + op.name)
+  }
+  for (const op of DASHBOARD_STRIP_BLOCKS) {
+    const n = lines.join('\n').split(op.find).length - 1
+    if (n !== 1) {
+      fail('DASHBOARD HTML op "' + op.name + '" matched ' + n + ' times (expected exactly 1) at ref ' + PIN_REF + '.')
+    }
+    const joined = lines.join('\n').replace(op.find, '')
+    lines.length = 0
+    lines.push(...joined.split('\n'))
+    log.push('stripped : [dashboard] ' + op.name)
+  }
+  for (const op of DASHBOARD_INSERTS) {
+    const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
+    if (hits.length !== 1) {
+      fail('DASHBOARD HTML op "' + op.name + '": anchor found ' + hits.length +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — dashboard.html drifted; re-record the anchor in sync-island.mjs.')
+    }
+    const insert = op.insert === '__DASHBOARD_GATE__' ? DASHBOARD_LOGIN_GATE : op.insert
+    const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
+    lines.splice(insertAt, 0, insert)
+    log.push('inserted: [dashboard] ' + op.name)
+  }
+  return { html: lines.join('\n'), log }
+}
+
+const PROJECTS_STRIP_LINES = [
+  // The web page's OWN ONE-BUNDLE link (projects.html:10 @ the pin — the S256
+  // per-page bundle: the 19 shared sheets + magic-wand.css, rtl then wand
+  // inside). The island's answer: the 19 shared sheets already ride
+  // css/board-bundle.css; magic-wand.css re-links as its own sheet after the
+  // login css (the sparks cascade shape — wand's .wand-* namespace never
+  // collides with desktop-login.css's .auth-* namespace).
+  { name: 'strip css/projects-bundle.css (the web\'s own per-page bundle — the island\'s board-bundle + the re-linked wand sheet replace it)', cite: 'projects.html:10 (the ONE bundle link)', line: '  <link rel="stylesheet" href="/css/projects-bundle.css?v=4">' },
+  // The WEB SHELL scripts (projects.html:12-29 @ the pin). KEPT between them:
+  // /vendor/htmx.min.js (12 — the page's OWN transport, the S24 keep: the
+  // filters form + the #project-list both ride hx-get) + /vendor/alpine.min.js
+  // (16 — the ONE x-data surface in the family: the filters form's tags
+  // chips, x-init fetch('/api/tags') → the owned S16 read) + the restored
+  // chrome chain (queue 17, app 18, touch-drag 20, nav 23, palette 24, zen
+  // 26, micro 27, go-to 28) + magic-wand.js (19) + the i18n trio (21/22).
+  // STILL STRIPPED: idiomorph (zero hx-morph), boot.js, hib-init.js
+  // (desktop-nav.js re-owns its rail role), mobile-nav.js (N/A by platform),
+  // install-prompt.js (PWA chrome).
+  { name: 'strip vendor/idiomorph-ext.min.js (the projects page carries zero hx-morph attributes)', cite: 'projects.html:13', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
+  { name: 'strip js/boot.js (the web pre-paint boot — desktop-theme.js + the shim own it here)', cite: 'projects.html:14', line: '  <script src="/js/boot.js?v=7"></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'projects.html:19', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'projects.html:25', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
+  { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'projects.html:29', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
+]
+const PROJECTS_STRIP_BLOCKS = []
+const PROJECTS_INSERTS = [
+  {
+    name: 'insert the /icon.svg favicon link after the viewport meta (projects page)',
+    anchor: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    insert: '  <link rel="icon" type="image/svg+xml" href="/icon.svg">',
+    position: 'after',
+  },
+  {
+    name: 'insert the /css/board-bundle.css link before the manrope font sheet (projects page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+    position: 'before',
+  },
+  {
+    name: 'insert /css/desktop-login.css after the manrope font sheet (projects page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    position: 'after',
+  },
+  {
+    name: 'insert /css/magic-wand.css after the login css (the projects-bundle\'s 20th part, re-linked as its own sheet — the sparks cascade shape)',
+    anchor: '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    insert: '  <link rel="stylesheet" href="/css/magic-wand.css?v=7">',
+    position: 'after',
+  },
+  {
+    name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before htmx (projects page)',
+    anchor: '<script src="/vendor/htmx.min.js" defer></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
+    position: 'before',
+  },
+  {
+    name: 'insert the login gate markup after <body> (projects page)',
+    anchor: '<body>',
+    insert: '__PROJECTS_GATE__',
+    position: 'after',
+  },
+  {
+    name: 'insert the Kanban back link at the main\'s head (projects page)',
+    anchor: '<main class="shell" id="main" tabindex="-1">',
+    insert: `    <!-- M11: the desktop-owned back affordance — the page's own rail
+         is the web chrome's; the board is the app's home surface. -->
+    <a class="btn ghost small" id="prj-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
+    position: 'after',
+  },
+]
+const PROJECTS_LOGIN_GATE = SADHANA_LOGIN_GATE
+
+function generateProjectsHtml(html) {
+  const lines = html.split('\n')
+  const log = []
+  for (const op of PROJECTS_STRIP_LINES) {
+    const hits = lines.filter((l) => l.trim() === op.line.trim())
+    if (hits.length !== 1) {
+      fail('PROJECTS HTML op "' + op.name + '" (' + op.cite + ') matched ' + hits.length +
+        ' lines (expected exactly 1) at ref ' + PIN_REF + ' — projects.html drifted; re-record the op in sync-island.mjs (guide §3.3.4).')
+    }
+    const idx = lines.findIndex((l) => l.trim() === op.line.trim())
+    lines.splice(idx, 1)
+    log.push('stripped : [projects] ' + op.name)
+  }
+  for (const op of PROJECTS_STRIP_BLOCKS) {
+    const n = lines.join('\n').split(op.find).length - 1
+    if (n !== 1) {
+      fail('PROJECTS HTML op "' + op.name + '" matched ' + n + ' times (expected exactly 1) at ref ' + PIN_REF + '.')
+    }
+    const joined = lines.join('\n').replace(op.find, '')
+    lines.length = 0
+    lines.push(...joined.split('\n'))
+    log.push('stripped : [projects] ' + op.name)
+  }
+  for (const op of PROJECTS_INSERTS) {
+    const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
+    if (hits.length !== 1) {
+      fail('PROJECTS HTML op "' + op.name + '": anchor found ' + hits.length +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — projects.html drifted; re-record the anchor in sync-island.mjs.')
+    }
+    const insert = op.insert === '__PROJECTS_GATE__' ? PROJECTS_LOGIN_GATE : op.insert
+    const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
+    lines.splice(insertAt, 0, insert)
+    log.push('inserted: [projects] ' + op.name)
   }
   return { html: lines.join('\n'), log }
 }
@@ -9263,6 +9558,349 @@ const DESKTOP_NAV_JS = `// desktop-nav.js — the rail mounter (M9, offline-1to1
 `
 
 // ---------------------------------------------------------------------------
+// M11 (the M9b embeds round): DESKTOP_TOUR_JS — the first-run tour's DESKTOP
+// VARIANT (decision 140's execution). The web's tour.js (v8) is a
+// dashboard-page surface (carried only by dashboard.html); the M9 D-07 gate
+// recorded: "a desktop variant can be authored against the real page — the
+// web's coachmarks vs the desktop's own surfaces". THE VARIANT: the web's
+// walk rides VERBATIM (the same 13 steps — the rail + every icon's panel +
+// the FAB + the account + the theme: every anchor EXISTS on the island page
+// now that the chrome + the rail mount are live), plus TWO desktop-only
+// steps (the tray + the global capture hotkeys — surfaces the web never
+// shows) with the desktop files' own inline EN/FA pair law. The counter
+// animation rides verbatim. The account-age gate's /api/auth/me fetch goes
+// through the router to the CHROME CACHE (offline-safe — the me row's
+// created_at is the cached chrome's own). The path gate keeps the island's
+// own /dashboard.html arm. The TOUR_KEY keeps the web's own key (one
+// profile-first flag for both worlds — a web user who completed the tour is
+// never re-coached by the desktop on the same profile).
+const DESKTOP_TOUR_JS = `// desktop-tour.js — the first-run tour's DESKTOP VARIANT (M11 / M9b, decision 140).
+// The web tour's walk (the rail + panels + FAB + account + theme — every anchor
+// live on the island dashboard) + the desktop's own two steps (the tray + the
+// global capture hotkeys). Zero deps, zero DB, progressive enhancement.
+
+;(() => {
+  const _t = (k, f) => window.hibanaI18n?.t(k) || f
+  // The desktop steps' own pair helper (the desktop-owned files' law — the
+  // web dictionaries never grew desktop keys; a web-side tour key bump rides
+  // the shared-feature law + a re-pin, never a hand-edit here).
+  const _lang = () => (window.hibanaI18n?.lang?.() || 'en')
+  const _dt = (en, fa) => (_lang() === 'fa' ? fa : en)
+  const TOUR_KEY = 'hibana-tour-done'
+
+  // ---- Dashboard counter animation (the web round's own, verbatim) ------------
+  function animateCounters() {
+    const lang = _lang()
+    const faDig = (s) => String(s).replace(/\\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d])
+    document.querySelectorAll('.stat-count').forEach((el) => {
+      const raw = el.textContent.trim()
+      const target = parseInt(String(raw).replace(/[^\\d۰-۹]/g, ''), 10)
+      if (isNaN(target) || target === 0) return
+      const duration = 600
+      const start = performance.now()
+      const isFa = lang === 'fa'
+      el.classList.add('counting')
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration)
+        const eased = 1 - Math.pow(1 - t, 3)
+        const val = Math.round(target * eased)
+        el.textContent = isFa ? faDig(String(val)) : String(val)
+        if (t < 1) requestAnimationFrame(tick)
+        else el.classList.remove('counting')
+      }
+      requestAnimationFrame(tick)
+    })
+  }
+
+  document.addEventListener('htmx:afterSwap', (e) => {
+    if (e.target?.id === 'dash' || e.detail?.target?.id === 'dash') {
+      setTimeout(animateCounters, 50)
+    }
+  })
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => { if (document.querySelector('.stat-count')) animateCounters() }, 800)
+  })
+
+  // ---- Onboarding tour: the desktop variant ---------------------------------
+  function shouldShowTour() {
+    try { return !localStorage.getItem(TOUR_KEY) } catch { return false }
+  }
+  function markTourDone() {
+    try { localStorage.setItem(TOUR_KEY, '1') } catch {}
+  }
+
+  const railIcon = (panel) => () => {
+    const el = document.querySelector('.rail .rail-btn[data-rail-panel="' + panel + '"]')
+    return el && el.getBoundingClientRect().width > 0 ? el : null
+  }
+  const STEPS = [
+    {
+      target: () => null,
+      title: () => _t('tour.welcome', 'Welcome to Hibana'),
+      body: () => _t('tour.welcomeBody', 'A two-minute walk through the places you\\u2019ll live in \\u2014 the rail on the left, the panel each icon opens, and capture everywhere. Skip anytime.'),
+    },
+    {
+      target: () => {
+        const el = document.querySelector('nav.rail')
+        return el && el.getBoundingClientRect().width > 0 ? el : null
+      },
+      title: () => _t('tour.rail', 'The navigation rail'),
+      body: () => _t('tour.railBody', 'Every section sits on this rail \\u2014 one icon and label per destination. The filled square marks where you are; clicking an icon opens its list panel beside the rail.'),
+    },
+    {
+      target: () => {
+        const el = document.querySelector('.rail-search')
+        return el && el.getBoundingClientRect().width > 0 ? el : null
+      },
+      title: () => _t('tour.search', 'Search & commands'),
+      body: () => _t('tour.searchBody', 'Click here \\u2014 or press Ctrl+K (\\u2318K) anywhere \\u2014 to search every project, note and task, and jump straight to it.'),
+    },
+    {
+      target: railIcon('dashboard'),
+      title: () => _t('tour.dash', 'Dashboard'),
+      body: () => _t('tour.dashBody', 'Your day at a glance: continue where you left off, today\\u2019s to-dos, and live stats for every active project.'),
+    },
+    {
+      target: railIcon('todo'),
+      title: () => _t('tour.todo', 'To-do list'),
+      body: () => _t('tour.todoBody', 'A four-box board for your life areas \\u2014 rename the boxes (Personal Life, Finance\\u2026). The panel beside this icon lists every task under its box.'),
+    },
+    {
+      target: railIcon('projects'),
+      title: () => _t('tour.projects', 'Projects'),
+      body: () => _t('tour.projectsBody', 'Each project carries a progress board, sprints, files and history. Open one from this icon\\u2019s panel.'),
+    },
+    {
+      target: railIcon('sparks'),
+      title: () => _t('tour.ideas', 'Ideas'),
+      body: () => _t('tour.ideasBody', 'The spark shelf: capture first, file into folders later. The panel groups your ideas under their folders.'),
+    },
+    {
+      target: railIcon('notes'),
+      title: () => _t('tour.notes', 'Notes'),
+      body: () => _t('tour.notesBody', 'The long-form vault \\u2014 folders, markdown, checklists, code blocks and the AI wand.'),
+    },
+    {
+      target: railIcon('calendar'),
+      title: () => _t('tour.calendar', 'Calendar'),
+      body: () => _t('tour.calendarBody', 'Deadlines from projects and to-dos in one month view. Farsi users get the Jalali calendar throughout.'),
+    },
+    {
+      target: () => document.querySelector('.fab[data-fab-toggle]') || document.querySelector('.fab-stack'),
+      title: () => _t('tour.fab', 'Quick capture'),
+      body: () => _t('tour.fabBody', 'The + button captures a new task, idea or note in seconds \\u2014 from any page. Ctrl+N works too.'),
+    },
+    // ---- THE DESKTOP'S OWN STEPS (decision 140's ask: the desktop's surfaces) --
+    // No DOM anchor can exist for either (the tray + the OS-level hotkeys live
+    // OUTSIDE the WebView) — both ride the centered-card branch.
+    {
+      target: () => null,
+      title: () => _dt('Hibana lives in your tray', 'هیبانا در سینی ویندوز'),
+      body: () => _dt('The tray icon keeps Hibana one click away: quick capture, Sync now, and quit \\u2014 even when the window is closed.',
+                      'آیکن سینی، هیبانا را همیشه در دسترس نگه می‌دارد: ثبت سریع، همگام‌سازی و خروج \\u2014 حتی وقتی پنجره بسته است.'),
+    },
+    {
+      target: () => null,
+      title: () => _dt('Capture from anywhere', 'ثبت از هر جای ویندوز'),
+      body: () => _dt('Ctrl+Alt+H captures a new idea and Ctrl+Alt+N a sticky note \\u2014 from ANY app in Windows, offline first. Both hotkeys are editable in Settings \\u2192 Hotkeys.',
+                      'با Ctrl+Alt+H ایدهٔ جدید و با Ctrl+Alt+N یادداشت چسبان ثبت کنید \\u2014 از هر برنامه‌ای در ویندوز، اول آفلاین. هر دو کلید در تنظیمات \\u2192 کلیدهای میان‌بر قابل تغییرند.'),
+    },
+    {
+      target: () => {
+        const el = document.querySelector('.rail-user-chip') || document.querySelector('[data-user]')
+        return el && el.getBoundingClientRect().width > 0 ? el : null
+      },
+      title: () => _t('tour.account', 'Your account'),
+      body: () => _t('tour.accountBody', 'Hover your avatar for notifications, reports, the gallery, Notebook, and Settings \\u2014 language and theme live in Settings.'),
+    },
+    {
+      target: () => {
+        const t = document.querySelector('[data-theme-toggle]')
+        return t && t.getBoundingClientRect().width > 0 ? t : null
+      },
+      title: () => _t('tour.theme', 'Light / dark'),
+      body: () => _t('tour.themeBody', 'One click switches between light and Claude dark. On mobile the toggle lives in the More (\\u22EF) menu.'),
+    },
+    {
+      target: () => null,
+      title: () => _t('tour.done', 'You\\u2019re all set'),
+      body: () => _t('tour.doneBody', 'Press ? anytime for every keyboard shortcut \\u2014 and replay this tour from the Help icon at the bottom of the rail.'),
+    },
+  ]
+
+  let tourEl = null
+  let stepIdx = 0
+  let tourRaf = 0
+
+  const placeCardBeside = (cardEl, target) => {
+    const M = 12
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    const r = target.getBoundingClientRect()
+    cardEl.style.transform = ''
+    cardEl.style.maxWidth = Math.min(340, vw - 2 * M) + 'px'
+    cardEl.style.maxHeight = (vh - 2 * M) + 'px'
+    cardEl.style.overflowY = 'auto'
+    const cw = cardEl.offsetWidth
+    const ch = cardEl.offsetHeight
+    let left
+    if (r.width <= 96 && r.right < vw * 0.35 && r.right + 14 + cw <= vw - M) {
+      left = r.right + 14
+    } else {
+      left = Math.min(Math.max(r.left + r.width / 2 - cw / 2, M), Math.max(M, vw - cw - M))
+    }
+    let top
+    if (r.bottom + 12 + ch <= vh - M) top = r.bottom + 12
+    else if (r.top - 12 - ch >= M) top = r.top - 12 - ch
+    else top = Math.max(M, Math.min(r.bottom + 12, vh - ch - M))
+    cardEl.style.left = left + 'px'
+    cardEl.style.top = top + 'px'
+    cardEl.style.bottom = 'auto'
+    cardEl.style.width = ''
+  }
+
+  const placeCardCentered = (cardEl) => {
+    cardEl.style.left = '50%'
+    cardEl.style.top = '50%'
+    cardEl.style.bottom = 'auto'
+    cardEl.style.transform = 'translate(-50%, -50%)'
+    cardEl.style.width = Math.min(360, window.innerWidth - 24) + 'px'
+    cardEl.style.maxWidth = Math.min(380, window.innerWidth - 24) + 'px'
+    cardEl.style.maxHeight = (window.innerHeight - 24) + 'px'
+    cardEl.style.overflowY = 'auto'
+  }
+
+  const scheduleTourRender = () => {
+    if (tourRaf || !tourEl) return
+    tourRaf = requestAnimationFrame(() => { tourRaf = 0; if (tourEl) renderStep() })
+  }
+
+  function startTour() {
+    if (tourEl) return
+    stepIdx = 0
+    tourEl = document.createElement('div')
+    tourEl.className = 'tour-overlay'
+    tourEl.innerHTML =
+      '<div class="tour-card" role="dialog" aria-labelledby="tour-title">' +
+        '<h3 id="tour-title" class="tour-title"></h3>' +
+        '<p class="tour-body"></p>' +
+        '<div class="tour-progress"></div>' +
+        '<div class="tour-actions">' +
+          '<button type="button" class="ghost small tour-skip">' + _t('tour.skip', 'Skip') + '</button>' +
+          '<span class="tour-spacer"></span>' +
+          '<button type="button" class="ghost small tour-prev" hidden>' + _t('tour.prev', 'Back') + '</button>' +
+          '<button type="button" class="tour-next"></button>' +
+        '</div>' +
+      '</div>'
+    document.body.appendChild(tourEl)
+    tourEl.querySelector('.tour-skip').addEventListener('click', endTour)
+    tourEl.querySelector('.tour-prev').addEventListener('click', () => { if (stepIdx > 0) { stepIdx--; renderStep() } })
+    tourEl.querySelector('.tour-next').addEventListener('click', nextStep)
+    tourEl.addEventListener('click', (e) => { if (e.target === tourEl) endTour() })
+    tourEl.querySelector('.tour-card').addEventListener('click', (e) => {
+      const dot = e.target.closest('.tour-dot')
+      if (!dot || !tourEl) return
+      const i = Number(dot.dataset.step)
+      if (Number.isInteger(i) && i >= 0 && i < STEPS.length && i !== stepIdx) { stepIdx = i; renderStep() }
+    })
+    document.addEventListener('keydown', tourKeyHandler)
+    window.addEventListener('resize', scheduleTourRender)
+    window.addEventListener('scroll', scheduleTourRender, { passive: true, capture: true })
+    renderStep()
+  }
+
+  function tourKeyHandler(e) {
+    if (e.key === 'Escape') { e.preventDefault(); endTour() }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); nextStep() }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); if (stepIdx > 0) { stepIdx--; renderStep() } }
+  }
+
+  function nextStep() {
+    if (stepIdx < STEPS.length - 1) { stepIdx++; renderStep() }
+    else endTour()
+  }
+
+  function renderStep() {
+    if (!tourEl) return
+    const step = STEPS[stepIdx]
+    const card = tourEl.querySelector('.tour-card')
+    card.querySelector('.tour-title').textContent = step.title()
+    card.querySelector('.tour-body').textContent = step.body()
+    const next = card.querySelector('.tour-next')
+    next.textContent = stepIdx < STEPS.length - 1 ? _t('tour.next', 'Next') : _t('tour.done', 'Done')
+    card.querySelector('.tour-prev').hidden = stepIdx === 0
+    card.querySelector('.tour-progress').innerHTML = STEPS.map((_, i) =>
+      '<button type="button" class="tour-dot ' + (i === stepIdx ? 'active' : '') + '" data-step="' + i + '" ' +
+      (i === stepIdx ? 'aria-current="step"' : '') + ' aria-label="' + _t('tour.step', 'Step') + ' ' + (i + 1) + '"></button>').join('')
+    const target = step.target()
+    if (target && target.getBoundingClientRect && target.getBoundingClientRect().width > 0 && target.getBoundingClientRect().height > 0) {
+      const r = target.getBoundingClientRect()
+      tourEl.style.setProperty('--tour-highlight', 'inset 0 0 0 9999px rgb(0 0 0 / 0.55)')
+      const cardEl = tourEl.querySelector('.tour-card')
+      placeCardBeside(cardEl, target)
+      target.classList.add('tour-target')
+      STEPS.forEach((s) => { const t = s.target(); if (t && t !== target) t.classList.remove('tour-target') })
+      void r
+    } else {
+      const cardEl = tourEl.querySelector('.tour-card')
+      placeCardCentered(cardEl)
+      STEPS.forEach((s) => { const t = s.target(); if (t) t.classList.remove('tour-target') })
+    }
+  }
+
+  function endTour() {
+    if (!tourEl) return
+    markTourDone()
+    STEPS.forEach((s) => { const t = s.target(); if (t) t.classList.remove('tour-target') })
+    document.removeEventListener('keydown', tourKeyHandler)
+    window.removeEventListener('resize', scheduleTourRender)
+    window.removeEventListener('scroll', scheduleTourRender, true)
+    if (tourRaf) { cancelAnimationFrame(tourRaf); tourRaf = 0 }
+    tourEl.remove()
+    tourEl = null
+  }
+
+  // Trigger on dashboard load (first time only). The island serves the page at
+  // /dashboard.html — one of the web gate's own arms.
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!shouldShowTour()) return
+    const p = location.pathname
+    if (p !== '/app' && p !== '/dashboard.html' && p !== '/dashboard') return
+    // The AUTHED gate (the M11 refinement): the tour is the AUTHED first-run
+    // walk — an unauthed boot's subject is the login gate (the overlay would
+    // paint over the card at +1200ms, the wrong first impression). The stamp
+    // is the serve-time truth (InjectShellState — one frame, zero JS).
+    if (document.documentElement.getAttribute('data-desktop-authed') !== 'true') return
+    // The account-age gate rides the CHROME CACHE (the router's /api/auth/me
+    // arm answers offline from the me row's cache — the desktop's own law).
+    fetch('/api/auth/me', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => {
+        if (location.pathname !== p) return
+        const created = body?.user?.created_at
+        if (created && Date.now() - new Date(created).getTime() > 14 * 24 * 3600 * 1000) {
+          markTourDone()
+          return
+        }
+        armTour(p)
+      })
+      .catch(() => armTour(p))
+  })
+
+  function armTour(p) {
+    setTimeout(() => {
+      if (location.pathname !== p) return
+      if (document.querySelector('[data-fab-toggle]') || document.querySelector('.fab-stack')) {
+        startTour()
+      }
+    }, 1200)
+  }
+
+  window.hibanaTour = { start: startTour, reset: () => { try { localStorage.removeItem(TOUR_KEY) } catch {} } }
+})()
+`
+
+// ---------------------------------------------------------------------------
 
 // readDistText reads one verbatim-copied island file back off disk (the S248
 // feature markers live in files that ride blobs, not the patchable fileMap).
@@ -10337,6 +10975,267 @@ function verifyDist(outDir, fileMap, src) {
     }
   }
 
+  // (2u) THE M11 DASHBOARD EMBED (offline-1to1's M9b round — the
+  // post-certification ladder's first rung): the app's own home page joins
+  // the island — the S24 sparks-kept-htmx shape (the page's OWN transport:
+  // the main's hx-get + the #notebook widget's fragment arms), the page's
+  // own family (resume.js + magic-wand + ai-autopolish + emoji-picker), the
+  // tour's desktop VARIANT (decision 140), and the Lane B fragment arm that
+  // M9b-1 owns.
+  {
+    const dshHtml = fileMap['dashboard.html'] || ''
+    if (!dshHtml) {
+      problems.push('dashboard.html: missing from dist (the M11 dashboard embed — the M9b round)')
+    } else {
+      // (a) NO stripped chrome remains: the web shell scripts + the 19
+      // individual shared-sheet links. htmx is NOT banned (the page's own
+      // transport); alpine IS (zero x-data on the page); tour.js is
+      // banned BY NAME (retired for the desktop variant — the only page
+      // whose web tour tag is present at the pin).
+      const banned = [
+        '/vendor/idiomorph-ext.min.js', '/vendor/alpine.min.js',
+        '/js/boot.js', '/js/hib-init.js', '/js/mobile-nav.js',
+        '/js/install-prompt.js', '/js/tour.js?v=8',
+        '/css/variables.css', '/css/base.css', '/css/layout.css', '/css/dashboard.css',
+        '/css/dashboard-todo.css', '/css/components.css', '/css/canvas.css',
+        '/css/quicknotes.css', '/css/to-do-list.css', '/css/polish-ui.css',
+        '/css/calendar.css', '/css/notifications.css', '/css/polish-batch.css',
+        '/css/project-header.css', '/css/devboard.css', '/css/misc.css',
+        '/css/themes.css', '/css/claude-dark-theme.css', '/css/rtl.css',
+      ]
+      for (const b of banned) {
+        if (dshHtml.includes(b)) problems.push('dashboard.html: still references stripped chrome: "' + b + '"')
+      }
+      // (b) THE KEPT MARKS: the htmx keep + the page's own transport
+      // surface (the main's hx-get + the h1's hx-preserve) + the page's
+      // own family + the i18n trio + the restored chrome tags + the veil
+      // + the rail mount + the FAB stack + the desktop-owned inserts +
+      // the desktop tour VARIANT's tag (decision 140).
+      const kept = [
+        '<html lang="en">',
+        'id="hibana-page-loader"',
+        '<script src="/vendor/htmx.min.js" defer></script>',
+        '<script src="/js/queue.js?v=3" defer></script>',
+        '<script src="/js/emoji-picker.js?v=4" defer></script>',
+        '<script src="/js/app.js?v=222" defer></script>',
+        '<script src="/js/touch-drag.js?v=2" defer></script>',
+        '<script src="/js/i18n-en.js?v=119" defer></script>',
+        '<script src="/js/i18n.js?v=172" defer></script>',
+        '<script src="/js/resume.js?v=15" defer></script>',
+        '<script src="/js/magic-wand.js?v=17" defer></script>',
+        '<script src="/js/ai-autopolish.js?v=1" defer></script>',
+        '<script src="/js/nav.js?v=45" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
+        '<script src="/js/zen-mode.js?v=1" defer></script>',
+        '<script src="/js/micro-interactions.js?v=1" defer></script>',
+        '<script src="/js/go-to.js?v=4" defer></script>',
+        '<script src="/js/desktop-tour.js?v=1" defer></script>',
+        'hx-get="/api/dashboard"', 'hx-trigger="load"', 'hx-swap="innerHTML"',
+        'class="shell shell-dash"', 'id="main"', 'hx-preserve="true"',
+        'data-i18n="nav.dashboard"', 'id="dash-skeleton"',
+        '<div data-nav aria-busy="true">',
+        '<link rel="stylesheet" href="/css/task-controls.css?v=6">',
+        '<link rel="stylesheet" href="/css/magic-wand.css?v=7">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+        '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+        // the desktop-owned inserts
+        'rel="icon" type="image/svg+xml" href="/icon.svg"',
+        'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
+        'class="theme-floater"',
+        'id="dsh-back-board"', 'href="/kanban"', 'data-i18n="nav.kanban"',
+        'class="fab-stack"', 'data-fab-toggle',
+      ]
+      for (const k of kept) {
+        if (!dshHtml.includes(k)) problems.push('dashboard.html: the M11 embed is missing "' + k + '"')
+      }
+      // (c) the desktop-owned blocking chain order: theme → shim → audio
+      // → wake → login → nav BEFORE htmx (the head's first KEPT script),
+      // and the restored chrome follows it (queue.js/app.js after htmx).
+      const dThemeIdx = dshHtml.indexOf('/js/desktop-theme.js')
+      const dShimIdx = dshHtml.indexOf('/js/desktop-shim.js')
+      const dAudioIdx = dshHtml.indexOf('/js/desktop-audio.js')
+      const dWakeIdx = dshHtml.indexOf('/js/desktop-wake.js')
+      const dLoginIdx = dshHtml.indexOf('/js/desktop-login.js')
+      const dNavIdx = dshHtml.indexOf('/js/desktop-nav.js')
+      const dFirstKeptIdx = dshHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
+      const dQueueIdx = dshHtml.indexOf('/js/queue.js?v=3')
+      const dAppIdx = dshHtml.indexOf('/js/app.js?v=222')
+      if (!(dThemeIdx !== -1 && dShimIdx !== -1 && dAudioIdx !== -1 && dWakeIdx !== -1 && dLoginIdx !== -1 && dNavIdx !== -1 && dFirstKeptIdx !== -1 && dQueueIdx !== -1 && dAppIdx !== -1 &&
+          dThemeIdx < dShimIdx && dShimIdx < dAudioIdx && dAudioIdx < dWakeIdx && dWakeIdx < dLoginIdx && dLoginIdx < dNavIdx && dNavIdx < dFirstKeptIdx && dFirstKeptIdx < dQueueIdx && dQueueIdx < dAppIdx)) {
+        problems.push('dashboard.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → desktop-nav.js → htmx → queue.js → app.js order broken (got indices ' + dThemeIdx + '/' + dShimIdx + '/' + dAudioIdx + '/' + dWakeIdx + '/' + dLoginIdx + '/' + dNavIdx + '/' + dFirstKeptIdx + '/' + dQueueIdx + '/' + dAppIdx + ')')
+      }
+      // (d) THE CSS CASCADE SHAPE: the ONE bundle link BEFORE the manrope
+      // sheet; the login css after manrope; the page's own two sheets after
+      // that (task-controls → magic-wand, the web's own trailing order).
+      const dBundleIdx = dshHtml.indexOf('/css/board-bundle.css?v=4')
+      const dManropeIdx = dshHtml.indexOf('/vendor/manrope/font-face.css')
+      const dLoginCssIdx = dshHtml.indexOf('/css/desktop-login.css?v=3')
+      const dTconCssIdx = dshHtml.indexOf('/css/task-controls.css?v=6')
+      const dWandCssIdx = dshHtml.indexOf('/css/magic-wand.css?v=7')
+      if (!(dBundleIdx !== -1 && dManropeIdx !== -1 && dLoginCssIdx !== -1 && dTconCssIdx !== -1 && dWandCssIdx !== -1 &&
+          dBundleIdx < dManropeIdx && dManropeIdx < dLoginCssIdx && dLoginCssIdx < dTconCssIdx && dTconCssIdx < dWandCssIdx)) {
+        problems.push('dashboard.html: the CSS cascade shape broken — bundle → manrope → desktop-login → task-controls.css → magic-wand.css (got indices ' + dBundleIdx + '/' + dManropeIdx + '/' + dLoginCssIdx + '/' + dTconCssIdx + '/' + dWandCssIdx + ')')
+      }
+      // (e) THE ASSET DRIFT GATE (spec §9.1): every local href/src in the
+      // generated page must resolve under dist. The exempted ROUTE hrefs:
+      // /kanban (the back link — a Lane A doc-lane route). The page's own
+      // static markup carries no other local hrefs (the skeleton is pure
+      // divs; the fragment's hrefs are server-rendered bytes).
+      const refReD = /(?:href|src)="([^"]+)"/g
+      let mD
+      while ((mD = refReD.exec(dshHtml)) !== null) {
+        const ref = mD[1]
+        if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:') || ref.startsWith('#')) continue
+        const clean = ref.replace(/[?#].*$/, '')
+        if (clean === '' || clean === '/') continue
+        if (clean === '/kanban') continue
+        if (!fs.existsSync(path.join(outDir, clean))) problems.push('dashboard.html references missing dist file: ' + clean)
+      }
+      // (f) the desktop tour VARIANT's own tripwires: the variant keeps
+      // the web tour's walk (the rail/FAB/account/theme anchors) + gains
+      // the two desktop steps (the tray + the capture hotkeys), keeps the
+      // web's TOUR_KEY (one first-run flag), and exposes the replay API.
+      const dTourJs = fileMap['js/desktop-tour.js'] || ''
+      if (!dTourJs.includes("TOUR_KEY = 'hibana-tour-done'")) problems.push('js/desktop-tour.js: the web TOUR_KEY law broken (one profile-first flag)')
+      if (!dTourJs.includes("tour.welcome")) problems.push("js/desktop-tour.js: the web tour's walk must ride verbatim (the i18n keys)")
+      if (!dTourJs.includes('Hibana lives in your tray')) problems.push('js/desktop-tour.js: the desktop TRAY step is missing (decision 140)')
+      if (!dTourJs.includes('Ctrl+Alt+H')) problems.push('js/desktop-tour.js: the desktop CAPTURE-HOTKEYS step is missing (decision 140)')
+      if (!dTourJs.includes('window.hibanaTour')) problems.push('js/desktop-tour.js: the replay API is missing (window.hibanaTour)')
+      if (!dTourJs.includes("/api/auth/me")) problems.push('js/desktop-tour.js: the account-age gate must keep the web semantics (the chrome-cache arm answers it)')
+      // (g) the page's own families are parseable + seam-free (native
+      // fetch through the router — the S17b law) + the resume strip's
+      // endpoint is the OWNED read.
+      const dResumeJs = readDistText(outDir, 'js/resume.js')
+      if (!dResumeJs.includes('/api/dashboard/resume-seed')) problems.push('js/resume.js: the resume strip must read the owned M7 endpoint')
+      if (dResumeJs.includes("location.href = '/login.html'") || dResumeJs.includes("location.href='/login.html'")) problems.push('js/resume.js: a login redirect appeared (record the seam or re-check; the island login gate owns the boot)')
+      const dAutoJs = readDistText(outDir, 'js/ai-autopolish.js')
+      if (!dAutoJs.includes("'/api/ai/text'")) problems.push("js/ai-autopolish.js: the polish POST literal missing (the Lane C online surface — the honest failure offline)")
+    }
+  }
+
+  // (2v) THE M11 PROJECTS EMBED (the M9b round's second page): the projects
+  // home joins the island — the S24 kept-htmx + kept-ALPINE shape (the ONE
+  // x-data surface in the family: the filters form's tags chips), the
+  // projects-page.js controller verbatim, and the Lane B fragment family
+  // that M9b-2 owns (the honest degraded embed — decision 137's session-gate
+  // answer: backlog/hurdles signals answer the same zeros the web itself
+  // degrades to on a store without the tables).
+  {
+    const prjHtml = fileMap['projects.html'] || ''
+    if (!prjHtml) {
+      problems.push('projects.html: missing from dist (the M11 projects embed — the M9b round)')
+    } else {
+      // (a) NO stripped chrome remains: the web shell scripts + the web's
+      // own projects-bundle link. htmx + alpine are NOT banned (the
+      // page's own surfaces); idiomorph/boot/hib-init/mobile-nav/
+      // install-prompt are.
+      const banned = [
+        '/vendor/idiomorph-ext.min.js',
+        '/js/boot.js', '/js/hib-init.js', '/js/mobile-nav.js',
+        '/js/install-prompt.js', '/css/projects-bundle.css',
+      ]
+      for (const b of banned) {
+        if (prjHtml.includes(b)) problems.push('projects.html: still references stripped chrome: "' + b + '"')
+      }
+      // (b) THE KEPT MARKS: the two kept vendors + the filters form's
+      // htmx + alpine surface (the ONE x-data) + the list mount + the
+      // view/sort/filters controls + the saved-filter chips row + the
+      // page's own controller + the i18n trio + the restored chrome tags
+      // + the veil + the rail mount + the FAB stack + the desktop-owned
+      // inserts.
+      const kept = [
+        '<html lang="en">',
+        'id="hibana-page-loader"',
+        'data-i18n="a11y.skipToMain"',
+        '<script src="/vendor/htmx.min.js" defer></script>',
+        '<script src="/vendor/alpine.min.js" defer></script>',
+        '<script src="/js/queue.js?v=3" defer></script>',
+        '<script src="/js/app.js?v=222" defer></script>',
+        '<script src="/js/magic-wand.js?v=17" defer></script>',
+        '<script src="/js/touch-drag.js?v=2" defer></script>',
+        '<script src="/js/i18n-en.js?v=119" defer></script>',
+        '<script src="/js/i18n.js?v=172" defer></script>',
+        '<script src="/js/nav.js?v=45" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
+        '<script src="/js/zen-mode.js?v=1" defer></script>',
+        '<script src="/js/micro-interactions.js?v=1" defer></script>',
+        '<script src="/js/go-to.js?v=4" defer></script>',
+        '<script src="/js/projects-page.js?v=8" defer></script>',
+        'class="row filters"', 'hx-get="/api/projects"', 'hx-target="#project-list"',
+        'hx-include="form.filters"', 'x-data="{ tags: [] }"', 'x-init="fetch(\'/api/tags\')',
+        'id="project-list"', 'id="list-loading"', 'id="view-select-sel"',
+        'id="sort-select-sel"', 'id="saved-filters"', 'id="save-filter-btn"',
+        'data-i18n="pages.projects"',
+        '<div data-nav></div>', 'class="fab-stack"', 'data-fab-toggle', 'data-projectquickadd',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+        '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+        '<link rel="stylesheet" href="/css/magic-wand.css?v=7">',
+        // the desktop-owned inserts
+        'rel="icon" type="image/svg+xml" href="/icon.svg"',
+        'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
+        'class="theme-floater"',
+        'id="prj-back-board"', 'href="/kanban"', 'data-i18n="nav.kanban"',
+      ]
+      for (const k of kept) {
+        if (!prjHtml.includes(k)) problems.push('projects.html: the M11 embed is missing "' + k + '"')
+      }
+      // (c) the desktop-owned blocking chain order: theme → shim → audio
+      // → wake → login → nav BEFORE htmx (the head's first KEPT script),
+      // and the restored chrome follows it (queue.js/app.js after htmx).
+      const pThemeIdx = prjHtml.indexOf('/js/desktop-theme.js')
+      const pShimIdx = prjHtml.indexOf('/js/desktop-shim.js')
+      const pAudioIdx = prjHtml.indexOf('/js/desktop-audio.js')
+      const pWakeIdx = prjHtml.indexOf('/js/desktop-wake.js')
+      const pLoginIdx = prjHtml.indexOf('/js/desktop-login.js')
+      const pNavIdx = prjHtml.indexOf('/js/desktop-nav.js')
+      const pFirstKeptIdx = prjHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
+      const pQueueIdx = prjHtml.indexOf('/js/queue.js?v=3')
+      const pAppIdx = prjHtml.indexOf('/js/app.js?v=222')
+      if (!(pThemeIdx !== -1 && pShimIdx !== -1 && pAudioIdx !== -1 && pWakeIdx !== -1 && pLoginIdx !== -1 && pNavIdx !== -1 && pFirstKeptIdx !== -1 && pQueueIdx !== -1 && pAppIdx !== -1 &&
+          pThemeIdx < pShimIdx && pShimIdx < pAudioIdx && pAudioIdx < pWakeIdx && pWakeIdx < pLoginIdx && pLoginIdx < pNavIdx && pNavIdx < pFirstKeptIdx && pFirstKeptIdx < pQueueIdx && pQueueIdx < pAppIdx)) {
+        problems.push('projects.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → desktop-nav.js → htmx → queue.js → app.js order broken (got indices ' + pThemeIdx + '/' + pShimIdx + '/' + pAudioIdx + '/' + pWakeIdx + '/' + pLoginIdx + '/' + pNavIdx + '/' + pFirstKeptIdx + '/' + pQueueIdx + '/' + pAppIdx + ')')
+      }
+      // (d) THE CSS CASCADE SHAPE: the ONE bundle link BEFORE the manrope
+      // sheet; the login css after manrope; the re-linked wand sheet after
+      // that (the projects-bundle's own 20th part, the sparks cascade
+      // shape).
+      const pBundleIdx = prjHtml.indexOf('/css/board-bundle.css?v=4')
+      const pManropeIdx = prjHtml.indexOf('/vendor/manrope/font-face.css')
+      const pLoginCssIdx = prjHtml.indexOf('/css/desktop-login.css?v=3')
+      const pWandCssIdx = prjHtml.indexOf('/css/magic-wand.css?v=7')
+      if (!(pBundleIdx !== -1 && pManropeIdx !== -1 && pLoginCssIdx !== -1 && pWandCssIdx !== -1 &&
+          pBundleIdx < pManropeIdx && pManropeIdx < pLoginCssIdx && pLoginCssIdx < pWandCssIdx)) {
+        problems.push('projects.html: the CSS cascade shape broken — bundle → manrope → desktop-login → magic-wand.css (got indices ' + pBundleIdx + '/' + pManropeIdx + '/' + pLoginCssIdx + '/' + pWandCssIdx + ')')
+      }
+      // (e) THE ASSET DRIFT GATE (spec §9.1): every local href/src in the
+      // generated page must resolve under dist. The exempted ROUTE hrefs:
+      // /kanban (the back link — Lane A) + /notes.html (the FAB's New
+      // note item — a Lane A doc-lane route, the sparks exemption's own
+      // class).
+      const refReP = /(?:href|src)="([^"]+)"/g
+      let mP
+      while ((mP = refReP.exec(prjHtml)) !== null) {
+        const ref = mP[1]
+        if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:') || ref.startsWith('#')) continue
+        const clean = ref.replace(/[?#].*$/, '')
+        if (clean === '' || clean === '/') continue
+        if (clean === '/kanban' || clean === '/notes.html' || clean === '/notes') continue
+        if (!fs.existsSync(path.join(outDir, clean))) problems.push('projects.html references missing dist file: ' + clean)
+      }
+      // (f) the page's own controller is parseable + carries its real
+      // surface tripwires: the five views' grammar, the tags chips fetch,
+      // the reorder + the edit/delete context-menu arms, and the
+      // reloadList grammar — all through native fetch + htmx.ajax (the
+      // S17b law, ZERO seam patches).
+      const pPageJs = readDistText(outDir, 'js/projects-page.js')
+      if (!pPageJs.includes("'/api/projects/reorder'")) problems.push("js/projects-page.js: the drag-reorder arm literal missing (the page's own surface — Lane C until the clients round)")
+      if (!pPageJs.includes("'/api/projects/' + id + '/restore'")) problems.push('js/projects-page.js: the Undo-restore arm literal missing (the owned S17 write)')
+      if (!pPageJs.includes("window.htmx.ajax('GET', '/api/projects'")) problems.push("js/projects-page.js: the htmx.ajax reload literal missing (the kept-htmx transport)")
+      if (pPageJs.includes("location.href='/login.html'")) problems.push('js/projects-page.js: a login redirect appeared (record the seam or re-check; the island login gate owns the boot)')
+      if (pPageJs.includes('applyTheme')) problems.push('js/projects-page.js: a theme clobber appeared (record the seam or re-check; desktop-theme.js owns the pre-paint)')
+    }
+  }
+
   // The login gate (guide §5.5): the markup + both desktop-owned files must be
   // exactly what this script generates — a hand-edit anywhere in the chain fails here.
   for (const kept of ['id="login-gate"', 'id="login-gate-form"', 'class="auth-split"', 'class="auth-visual"', 'class="auth-form"', 'src="/logo-dark.png"', 'data-i18n="auth.welcomeBack"', 'data-i18n="auth.signIn"', 'rel="icon" type="image/svg+xml" href="/icon.svg"', 'css/desktop-login.css',
@@ -11168,6 +12067,18 @@ function main() {
   const calendarAdapted = generateCalendarHtml(calendarHtmlRaw.toString('utf8'))
   fileMap['calendar.html'] = calendarAdapted.html
 
+  // M11 (the M9b EMBEDS round): the DASHBOARD + PROJECTS pages join the
+  // island — the SAME pin (dae2fc6, no re-pin; both pages were already on
+  // the web as-is — the M6/M7 embed law). The Lane B halves landed as
+  // M9b-1/M9b-2 (the dashboard fragment arm + the #notebook widget arms +
+  // the projects fragment family with the honest degradations).
+  const dashboardHtmlRaw = gitShow(src, PIN_REF, 'dashboard.html')
+  const dashboardAdapted = generateDashboardHtml(dashboardHtmlRaw.toString('utf8'))
+  fileMap['dashboard.html'] = dashboardAdapted.html
+  const projectsHtmlRaw = gitShow(src, PIN_REF, 'projects.html')
+  const projectsAdapted = generateProjectsHtml(projectsHtmlRaw.toString('utf8'))
+  fileMap['projects.html'] = projectsAdapted.html
+
   // The seam patches (guide §4.1/§4.2) — copies only, never the source.
   const patchLog = applySeamPatches(fileMap)
 
@@ -11179,6 +12090,9 @@ function main() {
   fileMap['js/desktop-wake.js'] = DESKTOP_WAKE_JS
   fileMap['js/desktop-login.js'] = DESKTOP_LOGIN_JS
   fileMap['js/desktop-nav.js'] = DESKTOP_NAV_JS
+  // M11: the tour's desktop VARIANT (decision 140) — the generated file that
+  // replaces the web's tour.js on the dashboard page (its exact slot).
+  fileMap['js/desktop-tour.js'] = DESKTOP_TOUR_JS
   fileMap['css/desktop-login.css'] = DESKTOP_LOGIN_CSS
   fileMap['js/desktop-theme.js'] = DESKTOP_THEME_JS
   fileMap['js/desktop-sync.js'] = DESKTOP_SYNC_JS
@@ -11229,8 +12143,10 @@ function main() {
   for (const line of tasksAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of archiveAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of calendarAdapted.log) process.stdout.write('  ' + line + '\n')
+  for (const line of dashboardAdapted.log) process.stdout.write('  ' + line + '\n')
+  for (const line of projectsAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of patchLog) process.stdout.write('  ' + line + '\n')
-  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + calendar.html (M7) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + icon.svg + web-ref.json\n')
+  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + calendar.html (M7) + dashboard.html (M11) + projects.html (M11) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + js/desktop-tour.js (M11) + icon.svg + web-ref.json\n')
   process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), THE S24 SPARKS EMBED (the strip ops + the KEPT htmx — the shelf\'s own transport, the ONE bundled page that keeps it — + the desktop-owned chain before it + the Kanban back link + the cascade shape + the asset drift gate + the fetch tripwires), THE S24 SPARK DETAIL EMBED (the same discipline on the lean page — no htmx, the wand anchor, the not-found trio), THE M7 CALENDAR EMBED (the strip ops + the KEPT own-controller family [jalaali + jalali-holidays + the i18n trio + calendar-page.js] + the desktop-owned chain before jalaali + the Kanban back link + the cascade shape + the asset drift gate + the ICS route exemption), node --check\n')
   process.stdout.write('  checksums: ' + Object.keys(hashes).length + ' files -> ' + path.relative(REPO_ROOT, checksPath) + '\n')
   process.stdout.write('[sync-island] DONE. Island pinned at ' + PIN_REF + ' @ v' + PIN_PACKAGE_VERSION + '.\n')

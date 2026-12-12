@@ -253,6 +253,32 @@ func (a *API) CalendarMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/calendar.html")
 }
 
+// DashboardMiddleware serves the M11-embedded DASHBOARD document
+// (dashboard.html — the web app's own home page; the htmx fragment arm
+// over GET /api/dashboard + the #notebook widget arms + the resume seed,
+// all owned at Lane B since M9b-1) with the same live-auth +
+// Wails-runtime injections. The router's Lane A dispatch points the
+// web's own /dashboard.html route, the desktop's /dashboard alias, and
+// the web's own AUTHENTICATED SHELL route /app (the web's /app serves
+// dashboard.html's bytes to a live session — app.ts:451 — the island doc
+// is the 1:1 answer; the board toolbar's v0.1.69 Dashboard anchor href
+// /app lands here now, not on the gateway) at this lane. The tour's
+// desktop variant (js/desktop-tour.js — decision 140) rides the doc.
+func (a *API) DashboardMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/dashboard.html")
+}
+
+// ProjectsMiddleware serves the M11-embedded PROJECTS document
+// (projects.html — the projects home; the htmx fragment family over
+// GET /api/projects's five views + the filters + the alpine tags chips,
+// owned at Lane B since M9b-2 as the honest degraded embed — decision
+// 137's session-gate answer) with the same live-auth + Wails-runtime
+// injections. The router's Lane A dispatch points the web's own
+// /projects.html route and the desktop's /projects alias at this lane.
+func (a *API) ProjectsMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/projects.html")
+}
+
 func (a *API) indexMiddleware(next http.Handler, injectWailsRuntime bool, docPaths ...string) http.Handler {
 	docs := make(map[string]struct{}, len(docPaths))
 	for _, p := range docPaths {
