@@ -1,3 +1,84 @@
+# Worklog M11 — THE M9b EMBEDS ROUND: the dashboard + projects pages go offline (v0.1.88)
+Session M11 (2026-12-12) — the post-certification ladder's first rung (decision 138's
+recorded order; the M9b ledger row's package). Two sessions carried it: the first
+built the whole package (the Lane B halves + the twin fix + the Lane A embeds + the
+probes + the three CI-red follow-ups — commits fbb4678, 9ea6690, f5d13a5, aa2d9f3,
+736babb, 3ceb952, f441c94) and died mid-flight at the records; this continuation
+session re-ran the whole §16A-A battery in a fresh sandbox (the Go SDK re-downloaded
+whole — the truncated-SDK trap: go test failed with 'package time is not in std'
+until the tarball was re-extracted; bun + the Playwright chromium cache at
+PLAYWRIGHT_BROWSERS_PATH re-provisioned), verified every green before trusting it,
+and writes the records + the release.
+
+## What was built
+
+1. THE LANE B HALVES (the read surfaces land first — the M6/M7 lesson):
+   M9b-1 — GET /api/dashboard's htmx fragment arm (dashboard.ts's isHtmx branch
+   ported byte-exact + the overview family from projects/helpers.ts — one
+   vocabulary for the dashboard + the projects home) + THE #notebook WIDGET ARMS
+   (quicknotes_widget.go: the dashboard-flagged GET/POST/PATCH /api/notes?dashboard=1
+   own at Lane B; the unflagged whiteboard arms stay Lane C; the honest declined
+   detach/attach arms recorded — decision 147). M9b-2 — GET /api/projects's
+   five-view fragment family (the list/cards/sticky/kanban renderers + the glance
+   rail + the pure-home overview + the stale view + the grid family; the
+   fall-through law holds: the spark shelf + the archive shelf keep their own arms)
+   + THE HONEST DEGRADED EMBED (decision 145: the backlog/hurdles arms decline to
+   the web's own zeros — never fabricated).
+2. THE LANE A EMBEDS (aa2d9f3, the SAME pin dae2fc6 — no re-pin; 92→100 files):
+   dashboard.html (the page's own family kept — resume.js + magic-wand +
+   ai-autopolish + emoji-picker + task-controls.css — + the KEPT htmx + the chrome
+   chain + the login gate + the Kanban back link with hx-preserve) + projects.html
+   (the KEPT htmx + THE KEPT ALPINE — the ONE x-data surface, the tags chips — +
+   projects-page.js v8 VERBATIM, zero seam patches) + THE DESKTOP TOUR VARIANT
+   (js/desktop-tour.js — decision 146: the web's 13 steps verbatim + the desktop's
+   own TRAY + CAPTURE-HOTKEYS pair + the one TOUR_KEY) + the verifyDist gates
+   2u/2v + the Go wiring (the Dashboard/ProjectsMiddleware + the laneA dispatch +
+   the islandDocPaths five routes).
+3. THE M11 PROBES: probe-dashboard.mjs (23 checks) + probe-projects.mjs (22
+   checks) — the m6/m7 harness shapes; the whole offline story of both pages (the
+   fragments from the mirror with the server dead, the offline writes through the
+   owned families + the real outbox, the reconnect rounds, the tour walk, the
+   alpine chips, the FA/dark passes, zero page errors).
+4. THE S10 AMENDMENT + THE THREE CI-RED FOLLOW-UPS: the ownership class (decision
+   148) — the stale arms that encode the OLD page class get amended with their
+   reason lines: the loopback/router walk tests' representative pages move off the
+   two now-island lanes; the S18 airplane host swap; the G1 smoke chain-start
+   swap; the S10 offline-rail race belt. The pointer-path find recorded (RECON
+   §43.4 — the scroll-closer's window-scroll event closes the lifted ⋯ menu ~4ms
+   after a real pointer click; the web's own bytes stay clean in the equivalent
+   setups; the web-vs-island delta stays an open question).
+
+## Verification
+
+- The M11 probes: 23 + 22 checks ALL GREEN, twice this session (the continuation's
+  own re-run) + the CI probe lane green at the final head f441c94.
+- TestM11DifferentialDashboardFragment green (the fragment + the widget arms + the
+  seven projects views byte-exact vs the real localnode).
+- The standing batteries re-run green at the change: the S10 77/77 (the amended
+  probe) + the M9 chrome 28/28 + the M6 28/28 + the M7 27/27 — 0 '--- SKIP:' lines.
+- The teeth: the island gate --check OK (100 files @ dae2fc6); go vet linux +
+  windows PASS; go test -race ./... 16/16 PASS; gofmt = the 34 legacy files; the
+  secrets scan PASS.
+- The CI lanes OBSERVED green at the final head f441c94 (run 48924319995 — the
+  five lanes success; the three earlier mid-session reds each closed by its
+  follow-up commit, the ownership-amendment class).
+- NOT VERIFIED, recorded honestly: the Windows runtime arms re-ride the CI lanes
+  as always (no Windows host in the sandbox); the pointer-path scroll delta's
+  root cause stays open for a future round; the #notebook detach/attach arms stay
+  honestly online (the web's own 0040 flag gap — the web-first fix rides a future
+  source round under the shared-feature law).
+
+## Credentials used, not stored.
+
+## Status
+
+M11 DONE — the M9b package's exit checks green: both pages embedded through the
+pipeline at the same pin + their probes green + the PARITY rows moved (5/7
+ONLINE→OFFLINE; rows 13/29 + the three endpoint rows amended; the counts
+unchanged) + the records written (RECON §43 + decisions 145-148 + SYNC.md's note
++ this entry). The release v0.1.88 rides the merge law at the session's close
+(the tail confirms).
+
 ## The M10 tail — the v0.1.87 release CONFIRMED (2026-12-12)
 The release record: the merge law fired at the observed-green gate (the merge fbffc52, --no-ff, the M10 release message carrying BOTH versions: hibana 0.1.87 + the island @ dae2fc6) → the autorelease's lockstep bump (8ccb6929, the tag the ONE source) + the annotated tag v0.1.87-desktop → the tag lane GREEN → THE RELEASE PUBLISHED 2026-12-11T22:53:28Z: the installer 11,314,379 B [sha256 874299b5…] + the portable zip 9,712,518 B [sha256 1f014da6…] + checksums.txt 266 B — every asset downloaded + every digest re-checked against the release API's own: MATCH; /releases/latest answers v0.1.87-desktop; the release name carries the island pin (Hibana 0.1.87 [island @ dae2fc6]). The installed fleet auto-updates to it within two hours. The certification stands recorded: the three bars answered, the honest exceptions listed (the FINAL-REPORT addendum), the D2 human round offered (ACCEPTANCE.md v2's twelve steps are it). The ladder's next rung: M11 = the M9b embeds round.
 

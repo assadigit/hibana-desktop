@@ -3594,3 +3594,209 @@ FINAL-REPORT addendum) rides the final head; the honest CI story is now part
 of the record — the M9-era observation gap closed by the first session that
 could see the lanes, the two latent reds root-caused (one desktop-test twin,
 one web-side bug), both fixed under their own laws, never a weakened test.
+
+## §43. The M11 embeds facts (the M9b round — the dashboard + projects page embeds, decision 138's ladder's first post-certification rung)
+
+### 43.1 THE ROUND'S SHAPE (three commits, one interrupted session, one continuation)
+
+The M9b ledger row's package executed as session M11: the Lane B halves
+FIRST (M9b-1 `fbb4678` + M9b-2 `9ea6690` — the read surfaces land before
+the pages that drive them, the M6/M7 lesson), then the twin-amendment fix
+`f5d13a5`, then THE LANE A EMBEDS + THE PROBES + THE S10 AMENDMENT in one
+commit (`aa2d9f3` — the M6/M7 "the embed + its walk in ONE commit" law),
+then the three CI-red follow-ups (`736babb` + `3ceb952` + `f441c94`). The
+first session died mid-flight (the context ran out after `f5d13a5`; the
+dead session's gofmt-before-commit pass never ran — `f5d13a5` gofmt'd the
+seven M9b files); the continuation session re-ran the whole §16A-A battery
+locally before trusting any of it (the sandbox re-provisioned: the Go SDK
+1.27.5 re-downloaded whole — the truncated-SDK trap recorded in the
+continuation's own worklog note — plus bun + the Playwright chromium cache).
+
+### 43.2 THE LANE B HALVES (M9b-1 + M9b-2 — the read surfaces)
+
+**M9b-1, the dashboard fragment arm + the #notebook widget arms**
+(internal/localapi/dashboard_fragment.go + dashboard_render*.go + ov_render.go
++ quicknotes_widget.go + quicknotes_widget_render.go): (a) GET /api/dashboard
++ HX-Request — dashboard.ts's isHtmx branch ported BYTE-EXACT (the h1 + the
+four sections + the vault banner + the overview family: ovPieHtml/ovBoxHtml/
+overallTasksHtml/dashboardOverviewRowHtml/loadOverviewData ported from
+projects/helpers.ts so the dashboard + the projects home speak ONE
+vocabulary); the honest degradations carried from the M7 JSON arm
+(solvedThisWeek 0; the P-signal backlog/hurdles arms 0; the section order
+reads the DEFAULT — the dash_show_*/dash_order prefs do not travel through
+the sync scopes). (b) THE #notebook WIDGET (decision 141's execution): the
+dashboard-flagged htmx arms own at Lane B — GET/POST/PATCH
+/api/notes?dashboard=1 (app.js's notesWidgetUrl law: the flag names the
+dashboard's compact face; the whiteboard's unflagged arms keep riding Lane C).
+THE HONEST DECLINED ARM, recorded: the widget's detach + the attach-picker's
+option buttons post UNFLAGGED hx-patch calls (the web's own 0040 flag gap) —
+online they answer the live server exactly as the web does (the server
+re-renders the FULL notebook into the compact #notebook — replicated, never
+"fixed"); offline the buttons honestly fail; the web-first fix rides a
+future hibana-source round under the shared-feature law.
+
+**M9b-2, the projects fragment family** (projects_fragment.go +
+projects_render.go): GET /api/projects's htmx surface for the NON-SPARK,
+NON-ARCHIVED shapes (the S24 spark shelf + the M6 archive shelf keep their
+own arms — the fall-through law): the five view renderers (listFragment:
+cards/list/sticky/kanban + the honest MISS empty states), the glance rail
+(asMain both ways), the pure-home overview prepend (the S122/S137 order
+laws), the stale view (the banner + the honest empty), the grid family (the
+four branches). THE HONEST DEGRADED EMBED — decision 137's session-gate
+answer, recorded as decision 145: the two unmirrored fragment families
+honestly decline to the same zeros the web itself degrades to on a store
+without the tables (loadProjectSignals' backlog/hurdles arms — the
+dev_tasks bugs/ideas arms ride verbatim over the mirror — +
+loadProjectProgress' hurdles arm). Never fabricated. The mirror extension
+(the S05-class stamping round + the pull-scope extension + the C3 deploy
+under the source's own protocol) is the recorded follow-on — the Tier-3
+clients round's own ladder rung.
+
+THE GATE AMENDMENT (TestRegistryOwnershipRules, the M9 amendment's own
+shape — a recorded direction flip with its reason line, never a weakened
+test): the list's non-spark/non-archived htmx arms now OWN; the toast
+unarchive + the non-GET arms stay Lane C. THE TWIN AMENDMENT (`f5d13a5`):
+the M7 dashboard battery's stale fragment-arm gate at
+difftest_dashboard_test.go:325 asserted "the dashboard htmx fragment arm
+must stay Lane C" — the M9b-1 ownership change amended the registry gate +
+the registry itself but MISSED the twin inside the M7 battery — decision
+143's EXACT class (§42.1), the second recorded occurrence; the assert flips
+with the reason line. The gate law recorded: cold declines (G8);
+warm-with-no-chrome-cache declines (the fragment render needs the me
+cache's lang) — only the REAL-sync warm state owns.
+
+### 43.3 THE LANE A EMBEDS (`aa2d9f3` — the island half at the SAME pin dae2fc6, no re-pin)
+
+**dashboard.html**: the 19 shared sheets stripped to the ONE board-bundle
+link + task-controls.css + magic-wand.css re-linked as the page's own sheets
+(the notes/sparks own-sheet shape); the KEPT htmx (the page's OWN transport
+— the S24 sparks shape: the main's hx-get /api/dashboard); the page's own
+family kept (resume.js v15 + magic-wand + ai-autopolish v1 + emoji-picker);
+the restored chrome chain (queue/app/touch-drag/nav/palette/zen/micro/
+go-to) + the i18n trio; the stripped web shell (idiomorph [zero hx-morph
+arms] + alpine [zero x-data] + boot + hib-init + mobile-nav + install-
+prompt + tour.js — RETIRED for the desktop variant); the desktop-owned
+chain before htmx; the login gate; THE DESKTOP-OWNED Kanban back link with
+hx-preserve (the probe's first find: the main's innerHTML swap had eaten it
+— the h1's own law) + the localapi fragment re-lands it every response (the
+Lane D cold-online window's honest record); the /app + /dashboard +
+/dashboard.html routes + the web's own /app shell route at the Lane A
+dispatch.
+
+**projects.html**: the projects-bundle stripped (the 19 shared sheets + the
+re-linked wand — the sparks cascade shape); the KEPT htmx + THE KEPT
+ALPINE (the ONE x-data surface in the family: the filters form's tags
+chips — alpine joins the manifest as the second kept vendor);
+projects-page.js v8 VERBATIM (the five views' state + the saved-filter
+chips + the context menus + the drag arms — ZERO seam patches, the S17b
+law); the same desktop-owned inserts; the /projects + /projects.html routes.
+
+**THE DESKTOP TOUR VARIANT (decision 140's execution)**:
+js/desktop-tour.js — the web tour's 13-step walk rides VERBATIM (every
+anchor exists on the island page: the rail + the panels + the FAB + the
+account + the theme) + the desktop's own TWO steps (the tray + the global
+capture hotkeys — no DOM anchor, the centered-card branch) + the web's own
+TOUR_KEY (one profile-first flag for both worlds) + the counter animation +
+the replay API; the AUTHED GATE refinement (the tour arms only for
+data-desktop-authed=true — the unauthed boot's subject is the login gate).
+
+The manifest: 92→100 files (+task-controls.css + resume.js + ai-autopolish
+.js + projects-page.js + vendor/alpine.min.js + dashboard.html +
+projects.html + js/desktop-tour.js); the verifyDist gates: (2u) the
+dashboard embed + (2v) the projects embed (the banned stripped chrome + the
+kept marks + the blocking-chain order + the CSS cascade shape + the asset
+drift gate + the tour variant's own tripwires + the controller's surface
+tripwires). THE GO WIRING: internal/ui/authinject.go's
+DashboardMiddleware + ProjectsMiddleware (the same indexMiddleware lane as
+the seven prior docs); internal/router/laneA.go's dispatch;
+internal/loopback/loopback.go's islandDocPaths (+ the five routes — the G2
+table law).
+
+### 43.4 THE M11 PROBES + THE FINDS
+
+**probe-dashboard.mjs (23 checks) + probe-projects.mjs (22 checks)** — the
+m6/m7 harness shapes (internal/loopback/m11_test.go, opt-in
+HIBANA_M11_PROBE=1, the desktop.yml probe lane's own step, the budget
+66→74 min): the doc-shape gates, the login round-trips, THE FRAGMENT
+RENDERS ONLINE through the pages' OWN htmx, THE RESUME STRIP (the owned M7
+read), THE DESKTOP TOUR VARIANT fires on the fresh account (the 15 steps +
+the walk + the Skip + the TOUR_KEY), the /app route serves the island doc,
+THE OFFLINE RELOADS (both pages from the island + the mirror with the
+server dead), THE OFFLINE WRITES (the #notebook composer + the projects
+soft-delete — the owned families + the REAL outbox), the reconnect rounds
+(SyncNow ships + the outbox zero + the drained truth), the tags chips
+through the kept alpine, the view/filter flips, the FA passes (the M5
+override law) + the dark passes + ZERO page errors. ALL GREEN ×2 this
+session (the continuation's own re-run: 23 + 22 checks, 0 '--- SKIP:'
+lines) + the CI probe lane green at the final head f441c94.
+
+**THE POINTER-PATH FIND (recorded, the run log's diagnostic + this
+record)**: a real pointer click on the ⋯ opens + lifts the pop, then ~4ms
+later a layout-driven window scroll event (position UNCHANGED) fires and
+the shared scroll-closer (app.js's own design: Escape/scroll/resize close
+every lifted menu) closes it; the WEB's own bytes stay CLEAN in the
+equivalent setups (tested through the localnode: normal + bottom-clipped
+cards); the arm drives the keyboard-equivalent activation (btn.click() —
+the same activation Enter/Space produce) — an honest user path; the
+web-vs-island scroll-event delta stays an open question for the next round
+(the Tier-3 clients round or the next shared-feature web round).
+
+**THE S10 AMENDMENT (the decision-143 class — the ownership CHANGE is the
+recorded decision; the stale arms assert the OLD class)**: the loopback/
+router walk tests' representative pages moved off the dashboard (the
+five-pages walk's island-handoff 302 assert + the handoff/401/login-
+redirect/gated-card swaps to /reports.html + /settings.html);
+probe-online.mjs's dashboard/projects sections became the M11
+island-handoff 302 arms (the G2 pattern) + the palette search moved to the
+reports host + the projects create-write driven through a page-context POST
+(the same API the dialog rides) + the verify landing asserted by the
+HX-Redirect + the session row + the offline walk's two island-lane rows
+retired + the dead-session host moved to /reports.html — ALL GREEN 77/77.
+
+**THE THREE CI-RED FOLLOW-UPS** (each an honest ownership amendment, the
+143 class): (a) `736babb` THE S18 HOST SWAP — the airplane E2E's parked
+gateway page moves from /projects.html (now an island lane — the loopback
+answers the island handoff 302, never the gateway proxy) to /reports.html;
+the offline-banner subject rides a page the gateway class still owns. (b)
+`3ceb952` THE G1 SMOKE CHAIN-START SWAP — the Windows lane's page chain
+begins at /notifications.html, off /dashboard.html (now an island lane: the
+asset server's Lane A owns the path — the stub + the driver never load);
+the token-gate probes keep /dashboard.html (the token 404 answers before
+any path routing). (c) `f441c94` THE S10 OFFLINE-RAIL RACE BELT — the
+parked gateway page waits for the async rail mount (/api/nav) BEFORE the
+kill (the rail mounts asynchronously; a page parked only to #report-body
+can race the kill and read zero links — the arm's honest gate failed on
+the lost race, not on a product regression; waitForSelector the To-do rail
+link BEFORE the kill, bounded 15s, the catch keeps the arm's own honest
+gate as the failure mode).
+
+### 43.5 THE TEETH (the continuation session's own re-run — every green re-verified before the records were written)
+
+The island checksum gate --check OK (100 files @ dae2fc6); go vet linux +
+windows PASS; `go test -race ./...` 16/16 PASS; gofmt -l = exactly the 34
+legacy files; the secrets scan PASS (both scopes); the standing batteries
+re-run green in this sandbox: TestM11EmbedsProbe (probe-dashboard 23 +
+probe-projects 22, ALL GREEN), TestS10OnlineProbes 77/77, TestM9ChromeProbe
+28 checks, TestM6OvPagesProbe 28 checks, TestM7CalendarProbe 27 checks —
+0 '--- SKIP:' lines on every green run (the decision-108 law). The CI lanes
+OBSERVED green at the final head f441c94 (run 48924319995: localnode,
+sync-scenarios, probe, build, security — all success; release skipped on
+full-port as designed). The two earlier mid-session heads' reds (aa2d9f3 →
+736babb → 3ceb952, the three follow-ups' own ladder) are the CI-red record
+above — each closed by its follow-up commit, the final head green. NO
+re-pin (the same pin dae2fc6/v0.4.1.71 — the M6/M7 embed law: both pages
+were already on the web as-is); NO sync-contract change; NO migration.
+
+### 43.6 WHAT THE ROUND DID NOT CHANGE
+
+The web side untouched (hibana-source UNMOVED at dae2fc6 — READ-ONLY all
+session; the two honest web-side rides RECORDED for future source rounds
+under the shared-feature law: the #notebook detach/attach 0040 flag gap +
+the pointer-path scroll-event delta). The project DETAIL page (project.html)
+stays a gateway surface (decision 66's class — the payload folds the
+unmirrored tables); the five Tier-3/4 pages stay gateway (decision 138's
+ladder); the drag reorder POST stays Lane C (the non-GET arms' own recorded
+gate line); the tour's web twin untouched (the desktop variant is
+desktop-owned — the web's tour.js was STRIPPED from the island, retired for
+the variant); the dash_show_*/dash_order prefs still do not travel through
+the sync scopes (the M7-era honest degradation, carried into the fragment).
