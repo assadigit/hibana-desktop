@@ -40,18 +40,18 @@
 package localapi
 
 import (
-        "net/http"
-        "strings"
+	"net/http"
+	"strings"
 
-        "hibana/desktop/internal/store"
+	"hibana/desktop/internal/store"
 )
 
 // Registry implements router.LocalAPI — the one Lane B lookup both dispatch
 // points consult.
 type Registry struct {
-        store   *store.Store
-        onWrite func() // the outbox-changed hook (SetOnWrite — the shell wires the hibana:outbox event)
-        baseURL string // the canonical public origin (SetBaseURL — the ICS export's UID/URL source, the SetOnWrite pattern)
+	store   *store.Store
+	onWrite func() // the outbox-changed hook (SetOnWrite — the shell wires the hibana:outbox event)
+	baseURL string // the canonical public origin (SetBaseURL — the ICS export's UID/URL source, the SetOnWrite pattern)
 }
 
 // New builds the Lane B registry over the mirror.
@@ -62,92 +62,92 @@ func New(s *store.Store) *Registry { return &Registry{store: s} }
 // request-shaped: the list's htmx/search arms and the mirror's warm state
 // decide it (see the package comment).
 func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
-        if reg == nil || reg.store == nil || r.URL == nil {
-                return nil, false
-        }
-        path := r.URL.Path
-        // THE FALL-THROUGH LAW (S24's find): a declining arm (nil,false) is NOT
-        // a final answer — the chain below gets its turn. The old switch
-        // returned lookupList's decline directly, so GET /api/projects's htmx
-        // arm could never reach the later families (the S24 spark shelf was
-        // unreachable and rode Lane C — the live server answered with its own
-        // lagged state). Every case now returns only when it OWNS.
-        if path == "/api/projects" && r.Method == http.MethodGet {
-                if h, ok := reg.lookupList(r); ok {
-                        return h, true
-                }
-        }
-        if h, ok := reg.lookupChrome(r, chromeNames[path]); ok && isChromePath(path) && r.Method == http.MethodGet {
-                return h, true
-        }
-        if strings.HasPrefix(path, "/api/projects/") && strings.HasSuffix(path, "/devboard") && r.Method == http.MethodGet {
-                id := strings.TrimPrefix(strings.TrimSuffix(path, "/devboard"), "/api/projects/")
-                if id != "" && !strings.Contains(id, "/") {
-                        if h, ok := reg.lookupBoard(r, id); ok {
-                                return h, true
-                        }
-                }
-        }
-        if h, ok := reg.lookupWrites(r, path); ok {
-                return h, true
-        }
-        if h, ok := reg.lookupSadhana(r, path); ok {
-                return h, true // the S19 To-do reads (board JSON, archive JSON, focus, rename)
-        }
-        if h, ok := reg.lookupSadhanaWrites(r, path); ok {
-                return h, true // the S20 To-do writes + the edit/updates fragments
-        }
-        if h, ok := reg.lookupQuickNotes(r, path); ok {
-                return h, true // the S22 quick-notes reads (list JSON, archive/attach fragments)
-        }
-        if h, ok := reg.lookupNotebookWidget(r, path); ok {
-                return h, true // M9b: the #notebook widget's dashboard-flagged htmx arms (decision 141 — the bundled page drives them)
-        }
-        if h, ok := reg.lookupQuickNotesWrites(r, path); ok {
-                return h, true // the S22 quick-notes writes (the note/list lifecycle + items)
-        }
-        if h, ok := reg.lookupVault(r, path); ok {
-                return h, true // the S23 vault reads (bootstrap, cards, the note, export.md)
-        }
-        if h, ok := reg.lookupVaultWrites(r, path); ok {
-                return h, true // the S23 vault writes (the note/folder lifecycle + the imports)
-        }
+	if reg == nil || reg.store == nil || r.URL == nil {
+		return nil, false
+	}
+	path := r.URL.Path
+	// THE FALL-THROUGH LAW (S24's find): a declining arm (nil,false) is NOT
+	// a final answer — the chain below gets its turn. The old switch
+	// returned lookupList's decline directly, so GET /api/projects's htmx
+	// arm could never reach the later families (the S24 spark shelf was
+	// unreachable and rode Lane C — the live server answered with its own
+	// lagged state). Every case now returns only when it OWNS.
+	if path == "/api/projects" && r.Method == http.MethodGet {
+		if h, ok := reg.lookupList(r); ok {
+			return h, true
+		}
+	}
+	if h, ok := reg.lookupChrome(r, chromeNames[path]); ok && isChromePath(path) && r.Method == http.MethodGet {
+		return h, true
+	}
+	if strings.HasPrefix(path, "/api/projects/") && strings.HasSuffix(path, "/devboard") && r.Method == http.MethodGet {
+		id := strings.TrimPrefix(strings.TrimSuffix(path, "/devboard"), "/api/projects/")
+		if id != "" && !strings.Contains(id, "/") {
+			if h, ok := reg.lookupBoard(r, id); ok {
+				return h, true
+			}
+		}
+	}
+	if h, ok := reg.lookupWrites(r, path); ok {
+		return h, true
+	}
+	if h, ok := reg.lookupSadhana(r, path); ok {
+		return h, true // the S19 To-do reads (board JSON, archive JSON, focus, rename)
+	}
+	if h, ok := reg.lookupSadhanaWrites(r, path); ok {
+		return h, true // the S20 To-do writes + the edit/updates fragments
+	}
+	if h, ok := reg.lookupQuickNotes(r, path); ok {
+		return h, true // the S22 quick-notes reads (list JSON, archive/attach fragments)
+	}
+	if h, ok := reg.lookupNotebookWidget(r, path); ok {
+		return h, true // M9b: the #notebook widget's dashboard-flagged htmx arms (decision 141 — the bundled page drives them)
+	}
+	if h, ok := reg.lookupQuickNotesWrites(r, path); ok {
+		return h, true // the S22 quick-notes writes (the note/list lifecycle + items)
+	}
+	if h, ok := reg.lookupVault(r, path); ok {
+		return h, true // the S23 vault reads (bootstrap, cards, the note, export.md)
+	}
+	if h, ok := reg.lookupVaultWrites(r, path); ok {
+		return h, true // the S23 vault writes (the note/folder lifecycle + the imports)
+	}
 	if h, ok := reg.lookupProjectsFragment(r); ok {
 		return h, true // M9b: the projects page's own fragment arm (the five views + the glance rail + the stale view)
 	}
-        if h, ok := reg.lookupSparks(r, path); ok {
-                return h, true // the S24 ideas reads (the spark shelf fragment + folders + dup-check + the spark detail)
-        }
-        if h, ok := reg.lookupSparksWrites(r, path); ok {
-                return h, true // the S24 spark-folder writes (the folder lifecycle + the banner row)
-        }
-        if h, ok := reg.lookupMediaLane(r, path); ok {
-                return h, true // the S25 media lane (the banner PUT + the screenshot POST + the two file GETs)
-        }
-        if h, ok := reg.lookupOvTasks(r, path); ok {
-                return h, true // M6: the All-tasks view's thin read (JSON + the bundled page's fragment)
-        }
-        if h, ok := reg.lookupArchiveShelf(r, path); ok {
-                return h, true // M6: the archive shelf fragment (the bundled archive page's own htmx arm)
-        }
-        if h, ok := reg.lookupDashboard(r, path); ok {
-                return h, true // M7: the dashboard's aggregate read model (the JSON arm + the resume seed)
-        }
-        if h, ok := reg.lookupDashboardFragment(r); ok {
-                return h, true // M9b: the dashboard's htmx fragment arm (the bundled page's own surface — decision 134's lift)
-        }
-        if h, ok := reg.lookupCalendar(r, path); ok {
-                return h, true // M7: the calendar range read + the ICS export
-        }
-        if h, ok := reg.lookupRail(r, path); ok {
-                return h, true // M9: the rail read model (the chrome restoration's nav.js consumer)
-        }
-        return reg.lookupRest(r, path)
+	if h, ok := reg.lookupSparks(r, path); ok {
+		return h, true // the S24 ideas reads (the spark shelf fragment + folders + dup-check + the spark detail)
+	}
+	if h, ok := reg.lookupSparksWrites(r, path); ok {
+		return h, true // the S24 spark-folder writes (the folder lifecycle + the banner row)
+	}
+	if h, ok := reg.lookupMediaLane(r, path); ok {
+		return h, true // the S25 media lane (the banner PUT + the screenshot POST + the two file GETs)
+	}
+	if h, ok := reg.lookupOvTasks(r, path); ok {
+		return h, true // M6: the All-tasks view's thin read (JSON + the bundled page's fragment)
+	}
+	if h, ok := reg.lookupArchiveShelf(r, path); ok {
+		return h, true // M6: the archive shelf fragment (the bundled archive page's own htmx arm)
+	}
+	if h, ok := reg.lookupDashboard(r, path); ok {
+		return h, true // M7: the dashboard's aggregate read model (the JSON arm + the resume seed)
+	}
+	if h, ok := reg.lookupDashboardFragment(r); ok {
+		return h, true // M9b: the dashboard's htmx fragment arm (the bundled page's own surface — decision 134's lift)
+	}
+	if h, ok := reg.lookupCalendar(r, path); ok {
+		return h, true // M7: the calendar range read + the ICS export
+	}
+	if h, ok := reg.lookupRail(r, path); ok {
+		return h, true // M9: the rail read model (the chrome restoration's nav.js consumer)
+	}
+	return reg.lookupRest(r, path)
 }
 
 // isChromePath answers whether path is one of the three chrome endpoints.
 func isChromePath(path string) bool {
-        return path == "/api/nav" || path == "/api/auth/me" || path == "/api/notifications"
+	return path == "/api/nav" || path == "/api/auth/me" || path == "/api/notifications"
 }
 
 // lookupList owns GET /api/projects for the JSON arms of a warm mirror —
@@ -157,31 +157,31 @@ func isChromePath(path string) bool {
 // there too, so this gate stays shape-blind: warm owns, cold passes through
 // (G8 — the first-run behavior stays the live server's own).
 func (reg *Registry) lookupList(r *http.Request) (http.Handler, bool) {
-        if r.Header.Get("HX-Request") != "" {
-                return nil, false // the htmx fragment arm is a web-page surface (Lane C)
-        }
-        if !reg.store.MirrorWarm(r.Context()) {
-                return nil, false // cold mirror — the live server is the only honest source
-        }
-        return http.HandlerFunc(reg.serveProjectsList), true
+	if r.Header.Get("HX-Request") != "" {
+		return nil, false // the htmx fragment arm is a web-page surface (Lane C)
+	}
+	if !reg.store.MirrorWarm(r.Context()) {
+		return nil, false // cold mirror — the live server is the only honest source
+	}
+	return http.HandlerFunc(reg.serveProjectsList), true
 }
 
 // lookupBoard owns GET /api/projects/:id/devboard on a warm mirror.
 func (reg *Registry) lookupBoard(r *http.Request, projectID string) (http.Handler, bool) {
-        if !reg.store.MirrorWarm(r.Context()) {
-                return nil, false
-        }
-        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-                reg.serveDevboard(w, r, projectID)
-        }), true
+	if !reg.store.MirrorWarm(r.Context()) {
+		return nil, false
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		reg.serveDevboard(w, r, projectID)
+	}), true
 }
 
 // lookupChrome owns a chrome endpoint exactly when a cached copy exists.
 func (reg *Registry) lookupChrome(r *http.Request, name string) (http.Handler, bool) {
-        if _, ok, err := reg.store.GetChrome(r.Context(), name); err != nil || !ok {
-                return nil, false
-        }
-        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-                reg.serveChrome(w, r, name)
-        }), true
+	if _, ok, err := reg.store.GetChrome(r.Context(), name); err != nil || !ok {
+		return nil, false
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		reg.serveChrome(w, r, name)
+	}), true
 }

@@ -10,68 +10,68 @@ package localapi
 // id/title/done/pinned/progress/note/due_date/quadrant).
 
 import (
-        "fmt"
-        "strings"
+	"fmt"
+	"strings"
 )
 
 // dashTodoTask is one sadhana_tasks row as the fragment scans it
 // (dashboard.ts:103-111's SELECT * — the 0018 DDL's column order).
 type dashTodoTask struct {
-        ID       string
-        Quadrant int
-        Title    string
-        Note     string
-        DueDate  string // "" = NULL
-        Done     int
-        Pinned   int
-        Progress string
+	ID       string
+	Quadrant int
+	Title    string
+	Note     string
+	DueDate  string // "" = NULL
+	Done     int
+	Pinned   int
+	Progress string
 }
 
 // dashTodoNote is the merged latest-note chip feed (dashboard.ts:314-322):
 // the journal's latest + count, merged with the legacy task.note.
 type dashTodoNote struct {
-        Text string
-        Count int
+	Text  string
+	Count int
 }
 
 // dashLegacyTaskNote is legacyTaskNote (lib/sadhana-task-controls.ts:189):
 // the legacy note column rides the row's own updated_at.
 func dashLegacyTaskNote(task *dashTodoTask) *dashTodoNote {
-        if strings.TrimSpace(task.Note) == "" {
-                return nil
-        }
-        return &dashTodoNote{Text: task.Note, Count: 1}
+	if strings.TrimSpace(task.Note) == "" {
+		return nil
+	}
+	return &dashTodoNote{Text: task.Note, Count: 1}
 }
 
 // dashTodoTaskHTML is todoTaskHtml (dashboard.ts:334-390): one row — the
 // complete checkbox, the progress track, the note chip, the ⋯ menu, the
 // inline edit form.
 func dashTodoTaskHTML(task *dashTodoTask, note *dashTodoNote, lang string) string {
-        stateIdx := dashProgStateOf(task.Progress)
-        stateClass := [3]string{"st-untouched", "st-inprog", "st-hold"}[stateIdx]
-        pinnedCls := ""
-        if task.Pinned == 1 {
-                pinnedCls = " is-pinned"
-        }
-        checked := ""
-        if task.Done == 1 {
-                checked = " checked"
-        }
-        progDots := ""
-        for p := 0; p < 3; p++ {
-                active := ""
-                if p == stateIdx {
-                	active = " p-active"
-                }
-                progDots += `<button type="button" class="prog-dot ` + dashProgCls[p] + active + `" data-prog-state="` +
-                        [3]string{"untouched", "in_progress", "on_hold"}[p] + `" title="` + t(lang, dashProgLabel[p][0], dashProgLabel[p][1]) +
-                        `" aria-label="` + t(lang, dashProgLabel[p][0], dashProgLabel[p][1]) + `" aria-pressed=""></button>`
-        }
-        noteChip := ""
-        if note != nil {
-                noteChip = `<button type="button" class="dash-note-chip" data-dash-note-chip="` + task.ID + `" data-note="` + esc(note.Text) + `" data-note-count="` + fmt.Sprintf("%d", note.Count) + `" aria-label="` + t(lang, "Task note", "یادداشت کار") + `" title="` + t(lang, "Task note", "یادداشت کار") + `">` + icon("clipboard") + `</button>`
-        }
-        return `<li class="dash-todo-task ` + pinnedCls + ` ` + stateClass + `" data-dash-task-id="` + task.ID + `" draggable="true">
+	stateIdx := dashProgStateOf(task.Progress)
+	stateClass := [3]string{"st-untouched", "st-inprog", "st-hold"}[stateIdx]
+	pinnedCls := ""
+	if task.Pinned == 1 {
+		pinnedCls = " is-pinned"
+	}
+	checked := ""
+	if task.Done == 1 {
+		checked = " checked"
+	}
+	progDots := ""
+	for p := 0; p < 3; p++ {
+		active := ""
+		if p == stateIdx {
+			active = " p-active"
+		}
+		progDots += `<button type="button" class="prog-dot ` + dashProgCls[p] + active + `" data-prog-state="` +
+			[3]string{"untouched", "in_progress", "on_hold"}[p] + `" title="` + t(lang, dashProgLabel[p][0], dashProgLabel[p][1]) +
+			`" aria-label="` + t(lang, dashProgLabel[p][0], dashProgLabel[p][1]) + `" aria-pressed=""></button>`
+	}
+	noteChip := ""
+	if note != nil {
+		noteChip = `<button type="button" class="dash-note-chip" data-dash-note-chip="` + task.ID + `" data-note="` + esc(note.Text) + `" data-note-count="` + fmt.Sprintf("%d", note.Count) + `" aria-label="` + t(lang, "Task note", "یادداشت کار") + `" title="` + t(lang, "Task note", "یادداشت کار") + `">` + icon("clipboard") + `</button>`
+	}
+	return `<li class="dash-todo-task ` + pinnedCls + ` ` + stateClass + `" data-dash-task-id="` + task.ID + `" draggable="true">
         <div class="dash-todo-check" data-task-complete-row="` + task.ID + `">
           <input type="checkbox" data-task-complete="` + task.ID + `" ` + checked + ` aria-label="` + t(lang, "Complete task", "انجام کار") + `">
           <span data-task-title="` + task.ID + `">` + esc(task.Title) + `</span>
@@ -97,11 +97,11 @@ func dashTodoTaskHTML(task *dashTodoTask, note *dashTodoNote, lang string) strin
 
 // dashTodoQuadrant is one quadrant-names row (the todoNameRows query).
 type dashTodoQuadrant struct {
-        Quadrant   int
-        Name       string
-        Subtitle   string // "" = NULL (the blank-pinned line)
-        IconID      string // "" = NULL
-        AccentColor string // "" = NULL
+	Quadrant    int
+	Name        string
+	Subtitle    string // "" = NULL (the blank-pinned line)
+	IconID      string // "" = NULL
+	AccentColor string // "" = NULL
 }
 
 // dashTodoCard is todoCard (dashboard.ts:383-510): one quadrant article —
@@ -109,101 +109,101 @@ type dashTodoQuadrant struct {
 // the counter + the quick-add ＋, the fixed-height listwrap, the revealed
 // quick-add form, the empty line, the over-cap board link.
 func dashTodoCard(q quadrant, tasks []*dashTodoTask, names map[int]dashTodoQuadrant, notes map[string]*dashTodoNote, lang string) string {
-        custom, hasCustom := names[q.ID]
-        name := custom.Name
-        if !hasCustom {
-                if lang == "fa" {
-                        name = q.NameFa
-                } else {
-                        name = q.NameEn
-                }
-        }
-        // The subtitle: a stored blank = pinned empty line (todoSubs.has wins).
-        subtitle := ""
-        if hasCustom {
-                subtitle = custom.Subtitle
-        } else if lang == "fa" {
-                subtitle = q.SubtitleFa
-        } else {
-                subtitle = q.SubtitleEn
-        }
-        var iconID string
-        var accent string
-        if hasCustom {
-                iconID = custom.IconID
-                accent = custom.AccentColor
-        }
+	custom, hasCustom := names[q.ID]
+	name := custom.Name
+	if !hasCustom {
+		if lang == "fa" {
+			name = q.NameFa
+		} else {
+			name = q.NameEn
+		}
+	}
+	// The subtitle: a stored blank = pinned empty line (todoSubs.has wins).
+	subtitle := ""
+	if hasCustom {
+		subtitle = custom.Subtitle
+	} else if lang == "fa" {
+		subtitle = q.SubtitleFa
+	} else {
+		subtitle = q.SubtitleEn
+	}
+	var iconID string
+	var accent string
+	if hasCustom {
+		iconID = custom.IconID
+		accent = custom.AccentColor
+	}
 
-        // The symbol shown in the picker button: the custom value when it's an
-        // emoji (outside the SVG glyph set), else the quadrant's default emoji.
-        iconId := iconID
-        if iconId == "" {
-                iconId = q.Glyph
-        }
-        currentSymbol := ""
-        if iconId != "none" {
-                if iconId != "" && !glyphIDs[iconId] {
-                        currentSymbol = iconId
-                } else {
-                        currentSymbol = q.Icon
-                }
-        }
+	// The symbol shown in the picker button: the custom value when it's an
+	// emoji (outside the SVG glyph set), else the quadrant's default emoji.
+	iconId := iconID
+	if iconId == "" {
+		iconId = q.Glyph
+	}
+	currentSymbol := ""
+	if iconId != "none" {
+		if iconId != "" && !glyphIDs[iconId] {
+			currentSymbol = iconId
+		} else {
+			currentSymbol = q.Icon
+		}
+	}
 
-        // The rows (the S69 RENDER CAP = 8; the over-cap link rides as the
-        // list's last row — S182).
-        const todoRenderCap = 8
-        renderTasks := tasks
-        overflow := 0
-        if len(tasks) > todoRenderCap {
-                renderTasks = tasks[:todoRenderCap]
-                overflow = len(tasks) - todoRenderCap
-        }
-        taskRows := ""
-        for _, task := range renderTasks {
-                taskRows += dashTodoTaskHTML(task, notes[task.ID], lang)
-        }
-        if len(renderTasks) == 0 {
-                line, ok := dashTodoEmptyLine[q.ID]
-                if !ok {
-                        line = [2]string{"No tasks yet.", "هنوز کاری نیست."}
-                }
-                taskRows = `<li class="dash-todo-empty"><span class="dash-todo-empty-text">` + t(lang, line[0], line[1]) + `</span></li>`
-        }
-        if overflow > 0 {
-                more := strings.ReplaceAll(t(lang, "+{n} more on the board", "+{n} مورد دیگر در برد"), "{n}", num10(lang, overflow))
-                taskRows += `<li class="dash-todo-more-row"><a class="dash-todo-more dash-todo-more-link" href="/to-do-list#Q` + fmt.Sprintf("%d", q.ID) + `" title="` +
-                        t(lang, "Open this box on the board", "این جعبه را در برد باز کن") + `">` + more + ` ` + iconCls("arrow-up-right", "icon") + `</a></li>`
-        }
+	// The rows (the S69 RENDER CAP = 8; the over-cap link rides as the
+	// list's last row — S182).
+	const todoRenderCap = 8
+	renderTasks := tasks
+	overflow := 0
+	if len(tasks) > todoRenderCap {
+		renderTasks = tasks[:todoRenderCap]
+		overflow = len(tasks) - todoRenderCap
+	}
+	taskRows := ""
+	for _, task := range renderTasks {
+		taskRows += dashTodoTaskHTML(task, notes[task.ID], lang)
+	}
+	if len(renderTasks) == 0 {
+		line, ok := dashTodoEmptyLine[q.ID]
+		if !ok {
+			line = [2]string{"No tasks yet.", "هنوز کاری نیست."}
+		}
+		taskRows = `<li class="dash-todo-empty"><span class="dash-todo-empty-text">` + t(lang, line[0], line[1]) + `</span></li>`
+	}
+	if overflow > 0 {
+		more := strings.ReplaceAll(t(lang, "+{n} more on the board", "+{n} مورد دیگر در برد"), "{n}", num10(lang, overflow))
+		taskRows += `<li class="dash-todo-more-row"><a class="dash-todo-more dash-todo-more-link" href="/to-do-list#Q` + fmt.Sprintf("%d", q.ID) + `" title="` +
+			t(lang, "Open this box on the board", "این جعبه را در برد باز کن") + `">` + more + ` ` + iconCls("arrow-up-right", "icon") + `</a></li>`
+	}
 
-        // The accent attr (a user-picked accent renders; the default is neutral).
-        accentAttr := ""
-        if accent != "" {
-                accentAttr = ` style="--dash-q-accent: var(--` + accent + `)"`
-        }
+	// The accent attr (a user-picked accent renders; the default is neutral).
+	accentAttr := ""
+	if accent != "" {
+		accentAttr = ` style="--dash-q-accent: var(--` + accent + `)"`
+	}
 
-        // The popover's swatch set (the sixteen + the none arm).
-        swatches := ""
-        for _, tok := range dashAccents {
-                sel := ""
-                if accent == tok {
-                        sel = " is-selected"
-                }
-                swatches += `<button type="button" class="dash-style-swatch` + sel + `" data-dash-accent="` + tok + `" style="--sw: var(--` + tok + `)" aria-label="` + tok + `" title="` + tok + `"></button>`
-        }
-        noneSel := ""
-        if accent == "" {
-                noneSel = " is-selected"
-        }
+	// The popover's swatch set (the sixteen + the none arm).
+	swatches := ""
+	for _, tok := range dashAccents {
+		sel := ""
+		if accent == tok {
+			sel = " is-selected"
+		}
+		swatches += `<button type="button" class="dash-style-swatch` + sel + `" data-dash-accent="` + tok + `" style="--sw: var(--` + tok + `)" aria-label="` + tok + `" title="` + tok + `"></button>`
+	}
+	noneSel := ""
+	if accent == "" {
+		noneSel = " is-selected"
+	}
 
-        // The emoji row (the full-library button + the minimalist none).
-        noneIconSel := ""
-        if iconID == "none" {
-                noneIconSel = " is-selected"
-        }
-        qname := name
-        addLabel := strings.ReplaceAll(t(lang, "Add task to {name}", "افزودن کار به {name}"), "{name}", qname)
+	// The emoji row (the full-library button + the minimalist none).
+	noneIconSel := ""
+	if iconID == "none" {
+		noneIconSel = " is-selected"
+	}
+	qname := name
+	addLabel := strings.ReplaceAll(t(lang, "Add task to {name}", "افزودن کار به {name}"), "{name}", qname)
 
-        return `<article class="dash-todo-quadrant" data-dash-quadrant="` + fmt.Sprintf("%d", q.ID) + `" data-dash-name="` + esc(name) + `" draggable="true"` + accentAttr + `>
+	return `<article class="dash-todo-quadrant" data-dash-quadrant="` + fmt.Sprintf("%d", q.ID) + `" data-dash-name="` + esc(name) + `" draggable="true"` + accentAttr + `>
           <header class="dash-todo-qhead board-col-head">
             <div class="dash-todo-qtitle board-col-title">
               <button type="button" class="dash-todo-style" data-dash-style="` + fmt.Sprintf("%d", q.ID) + `" aria-label="` + t(lang, "Customize quadrant", "شخصی‌سازی بخش") + `" title="` + t(lang, "Customize quadrant", "شخصی‌سازی بخش") + `">` + quadrantGlyph(nilOrString(iconID), q.Icon) + `</button>
@@ -282,34 +282,34 @@ func dashTodoCard(q quadrant, tasks []*dashTodoTask, names map[int]dashTodoQuadr
 // dashQSub renders the quadrant subtitle span (dashboard.ts:410-412):
 // present when the stored row pins a blank OR the default is non-empty.
 func dashQSub(q quadrant, hasCustom bool, custom dashTodoQuadrant, lang string) string {
-        subtitle := ""
-        if hasCustom {
-                subtitle = custom.Subtitle
-        } else if lang == "fa" {
-                subtitle = q.SubtitleFa
-        } else {
-                subtitle = q.SubtitleEn
-        }
-        if subtitle == "" {
-                return ""
-        }
-        return `<span class="dash-todo-qsub" data-dash-quadrant-sub="` + fmt.Sprintf("%d", q.ID) + `">` + esc(subtitle) + `</span>`
+	subtitle := ""
+	if hasCustom {
+		subtitle = custom.Subtitle
+	} else if lang == "fa" {
+		subtitle = q.SubtitleFa
+	} else {
+		subtitle = q.SubtitleEn
+	}
+	if subtitle == "" {
+		return ""
+	}
+	return `<span class="dash-todo-qsub" data-dash-quadrant-sub="` + fmt.Sprintf("%d", q.ID) + `">` + esc(subtitle) + `</span>`
 }
 
 // nilOrString is a nil-safe *string deref for the glyph call sites.
 func nilOrString(s string) *string {
-        if s == "" {
-                return nil
-        }
-        return &s
+	if s == "" {
+		return nil
+	}
+	return &s
 }
 
 // displaySym renders the emoji-row button's face: the symbol or the em dash.
 func displaySym(sym string) string {
-        if sym == "" {
-                return "—"
-        }
-        return sym
+	if sym == "" {
+		return "—"
+	}
+	return sym
 }
 
 // dashTodoSection is todoSection (dashboard.ts:511-560): the To-Do panel —
@@ -320,7 +320,7 @@ func displaySym(sym string) string {
 // unmirrored; the chip renders only when > 0).
 func dashTodoSection(tasksByQ map[int][]*dashTodoTask, names map[int]dashTodoQuadrant, notes map[string]*dashTodoNote, order []int, lang, cal, todayIso string, overdue, pinned int, solvedWeek int) string {
 	dateLabel := dashFormatDateLong(todayIso, cal)
-chips := ""
+	chips := ""
 	if overdue > 0 {
 		chips += `<span class="dash-today-chip dash-today-overdue" title="` + t(lang, "Overdue", "گذشته") + `">` + icon("alert") + ` ` + num10(lang, overdue) + ` ` + t(lang, "overdue", "گذشته") + `</span>`
 	}

@@ -27,131 +27,131 @@ package localapi
 // HIBANA_S13_SRC=<checkout> — desktop.yml's sync-scenarios lane sets both).
 
 import (
-        "context"
-        "encoding/json"
-        "io"
-        "net/http"
-        "net/http/httptest"
-        "os"
-        "path/filepath"
-        "strings"
-        "testing"
-        "time"
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
 
-        "hibana/desktop/internal/api"
-        "hibana/desktop/internal/router"
-        "hibana/desktop/internal/store"
-        hibanasync "hibana/desktop/internal/sync"
+	"hibana/desktop/internal/api"
+	"hibana/desktop/internal/router"
+	"hibana/desktop/internal/store"
+	hibanasync "hibana/desktop/internal/sync"
 )
 
 // m11Boot boots the battery's shared stack: the localnode + the client +
 // the production-populated mirror + the router. Returns the localnode state
 // (Base/User/Password) with the pieces.
 func m11Boot(t *testing.T) (context.Context, *api.Client, *diffUpstream, *diffState, *store.Store, http.Handler) {
-        t.Helper()
-        ctx := context.Background()
-        up := &diffUpstream{
-                t:         t,
-                repoRoot:  diffRepoRoot(t),
-                src:       os.Getenv("HIBANA_S13_SRC"),
-                dir:       filepath.Join(t.TempDir(), "localnode"),
-                stateFile: filepath.Join(t.TempDir(), "localnode-state.json"),
-        }
-        if up.src == "" {
-                t.Fatal("HIBANA_S13_SRC must name the hibana-source checkout (the sync-contract ref the lane pins)")
-        }
-        if err := up.boot(); err != nil {
-                t.Fatalf("boot localnode: %v", err)
-        }
-        t.Cleanup(up.kill)
-        st, err := up.waitReady(4 * time.Minute)
-        if err != nil {
-                t.Fatalf("localnode ready: %v", err)
-        }
-        up.port = st.Port
-        client, err := api.New(st.Base)
-        if err != nil {
-                t.Fatalf("api.New: %v", err)
-        }
-        if err := client.Login(ctx, st.User, st.Password); err != nil {
-                t.Fatalf("fixture login: %v", err)
-        }
-        mirror, err := store.Open(filepath.Join(t.TempDir(), "mirror.db"))
-        if err != nil {
-                t.Fatalf("store.Open: %v", err)
-        }
-        t.Cleanup(func() { mirror.Close() })
-        engine := hibanasync.New(client, mirror)
-        engine.SetRelogin(func(ctx context.Context) error {
-                return client.Login(ctx, st.User, st.Password)
-        })
-        if _, errs := engine.PullAll(ctx); len(errs) != 0 {
-                t.Fatalf("PullAll: %v", errs)
-        }
-        if err := engine.RefreshChrome(ctx); err != nil {
-                t.Fatalf("RefreshChrome (the me-cache capture): %v", err)
-        }
-        if !mirror.MirrorWarm(ctx) {
-                t.Fatal("the mirror must be warm after PullAll + RefreshChrome")
-        }
-        reg := New(mirror)
-        rt, err := router.New(router.Options{Client: client, Local: reg})
-        if err != nil {
-                t.Fatalf("router.New: %v", err)
-        }
-        return ctx, client, up, st, mirror, rt
+	t.Helper()
+	ctx := context.Background()
+	up := &diffUpstream{
+		t:         t,
+		repoRoot:  diffRepoRoot(t),
+		src:       os.Getenv("HIBANA_S13_SRC"),
+		dir:       filepath.Join(t.TempDir(), "localnode"),
+		stateFile: filepath.Join(t.TempDir(), "localnode-state.json"),
+	}
+	if up.src == "" {
+		t.Fatal("HIBANA_S13_SRC must name the hibana-source checkout (the sync-contract ref the lane pins)")
+	}
+	if err := up.boot(); err != nil {
+		t.Fatalf("boot localnode: %v", err)
+	}
+	t.Cleanup(up.kill)
+	st, err := up.waitReady(4 * time.Minute)
+	if err != nil {
+		t.Fatalf("localnode ready: %v", err)
+	}
+	up.port = st.Port
+	client, err := api.New(st.Base)
+	if err != nil {
+		t.Fatalf("api.New: %v", err)
+	}
+	if err := client.Login(ctx, st.User, st.Password); err != nil {
+		t.Fatalf("fixture login: %v", err)
+	}
+	mirror, err := store.Open(filepath.Join(t.TempDir(), "mirror.db"))
+	if err != nil {
+		t.Fatalf("store.Open: %v", err)
+	}
+	t.Cleanup(func() { mirror.Close() })
+	engine := hibanasync.New(client, mirror)
+	engine.SetRelogin(func(ctx context.Context) error {
+		return client.Login(ctx, st.User, st.Password)
+	})
+	if _, errs := engine.PullAll(ctx); len(errs) != 0 {
+		t.Fatalf("PullAll: %v", errs)
+	}
+	if err := engine.RefreshChrome(ctx); err != nil {
+		t.Fatalf("RefreshChrome (the me-cache capture): %v", err)
+	}
+	if !mirror.MirrorWarm(ctx) {
+		t.Fatal("the mirror must be warm after PullAll + RefreshChrome")
+	}
+	reg := New(mirror)
+	rt, err := router.New(router.Options{Client: client, Local: reg})
+	if err != nil {
+		t.Fatalf("router.New: %v", err)
+	}
+	return ctx, client, up, st, mirror, rt
 }
 
 // m11LiveFragment fetches a live fragment over the shared cookie jar.
 func m11LiveFragment(t *testing.T, client *api.Client, base, path string) (int, string) {
-        t.Helper()
-        hc := &http.Client{Jar: client.CookieJar(), Timeout: 30 * time.Second}
-        req, _ := http.NewRequest(http.MethodGet, base+path, nil)
-        req.Header.Set("HX-Request", "true")
-        req.Header.Set("Accept", "text/html")
-        resp, err := hc.Do(req)
-        if err != nil {
-                t.Fatalf("live fragment %s: %v", path, err)
-        }
-        defer resp.Body.Close()
-        b, _ := io.ReadAll(resp.Body)
-        return resp.StatusCode, string(b)
+	t.Helper()
+	hc := &http.Client{Jar: client.CookieJar(), Timeout: 30 * time.Second}
+	req, _ := http.NewRequest(http.MethodGet, base+path, nil)
+	req.Header.Set("HX-Request", "true")
+	req.Header.Set("Accept", "text/html")
+	resp, err := hc.Do(req)
+	if err != nil {
+		t.Fatalf("live fragment %s: %v", path, err)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	return resp.StatusCode, string(b)
 }
 
 // m11LocalFragment drives the router with an htmx-headed request.
 func m11LocalFragment(t *testing.T, rt http.Handler, method, target string) (int, string) {
-        t.Helper()
-        req := httptest.NewRequest(method, target, nil)
-        req.Header.Set("HX-Request", "true")
-        rec := httptest.NewRecorder()
-        rt.ServeHTTP(rec, req)
-        return rec.Code, rec.Body.String()
+	t.Helper()
+	req := httptest.NewRequest(method, target, nil)
+	req.Header.Set("HX-Request", "true")
+	rec := httptest.NewRecorder()
+	rt.ServeHTTP(rec, req)
+	return rec.Code, rec.Body.String()
 }
 
 // m11Diff prints the first mismatches between two fragments (the battery's
 // own lens — the byte-exact law's failure report).
 func m11Diff(t *testing.T, name, live, local string) {
-        t.Helper()
-        if live == local {
-                return
-        }
-        // find the first differing offset, print a window around it.
-        n := len(live)
-        if len(local) < n {
-                n = len(local)
-        }
-        off := 0
-        for off < n && live[off] == local[off] {
-                off++
-        }
-        lo := off - 200
-        if lo < 0 {
-                lo = 0
-        }
-        lw := live[lo : off+220]
-        ln := local[lo : off+220]
-        t.Errorf("M11 fragment %s: byte mismatch at offset %d (live %d bytes / local %d bytes)\n--- LIVE  …%s\n--- LOCAL …%s",
-                name, off, len(live), len(local), m11Clip(lw), m11Clip(ln))
+	t.Helper()
+	if live == local {
+		return
+	}
+	// find the first differing offset, print a window around it.
+	n := len(live)
+	if len(local) < n {
+		n = len(local)
+	}
+	off := 0
+	for off < n && live[off] == local[off] {
+		off++
+	}
+	lo := off - 200
+	if lo < 0 {
+		lo = 0
+	}
+	lw := live[lo : off+220]
+	ln := local[lo : off+220]
+	t.Errorf("M11 fragment %s: byte mismatch at offset %d (live %d bytes / local %d bytes)\n--- LIVE  …%s\n--- LOCAL …%s",
+		name, off, len(live), len(local), m11Clip(lw), m11Clip(ln))
 }
 
 // m11Dump writes the pair when HIBANA_M11_DUMP names a dir (the parity
@@ -167,124 +167,124 @@ func m11Dump(name, live, local string) {
 }
 
 func m11Clip(s string) string {
-        s = strings.ReplaceAll(s, "\n", "\\n")
-        if len(s) > 440 {
-                s = s[:440] + "…"
-        }
-        return s
+	s = strings.ReplaceAll(s, "\n", "\\n")
+	if len(s) > 440 {
+		s = s[:440] + "…"
+	}
+	return s
 }
 
 func TestM11DifferentialDashboardFragment(t *testing.T) {
-        if os.Getenv("HIBANA_S13_SCENARIOS") != "1" {
-                t.Skip("the M11 differential battery: opt-in (boots localnode + the real hibana-source server; the desktop.yml sync-scenarios lane sets HIBANA_S13_SCENARIOS=1)")
-        }
-        ctx, client, up, st, mirror, rt := m11Boot(t)
-        _ = ctx
-        _ = up
-        base := st.Base
-        _ = mirror
+	if os.Getenv("HIBANA_S13_SCENARIOS") != "1" {
+		t.Skip("the M11 differential battery: opt-in (boots localnode + the real hibana-source server; the desktop.yml sync-scenarios lane sets HIBANA_S13_SCENARIOS=1)")
+	}
+	ctx, client, up, st, mirror, rt := m11Boot(t)
+	_ = ctx
+	_ = up
+	base := st.Base
+	_ = mirror
 
-        // seed live families the fragment renders (a project per stage + a
-        // quick note + a todo task + a vault note — the banner's OFF arm).
-        seed := func(method, path string, body []byte) {
-                t.Helper()
-                resp, err := client.RequestFresh(ctx, method, path, body)
-                if err != nil {
-                        t.Fatalf("seed %s %s: %v", method, path, err)
-                }
-                if resp.Status >= 300 {
-                        t.Fatalf("seed %s %s: %d %s", method, path, resp.Status, resp.Body)
-                }
-        }
-        seed(http.MethodPost, "/api/projects", []byte(`{"title":"M11 Diff Planning","description":"the battery's planning project","status":"planning"}`))
-        seed(http.MethodPost, "/api/projects", []byte(`{"title":"M11 Diff Developing","status":"developing","due_date":"`+time.Now().UTC().AddDate(0, 0, 9).Format("2006-01-02")+`"}`))
-        seed(http.MethodPost, "/api/projects", []byte(`{"title":"M11 Diff Queued","status":"queued"}`))
-        seed(http.MethodPost, "/api/sadhana/tasks", []byte(`{"quadrant":1,"title":"M11 Diff Todo A"}`))
-        seed(http.MethodPost, "/api/sadhana/tasks", []byte(`{"quadrant":3,"title":"M11 Diff Todo B","due_date":"`+time.Now().UTC().AddDate(0, 0, 5).Format("2006-01-02")+`"}`))
-        seed(http.MethodPost, "/api/notes", []byte(`{"kind":"note","content":"M11 Diff sticky","color":"pink"}`))
+	// seed live families the fragment renders (a project per stage + a
+	// quick note + a todo task + a vault note — the banner's OFF arm).
+	seed := func(method, path string, body []byte) {
+		t.Helper()
+		resp, err := client.RequestFresh(ctx, method, path, body)
+		if err != nil {
+			t.Fatalf("seed %s %s: %v", method, path, err)
+		}
+		if resp.Status >= 300 {
+			t.Fatalf("seed %s %s: %d %s", method, path, resp.Status, resp.Body)
+		}
+	}
+	seed(http.MethodPost, "/api/projects", []byte(`{"title":"M11 Diff Planning","description":"the battery's planning project","status":"planning"}`))
+	seed(http.MethodPost, "/api/projects", []byte(`{"title":"M11 Diff Developing","status":"developing","due_date":"`+time.Now().UTC().AddDate(0, 0, 9).Format("2006-01-02")+`"}`))
+	seed(http.MethodPost, "/api/projects", []byte(`{"title":"M11 Diff Queued","status":"queued"}`))
+	seed(http.MethodPost, "/api/sadhana/tasks", []byte(`{"quadrant":1,"title":"M11 Diff Todo A"}`))
+	seed(http.MethodPost, "/api/sadhana/tasks", []byte(`{"quadrant":3,"title":"M11 Diff Todo B","due_date":"`+time.Now().UTC().AddDate(0, 0, 5).Format("2006-01-02")+`"}`))
+	seed(http.MethodPost, "/api/notes", []byte(`{"kind":"note","content":"M11 Diff sticky","color":"pink"}`))
 
-        // The honest fixture arm (the M7 precedent): the localnode seeds ONE
-        // backlog doc on the Kanban fixture project — the signals' backlog arm
-        // would render live-only (the table is unmirrored — the M9b decision's
-        // recorded decline). Delete the sacrificial row through the REAL API so
-        // both sides answer the same backlog zeros; the degradation for accounts
-        // WITH backlog rows is the recorded truth, never fabricated, never a
-        // weakened arm.
-        {
-                list, lerr := client.RequestFresh(ctx, http.MethodGet, "/api/projects/"+st.Ids.KanbanProjectID+"/backlog", nil)
-                if lerr == nil && list.Status == 200 {
-                        var docs struct {
-                                Docs []struct {
-                                        ID string `json:"id"`
-                                } `json:"docs"`
-                        }
-                        if err := json.Unmarshal(list.Body, &docs); err == nil {
-                                for _, d := range docs.Docs {
-                                        if resp, derr := client.RequestFresh(ctx, http.MethodDelete, "/api/backlog/docs/"+d.ID, nil); derr != nil || resp.Status >= 300 {
-                                                t.Logf("backlog doc delete %s: %v (kept — the arm rides the real zeros anyway)", d.ID, derr)
-                                        }
-                                }
-                        }
-                }
-        }
+	// The honest fixture arm (the M7 precedent): the localnode seeds ONE
+	// backlog doc on the Kanban fixture project — the signals' backlog arm
+	// would render live-only (the table is unmirrored — the M9b decision's
+	// recorded decline). Delete the sacrificial row through the REAL API so
+	// both sides answer the same backlog zeros; the degradation for accounts
+	// WITH backlog rows is the recorded truth, never fabricated, never a
+	// weakened arm.
+	{
+		list, lerr := client.RequestFresh(ctx, http.MethodGet, "/api/projects/"+st.Ids.KanbanProjectID+"/backlog", nil)
+		if lerr == nil && list.Status == 200 {
+			var docs struct {
+				Docs []struct {
+					ID string `json:"id"`
+				} `json:"docs"`
+			}
+			if err := json.Unmarshal(list.Body, &docs); err == nil {
+				for _, d := range docs.Docs {
+					if resp, derr := client.RequestFresh(ctx, http.MethodDelete, "/api/backlog/docs/"+d.ID, nil); derr != nil || resp.Status >= 300 {
+						t.Logf("backlog doc delete %s: %v (kept — the arm rides the real zeros anyway)", d.ID, derr)
+					}
+				}
+			}
+		}
+	}
 
-        // re-pull the live truth (the seeds above must be IN the mirror).
-        engine := hibanasync.New(client, mirror)
-        engine.SetRelogin(func(ctx context.Context) error {
-                return client.Login(ctx, st.User, st.Password)
-        })
-        if _, errs := engine.PullAll(ctx); len(errs) != 0 {
-                t.Fatalf("PullAll after seed: %v", errs)
-        }
+	// re-pull the live truth (the seeds above must be IN the mirror).
+	engine := hibanasync.New(client, mirror)
+	engine.SetRelogin(func(ctx context.Context) error {
+		return client.Login(ctx, st.User, st.Password)
+	})
+	if _, errs := engine.PullAll(ctx); len(errs) != 0 {
+		t.Fatalf("PullAll after seed: %v", errs)
+	}
 
-        // (1) the dashboard fragment.
-        st1, live1 := m11LiveFragment(t, client, base, "/api/dashboard")
-        st2, local1 := m11LocalFragment(t, rt, http.MethodGet, "/api/dashboard")
-        if st1 != st2 {
-                t.Errorf("dashboard fragment status: live %d local %d", st1, st2)
-        }
+	// (1) the dashboard fragment.
+	st1, live1 := m11LiveFragment(t, client, base, "/api/dashboard")
+	st2, local1 := m11LocalFragment(t, rt, http.MethodGet, "/api/dashboard")
+	if st1 != st2 {
+		t.Errorf("dashboard fragment status: live %d local %d", st1, st2)
+	}
 	m11Dump("dashboard", live1, local1)
-        m11Diff(t, "GET /api/dashboard", live1, local1)
+	m11Diff(t, "GET /api/dashboard", live1, local1)
 
-        // (2) the #notebook widget GET (the flagged arm).
-        st3, live2 := m11LiveFragment(t, client, base, "/api/notes?dashboard=1")
-        st4, local2 := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
-        if st3 != st4 {
-                t.Errorf("notebook widget status: live %d local %d", st3, st4)
-        }
-        m11Diff(t, "GET /api/notes?dashboard=1", live2, local2)
+	// (2) the #notebook widget GET (the flagged arm).
+	st3, live2 := m11LiveFragment(t, client, base, "/api/notes?dashboard=1")
+	st4, local2 := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
+	if st3 != st4 {
+		t.Errorf("notebook widget status: live %d local %d", st3, st4)
+	}
+	m11Diff(t, "GET /api/notes?dashboard=1", live2, local2)
 
-        // (3) the projects fragment arms (the five views + grid home + stale).
-        for _, arm := range []string{
-                "/api/projects?view=grid",
-                "/api/projects?view=cards",
-                "/api/projects?view=list",
-                "/api/projects?view=kanban",
-                "/api/projects?view=sticky",
-                "/api/projects?status=planning&view=grid",
-                "/api/projects?status=planning&view=cards",
-        } {
-                sLive, vLive := m11LiveFragment(t, client, base, arm)
-                sLoc, vLoc := m11LocalFragment(t, rt, http.MethodGet, arm)
-                if sLive != sLoc {
-                        t.Errorf("projects fragment %s status: live %d local %d", arm, sLive, sLoc)
-                }
-                m11Diff(t, "GET "+arm, vLive, vLoc)
+	// (3) the projects fragment arms (the five views + grid home + stale).
+	for _, arm := range []string{
+		"/api/projects?view=grid",
+		"/api/projects?view=cards",
+		"/api/projects?view=list",
+		"/api/projects?view=kanban",
+		"/api/projects?view=sticky",
+		"/api/projects?status=planning&view=grid",
+		"/api/projects?status=planning&view=cards",
+	} {
+		sLive, vLive := m11LiveFragment(t, client, base, arm)
+		sLoc, vLoc := m11LocalFragment(t, rt, http.MethodGet, arm)
+		if sLive != sLoc {
+			t.Errorf("projects fragment %s status: live %d local %d", arm, sLive, sLoc)
+		}
+		m11Diff(t, "GET "+arm, vLive, vLoc)
 		m11Dump(strings.ReplaceAll(strings.TrimPrefix(arm, "/api/projects?"), "&", "-"), vLive, vLoc)
-        }
+	}
 
-        // (4) the fall-through gates.
-        req := httptest.NewRequest(http.MethodGet, "/api/notes", nil)
-        rec := httptest.NewRecorder()
-        rt.ServeHTTP(rec, req)
-        if rec.Code != http.StatusOK {
-                t.Errorf("the JSON arm must still own the bare GET: %d", rec.Code)
-        }
-        var probe struct {
-                Notes []map[string]any `json:"notes"`
-                Total int              `json:"total"`
-        }
-        if err := json.Unmarshal(rec.Body.Bytes(), &probe); err != nil {
-                t.Errorf("the bare GET answers JSON: %v", err)
-        }
+	// (4) the fall-through gates.
+	req := httptest.NewRequest(http.MethodGet, "/api/notes", nil)
+	rec := httptest.NewRecorder()
+	rt.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Errorf("the JSON arm must still own the bare GET: %d", rec.Code)
+	}
+	var probe struct {
+		Notes []map[string]any `json:"notes"`
+		Total int              `json:"total"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &probe); err != nil {
+		t.Errorf("the bare GET answers JSON: %v", err)
+	}
 }
