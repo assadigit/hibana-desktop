@@ -55,6 +55,15 @@ type migration struct {
 //	     same transaction (schema_v8.go's projectsFtsSchemaV8). Additive
 //	     only: GET /api/projects?q=…'s local fallback answers with the
 //	     web's own search semantics over the mirrored rows.
+//	v9 — M13 (the Tier-3 clients round, part 2): the client-work family's
+//	     mirror tables — tasks + payments, the `clients` scope's two delta
+//	     collections (decision 149c's deferred consumption landing per the
+//	     S12+S14 law; the server half went live in M12/0007). The served
+//	     allow-lists are the contract — columns, types, defaults and CHECKs
+//	     from 0006 + 0007 verbatim, FK dropped per the mirrorSchemaV5
+//	     doctrine (schema_v9.go's clientsMirrorSchemaV9). Additive only:
+//	     two fresh tables + two local idx_mirror_* project indexes; a warm
+//	     v8 mirror upgrades in place and keeps every row.
 var migrations = []migration{
 	{version: 1, sql: mirrorSchemaV1},
 	{version: 2, sql: localSchemaV2},
@@ -64,6 +73,7 @@ var migrations = []migration{
 	{version: 6, sql: mirrorSchemaV6},
 	{version: 7, sql: mediaQueueSchemaV7},
 	{version: 8, sql: projectsFtsSchemaV8},
+	{version: 9, sql: clientsMirrorSchemaV9},
 }
 
 // migrationsTableDDL is the local bookkeeping table (see migrations above).

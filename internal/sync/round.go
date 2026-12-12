@@ -191,7 +191,7 @@ func (e *Engine) SyncRound(ctx context.Context, emit Emit) (RoundOutcome, error)
 	}
 
 	// ---- sync: the delta pull (S14) + the v1 fallback -----------------
-	// PullAll walks GET /api/sync/changes per scope (the five scopes,
+	// PullAll walks GET /api/sync/changes per scope (the six scopes,
 	// the watermark advancing only after a fully-applied pull); a 404
 	// on projects/kanban falls back to the v1 full-board pulls inside
 	// the same call (SYNC.md §6). out.Pulled is now the ROW count that

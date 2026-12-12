@@ -42,6 +42,13 @@ var tombstoneTable = map[string]string{
 	"project": "projects", "sadhana_task": "sadhana_tasks",
 	"quick_note": "quick_notes", "note_folder": "note_folders",
 	"vault_note": "vault_notes", "spark_folder": "spark_folders",
+	// M13 (the clients round's desktop half): the M12 server kinds flip from
+	// delta_tombstones' ignored default arm to the APPLY arms — the two
+	// hard-DELETE seams' tombstones (module.ts, same-tx + pre-read-gated) now
+	// remove the mirrored rows. The flip rides its own test; the tombstones are
+	// NOT scope-filtered (SYNC.md §4), so even a five-scope-era pull already
+	// RECEIVED them — pre-M13 the default arm silently ignored them.
+	"task": "tasks", "payment": "payments",
 }
 
 // tombstoneFamily maps the entity names to the outbox family that
@@ -52,6 +59,10 @@ var tombstoneFamily = map[string]string{
 	"project": "project", "sadhana_task": "sadhana_task",
 	"quick_note": "quick_note", "note_folder": "note_folder",
 	"vault_note": "vault_note", "spark_folder": "spark_folder",
+	// M13: the clients family's names — rung 3's write families must adopt
+	// these spellings (decision 54's law: the entity spelling); no op family
+	// exists yet, so the delete-vs-edit seam reads these rows clean today.
+	"task": "task", "payment": "payment",
 }
 
 // softDeleteTables carry a deleted_at column (the trash-visible families).
@@ -396,6 +407,8 @@ func deleteMirroredEntityTx(ctx context.Context, tx *sql.Tx, entity, id string) 
 			{`DELETE FROM screenshots WHERE project_id = ?`, []any{id}},
 			{`DELETE FROM project_categories WHERE project_id = ?`, []any{id}},
 			{`DELETE FROM project_tags WHERE project_id = ?`, []any{id}},
+			{`DELETE FROM tasks WHERE project_id = ?`, []any{id}}, // M13: the clients family
+			{`DELETE FROM payments WHERE project_id = ?`, []any{id}},
 			{`DELETE FROM projects WHERE id = ?`, []any{id}}, // strategies cascade
 		}
 	case "sprint":
@@ -429,6 +442,13 @@ func deleteMirroredEntityTx(ctx context.Context, tx *sql.Tx, entity, id string) 
 		stmts = []tombstoneStmt{{`DELETE FROM note_folders WHERE id = ?`, []any{id}}}
 	case "spark_folder":
 		stmts = []tombstoneStmt{{`DELETE FROM spark_folders WHERE id = ?`, []any{id}}}
+	case "task":
+		// M13: the M12 server kind's APPLY arm — the mirrored client task goes
+		// (hard-DELETE family; no children, no trash view).
+		stmts = []tombstoneStmt{{`DELETE FROM tasks WHERE id = ?`, []any{id}}}
+	case "payment":
+		// M13: the tasks twin.
+		stmts = []tombstoneStmt{{`DELETE FROM payments WHERE id = ?`, []any{id}}}
 	default:
 		return nil
 	}

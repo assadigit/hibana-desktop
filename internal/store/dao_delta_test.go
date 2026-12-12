@@ -453,3 +453,150 @@ func TestSyncStateETagRoundTrip(t *testing.T) {
 		t.Fatalf("cursor moved: %+v", st)
 	}
 }
+
+// TestApplyDeltaClientsTombstones is the M13 tombstone-vocabulary flip's own
+// test (the brief's watch-out (b)): the M12 server kinds `task` + `payment`
+// now APPLY instead of falling to the ignored default arm. The tombstones are
+// NOT scope-filtered (SYNC.md §4) — the arms below ride a CLIENTS-scope page
+// AND a five-scope-era KANBAN page, because even a pre-M13 desktop's pull
+// already RECEIVED these tombstones; only the apply vocabulary changed.
+func TestApplyDeltaClientsTombstones(t *testing.T) {
+        ctx := context.Background()
+        s := openDeltaTestStore(t)
+
+        // The fixture: one client project, two client tasks, two payments —
+        // served rows shaped exactly as the wire decodes them.
+        seed := DeltaPage{Upserts: map[string][]map[string]any{
+                "projects": {projectRow("pc1", "2026-12-01T00:00:00.000Z")},
+                "tasks": {
+                        clientTaskRow("ct1", "pc1", "wire the payments", "2026-12-02T00:00:00.000Z"),
+                        clientTaskRow("ct2", "pc1", "chase the invoice", "2026-12-02T00:00:00.000Z"),
+                },
+                "payments": {
+                        clientPaymentRow("cp1", "pc1", "Deposit", "2026-12-02T00:00:00.000Z"),
+                        clientPaymentRow("cp2", "pc1", "Final payment", "2026-12-02T00:00:00.000Z"),
+                },
+        }}
+        if _, err := s.ApplyDeltaPage(ctx, "clients", "2026-12-02T00:00:00.000Z", seed, true); err != nil {
+                t.Fatalf("clients seed: %v", err)
+        }
+        if n, _ := s.CountRows(ctx, "tasks"); n != 2 {
+                t.Fatalf("tasks seeded = %d, want 2", n)
+        }
+        if n, _ := s.CountRows(ctx, "payments"); n != 2 {
+                t.Fatalf("payments seeded = %d, want 2", n)
+        }
+
+        // (1) THE FLIP: a `task` tombstone APPLIES — the mirrored row goes
+        // (pre-M13 the kind fell to the ignored default arm). Not
+        // scope-filtered: this page claims the KANBAN scope, the tombstone
+        // rides it anyway (SYNC.md §4's law — exactly what the live wire does).
+        kanbanPage := DeltaPage{Tombstones: []DeltaTombstone{
+                {Entity: "task", EntityID: "ct1", DeletedAt: "2026-12-05T00:00:00.000Z"},
+        }}
+        res, err := s.ApplyDeltaPage(ctx, "kanban", "2026-12-06T00:00:00.000Z", kanbanPage, true)
+        if err != nil {
+                t.Fatalf("task tombstone apply: %v", err)
+        }
+        if res.Deleted != 1 {
+                t.Fatalf("the task tombstone must APPLY (the M13 flip): %+v", res)
+        }
+        if n, _ := s.CountRows(ctx, "tasks"); n != 1 {
+                t.Fatalf("tasks after the task tombstone = %d, want 1", n)
+        }
+
+        // (2) The `payment` twin.
+        clientsPage := DeltaPage{Tombstones: []DeltaTombstone{
+                {Entity: "payment", EntityID: "cp1", DeletedAt: "2026-12-05T00:00:00.000Z"},
+        }}
+        res, err = s.ApplyDeltaPage(ctx, "clients", "2026-12-06T00:00:00.000Z", clientsPage, true)
+        if err != nil {
+                t.Fatalf("payment tombstone apply: %v", err)
+        }
+        if res.Deleted != 1 {
+                t.Fatalf("the payment tombstone must APPLY: %+v", res)
+        }
+        if n, _ := s.CountRows(ctx, "payments"); n != 1 {
+                t.Fatalf("payments after the payment tombstone = %d, want 1", n)
+        }
+
+        // (3) Newer-upsert-wins rides the family too: ct2 re-served on the SAME
+        // page at/after its tombstone's moment (a race the 5s overlap makes
+        // real) keeps the row — the upsert wins, the delete is a no-op.
+        race := DeltaPage{
+                Upserts: map[string][]map[string]any{
+                        "tasks": {clientTaskRow("ct2", "pc1", "chase the invoice (renamed)", "2026-12-07T00:00:00.000Z")},
+                },
+                Tombstones: []DeltaTombstone{
+                        {Entity: "task", EntityID: "ct2", DeletedAt: "2026-12-06T00:00:00.000Z"},
+                },
+        }
+        res, err = s.ApplyDeltaPage(ctx, "clients", "2026-12-08T00:00:00.000Z", race, true)
+        if err != nil {
+                t.Fatalf("race apply: %v", err)
+        }
+        if res.Deleted != 0 || res.Upserted != 1 {
+                t.Fatalf("the newer upsert must win over the family's tombstone: %+v", res)
+        }
+        var title string
+        if err := s.db.QueryRowContext(ctx, `SELECT title FROM tasks WHERE id = 'ct2'`).Scan(&title); err != nil || title != "chase the invoice (renamed)" {
+                t.Fatalf("the raced row must survive renamed: %q (err %v)", title, err)
+        }
+
+        // (4) The 0007 null window (the honest-era semantics, the 0061 class):
+        // a task row whose updated_at is still NULL (created between the
+        // migration and the code deploy — never re-stamped) holds no own
+        // moment, so ANY tombstone for it wins.
+        nulls := DeltaPage{Upserts: map[string][]map[string]any{
+                "tasks": {{
+                        "id": "ct3", "project_id": "pc1", "title": "pre-stamp era row", "done": float64(0),
+                        "due_date": nil, "created_at": "2026-12-01T00:00:00.000Z", "completed_at": nil, "updated_at": nil,
+                }},
+        }}
+        if _, err := s.ApplyDeltaPage(ctx, "clients", "2026-12-09T00:00:00.000Z", nulls, true); err != nil {
+                t.Fatalf("null-stamp seed: %v", err)
+        }
+        win := DeltaPage{Tombstones: []DeltaTombstone{
+                {Entity: "task", EntityID: "ct3", DeletedAt: "2026-12-09T00:00:00.000Z"},
+        }}
+        res, err = s.ApplyDeltaPage(ctx, "clients", "2026-12-10T00:00:00.000Z", win, true)
+        if err != nil {
+                t.Fatalf("null-stamp tombstone apply: %v", err)
+        }
+        if res.Deleted != 1 {
+                t.Fatalf("a NULL-stamped row must lose to its tombstone: %+v", res)
+        }
+
+        // (5) The project cascade sweeps the family (the S04 cascade law): a
+        // project tombstone removes its tasks + payments with the project row —
+        // the server writes no per-child tombstones in the cascade.
+        sweep := DeltaPage{Tombstones: []DeltaTombstone{
+                {Entity: "project", EntityID: "pc1", DeletedAt: "2026-12-11T00:00:00.000Z"},
+        }}
+        if _, err := s.ApplyDeltaPage(ctx, "clients", "2026-12-11T00:00:00.000Z", sweep, true); err != nil {
+                t.Fatalf("project sweep: %v", err)
+        }
+        for _, q := range []struct{ want, sql string }{
+                {"the project gone", `SELECT COUNT(*) FROM projects WHERE id = 'pc1'`},
+                {"the project's client tasks gone", `SELECT COUNT(*) FROM tasks WHERE project_id = 'pc1'`},
+                {"the project's payments gone", `SELECT COUNT(*) FROM payments WHERE project_id = 'pc1'`},
+        } {
+                var n int
+                if err := s.db.QueryRowContext(ctx, q.sql).Scan(&n); err != nil || n != 0 {
+                        t.Fatalf("%s: %d (err %v)", q.want, n, err)
+                }
+        }
+
+        // (6) The truly-unmirrored stay ignored (the backlog_doc pin): the
+        // vocabulary grew by exactly two kinds — everything else still falls
+        // to the ignored default arm.
+        noise := DeltaPage{Tombstones: []DeltaTombstone{
+                {Entity: "backlog_doc", EntityID: "x1", DeletedAt: "2026-12-11T00:00:00.000Z"},
+                {Entity: "mcp_action", EntityID: "x2", DeletedAt: "2026-12-11T00:00:00.000Z"},
+        }}
+        if res, err := s.ApplyDeltaPage(ctx, "clients", "2026-12-11T00:00:00.000Z", noise, true); err != nil {
+                t.Fatalf("noise apply: %v", err)
+        } else if res.Deleted != 0 {
+                t.Fatalf("unmirrored kinds must stay ignored: %+v", res)
+        }
+}

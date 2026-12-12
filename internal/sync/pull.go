@@ -42,8 +42,15 @@ import (
 // lesson (synthetic ids without it 400 at the server's zod gate).
 func newClientID() string { return uuid.NewString() }
 
-// SyncScopes is SYNC.md §2's five-scope vocabulary (the endpoint's csv).
-var SyncScopes = []string{"projects", "kanban", "todo", "notes", "ideas"}
+// SyncScopes is SYNC.md §2's scope vocabulary (the endpoint's csv). M13 (the
+// clients round's desktop half): the sixth `clients` scope arrives APPENDED
+// LAST — the server's own canonical order (hibana-source delta.ts's
+// SYNC_SCOPES), decision 149b's contract: every pre-M13 desktop's explicit
+// five-scope pulls and cursors stay valid verbatim, and the new scope rides
+// the tail. The scope is DELTA-ONLY (two collections: tasks + payments; no
+// whole-table sets ride it) and honors the omission law — an absent collection
+// in a page means "no change", never "empty set".
+var SyncScopes = []string{"projects", "kanban", "todo", "notes", "ideas", "clients"}
 
 // overlapWindow is the spec §8.2.4 CLIENT-side 5-second overlap: the pull
 // sends since = watermark − 5s, so clock/commit skew between the server's
@@ -101,7 +108,8 @@ func (e *errPullWrapped) Unwrap() error { return e.err }
 // spec §8.2.5) — PullAll owns the fallback policy.
 var errDelta404 = errors.New("sync: the delta endpoint is not present on this deploy (404)")
 
-// PullAll runs one pull per scope (projects, kanban, todo, notes, ideas).
+// PullAll runs one pull per scope (projects, kanban, todo, notes, ideas,
+// clients).
 // Errors are collected per scope — one broken scope must not stop the
 // others (the same resilience SyncOnce shows per board).
 //
@@ -139,6 +147,9 @@ func (e *Engine) PullAll(ctx context.Context) ([]ScopePull, []error) {
 				// The second scope rides the shared pull: Fallback without
 				// its own boards (the round's row count stays honest).
 			default:
+				// todo/notes/ideas (never board-pulled) + clients (M13: born with the
+				// delta endpoint, no v1 shape exists) — the scope records
+				// fallback-unsupported and stays unpulled, exactly as before.
 				res.NoFallback = true
 			}
 		}
