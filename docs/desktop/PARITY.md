@@ -93,6 +93,20 @@ move); what remains deferred is decision 138's Tier-3/4 ladder (clients,
 reports/hurdles, canvas/whiteboard, gallery) + the whiteboard's #notebook
 arm (Tier 4's own, recorded row 13).
 
+**The M12 note (2026-12-12, the clients round's stamping half — decision 138's
+ladder's Tier-3 opener):** the island re-pin to `ec1df37d`/v0.4.1.72 —
+SERVER-ONLY, zero public bytes: the route SET is unchanged across the pin
+(module.ts + sync.ts changed bytes but no new route registration), so NO row
+moves and the endpoint counts stay OFFLINE 128 · ONLINE 89 · AUTH 5 · EXCLUDED
+18 · n/a 15. The round's changes live on the WIRE behind the existing rows:
+GET /api/sync/changes gains the `clients` scope csv value (the desktop
+consumes it at the mirror v9 round — M13), the client rows gain the additive
+`updated_at` JSON key, and the tasks/payments DELETE rows write the two new
+`task`/`payment` tombstone kinds — all invisible to the pre-M12 desktop
+(verified live on both workers, 19/19 each). The clients-family rows stay
+ONLINE (the gateway page + its endpoints — the tier's third session: the
+reads + the page per decision 138's ladder).
+
 **The M9 note (2026-12-11):** the D-07 chrome restoration CLOSED — the web
 shell chrome (app.js + queue.js + nav.js + command-palette.js + zen-mode.js +
 micro-interactions.js + go-to.js + touch-drag.js + the FAB stack + the rail

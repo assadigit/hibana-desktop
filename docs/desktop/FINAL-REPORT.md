@@ -248,6 +248,22 @@ backoff tick drains media; the §9 markAllSyncing vocabulary; the tray
 
 ## The honest exception list (what certification does NOT claim)
 
+> **Addendum (2026-12-12, v0.1.88 / M11 — read after the certification-era
+> bullets):** the certification-era snapshot below was written at the M10 head
+> (v0.1.87). Since then, the M11 round RESOLVED the first and third bullets:
+> the dashboard + projects PAGES are now embedded bundled offline documents
+> (the reads were already Lane B-owned; the pages' own documents, their
+> page-script families, the htmx fragment arms, THE DESKTOP TOUR VARIANT
+> [decision 146] and the #notebook WIDGET ARMS [decision 147] all landed —
+> probe-dashboard 23 + probe-projects 22 checks ALL GREEN, RECON §43; the
+> projects page's backlog/hurdles signals ship THE HONEST DEGRADED EMBED
+> [decision 145] until the clients round's mirror extension). The remaining
+> exceptions below are unchanged: the D-08 exclusions, the Tier-3/4 ladder
+> (now the clients round first — decision 138's order), the whiteboard's
+> #notebook arm, the client-tasks Coming-up degradation, and the palette's
+> online search arm. The ladder's order becomes: the clients round →
+> reports/hurdles → canvas/whiteboard → gallery.
+
 - **The D-08 platform exclusions** (recorded since the port): the admin
   console, the web clipper and the owner tools stay browser/server surfaces
   — offered as "open in browser", not rebuilt.

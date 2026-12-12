@@ -1,3 +1,113 @@
+# Worklog M12 — THE TIER-3 CLIENTS ROUND PART 1: the S05-class stamping round (v0.1.89)
+Session M12 (2026-12-12) — the Tier-3 clients round opened per decision 138's
+recorded three-session ladder (RECON §39.2; RECON §44 is this round's own
+record). Two sessions carried it: the first built the whole source half —
+migration 0007 + module.ts's S05 seams + the sixth `clients` scope + the
+23-test both-adapter battery — committed it (hibana-source `ec1df37d`,
+package.json already 0.4.1.72) and wrote the worklog entry, then died at the
+migration gate holding the A/B/C ask; the continuation session (a fresh
+sandbox — the §16A-A re-provision again: the Go SDK 1.27.5 stdlib-verified,
+bun, the Playwright chromium re-downloaded [the v1248 build mismatch re-hit,
+the S276 class]) opened with Ali's answer ("A — Approve the full round now"),
+re-ran the source ladder green, executed the 0074 ritual, live-verified both
+workers, and landed this desktop ride.
+
+## What was built
+
+1. THE SOURCE HALF (hibana-source @ ec1df37d/v0.4.1.72, under its own
+   protocol — RECON §44.2): migration 0007 (the ORIGINAL 0007 gap filled
+   deliberately, Ali's written approval per the source repo's rule 4) + the
+   S05 seams + the sixth scope + the battery; the 0074 deploy (bookmarks
+   dev `0000193b…` + prod `0000327e…` at schema 75 → both D1s schema 76 →
+   CI 48999537374 + CD 49000757326 green → the release lane cut v0.4.1.72);
+   the live real-call verify 19/19 on BOTH workers (zero residue; the owner
+   test account answers 401 invalid_credentials — the recorded rotation
+   class, the S06 finding verbatim).
+2. THE RE-PIN (the S288 src-only-belt class — RECON §44.3):
+   PIN_REF/PIN_PACKAGE_VERSION → ec1df37d/0.4.1.72 + the desktop.yml
+   WEB_REF/WEB_VERSION/SYNC_REF twins (the first SYNC_REF move since S19
+   where the wire genuinely changed — the deliberate-move note recorded) +
+   the regenerated sealed pin. The island byte-delta is the sealed-pin
+   metadata ALONE (web-ref.json + desktop-settings.js's version line +
+   island.checksums.json's metadata) — every one of the 100 product
+   checksums unmoved.
+3. THE FORWARD-COMP RE-VERIFICATION (RECON §44.4): the engine's arms
+   re-read + re-run (delta_tombstones' default ignored arm — the new
+   task/payment kinds fall through, the backlog_doc pin's class, re-executed
+   green; pull.go's five SyncScopes — `clients` never requested; dao_delta's
+   unknown-keys law) + the live proof: the S10 probe ×2 + THE S18 AIRPLANE
+   E2E at the NEW SYNC_REF generation (the first airplane E2E ever run at a
+   genuinely-changed contract — green on the first ride).
+4. THE RECORDS: RECON §44 + decision 149 + the PROGRESS header/row + this
+   entry + SYNC.md's M12 note + PARITY's M12 note + the M13 prompt.
+
+## What happened
+
+1. The health check (§16A A): the fresh sandbox re-provisioned; the desktop
+   tree clean at 2b80b66; the pre-pin island gate OK (100 @ dae2fc6).
+2. The source half executed: the full ladder re-run (verify 138 files /
+   1405 tests + all eight gates) → the bookmarks → the both-D1 apply + the
+   read-only verify GREEN → the push (CI/CD green) → the live verifies ×2 →
+   the records pushed (`1ecdcb9c`: Changelogs row 290 + the §1 rotation +
+   worklog M12) → the zip ritual (hibana.0.4.1.72.zip to the owner's
+   download folder).
+3. The desktop ride: the re-pin + the twins + the batteries + this records
+   commit; the paired release through the merge law at the observed-green
+   gate (C4) — the confirmation lands in this round's tail record.
+
+## Verification
+
+- The island gates: --check OK ×2 (the pre-pin 100 @ dae2fc6 + the post-pin
+  100 @ ec1df37d/v0.4.1.72).
+- The S10 online probe ×2 against the source at the new pin: 77/77 ALL GREEN
+  both, 0 '--- SKIP:' lines both (the decision-108 law).
+- The S18 airplane E2E at the new SYNC_REF generation: ALL GREEN (123s,
+  0 SKIP).
+- go vet ./... (linux) + GOOS=windows go vet ./...: PASS. go test -race
+  ./...: 16/16 + root GREEN (+ fresh -count=1: internal/sync + 
+  internal/store). gofmt: the 34 legacy files (no Go file touched).
+- The secrets scan: PASS (both scopes).
+- The live workers: health {ok:true, schema_version:"76"} both; the 19/19
+  real-call battery both; zero residue on both DBs.
+
+## Credentials used, not stored.
+
+## Status
+
+M12 DONE — every exit check green: the migration approved + applied +
+deployed (the real-call verifies recorded on both workers); the desktop
+re-pin landed with the island gate green at the new pin + the standing
+batteries re-run; the PARITY rows updated at pin time (the M12 note — no row
+moved, the counts unchanged); the paired release cut through the merge law;
+the records refreshed (RECON §44 + PROGRESS + this worklog + SYNC + the
+prompt → M13: the desktop mirror v9 + the pull-scope extension, rung 2 of
+the ladder). M13 is next.
+
+
+## The M11 tail — the v0.1.88 release CONFIRMED (2026-12-12)
+The release record: the merge law fired at the observed-green gate (the records
+head 662b484's own five-lane run 48973431937 ALL GREEN observed first) — the
+merge e209d4e (--no-ff, the M11 release message carrying BOTH versions: hibana
+0.1.88 + the island @ dae2fc6) → the autorelease's lockstep bump 4cfb31c
+(chore(release): bump to 0.1.88 — wails.json 0.1.88 + versioninfo + main.go
+0.1.88-dev + the desktop.yml dev placeholder + make-portable 0.1.88, the tag the
+ONE source) + the annotated tag v0.1.88-desktop → THE TAG LANE GREEN + THE MAIN
+LANE GREEN at BOTH heads (the tag/bump lane 48974285844 success + the merge lane
+48974270911 success + the bump push lane 48974285757 success — all observed via
+the API this session) → the RELEASE PUBLISHED 2026-12-12T12:34:33Z:
+hibana-amd64-installer.exe 11,459,529 B [sha256 8f30c3ef2b902f6b783d32cc4064f76
+3eb70b05ab2991a78a6a54e4e60c50b7] + hibana-portable-0.1.88.zip 9,851,051 B
+[sha256 37245b781c82ff84d53af5ce95f03393d61c904aace79c9913e6d6aa295df207] +
+checksums.txt 266 B [the raw exe's c83a7c52f124f812f20d94097378c5a15f825f701df2
+8ede36fb88b07a8ec2a8 hashed from the zip's own bytes] — every asset downloaded +
+every digest re-checked against the release API's own: MATCH (the installer's,
+the zip's, AND the raw exe extracted from the zip); /releases/latest answers
+v0.1.88-desktop; the release name carries the island pin [Hibana 0.1.88 (island
+@ dae2fc6)]. PROGRESS: the header set to M11 DONE + the M11 row's Verified column
+carries the release confirmation + the Last handoff refreshed (NEXT-SESSION-
+PROMPT → M12, the Tier-3 clients round part 1: the S05-class stamping round —
+decision 138's ladder). credentials used, not stored.
+
 # Worklog M11 — THE M9b EMBEDS ROUND: the dashboard + projects pages go offline (v0.1.88)
 Session M11 (2026-12-12) — the post-certification ladder's first rung (decision 138's
 recorded order; the M9b ledger row's package). Two sessions carried it: the first
@@ -72,12 +182,11 @@ and writes the records + the release.
 
 ## Status
 
-M11 DONE — the M9b package's exit checks green: both pages embedded through the
-pipeline at the same pin + their probes green + the PARITY rows moved (5/7
-ONLINE→OFFLINE; rows 13/29 + the three endpoint rows amended; the counts
-unchanged) + the records written (RECON §43 + decisions 145-148 + SYNC.md's note
-+ this entry). The release v0.1.88 rides the merge law at the session's close
-(the tail confirms).
+M11 DONE AND VERIFIED LIVE — the M9b package's exit checks green: both pages
+embedded through the pipeline at the same pin + their probes green + the PARITY
+rows moved (5/7 ONLINE→OFFLINE; rows 13/29 + the three endpoint rows amended;
+the counts unchanged) + the records written (RECON §43 + decisions 145-148 +
+SYNC.md's note + this entry) + THE RELEASE CONFIRMED (the tail entry below).
 
 ## The M10 tail — the v0.1.87 release CONFIRMED (2026-12-12)
 The release record: the merge law fired at the observed-green gate (the merge fbffc52, --no-ff, the M10 release message carrying BOTH versions: hibana 0.1.87 + the island @ dae2fc6) → the autorelease's lockstep bump (8ccb6929, the tag the ONE source) + the annotated tag v0.1.87-desktop → the tag lane GREEN → THE RELEASE PUBLISHED 2026-12-11T22:53:28Z: the installer 11,314,379 B [sha256 874299b5…] + the portable zip 9,712,518 B [sha256 1f014da6…] + checksums.txt 266 B — every asset downloaded + every digest re-checked against the release API's own: MATCH; /releases/latest answers v0.1.87-desktop; the release name carries the island pin (Hibana 0.1.87 [island @ dae2fc6]). The installed fleet auto-updates to it within two hours. The certification stands recorded: the three bars answered, the honest exceptions listed (the FINAL-REPORT addendum), the D2 human round offered (ACCEPTANCE.md v2's twelve steps are it). The ladder's next rung: M11 = the M9b embeds round.

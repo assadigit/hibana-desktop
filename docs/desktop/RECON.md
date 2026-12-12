@@ -3800,3 +3800,129 @@ gate line); the tour's web twin untouched (the desktop variant is
 desktop-owned — the web's tour.js was STRIPPED from the island, retired for
 the variant); the dash_show_*/dash_order prefs still do not travel through
 the sync scopes (the M7-era honest degradation, carried into the fragment).
+
+## §44. The M12 stamping round facts (the Tier-3 clients round part 1 — the S05-class migration web-first, the same-round re-pin, the paired v0.1.89)
+
+### 44.1 THE ROUND'S SHAPE (one source half, one interrupted session, one continuation, one desktop ride)
+
+The Tier-3 clients round opened per decision 138's recorded ladder (RECON
+§39.2's three-session shape): THIS round = the web-first S05-class stamping
+half in hibana-source under its own protocol + the same-round desktop re-pin
+ride; the NEXT session = the desktop mirror v9 + the pull-scope extension
+(the S12+S14 shape); the third = the reads + the page (the M6/M7 shape). The
+first session built the whole source half — migration 0007 + module.ts's S05
+seams + the sixth `clients` scope + the 23-test both-adapter battery —
+committed it (`ec1df37d`, package.json already 0.4.1.72) and wrote the worklog
+entry, then died at the migration gate holding the A/B/C ask. Ali answered in
+the continuation session's opening message ("A — Approve the full round
+now"), and the continuation session — a FRESH sandbox (the §16A-A re-provision
+again: the Go SDK re-verified with the stdlib check, bun, and the Playwright
+chromium cache re-downloaded — the v1248 browser-build mismatch re-hit, the
+S276 class) — re-ran the source ladder green (verify 138 files / 1405 tests +
+all eight gates), executed the 0074 deploy ritual, ran the live real-call
+verifies on BOTH workers, then landed this desktop ride + this record.
+
+### 44.2 THE SOURCE HALF (hibana-source @ ec1df37d / v0.4.1.72, under its own protocol)
+
+THE MIGRATION (0007_tasks_payments_stamps, Ali's explicit written approval per
+the source repo's rule 4): the ORIGINAL 0007 gap filled deliberately —
+tasks + payments gain `updated_at` (additive + nullable, the 0061 law), the
+COALESCE backfills (completed_at→created_at / paid_at→created_at — a row's
+last real moment, never a fabricated clock), the rule-9 indexes — re-uniting
+the client family's stamps with the migration that created it in 0006.
+THE SEAMS (module.ts, the S05 stamp law): every visible mutation now stamps —
+task create (updated_at == created_at from one JS `now`), PATCH done/title,
+payment create (created_at keeps its 0006 SQL-default clock — the same moment,
+its own ms), PATCH status; the two hard-DELETEs write their tombstones in the
+dev_task precedent's shape (pre-read-gated, same-tx writeTombstone, the
+{ok:true} contract kept — no phantom tombstones). THE SCOPE: the sixth
+`clients` scope appended LAST (delta-collections.ts's two collections with
+explicit allow-lists, the dev_tasks project-join scoping precedent, no
+whole-table sets) — every pre-M12 desktop's explicit five-scope pulls and
+cursors stay valid verbatim. THE BATTERY: 23 tests both adapters incl. the
+0006-era-DB upgrade arm (the real runner's backfill). THE DEPLOY (the 0074
+ritual executed): Time-Travel bookmarks dev `0000193b…` + prod `0000327e…`
+(§9, both at schema 75) → 0007 applied + registered on BOTH D1s AHEAD of the
+code push (both schema 76; the read-only verify GREEN: columns live, backfills
+complete [both families zero rows — the client-work family is young; drift 0],
+both indexes present) → push `dae2fc6..ec1df37d` → CI 48999537374 green (the
+ci job + both e2e shards) → CD 49000757326 green (dev → probe → prod → probe)
+→ the release lane cut v0.4.1.72 (run 48999537393) → the records commit
+`1ecdcb9c` (Changelogs row 290 + the §1 rotation + worklog M12). THE LIVE
+REAL-CALL VERIFY, 19/19 on BOTH workers (hibana.aliassadi.workers.dev +
+hibana.ir, zero residue on both DBs): the health probe {ok:true,
+schema_version:"76"}; the absent-scope six-family answer + the pre-M12
+five-scope pull verbatim + the clients scope; the client-supplied-id creates
+(project + task + payment, 201s) + the {ok:true,duplicate:true} replay (the
+projects route's own recorded contract); the delta serving the task's
+updated_at == created_at + the payment's birth-moment stamp; PATCH moving the
+stamp past the pre-patch watermark; the two hard-DELETEs writing the
+task/payment tombstones — riding the delta AND the five-scope pull (tombstones
+are not scope-filtered, exactly SYNC.md §4's law). The verify accounts:
+sanctioned throwaway members (email-stamped), seeded + deleted by the verify
+script; the owner test account answers 401 invalid_credentials on both workers
+(one careful attempt each — the recorded credential-rotation class, the S06
+C3 finding verbatim: the prompt's password is stale, the owner's own login is
+the truth).
+
+### 44.3 THE RE-PIN (the S288 src-only-belt class — the sealed-pin metadata alone)
+
+PIN_REF/PIN_PACKAGE_VERSION → `ec1df37d`/`0.4.1.72` + the desktop.yml
+WEB_REF/WEB_VERSION/SYNC_REF twins, all three together (DT-1). THE SYNC_REF
+DELIBERATE-MOVE NOTE: this is the FIRST pin move since S19 where the moved ref
+genuinely CHANGES the sync contract's wire — the sixth scope, the two new
+tombstone kinds, and the stamps are live server-side; the pre-M12 desktop
+consumes none of it (below), so the scenarios + differential batteries still
+hold verbatim at the new pin. THE BYTE ACCOUNTING: ZERO public JS/CSS/HTML
+bytes changed web-side, so the island byte-delta is the sealed-pin metadata
+ALONE — web-ref.json + desktop-settings.js's version line +
+island.checksums.json's metadata; every one of the 100 island product files is
+byte-identical across the move (their checksums did not move; the S288
+"only the sealed pin moves" class, recorded in sync-island.mjs's M12 comment).
+The pin moves so the CI lanes boot the source AT THE PIN (the belt's own
+reason). THE GATES: the pre-pin island gate green BEFORE the move (100 files
+@ dae2fc6 / v0.4.1.71) + the regenerated gate green after (100 files @
+ec1df37d / v0.4.1.72).
+
+### 44.4 THE FORWARD-COMPAT RE-VERIFICATION (the claim the source round shipped on, re-proven here)
+
+The source round's contract claim — "every pre-M12 desktop's pulls + engine
+stay valid verbatim" — was re-verified in THIS repo before the ride: (a)
+delta_tombstones.go's `default:` arm ("backlog_doc and every unmirrored
+entity — ignored") takes the new `task`/`payment` tombstone kinds silently —
+the class the existing `backlog_doc` test pin (dao_delta_test.go) already
+pins, re-executed green in this round's race run; (b) pull.go's `SyncScopes`
+stays the five-scope vocabulary — the desktop never requests `clients`; (c)
+dao_delta.go's "unknown keys are ignored" law covers the additive
+`updated_at` on any client row (the five-scope pulls never even receive them);
+(d) THE LIVE PROOF — the desktop's OWN engines ridden against the new wire:
+the S10 online probe ×2 ALL GREEN (77/77 both runs, 0 '--- SKIP:' lines both —
+the decision-108 law) + THE S18 AIRPLANE E2E at the NEW SYNC_REF generation
+(123s ALL GREEN, 0 SKIP — the drain's idempotent creates, the delta endpoint
+walk, the tombstone apply, the offline writes + the reconnect convergence all
+against the M12 server): the first airplane E2E ever run at a
+genuinely-changed contract generation, green on the first ride.
+
+### 44.5 THE TEETH (the continuation session's own runs — every green re-verified before the records)
+
+The pre-pin island gate (100 @ dae2fc6) + the post-pin gate (100 @
+ec1df37d/v0.4.1.72); gofmt = the 34 legacy files (NO Go file touched this
+round); go vet linux + GOOS=windows PASS; go test -race ./... 16/16 + root
+GREEN, plus fresh -count=1 runs on the sync-contract-relevant pair
+(internal/sync 16.75s + internal/store 23.55s); the secrets scan PASS (both
+scopes — the diff vs main + the tracked worktree); the S10 probe ×2 + the S18
+airplane E2E (0 '--- SKIP:' on every green run).
+
+### 44.6 WHAT THE ROUND DID NOT CHANGE
+
+NO island product byte (the S288 class — only the sealed-pin metadata moved);
+NO desktop Go code (the re-pin + the twins + the records are the whole diff);
+NO PARITY row moved — the route set is unchanged across the pin (module.ts +
+sync.ts changed bytes but no route registration; the endpoint counts stay
+OFFLINE 128 · ONLINE 89 · AUTH 5 · EXCLUDED 18 · n/a 15); NO mirror schema
+change and NO desktop consumption of the new scope — the mirror v9 + the
+pull-scope extension is the NEXT session's own package per decision 138's
+ladder and the M12 prompt's own watch-out (b) (never squeeze the mirror
+extension into a re-pin round); the clients page itself stays a gateway page
+(the tier's third session — the reads + the page); the owner's data untouched
+(the verify rows were the throwaway's own, deleted to zero on both DBs).
