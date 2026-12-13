@@ -127,7 +127,8 @@ const checks = [];
 // notifications page runs the API scenarios (M11: the chain's first page moved
   // off /dashboard.html — now an island lane served by the asset server's Lane A,
   // the gateway-class stub + driver never reach it; the pages chain to each other; the
-// /reports.html landing posts the completion. At S08 the chain rides the
+// /gallery.html landing posts the completion (M16: the reports page left
+// the gateway class for the island lanes). At S08 the chain rides the
 // F1 loopback (the 302 handoff); the FIRST F1 document carries the token
 // in its path — remembered in sessionStorage so later (root-relative)
 // pages can normalize their reported path.
@@ -266,7 +267,7 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
     const e2 = await fetch('/_smoke/etag?probe=' + Date.now() + '-' + Math.random().toString(36).slice(2), { headers: { 'If-None-Match': '"g1-etag"' } });
     await post({ phase: 'etag', status: e2.status, body: await e2.text() });
 
-    const rr = await fetch('/timeline');
+    const rr = await fetch('/notifications'); // M16: /timeline is an island lane — the extensionless notifications page carries the fixture's 301
     await post({ phase: 'redirectFetch', status: rr.status, finalUrl: rr.url, body: await rr.text() });
 
     // ---- THE S09 BATTERY (gateway completeness, the real-WebView2 half) --
@@ -444,8 +445,8 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
       guard: window.__hibanaDropGuard === true,
       extLinks: window.__hibanaExtLinks === true,
       hidden: !!document.getElementById('hibana-desktop-inject') });
-    location.assign('/timeline'); // the 301 + Location through the loopback
-  } else if (path === '/reports.html') {
+    location.assign('/notifications'); // M16: the 301 + Location through the loopback (the still-Lane D subject)
+  } else if (path === '/gallery.html') { // M16: the chain's terminal page — reports.html left the gateway class for the island lanes
     await post({ phase: 'complete', marker, f1 });
     // S09-8: THE RAIL NAVIGATION end-to-end (the real navigation the web
     // rail's Kanban link makes): normalize → the island handoff → the real
@@ -649,8 +650,13 @@ function startUpstream(port) {
       return;
     }
 
-    if (p === '/timeline') {
-      res.writeHead(301, { Location: '/reports.html' });
+    // M16 (the reports/hurdles families): the redirect subject moves from
+    // /timeline (an ISLAND lane now — the loopback hands it to the asset
+    // server before any upstream fetch, so this fixture arm was unreachable)
+    // to extensionless /notifications (still Lane D); the destination moves
+    // from /reports.html (an island lane too) to /gallery.html.
+    if (p === '/notifications') {
+      res.writeHead(301, { Location: '/gallery.html' });
       res.end();
       return;
     }
@@ -659,7 +665,7 @@ function startUpstream(port) {
       '/notifications.html': 'g1-notifications-marker', // M11: the chain's first page (the dashboard left the gateway class for the island lanes)
       '/project.html': 'g1-project-marker',
       '/settings.html': 'g1-settings-marker',
-      '/reports.html': 'g1-reports-marker',
+      '/gallery.html': 'g1-gallery-marker', // M16: reports.html left the gateway class for the island lanes (the reports doc's own embed)
     };
     if (req.method === 'GET' && pages[p]) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -800,7 +806,7 @@ try {
     ['/notifications.html', 'g1-notifications-marker'],
     ['/project.html', 'g1-project-marker'],
     ['/settings.html', 'g1-settings-marker'],
-    ['/reports.html', 'g1-reports-marker'],
+    ['/gallery.html', 'g1-gallery-marker'], // M16: the reports row left the gateway walk (an island lane now)
   ]) {
     const hit = pageReports.find((r) => r.path === route && r.marker === marker);
     check(`page ${route} loaded through Lane D`, !!hit, hit ? `url=${hit.url}` : 'no page report');
@@ -914,12 +920,12 @@ try {
   // ---- scenario 7: one redirect -----------------------------------------------
   const redir = phase('redirectFetch')[0];
   check('redirect: fetch followed to the target through the real HTTP server',
-    redir?.status === 200 && (redir.finalUrl || '').endsWith('/reports.html') &&
-      (redir.body || '').includes('g1-reports-marker'),
+    redir?.status === 200 && (redir.finalUrl || '').endsWith('/gallery.html') &&
+      (redir.body || '').includes('g1-gallery-marker'),
     JSON.stringify(redir ? { status: redir.status, finalUrl: redir.finalUrl } : null));
-  const landed = pageReports.find((r) => r.path === '/reports.html');
-  check('redirect: top-level navigation landed on /reports.html',
-    !!landed && landed.marker === 'g1-reports-marker',
+  const landed = pageReports.find((r) => r.path === '/gallery.html');
+  check('redirect: top-level navigation landed on /gallery.html',
+    !!landed && landed.marker === 'g1-gallery-marker',
     'the 301 + Location hop re-entered through the loopback');
 
   // ---- scenario 8: THE TOKEN (the F1 security model, Node-side) -------------

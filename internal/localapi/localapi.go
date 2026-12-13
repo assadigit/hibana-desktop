@@ -155,6 +155,9 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	if h, ok := reg.lookupClientsWrites(r, path); ok {
 		return h, true // M15: the clients family's writes (task/payment create/patch/delete + the reminders toggle — the pinned 'task'/'payment' spellings)
 	}
+	if h, ok := reg.lookupReports(r, path); ok {
+		return h, true // M16: the reports page's five data arms (summary/activity/heatmap + the timeline JSON/fragment + on-this-day — the bundled page's own reads)
+	}
 	return reg.lookupRest(r, path)
 }
 

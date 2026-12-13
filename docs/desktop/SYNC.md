@@ -63,6 +63,8 @@ these rows now moves it):
 | `kanban` | `dev_tasks`, `sprints`, `strategies` |
 | `todo` | `sadhana_tasks` |
 | `notes` | `quick_notes`, `note_folders`, `vault_notes` |
+| `clients` | `tasks`, `payments` |
+| `reports` (M16) | `hurdles`, `backlog_docs` |
 | (none — always in their scope's first page) | see whole-table below |
 
 **Whole-table collections** (no trustworthy `updated_at` — RECON §7.2; the FULL
@@ -486,3 +488,22 @@ Tier-3 clients round). The notifications READ stays the S15 chrome cache
   M13 flip) own the delete-vs-edit seam for the family: a queued patch on
   a server-deleted row renders the conflict (the row kept for
   Restore-as-new carrying the local edit) and sweeps the moot ops.
+
+### M16's note — the reports family (the seventh scope + the mirror v10)
+
+- M16 (the reports/hurdles families, decision 138's rung 4, 2026-12-13):
+  the seventh sync scope `reports` — two DELTA collections (hurdles +
+  backlog_docs) over the mirror v10 (schema_v10.go; migration 0077's stamp
+  + the S05 seams are the SERVER half, live at v0.4.1.73). The scope
+  APPENDS LAST (decision 149b's law, the clients precedent): every
+  pre-M16 desktop's explicit six-scope pulls and cursors stay valid
+  verbatim — proven live on both workers AND by the M16 scenario
+  battery's six-scope wire-proof arm (both tombstone kinds ride a
+  six-scope page — not scope-filtered — then the seven-scope PullAll
+  applies them). No whole-table sets ride the scope (both families are
+  delta-shaped); the omission law holds. The `backlog_doc` tombstone
+  kind (on the wire since S04) finally owns its mirror table — the flip
+  class the M13 task/payment pair set. No write op family exists yet
+  (the reports page is a read surface; the hurdle/backlog composers are
+  the project page's — a future rung's own decision, the spellings
+  reserved in deltaTableFamily/tombstoneFamily).

@@ -344,8 +344,25 @@ import { fileURLToPath } from 'node:url'
 // (delta_tombstones.go's default arm ignores the new task/payment entities —
 // the backlog_doc test pin's class; the five SyncScopes never request
 // 'clients'; dao_delta's unknown-keys law).
-const PIN_REF = 'ec1df37d'
-const PIN_PACKAGE_VERSION = '0.4.1.72'
+// M16 (the reports/hurdles family's stamping half, 2026-12-13): the pin
+// moved to 3a99f7dd (web v0.4.1.73) — migration 0077 (hurdles updated_at,
+// additive + nullable, the COALESCE(solved_at, created_at) backfill, the
+// rule-9 index) + the S05 seams at every hurdle mutation site (the create/
+// reorder/both PATCH arms stamp the row; the DELETE gains the tombstone
+// seam; the MCP twins + journal's undo-RESTORE stamp too) + the seventh
+// sync scope 'reports' appended LAST [two DELTA collections — hurdles +
+// backlog_docs, the latter born stamped in 0033; every pre-M16 desktop's
+// explicit six-scope pulls + cursors stay valid verbatim]. Another SRC-ONLY
+// round — the S288 belt class: ZERO public JS/CSS/HTML bytes changed, so
+// every island product file stays byte-identical; the island byte-delta is
+// the sealed-pin metadata ALONE. The pin moves so the CI lanes boot the
+// source AT THE PIN (the genuinely-changed wire generation: the reports
+// scope + the hurdle tombstone kind). The desktop consumes the contract in
+// THIS round's mirror half (the v10 mirror + the 'reports' pull scope, the
+// M13 shape); the pre-M16 engine's forward-compat was proven live on both
+// workers (the six-scope pull verbatim — append-last).
+const PIN_REF = '3a99f7dd'
+const PIN_PACKAGE_VERSION = '0.4.1.73'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -512,6 +529,7 @@ const JS_FILES = [
   'js/ai-autopolish.js',   // v1 — the quick-note composer's polish pass (POST /api/ai/text rides Lane C online — the honest failure offline; PATCH /api/notes/:id rides the owned S22 family; the htmx.ajax note reload rides the owned arms).
   'js/projects-page.js',   // v8 — the /projects.html page controller (the five views' state, the saved-filter chips, the context menus: edit dialog [GET/PATCH /api/projects/:id — the owned S17 arms], soft-delete + the Undo toast [the owned arms], the drag reorder [POST /api/projects/reorder — Lane C until the clients round, the row's own record], the drag status move [the owned patch]).
   'js/clients-page.js',    // v4 — the /clients.html page controller (M14, the Tier-3 clients round's rung 3: the client quick-add dialog [POST /api/projects type=client — the owned S17 family], the debounced duplicate-check [the owned S24 read], the #task-<id> deep-link consumption over the htmx-swapped checklist, the rail refresh). NATIVE fetch through the router — ZERO seam patches, the S17b law.
+  'js/reports-page.js',    // v11 — the /reports.html page controller (M16, the reports/hurdles families' rung 4: the Alpine `report` component — the snapshot/activity/heatmap loads over GET /api/reports/* [owned at Lane B since this round's reads], the CSV/Markdown digest exporters, the heatmap focus/touch arms, the timeline feed's Load-more over the OWNED fragment arm). NATIVE fetch through the router — ZERO seam patches, the S17b law; the feed's initial mount rides the page's ONE kept htmx element (#feed's hx-get=/api/timeline, the S24 keep class).
   'vendor/alpine.min.js',  // 3.x (the pin's own bytes, verbatim) — projects.html's filters form carries the ONE x-data surface in the family (x-init fetch('/api/tags') → the owned S16 tags read); every other island page strips alpine (zero x-data).
 ]
 
@@ -3496,6 +3514,144 @@ function generateProjectsHtml(html) {
   return { html: lines.join('\n'), log }
 }
 
+// ---- reports.html (the reports home — M16, the reports/hurdles families'
+// rung 4) ---------------------------------------------------------------
+// M16 (decision 138's rung 4, the M14 embed shape): the reports page joins
+// the island at the SAME pin (no re-pin — the page was already on the web
+// as-is; the re-pin to 3a99f7dd was the stamping round's own metadata
+// move). The strip/insert discipline is the PROJECTS shape verbatim: the 19
+// shared sheets → the ONE bundle link; the web shell scripts out EXCEPT the
+// page's own two vendors — htmx KEPT (the ONE htmx element: #feed's
+// hx-get=/api/timeline, the S24 keep class) + alpine KEPT (the page's ONE
+// x-data surface: the `report` component on #report-body, registered via
+// __hibanaPage → the shim's queue drain at alpine:init) + the page's own
+// jalali.js + reports-page.js verbatim. The five data arms the page loads
+// are owned at Lane B since this round's reads half (reports.go).
+const REPORTS_STRIP_LINES = [
+  // The web page's OWN 19 shared sheets (reports.html:10-28 @ the pin — the
+  // same versioned set as M6_SHARED_CSS_STRIP; the island's one-bundle
+  // answer replaces them).
+  { name: 'strip css/variables.css', cite: 'reports.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
+  { name: 'strip css/base.css', cite: 'reports.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=14">' },
+  { name: 'strip css/layout.css', cite: 'reports.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=67">' },
+  { name: 'strip css/dashboard.css', cite: 'reports.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=43">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'reports.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=25">' },
+  { name: 'strip css/components.css', cite: 'reports.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=11">' },
+  { name: 'strip css/canvas.css', cite: 'reports.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=11">' },
+  { name: 'strip css/quicknotes.css', cite: 'reports.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=51">' },
+  { name: 'strip css/to-do-list.css', cite: 'reports.html:18 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
+  { name: 'strip css/polish-ui.css', cite: 'reports.html:19 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=39">' },
+  { name: 'strip css/calendar.css', cite: 'reports.html:20 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=10">' },
+  { name: 'strip css/notifications.css', cite: 'reports.html:21 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/polish-batch.css', cite: 'reports.html:22 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
+  { name: 'strip css/project-header.css', cite: 'reports.html:23 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
+  { name: 'strip css/devboard.css', cite: 'reports.html:24 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=48">' },
+  { name: 'strip css/misc.css', cite: 'reports.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/themes.css', cite: 'reports.html:26 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
+  { name: 'strip css/claude-dark-theme.css', cite: 'reports.html:27 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
+  { name: 'strip css/rtl.css', cite: 'reports.html:28 (sheet 19 of 19 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
+  // The WEB SHELL scripts (reports.html:30-55 @ the pin). KEPT between them:
+  // /vendor/htmx.min.js (30 — the page's ONE htmx element: #feed's
+  // hx-get=/api/timeline + the owned fragment arm) + /vendor/alpine.min.js
+  // (45 — the page's ONE x-data surface: the `report` component) +
+  // /js/jalali.js (41 — the page's own date helper) + /js/reports-page.js
+  // (42 — the page's own controller) + the restored chrome chain (app 46,
+  // touch-drag 48, nav 49, palette 50, zen 52, micro 53, go-to 54) + the
+  // i18n trio (54/55). STILL STRIPPED: idiomorph (zero hx-morph), boot.js
+  // (the desktop owns the pre-paint + the shim owns the __hibanaPage queue
+  // drain), hib-init.js (desktop-nav.js re-owns its rail role), mobile-nav.js
+  // (N/A by platform), install-prompt.js (PWA chrome).
+  { name: 'strip vendor/idiomorph-ext.min.js (the reports page carries zero hx-morph attributes)', cite: 'reports.html:31', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
+  { name: 'strip js/boot.js (the web pre-paint boot — desktop-theme.js + the shim own it here)', cite: 'reports.html:32', line: '  <script src="/js/boot.js?v=7"></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'reports.html:47', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'reports.html:51', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
+  { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'reports.html:55', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
+]
+const REPORTS_STRIP_BLOCKS = []
+const REPORTS_INSERTS = [
+  {
+    name: 'insert the /icon.svg favicon link after the viewport meta (reports page)',
+    anchor: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    insert: '  <link rel="icon" type="image/svg+xml" href="/icon.svg">',
+    position: 'after',
+  },
+  {
+    name: 'insert the /css/board-bundle.css link before the manrope font sheet (reports page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+    position: 'before',
+  },
+  {
+    name: 'insert /css/desktop-login.css after the manrope font sheet (reports page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    position: 'after',
+  },
+  {
+    // The same anchor law as every kept-vendor page: the head's first KEPT
+    // script is htmx itself, the desktop chain anchors BEFORE it.
+    name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before htmx (reports page)',
+    anchor: '<script src="/vendor/htmx.min.js" defer></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
+    position: 'before',
+  },
+  {
+    // reports.html's own <body> anchor is AMBIGUOUS (the P0-fix comment above
+    // alpine names "the end of <body>" verbatim) — the gate anchors on the
+    // data-nav div line instead: the same first-in-body position, unambiguous.
+    name: 'insert the login gate markup at the body head, before the nav mount (reports page)',
+    anchor: '<div data-nav></div>',
+    insert: '__REPORTS_GATE__',
+    position: 'before',
+  },
+  {
+    name: 'insert the Kanban back link at the main\'s head (reports page)',
+    anchor: '<main class="shell" id="main" tabindex="-1">',
+    insert: `    <!-- M16: the desktop-owned back affordance — the page's own rail
+         is the web chrome's; the board is the app's home surface. -->
+    <a class="btn ghost small" id="rep-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
+    position: 'after',
+  },
+]
+const REPORTS_LOGIN_GATE = SADHANA_LOGIN_GATE
+
+function generateReportsHtml(html) {
+  const lines = html.split('\n')
+  const log = []
+  for (const op of REPORTS_STRIP_LINES) {
+    const hits = lines.filter((l) => l.trim() === op.line.trim())
+    if (hits.length !== 1) {
+      fail('REPORTS HTML op "' + op.name + '" (' + op.cite + ') matched ' + hits.length +
+        ' lines (expected exactly 1) at ref ' + PIN_REF + ' — reports.html drifted; re-record the op in sync-island.mjs (guide §3.3.4).')
+    }
+    const idx = lines.findIndex((l) => l.trim() === op.line.trim())
+    lines.splice(idx, 1)
+    log.push('stripped : [reports] ' + op.name)
+  }
+  for (const op of REPORTS_STRIP_BLOCKS) {
+    const n = lines.join('\n').split(op.find).length - 1
+    if (n !== 1) {
+      fail('REPORTS HTML op "' + op.name + '" matched ' + n + ' times (expected exactly 1) at ref ' + PIN_REF + '.')
+    }
+    const joined = lines.join('\n').replace(op.find, '')
+    lines.length = 0
+    lines.push(...joined.split('\n'))
+    log.push('stripped : [reports] ' + op.name)
+  }
+  for (const op of REPORTS_INSERTS) {
+    const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
+    if (hits.length !== 1) {
+      fail('REPORTS HTML op "' + op.name + '": anchor found ' + hits.length +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — reports.html drifted; re-record the anchor in sync-island.mjs.')
+    }
+    const insert = op.insert === '__REPORTS_GATE__' ? REPORTS_LOGIN_GATE : op.insert
+    const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
+    lines.splice(insertAt, 0, insert)
+    log.push('inserted: [reports] ' + op.name)
+  }
+  return { html: lines.join('\n'), log }
+}
+
 // ---- clients.html (the client-work home — M14, the Tier-3 clients round
 // part 3) -----------------------------------------------
 // M14 (decision 138's rung 3, the M6/M7 embed shape): the client-work page
@@ -4332,6 +4488,15 @@ const DESKTOP_SHIM_JS = `// desktop-shim.js — the transport + toast + page-lif
   // (boot.js:185-208): ctx.on(type, fn, opts) is a document-level listener tracked
   // for unmount; a second applyDef unmounts the previous page first. It owns NOTHING
   // else — no link interception, no soft navigation (the desktop is single-surface).
+  // M16 (the reports embed's own find, the web's P0 fix ported): a page that
+  // KEEPS alpine (reports.html — the 'report' x-data component; the projects
+  // filters' inline x-data needs no registration) registers its named
+  // component via Alpine.data INSIDE mount — on the web boot.js drains the
+  // queue at alpine:init so the registration lands before the tree walk; on
+  // the island the shim owns __hibanaPage, so the ALPINE-PENDING defs queue
+  // for the SAME alpine:init drain (a def arriving with Alpine already live —
+  // nav.js's own re-mounts, or an alpine-less page — applies immediately,
+  // the pre-M16 behavior).
   const pageQueue = Array.isArray(window.__hibanaPageQueue) ? window.__hibanaPageQueue : []
   let activePage = null
   const applyDef = function (def) {
@@ -4359,8 +4524,18 @@ const DESKTOP_SHIM_JS = `// desktop-shim.js — the transport + toast + page-lif
       },
     }
   }
-  window.__hibanaPage = applyDef
-  for (const def of pageQueue) applyDef(def)
+  const alpinePending = () =>
+    !window.Alpine && !!document.querySelector('script[src="/vendor/alpine.min.js"]')
+  const alpineDrainQueue = []
+  window.addEventListener('alpine:init', () => {
+    const q = alpineDrainQueue.splice(0)
+    for (const def of q) applyDef(def)
+  })
+  window.__hibanaPage = function (def) {
+    if (alpinePending()) alpineDrainQueue.push(def)
+    else applyDef(def)
+  }
+  for (const def of pageQueue) window.__hibanaPage(def)
   window.__hibanaPageQueue = []
 })()
 `
@@ -12307,6 +12482,17 @@ function main() {
   const clientsHtmlRaw = gitShow(src, PIN_REF, 'clients.html')
   const clientsAdapted = generateClientsHtml(clientsHtmlRaw.toString('utf8'))
   fileMap['clients.html'] = clientsAdapted.html
+
+  // M16 (the reports/hurdles families, rung 4): the REPORTS page joins the
+  // island — the SAME pin 3a99f7dd (no re-pin; the stamping round's own
+  // metadata move was the pin itself, and zero public/ bytes changed between
+  // the pages' state and it). The five data arms are owned at Lane B since
+  // this round's reads half (reports.go — reports.ts + timeline.ts ported);
+  // this embed completes the S15 law (a bundled page's reads owned BEFORE
+  // the page rides).
+  const reportsHtmlRaw = gitShow(src, PIN_REF, 'reports.html')
+  const reportsAdapted = generateReportsHtml(reportsHtmlRaw.toString('utf8'))
+  fileMap['reports.html'] = reportsAdapted.html
 
   // The seam patches (guide §4.1/§4.2) — copies only, never the source.
   const patchLog = applySeamPatches(fileMap)

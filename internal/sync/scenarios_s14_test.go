@@ -10,36 +10,36 @@ package sync
 // This session's slice (spec §15A S14, exit checks): scenarios 1, 3, 5, 6,
 // 7, 13 on Kanban entities — the DELTA PULL's proof set:
 //
-//	scenario 1  first sign-in → full pull: PullAll over the five scopes with
-//	            NO watermark lands the whole Kanban (the mirror equals the
-//	            server, every scope's watermark set, the marker whole-set).
-//	scenario 3  offline → reconnect: the proxy kills the connection BEFORE
-//	            the server sees it (a REAL transport failure); the queued
-//	            ops hold; the connection returns and the WHOLE queue drains
-//	            in FIFO order — server equals the ops' final state, the
-//	            queue empty.
-//	scenario 5  same-field race: a second API client (another browser tab /
-//	            the web) edits while a local patch sits queued → the pull
-//	            REBASES (the fresh server row + the local patch re-applied
-//	            on top + "changed on server" flagged) and LWW settles it:
-//	            the drained local edit wins its field, the other client's
-//	            other fields survive.
-//	scenario 6  delete vs edit, both directions: the server deleting a
-//	            locally-edited row → the CONFLICTS table ("Needs your
-//	            attention") with Restore-as-new (a fresh id, the local copy
-//	            re-created server-side) and Discard (the copy dropped) both
-//	            proven; the local deleting a server-edited row → the delete
-//	            lands (the user's intent wins — no conflict).
-//	scenario 7  tombstone propagation: a second client deletes, row by row,
-//	            across the Kanban family (dev task, sprint, strategy, tag,
-//	            category, project) — every pull sweeps the mirrored row (the
-//	            project soft-delete keeps its trash row; the hard deletes
-//	            remove theirs; the project's children sweep with it).
-//	scenario 13 the v4-snapshot + older-server fallback: a REAL v4 mirror
-//	            file (the store's MigrationSQL accessor, the §14.3 recipe)
-//	            migrates to v6, the endpoint answers 404 (an older deploy),
-//	            and the SHARED v1 fallback pulls the server's truth — the
-//	            v4 data survives, the server's board lands, nothing lost.
+//      scenario 1  first sign-in → full pull: PullAll over the five scopes with
+//                  NO watermark lands the whole Kanban (the mirror equals the
+//                  server, every scope's watermark set, the marker whole-set).
+//      scenario 3  offline → reconnect: the proxy kills the connection BEFORE
+//                  the server sees it (a REAL transport failure); the queued
+//                  ops hold; the connection returns and the WHOLE queue drains
+//                  in FIFO order — server equals the ops' final state, the
+//                  queue empty.
+//      scenario 5  same-field race: a second API client (another browser tab /
+//                  the web) edits while a local patch sits queued → the pull
+//                  REBASES (the fresh server row + the local patch re-applied
+//                  on top + "changed on server" flagged) and LWW settles it:
+//                  the drained local edit wins its field, the other client's
+//                  other fields survive.
+//      scenario 6  delete vs edit, both directions: the server deleting a
+//                  locally-edited row → the CONFLICTS table ("Needs your
+//                  attention") with Restore-as-new (a fresh id, the local copy
+//                  re-created server-side) and Discard (the copy dropped) both
+//                  proven; the local deleting a server-edited row → the delete
+//                  lands (the user's intent wins — no conflict).
+//      scenario 7  tombstone propagation: a second client deletes, row by row,
+//                  across the Kanban family (dev task, sprint, strategy, tag,
+//                  category, project) — every pull sweeps the mirrored row (the
+//                  project soft-delete keeps its trash row; the hard deletes
+//                  remove theirs; the project's children sweep with it).
+//      scenario 13 the v4-snapshot + older-server fallback: a REAL v4 mirror
+//                  file (the store's MigrationSQL accessor, the §14.3 recipe)
+//                  migrates to v6, the endpoint answers 404 (an older deploy),
+//                  and the SHARED v1 fallback pulls the server's truth — the
+//                  v4 data survives, the server's board lands, nothing lost.
 
 import (
 	"context"
@@ -840,11 +840,11 @@ func TestS14SyncScenarios(t *testing.T) {
 		}
 		const legacyID = "99999999-4111-4111-a111-111111111111"
 		if _, err := db.Exec(`INSERT INTO projects (id, user_id, title, type, status, sort_order, latest_note, reminders_enabled, created_at, updated_at)
-			VALUES (?, 'u-legacy', 'S14 v4 legacy project', 'personal', 'planning', 0, '', 0, '2026-11-01T00:00:00.000Z', '2026-11-01T00:00:00.000Z')`, legacyID); err != nil {
+                        VALUES (?, 'u-legacy', 'S14 v4 legacy project', 'personal', 'planning', 0, '', 0, '2026-11-01T00:00:00.000Z', '2026-11-01T00:00:00.000Z')`, legacyID); err != nil {
 			t.Fatalf("v4 project row: %v", err)
 		}
 		if _, err := db.Exec(`INSERT INTO dev_tasks (id, project_id, title, status, priority, sort_order, created_at)
-			VALUES ('99999999-4111-4111-a111-111111111112', ?, 'S14 v4 legacy task', 'idea', 'low', 0, '2026-11-01T00:00:00.000Z')`, legacyID); err != nil {
+                        VALUES ('99999999-4111-4111-a111-111111111112', ?, 'S14 v4 legacy task', 'idea', 'low', 0, '2026-11-01T00:00:00.000Z')`, legacyID); err != nil {
 			t.Fatalf("v4 task row: %v", err)
 		}
 		_ = db.Close()
@@ -857,8 +857,8 @@ func TestS14SyncScenarios(t *testing.T) {
 		}
 		t.Cleanup(func() { mirror.Close() })
 		var versions int
-		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`, []any{}, &versions); err != nil || versions != 9 {
-			t.Fatalf("the v4 file must land at v9 (v6 + the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9): %d (err %v)", versions, err)
+		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`, []any{}, &versions); err != nil || versions != 10 {
+			t.Fatalf("the v4 file must land at v10 (v6 + the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 — the recorded ladder-growth class): %d (err %v)", versions, err)
 		}
 
 		c, err := api.New(proxy.URL)

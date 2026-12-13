@@ -170,10 +170,16 @@ async function stageSignIn(ctx) {
   // /login.html → the router serves the DESKTOP card.
   // M11 (the M9b embeds round): the dashboard/projects pages left the gateway
   // class for the island lanes (loopback islandDocPaths + laneA.go) — this
-  // stage's host page moves to /reports.html (a still-gateway page; the
+  // stage's host page moved to /reports.html (a then-still-gateway page; the
   // boot-guard bounce + the card + the live login round-trip are page-class
   // subjects, the decision-143 amendment class).
-  await page.goto(BASE + '/reports.html', { waitUntil: 'load' })
+  // M16 (the reports/hurdles families): the host moves AGAIN — /reports.html
+  // left the gateway class for the island lanes too (the reports doc's own
+  // embed; the island's own login gate owns the unauthed boot there, never
+  // a /login.html bounce); /gallery.html (the Tier-4-gate-pending surface)
+  // carries the stage now (the amendment moves with the lane, never a
+  // weakened test).
+  await page.goto(BASE + '/gallery.html', { waitUntil: 'load' })
   await page.waitForSelector('#go', { timeout: 15000 }) // the card's submit button
   const cardTitle = await page.locator('h1', { hasText: 'Sign in to Hibana' }).count()
   check('probe-online:sign-in-card: the live 401 → boot-guard bounce → the card (unauthenticated navigation)',
@@ -197,13 +203,13 @@ async function stageSignIn(ctx) {
   console.log('[probe-online][diag] /__signin pre-flight from the card page: ' + JSON.stringify(pre))
   await page.click('#go')
   try {
-    await page.waitForSelector('#report-body', { timeout: 20000 }) // the authed reports page's own mount
+    await page.waitForSelector('#gallery-grid', { timeout: 20000 }) // the authed gallery page's own mount
   } catch (e) {
     const errText = await page.locator('#err').textContent().catch(() => '?')
     throw new Error('the card login did not reach the authed page — #err=' + JSON.stringify(errText) + ' url=' + page.url())
   }
   check('probe-online:sign-in-card: the LIVE round-trip (login → reload → the authenticated page renders)',
-    page.url().includes('/reports.html'),
+    page.url().includes('/gallery.html'),
     `url=${page.url()}`)
 
   // /app — THE M11 OWNERSHIP CHANGE (the M9b embeds round): the web's own
@@ -267,10 +273,12 @@ async function stagePages(ctx) {
 
   // The palette search (the rail chrome's command palette — a gateway-page
   // surface, any web page carries it): moved to /reports.html (the M11 host
-  // swap; the search arm rides the chrome, page-agnostic).
+  // swap), then to /gallery.html (M16 — the reports host left the gateway
+  // class for the island lanes; the search arm rides the chrome,
+  // page-agnostic).
   const rp = await ctx.newPage()
-  await rp.goto(BASE + '/reports.html', { waitUntil: 'load' })
-  await rp.waitForSelector('#report-body', { timeout: 15000 })
+  await rp.goto(BASE + '/gallery.html', { waitUntil: 'load' })
+  await rp.waitForSelector('#gallery-grid', { timeout: 15000 })
   await rp.locator('[data-nav] [data-cmdk-open]').first().click()
   await rp.waitForSelector('#cmdk-dialog[open]', { timeout: 8000 })
   await rp.fill('#cmdk-input', 'Localnode')
@@ -312,8 +320,8 @@ async function stagePages(ctx) {
   // OWN page (the click's navigation lands on the unresolvable island
   // origin's error screen — the page's last act).
   const rb = await ctx.newPage()
-  await rb.goto(BASE + '/reports.html', { waitUntil: 'load' })
-  await rb.waitForSelector('#report-body', { timeout: 15000 })
+  await rb.goto(BASE + '/gallery.html', { waitUntil: 'load' })
+  await rb.waitForSelector('#gallery-grid', { timeout: 15000 })
   const brandHandoff = await Promise.all([
     rb.waitForResponse((r) => (r.headers()['location'] || '').startsWith('http://wails.localhost/'), { timeout: 15000 }).catch(() => null),
     rb.locator('[data-nav] a.rail-brand[href="/dashboard.html"]').first().click(),
@@ -334,8 +342,8 @@ async function stagePages(ctx) {
   // page's own context (the reports host above) + the landing project.html
   // (a still-gateway page) rendering the created project.
   const rc = await ctx.newPage()
-  await rc.goto(BASE + '/reports.html', { waitUntil: 'load' })
-  await rc.waitForSelector('#report-body', { timeout: 15000 })
+  await rc.goto(BASE + '/gallery.html', { waitUntil: 'load' })
+  await rc.waitForSelector('#gallery-grid', { timeout: 15000 })
   const created = await rc.evaluate(async () => {
     const r = await fetch('/api/projects', {
       method: 'POST',
@@ -473,36 +481,13 @@ async function stagePages(ctx) {
   // TestIslandPathsRedirectBack walk; the shelf's offline read is PARITY
   // row 19's own test name.
 
-  // --- reports (§7 row 20) ---------------------------------------------------
-  const rep = await ctx.newPage()
-  await rep.goto(BASE + '/reports.html', { waitUntil: 'load' })
-  await rep.waitForSelector('#report-body', { timeout: 15000 })
-  await rep.waitForFunction(() => document.querySelectorAll('#report-body .skeleton-loading').length === 0, undefined, { timeout: 15000 })
-  const repStats = await rep.locator('#report-body .stat-strip').count()
-  check('probe-online:reports: loads (the summary + activity feed render)', repStats >= 1, `stat-strips=${repStats}`)
-  // Primary action (a READ): the granularity switch re-renders the chart.
-  await rep.locator('#report-body button.ghost', { hasText: 'Week' }).first().click()
-  await rep.waitForFunction(() => {
-    const b = document.querySelector('#report-body .bar-chart')
-    return !!b && b.children.length > 0
-  }, undefined, { timeout: 15000 })
-  check('probe-online:reports: the granularity switch re-renders the activity chart', true)
-  // THE BLOB-DOWNLOAD SURFACE (the S09 known limit's Linux half): the CSV
-  // button builds a client-side blob — it rides the BROWSER's own download
-  // pipeline and crosses no router request (the composition contract keeps
-  // it that way by design). Proven here: the download event fires with the
-  // expected CSV bytes. The WebView2 default-path half lives in the Windows
-  // smoke's S10 battery.
-  const dl = rep.waitForEvent('download', { timeout: 10000 })
-  await rep.locator('.export-actions button', { hasText: 'Download CSV' }).first().click()
-  const download = await dl
-  const blobPath = path.join(OUT, 'reports-csv-blob-download.csv')
-  await download.saveAs(blobPath)
-  const blobBytes = fs.readFileSync(blobPath)
-  check('probe-online:reports: the blob CSV download flows (the browser-native pipeline, no router request)',
-    blobBytes.length > 0 && blobBytes.toString('utf8').includes(','), `bytes=${blobBytes.length}`)
-  await rep.close()
-
+  // --- reports (§7 row 20) — M16 (the reports/hurdles families): the page
+  // LEFT the gateway battery — it is a bundled island document now (the
+  // reports home renders from the mirror v10 + the five data arms offline +
+  // the FA pass — probe-reports.mjs owns the whole story, the M6 archive
+  // precedent). The loopback doc-lane handoff is pinned by the
+  // TestIslandPathsRedirectBack walk; the page's offline read is PARITY
+  // row 20's own test name.
   // --- notifications (§7 row 21) ----------------------------------------------
   const notif = await ctx.newPage()
   await notif.goto(BASE + '/notifications.html', { waitUntil: 'load' })
@@ -553,10 +538,11 @@ async function stagePages(ctx) {
   // --- the i18n/serve-time stamping (§7 row 28, the EN half) --------------------
   // M11: the host page moved to /reports.html (the dashboard left the
   // gateway class for the island lanes; the serve-time stamping is a
-  // page-class subject).
+  // page-class subject). M16: the host moved AGAIN — /gallery.html (the
+  // reports host left the gateway class too).
   const i18 = await ctx.newPage()
-  await i18.goto(BASE + '/reports.html', { waitUntil: 'load' })
-  await i18.waitForSelector('#report-body', { timeout: 15000 })
+  await i18.goto(BASE + '/gallery.html', { waitUntil: 'load' })
+  await i18.waitForSelector('#gallery-grid', { timeout: 15000 })
   const stamped = await i18.evaluate(() => ({
     lang: document.documentElement.getAttribute('lang'),
     dir: document.documentElement.getAttribute('dir'),
@@ -722,10 +708,12 @@ async function stageSettings(ctx) {
 // 4. THE SECURITY LIST (§14.6 + the S09 surfaces) ON REAL PAGES.
 async function stageSecurity(ctx) {
   // M11: the parked host page moved to /reports.html (the dashboard left the
-  // gateway class; the security arms are page-context subjects).
+  // gateway class; the security arms are page-context subjects). M16: the
+  // host moved AGAIN — /gallery.html (the reports host left the gateway
+  // class too).
   const p = await ctx.newPage()
-  await p.goto(BASE + '/reports.html', { waitUntil: 'load' })
-  await p.waitForSelector('#report-body', { timeout: 15000 })
+  await p.goto(BASE + '/gallery.html', { waitUntil: 'load' })
+  await p.waitForSelector('#gallery-grid', { timeout: 15000 })
 
   // The blocklist: the admin console page + its API family + the encoded variant.
   const adm = await ctx.newPage()
@@ -970,8 +958,8 @@ async function stageOffline(ctx) {
   // Park a live gateway page first (M11: the dashboard left the gateway
   // class for the island lanes; the banner is a loaded-page subject).
   const p = await ctx.newPage()
-  await p.goto(BASE + '/reports.html', { waitUntil: 'load' })
-  await p.waitForSelector('#report-body', { timeout: 15000 })
+  await p.goto(BASE + '/gallery.html', { waitUntil: 'load' })
+  await p.waitForSelector('#gallery-grid', { timeout: 15000 })
   // The rail mounts async (/api/nav) — wait for it BEFORE the kill: the
   // offline rail-click arm reads the parked page's rail after the server is
   // dead (the rail's link count is the arm's gate — a not-yet-mounted rail
@@ -1026,7 +1014,7 @@ async function stageOffline(ctx) {
   const paths = [
     ['project', '/project.html?id=' + state.ids.kanbanProjectId],
     ['canvas', '/canvas.html'], ['whiteboard', '/whiteboard.html'], ['gallery', '/gallery.html'],
-    ['reports', '/reports.html'], ['notifications', '/notifications.html'],
+    ['notifications', '/notifications.html'],
     ['settings', '/settings.html'],
     ['signup', '/signup.html'], ['reset', '/reset.html'], ['confirm', '/confirm.html'],
     ['unknown-path', '/still-nothing-here'],
@@ -1087,7 +1075,7 @@ async function stageDeadSession(ctx) {
   const p = await ctx.newPage()
   let onCardReady = false
   for (let attempt = 0; attempt < 2 && !onCardReady; attempt++) {
-    await p.goto(BASE + '/reports.html?_dead=' + Date.now() + '-' + attempt, { waitUntil: 'load' })
+    await p.goto(BASE + '/gallery.html?_dead=' + Date.now() + '-' + attempt, { waitUntil: 'load' })
     try {
       await p.waitForSelector('#go', { timeout: 20000 })
       onCardReady = true
@@ -1104,9 +1092,9 @@ async function stageDeadSession(ctx) {
   await p.fill('#login', state.user)
   await p.fill('#password', state.password)
   await p.click('#go')
-  await p.waitForSelector('#report-body', { timeout: 20000 })
+  await p.waitForSelector('#gallery-grid', { timeout: 20000 })
   check('probe-online:sign-in-card: the re-sign-in round-trip (card → login → the page renders authenticated)',
-    p.url().includes('/reports.html'), `url=${p.url()}`)
+    p.url().includes('/gallery.html'), `url=${p.url()}`)
   await p.close()
 }
 

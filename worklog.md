@@ -1,3 +1,47 @@
+# Worklog M16 — THE REPORTS/HURDLES FAMILIES (v0.1.93 rides the merge law)
+
+Session M16 (2026-12-13) — decision 138's ladder's rung 4 (the four-part package: the evaluation + the stamping half web-first [v0.4.1.73, Ali's option-A written approval] + the re-pin + the desktop mirror half + the reads/page; RECON §48 is this round's own record).
+
+## What was built
+
+
+The round's shape (the M12/M13/M14 precedent, compressed into one source
+half + one desktop pair of continuations): (1) the EVALUATION — hurdles
+(0003-born) was the family's one unstamped table (no updated_at, its two
+hard-DELETE paths bare — the 0061/0007/0074 gap class); backlog_docs was
+born stamped (0033) with its S04 tombstone already riding the delete; the
+full S05-class stamping round was required (never mirror an unstamped
+table). (2) THE SOURCE HALF (hibana-source M16 @ 3a99f7dd + 2e2be604,
+v0.4.1.73 — released under Ali's option-A written approval; migration 0077
++ the S05 seams + the seventh 'reports' scope + the 0074 deploy ritual,
+both D1s at schema 77, live-verified 22/22 on both workers). (3) THE
+DESKTOP MIRROR HALF (a4e1c6d — schema_v10.go's hurdles + backlog_docs, the
+registry, the tombstone flip, the seventh pull scope, the drift gates, the
+M16 scenario battery's five arms green against the real server, desktop.yml
+wired). (4) THE READS + PAGE (17c1239 — reports.go's five data arms + the
+three degraded consumers flipped + the sixteen differentials; 78ecf0f —
+reports.html through the pipeline [the projects shape: htmx + alpine KEPT],
+the Lane A doc lane + the legacy /timeline pair, ReportsMiddleware, THE
+SHIM'S ALPINE QUEUE-DRAIN [the round's own find, caught live by the probe
+before any record: reports is the first island page with a NAMED Alpine
+component — the shim now queues the def for the alpine:init drain the
+web's boot.js gives], probe-reports.mjs + the m16 harness ALL GREEN, the
+stale-host amendments [/gallery.html carries the still-gateway subjects],
+PARITY row 20 OFFLINE + the five endpoint rows + the counts 141/76).
+
+The standing teeth at the page head: the M16 reports probe ALL GREEN
+(10.9s) + the M14 clients probe ALL GREEN (14.4s) + the S10 online probe
+ALL GREEN 70/70 + the S18 airplane E2E ALL GREEN (124.0s) + the M16+M13
+scenario batteries green + go test ./internal/... green + gofmt = the 34
+legacy files exactly (the Edit tool's tab→space rewrite caught + redone
+byte-exact — the recorded trap) + vet linux + GOOS=windows + the island
+gate --check OK (104 files @ 3a99f7dd) + the secrets scan PASS. The
+records: RECON §48 + PROGRESS (the M16 row + decision 153) + SYNC.md (the
+M16 note + the scope table) + PARITY (the M16 note + row 20 + the five
+endpoint rows + the counts) + this worklog. The release v0.1.93 rides the
+observed-green gate. The M8 ladder's reports rung is CLOSED; what remains:
+canvas/whiteboard, gallery.
+
 # Worklog M15 — THE CLIENTS WRITE FAMILIES (v0.1.92 rides the merge law)
 
 Session M15 (2026-12-13) — decision 138's ladder's recorded follow-up
@@ -62,6 +106,24 @@ test; the ownership CHANGE is the recorded decision itself).
 ## Status: DONE in code + batteries (the release v0.1.92 rides the merge
 law at the observed-green gate). The ladder's next rung: reports/hurdles
 (decision 138's recorded order). credentials used, not stored.
+
+## The M15 tail — the v0.1.92 release CONFIRMED (2026-12-13)
+
+The release record: the merge law fired at the observed-green gate (the
+tail head 08bccb0's own five-lane run ALL GREEN observed first; the code
+head's M7-gate red closed by its 2c600d3 follow-up, the recorded class) —
+the merge 0d9d061 (--no-ff, both versions in the message) → the
+autorelease's lockstep bump 478c9ad (wails.json productVersion 0.1.92
+verified at the bump tree + the annotated tag v0.1.92-desktop the ONE
+source) → the tag-driven release lane success → THE RELEASE PUBLISHED
+2026-12-13T02:55:40Z: hibana-amd64-installer.exe 11,523,744 B [sha256
+0182fcbb…] + hibana-portable-0.1.92.zip 9,920,094 B [sha256 dec13eef…] +
+checksums.txt 266 B [sha256 c6bf91e0…] — every asset downloaded + every
+digest re-checked against the release API's own: MATCH; /releases/latest
+answers v0.1.92-desktop; the name carries the island pin [Hibana 0.1.92
+(island @ ec1df37d)]. PROGRESS: the M15 row's Verified column carries the
+release confirmation + the Last handoff stays the M16 prompt
+(reports/hurdles — decision 138's next rung). credentials used, not stored.
 
 ## The M14 tail — the v0.1.91 release CONFIRMED (2026-12-13)
 

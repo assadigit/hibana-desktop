@@ -231,6 +231,10 @@ func iconBody(name string) string {
 		return `<path d="M3.5 6h2M3.5 12h2M3.5 18h2"/><path d="M9 6h11M9 12h11M9 18h7"/>`
 	case "book":
 		return `<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z"/><path d="M4 5.5v16M8 7h8M8 11h8"/>`
+	case "folder-plus":
+		// M16 (the timeline fragment's project glyph — html.ts's own set,
+		// byte-exact with the live wire): the folder with the plus mark.
+		return `<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7Z"/><path d="M12 11v4M10 13h4"/>`
 	// M6 (the archive shelf's stage badges — STATUS_ICON, src/lib/html.ts:42-50
 	// @ the pin): the six stage glyphs, byte-exact with the web's own set.
 	case "compass":

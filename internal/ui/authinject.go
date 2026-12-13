@@ -290,6 +290,18 @@ func (a *API) ClientsMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/clients.html")
 }
 
+// ReportsMiddleware serves the M16-embedded REPORTS document (reports.html
+// — the reports home; the Alpine `report` component's five data arms over
+// GET /api/reports/* + the timeline feed, all owned at Lane B since the
+// round's reads half — decision 138's rung 4) with the same live-auth +
+// Wails-runtime injections. The router's Lane A dispatch points the web's
+// own /reports.html route, the desktop's /reports alias, and the web's own
+// legacy /timeline + /timeline.html redirects (app.ts:373-374 — the activity
+// page the reports page absorbed) at this lane.
+func (a *API) ReportsMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/reports.html")
+}
+
 func (a *API) indexMiddleware(next http.Handler, injectWailsRuntime bool, docPaths ...string) http.Handler {
 	docs := make(map[string]struct{}, len(docPaths))
 	for _, p := range docPaths {

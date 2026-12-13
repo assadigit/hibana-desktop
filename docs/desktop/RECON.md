@@ -4323,3 +4323,134 @@ migration; NO new op KIND (the reminders op rides project.patch); the
 notifications page stays a gateway surface; the owner's data untouched
 (the scenario rows are the harness's throwaway worlds inside the
 localnode's temp SQLite).
+
+## §48. The M16 reports/hurdles families round facts (decision 138's rung 4 — the four-part package: the evaluation + the stamping half + the mirror half + the reads/page)
+
+### 48.1 THE ROUND'S SHAPE (one interrupted source half, one desktop continuation)
+
+Decision 138's ladder's recorded Tier-3 follow-up after the clients round,
+executed across a source session and a desktop pair of continuations (the
+M12/M13/M14 three-session precedent, compressed): (1) THE EVALUATION (the
+M8 decision-gate shape): the reports page's real arms walked at the pin
+(src/routes/reports.ts + timeline.ts + the consumers) + the family's
+tables' stamps — the verdict: hurdles (0003-born) was the family's ONE
+unstamped table (no updated_at, its two hard-DELETE paths bare — the
+exact 0061/0007/0074 gap class), while backlog_docs was born stamped
+(0033's updated_at NOT NULL) with its S04 tombstone already riding the
+delete; the full S05-class stamping round was REQUIRED before any desktop
+byte could depend on the family (the recorded gate: never mirror an
+unstamped table). (2) THE SOURCE HALF (hibana-source M16 @ 3a99f7dd +
+2e2be604, v0.4.1.73): migration 0077 (hurdles updated_at, additive +
+nullable, the COALESCE(solved_at, created_at) backfill — never a
+fabricated clock, the rule-9 index) + the S05 seams at every mutation
+site (the create/reorder/both PATCH arms stamp the row — the 0061
+'task edits only bumped the project' era ends; the DELETE gains the
+tombstone seam pre-read-gated same-tx; the MCP twins stamp identically)
++ the seventh sync scope 'reports' APPENDED LAST (decision 149b: the
+pre-M16 six-scope pulls + cursors stay valid verbatim — proven live on
+both workers, 22/22 each) + the 0074 deploy ritual (the Time-Travel
+bookmarks 0000196d/000032e7 at schema 76 → 0077 to both D1s ahead of the
+code → schema 77, the read-only verify GREEN — the column live, the
+backfill complete [zero rows, the young family], the index present, 86
+tables byte-identical → CI 49122400172 + CD 49123668747 green → the
+release lane cut v0.4.1.73 under Ali's option-A written approval of the
+entire round). (3) THE MIRROR HALF (a4e1c6d, the M13 precedent) + (4)
+THE READS + PAGE (17c1239 + 78ecf0f, the M14 precedent) — the desktop
+half below, its three commits riding the same re-pinned island.
+
+### 48.2 THE RE-PIN (the same-round ride, the shared-feature law)
+
+The island re-pin ec1df37d→3a99f7dd + PIN_PACKAGE_VERSION 0.4.1.72→
+0.4.1.73 + the desktop.yml WEB_REF/WEB_VERSION/SYNC_REF twins moved
+together (the second genuine wire-generation move since S19): the wire
+delta = the seventh scope + the hurdles rows' additive updated_at key +
+the two new tombstone kinds — invisible to the pre-M16 desktop (its
+six-scope pulls answer verbatim). The island byte-delta = the sealed-pin
+metadata ALONE (web-ref.json + desktop-settings.js's version line — the
+S288 src-only-belt class; zero public JS/CSS/HTML bytes changed at the
+pin); the island gate green at 102 files, then 104 after this round's
+page embed.
+
+### 48.3 THE MIRROR V10 + THE READS (the desktop half's own two commits)
+
+The mirror v10 (schema_v10.go): hurdles + backlog_docs — the served
+allow-lists verbatim, 0003+0077/0033 DDL columns/types/defaults/CHECKs
+verbatim, FK dropped per the V5/V9 doctrine, no user_id (the projects
+JOIN scopes server-side), backlog_docs' born-stamped NOT NULL, hurdles'
+0077 null window (a NULL-stamped row loses to any tombstone — the 0007
+semantics), two local idx_mirror_* project indexes. The Registry +
+drift gates (the served-columns gate, the seven-member scope-vocabulary
+gate with reports LAST and the pre-M16 six unmoved, the warm-v9 upgrade
+arm, the CHECK pins) + the tombstone flip (hurdle + backlog_doc APPLY —
+the S04 kind has ridden the wire since 0033, the table it names is this
+round's own; the project cascade sweeps the family) + the account wipe
+list. The M16 scenario battery (TestM16ReportsMirrorScenarios): FIVE
+arms green against the REAL server at SYNC_REF through the localnode —
+the seven-scope cold pull + the absent-scope seven-family answer + the
+localnode differential column-for-column; the stamps (the solve + the
+doc PATCH move updated_at past the watermark); the tombstone wire-proof
+(both kinds ride a SIX-scope page verbatim — not scope-filtered — then
+the seven-scope PullAll APPLIES them); the trashed-project law; the
+omission law. THE READS (17c1239): reports.go owns the page's FIVE data
+arms at Lane B (summary/activity/heatmap + the timeline JSON + FRAGMENT
+arms + on-this-day — reports.ts + timeline.ts ported) + THE THREE
+DEGRADED CONSUMERS FLIP (the recorded revisits, decisions 134 + 145's
+'the zeros then close'): the dashboard JSON's solvedThisWeek (RECON
+§38.1's one degraded field closes), the dashboard fragment's todo chip,
+the projects fragment's signals strip + progress bar. The battery
+(TestM16DifferentialReports): sixteen localapi differentials green —
+byte-exact vs the real localnode, both the empty state + the
+live-seeded world.
+
+### 48.4 THE PAGE EMBED + THE SHIM'S ALPINE QUEUE-DRAIN (78ecf0f — the round's own find)
+
+reports.html joins the island at the SAME pin (the byte-delta = the
+keep-set alone: reports.html + js/reports-page.js — the PROJECTS shape:
+htmx KEPT [#feed's one hx-get=/api/timeline] + ALPINE KEPT [the 'report'
+x-data component] + the web shell stripped) + the Lane A doc lane
+(/reports + /reports.html + the web's own legacy /timeline + /timeline
+.html 301s — the alias grammar serves the SAME destination doc) + the
+loopback doc-paths + ReportsMiddleware. THE ROUND'S OWN FIND — THE
+SHIM'S ALPINE QUEUE-DRAIN: reports is the FIRST island page with a
+NAMED Alpine component; reports-page.js registers Alpine.data('report')
+INSIDE mount, and on the web boot.js drains the page queue at
+alpine:init so the registration lands before the tree walk — the
+island's shim owned __hibanaPage and applied the def IMMEDIATELY
+(before alpine existed), the registration silently no-opped
+(Alpine?.data), and the tree walk died with 'report is not defined'
+(caught live by the probe's ZERO-page-errors arm before any record was
+written). The shim now queues the def for the SAME alpine:init drain
+when the page carries a kept alpine tag, applying immediately otherwise
+(the pre-M16 behavior for every alpine-less page — re-proven: the
+clients + airplane probes green after the change). THE PROBE
+(probe-reports.mjs + the m16_test.go harness): the doc shape, the login
+round-trip, the ONLINE Alpine renders (the snapshot's badges + the
+heatmap's lit today-cell + the feed's row), the OFFLINE reload rendering
+everything from the MIRROR v10, the reconnect, the FA pass (dir=rtl +
+گزارش‌ها), zero page errors — ALL GREEN through the real localnode chain
++ the CI lane wired (desktop.yml's probe lane + the artifacts step).
+THE STALE-HOST AMENDMENTS (the decision-143 class, one recorded reason
+each): probe-online's sign-in-card + palette + i18n + security +
+offline-walk + dead-session stages move /reports.html→/gallery.html
+(the Tier-4-gate-pending host) + the reports row LEFT the gateway
+battery (probe-reports owns the story, the M6 archive precedent) +
+probe-airplane's gateway park moves too; the loopback + router tests'
+still-Lane-D representatives move with their recorded reason lines.
+
+### 48.5 THE STANDING TEETH + WHAT THE ROUND DID NOT CHANGE
+
+THE TEETH at the page head (78ecf0f): the M16 reports probe ALL GREEN
+(10.9s) + the M14 clients probe ALL GREEN (14.4s) + the S10 online
+probe ALL GREEN 70/70 + the S18 AIRPLANE E2E ALL GREEN (124.0s) + the
+M16+M13 scenario batteries green + go test ./internal/... green +
+gofmt = the 34 legacy files exactly (the Edit tool's tab→space rewrite
+caught + redone byte-exact — the recorded trap) + vet linux+windows +
+the island gate --check OK (104 files @ 3a99f7dd) + the secrets scan
+PASS. WHAT THE ROUND DID NOT CHANGE: no write op family for the reports
+family (the page is a read surface; the hurdle/backlog composers are the
+project page's — a future rung's own decision, the spellings reserved);
+the palette's /api/search arm stays ONLINE (the §38.1 coupling); the
+notifications page stays a gateway surface (decision 133); canvas/
+whiteboard + gallery remain the recorded Tier-4 ladder (the M8 ladder's
+own order); the owner's data untouched (the scenario rows are the
+harness's throwaway worlds).

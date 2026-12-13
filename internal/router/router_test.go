@@ -130,12 +130,25 @@ func (f *fakeUpstream) handler() http.Handler {
 			_, _ = w.Write([]byte("\x89PNG-tile"))
 
 		case r.URL.Path == "/dashboard.html" || r.URL.Path == "/project.html" ||
-			r.URL.Path == "/settings.html" || r.URL.Path == "/reports.html":
+			r.URL.Path == "/settings.html" || r.URL.Path == "/reports.html" ||
+			r.URL.Path == "/gallery.html":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = w.Write([]byte("<!doctype html><title>" + r.URL.Path + "</title><p>page body</p>"))
 
 		case r.URL.Path == "/timeline":
+			// M16: /timeline is an island lane now (the reports doc's
+			// legacy alias) — this arm stays only as the fixture's
+			// historical shape; no desktop test reaches it.
 			w.Header().Set("Location", "/reports.html")
+			w.WriteHeader(http.StatusMovedPermanently)
+
+		case r.URL.Path == "/notifications":
+			// M16 (the reports/hurdles families): the upstream redirect
+			// subject — /timeline left the Lane D class for the island
+			// lanes (the loopback answers the island handoff before any
+			// upstream hop); /notifications is a still-Lane D page, so
+			// the fixture's redirect + follow-up ride it now.
+			w.Header().Set("Location", "/gallery.html")
 			w.WriteHeader(http.StatusMovedPermanently)
 
 		case r.URL.Path == "/sw.js":
@@ -318,11 +331,15 @@ func TestLaneDGatewayPagesAndRedirect(t *testing.T) {
 	// M11 (the M9b embeds round): /dashboard.html left the Lane D class for
 	// the island lanes (loopback.go's islandDocPaths + laneA.go's dispatch) —
 	// it would answer the island handoff here, not the upstream proxy, and
-	// the hits count would drop. /reports.html (a still-Lane D page) carries
+	// the hits count would drop. /reports.html (a still-Lane D page) carried
 	// the walk (the decision-143 amendment class: assert the page class the
 	// subject owns; the M11 ownership is pinned in the loopback package's own
 	// island-lane arms).
-	for _, p := range []string{"/reports.html", "/project.html", "/settings.html"} {
+	// M16 (the reports/hurdles families): /reports.html left the Lane D class
+	// for the island lanes TOO — /gallery.html (the Tier-4-gate-pending
+	// surface) carries the walk now (the amendment moves with the lane,
+	// never a weakened test).
+	for _, p := range []string{"/gallery.html", "/project.html", "/settings.html"} {
 		resp, body := httpDo(t, lb.URL, http.MethodGet, p, nil, nil)
 		if resp.StatusCode != http.StatusOK || !strings.Contains(body, "<title>"+p+"</title>") {
 			t.Fatalf("%s: %d %.100s", p, resp.StatusCode, body)
@@ -333,10 +350,16 @@ func TestLaneDGatewayPagesAndRedirect(t *testing.T) {
 	}
 
 	// The redirect: delivered as-is; the follow-up hop re-enters the chain.
+	// M16 (the reports/hurdles families): the subject moves from /timeline
+	// (now an island lane — the reports doc's legacy alias; the loopback
+	// answers the island handoff before any upstream hop) to
+	// /notifications — a still-Lane D page whose fixture redirect lands
+	// on /gallery.html. The amendment moves with the lane, never a
+	// weakened test.
 	client := &http.Client{CheckRedirect: func(req *http.Request, via []*http.Request) error {
 		return http.ErrUseLastResponse
 	}}
-	resp, err := client.Get(lb.URL + "/timeline")
+	resp, err := client.Get(lb.URL + "/notifications")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -344,11 +367,11 @@ func TestLaneDGatewayPagesAndRedirect(t *testing.T) {
 	if resp.StatusCode != http.StatusMovedPermanently {
 		t.Fatalf("redirect status %d", resp.StatusCode)
 	}
-	if loc := resp.Header.Get("Location"); loc != "/reports.html" {
+	if loc := resp.Header.Get("Location"); loc != "/gallery.html" {
 		t.Fatalf("Location %q", loc)
 	}
-	resp2, body := httpDo(t, lb.URL, http.MethodGet, "/reports.html", nil, nil)
-	if resp2.StatusCode != http.StatusOK || !strings.Contains(body, "reports.html") {
+	resp2, body := httpDo(t, lb.URL, http.MethodGet, "/gallery.html", nil, nil)
+	if resp2.StatusCode != http.StatusOK || !strings.Contains(body, "gallery.html") {
 		t.Fatalf("follow-up: %d %s", resp2.StatusCode, body)
 	}
 }

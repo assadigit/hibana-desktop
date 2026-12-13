@@ -21,6 +21,7 @@ package localapi
 //   - PROJECT_STAGES                  types.ts (the kanban column order)
 
 import (
+	"database/sql"
 	"strconv"
 	"strings"
 	"time"
@@ -44,11 +45,10 @@ type projSignals struct {
 	BacklogUpdated string // "" = null
 }
 
-// loadProjectSignalsLocal — helpers.ts:103-141 over the MIRROR: the
-// dev_tasks bugs/ideas arms verbatim; the backlog_docs + hurdles arms the
-// HONEST ZEROS (the tables unmirrored — decision 137's recorded decline:
-// the web's own batched arms answer the same zeros on a store without the
-// tables, never fabricated counts).
+// loadProjectSignalsLocal — helpers.ts:103-141 over the MIRROR — the M16
+// FLIP (decision 145's recorded revisit, "the zeros then close"): the
+// dev_tasks bugs/ideas arms verbatim + the backlog_docs + hurdles arms REAL
+// since the v10 mirror (the web's own batched arms' exact queries).
 func (reg *Registry) loadProjectSignalsLocal(user string, ids []string) map[string]*projSignals {
 	m := map[string]*projSignals{}
 	if len(ids) == 0 {
@@ -80,6 +80,39 @@ func (reg *Registry) loadProjectSignalsLocal(user string, ids []string) map[stri
 				}
 			}
 		}
+		rows.Close()
+	}
+	// backlog_docs: count + MAX(updated_at) per project (helpers.ts:122-128).
+	if rows, err := reg.store.DB().Query(
+		`SELECT project_id, COUNT(*) AS n, MAX(updated_at) AS latest FROM backlog_docs WHERE project_id IN (`+ph+`) GROUP BY project_id`, args...); err == nil {
+		for rows.Next() {
+			var pid string
+			var n int
+			var latest sql.NullString
+			if err := rows.Scan(&pid, &n, &latest); err == nil {
+				if s := m[pid]; s != nil {
+					s.Backlog = n
+					if latest.Valid {
+						s.BacklogUpdated = latest.String
+					}
+				}
+			}
+		}
+		rows.Close()
+	}
+	// hurdles: open (unsolved) count per project (helpers.ts:130-136).
+	if rows, err := reg.store.DB().Query(
+		`SELECT project_id, COUNT(*) AS n FROM hurdles WHERE project_id IN (`+ph+`) AND status = 'open' GROUP BY project_id`, args...); err == nil {
+		for rows.Next() {
+			var pid string
+			var n int
+			if err := rows.Scan(&pid, &n); err == nil {
+				if s := m[pid]; s != nil {
+					s.Hurdles = n
+				}
+			}
+		}
+		rows.Close()
 	}
 	return m
 }
@@ -113,6 +146,18 @@ func (reg *Registry) loadProjectProgressLocal(projects []projectWire) map[string
 		}
 		rows.Close()
 	}
+	hurdleMap := map[string][2]int{}
+	if rows, err := reg.store.DB().Query(
+		`SELECT project_id, COUNT(*) AS total, SUM(CASE WHEN status = 'solved' THEN 1 ELSE 0 END) AS done FROM hurdles WHERE project_id IN (`+ph+`) GROUP BY project_id`, args...); err == nil {
+		for rows.Next() {
+			var pid string
+			var total, done int
+			if err := rows.Scan(&pid, &total, &done); err == nil {
+				hurdleMap[pid] = [2]int{total, done}
+			}
+		}
+		rows.Close()
+	}
 	for _, p := range projects {
 		if p.ProgressPercent != nil {
 			m[p.ID] = int(*p.ProgressPercent)
@@ -122,7 +167,13 @@ func (reg *Registry) loadProjectProgressLocal(projects []projectWire) map[string
 			m[p.ID] = (dev[1] * 100) / dev[0] // Math.round((done/total)*100)
 			continue
 		}
-		m[p.ID] = 0 // the hurdles arm's honest zero (unmirrored)
+		// The hurdles arm — the M16 FLIP (helpers.ts:972-976's own fallback,
+		// real since the v10 mirror; the M11-era honest zero closes).
+		if h, has := hurdleMap[p.ID]; has && h[0] > 0 {
+			m[p.ID] = (h[1] * 100) / h[0]
+			continue
+		}
+		m[p.ID] = 0
 	}
 	return m
 }

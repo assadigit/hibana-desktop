@@ -173,10 +173,16 @@ const main = async () => {
   // server dead serves the 503 contract body, never the stamped page).
   // M11 (the M9b embeds round): the parked gateway page moved from
   // /projects.html (now an ISLAND lane — the loopback answers the island
-  // handoff 302, never the gateway proxy) to /reports.html (a still-gateway
-  // page; the banner is a loaded-page subject, the 143-class amendment).
+  // handoff 302, never the gateway proxy) to /reports.html (a then-still-
+  // gateway page; the banner is a loaded-page subject, the 143-class
+  // amendment).
+  // M16 (the reports/hurdles families): the host moves AGAIN — /reports.html
+  // left the gateway class for the island lanes too (the reports doc's own
+  // embed; the island page keeps working from the mirror, so the offline
+  // banner never fires there); /gallery.html (the Tier-4-gate-pending
+  // surface) carries the park now.
   const gw = await context.newPage()
-  await gw.goto(BASE + '/reports.html', { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await gw.goto(BASE + '/gallery.html', { waitUntil: 'domcontentloaded', timeout: 20000 })
 
   // ---------------------------------------------------------- 2. THE OFFLINE PHASE
   await ctl('/kill')
@@ -247,9 +253,17 @@ const main = async () => {
   await page.click('#db-sync-x')
 
   // --------------------------------------------- 3. the offline banner (gateway page)
+  // M16 (root-caused, never a weakened test): the banner probe's endpoint
+  // moves /api/dashboard → /api/telegram/status. /api/dashboard is OWNED at
+  // Lane B since M7 — this harness runs the FULL production stack, so the
+  // mirror answers it 200 OFFLINE and the 503 contract never fires; the old
+  // reports host had masked that with the page's own then-Lane-D boot
+  // fetches, and the M16 reports lane closed the mask. /api/telegram/status
+  // is the recorded Lane D family (PARITY's own row) — the 503 fires
+  // deterministically.
   const bannerFetch = await gw.evaluate(async () => {
     try {
-      const r = await fetch('/api/dashboard')
+      const r = await fetch('/api/telegram/status')
       return { status: r.status, body: (await r.text()).slice(0, 80) }
     } catch (e) { return { status: 'ERR', body: String(e && e.message) } }
   })

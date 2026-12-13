@@ -96,7 +96,13 @@ var deltaUpsertOrder = []string{"projects", "strategies", "sprints", "dev_tasks"
         // collections ride LAST — parent-first holds (the family references
         // projects alone, and projects walks first), and the v9-era mirror
         // tables carry no FKs so the order is belt, not constraint.
-        "tasks", "payments"}
+        "tasks", "payments",
+        // M16 (the reports round's desktop half): the `reports` scope's two delta
+        // collections ride LAST-LAST — the same belt (both tables reference
+        // projects alone, no FKs in the mirror), and the append order mirrors
+        // the server's own scope append (decision 149b: `reports` appended after
+        // `clients`; the family never reorders the pre-M16 prefix).
+        "hurdles", "backlog_docs"}
 
 // deltaColumns pins each delta collection's served column set.
 var deltaColumns = map[string][]string{
@@ -131,6 +137,13 @@ var deltaColumns = map[string][]string{
                 "created_at", "completed_at", "updated_at"},
         "payments": {"id", "project_id", "label", "amount", "currency",
                 "status", "paid_at", "created_at", "updated_at"},
+        // M16 — the `reports` scope's two delta collections (the same allow-list
+        // law; hurdles' updated_at is 0077's stamp [nullable — the honest
+        // window], backlog_docs' is 0033's own [NOT NULL — born stamped]).
+        "hurdles": {"id", "project_id", "text", "status", "sort_order",
+                "created_at", "solved_at", "updated_at"},
+        "backlog_docs": {"id", "project_id", "title", "content",
+                "created_at", "updated_at"},
 }
 
 // deltaTableFamily maps the served collection name to the outbox entity
@@ -146,6 +159,12 @@ var deltaTableFamily = map[string]string{
         // own names, tombstoneFamily below); until then no op family exists and
         // the dirty seam reads these rows clean.
         "tasks": "task", "payments": "payment",
+        // M16: the reports family's tombstone kinds reserved the same way
+        // ('hurdle' + 'backlog_doc', tombstoneFamily below). No outbox family
+        // writes them this round (the reports round is READ-tier — the page's
+        // Lane B arms; the write families are a future rung), so the dirty
+        // seam reads these rows clean today.
+        "hurdles": "hurdle", "backlog_docs": "backlog_doc",
 }
 
 // deltaPK is each upsert table's conflict key (single-column ids everywhere).
@@ -153,6 +172,7 @@ var deltaPK = map[string]string{
         "projects": "id", "dev_tasks": "id", "sprints": "id", "strategies": "id",
         "sadhana_tasks": "id", "quick_notes": "id", "note_folders": "id",
         "vault_notes": "id", "tasks": "id", "payments": "id",
+        "hurdles": "id", "backlog_docs": "id",
 }
 
 // wholeSets is the whole-table family registry (SYNC.md §2) with each
