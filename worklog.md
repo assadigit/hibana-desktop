@@ -1,3 +1,50 @@
+# Worklog M14 — THE TIER-3 CLIENTS ROUND PART 3: the clients page + its Lane B reads (v0.1.91)
+
+Session M14 (2026-12-13) — decision 138's ladder rung 3 (RECON §46 is this
+round's own record). The engine was ready (M13's mirror v9 + the six-scope
+pull + the tombstone flip); THIS round made the desktop CONSUME it at the
+page tier. NO re-pin (the island stays @ ec1df37d; the embed's byte-delta =
+the keep-set ALONE — the island 100→102 files), NO web byte, NO migration.
+
+## What was built
+
+1. THE OPENS: Ali's two answers executed — the uptime check RESIZED to
+   12h period + 6h grace (GitHub's measured ~14-18h cron gaps; the sticky
+   down self-heals; the v3 API's accidental duplicate deleted + the
+   original updated via v1) + the write families = the follow-up (the
+   brief's own conditional).
+2. THE LANE B READS (2da0fd0): GET /api/clients's JSON + fragment arms over
+   the mirror v9 — the S200 grouped fetch verbatim, jsNumber (the
+   ECMAScript Number::toString shape), the fragment byte-exact.
+3. THE THREE CONSUMERS: d133's notifications fragment (379e378 — the arm
+   owns BEFORE the chrome lane; the badge's JSON surface unchanged) +
+   d136's calendar client-tasks (8d9dd1b — the month grid + the ICS feed +
+   the glyph-tier find) + d135's rail Coming-up (79cc466 + the 92bc54e
+   me-cache gate follow-up — the USER-tz window).
+4. THE PAGE EMBED (0815c35): clients.html through the island pipeline at
+   the SAME pin + the Lane A lane + the loopback doc-paths + the verifyDist
+   (2w) gate + TestM14ClientsProbe (10/10 — the offline reload renders the
+   mirrored client data with the server DEAD).
+5. THE TWO FINDS: the local create's LEGACY_STATUS twin was incomplete (the
+   clients page's own status:'pending' create was rejected — schemas.ts's
+   full table landed) + the M11 battery's latent aa2d9f3 red (the
+   desktop-owned back-link prefix; closed at dcb0fcb).
+
+## The teeth (all green this session, all run here)
+
+TestM14DifferentialClients + TestM14DifferentialNotificationsFragment +
+TestM14DifferentialCalendarTasks (all vs the REAL localnode at SYNC_REF) +
+TestM14ClientsProbe 10/10 + the S10 probe ×2 (74/74 both, 0 SKIP — the
+clients row left the gateway battery, the M6/M11 precedent) + the S18
+airplane E2E + go test -race ./... 16/16 + vet linux + GOOS=windows + gofmt
+= the 34 legacy files exactly + the island gate --check OK (102 files @
+ec1df37d) + the secrets scan PASS. CI: 79cc466's red (the rail me-cache
+gate) closed by its 92bc54e follow-up.
+
+## Status: DONE in code + batteries (the release v0.1.91 rides the merge
+law at the observed-green gate). The write families (decision 150c's
+spellings) are the M15 session's own package. credentials used, not stored.
+
 ## The M13 tail — the v0.1.90 release CONFIRMED (2026-12-13)
 
 The release record: the merge law fired at the observed-green gate (the

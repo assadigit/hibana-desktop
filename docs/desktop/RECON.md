@@ -4066,3 +4066,115 @@ NO PARITY row moved (the route set is unchanged — the counts stay OFFLINE
 (the scenario rows are the harness's own throwaway worlds inside the
 localnode's temp SQLite — never a live DB).
 
+## §46. The M14 clients reads + page round facts (the Tier-3 clients round part 3 — decision 138's rung 3, the M6/M7 shape)
+
+### 46.1 THE ROUND'S SHAPE (one desktop session, zero web bytes, no re-pin)
+
+Decision 138's ladder rung 3 (RECON §39.2's recorded three-session shape): the
+server half went live in M12, the mirror in M13 — THIS round makes the desktop
+CONSUME the family at the PAGE tier. NO re-pin (the island stays @
+ec1df37d/v0.4.1.72 — the wire is unchanged; the embed lands at the SAME pin,
+the M6/M7 embed law: the byte-delta = the keep-set ALONE [clients.html +
+js/clients-page.js], the island 100→102 files), NO new sync scope (the
+six-scope pull stands), NO migration (the mirror v9 is live). The session ran
+Ali's own answers at the open: the healthcheck A/B (WIDEN — the uptime
+check's window resized 6h+1h → PERIOD 12h + GRACE 6h, sized to GitHub's
+measured ~14-18h cron gaps; the sticky down self-heals on the next prober
+fire) + the write-families scope (the brief's own conditional — reads +
+consumers + page + release FIRST; the write families recorded as their own
+follow-up, decision 150c's spellings wait).
+
+### 46.2 THE LANE B READS (GET /api/clients's two arms)
+
+The JSON arm {rows:[…]}: the S200 grouped fetch over the mirror v9 (ONE
+projects read + queryIn's 100-id-chunked tasks/payments reads — never
+per-project fan-out; the chunking kept verbatim, AP-20's own law); the
+projects row emitted in the server's own SELECT * column order; jsNumber
+renders the ECMAScript Number::toString shape for amount + elapsed (Go's 'g'
+flips to exponent form inside elapsed's 1e-6..1e-4 band where JS stays
+plain — the shortest-round-trip digits + the plain/exponent band rules). The
+fragment arm: module.ts:64-105 ported BYTE-EXACT (the cards, the task/payment
+toggles carrying the NEXT state, the reminders 🔔 arm, the badges, the
+progress bars, the composer forms, the empty state); clientProgress +
+elapsedFraction ported exactly (the 3-week window, Math.round's tie law).
+THE SESSION'S OWN HONEST LESSONS (all caught by the battery, all
+root-cause-fixed): the 21-day window's start was never subtracted (elapsed
+answered 0); the task + reminders toggles inverted the next-state payload
+(module.ts's `enabled ? 0 : 1` ternary); the fixture lacked the 🔔/pending
+arms (the seeds grew).
+
+### 46.3 THE THREE CONSUMERS (decisions 133/135/136 — all closed)
+
+(a) THE NOTIFICATIONS PAGE FRAGMENT (d133): the htmx arm owns BEFORE the
+chrome lane (the S24 fall-through law) — the five aggregate queries over the
+mirror (the overdue-CLIENT-tasks arm the M13 family unblocked), notifListHtml
+byte-exact + the route's etag() wrapper; the JSON + counts arms stay the
+chrome cache's own (the badge's surface unchanged); the pre-M14 degraded
+raw-JSON-to-a-fragment-request state closed. THE BATTERY'S BACKDATE LESSON:
+the delta can never serve an OLD stamp (updated_at > since — the wire's own
+law) — the unreviewed-spark + stale-project arms ride a second COLD-pulled
+mirror (the seeds' age rides the cold pull's whole-table walk).
+(b) THE CALENDAR CLIENT-TASKS LIST (d136): both calendar arms read the
+tasks table — the month-grid arm (the four-family item order within a day:
+projects, tasks, sadhana, notes; the local twin pins created_at ASC — the
+live plan's own rowid order, the source carries no ORDER BY) + the ICS feed
+(the ▢/✓ glyphs, the Task-in description + categories, the PROJECT-page
+URL). THE GLYPH-TIER FIND: the recorded §38.2 boundary class closed for the
+route's OWN emitted glyphs — ▢ ✓ 📌 sort BEFORE letters in ICU's default
+collation; the M7-era two-level fold ordered them after; icsSummaryLess
+gains the tier.
+(c) THE RAIL COMING-UP LIST (d135): the [today, today+14] window in the
+USER's timezone over the mirror (the me-cache's tz — the gate moved into
+lookupRail, the fragment arms' own pattern; the M7-era arm had no rows to
+bound, so the ctx never loaded — the 79cc466 red closed by its 92bc54e
+follow-up: the two test fixtures seed the me-cache the login round always
+captures). The M9 battery's degradation arm FLIPPED (the decision-143
+twin-fix class).
+
+### 46.4 THE PAGE EMBED + THE TWO FINDS
+
+clients.html through the island pipeline at the SAME pin (the M6 strip
+discipline + the M11 page family; the verifyDist (2w) gate: the banned
+chrome, the kept marks, the blocking-chain order, the CSS cascade shape,
+the asset drift gate, the controller's own tripwires) + the Lane A doc lane
+(/clients + /clients.html) + the loopback doc-paths + TestM14ClientsProbe
+(the m11 harness shape — the offline reload renders the MIRRORED client data
+with the server dead; the quick-add create; the FA stamp [the M5 override
+law]; ZERO page errors). TWO REAL FINDS the round caught:
+(1) THE LEGACY-STATUS GAP — the probe's quick-add exposed the local
+project-create's incomplete LEGACY_STATUS twin (only archived/halted; the
+clients page's OWN status:'pending' create was rejected) — schemas.ts's
+full table landed (a user-facing parity bug fixed, not a battery weakened);
+(2) THE M11 BATTERY'S LATENT aa2d9f3 RED — the embed round landed the
+desktop-owned back-link prefix as every fragment response's first node
+without re-pinning the battery's raw compare (verified failing at the M13
+head d19dc1a, NOT this session's change); the honest fix: the prefix pinned
++ the web-visible fragment compared byte-exact after the strip.
+
+### 46.5 THE BATTERIES (the session's own runs, all green here)
+
+TestM14DifferentialClients (the empty state + the seeded fragment byte-exact
++ the JSON deep-compare with the elapsed tolerance + the ORDER BY NULL-first
+pin + the fall-through gates); TestM14DifferentialNotificationsFragment (the
+fixture + seeded states byte-exact + the etag pairs + the chrome-cache
+gates); TestM14DifferentialCalendarTasks (the four-family day + the ICS
+modulo DTSTAMP); TestM14ClientsProbe (10/10 arms); the standing teeth: the
+S10 probe ×2 ALL GREEN (74/74 both — the clients row LEFT the gateway
+battery + the offline walk, the M6/M11 precedent, after the island page's
+own answer replaced the offline page in the walk's first run — the amended
+arm honestly recorded here), the S18 airplane E2E green, go test -race
+./... 16/16, vet linux + GOOS=windows, gofmt = the 34 legacy files exactly,
+the island gate --check OK (102 files @ ec1df37d), the secrets scan PASS.
+
+### 46.6 WHAT THE ROUND DID NOT CHANGE
+
+NO web byte (the reads consume the M12 contract as-is; the shared-feature
+law's web-first flow never triggered — the differential caught no REAL gap);
+NO re-pin (the island @ ec1df37d; the byte-delta = the keep-set alone); NO
+new sync scope, NO migration, NO outbox op family (the WRITE FAMILIES are
+the recorded follow-up — decision 150c's 'task'/'payment' spellings + the
+S16/S17 write-path law + the payments' 0006 SQL-default clock + the
+delete-vs-edit seam ride their own session); the notifications PAGE stays
+a gateway surface (decision 133's own record — only its fragment arm owns);
+the owner's data untouched (the scenario rows are the harness's throwaway
+worlds inside the localnode's temp SQLite).

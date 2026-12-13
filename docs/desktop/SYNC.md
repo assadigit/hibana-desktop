@@ -445,3 +445,24 @@ Tier-3 clients round). The notifications READ stays the S15 chrome cache
 ### M13's note — the clients round's desktop half (the mirror v9 + the pull-scope extension + the flip)
 
 - M13 (the Tier-3 clients round's desktop half, 2026-12-13): THE DESKTOP CONSUMES THE M12 CONTRACT — the mirror v9 (the tasks + payments mirror tables carrying the delta collections' EXACT allow-listed columns — the served shape is the contract; 0006+0007 DDL verbatim, the payments' created_at keeps its 0006 SQL-default clock; FK dropped per the mirrorSchemaV5 doctrine; the ladder's v9 arm additive-only — a warm v8 mirror upgrades in place, pinned by its own arm) + the Registry (dao_delta.go's order/columns/pk gain both collections; deltaTableFamily pins the rung-3 write families' "task"/"payment" spellings) + the pull-scope extension (SyncScopes gains `clients` APPENDED LAST — the server's canonical order, decision 149b; delta-only, the omission law pinned live) + the tombstone vocabulary FLIP (tombstoneTable/Family gain task→tasks + payment→payments — the kinds APPLY now instead of falling to the ignored default arm; the project cascade sweeps the family per the S04 cascade law; the backlog_doc pin stays for the truly-unmirrored). THE NOT-SCOPE-FILTERED LAW GOT ITS LIVE PROOF: a five-scope page (the pre-M13 desktop's own csv) carries the task+payment tombstones verbatim — rung 2 never needed the six-scope pull for them to arrive, only for them to APPLY. NO re-pin (the island stays @ ec1df37d; the wire unchanged since round 1), NO page/Lane B bytes (rung 3's own package: the clients PAGE + its reads + the write families adopting the recorded spellings). The drift gates: the mirror-columns gate (the v5 precedent) + the scope-vocabulary static gate + the live six-family probe (the served collection keys — the scope NAMES ride the cursor, never the body).
+
+### M14's note — the clients round's reads + page (rung 3: the desktop CONSUMES at the page tier)
+
+- M14 (the Tier-3 clients round, part 3, 2026-12-13): the sync contract is
+  UNTOUCHED — no tables, no scopes, no pull/drain changes, NO re-pin (the
+  island stays @ ec1df37d; the page embed lands at the SAME pin, the M6/M7
+  embed law — the byte-delta = the keep-set alone [clients.html +
+  js/clients-page.js]). The round is READ-TIER + PAGE-TIER: GET
+  /api/clients's two arms (JSON + the htmx fragment) over the mirror v9, the
+  notifications page's fragment arm (decision 133 — the five aggregate
+  queries, the overdue-CLIENT-tasks arm the rung-2 mirror unblocked), the
+  calendar's client-tasks list (decision 136 — the month grid + the ICS
+  feed), the rail's Coming-up list (decision 135 — the [today, today+14]
+  window in the USER's timezone via the me-cache's tz), and the
+  clients.html embed (Lane A + the loopback doc-paths + the probe). The
+  quick-add create rides the ALREADY-OWNED S17 project family (the
+  legacy-status find: the local create arm's LEGACY_STATUS twin carried
+  only archived/halted — schemas.ts's full table landed this round). The
+  WRITE FAMILIES (the five task/payment routes + the reminders toggle
+  under decision 150c's pinned spellings) are the recorded FOLLOW-UP — the
+  brief's own conditional, Ali's own answer at the open.
