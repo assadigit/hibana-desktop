@@ -339,12 +339,16 @@ func TestM7DifferentialDashboardCalendar(t *testing.T) {
 		if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/rail", nil)); !ok {
 			t.Error("warm: GET /api/rail must be owned (M9 — the rail read model; the chrome restoration)")
 		}
-		// The client-task write arms are not owned (Tier 3's own).
-		if _, ok := reg.Lookup(httptest.NewRequest(http.MethodPost, "/api/projects/"+datedProjectID+"/tasks", nil)); ok {
-			t.Error("POST /api/projects/:id/tasks must stay Lane C (the Tier-3 clients round)")
+		// M15 (decision 151a's write families — the decision-148 amendment
+		// class): the clients family's write arms are OWNED warm now. The
+		// M14-era "stay Lane C" gate encoded the honest gap this round
+		// closed; the assert flips with the reason line, never a weakened
+		// test (the ownership CHANGE is the recorded decision itself).
+		if _, ok := reg.Lookup(httptest.NewRequest(http.MethodPost, "/api/projects/"+datedProjectID+"/tasks", nil)); !ok {
+			t.Error("warm: POST /api/projects/:id/tasks must be owned (M15 — the clients write families)")
 		}
-		if _, ok := reg.Lookup(httptest.NewRequest(http.MethodDelete, "/api/tasks/xyz", nil)); ok {
-			t.Error("DELETE /api/tasks/:id must stay Lane C (the Tier-3 clients round)")
+		if _, ok := reg.Lookup(httptest.NewRequest(http.MethodDelete, "/api/tasks/xyz", nil)); !ok {
+			t.Error("warm: DELETE /api/tasks/:id must be owned (M15 — the clients write families)")
 		}
 	})
 }
