@@ -253,9 +253,17 @@ const main = async () => {
   await page.click('#db-sync-x')
 
   // --------------------------------------------- 3. the offline banner (gateway page)
+  // M16 (root-caused, never a weakened test): the banner probe's endpoint
+  // moves /api/dashboard → /api/telegram/status. /api/dashboard is OWNED at
+  // Lane B since M7 — this harness runs the FULL production stack, so the
+  // mirror answers it 200 OFFLINE and the 503 contract never fires; the old
+  // reports host had masked that with the page's own then-Lane-D boot
+  // fetches, and the M16 reports lane closed the mask. /api/telegram/status
+  // is the recorded Lane D family (PARITY's own row) — the 503 fires
+  // deterministically.
   const bannerFetch = await gw.evaluate(async () => {
     try {
-      const r = await fetch('/api/dashboard')
+      const r = await fetch('/api/telegram/status')
       return { status: r.status, body: (await r.text()).slice(0, 80) }
     } catch (e) { return { status: 'ERR', body: String(e && e.message) } }
   })
