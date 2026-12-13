@@ -525,22 +525,14 @@ async function stagePages(ctx) {
   }
   await notif.close()
 
-  // --- clients (§7 row 22) -----------------------------------------------------
-  const cli = await ctx.newPage()
-  await cli.goto(BASE + '/clients.html', { waitUntil: 'load' })
-  await cli.waitForSelector('#client-body', { timeout: 15000 })
-  await cli.waitForFunction(() => document.querySelectorAll('#client-body .hibana-loading-row').length === 0, undefined, { timeout: 15000 })
-  check('probe-online:clients: loads (the client-work body renders)', true)
-  // Primary action (a WRITE): the add-client dialog creates a client project.
-  await cli.locator('[data-clientquickadd]').first().click()
-  await cli.waitForSelector('#client-form', { timeout: 8000 })
-  await cli.fill('#c-client', 'LN S10 client')
-  await cli.fill('#c-title', 'LN S10 client project')
-  await cli.locator('#client-form button[type="submit"], #client-form .btn').last().click()
-  await cli.waitForURL(/project\.html\?id=/, { timeout: 15000 })
-  check('probe-online:clients: the add-client dialog creates a client project (the write)',
-    cli.url().includes('project.html?id='))
-  await cli.close()
+  // --- clients (§7 row 22) — M14 (the Tier-3 clients round, part 3): the
+  // page LEFT the gateway battery — it is a bundled island document now
+  // (Lane A: the strip/keep discipline + the login gate + the page's own
+  // controller; the fragment renders from the mirror offline + the
+  // quick-add dialog + the #task- deep-links + the FA pass —
+  // probe-clients.mjs owns the whole story, the M6 tasks.html precedent).
+  // The loopback doc-lane handoff is pinned by TestIslandPathsRedirectBack;
+  // the read family is PARITY row 310's own test name.
 
   // --- tasks (§7 row 23 — the all-tasks view) — M6 (offline-1to1 Phase 3
   // Tier 1): the page LEFT the gateway battery — it is a bundled island
@@ -1027,12 +1019,15 @@ async function stageOffline(ctx) {
   // serves the bundled offline page (never a browser error page).
   // M11: the dashboard + projects rows LEFT the walk — the two pages are
   // island lanes now (their loopback answer is the island-handoff 302, never
-  // the offline page; the M11 probes own their offline stories).
+  // the offline page; the M11 probes own their offline stories). M14: the
+  // clients row left too — the client-work home is a bundled island doc
+  // (probe-clients.mjs owns the offline story: the island page + the
+  // mirrored fragment, never the offline page).
   const paths = [
     ['project', '/project.html?id=' + state.ids.kanbanProjectId],
     ['canvas', '/canvas.html'], ['whiteboard', '/whiteboard.html'], ['gallery', '/gallery.html'],
     ['reports', '/reports.html'], ['notifications', '/notifications.html'],
-    ['clients', '/clients.html'], ['settings', '/settings.html'],
+    ['settings', '/settings.html'],
     ['signup', '/signup.html'], ['reset', '/reset.html'], ['confirm', '/confirm.html'],
     ['unknown-path', '/still-nothing-here'],
   ]

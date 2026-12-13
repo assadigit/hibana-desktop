@@ -100,6 +100,8 @@ var islandDocPaths = map[string]bool{
 	"/app":             true,
 	"/projects":        true, // the M11 projects lane + its raw twin
 	"/projects.html":   true,
+	"/clients":         true, // the M14 clients lane + its raw twin
+	"/clients.html":    true,
 }
 
 // Server is the F1 loopback server.

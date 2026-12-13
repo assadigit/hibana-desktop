@@ -343,8 +343,14 @@ func projectStatusIn(m map[string]json.RawMessage, key string) (string, bool) {
 	legacy := map[string]string{
 		"spark": "spark", "planning": "planning", "queued": "queued",
 		"developing": "developing", "awaiting_dev": "awaiting_dev", "operational": "operational",
-		// LEGACY_STATUS (schemas.ts:20-21): archived + halted map to awaiting_dev.
-		"archived": "awaiting_dev", "halted": "awaiting_dev",
+		// LEGACY_STATUS (schemas.ts:12-22) — the WHOLE table. The M14 clients
+		// page's quick-add sends status:'pending' (clients-page.js:55) — the
+		// pre-M14 twin carried only archived/halted and rejected the clients
+		// page's own create; the full web vocabulary lands now (the same
+		// z.preprocess the server runs before the enum).
+		"pending": "planning", "unreviewed": "planning", "investigating": "planning",
+		"awaiting": "queued", "building": "developing", "doing": "developing",
+		"working": "operational", "archived": "awaiting_dev", "halted": "awaiting_dev",
 	}
 	raw, present := m[key]
 	if !present {
