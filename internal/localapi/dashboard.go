@@ -384,13 +384,17 @@ func (reg *Registry) serveDashboardJSON(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// solvedThisWeek (dashboard.ts:85-88) — the DEGRADED field: hurdles is
-	// unmirrored (the §37.1 fact), the honest local answer is 0. Recorded
-	// (RECON §38.1): an account with freshly-solved hurdles reads 0; the
-	// chip renders only when > 0, so the offline fragment loses the one
-	// "solved this week" chip — never data, never an error. The battery's
-	// fixture seeds no hurdles, so both sides answer 0.
-	var solvedThisWeek int64
+	// solvedThisWeek (dashboard.ts:85-88) — the M16 FLIP of RECON §38.1's one
+	// degraded field: hurdles is mirrored since the v10 table, so the local
+	// arm now answers the REAL count of hurdles solved in the last 7 days
+	// (the chip renders only when > 0; the honest-degradation era — an account
+	// with freshly-solved hurdles reading 0 — closes here, decision 134's
+	// recorded revisit: "the zeros then close").
+	solvedThisWeek, err := reg.solvedHurdlesThisWeek(ctx, user)
+	if err != nil {
+		http.Error(w, "localapi: dashboard solvedThisWeek", http.StatusInternalServerError)
+		return
+	}
 
 	var b strings.Builder
 	b.WriteString(`{"counts":{"spark":`)

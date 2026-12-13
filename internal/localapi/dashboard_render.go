@@ -234,11 +234,11 @@ func (reg *Registry) dashTodoSectionHTML(ctx context.Context, d *dashFragData, b
 	notes := map[string]*dashTodoNote{}
 	rows, err := reg.store.DB().QueryContext(ctx,
 		`SELECT u.task_id, u.text, u.created_at,
-		        (SELECT COUNT(*) FROM sadhana_updates u2 WHERE u2.task_id = u.task_id) AS cnt
-		 FROM sadhana_updates u
-		 JOIN sadhana_tasks t ON t.id = u.task_id
-		 WHERE t.user_id = ? AND t.deleted_at IS NULL
-		   AND u.created_at = (SELECT MAX(u3.created_at) FROM sadhana_updates u3 WHERE u3.task_id = u.task_id)`, d.user)
+                        (SELECT COUNT(*) FROM sadhana_updates u2 WHERE u2.task_id = u.task_id) AS cnt
+                 FROM sadhana_updates u
+                 JOIN sadhana_tasks t ON t.id = u.task_id
+                 WHERE t.user_id = ? AND t.deleted_at IS NULL
+                   AND u.created_at = (SELECT MAX(u3.created_at) FROM sadhana_updates u3 WHERE u3.task_id = u.task_id)`, d.user)
 	if err == nil {
 		for rows.Next() {
 			var taskID, text, created string
@@ -276,8 +276,16 @@ func (reg *Registry) dashTodoSectionHTML(ctx context.Context, d *dashFragData, b
 			pinned++
 		}
 	}
-	// solvedThisWeek: the honest 0 (hurdles unmirrored — the M7 record).
-	return dashTodoSection(byQ, d.todoNames, notes, d.order, lang, bctx.cal, bctx.today, overdue, pinned, 0)
+	// solvedThisWeek — the M16 FLIP (the M7 record's honest 0): the hurdles
+	// table is mirrored since v10, so the chip now answers the REAL count
+	// (decision 134's recorded revisit — "the zeros then close"). The render
+	// keeps its own >0 gate; a count failure degrades to the honest 0 rather
+	// than failing the fragment.
+	solvedWeek, serr := reg.solvedHurdlesThisWeek(ctx, d.user)
+	if serr != nil {
+		solvedWeek = 0
+	}
+	return dashTodoSection(byQ, d.todoNames, notes, d.order, lang, bctx.cal, bctx.today, overdue, pinned, int(solvedWeek))
 }
 
 // dashProjectsSectionHTML is the projects section (dashboard.ts:560-620):
