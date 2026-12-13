@@ -466,3 +466,23 @@ Tier-3 clients round). The notifications READ stays the S15 chrome cache
   WRITE FAMILIES (the five task/payment routes + the reminders toggle
   under decision 150c's pinned spellings) are the recorded FOLLOW-UP — the
   brief's own conditional, Ali's own answer at the open.
+
+### M15's note — the clients write families (rung 4: the desktop WRITES through the outbox)
+
+- M15 (the Tier-3 clients round, part 4, 2026-12-13): the sync contract is
+  UNTOUCHED — no tables, no scopes, no pull changes, NO re-pin (the island
+  stays @ ec1df37d; the round moved ZERO island bytes — the page and its
+  htmx transport were already embedded at M14). The round is WRITE-TIER:
+  the outbox arms for the clients family's five routes + the reminders
+  toggle, under the PINNED 'task'/'payment' spellings (decision 150c —
+  deltaTableFamily + tombstoneFamily reserved the names in M13; the dirty
+  seam + the delete-vs-edit seam came alive with zero engine changes).
+  The reminders op rides the EXISTING project.patch family (payload
+  {reminders_enabled} — the drain ships PATCH /api/projects/:id; never a
+  new op kind). The payments' created_at keeps its 0006 SQL-default clock:
+  the local mirror's own DDL stamps the interim row, the op payload
+  carries NONE, the server's SQL default stamps the real row, and the
+  drain+pull lands the server's own moment. The tombstone APPLY arms (the
+  M13 flip) own the delete-vs-edit seam for the family: a queued patch on
+  a server-deleted row renders the conflict (the row kept for
+  Restore-as-new carrying the local edit) and sweeps the moot ops.

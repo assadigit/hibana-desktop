@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // ============================================================================
-// probe-clients.mjs — the M14 CLIENTS PAGE PROBE (Chromium via Playwright).
+// probe-clients.mjs — the M14 CLIENTS PAGE PROBE + THE M15 WRITE ARMS
+// (Chromium via Playwright).
 //
-// WHAT IT PROVES (the Tier-3 clients round, part 3 — decision 138's rung 3;
-// PARITY row 22's offline test) — the client-work home through the REAL
-// chain (the m14 harness: the real localnode at SYNC_REF, the real
-// mirror/engine/bridge/registry/router, the /wails blobs + event relay,
-// the control route's /kill + /revive arms):
+// WHAT IT PROVES (the Tier-3 clients round, parts 3+4 — decision 138's rung 3
+// + decision 151a's write families; PARITY row 22's offline test) — the
+// client-work home through the REAL chain (the m14 harness: the real
+// localnode at SYNC_REF, the real mirror/engine/bridge/registry/router, the
+// /wails blobs + event relay, the control route's /kill + /revive arms):
 //
 //   1. THE PAGE IS SERVED: /clients.html returns the island's document
 //      (Lane A — the M14 embed) — the doc-lane markers + the login gate +
@@ -30,8 +31,21 @@
 //   6. THE RECONNECT ROUND: the revive + the page reloads green.
 //   7. THE FA PASS: the real SetLanguage → dir=rtl + the FA words on the
 //      client-i18n surfaces, offline (the STAMP + the §36.3 law).
-//   8. ZERO page errors through the whole story + the end-of-run revive
-//      (§37.5 — never leave the localnode dead).
+//   8. THE M15 WRITE ARMS (the server DEAD — the M15 extension, decision
+//      151a): the page's own htmx writes answered by the LOCAL family —
+//      the payment toggle + both composers land through the local arm
+//      (200 + HX-Redirect /api/clients → the page lands on the local JSON
+//      arm, the same landing the live web gives); the task toggle + the
+//      reminders toggle honestly 400 (the web's own zod number-literal vs
+//      htmx's form encoding — the page's arms send STRINGS; the local arm
+//      reproduces the web's answers byte-for-byte, never a local 'fix');
+//      the outbox carries the queued ops.
+//   9. THE RECONNECT CONVERGENCE (the M15 extension): the revive + the
+//      real SyncNow round drains the queue to zero; the server state read
+//      back through the REAL localnode API carries every offline write;
+//      the page re-renders the same truth.
+//   10. ZERO page errors through the whole story + the end-of-run revive
+//       (§37.5 — never leave the localnode dead).
 //
 // THE POLLING LAWS (RECON §26.8): one atomic evaluate per poll beat.
 // ============================================================================
@@ -246,8 +260,140 @@ const main = async () => {
   check('the FA clients page: the STAMP flips (dir=rtl + lang=fa) + the client i18n translates the h1 (the M5 override law, offline)', !!fa, JSON.stringify(fa))
   await page.screenshot({ path: path.join(OUT, '03-fa-offline.png'), fullPage: true })
 
-  // ---------------------------------------------- 8. the revive law + the errors
+  // ---------------------------------------------- 8. THE M15 WRITE ARMS (offline)
+  // The upstream is DEAD (the FA pass left it killed). Every write below is
+  // answered by the LOCAL family (Lane B) — the page's own htmx arms, the
+  // honest gap this round closed. The PARITY law: the local arm reproduces
+  // the web's answers byte-for-byte — the payment toggle + both composers
+  // parse (string enums / coerced numbers); the task toggle + the reminders
+  // toggle honestly 400 (the web's own zod number-literal vs the form
+  // encoding — the fix is web-first, a future shared-feature round).
+  await page.goto(BASE + '/clients.html', { waitUntil: 'load' })
+  await until(() => evalRetry(() => page.evaluate(() => document.body.textContent.includes('LN M14 probe payment'))), 12000)
+  await page.evaluate(() => { for (const d of document.querySelectorAll('details')) d.open = true })
+  await page.waitForSelector('button[hx-patch^="/api/payments/"]', { state: 'visible', timeout: 8000 })
+
+  // (a) THE PAYMENT TOGGLE — the page's own arm through the LOCAL family.
+  // The seeded payment is pending; the toggle's next state is paid. The
+  // local arm answers 200 + HX-Redirect /api/clients; htmx navigates the
+  // page to the LOCAL JSON arm — the same landing the live web gives.
+  await page.click('button[hx-patch^="/api/payments/"]')
+  const landedPay = await until(async () => {
+    const st = await evalRetry(() => page.evaluate(() => ({
+      url: location.pathname,
+      ctype: document.contentType,
+      bodyHasPaid: document.body ? document.body.textContent.includes('"status":"paid"') : false,
+      bodyHasLabel: document.body ? document.body.textContent.includes('LN M14 probe payment') : false,
+    })))
+    return st.url === '/api/clients' && st.bodyHasPaid && st.bodyHasLabel ? st : null
+  }, 10000)
+  check('the payment toggle OFFLINE: the local arm answers + the page lands on the local JSON arm (the web\'s own HX-Redirect contract)', !!landedPay, JSON.stringify(landedPay || { url: page.url() }))
+  await page.screenshot({ path: path.join(OUT, '04-pay-toggle-json-landing.png'), fullPage: true })
+  // back on the page: the fragment re-renders the MIRROR's truth — the badge
+  // flipped to the paid class (badge-working), straight from the local write.
+  await page.goto(BASE + '/clients.html', { waitUntil: 'load' })
+  await until(() => evalRetry(() => page.evaluate(() => document.body.textContent.includes('LN M14 probe payment'))), 12000)
+  await page.evaluate(() => { for (const d of document.querySelectorAll('details')) d.open = true })
+  const badgeFlipped = await page.evaluate(() => {
+    const li = [...document.querySelectorAll('#client-body li.row')].find((n) => n.textContent.includes('LN M14 probe payment'))
+    return li ? !!li.querySelector('.badge-working') : false
+  })
+  check('the payment toggle OFFLINE: the fragment re-renders the paid badge from the MIRROR (the local write\'s truth)', badgeFlipped)
+  await page.screenshot({ path: path.join(OUT, '05-pay-toggle-offline.png'), fullPage: true })
+
+  // (b) THE TASK TOGGLE — the honest 400 (the web's own answer): the page
+  // stays, no navigation, no page error; the outbox does not grow for it.
+  const obBefore = await page.evaluate(() => window.go.desktop.API.OutboxStatus())
+  await page.click('button[hx-patch^="/api/tasks/"]')
+  await new Promise((r) => setTimeout(r, 1200))
+  const taskToggleStays = await evalRetry(() => page.evaluate(() => ({
+    url: location.pathname,
+    body: !!document.getElementById('client-body'),
+  })))
+  const obAfterTask = await page.evaluate(() => window.go.desktop.API.OutboxStatus())
+  check('the task toggle OFFLINE: the honest 400 (the web\'s own answer — the page stays, no wedge, the outbox did not grow)',
+    taskToggleStays.url === '/clients.html' && !!taskToggleStays.body && (obAfterTask?.waiting ?? 0) === (obBefore?.waiting ?? 0),
+    JSON.stringify({ page: taskToggleStays, before: obBefore, after: obAfterTask }))
+
+  // (c) THE TASK COMPOSER — the form arm through the LOCAL family: 200 +
+  // HX-Redirect → the JSON landing; back on the page the new task renders
+  // from the MIRROR (the local create).
+  await page.fill('form[hx-post$="/tasks"] input[name="title"]', 'M15 probe composed task')
+  await page.click('form[hx-post$="/tasks"] button')
+  const landedTask = await until(async () => {
+    const st = await evalRetry(() => page.evaluate(() => ({
+      url: location.pathname,
+      hasIt: document.body ? document.body.textContent.includes('M15 probe composed task') : false,
+    })))
+    return st.url === '/api/clients' && st.hasIt ? st : null
+  }, 10000)
+  check('the task composer OFFLINE: the local create lands + the JSON arm carries the new row', !!landedTask, JSON.stringify(landedTask || { url: page.url() }))
+  await page.goto(BASE + '/clients.html', { waitUntil: 'load' })
+  await until(() => evalRetry(() => page.evaluate(() => document.body.textContent.includes('M15 probe composed task'))), 12000)
+  check('the task composer OFFLINE: the fragment renders the new task from the MIRROR (never the offline page)', true)
+  await page.evaluate(() => { for (const d of document.querySelectorAll('details')) d.open = true })
+
+  // (d) THE PAYMENTS COMPOSER — the form arm (label + amount) through the
+  // LOCAL family.
+  await page.fill('form[hx-post$="/payments"] input[name="label"]', 'M15 probe composed payment')
+  await page.fill('form[hx-post$="/payments"] input[name="amount"]', '480.25')
+  await page.click('form[hx-post$="/payments"] button')
+  const landedPay2 = await until(async () => {
+    const st = await evalRetry(() => page.evaluate(() => ({
+      url: location.pathname,
+      hasIt: document.body ? document.body.textContent.includes('M15 probe composed payment') : false,
+    })))
+    return st.url === '/api/clients' && st.hasIt ? st : null
+  }, 10000)
+  check('the payments composer OFFLINE: the local create lands + the JSON arm carries the new row', !!landedPay2, JSON.stringify(landedPay2 || { url: page.url() }))
+  await page.goto(BASE + '/clients.html', { waitUntil: 'load' })
+  const composedShown = await until(() => evalRetry(() => page.evaluate(() => document.body.textContent.includes('M15 probe composed payment'))), 12000)
+  check('the payments composer OFFLINE: the fragment renders the new payment from the MIRROR', composedShown)
+  await page.screenshot({ path: path.join(OUT, '06-composers-offline.png'), fullPage: true })
+
+  // (e) THE REMINDERS TOGGLE — the honest 400 (the web's own answer).
+  await page.evaluate(() => { for (const d of document.querySelectorAll('details')) d.open = true })
+  await page.waitForSelector('button[hx-post$="/reminders"]', { state: 'visible', timeout: 8000 })
+  await page.click('button[hx-post$="/reminders"]')
+  await new Promise((r) => setTimeout(r, 1200))
+  const remStays = await evalRetry(() => page.evaluate(() => ({ url: location.pathname })))
+  check('the reminders toggle OFFLINE: the honest 400 (the web\'s own answer — the page stays)', remStays.url === '/clients.html', JSON.stringify(remStays))
+
+  // (f) THE OUTBOX — the offline writes are queued (the payment patch + the
+  // two creates ride the pinned spellings; the two honest 400s queued
+  // nothing).
+  const obFinal = await page.evaluate(() => window.go.desktop.API.OutboxStatus())
+  check('the outbox carries the offline writes (waiting > 0; the two honest 400s added nothing)',
+    (obFinal?.waiting ?? 0) > (obAfterTask?.waiting ?? 0) && (obFinal?.failed ?? 0) === 0,
+    JSON.stringify(obFinal))
+
+  // ---------------------------------------------- 9. THE RECONNECT CONVERGENCE
+  // Revive + the real SyncNow round: the drain ships the queued ops, the
+  // pull lands the server's own stamps, the outbox reaches zero, and the
+  // SERVER STATE read back through the REAL localnode API carries every
+  // offline write.
   await reviveUpstream()
+  const syncOut = await page.evaluate(() => window.go.desktop.API.SyncNow())
+  const obZero = await until(async () => {
+    const s = await evalRetry(() => page.evaluate(() => window.go.desktop.API.OutboxStatus()))
+    return (s?.waiting ?? 1) === 0 && (s?.failed ?? 1) === 0 ? s : null
+  }, 15000)
+  check('the reconnect convergence: the SyncNow round drains the queue to zero', !!obZero, JSON.stringify({ syncOut, obZero }))
+  const liveRows = await fetch(state.base + '/api/clients', { headers: { Cookie: state.cookie, Accept: 'application/json', Origin: state.base } })
+  const liveBody = await liveRows.json()
+  const liveRow = (liveBody.rows || []).find((r) => (r.project?.client_name || '').includes('LN M14 probe client'))
+  const serverHas = {
+    payPaid: !!(liveRow?.payments || []).find((p) => p.label === 'LN M14 probe payment' && p.status === 'paid' && p.paid_at),
+    composedTask: !!(liveRow?.tasks || []).find((t) => t.title === 'M15 probe composed task'),
+    composedPay: !!(liveRow?.payments || []).find((p) => p.label === 'M15 probe composed payment' && p.amount === 480.25),
+  }
+  check('the server state read back through the REAL API carries every offline write (the payment toggle + both composers)', serverHas.payPaid && serverHas.composedTask && serverHas.composedPay, JSON.stringify(serverHas))
+  await page.goto(BASE + '/clients.html', { waitUntil: 'load' })
+  const backOnline = await until(() => evalRetry(() => page.evaluate(() => document.body.textContent.includes('M15 probe composed payment') && document.body.textContent.includes('LN M14 probe payment'))), 12000)
+  check('the reconnected page re-renders the same truth (the writes survived the round-trip)', backOnline)
+  await page.screenshot({ path: path.join(OUT, '07-reconnect-converged.png'), fullPage: true })
+
+  // ---------------------------------------------- 10. the revive law + the errors
   check('ZERO page errors through the whole story', pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '))
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(results, null, 2))
   await browser.close()

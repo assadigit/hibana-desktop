@@ -256,6 +256,19 @@ func TestM14DifferentialClients(t *testing.T) {
 		}
 		pidC = cr.ID
 	}
+	// THE M15-FLIP PRECONDITION: the local family owns writes only over a
+	// MIRRORED parent — pull the just-created projects in before the
+	// router-driven arms below (the M14-era Lane C ride needed no mirror;
+	// the flip changed that, this pull is the bridge).
+	{
+		engine0 := hibanasync.New(client, mirror)
+		engine0.SetRelogin(func(ctx context.Context) error {
+			return client.Login(ctx, st.User, st.Password)
+		})
+		if _, errs := engine0.PullAll(ctx); len(errs) != 0 {
+			t.Fatalf("M15-flip parent pull: %v", errs)
+		}
+	}
 	var taskOpen, taskDone, taskDated string
 	{
 		st1, body := seed(http.MethodPost, "/api/projects/"+pidA+"/tasks", []byte(`{"title":"M14 Diff open task"}`))
@@ -269,9 +282,14 @@ func TestM14DifferentialClients(t *testing.T) {
 		taskOpen = cr.ID
 	}
 	{
-		// one create THROUGH THE ROUTER — the write arms stay Lane C until
-		// the write families land: the router consults Lane B first (no
-		// owner), the proxy ships it, the REAL server answers 201.
+		// one create THROUGH THE ROUTER — the M15 FLIP (decision 148's
+		// amendment class: an ownership CHANGE is a recorded decision;
+		// the stale assert is amended with its reason line, never
+		// weakened): the write families LANDED in M15, so the warm
+		// mirror now OWNS the create — the M14-era Lane C ride was the
+		// honest gap this round closed. The local family answers 201
+		// from the mirror + the outbox (task.create, the pinned
+		// spelling), the real server gets the row at the DRAIN.
 		req := httptest.NewRequest(http.MethodPost, "/api/projects/"+pidA+"/tasks", strings.NewReader(`{"title":"M14 Diff done task"}`))
 		req.Header.Set("Content-Type", "application/json")
 		rec := httptest.NewRecorder()
@@ -282,7 +300,13 @@ func TestM14DifferentialClients(t *testing.T) {
 		json.Unmarshal(rec.Body.Bytes(), &cr)
 		taskDone = cr.ID
 		if rec.Code != 201 || taskDone == "" {
-			t.Fatalf("the create through the router must ride Lane C to the real server: %d %s", rec.Code, rec.Body.String())
+			t.Fatalf("the create through the router must answer from the local family (the M15 flip): %d %s", rec.Code, rec.Body.String())
+		}
+		// the row is LOCAL-ONLY until the drain: the mirror holds it,
+		// the outbox carries its create op, the server does not.
+		var localDone int
+		if err := mirror.RawQueryRow(ctx, "SELECT COUNT(*) FROM tasks WHERE id = ?", []any{taskDone}, &localDone); err != nil || localDone != 1 {
+			t.Fatalf("the router-created task must live in the mirror: %d (%v)", localDone, err)
 		}
 	}
 	{
@@ -297,9 +321,17 @@ func TestM14DifferentialClients(t *testing.T) {
 		taskDated = cr.ID
 	}
 	{
-		st1, body := seed(http.MethodPatch, "/api/tasks/"+taskDone, []byte(`{"done":1}`))
-		if st1 != 200 {
-			t.Fatalf("task done PATCH: %d %s", st1, body)
+		// The done PATCH rides the ROUTER too (the M15 flip's twin —
+		// the row is local-only until the drain, so the LIVE route
+		// would 404; the local family owns it: the mirror row flips
+		// done=1 + completed_at + the projects side-stamp, and the op
+		// queues for the drain below).
+		req := httptest.NewRequest(http.MethodPatch, "/api/tasks/"+taskDone, strings.NewReader(`{"done":1}`))
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		rt.ServeHTTP(rec, req)
+		if rec.Code != 200 {
+			t.Fatalf("the done PATCH through the router must answer from the local family (the M15 flip): %d %s", rec.Code, rec.Body.String())
 		}
 	}
 	var payPending, payPaid string
@@ -355,11 +387,19 @@ func TestM14DifferentialClients(t *testing.T) {
 	_ = taskDated
 	_ = payPaid
 
-	// re-pull the live truth (the seeds must be IN the mirror).
+	// THE M15-FLIP RECONCILIATION: the router-created rows are local-only
+	// until the drain — ship them (the local family's whole point), then
+	// the re-pull lands the server's own stamps so the compares below see
+	// one world. Without this the live/local compares would mismatch by
+	// exactly the local-only rows.
 	engine := hibanasync.New(client, mirror)
 	engine.SetRelogin(func(ctx context.Context) error {
 		return client.Login(ctx, st.User, st.Password)
 	})
+	if dres, derr := engine.Drain(ctx); derr != nil || dres.Stopped || dres.Held > 0 {
+		t.Fatalf("the M15-flip drain (the router-created rows): %v %+v", derr, dres)
+	}
+	// re-pull the live truth (the seeds must be IN the mirror).
 	if _, errs := engine.PullAll(ctx); len(errs) != 0 {
 		t.Fatalf("PullAll after seed: %v", errs)
 	}

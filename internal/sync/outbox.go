@@ -364,6 +364,26 @@ func pathFor(entry *store.OutboxEntry) (string, error) {
 	case "media.screenshots.purge":
 		return "/api/media/screenshots", nil // the gallery's bulk purge (no body)
 
+	// ---- the clients family (M15; the PINNED decision-150c spellings —
+	// 'task'/'payment', the names deltaTableFamily + tombstoneFamily
+	// already reserve; any other spelling wedges the dirty seam) ----
+	case "task.create":
+		pid, ok := parentOf(entry, "project_id")
+		if !ok {
+			return "", fmt.Errorf("sync: %s %s: payload carries no project_id", e, id)
+		}
+		return "/api/projects/" + pid + "/tasks", nil
+	case "task.patch", "task.delete":
+		return "/api/tasks/" + id, nil
+	case "payment.create":
+		pid, ok := parentOf(entry, "project_id")
+		if !ok {
+			return "", fmt.Errorf("sync: %s %s: payload carries no project_id", e, id)
+		}
+		return "/api/projects/" + pid + "/payments", nil
+	case "payment.patch", "payment.delete":
+		return "/api/payments/" + id, nil
+
 	default:
 		return "", fmt.Errorf("sync: unknown outbox entity %q", e)
 	}
