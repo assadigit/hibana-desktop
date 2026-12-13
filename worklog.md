@@ -1654,3 +1654,55 @@ tag-driven release lane success. PROGRESS: the M16 row's Verified column
 carries the release confirmation + the Last handoff stays the M17 prompt
 (canvas/whiteboard — decision 138's next rung). credentials used, not
 stored.
+
+## Session M17 — the canvas/whiteboard families, the data half (2026-12-14)
+
+Decision 138's ladder rung 3 (RECON §49 the round's record), executed as the
+four-part package split honestly at the session-size law: the data half
+landed complete and green; the page embeds split to M17b.
+
+1. THE EVALUATION (the M8 gate's shape): canvas_elements is BORN STAMPED —
+   0005's own updated_at NOT NULL is the LWW protocol's key (the sync POST's
+   client-supplied clock, the promote stamp, the pages' soft-delete
+   stamp) — NO migration, NO approval ritual (the M12/M16 class does not
+   apply). The ONE gap: the 7-day sweep's bare hard DELETE (the S04-class
+   seam closes it — deletedAt = the row's own soft-delete moment). The
+   eighth scope 'canvas' rides one delta collection (direct user_id
+   scoping, both boards, deleted=1 served). The pages are Alpine-free
+   (decision 153a passes by absence); the images are URL references (zero
+   /api/media arms); the whiteboard's #notebook exception is MOOT at the
+   pin; the promote is an online action by the web's own design (Lane C).
+2. THE WEB-FIRST ROUND (code-only, its own repo): the eighth scope + the
+   sweep seam + the 28-test both-adapter battery; verify 140 files / 1462
+   tests + every gate green; v0.4.1.74 released (CI 49176798286 + CD
+   49177995584 + the release lane all green; both workers schema 77; the
+   owner account 401 — the M12 rotation class).
+3. THE RE-PIN (da26f23): PIN_REF 3a99f7dd→9a99e187; the island byte-delta
+   = the sealed-pin metadata ALONE (the S288 belt class); the island gate
+   --check OK (104 files).
+4. THE MIRROR V11 + THE CONFLICT MODEL (87c3a7c): schema_v11 + the registry
+   + the tombstone flip + the eighth SyncScopes + the drift gates +
+   TestM17CanvasMirrorScenarios FIVE scenarios green against the REAL
+   localnode at SYNC_REF (the eight-scope pull + the differential; the
+   LWW stamps; the sweep tombstone wire-proof with the honest synthetic
+   missed-window seed; the conflict model both arms; the omission law).
+   The conflict model (decision 154b): canvas_element.sync ops, verb
+   "sync", base = the local truth's own moment; the dirty seam's
+   keep-local arm + the LWW-verdict arm (the stale-loser race found and
+   closed in the design review); the 'sync' collapse verb. THE HARNESS'S
+   OWN FIND: the fixture's "angle": null silently skipped under AP-34 —
+   the battery now asserts every element APPLIES.
+5. THE LANE B ARMS (9496300): the viewport + full reads (byte-exact vs the
+   real server — the differential caught the F-L4 port's own gap: JS
+   Number(' ') === 0, not the fallback), the LWW sync write (queue.js's
+   verbatim contract inside the window — the flush 200s, the page's queue
+   clears, the server round-trip rides the desktop's drain), the promote
+   Lane C, TestM17DifferentialCanvas FIVE arms green.
+6. WHAT REMAINS (M17b, the honest split): the two page embeds + the two
+   probes + the PARITY flips + the stale-host amendments + the release
+   v0.1.94.
+
+Standing teeth at the final head (9496300): go test ./internal/... 15
+packages green + the full sync-scenarios set green (88s) + vet linux +
+windows + race + gofmt = the 34 legacy files exactly + the island gate
+--check OK + the secrets scan PASS. credentials used, not stored.

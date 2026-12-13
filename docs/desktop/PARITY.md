@@ -566,3 +566,17 @@ offline endpoint families wait for their own sessions.
 ### M15's note — the clients write families (seven rows moved)
 
 - M15 (2026-12-13): the seven write rows moved ONLINE→OFFLINE (the five routes' rows + the reminders row — the five families' bracket [POST tasks, PATCH/DELETE task, POST payments, PATCH/DELETE payment, POST reminders] under decision 150c's PINNED 'task'/'payment' spellings); the counts go OFFLINE 129 → 136 · ONLINE 88 → 81 (seven rows, AUTH 5 · EXCLUDED 18 · n/a 15 unchanged; 255 total). Row 22's non-GET note amended (the page's write window closed — the M15 flip, decision 148's amendment class). The M14 differential battery's Lane C proof arm amended the same way (the router-owned create answers from the local family; the drain reconciles before the compares).
+
+### M17's note — the canvas data half landed; the rows flip at M17b's embeds
+
+M17 (the canvas/whiteboard data round, 2026-12-14) landed the family's data
+half end to end: the eighth `canvas` sync scope + the mirror v11 + the LWW
+document-table conflict model + the FOUR Lane B data arms (GET /api/canvas,
+GET /api/canvas/full, POST /api/canvas/sync — the page's own queue.js keeps
+its verbatim contract — and the promote deliberately Lane C, the web's own
+design). Rows 16 + 17 and the four canvas endpoint rows stay ONLINE until
+M17b embeds the two pages through the pipeline (the loopback doc lanes must
+serve canvas.html + whiteboard.html before the pages' requests can land at
+Lane B) — the honest split per the session-size law, recorded in RECON
+§49.5. The counts are unchanged this round (OFFLINE 141 · ONLINE 76); M17b
+re-tallies them at its pin.

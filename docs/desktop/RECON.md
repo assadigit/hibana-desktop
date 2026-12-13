@@ -4454,3 +4454,157 @@ notifications page stays a gateway surface (decision 133); canvas/
 whiteboard + gallery remain the recorded Tier-4 ladder (the M8 ladder's
 own order); the owner's data untouched (the scenario rows are the
 harness's throwaway worlds).
+
+## §49. The M17 canvas/whiteboard families round facts (decision 138's ladder rung 3 — the four-part package's DATA HALF: the evaluation + the code-only web round + the re-pin + the mirror + the conflict model + the Lane B arms; the page embeds split honestly to M17b per the session-size law)
+
+### 49.1 THE EVALUATION (the M8 decision-gate shape, the recorded verdict)
+
+The family's real arms walked at the pin (canvas.ts + the pages + queue.js):
+
+- **canvas_elements is BORN STAMPED.** 0005's own `updated_at NOT NULL` IS the
+  LWW protocol's key: the sync POST upserts WHERE the stored row is older
+  (client-supplied stamps — the contract's whole clock), the promote arm
+  stamps now, and the pages' soft-delete always sends a fresh stamp with
+  deleted=1. NO migration, NO backfill, NO Ali-approval ritual — the
+  M12/M16 stamping class does NOT apply to this family. The verdict is the
+  mirror of M16's: hurdles was the unstamped table; canvas_elements never
+  was.
+- **The ONE real gap: the 7-day sweep** (core/canvas.ts:147-148, the
+  RECON §6-era "out of tombstone scope" line): the only hard DELETE the
+  family has, previously bare. A desktop that misses the whole soft-delete
+  window (offline >7 days) would hold a stale LIVE row forever. The S04-class
+  seam closes it: pre-read the swept ids, tombstone each one same-tx with
+  deletedAt = the row's OWN updated_at (the soft-delete moment — the
+  recorded soft-delete tombstone law; a desktop that saw the soft-delete
+  keeps the dead row as accepted invisible residue, SYNC.md §4's own class).
+- **The eighth scope 'canvas'** (appended LAST, decision 149b): ONE delta
+  collection over canvas_elements — the 19-field explicit allow-list, DIRECT
+  user_id scoping (the quick_notes precedent — no projects JOIN), both
+  boards (canvas + notebook) riding the one table, deleted=1 rows SERVED
+  (a soft delete is visible row state).
+- **The pages are Alpine-free** (decision 153a's check passes by absence —
+  both boot via their own DOMContentLoaded events, hibana-canvas-init /
+  hibana-nb-init); **the images are URL references** (http(s) or same-origin
+  paths — ZERO /api/media arms on either page; the "media-adjacent arms"
+  worry evaporates); **the whiteboard's #notebook exception is MOOT at the
+  pin** — whiteboard.html carries ZERO /api/notes arms (the widget's "full
+  card" face lives on the dashboard's server-rendered #notebook, not on the
+  board page; PARITY row 13's recorded exception dissolves for THIS round's
+  surface).
+- **The promote is an online action BY THE WEB'S OWN DESIGN** (canvas.js
+  sends it direct — queue.js never queues it): the desktop matches the web
+  1:1 (Lane C).
+
+### 49.2 THE WEB-FIRST ROUND (code-only, v0.4.1.74 @ 9a99e187)
+
+delta.ts's eighth scope + delta-collections.ts's canvas_elements entry +
+tombstones.ts's canvas_element entity + sweepDeletedElements (the 15-line
+seam helper — pre-read-gated, same-tx, 200-row chunks inside the sync POST's
+own ≤500-statement envelope). Proof: sync-canvas-stamps-m17.test.ts — 28
+tests both adapters (the scope battery [the exact 19-field allow-list, both
+boards one collection, deleted=1 served, the strict-since cut, the omitted
+collection, scope=projects never serves the family, absent scope = all
+eight, the pre-M17 seven-scope pull verbatim, direct-scoping isolation, the
+unknown-scope 400]; the sweep battery [the eligible row swept + tombstoned
+same-tx, the sync_tombstones-DROPPED rollback proof, fresh deletes + live
+rows never swept, the tombstone rides ANY scope, the >200-row chunking, the
+empty sweep]; the born-stamped battery [the LWW upsert stamps the client's
+moment, an older replay applied:[], the promote stamps + sets
+promoted_project_id]) — verify 140 files / 1462 tests + every gate green
+(fn-shape's canvas pin re-anchored L82→L83, the M12 precedent's class).
+Deployed: CI 49176798286 + CD 49177995584 + release v0.4.1.74 all green;
+both workers health {ok:true, schema 77}; the owner test account answers
+401 invalid_credentials (the M12 recorded rotation class — the auth'd live
+arms ride the scenario battery's localnode at the same pin the CD
+deployed). ZERO public JS/CSS/HTML bytes changed.
+
+### 49.3 THE RE-PIN + THE MIRROR HALF + THE CONFLICT MODEL
+
+The re-pin (da26f23): PIN_REF 3a99f7dd→9a99e187 + the twins moved together;
+the island byte-delta = the sealed-pin metadata ALONE (the S288 belt
+class); the island gate --check OK (104 files @ 9a99e187).
+
+The mirror half (87c3a7c, the S12+S14 law — one commit): schema_v11.go's
+canvas_elements (the served 19-column allow-list verbatim, the 8-type
+CHECK, user_id KEPT, FK dropped, the warm-v10 upgrade arm) + the registry
+(deltaUpsertOrder/columns/pk/family appended LAST-LAST-LAST) + the
+tombstone flip (tombstoneTable/Family + deleteMirroredEntityTx's canvas
+case) + pull.go's eighth SyncScopes + ResetAccount's wipe list + the drift
+gates (schema_v11_test.go: the served-columns gate + the warm-v10 upgrade +
+the CHECK + the registry spellings; scope_vocab_test.go: the eight-member
+vocabulary) + dao_delta_test.go's TestApplyDeltaCanvasTombstones (the flip's
+four arms) + TestApplyDeltaCanvasConflictModel (both arms).
+
+**THE DOCUMENT-TABLE CONFLICT MODEL (the M8 record's "the largest" — the
+recorded design):** the outbox op is canvas_element.sync (verb "sync",
+NEVER "patch" — the rebase arm cannot fire for full-state payloads), one op
+per element, payload = the batch-of-one the server's own endpoint takes,
+base = the local truth's own updated_at. The delta apply's dirty seam does
+the rest: (a) the KEEP-LOCAL arm — a served row older than the base is
+skipped (the drain ships the local truth; the server's LWW accepts it; the
+next pull re-serves the winner); (b) THE LWW-VERDICT ARM — a served row
+PAST the base converges the mirror, drops the moot op in the same apply,
+and names the row ChangedOnServer (the same verdict the web's own
+long-offline flush suffers — the local edit lost LWW; without this arm the
+mirror would hold the loser forever, the stale-loser race the design
+review found). The tombstone apply walks the default arms: the local row's
+updated_at is its moment — a newer local edit survives the sweep's
+tombstone (the resurrect semantic the web's own 8-day-old queue flush
+already has), a stale live row dies (the missed-window convergence). The
+coalescing: the 'sync' verb collapses (a later full-state sync of the same
+element restates everything — queue.js's own one-row-per-edit law).
+
+The M17 scenario battery (scenarios_m17_test.go, FIVE scenarios green
+against the REAL server at SYNC_REF through the localnode): the eight-scope
+pull + the localnode differential column-for-column + the live canvas drift
+gate; the LWW stamps (the client-minted stamp past the watermark, the
+mirror equals the served); the sweep tombstone wire-proof (the
+missed-window desktop's compressed timeline — the honest synthetic-pull
+seed [the live row + the 7.75-day-old watermark] → the old-stamped
+soft-delete → the sweep takes it in the same POST → the tombstone rides a
+SEVEN-scope page verbatim → the eight-scope PullAll deletes the live row);
+the conflict model both arms (skip vs verdict + the drain ships the winner
++ the server's full board equals the mirror's verdict); the omission law.
+THE HARNESS'S OWN FIND, recorded: the scenario element fixture originally
+carried "angle": nil — the server's zod has no .nullable() on angle, so
+the element was silently SKIPPED under AP-34 (a 200 with applied:[]), and
+the world never landed; the battery's syncCanvas now asserts every element
+APPLIES (a silent skip is a lost world, never a green test), and the
+element fixture sends angle as a NUMBER (the pages' own serializer sends
+Math.round(obj.angle || 0)).
+
+### 49.4 THE LANE B ARMS (9496300, the M14/M15 shape)
+
+localapi/canvas.go's four arms: GET /api/canvas (the viewport arithmetic
+ported verbatim — the differential caught the F-L4 port's own gap: JS
+Number(' ') === 0 (whitespace trims), NOT the fallback; the fixed port
+matches), GET /api/canvas/full (both boards + serverUpdatedAt, the SELECT *
+physical column order as the JSON key order), POST /api/canvas/sync (the
+zod grammar per-element + the newest-per-id dedupe + CanvasSyncLocal: the
+LWW apply + the per-element outbox ops in one tx — the page's own queue.js
+keeps its VERBATIM contract inside the window: the flush 200s, the
+IndexedDB queue clears, the badge shows Saved; the server round-trip rides
+the desktop's own drain — the M11 composer precedent), and the promote
+deliberately NOT owned (Lane C — the web's own design). write_canvas.go's
+CanvasSyncLocal + CanvasMaxUpdated + RawQueryAll. The Registry wiring
+(lookupCanvas after lookupReports). difftest_canvas_test.go's
+TestM17DifferentialCanvas — FIVE arms green against the REAL server at
+SYNC_REF: the read parity byte-exact (both boards, the bounds, the garbage
+bounds), the write parity (the valid create, the AP-34 mixed batch, the
+LWW loser, the body-level 400s), the outbox + the collapse, the drain +
+the convergence (the server's full boards carry the local truths), the
+cold-mirror decline. desktop.yml's differential lane wired.
+
+### 49.5 WHAT THE ROUND DID NOT DO (the honest split)
+
+The two PAGE EMBEDS (canvas.html + whiteboard.html through the island
+pipeline: the keep-sets, the Lane A doc lanes, the loopback doc-paths, the
+middleware), the two PROBES (probe-canvas.mjs + probe-whiteboard.mjs + the
+CI probe lanes), the PARITY rows 16 + 17's OFFLINE flips + the endpoint
+rows' notes + the counts, the stale-host amendments (probe-online's
+/gallery.html hosts + the gateway battery's canvas/whiteboard rows), and
+the release v0.1.94 — ALL SPLIT TO M17b per the AGENTS.md session-size law
+(the prompt's own watch-out (a)). The data half this round landed is
+complete and green end to end; the pages are still honest ONLINE surfaces
+(PARITY unchanged until the embeds). No release was cut (the v0.1.93
+release stands; M17b owns the release gate at its green checklist).
