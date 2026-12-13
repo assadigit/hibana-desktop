@@ -26,23 +26,24 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: ec1df37d        # the island pin (must match scripts/sync-island.mjs) — the M12 clients-stamping re-pin (web v0.4.1.72: migration 0007 + the S05 seams + the sixth 'clients' scope, the schema change under Ali's written approval — SERVER-ONLY, zero public bytes; the island byte-delta = the sealed-pin metadata alone, the S288 belt class)
-  WEB_VERSION: "0.4.1.72"   # the pin's package version (Release notes carry BOTH)
+  WEB_REF: 3a99f7dd        # the island pin (must match scripts/sync-island.mjs) — the M16 reports/hurdles stamping re-pin (web v0.4.1.73: migration 0077 [hurdles updated_at, the COALESCE backfill, the rule-9 index] + the S05 seams at every hurdle mutation site + the seventh 'reports' scope, the schema change under Ali's option-A written approval — SERVER-ONLY, zero public bytes; the island byte-delta = the sealed-pin metadata alone, the S288 belt class)
+  WEB_VERSION: "0.4.1.73"   # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
-  # first time; the two pins have coincided since. M12 is the first move since
-  # S19 where the moved ref genuinely CHANGES the sync contract's wire: the
-  # sixth scope 'clients' + the task/payment tombstone kinds + the stamps are
-  # live server-side. The scenarios + differential batteries still hold
-  # verbatim at the new pin because the pre-M12 desktop consumes none of it:
-  # the five SyncScopes never request 'clients', delta_tombstones' default
-  # arm ignores the new entities, dao_delta ignores unknown keys — the
-  # forward-compat re-verified in RECON §44; the batteries re-run at this
+  # first time; the two pins have coincided since. M12 was the first move since
+  # S19 where the moved ref genuinely CHANGED the sync contract's wire; M16 is
+  # the second: the seventh scope 'reports' + the hurdle tombstone kind +
+  # the stamps are live server-side (both D1s at schema 77, the release
+  # v0.4.1.73 cut). The pre-M16 desktop consumes none of it until this
+  # round's mirror half: the six SyncScopes never request 'reports',
+  # delta_tombstones' default arm ignores the hurdle entity — the
+  # forward-compat proven LIVE on both workers this round (the six-scope
+  # pull verbatim, append-last); the M16 mirror battery re-runs at this
   # pin this round).
   # The sync lanes keep their own SYNC_REF name + ritual so a future island
   # re-pin that outpaces the sync contract's verified generation stays a
   # DELIBERATE move, never a silent drift.
-  SYNC_REF: ec1df37d
+  SYNC_REF: 3a99f7dd
 
 jobs:
   build:

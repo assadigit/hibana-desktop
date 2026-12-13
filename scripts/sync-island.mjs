@@ -344,8 +344,25 @@ import { fileURLToPath } from 'node:url'
 // (delta_tombstones.go's default arm ignores the new task/payment entities —
 // the backlog_doc test pin's class; the five SyncScopes never request
 // 'clients'; dao_delta's unknown-keys law).
-const PIN_REF = 'ec1df37d'
-const PIN_PACKAGE_VERSION = '0.4.1.72'
+// M16 (the reports/hurdles family's stamping half, 2026-12-13): the pin
+// moved to 3a99f7dd (web v0.4.1.73) — migration 0077 (hurdles updated_at,
+// additive + nullable, the COALESCE(solved_at, created_at) backfill, the
+// rule-9 index) + the S05 seams at every hurdle mutation site (the create/
+// reorder/both PATCH arms stamp the row; the DELETE gains the tombstone
+// seam; the MCP twins + journal's undo-RESTORE stamp too) + the seventh
+// sync scope 'reports' appended LAST [two DELTA collections — hurdles +
+// backlog_docs, the latter born stamped in 0033; every pre-M16 desktop's
+// explicit six-scope pulls + cursors stay valid verbatim]. Another SRC-ONLY
+// round — the S288 belt class: ZERO public JS/CSS/HTML bytes changed, so
+// every island product file stays byte-identical; the island byte-delta is
+// the sealed-pin metadata ALONE. The pin moves so the CI lanes boot the
+// source AT THE PIN (the genuinely-changed wire generation: the reports
+// scope + the hurdle tombstone kind). The desktop consumes the contract in
+// THIS round's mirror half (the v10 mirror + the 'reports' pull scope, the
+// M13 shape); the pre-M16 engine's forward-compat was proven live on both
+// workers (the six-scope pull verbatim — append-last).
+const PIN_REF = '3a99f7dd'
+const PIN_PACKAGE_VERSION = '0.4.1.73'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
