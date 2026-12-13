@@ -1,3 +1,21 @@
+## The M14 tail — the v0.1.91 release CONFIRMED (2026-12-13)
+
+The release record: the merge law fired at the observed-green gate (the
+records head f22ad44's own five-lane run ALL GREEN observed first; the
+79cc466 rail-gate red closed by its 92bc54e follow-up, the recorded class)
+— the merge 659dc1f (--no-ff, both versions in the message) → the
+autorelease's lockstep bump 9a26368 (wails.json 0.1.91 verified at the bump
+tree + the annotated tag v0.1.91-desktop the ONE source) → the RELEASE
+PUBLISHED 2026-12-13T00:44:07Z: hibana-amd64-installer.exe 11,504,532 B
+[sha256 a3ba52ff…] + hibana-portable-0.1.91.zip 9,892,642 B [sha256
+63377215…] + checksums.txt 266 B [sha256 0395873e…] — every asset
+downloaded + every digest re-checked against the release API's own: MATCH;
+/releases/latest answers v0.1.91-desktop; the release name carries the
+island pin [Hibana 0.1.91 (island @ ec1df37d)]. PROGRESS: the M14 row's
+Verified column carries the release confirmation + the header set to M14
+DONE. The M15 handoff is written (the write families under decision 150c's
+pinned spellings). credentials used, not stored.
+
 # Worklog M14 — THE TIER-3 CLIENTS ROUND PART 3: the clients page + its Lane B reads (v0.1.91)
 
 Session M14 (2026-12-13) — decision 138's ladder rung 3 (RECON §46 is this
