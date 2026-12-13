@@ -1635,3 +1635,22 @@ Windows synthetic-key test green on the lane with the honest arm
 recorded; the capture probe ×2 + the CI lane). S28 (Hotkeys part 2: the
 Hotkeys settings section, the tray-hidden behavior, the offline capture
 end-to-end) is the next row.
+
+## The M16 tail — the v0.1.93 release CONFIRMED (2026-12-13)
+
+THE RELEASE PUBLISHED 2026-12-13T20:31:57Z: hibana-amd64-installer.exe
+11,573,426 B [sha256 a44864dd…] + hibana-portable-0.1.93.zip 9,968,942 B
+[sha256 da8bc224…] + checksums.txt 266 B [sha256 20c8a3af…] — every asset
+downloaded + every digest re-checked against the release API's own: MATCH;
+/releases/latest answers v0.1.93-desktop; the name carries the island pin
+[Hibana 0.1.93 (island @ 3a99f7dd)]. THE MERGE LAW fired at the
+observed-green gate: the fix head 87e59d6's own five-lane run 49158492910
+ALL GREEN observed first; the two CI observations both closed by their
+root-caused follow-ups (the G1 smoke's gateway-class pages — 4a21b9b; the
+airplane banner's Lane-B endpoint — 87e59d6, three consecutive green
+runs); the merge 760e4e0 (--no-ff, both versions in the message) → the
+lockstep bump 1eae481d + the annotated tag v0.1.93-desktop → the
+tag-driven release lane success. PROGRESS: the M16 row's Verified column
+carries the release confirmation + the Last handoff stays the M17 prompt
+(canvas/whiteboard — decision 138's next rung). credentials used, not
+stored.
