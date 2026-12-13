@@ -43,14 +43,18 @@ import (
 func newClientID() string { return uuid.NewString() }
 
 // SyncScopes is SYNC.md §2's scope vocabulary (the endpoint's csv). M13 (the
-// clients round's desktop half): the sixth `clients` scope arrives APPENDED
+// clients round's desktop half): the sixth `clients` scope arrived APPENDED
 // LAST — the server's own canonical order (hibana-source delta.ts's
 // SYNC_SCOPES), decision 149b's contract: every pre-M13 desktop's explicit
 // five-scope pulls and cursors stay valid verbatim, and the new scope rides
-// the tail. The scope is DELTA-ONLY (two collections: tasks + payments; no
-// whole-table sets ride it) and honors the omission law — an absent collection
-// in a page means "no change", never "empty set".
-var SyncScopes = []string{"projects", "kanban", "todo", "notes", "ideas", "clients"}
+// the tail. M16 (the reports round's desktop half): the seventh `reports`
+// scope arrives APPENDED LAST-LAST — the same contract one rung further
+// (every pre-M16 desktop's explicit six-scope pulls and cursors stay valid
+// verbatim; the server's append order is the law). Both M13's and M16's
+// scopes are DELTA-ONLY (M13: tasks + payments; M16: hurdles + backlog_docs;
+// no whole-table sets ride either) and honor the omission law — an absent
+// collection in a page means "no change", never "empty set".
+var SyncScopes = []string{"projects", "kanban", "todo", "notes", "ideas", "clients", "reports"}
 
 // overlapWindow is the spec §8.2.4 CLIENT-side 5-second overlap: the pull
 // sends since = watermark − 5s, so clock/commit skew between the server's

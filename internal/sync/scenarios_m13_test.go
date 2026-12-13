@@ -285,18 +285,22 @@ func TestM13ClientsMirrorScenarios(t *testing.T) {
 		}
 		for _, family := range []string{"projects", "dev_tasks", "tasks", "payments"} {
 			if _, ok := head.Upserts[family]; !ok {
-				t.Fatalf("the absent-scope answer is missing the %s family (the six-scope vocabulary drifted): %v", family, head.Upserts)
+				t.Fatalf("the absent-scope answer is missing the %s family (the vocabulary drifted): %v", family, head.Upserts)
 			}
 		}
 
-		// THE SIX-SCOPE PULL: a cold mirror, PullAll, every scope applies.
+		// THE SEVEN-SCOPE PULL (the M16 amendment, the decision-148 class:
+		// the M13-era assert walked six scopes with clients LAST — the M16
+		// mirror round appended `reports`, and the assert flips WITH its
+		// reason line, never weakened): a cold mirror, PullAll, every scope
+		// applies.
 		e, mirror := newEngine()
 		pulls, errs := e.PullAll(ctx)
 		if len(errs) != 0 {
 			t.Fatalf("pull errors: %v", errs)
 		}
-		if len(pulls) != 6 {
-			t.Fatalf("PullAll walked %d scopes, want 6 (clients appended LAST)", len(pulls))
+		if len(pulls) != 7 {
+			t.Fatalf("PullAll walked %d scopes, want 7 (clients then reports appended LAST — the M13/M16 ladder)", len(pulls))
 		}
 		for _, p := range pulls {
 			if !p.Applied {
@@ -307,8 +311,11 @@ func TestM13ClientsMirrorScenarios(t *testing.T) {
 				t.Fatalf("scope %s has no watermark after the first pull: %+v", p.Scope, row)
 			}
 		}
-		if pulls[len(pulls)-1].Scope != "clients" {
-			t.Fatalf("clients must walk LAST (the server's canonical order), got %+v", pulls)
+		if pulls[len(pulls)-1].Scope != "reports" {
+			t.Fatalf("reports must walk LAST (the server's canonical order — decision 149b's M16 rung), got %+v", pulls)
+		}
+		if pulls[len(pulls)-2].Scope != "clients" {
+			t.Fatalf("clients must walk second-to-last (the server's canonical order), got %+v", pulls)
 		}
 
 		// The mirror holds the family, with the served columns verbatim.

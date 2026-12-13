@@ -977,6 +977,8 @@ func (s *Store) ResetAccount(ctx context.Context, keepMeta ...string) error {
 		"local_grace_tasks",
 		"tasks",
 		"payments",
+		"hurdles", // M16: the reports family (the v10 mirror)
+		"backlog_docs",
 		"projects",
 		"outbox",
 		"sadhana_tags",

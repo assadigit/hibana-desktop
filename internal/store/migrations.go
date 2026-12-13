@@ -64,6 +64,16 @@ type migration struct {
 //	     doctrine (schema_v9.go's clientsMirrorSchemaV9). Additive only:
 //	     two fresh tables + two local idx_mirror_* project indexes; a warm
 //	     v8 mirror upgrades in place and keeps every row.
+//	v10 — M16 (the reports/hurdles round, the desktop half): the reports
+//	     family's mirror tables — hurdles + backlog_docs, the `reports`
+//	     scope's two delta collections (the server half went live in the
+//	     source's v0.4.1.73: migration 0077 + the S05 seams + the seventh
+//	     scope appended LAST). The served allow-lists are the contract —
+//	     columns, types, defaults and CHECKs from 0003 + 0077 / 0033
+//	     verbatim, FK dropped per the mirrorSchemaV5/V9 doctrine
+//	     (schema_v10.go's reportsMirrorSchemaV10). Additive only: two
+//	     fresh tables + two local idx_mirror_* project indexes; a warm
+//	     v9 mirror upgrades in place and keeps every row.
 var migrations = []migration{
 	{version: 1, sql: mirrorSchemaV1},
 	{version: 2, sql: localSchemaV2},
@@ -74,6 +84,7 @@ var migrations = []migration{
 	{version: 7, sql: mediaQueueSchemaV7},
 	{version: 8, sql: projectsFtsSchemaV8},
 	{version: 9, sql: clientsMirrorSchemaV9},
+	{version: 10, sql: reportsMirrorSchemaV10},
 }
 
 // migrationsTableDDL is the local bookkeeping table (see migrations above).

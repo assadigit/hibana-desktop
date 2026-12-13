@@ -6,11 +6,11 @@ package store
 //
 // The sequencing rule, verbatim from SYNC.md §4:
 //
-//	apply a tombstone only when it is NEWER than what you hold. Keep a
-//	mirrored row if a LATER upsert re-served it (restores stamp a fresh
-//	updated_at), and keep a SOFT-deleted row (it carries its own deleted_at —
-//	it belongs in the trash view, not the void); a tombstone removes a row
-//	only when no upsert of that row survived past the tombstone's moment.
+//      apply a tombstone only when it is NEWER than what you hold. Keep a
+//      mirrored row if a LATER upsert re-served it (restores stamp a fresh
+//      updated_at), and keep a SOFT-deleted row (it carries its own deleted_at —
+//      it belongs in the trash view, not the void); a tombstone removes a row
+//      only when no upsert of that row survived past the tombstone's moment.
 //
 // The delete-vs-edit rule (spec §8.4 / S6): when the row has an unsynced
 // EDIT queued (a patch op), the deletion becomes a CONFLICT instead —
@@ -22,9 +22,10 @@ package store
 // page's work is one transaction — the conflict row, the row removal and
 // the watermark commit together or not at all.
 //
-// Unmirrored entities (backlog_doc, users, machinery) are ignored —
+// Unmirrored entities (users, machinery) are ignored —
 // tombstones are not scope-filtered, so kanban-scope pulls see note
-// tombstones too (SYNC.md §4).
+// tombstones too (SYNC.md §4). [M16: backlog_doc left this set — the
+// reports family's tables are mirrored since v10.]
 
 import (
 	"context"
@@ -49,6 +50,16 @@ var tombstoneTable = map[string]string{
 	// NOT scope-filtered (SYNC.md §4), so even a five-scope-era pull already
 	// RECEIVED them — pre-M13 the default arm silently ignored them.
 	"task": "tasks", "payment": "payments",
+	// M16 (the reports round's desktop half): the reports family's two kinds
+	// flip from the ignored default arm to the APPLY arms — the hurdle DELETE
+	// seam's tombstone (core/hurdles.ts, same-tx + pre-read-gated, the M16
+	// source round) + the backlog_doc DELETE's S04-era tombstone now remove
+	// the mirrored rows. The same live-proof shape as the M13 flip: the
+	// tombstones are NOT scope-filtered (SYNC.md §4), so even a six-scope-era
+	// pull already RECEIVES them — pre-M16 the default arm silently ignored
+	// them (the recorded "Unmirrored entities (backlog_doc, …) are ignored"
+	// line closes here).
+	"hurdle": "hurdles", "backlog_doc": "backlog_docs",
 }
 
 // tombstoneFamily maps the entity names to the outbox family that
@@ -63,6 +74,11 @@ var tombstoneFamily = map[string]string{
 	// these spellings (decision 54's law: the entity spelling); no op family
 	// exists yet, so the delete-vs-edit seam reads these rows clean today.
 	"task": "task", "payment": "payment",
+	// M16: the reports family's names, reserved the same way (no outbox
+	// family writes them this round — the reports round is READ-tier; the
+	// write families are a future rung, and the delete-vs-edit seam will
+	// read these rows clean until then).
+	"hurdle": "hurdle", "backlog_doc": "backlog_doc",
 }
 
 // softDeleteTables carry a deleted_at column (the trash-visible families).
@@ -182,7 +198,7 @@ func applyTombstonesTx(ctx context.Context, tx *sql.Tx, tombstones []DeltaTombst
 				payload = overlayOntoJSON(payload, entry.payload)
 				if _, ierr := tx.ExecContext(ctx,
 					`INSERT INTO conflicts (entity, entity_id, reason, local_payload, base_updated_at, detected_at)
-					 VALUES (?, ?, ?, ?, ?, ?)`,
+                                         VALUES (?, ?, ?, ?, ?, ?)`,
 					t.Entity, id, "deleted_on_server", payload, entry.base, nowISO()); ierr != nil {
 					return 0, 0, nil, fmt.Errorf("store: tombstone conflict %s %s: %w", t.Entity, id, ierr)
 				}
@@ -409,6 +425,8 @@ func deleteMirroredEntityTx(ctx context.Context, tx *sql.Tx, entity, id string) 
 			{`DELETE FROM project_tags WHERE project_id = ?`, []any{id}},
 			{`DELETE FROM tasks WHERE project_id = ?`, []any{id}}, // M13: the clients family
 			{`DELETE FROM payments WHERE project_id = ?`, []any{id}},
+			{`DELETE FROM hurdles WHERE project_id = ?`, []any{id}}, // M16: the reports family (the S04 cascade law — the family leaves with its project)
+			{`DELETE FROM backlog_docs WHERE project_id = ?`, []any{id}},
 			{`DELETE FROM projects WHERE id = ?`, []any{id}}, // strategies cascade
 		}
 	case "sprint":
@@ -449,6 +467,15 @@ func deleteMirroredEntityTx(ctx context.Context, tx *sql.Tx, entity, id string) 
 	case "payment":
 		// M13: the tasks twin.
 		stmts = []tombstoneStmt{{`DELETE FROM payments WHERE id = ?`, []any{id}}}
+	case "hurdle":
+		// M16: the M16 server kind's APPLY arm — the mirrored blocker row goes
+		// (hard-DELETE family; no children, no trash view; backlog_doc_revisions
+		// is not mirrored, so the doc's twin carries no child sweep either).
+		stmts = []tombstoneStmt{{`DELETE FROM hurdles WHERE id = ?`, []any{id}}}
+	case "backlog_doc":
+		// M16: the S04-era kind's APPLY arm — the family's table existed only
+		// since this round's v10, so the pre-M16 ignored line closes here.
+		stmts = []tombstoneStmt{{`DELETE FROM backlog_docs WHERE id = ?`, []any{id}}}
 	default:
 		return nil
 	}
@@ -470,7 +497,7 @@ func (s *Store) GetConflict(ctx context.Context, id int64) (Conflict, bool, erro
 	var c Conflict
 	err := s.db.QueryRowContext(ctx,
 		`SELECT id, entity, entity_id, reason, local_payload, base_updated_at, detected_at, resolved_at, resolution
-		 FROM conflicts WHERE id = ?`, id).
+                 FROM conflicts WHERE id = ?`, id).
 		Scan(&c.ID, &c.Entity, &c.EntityID, &c.Reason, &c.LocalPayload, &c.BaseUpdatedAt, &c.DetectedAt, &c.ResolvedAt, &c.Resolution)
 	if err == sql.ErrNoRows {
 		return c, false, nil
