@@ -63,6 +63,24 @@ test; the ownership CHANGE is the recorded decision itself).
 law at the observed-green gate). The ladder's next rung: reports/hurdles
 (decision 138's recorded order). credentials used, not stored.
 
+## The M15 tail — the v0.1.92 release CONFIRMED (2026-12-13)
+
+The release record: the merge law fired at the observed-green gate (the
+tail head 08bccb0's own five-lane run ALL GREEN observed first; the code
+head's M7-gate red closed by its 2c600d3 follow-up, the recorded class) —
+the merge 0d9d061 (--no-ff, both versions in the message) → the
+autorelease's lockstep bump 478c9ad (wails.json productVersion 0.1.92
+verified at the bump tree + the annotated tag v0.1.92-desktop the ONE
+source) → the tag-driven release lane success → THE RELEASE PUBLISHED
+2026-12-13T02:55:40Z: hibana-amd64-installer.exe 11,523,744 B [sha256
+0182fcbb…] + hibana-portable-0.1.92.zip 9,920,094 B [sha256 dec13eef…] +
+checksums.txt 266 B [sha256 c6bf91e0…] — every asset downloaded + every
+digest re-checked against the release API's own: MATCH; /releases/latest
+answers v0.1.92-desktop; the name carries the island pin [Hibana 0.1.92
+(island @ ec1df37d)]. PROGRESS: the M15 row's Verified column carries the
+release confirmation + the Last handoff stays the M16 prompt
+(reports/hurdles — decision 138's next rung). credentials used, not stored.
+
 ## The M14 tail — the v0.1.91 release CONFIRMED (2026-12-13)
 
 The release record: the merge law fired at the observed-green gate (the
