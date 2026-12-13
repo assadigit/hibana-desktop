@@ -50,6 +50,15 @@ go test -race ./... 16/16 + vet linux + GOOS=windows + gofmt = the 34
 legacy files exactly + the island gate --check OK (102 @ ec1df37d) + the
 secrets scan PASS.
 
+## The CI follow-up (the recorded class)
+
+The first CI observation at the code head caught the M7 dashboard battery's
+fall-through gate — two stale asserts ("POST /api/projects/:id/tasks must
+stay Lane C" + "DELETE /api/tasks/:id must stay Lane C") encoding the
+M14-era honest gap this round closed. Closed by the 2c600d3 follow-up (the
+79cc466 precedent: the assert flips with the reason line, never a weakened
+test; the ownership CHANGE is the recorded decision itself).
+
 ## Status: DONE in code + batteries (the release v0.1.92 rides the merge
 law at the observed-green gate). The ladder's next rung: reports/hurdles
 (decision 138's recorded order). credentials used, not stored.
