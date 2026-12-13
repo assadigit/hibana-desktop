@@ -102,7 +102,13 @@ var deltaUpsertOrder = []string{"projects", "strategies", "sprints", "dev_tasks"
         // projects alone, no FKs in the mirror), and the append order mirrors
         // the server's own scope append (decision 149b: `reports` appended after
         // `clients`; the family never reorders the pre-M16 prefix).
-        "hurdles", "backlog_docs"}
+        "hurdles", "backlog_docs",
+        // M17 (the canvas round's desktop half): the `canvas` scope's ONE
+        // delta collection rides LAST-LAST-LAST — the same belt (a standalone
+        // table, no FKs, user_id direct-scoped), and the append order mirrors
+        // the server's own scope append (decision 149b: `canvas` appended
+        // after `reports`; the family never reorders the pre-M17 prefix).
+        "canvas_elements"}
 
 // deltaColumns pins each delta collection's served column set.
 var deltaColumns = map[string][]string{
@@ -144,6 +150,15 @@ var deltaColumns = map[string][]string{
                 "created_at", "solved_at", "updated_at"},
         "backlog_docs": {"id", "project_id", "title", "content",
                 "created_at", "updated_at"},
+        // M17 — the `canvas` scope's one delta collection (the 19-field
+        // allow-list verbatim; user_id SERVED — the direct-scoping quick_notes
+        // precedent; deleted is the 0/1 flag — a soft delete is visible row
+        // state, the mirror keeps the row until the sweep's canvas_element
+        // tombstone arrives).
+        "canvas_elements": {"id", "user_id", "type", "x", "y", "width", "height",
+                "color", "content", "font_size", "text_align", "promoted_project_id",
+                "z_index", "deleted", "locked", "angle", "board", "created_at",
+                "updated_at"},
 }
 
 // deltaTableFamily maps the served collection name to the outbox entity
@@ -165,6 +180,15 @@ var deltaTableFamily = map[string]string{
         // Lane B arms; the write families are a future rung), so the dirty
         // seam reads these rows clean today.
         "hurdles": "hurdle", "backlog_docs": "backlog_doc",
+        // M17: the canvas family's outbox vocabulary — the sync write family's
+        // ops spell themselves "canvas_element" (the tombstone kind's own
+        // name, tombstoneFamily below; the M15 clients-write precedent). The
+        // document-table conflict model: the Lane B sync arm's per-element op
+        // carries verb "sync" (never "patch"), so the delta apply's dirty
+        // seam keeps the LOCAL row (the LWW truth — the client-supplied
+        // updated_at is the whole contract) until the drain ships it; the
+        // server's own LWW merges, the next pull re-serves the winner.
+        "canvas_elements": "canvas_element",
 }
 
 // deltaPK is each upsert table's conflict key (single-column ids everywhere).
@@ -173,6 +197,7 @@ var deltaPK = map[string]string{
         "sadhana_tasks": "id", "quick_notes": "id", "note_folders": "id",
         "vault_notes": "id", "tasks": "id", "payments": "id",
         "hurdles": "id", "backlog_docs": "id",
+        "canvas_elements": "id",
 }
 
 // wholeSets is the whole-table family registry (SYNC.md §2) with each
@@ -437,6 +462,34 @@ func (s *Store) ApplyDeltaPage(ctx context.Context, scope, serverTime string, pa
                         updated, _ := row["updated_at"].(string)
                         rowFreshness[table][id] = updated
                         if entry, ok := dirty[family][id]; ok {
+                                // M17 (the canvas round's document-table conflict model —
+                                // the LWW verdict arm): a queued canvas_element.sync op
+                                // carries the LOCAL truth's own moment as its base (the
+                                // element's client-supplied updated_at — the LWW
+                                // contract's whole key, the same clock the server
+                                // compares). When the served row has already moved PAST
+                                // that moment, the server holds a newer truth: the queued
+                                // full-state op can never matter (the server's own LWW
+                                // would reject it) — the honest verdict is the one the
+                                // web's own long-offline flush suffers: the local edit
+                                // lost LWW. Apply the server row, drop the moot op, and
+                                // name it ChangedOnServer (the informational class — the
+                                // verdict is deterministic, nothing needs the user's
+                                // attention). Otherwise the generic skip arm below keeps
+                                // the LOCAL row: the drain ships it, the server's LWW
+                                // accepts it, the next pull re-serves the winner.
+                                if family == "canvas_element" && entry.base != nil && updated != "" && updated > *entry.base {
+                                        if err := upsertRowTx(ctx, tx, table, cols, pk, row); err != nil {
+                                                return nil, err
+                                        }
+                                        if _, derr := tx.ExecContext(ctx,
+                                                `DELETE FROM outbox WHERE entity LIKE ? AND entity_id = ?`, family+".%", id); derr != nil {
+                                                return nil, fmt.Errorf("store: delta apply: drop moot canvas op %s: %w", id, derr)
+                                        }
+                                        res.Upserted++
+                                        res.ChangedOnServer = append(res.ChangedOnServer, entityLabel(table, id))
+                                        continue
+                                }
                                 // §8.4: never overwrite a row with an unsynced outbox entry
                                 // without the conflict rules. A patch whose base is known and
                                 // whose server updated_at moved PAST the base rebases (apply

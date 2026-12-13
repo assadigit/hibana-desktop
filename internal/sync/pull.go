@@ -54,7 +54,12 @@ func newClientID() string { return uuid.NewString() }
 // scopes are DELTA-ONLY (M13: tasks + payments; M16: hurdles + backlog_docs;
 // no whole-table sets ride either) and honor the omission law — an absent
 // collection in a page means "no change", never "empty set".
-var SyncScopes = []string{"projects", "kanban", "todo", "notes", "ideas", "clients", "reports"}
+// M17 (the canvas round's desktop half): the eighth `canvas` scope arrives
+// APPENDED LAST-LAST-LAST — the same contract one more rung (every pre-M17
+// desktop's explicit seven-scope pulls and cursors stay valid verbatim).
+// Delta-only too (canvas_elements alone — user_id direct-scoped, both boards
+// riding the one table; no whole-table sets).
+var SyncScopes = []string{"projects", "kanban", "todo", "notes", "ideas", "clients", "reports", "canvas"}
 
 // overlapWindow is the spec §8.2.4 CLIENT-side 5-second overlap: the pull
 // sends since = watermark − 5s, so clock/commit skew between the server's

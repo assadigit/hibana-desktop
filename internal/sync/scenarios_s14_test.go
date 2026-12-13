@@ -857,7 +857,7 @@ func TestS14SyncScenarios(t *testing.T) {
 		}
 		t.Cleanup(func() { mirror.Close() })
 		var versions int
-		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`, []any{}, &versions); err != nil || versions != 10 {
+		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`, []any{}, &versions); err != nil || versions != 11 {
 			t.Fatalf("the v4 file must land at v10 (v6 + the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 — the recorded ladder-growth class): %d (err %v)", versions, err)
 		}
 

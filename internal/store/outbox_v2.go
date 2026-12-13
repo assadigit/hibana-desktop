@@ -310,6 +310,21 @@ func coalesceTx(ctx context.Context, tx *sql.Tx, op OutboxOp, family, verb strin
                         op.Entity, op.EntityID); err != nil {
                         return false, fmt.Errorf("store: coalesce %s collapse: %w", verb, err)
                 }
+
+        case "sync":
+                // M17 (the canvas round's document-table conflict model): a later
+                // canvas_element.sync of the SAME element restates everything the
+                // earlier one said — the payload is the element's FULL state and the
+                // server's own LWW compares the client-supplied updated_at, so an
+                // earlier queued full-state batch of the same element can never
+                // matter. The web's own queue.js rides the same law (one IndexedDB
+                // row per edit; the flush's newest-per-id dedupe on the server).
+                // Dead rows collapse too (a dead sync is superseded, not retried).
+                if _, err := tx.ExecContext(ctx,
+                        `DELETE FROM outbox WHERE entity = ? AND entity_id = ?`,
+                        op.Entity, op.EntityID); err != nil {
+                        return false, fmt.Errorf("store: coalesce sync collapse: %w", err)
+                }
         }
         return false, nil
 }

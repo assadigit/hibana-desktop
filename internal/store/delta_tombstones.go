@@ -60,6 +60,14 @@ var tombstoneTable = map[string]string{
 	// them (the recorded "Unmirrored entities (backlog_doc, …) are ignored"
 	// line closes here).
 	"hurdle": "hurdles", "backlog_doc": "backlog_docs",
+	// M17: the canvas family's tombstone — the 7-day sweep's seam (the
+	// source's M17 round: pre-read-gated, same-tx, deletedAt = the row's
+	// own updated_at). The apply walks the default arms: the local row's
+	// updated_at is its moment (a newer local edit survives — the
+	// resurrect semantic the web's own long-offline flush has); the
+	// sweep's tombstone deletes a stale live row and converges the
+	// missed-window desktop.
+	"canvas_element": "canvas_elements",
 }
 
 // tombstoneFamily maps the entity names to the outbox family that
@@ -79,6 +87,10 @@ var tombstoneFamily = map[string]string{
 	// write families are a future rung, and the delete-vs-edit seam will
 	// read these rows clean until then).
 	"hurdle": "hurdle", "backlog_doc": "backlog_doc",
+	// M17: the canvas family's outbox spelling — the Lane B sync arm's
+	// per-element ops (canvas_element.sync, the document-table conflict
+	// model's keep-local-until-drain seam).
+	"canvas_element": "canvas_element",
 }
 
 // softDeleteTables carry a deleted_at column (the trash-visible families).
@@ -476,6 +488,12 @@ func deleteMirroredEntityTx(ctx context.Context, tx *sql.Tx, entity, id string) 
 		// M16: the S04-era kind's APPLY arm — the family's table existed only
 		// since this round's v10, so the pre-M16 ignored line closes here.
 		stmts = []tombstoneStmt{{`DELETE FROM backlog_docs WHERE id = ?`, []any{id}}}
+	case "canvas_element":
+		// M17: the 7-day sweep's tombstone APPLY arm — the swept element's
+		// row goes (no children, no trash view; the soft delete itself is
+		// visible deleted=1 row state the delta serves, and the tombstone
+		// only ever rides the sweep's hard DELETE).
+		stmts = []tombstoneStmt{{`DELETE FROM canvas_elements WHERE id = ?`, []any{id}}}
 	default:
 		return nil
 	}

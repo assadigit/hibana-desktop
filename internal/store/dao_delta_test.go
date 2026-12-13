@@ -714,3 +714,189 @@ func TestApplyDeltaReportsTombstones(t *testing.T) {
                 }
         }
 }
+
+// TestApplyDeltaCanvasTombstones — the M17 flip (the canvas round's desktop
+// half): the 7-day sweep's canvas_element tombstone APPLIES against the v11
+// mirror. Four arms:
+//
+//	(1) THE FLIP: a sweep tombstone deletes a STALE LIVE row (the
+//	    missed-window desktop converges — the round's whole point);
+//	(2) the newer-local-wins: a local row newer than the tombstone's moment
+//	    survives (the resurrect semantic — the web's own long-offline flush);
+//	(3) the delete echo: a deleted=1 row at the tombstone's own moment stays
+//	    (the accepted invisible residue class, SYNC.md §4);
+//	(4) the dirty interplay: a queued canvas_element.sync op on a
+//	    newer-than-tombstone row survives with its op intact (the drain
+//	    ships it; the server resurrects).
+func TestApplyDeltaCanvasTombstones(t *testing.T) {
+	ctx := context.Background()
+	s := openDeltaTestStore(t)
+
+	// The fixture: three canvas elements, both boards — the stale live row,
+	// the newer local row, and the soft-deleted echo row.
+	seed := DeltaPage{Upserts: map[string][]map[string]any{
+		"projects": {projectRow("pc1", "2026-12-01T00:00:00.000Z")},
+		"canvas_elements": {
+			canvasElementRow("ce1", "", "stale live element", "2026-12-01T00:00:00.000Z"),
+			canvasElementRow("ce2", "", "newer local element", "2026-12-05T00:00:00.000Z"),
+			func() map[string]any {
+				row := canvasElementRow("ce3", "", "soft-deleted echo", "2026-12-01T00:00:00.000Z")
+				row["deleted"] = float64(1)
+				return row
+			}(),
+		},
+	}}
+	if _, err := s.ApplyDeltaPage(ctx, "canvas", "2026-12-05T00:00:00.000Z", seed, true); err != nil {
+		t.Fatalf("canvas seed: %v", err)
+	}
+	if n, _ := s.CountRows(ctx, "canvas_elements"); n != 3 {
+		t.Fatalf("canvas_elements seeded = %d, want 3", n)
+	}
+
+	// (1) THE FLIP: the sweep's tombstone (the soft-delete moment — the
+	// row's own updated_at) deletes the STALE LIVE row (ce1 holds
+	// 2026-12-01 < the tombstone's moment). Not scope-filtered: this page
+	// claims the kanban scope, the tombstone rides it anyway (SYNC.md §4).
+	kanbanPage := DeltaPage{Tombstones: []DeltaTombstone{
+		{Entity: "canvas_element", EntityID: "ce1", DeletedAt: "2026-12-03T00:00:00.000Z"},
+	}}
+	res, err := s.ApplyDeltaPage(ctx, "kanban", "2026-12-06T00:00:00.000Z", kanbanPage, true)
+	if err != nil {
+		t.Fatalf("canvas tombstone apply: %v", err)
+	}
+	if res.Deleted != 1 {
+		t.Fatalf("the canvas_element tombstone must APPLY (the M17 flip): %+v", res)
+	}
+
+	// (2) The newer-local-wins: the same sweep moment cannot delete a row
+	// the local user edited PAST it (2026-12-05 > 2026-12-03) — the queued
+	// flush would resurrect it server-side (the web's own semantic).
+	newerPage := DeltaPage{Tombstones: []DeltaTombstone{
+		{Entity: "canvas_element", EntityID: "ce2", DeletedAt: "2026-12-03T00:00:00.000Z"},
+	}}
+	if _, err := s.ApplyDeltaPage(ctx, "canvas", "2026-12-06T00:00:00.000Z", newerPage, true); err != nil {
+		t.Fatalf("newer-local apply: %v", err)
+	}
+	if n, _ := s.CountRows(ctx, "canvas_elements"); n != 2 {
+		t.Fatalf("the newer local element must survive its older tombstone: %d rows left", n)
+	}
+
+	// (3) The delete echo: ce3's soft-delete moment (2026-12-01, its
+	// updated_at) equals the tombstone's own moment — the row stays as the
+	// accepted invisible residue (it carries its own moment; the trash is
+	// visible state, never the void).
+	echoPage := DeltaPage{Tombstones: []DeltaTombstone{
+		{Entity: "canvas_element", EntityID: "ce3", DeletedAt: "2026-12-01T00:00:00.000Z"},
+	}}
+	res, err = s.ApplyDeltaPage(ctx, "canvas", "2026-12-07T00:00:00.000Z", echoPage, true)
+	if err != nil {
+		t.Fatalf("echo apply: %v", err)
+	}
+	if res.Deleted != 0 {
+		t.Fatalf("the delete echo must keep its own row (the residue class): %+v", res)
+	}
+
+	// (4) The dirty interplay: a queued canvas_element.sync op (the Lane B
+	// arm's shape — the payload the batch wraps) on a row newer than the
+	// tombstone survives WITH its op (the drain owns the resurrect).
+	if err := s.EnqueueCoalesced(ctx, OutboxOp{
+		Op: "POST", Entity: "canvas_element.sync", EntityID: "ce2",
+		Payload: `{"elements":[{"id":"ce2","type":"sticky","x":42,"y":20,"color":"#a5f3fc","content":"newer local element","z_index":0,"deleted":0,"locked":0,"board":"canvas","created_at":"2026-12-05T00:00:00.000Z","updated_at":"2026-12-05T00:00:00.000Z"}]}`,
+		BaseUpdatedAt: "2026-12-05T00:00:00.000Z",
+	}); err != nil {
+		t.Fatalf("enqueue the canvas sync op: %v", err)
+	}
+	dirtyPage := DeltaPage{Tombstones: []DeltaTombstone{
+		{Entity: "canvas_element", EntityID: "ce2", DeletedAt: "2026-12-03T00:00:00.000Z"},
+	}}
+	if _, err := s.ApplyDeltaPage(ctx, "canvas", "2026-12-08T00:00:00.000Z", dirtyPage, true); err != nil {
+		t.Fatalf("dirty interplay apply: %v", err)
+	}
+	if n, _ := s.CountRows(ctx, "canvas_elements"); n != 2 {
+		t.Fatalf("the dirty newer element must still survive: %d rows left", n)
+	}
+	ops, err := s.ListOutbox(ctx)
+	if err != nil || len(ops) != 1 {
+		t.Fatalf("the queued sync op must survive the older tombstone: %d ops (err %v)", len(ops), err)
+	}
+}
+
+// TestApplyDeltaCanvasConflictModel — the document-table conflict model's two
+// apply arms (RECON §49's recorded design, the LWW contract):
+//
+//	(1) the keep-local arm: a queued canvas_element.sync op whose base is
+//	    the served row's equal-or-newer moment keeps the LOCAL row (the
+//	    skip — the drain ships the local truth; the server's LWW accepts
+//	    it);
+//	(2) the LWW-verdict arm: a queued op whose base the served row moved
+//	    PAST converges to the server row (the local edit lost LWW — the
+//	    same verdict the web's own long-offline flush suffers), the moot
+//	    op DROPS in the same apply, and the row is named ChangedOnServer.
+func TestApplyDeltaCanvasConflictModel(t *testing.T) {
+	ctx := context.Background()
+	s := openDeltaTestStore(t)
+
+	seed := DeltaPage{Upserts: map[string][]map[string]any{
+		"projects": {projectRow("pc2", "2026-12-01T00:00:00.000Z")},
+		"canvas_elements": {
+			canvasElementRow("ck1", "", "kept local truth", "2026-12-05T00:00:00.000Z"),
+			canvasElementRow("ck2", "", "lost local truth", "2026-12-05T00:00:00.000Z"),
+		},
+	}}
+	if _, err := s.ApplyDeltaPage(ctx, "canvas", "2026-12-05T00:00:00.000Z", seed, true); err != nil {
+		t.Fatalf("conflict seed: %v", err)
+	}
+
+	// Two queued ops, both base 2026-12-05 (the local truths' own moments).
+	mustEnqueue := func(id string) {
+		t.Helper()
+		if err := s.EnqueueCoalesced(ctx, OutboxOp{
+			Op: "POST", Entity: "canvas_element.sync", EntityID: id,
+			Payload: `{"elements":[{"id":"` + id + `","type":"sticky","x":99,"y":20,"color":"#a5f3fc","content":"local edit","z_index":0,"deleted":0,"locked":0,"board":"canvas","created_at":"2026-12-05T00:00:00.000Z","updated_at":"2026-12-05T00:00:00.000Z"}]}`,
+			BaseUpdatedAt: "2026-12-05T00:00:00.000Z",
+		}); err != nil {
+			t.Fatalf("enqueue %s: %v", id, err)
+		}
+	}
+	mustEnqueue("ck1")
+	mustEnqueue("ck2")
+
+	// ck1's server row moved to 12-04 (OLDER than the local 12-05 truth):
+	// the keep-local arm — SkippedDirty, the op stays queued.
+	older := DeltaPage{Upserts: map[string][]map[string]any{
+		"canvas_elements": {
+			canvasElementRow("ck1", "", "server older edit", "2026-12-04T00:00:00.000Z"),
+		},
+	}}
+	res, err := s.ApplyDeltaPage(ctx, "canvas", "2026-12-06T00:00:00.000Z", older, true)
+	if err != nil {
+		t.Fatalf("older apply: %v", err)
+	}
+	if res.SkippedDirty != 1 || res.Upserted != 0 {
+		t.Fatalf("an older served row must keep the local truth: %+v", res)
+	}
+
+	// ck2's server row moved to 12-07 (NEWER than the local base): the
+	// LWW-verdict arm — the server row applies, the moot op drops, the row
+	// is named ChangedOnServer.
+	newer := DeltaPage{Upserts: map[string][]map[string]any{
+		"canvas_elements": {
+			canvasElementRow("ck2", "", "server newer edit", "2026-12-07T00:00:00.000Z"),
+		},
+	}}
+	res, err = s.ApplyDeltaPage(ctx, "canvas", "2026-12-07T00:00:00.000Z", newer, true)
+	if err != nil {
+		t.Fatalf("newer apply: %v", err)
+	}
+	if res.Upserted != 1 || res.SkippedDirty != 0 || len(res.ChangedOnServer) != 1 {
+		t.Fatalf("a newer served row must converge the mirror + drop the moot op: %+v", res)
+	}
+	var content string
+	if err := s.db.QueryRowContext(ctx, `SELECT content FROM canvas_elements WHERE id = 'ck2'`).Scan(&content); err != nil || content != "server newer edit" {
+		t.Fatalf("the LWW loser must hold the server's newer truth: %q (err %v)", content, err)
+	}
+	ops, err := s.ListOutbox(ctx)
+	if err != nil || len(ops) != 1 || ops[0].EntityID != "ck1" {
+		t.Fatalf("the moot op must drop with its verdict: %d ops (err %v)", len(ops), err)
+	}
+}

@@ -74,6 +74,18 @@ type migration struct {
 //	     (schema_v10.go's reportsMirrorSchemaV10). Additive only: two
 //	     fresh tables + two local idx_mirror_* project indexes; a warm
 //	     v9 mirror upgrades in place and keeps every row.
+//	v11 — M17 (the canvas/whiteboard round, the desktop half): the canvas
+//	     family's mirror table — canvas_elements, the `canvas` scope's
+//	     ONE delta collection (the server half went live in the source's
+//	     v0.4.1.74: the eighth scope + the 7-day sweep's S04-class
+//	     tombstone seam — CODE-ONLY, no migration; the family was BORN
+//	     STAMPED, 0005's own updated_at is the LWW key). The served
+//	     allow-list is the contract — 19 columns, the 8-type CHECK and
+//	     defaults from 0005 + the squig ALTERs verbatim, user_id KEPT
+//	     (the direct-scoping quick_notes precedent), FK dropped
+//	     (schema_v11.go's canvasMirrorSchemaV11). Additive only: one
+//	     fresh table + one local idx_mirror_* board index; a warm v10
+//	     mirror upgrades in place and keeps every row.
 var migrations = []migration{
 	{version: 1, sql: mirrorSchemaV1},
 	{version: 2, sql: localSchemaV2},
@@ -85,6 +97,7 @@ var migrations = []migration{
 	{version: 8, sql: projectsFtsSchemaV8},
 	{version: 9, sql: clientsMirrorSchemaV9},
 	{version: 10, sql: reportsMirrorSchemaV10},
+	{version: 11, sql: canvasMirrorSchemaV11},
 }
 
 // migrationsTableDDL is the local bookkeeping table (see migrations above).
