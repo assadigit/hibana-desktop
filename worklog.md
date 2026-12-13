@@ -1,3 +1,59 @@
+# Worklog M15 — THE CLIENTS WRITE FAMILIES (v0.1.92 rides the merge law)
+
+Session M15 (2026-12-13) — decision 138's ladder's recorded follow-up
+(decision 151a's shape + decision 150c's PINNED vocabulary; RECON §47 is
+this round's own record). NO re-pin (the island stays @ ec1df37d — the
+writes consume the M12 contract as-is), NO web byte, NO migration, NO new
+sync scope.
+
+## What was built
+
+1. THE §16A-A HEALTH CHECK (never skipped): the Go SDK go1.27.5
+   re-provisioned + `go build std` (the truncated-SDK trap), bun 1.3.14,
+   the Playwright browsers v1248 (the source lockfile's playwright 1.64.0
+   build-match); the verified state's cheap facts re-verified (the release
+   v0.1.91's assets + digests; the island 102 @ the pin; the healthchecks
+   — the uptime check's sticky-down with the direct prod probe GREEN, the
+   12h+6h window confirmed in the raw record; never pinged manually).
+2. THE CONTRACT CAPTURE (reality first — the M15 brief's own law): the
+   five routes + the page's htmx arms driven against the LIVE localnode
+   (the pin's bytes) through the real page AND the raw API; the honest
+   find recorded (RECON §47.2): the task-toggle + reminders-toggle arms
+   400 on the wire (zod NUMBER literals vs htmx's form STRINGS); the
+   payment toggle + both composers parse; the htmx arms answer 200 +
+   HX-Redirect /api/clients and htmx navigates the page to the JSON arm;
+   the server's creates have NO replay (a duplicate id answers the wire's
+   500).
+3. THE WRITE FAMILIES (`7ef0c56`): write_clients.go (the store cores —
+   the module.ts:110-253 port) + clients_write.go (the Lane B handlers —
+   the jsonBody port with both encodings) + the pathFor rows + the Lookup
+   wiring; the coalescing verbs, the idempotent-create contract, the
+   payments' 0006 clock, the delete-vs-edit seam, the pinned 'task'/
+   'payment' spellings, the side-stamps, the reminders toggle as a
+   project.patch family write, the HX-Redirect contract.
+4. THE PARITY FLIP: the seven write rows ONLINE→OFFLINE + row 22's
+   non-GET note amended (decision 148's class); the counts OFFLINE
+   129→136 · ONLINE 88→81. The M14 battery's Lane C proof arm amended the
+   same way.
+5. THE BATTERY + THE PROBE: TestM15DifferentialClientWrites (the parity
+   matrix + the outbox inspection + the drain/convergence + the seam +
+   the cold decline) + probe-clients.mjs extended (the offline write arms
+   + the reconnect convergence; the same m14 harness).
+
+## The teeth (all green this session, all run here)
+
+TestM15DifferentialClientWrites + the amended TestM14DifferentialClients
+(both vs the REAL localnode at SYNC_REF) + the extended
+TestM14ClientsProbe (22/22 — the offline write arms + the convergence) +
+the S10 probe ×2 (74/74 both, 0 SKIP) + the S18 airplane E2E (122.9s) +
+go test -race ./... 16/16 + vet linux + GOOS=windows + gofmt = the 34
+legacy files exactly + the island gate --check OK (102 @ ec1df37d) + the
+secrets scan PASS.
+
+## Status: DONE in code + batteries (the release v0.1.92 rides the merge
+law at the observed-green gate). The ladder's next rung: reports/hurdles
+(decision 138's recorded order). credentials used, not stored.
+
 ## The M14 tail — the v0.1.91 release CONFIRMED (2026-12-13)
 
 The release record: the merge law fired at the observed-green gate (the

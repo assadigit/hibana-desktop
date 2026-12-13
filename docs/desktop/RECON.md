@@ -4178,3 +4178,148 @@ delete-vs-edit seam ride their own session); the notifications PAGE stays
 a gateway surface (decision 133's own record — only its fragment arm owns);
 the owner's data untouched (the scenario rows are the harness's throwaway
 worlds inside the localnode's temp SQLite).
+
+
+## §47. The M15 clients write families round facts (the Tier-3 clients round part 4 — decision 151a's shape + decision 150c's PINNED vocabulary)
+
+### 47.1 THE ROUND'S SHAPE (one desktop session, zero web bytes, no re-pin)
+
+Decision 138's ladder's recorded follow-up (decision 151a): the outbox
+arms for the clients family's write routes — POST /api/projects/:projectId/
+tasks + PATCH/DELETE /api/tasks/:id + POST /api/projects/:projectId/payments
++ PATCH/DELETE /api/payments/:id + POST /api/projects/:projectId/reminders
+(module.ts:110-253 @ the pin ec1df37d) — under the S16/S17 write-path law.
+NO re-pin (the island stays @ ec1df37d/v0.4.1.72 — the writes consume the
+M12 contract as-is), NO new sync scope (the six-scope pull stands), NO
+migration (the mirror v9 is live), NO server byte. The session's FIRST act
+after the read list was the §16A-A health check (the Go SDK go1.27.5
+re-provisioned + `go build std` — the truncated-SDK trap; bun 1.3.14; the
+Playwright browsers v1248 = the source lockfile's playwright 1.64.0
+build-match), then the verified state's cheap facts re-verified (all
+confirmed: full-port @ f9cf1dc, the release v0.1.91's assets + digests, the
+island 102 @ the pin, the healthchecks — "Hibana uptime" sticky-down with
+the direct prod probe GREEN, the 12h+6h window confirmed in the raw record).
+
+### 47.2 THE CONTRACT CAPTURE (the design input — reality first)
+
+The M15 brief's watch-outs were re-verified against the LIVE wire before
+any code was written (the prompt's own law: reality wins). The capture
+(the real localnode = the pin's bytes, driven through the real page AND
+the raw API):
+
+- the htmx arms send FORM-ENCODED bodies (htmx's default encoding —
+  `done=1`, `status=paid`, `enabled=1`, `title=…`, `label=…&amount=…`),
+  and the server's jsonBody (http.ts:77) parses BOTH encodings —
+  application/json → JSON, anything else → the form body as STRINGS;
+- the VALID htmx writes answer 200 + HX-Redirect: /api/clients + an empty
+  text/html body — htmx's HX-Redirect handler does location.href (a full
+  navigation), so the page lands on /api/clients's JSON ARM (the user sees
+  the rows view) — the web's own contract, kept byte-for-byte by the local
+  arm (watch-out (f): "the page's htmx re-fetches the body on the
+  redirect" — the landing IS the JSON arm's answer);
+- THE FIND (the round's honest discovery, captured live): the page's
+  task-toggle and reminders-toggle arms honestly 400 on the wire —
+  `{"error":"invalid_input"}` — because taskPatchSchema's done and the
+  reminders' enabled are zod NUMBER literals (z.union([z.literal(0),
+  z.literal(1)])) while htmx's form encoding delivers STRINGS ('1'); the
+  payment toggle (status — a string enum) and both composers (title a
+  string; amount z.coerce.number()) parse and land. The fix is WEB-FIRST
+  (a one-line hibana-source round under the shared-feature law); M15
+  reproduces the web's answers byte-for-byte (the differential battery
+  pins the 400s as the parity arms — never a local 'fix' that would
+  diverge the two apps);
+- the JSON arms: the creates answer 201 {ok:true,id} (the htmx arm 200);
+  the server's tasks/payments creates have NO idempotent replay arm — a
+  duplicate client-supplied id fails the INSERT and the wire answers 500
+  internal_error (captured live); the local core answers the same 500 for
+  the same request (byte-parity);
+- the DELETE routes' {ok:true} contract holds for a missing row; the task
+  PATCH's done arm and the payment PATCH's status arm stamp the PROJECT
+  row's updated_at (module.ts:145/207 — the side-stamps); the creates and
+  the DELETEs stamp no project; the payments' create leaves paid_at NULL
+  (even for status='paid') and created_at to the 0006 SQL default;
+- the reminders route's pre-read carries NO deleted_at filter (a trashed
+  project's toggle lands, the server's own shape) — the local core matches
+  the route verbatim.
+
+### 47.3 THE OUTBOX ARMS (the pinned spellings + the write-path law)
+
+write_clients.go (the store cores) + clients_write.go (the Lane B
+handlers) + the pathFor rows:
+
+- THE SPELLINGS: task.create/patch/delete + payment.create/patch/delete —
+  exactly the names deltaTableFamily + tombstoneFamily reserved in M13
+  (decision 150c); the dirty seam and the delete-vs-edit seam read the
+  queued ops through those names — any other spelling would wedge them;
+- THE COALESCING VERBS (§8.3, verbatim): consecutive task patches merge
+  later-field-wins (the battery's three-patch proof → ONE op carrying the
+  LAST title + the done); create→edit→delete of a never-synced item cancels
+  out (the battery's moot proof — nothing ships, the server never saw the
+  row);
+- THE IDEMPOTENT-CREATE CONTRACT: the client-supplied id rides the payload
+  (the v2 enqueue contract's belt — the payload carries the id;
+  the create ops also carry project_id for pathFor's parent lookup — zod
+  strips the unknown key, the devtask precedent);
+- THE PAYMENTS' 0006 CLOCK: the local INSERT omits created_at (the
+  mirror's own 0006-verbatim DDL default stamps the INTERIM row) and the
+  payload carries NONE — the server's SQL default stamps the real row; the
+  drain+pull lands the server's own moment over the interim one (the
+  battery's clock proof: the mirror's served created_at == the server's,
+  ≠ the interim local stamp);
+- THE DELETE-VS-EDIT SEAM: the tombstone APPLY (live since M13's flip)
+  renders the conflict for a queued patch on a server-deleted row (the
+  row KEPT for Restore-as-new carrying the LOCAL edit, the moot ops
+  swept), and the drain's 404 arm drops the op for the already-gone row —
+  never a wedge;
+- THE REMINDERS TOGGLE: a PROJECTS-family write — the core updates
+  reminders_enabled + updated_at and the op rides the EXISTING project.patch
+  family (payload {reminders_enabled}; the drain ships PATCH
+  /api/projects/:id — updateProjectSchema accepts the key, verified live);
+  NEVER a new op kind (watch-out (e));
+- THE RESPONSE ARMS: the htmx arm (HX-Request) answers 200 + HX-Redirect:
+  /api/clients + an empty text/html body; the JSON arm answers the
+  server's own shapes (201 {ok:true,id} / 200 {ok:true}); the parse is the
+  jsonBody port (both encodings, the form values as STRINGS — the honest
+  400s reproduce themselves).
+
+### 47.4 THE BATTERIES (the session's own runs, all green here)
+
+TestM15DifferentialClientWrites — the S16-shape differential write battery
+against the REAL server at SYNC_REF: (A) the response-parity matrix (the
+same request shape, live vs local — status + body + the HX-Redirect
+header + the content type; both encodings, both arms, the honest 400s as
+parity arms); (B) the outbox inspection (the spellings, the create ops'
+payload laws, the coalescing merge, the moot cancel-out); (C) the drain +
+the convergence (the server state read back through the real API — the
+rows land with the SERVER's stamps; PullAll lands the server's own
+moments — the payments' created_at proof); (D) the delete-vs-edit seam
+(the conflict rendered + the moot ops swept + the row kept carrying the
+local edit + the drain ships nothing for it); (E) the cold-mirror decline
+(all seven shapes, both arms). The M14 battery's Lane C proof arm
+AMENDED (decision 148's class — the flip's reason line: the router-owned
+create now answers from the local family, the drain reconciles before
+the compares). probe-clients.mjs EXTENDED with the M15 arms (the same
+harness): the payment toggle + both composers OFFLINE (the local arm
+answers; the page lands on the local JSON arm — the web's own contract;
+the fragment re-renders the MIRROR's truth — the paid badge class); the
+task + reminders toggles' honest 400s (the page stays, the outbox does
+not grow); the outbox carries the queued writes; the reconnect
+convergence (SyncNow drains the queue to zero — uploaded 4; the server
+state read back through the REAL localnode API carries every offline
+write; the page re-renders the same truth); ZERO page errors. THE
+STANDING TEETH: the S10 probe ×2 ALL GREEN (74/74 both, 0 SKIP), the S18
+airplane E2E green (122.9s), go test -race ./... 16/16, vet linux +
+GOOS=windows, gofmt = the 34 legacy files exactly, the island gate --check
+OK (102 files @ ec1df37d), the secrets scan PASS.
+
+### 47.5 WHAT THE ROUND DID NOT CHANGE
+
+NO web byte (the shared-feature law's web-first flow never triggered —
+the writes consume the M12 contract as-is; the honest 400s are the WEB's
+own shapes, recorded for a future web-first round); NO re-pin (the island
+@ ec1df37d; the byte-delta of this round is ZERO island bytes — the page
+and its transport were already embedded at M14); NO new sync scope, NO
+migration; NO new op KIND (the reminders op rides project.patch); the
+notifications page stays a gateway surface; the owner's data untouched
+(the scenario rows are the harness's throwaway worlds inside the
+localnode's temp SQLite).
