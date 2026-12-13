@@ -44,6 +44,11 @@ import (
 	hibanasync "hibana/desktop/internal/sync"
 )
 
+// m11BackLink is the desktop-owned Kanban back link (dashboard_fragment.go's
+// pageH1 head — the aa2d9f3 embed's first-node law; every authed fragment
+// response carries it, the web's own fragment never does).
+const m11BackLink = `<a class="btn ghost small" id="dsh-back-board" hx-preserve="true" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`
+
 // m11Boot boots the battery's shared stack: the localnode + the client +
 // the production-populated mirror + the router. Returns the localnode state
 // (Base/User/Password) with the pieces.
@@ -237,14 +242,25 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 		t.Fatalf("PullAll after seed: %v", errs)
 	}
 
-	// (1) the dashboard fragment.
+	// (1) the dashboard fragment. M14's follow-up fix (the latent aa2d9f3
+	// red closed): the embed round landed the DESKTOP-OWNED Kanban back
+	// link as EVERY authed fragment response's first node (the h1's own
+	// law — the main's innerHTML swap must never eat it) without
+	// re-pinning this battery's raw compare. The honest pin: the prefix's
+	// presence + byte-exactness, then the web-visible fragment compared
+	// byte-exact after the strip (the same assertion strength — the
+	// desktop prefix was never the web's own byte).
 	st1, live1 := m11LiveFragment(t, client, base, "/api/dashboard")
 	st2, local1 := m11LocalFragment(t, rt, http.MethodGet, "/api/dashboard")
 	if st1 != st2 {
 		t.Errorf("dashboard fragment status: live %d local %d", st1, st2)
 	}
-	m11Dump("dashboard", live1, local1)
-	m11Diff(t, "GET /api/dashboard", live1, local1)
+	if !strings.HasPrefix(local1, m11BackLink) {
+		t.Errorf("the local fragment must open with the desktop-owned back link: %q", local1[:min(120, len(local1))])
+	} else {
+		m11Dump("dashboard", live1, local1)
+		m11Diff(t, "GET /api/dashboard", live1, local1[len(m11BackLink):])
+	}
 
 	// (2) the #notebook widget GET (the flagged arm).
 	st3, live2 := m11LiveFragment(t, client, base, "/api/notes?dashboard=1")

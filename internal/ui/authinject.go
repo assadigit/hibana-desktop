@@ -279,6 +279,17 @@ func (a *API) ProjectsMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/projects.html")
 }
 
+// ClientsMiddleware serves the M14-embedded CLIENTS document (clients.html
+// — the client-work home; the htmx fragment arm over GET /api/clients +
+// the page's own quick-add dialog riding the owned S17/S24 families, the
+// reads owned at Lane B earlier this round — decision 138's rung 3) with
+// the same live-auth + Wails-runtime injections. The router's Lane A
+// dispatch points the web's own /clients.html route and the desktop's
+// /clients alias at this lane.
+func (a *API) ClientsMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/clients.html")
+}
+
 func (a *API) indexMiddleware(next http.Handler, injectWailsRuntime bool, docPaths ...string) http.Handler {
 	docs := make(map[string]struct{}, len(docPaths))
 	for _, p := range docPaths {

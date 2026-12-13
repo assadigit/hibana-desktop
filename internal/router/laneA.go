@@ -96,6 +96,14 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// fragment family is owned at Lane B (M9b-2, the honest degraded
 	// embed — decision 137's session-gate answer).
 	projects := bridge.ProjectsMiddleware(media)
+	// THE M14 CLIENTS LANE (the Tier-3 clients round, part 3 — decision
+	// 138's rung 3): the client-work home joins the island. The web's
+	// own /clients.html route + the desktop's extensionless /clients
+	// twin (the M6 pattern) both serve the one doc; the page's own
+	// transport is htmx (#client-body's hx-get — the S24 sparks keep
+	// shape) and the fragment family over GET /api/clients is owned at
+	// Lane B this round.
+	clients := bridge.ClientsMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
 			r.URL.Path = "/"
@@ -163,6 +171,14 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 		if p := r.URL.Path; p == "/projects" || p == "/projects.html" {
 			r.URL.Path = "/projects.html"
 			projects.ServeHTTP(w, r)
+			return
+		}
+		// THE M14 CLIENTS LANE: the client-work home's own routes (the
+		// #task-<id> deep-link rides through untouched — the rail's
+		// Coming-up rows + the calendar's task rows land here).
+		if p := r.URL.Path; p == "/clients" || p == "/clients.html" {
+			r.URL.Path = "/clients.html"
+			clients.ServeHTTP(w, r)
 			return
 		}
 		root.ServeHTTP(w, r)

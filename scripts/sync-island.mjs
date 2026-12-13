@@ -511,6 +511,7 @@ const JS_FILES = [
   'js/resume.js',          // v15 — the dashboard's own "continue where you left off" strip (GET /api/dashboard/resume-seed — owned since M7's read model). Stripped from sparks (a dashboard surface); KEPT on its own page this round.
   'js/ai-autopolish.js',   // v1 — the quick-note composer's polish pass (POST /api/ai/text rides Lane C online — the honest failure offline; PATCH /api/notes/:id rides the owned S22 family; the htmx.ajax note reload rides the owned arms).
   'js/projects-page.js',   // v8 — the /projects.html page controller (the five views' state, the saved-filter chips, the context menus: edit dialog [GET/PATCH /api/projects/:id — the owned S17 arms], soft-delete + the Undo toast [the owned arms], the drag reorder [POST /api/projects/reorder — Lane C until the clients round, the row's own record], the drag status move [the owned patch]).
+  'js/clients-page.js',    // v4 — the /clients.html page controller (M14, the Tier-3 clients round's rung 3: the client quick-add dialog [POST /api/projects type=client — the owned S17 family], the debounced duplicate-check [the owned S24 read], the #task-<id> deep-link consumption over the htmx-swapped checklist, the rail refresh). NATIVE fetch through the router — ZERO seam patches, the S17b law.
   'vendor/alpine.min.js',  // 3.x (the pin's own bytes, verbatim) — projects.html's filters form carries the ONE x-data surface in the family (x-init fetch('/api/tags') → the owned S16 tags read); every other island page strips alpine (zero x-data).
 ]
 
@@ -3491,6 +3492,97 @@ function generateProjectsHtml(html) {
     const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
     lines.splice(insertAt, 0, insert)
     log.push('inserted: [projects] ' + op.name)
+  }
+  return { html: lines.join('\n'), log }
+}
+
+// ---- clients.html (the client-work home — M14, the Tier-3 clients round
+// part 3) -----------------------------------------------
+// M14 (decision 138's rung 3, the M6/M7 embed shape): the client-work page
+// joins the island at the SAME pin (no re-pin — the page was already on
+// the web as-is). The strip/insert discipline is the M6 shared shape (the
+// 19 shared sheets → the ONE bundle link; the web shell scripts out; htmx
+// KEPT — the page's own transport, the S24 keep: #client-body's hx-get +
+// the fragment's own hx- arms) + the page's own controller verbatim.
+const CLIENTS_STRIP_LINES = m6StripOps('clients', [])
+const CLIENTS_STRIP_BLOCKS = []
+const CLIENTS_INSERTS = [
+  {
+    name: 'insert the /icon.svg favicon link after the viewport meta (clients page)',
+    anchor: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    insert: '  <link rel="icon" type="image/svg+xml" href="/icon.svg">',
+    position: 'after',
+  },
+  {
+    name: 'insert the /css/board-bundle.css link before the manrope font sheet (clients page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+    position: 'before',
+  },
+  {
+    name: 'insert /css/desktop-login.css after the manrope font sheet (clients page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    position: 'after',
+  },
+  {
+    // The same anchor law as every kept-htmx page: the head's first KEPT
+    // script is htmx itself, the desktop chain anchors BEFORE it.
+    name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before htmx (clients page)',
+    anchor: '<script src="/vendor/htmx.min.js" defer></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
+    position: 'before',
+  },
+  {
+    name: 'insert the login gate markup after <body> (clients page)',
+    anchor: '<body>',
+    insert: '__CLIENTS_GATE__',
+    position: 'after',
+  },
+  {
+    name: 'insert the Kanban back link at the main\'s head (clients page)',
+    anchor: '<main class="shell" id="main" tabindex="-1">',
+    insert: `    <!-- M14: the desktop-owned back affordance — the page's own rail
+         is the web chrome's; the board is the app's home surface. -->
+    <a class="btn ghost small" id="cli-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
+    position: 'after',
+  },
+]
+const CLIENTS_LOGIN_GATE = SADHANA_LOGIN_GATE
+
+function generateClientsHtml(html) {
+  const lines = html.split('\n')
+  const log = []
+  for (const op of CLIENTS_STRIP_LINES) {
+    const hits = lines.filter((l) => l.trim() === op.line.trim())
+    if (hits.length !== 1) {
+      fail('CLIENTS HTML op "' + op.name + '" (' + op.cite + ') matched ' + hits.length +
+        ' lines (expected exactly 1) at ref ' + PIN_REF + ' — clients.html drifted; re-record the op in sync-island.mjs (guide §3.3.4).')
+    }
+    const idx = lines.findIndex((l) => l.trim() === op.line.trim())
+    lines.splice(idx, 1)
+    log.push('stripped : [clients] ' + op.name)
+  }
+  for (const op of CLIENTS_STRIP_BLOCKS) {
+    const n = lines.join('\n').split(op.find).length - 1
+    if (n !== 1) {
+      fail('CLIENTS HTML op "' + op.name + '" matched ' + n + ' times (expected exactly 1) at ref ' + PIN_REF + '.')
+    }
+    const joined = lines.join('\n').replace(op.find, '')
+    lines.length = 0
+    lines.push(...joined.split('\n'))
+    log.push('stripped : [clients] ' + op.name)
+  }
+  for (const op of CLIENTS_INSERTS) {
+    const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
+    if (hits.length !== 1) {
+      fail('CLIENTS HTML op "' + op.name + '": anchor found ' + hits.length +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — clients.html drifted; re-record the anchor in sync-island.mjs.')
+    }
+    const insert = op.insert === '__CLIENTS_GATE__' ? CLIENTS_LOGIN_GATE : op.insert
+    const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
+    lines.splice(insertAt, 0, insert)
+    log.push('inserted: [clients] ' + op.name)
   }
   return { html: lines.join('\n'), log }
 }
@@ -11471,6 +11563,113 @@ function verifyDist(outDir, fileMap, src) {
   // a task to another state 5. when syncing complete. also in modal i want
   // syncing animation with icons and animation"): the sound engine must
   // exist as a generated file carrying the five cues + the seam observer
+  // (2w) THE M14 CLIENTS EMBED (the Tier-3 clients round part 3 — decision
+  // 138's rung 3): the client-work home joins the island. The S24
+  // kept-htmx shape (the page's OWN transport: #client-body's hx-get + the
+  // fragment's own hx- arms), the page's own controller verbatim (native
+  // fetch through the router — the S17b law), and the Lane B read family
+  // owned earlier this round.
+  {
+    const cliHtml = fileMap['clients.html'] || ''
+    if (!cliHtml) {
+      problems.push('clients.html: missing from dist (the M14 clients embed)')
+    } else {
+      // (a) NO stripped chrome remains: the web shell scripts + the 19
+      // individual shared-sheet links. htmx is NOT banned (the page's own
+      // transport).
+      const cliBanned = [
+        '/vendor/idiomorph-ext.min.js', '/vendor/alpine.min.js',
+        '/js/boot.js', '/js/hib-init.js', '/js/mobile-nav.js',
+        '/js/install-prompt.js',
+        '/css/variables.css', '/css/base.css', '/css/layout.css', '/css/dashboard.css',
+        '/css/dashboard-todo.css', '/css/components.css', '/css/canvas.css',
+        '/css/quicknotes.css', '/css/to-do-list.css', '/css/polish-ui.css',
+        '/css/calendar.css', '/css/notifications.css', '/css/polish-batch.css',
+        '/css/project-header.css', '/css/devboard.css', '/css/misc.css',
+        '/css/themes.css', '/css/claude-dark-theme.css', '/css/rtl.css',
+      ]
+      for (const b of cliBanned) {
+        if (cliHtml.includes(b)) problems.push('clients.html: still references stripped chrome: "' + b + '"')
+      }
+      // (b) THE KEPT MARKS: the htmx keep + the page's own transport
+      // surface (#client-body's hx-get) + the page's own controller + the
+      // restored chrome chain + the i18n duo + the desktop-owned inserts.
+      const cliKept = [
+        '<html lang="en">',
+        'id="hibana-page-loader"',
+        '<script src="/vendor/htmx.min.js" defer></script>',
+        '<script src="/js/queue.js?v=3" defer></script>',
+        '<script src="/js/app.js?v=222" defer></script>',
+        '<script src="/js/touch-drag.js?v=2" defer></script>',
+        '<script src="/js/nav.js?v=45" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
+        '<script src="/js/zen-mode.js?v=1" defer></script>',
+        '<script src="/js/micro-interactions.js?v=1" defer></script>',
+        '<script src="/js/go-to.js?v=4" defer></script>',
+        '<script src="/js/i18n-en.js?v=119" defer></script>',
+        '<script src="/js/i18n.js?v=172" defer></script>',
+        '<script src="/js/clients-page.js?v=4" defer></script>',
+        'id="client-body"', 'hx-get="/api/clients"', 'hx-trigger="load"', 'hx-swap="innerHTML"',
+        'class="shell"', 'id="main"', 'data-clientquickadd',
+        'data-i18n="pages.clients"',
+        '<div data-nav></div>',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+        '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+        'rel="icon" type="image/svg+xml" href="/icon.svg"',
+        'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
+        'class="theme-floater"',
+        'id="cli-back-board"', 'href="/kanban"', 'data-i18n="nav.kanban"',
+      ]
+      for (const k of cliKept) {
+        if (!cliHtml.includes(k)) problems.push('clients.html: the M14 embed is missing "' + k + '"')
+      }
+      // (c) the desktop-owned blocking chain order: theme → shim → audio
+      // → wake → login → nav BEFORE htmx; the restored chrome after it.
+      const cThemeIdx = cliHtml.indexOf('/js/desktop-theme.js')
+      const cShimIdx = cliHtml.indexOf('/js/desktop-shim.js')
+      const cAudioIdx = cliHtml.indexOf('/js/desktop-audio.js')
+      const cWakeIdx = cliHtml.indexOf('/js/desktop-wake.js')
+      const cLoginIdx = cliHtml.indexOf('/js/desktop-login.js')
+      const cNavIdx = cliHtml.indexOf('/js/desktop-nav.js')
+      const cFirstKeptIdx = cliHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
+      const cQueueIdx = cliHtml.indexOf('/js/queue.js?v=3')
+      const cAppIdx = cliHtml.indexOf('/js/app.js?v=222')
+      if (!(cThemeIdx !== -1 && cShimIdx !== -1 && cAudioIdx !== -1 && cWakeIdx !== -1 && cLoginIdx !== -1 && cNavIdx !== -1 && cFirstKeptIdx !== -1 && cQueueIdx !== -1 && cAppIdx !== -1 &&
+          cThemeIdx < cShimIdx && cShimIdx < cAudioIdx && cAudioIdx < cWakeIdx && cWakeIdx < cLoginIdx && cLoginIdx < cNavIdx && cNavIdx < cFirstKeptIdx && cFirstKeptIdx < cQueueIdx && cQueueIdx < cAppIdx)) {
+        problems.push('clients.html: the desktop chain order broken (got indices ' + cThemeIdx + '/' + cShimIdx + '/' + cAudioIdx + '/' + cWakeIdx + '/' + cLoginIdx + '/' + cNavIdx + '/' + cFirstKeptIdx + '/' + cQueueIdx + '/' + cAppIdx + ')')
+      }
+      // (d) THE CSS CASCADE SHAPE: the bundle before manrope; the login
+      // css after it.
+      const cBundleIdx = cliHtml.indexOf('/css/board-bundle.css?v=4')
+      const cManropeIdx = cliHtml.indexOf('/vendor/manrope/font-face.css')
+      const cLoginCssIdx = cliHtml.indexOf('/css/desktop-login.css?v=3')
+      if (!(cBundleIdx !== -1 && cManropeIdx !== -1 && cLoginCssIdx !== -1 &&
+          cBundleIdx < cManropeIdx && cManropeIdx < cLoginCssIdx)) {
+        problems.push('clients.html: the CSS cascade shape broken (got indices ' + cBundleIdx + '/' + cManropeIdx + '/' + cLoginCssIdx + ')')
+      }
+      // (e) THE ASSET DRIFT GATE: every local href/src resolves under dist
+      // (the exempted route hrefs: /kanban — a Lane A doc-lane route).
+      const refReC = /(?:href|src)="([^"]+)"/g
+      let mC
+      while ((mC = refReC.exec(cliHtml)) !== null) {
+        const ref = mC[1]
+        if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:') || ref.startsWith('#')) continue
+        const clean = ref.replace(/[?#].*$/, '')
+        if (clean === '' || clean === '/') continue
+        if (clean === '/kanban') continue
+        if (!fs.existsSync(path.join(outDir, clean))) problems.push('clients.html references missing dist file: ' + clean)
+      }
+      // (f) the page's own controller is parseable + seam-free (native
+      // fetch through the router) + the quick-add's create rides the
+      // owned S17 family + the dup-check the owned S24 read.
+      const cliJs = readDistText(outDir, 'js/clients-page.js')
+      if (!cliJs.includes('/api/projects/duplicate-check')) problems.push('js/clients-page.js: the duplicate-check read literal missing (the owned S24 read)')
+      if (!cliJs.includes("'/api/projects'")) problems.push('js/clients-page.js: the client-project create must ride POST /api/projects (the owned S17 family)')
+      if (!cliJs.includes('data-clientquickadd')) problems.push('js/clients-page.js: the quick-add delegation marker missing')
+      if (!cliJs.includes('#task-')) problems.push('js/clients-page.js: the #task- deep-link consumption missing (the rail Coming-up + the calendar rows land here)')
+    }
+  }
+
   // (the hibanaFetch wrapper with the devtasks classifier), the sync modal
   // must carry the HERO (the living emblem: the id pair + the orbit/ring/
   // packets anatomy + the five morphing glyphs) and its controller must
@@ -12100,6 +12299,15 @@ function main() {
   const projectsAdapted = generateProjectsHtml(projectsHtmlRaw.toString('utf8'))
   fileMap['projects.html'] = projectsAdapted.html
 
+  // M14 (the Tier-3 clients round, part 3): the CLIENT-WORK home joins the
+  // island — the SAME pin ec1df37d (no re-pin; the page was already on the
+  // web as-is). The Lane B read family (GET /api/clients's JSON + fragment
+  // arms) landed earlier this round; the three consumers (decisions
+  // 133/135/136) ride the same mirror.
+  const clientsHtmlRaw = gitShow(src, PIN_REF, 'clients.html')
+  const clientsAdapted = generateClientsHtml(clientsHtmlRaw.toString('utf8'))
+  fileMap['clients.html'] = clientsAdapted.html
+
   // The seam patches (guide §4.1/§4.2) — copies only, never the source.
   const patchLog = applySeamPatches(fileMap)
 
@@ -12166,8 +12374,9 @@ function main() {
   for (const line of calendarAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of dashboardAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of projectsAdapted.log) process.stdout.write('  ' + line + '\n')
+  for (const line of clientsAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of patchLog) process.stdout.write('  ' + line + '\n')
-  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + calendar.html (M7) + dashboard.html (M11) + projects.html (M11) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + js/desktop-tour.js (M11) + icon.svg + web-ref.json\n')
+  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + calendar.html (M7) + dashboard.html (M11) + projects.html (M11) + clients.html (M14) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + js/desktop-tour.js (M11) + icon.svg + web-ref.json\n')
   process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), THE S24 SPARKS EMBED (the strip ops + the KEPT htmx — the shelf\'s own transport, the ONE bundled page that keeps it — + the desktop-owned chain before it + the Kanban back link + the cascade shape + the asset drift gate + the fetch tripwires), THE S24 SPARK DETAIL EMBED (the same discipline on the lean page — no htmx, the wand anchor, the not-found trio), THE M7 CALENDAR EMBED (the strip ops + the KEPT own-controller family [jalaali + jalali-holidays + the i18n trio + calendar-page.js] + the desktop-owned chain before jalaali + the Kanban back link + the cascade shape + the asset drift gate + the ICS route exemption), node --check\n')
   process.stdout.write('  checksums: ' + Object.keys(hashes).length + ' files -> ' + path.relative(REPO_ROOT, checksPath) + '\n')
   process.stdout.write('[sync-island] DONE. Island pinned at ' + PIN_REF + ' @ v' + PIN_PACKAGE_VERSION + '.\n')

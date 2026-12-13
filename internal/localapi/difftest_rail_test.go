@@ -249,11 +249,17 @@ func TestM9DifferentialRail(t *testing.T) {
 			t.Fatalf("client task create: %d %s", resp.Status, resp.Body)
 		}
 
-		// The server's Coming-up row is live; the local arm stays honestly
-		// empty (the unmirrored `tasks` table — decision 135's other half).
+		// M14 (decision 135's close — the degradation arm FLIPPED, the
+		// decision-143 twin-fix class): the seeded client task rides the
+		// mirror now (the re-pull brings the family's rows); the Coming-up
+		// row answers on BOTH sides.
+		pullAll()
 		var srvShape, locShape struct {
 			Tasks []struct {
+				ID    string `json:"id"`
 				Title string `json:"title"`
+				Due   string `json:"due_date"`
+				Pid   string `json:"project_id"`
 			} `json:"tasks"`
 		}
 		if err := json.Unmarshal(live(http.MethodGet, "/api/rail", nil).Body, &srvShape); err != nil {
@@ -262,17 +268,19 @@ func TestM9DifferentialRail(t *testing.T) {
 		if err := json.Unmarshal(local(http.MethodGet, "/api/rail").Body.Bytes(), &locShape); err != nil {
 			t.Fatalf("local rail decode: %v", err)
 		}
-		found := false
+		foundLive, foundLocal := false, false
 		for _, task := range srvShape.Tasks {
 			if task.Title == "M9 Diff Client Task" {
-				found = true
+				foundLive = true
 			}
 		}
-		if !found {
-			t.Fatal("the server's Coming-up row never answered — the fixture's client task is missing")
+		for _, task := range locShape.Tasks {
+			if task.Title == "M9 Diff Client Task" {
+				foundLocal = true
+			}
 		}
-		if len(locShape.Tasks) != 0 {
-			t.Errorf("the local tasks family must stay the honest empty (the degradation class): got %d rows", len(locShape.Tasks))
+		if !foundLive || !foundLocal {
+			t.Fatalf("the Coming-up row must answer on BOTH sides (live %v local %v — decision 135's close)", foundLive, foundLocal)
 		}
 	})
 
