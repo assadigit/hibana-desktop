@@ -104,6 +104,16 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// shape) and the fragment family over GET /api/clients is owned at
 	// Lane B this round.
 	clients := bridge.ClientsMiddleware(media)
+	// THE M16 REPORTS LANE (the reports/hurdles families, rung 4 — decision
+	// 138's final Tier-3 read rung): the reports home joins the island.
+	// The web's own /reports.html route + the desktop's extensionless
+	// /reports twin (the M6 pattern) + the web's own legacy /timeline +
+	// /timeline.html redirects (app.ts:373-374 — the activity page the
+	// reports page absorbed; the desktop serves the SAME destination
+	// doc the web's 301 lands on, the alias grammar instead of a hop)
+	// all serve the one doc; the page's five data arms are owned at
+	// Lane B since the round's reads half (reports.go).
+	reports := bridge.ReportsMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
 			r.URL.Path = "/"
@@ -179,6 +189,15 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 		if p := r.URL.Path; p == "/clients" || p == "/clients.html" {
 			r.URL.Path = "/clients.html"
 			clients.ServeHTTP(w, r)
+			return
+		}
+		// THE M16 REPORTS LANE: the reports home's own routes + the
+		// legacy timeline pair (the web's 301s land on the same doc —
+		// the deep-link ?granularity= rides through untouched, the
+		// page's own controller reads it).
+		if p := r.URL.Path; p == "/reports" || p == "/reports.html" || p == "/timeline" || p == "/timeline.html" {
+			r.URL.Path = "/reports.html"
+			reports.ServeHTTP(w, r)
 			return
 		}
 		root.ServeHTTP(w, r)

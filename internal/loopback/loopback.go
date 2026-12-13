@@ -102,6 +102,10 @@ var islandDocPaths = map[string]bool{
 	"/projects.html":   true,
 	"/clients":         true, // the M14 clients lane + its raw twin
 	"/clients.html":    true,
+	"/reports":         true, // the M16 reports lane + its raw twin
+	"/reports.html":    true,
+	"/timeline":        true, // the web's own legacy 301 pair lands on the
+	"/timeline.html":   true, // reports doc (app.ts:373-374)
 }
 
 // Server is the F1 loopback server.

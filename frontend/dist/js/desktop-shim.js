@@ -489,6 +489,15 @@
   // (boot.js:185-208): ctx.on(type, fn, opts) is a document-level listener tracked
   // for unmount; a second applyDef unmounts the previous page first. It owns NOTHING
   // else — no link interception, no soft navigation (the desktop is single-surface).
+  // M16 (the reports embed's own find, the web's P0 fix ported): a page that
+  // KEEPS alpine (reports.html — the 'report' x-data component; the projects
+  // filters' inline x-data needs no registration) registers its named
+  // component via Alpine.data INSIDE mount — on the web boot.js drains the
+  // queue at alpine:init so the registration lands before the tree walk; on
+  // the island the shim owns __hibanaPage, so the ALPINE-PENDING defs queue
+  // for the SAME alpine:init drain (a def arriving with Alpine already live —
+  // nav.js's own re-mounts, or an alpine-less page — applies immediately,
+  // the pre-M16 behavior).
   const pageQueue = Array.isArray(window.__hibanaPageQueue) ? window.__hibanaPageQueue : []
   let activePage = null
   const applyDef = function (def) {
@@ -516,7 +525,17 @@
       },
     }
   }
-  window.__hibanaPage = applyDef
-  for (const def of pageQueue) applyDef(def)
+  const alpinePending = () =>
+    !window.Alpine && !!document.querySelector('script[src="/vendor/alpine.min.js"]')
+  const alpineDrainQueue = []
+  window.addEventListener('alpine:init', () => {
+    const q = alpineDrainQueue.splice(0)
+    for (const def of q) applyDef(def)
+  })
+  window.__hibanaPage = function (def) {
+    if (alpinePending()) alpineDrainQueue.push(def)
+    else applyDef(def)
+  }
+  for (const def of pageQueue) window.__hibanaPage(def)
   window.__hibanaPageQueue = []
 })()

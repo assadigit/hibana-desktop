@@ -173,10 +173,16 @@ const main = async () => {
   // server dead serves the 503 contract body, never the stamped page).
   // M11 (the M9b embeds round): the parked gateway page moved from
   // /projects.html (now an ISLAND lane — the loopback answers the island
-  // handoff 302, never the gateway proxy) to /reports.html (a still-gateway
-  // page; the banner is a loaded-page subject, the 143-class amendment).
+  // handoff 302, never the gateway proxy) to /reports.html (a then-still-
+  // gateway page; the banner is a loaded-page subject, the 143-class
+  // amendment).
+  // M16 (the reports/hurdles families): the host moves AGAIN — /reports.html
+  // left the gateway class for the island lanes too (the reports doc's own
+  // embed; the island page keeps working from the mirror, so the offline
+  // banner never fires there); /gallery.html (the Tier-4-gate-pending
+  // surface) carries the park now.
   const gw = await context.newPage()
-  await gw.goto(BASE + '/reports.html', { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await gw.goto(BASE + '/gallery.html', { waitUntil: 'domcontentloaded', timeout: 20000 })
 
   // ---------------------------------------------------------- 2. THE OFFLINE PHASE
   await ctl('/kill')
