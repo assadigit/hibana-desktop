@@ -26,24 +26,23 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: 3a99f7dd        # the island pin (must match scripts/sync-island.mjs) — the M16 reports/hurdles stamping re-pin (web v0.4.1.73: migration 0077 [hurdles updated_at, the COALESCE backfill, the rule-9 index] + the S05 seams at every hurdle mutation site + the seventh 'reports' scope, the schema change under Ali's option-A written approval — SERVER-ONLY, zero public bytes; the island byte-delta = the sealed-pin metadata alone, the S288 belt class)
-  WEB_VERSION: "0.4.1.73"   # the pin's package version (Release notes carry BOTH)
+  WEB_REF: 9a99e187        # the island pin (must match scripts/sync-island.mjs) — the M17 canvas/whiteboard re-pin (web v0.4.1.74: the eighth 'canvas' scope [ONE delta collection over canvas_elements, direct user_id scoping] + the 7-day sweep's S04-class tombstone seam — CODE-ONLY, zero public bytes, no migration; the island byte-delta = the sealed-pin metadata alone, the S288 belt class)
+  WEB_VERSION: "0.4.1.74"   # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
   # first time; the two pins have coincided since. M12 was the first move since
   # S19 where the moved ref genuinely CHANGED the sync contract's wire; M16 is
-  # the second: the seventh scope 'reports' + the hurdle tombstone kind +
-  # the stamps are live server-side (both D1s at schema 77, the release
-  # v0.4.1.73 cut). The pre-M16 desktop consumes none of it until this
-  # round's mirror half: the six SyncScopes never request 'reports',
-  # delta_tombstones' default arm ignores the hurdle entity — the
-  # forward-compat proven LIVE on both workers this round (the six-scope
-  # pull verbatim, append-last); the M16 mirror battery re-runs at this
-  # pin this round).
+  # the second; M17 is the third: the eighth scope 'canvas' + the
+  # canvas_element tombstone kind are live server-side (the release v0.4.1.74
+  # cut, schema 77 unchanged — the round is code-only). The pre-M17 desktop
+  # consumes none of it until this round's mirror half: the seven SyncScopes
+  # never request 'canvas', delta_tombstones' default arm ignores the
+  # canvas_element entity — the forward-compat the M17 mirror battery re-proves
+  # at this pin this round (the seven-scope pull verbatim, append-last).
   # The sync lanes keep their own SYNC_REF name + ritual so a future island
   # re-pin that outpaces the sync contract's verified generation stays a
   # DELIBERATE move, never a silent drift.
-  SYNC_REF: 3a99f7dd
+  SYNC_REF: 9a99e187
 
 jobs:
   build:

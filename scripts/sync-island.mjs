@@ -358,11 +358,30 @@ import { fileURLToPath } from 'node:url'
 // the sealed-pin metadata ALONE. The pin moves so the CI lanes boot the
 // source AT THE PIN (the genuinely-changed wire generation: the reports
 // scope + the hurdle tombstone kind). The desktop consumes the contract in
-// THIS round's mirror half (the v10 mirror + the 'reports' pull scope, the
+// THAT round's mirror half (the v10 mirror + the 'reports' pull scope, the
 // M13 shape); the pre-M16 engine's forward-compat was proven live on both
 // workers (the six-scope pull verbatim — append-last).
-const PIN_REF = '3a99f7dd'
-const PIN_PACKAGE_VERSION = '0.4.1.73'
+// M17 (the canvas/whiteboard family's round, 2026-12-14): the pin moved to
+// 9a99e187 (web v0.4.1.74) — the family's CODE-ONLY stamping round (RECON
+// §49's evaluation verdict: canvas_elements is BORN STAMPED — 0005's own
+// updated_at NOT NULL is the LWW protocol's key, the promote arm stamps,
+// the pages' soft-delete always sends a fresh stamp; NO migration, NO DDL,
+// NO approval ritual): the eighth sync scope 'canvas' appended LAST [ONE
+// delta collection over canvas_elements — the 19-field allow-list, DIRECT
+// user_id scoping, both boards riding the one table; every pre-M17 desktop's
+// explicit seven-scope pulls + cursors stay valid verbatim] + the 7-day
+// sweep's S04-class tombstone seam [tombstones.ts's 'canvas_element' entity
+// + sweepDeletedElements: pre-read-gated, same-tx, deletedAt = the row's
+// own updated_at]. Another SRC-ONLY round — the S288 belt class: ZERO
+// public JS/CSS/HTML bytes changed, the island byte-delta is the sealed-pin
+// metadata ALONE. The pin moves so the CI lanes boot the source AT THE PIN
+// (the genuinely-changed wire generation: the canvas scope + the
+// canvas_element tombstone kind). The desktop consumes the contract in THIS
+// round's mirror half (the v11 mirror + the 'canvas' pull scope + the LWW
+// document-table conflict model, the M13 shape with the keep-local-until-
+// drain seam).
+const PIN_REF = '9a99e187'
+const PIN_PACKAGE_VERSION = '0.4.1.74'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
