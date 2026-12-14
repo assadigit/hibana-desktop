@@ -360,10 +360,17 @@ const uploadDeadline = 10 * time.Minute
 // MediaResult is one media GET's outcome: the raw bytes plus the response's
 // Content-Type and Cache-Control (the desktop's media proxy forwards them so
 // the WebView caches exactly like the browser would on the web).
+//
+// M18 (decision 156c — the cache's on-demand FILL): ThumbMiss carries the
+// media family's own X-Hibana-Thumb: miss marker (media.ts:320 — the server
+// served the ORIGINAL bytes for a ?variant=thumb request because no ≤320px
+// tile exists), so the fill stores the bytes under the ORIGINAL key and the
+// serve lane answers with the same miss header the web's self-heal reads.
 type MediaResult struct {
         Status       int
         ContentType  string
         CacheControl string
+        ThumbMiss    bool
         Body         []byte
 }
 
@@ -396,6 +403,7 @@ func (c *Client) Media(ctx context.Context, path string) (*MediaResult, error) {
                 Status:       resp.StatusCode,
                 ContentType:  resp.Header.Get("Content-Type"),
                 CacheControl: resp.Header.Get("Cache-Control"),
+                ThumbMiss:    resp.Header.Get("X-Hibana-Thumb") == "miss",
                 Body:         b,
         }, nil
 }

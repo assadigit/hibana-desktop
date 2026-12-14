@@ -1351,6 +1351,11 @@ func (reg *Registry) serveScreenshotDelete(w http.ResponseWriter, r *http.Reques
 		serveWriteJSON(w, errResult(code))
 		return
 	}
+	// M18 (decision 156e — the cache lifecycle's tidy arm): the deleted
+	// picture's cached bytes are dead weight under the cap; the row's own
+	// delete drops the keys beside it (best-effort, AFTER the write
+	// transaction — the LRU sweep owns any straggler).
+	reg.store.DropShotCache(r.Context(), shotID)
 	serveWriteJSON(w, writeOK(`{"ok":true}`))
 	reg.notifyWrite()
 }
@@ -1368,6 +1373,9 @@ func (reg *Registry) serveScreenshotsPurge(w http.ResponseWriter, r *http.Reques
 		http.Error(w, "localapi: purge screenshots", http.StatusInternalServerError)
 		return
 	}
+	// M18 (decision 156e — the Delete All's own tidy): every shot cache key
+	// goes with the rows (best-effort, after the transaction).
+	_ = reg.store.PurgeShotCache(r.Context())
 	serveWriteJSON(w, writeOK(`{"ok":true,"deleted":`+strconv.Itoa(n)+`,"bytes":0}`))
 	reg.notifyWrite()
 }
