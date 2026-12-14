@@ -1819,3 +1819,129 @@ checks honestly shed) + probe-canvas/probe-whiteboard + the S18 airplane
 + vet linux+windows + gofmt = the 34 exactly + the island gate ×2 + the
 secrets scan + the lockstep. THE RELEASE v0.1.95 rides the merge law at
 the fully-green checklist. credentials used, not stored.
+
+THE RELEASE TAIL: v0.1.95-desktop published 2026-12-14T16:40:00Z through
+the merge law (the green checklist held at the pushed head b9f7ebf — ALL
+SIX JOBS GREEN, the probe incl. the new gallery step + the build incl.
+the amended G1 smoke → the --no-ff merge ad56dc4 carrying BOTH versions
+[Hibana 0.1.95 (island @ 9a99e187 / web v0.4.1.74) — M18] → the
+autorelease 49333…: the lockstep bump bc80929 [wails.json 0.1.95 +
+main.go 0.1.95-dev + the desktop.yml placeholder + make-portable +
+versioninfo 0.1.95.0] + the annotated tag v0.1.95-desktop → the tag lane
+GREEN → the Release: the installer 11,871,808 B [sha256
+25bff885c7f5324df341aa5a79d5ddf951591c8d511d1115d337300c9db038fd] + the
+portable zip 10,266,557 B [sha256
+e6736ec3fe6418d448fb9533db24c570f918db329a6271d0095b495b32ed3539] +
+checksums.txt 266 B [sha256
+f38e0cf7cbd28e252d831facb5bc70f3d2c14358561e30bbc637d7cf685acfc6] —
+every asset downloaded + every digest re-checked against the release
+API's own: MATCH; the name carries the island pin [Hibana 0.1.95 (island
+@ 9a99e187)]; /releases/latest answers v0.1.95-desktop. Decision 138's
+ladder: COMPLETE — every rung closed end to end; the next session is
+whatever Ali asks. credentials used, not stored.
+
+## Session M19 — the final mandate audit + the certification-v2 spec (2026-12-15)
+
+The owner's ask, verbatim: *"the final test, check, and audit according to
+our mandate: a 1:1 full offline supported pc client for hibana, except
+those things that are ruled out. then plan a spec for it. then give me
+prompt to start it in a next session."* A read-only session against the
+certified head (full-port `0e67bab` / tag `v0.1.95-desktop` / island
+`9a99e187`): the whole verification battery re-run in a FRESH sandbox (the
+toolchain rebuilt from scratch — Go 1.27.5, bun, Playwright chromium 1248),
+the PARITY matrix re-walked against the real tree, and the mandate's own
+question answered row by row.
+
+1. THE RE-RUN (all green, 0 SKIP on every log): gofmt = the 34 legacy
+   files · vet linux+windows · `go test -race ./...` 16 packages EXIT=0 ·
+   the island gate ×2 (117 files @ 9a99e187) · the secrets scan ·
+   probe-gallery 22/22 · probe-canvas 19/19 · probe-whiteboard 17/17 ·
+   the S10 battery 61/61 · the S18 airplane E2E 73/73 · the
+   sync-scenario set (10 batteries, 87s) · the localapi differential set
+   (18 incl. the M18 media-gallery) · the S25 media scenarios · the S29
+   scale budgets.
+2. THE 1:1 DRIFT QUESTION CLOSED: `parity-walk.mjs` at the pin walks 269
+   routes = the 255 rowed endpoints + 14 page routes, SET-EQUAL both
+   directions — zero web routes without a row, zero stale rows. The
+   strict counts re-tallied by script: OFFLINE 145 · ONLINE 72 · AUTH 5 ·
+   EXCLUDED 18 · n/a 15.
+3. THE RULED-OUT REGISTER (the audit's §3): every one of the 110
+   not-OFFLINE rows mapped to its recorded rule-out — the auth family
+   (10+pages), the integrations (3), the settings family under D-06 (38),
+   project detail under decision 66 (18), decision 107 (1), decision 154c
+   (1), §38.1's search (1), D-08's admin (18), the n/a server-side set
+   (15), decision 133's notifications page. 72 = 10+3+38+18+1+1+1 — zero
+   rows online by accident.
+4. THE LIVE ARMS: both workers `{ok, schema 77}`; the live login 401 (the
+   recorded rotation class, one attempt); `/releases/latest` =
+   v0.1.95-desktop with the exact recorded assets; the source pin law
+   holds (main is docs-only above `9a99e187` — zero src/public bytes).
+5. THE FINDS (F-1…F-7, all records-tier except one CI line): the stale
+   M8-era by-design enumeration in the M18 hand-off prompt; the M10-era
+   FINAL-REPORT addendum; ACCEPTANCE at v2; decision 66's partially-stale
+   reason (hurdles/quick_notes/canvas_elements are mirrored at v11 —
+   links/screenshots/project_history_log remain); the M17b probe-count
+   drift (19/17 vs "18 each"); D2 the human round still open; and F-7 —
+   `TestM18DifferentialMediaGallery` never rode the sync-scenarios lane
+   (gate-enabled, missing from the `-run` list — found by this audit's
+   own full-lane invocation).
+6. THE DELIVERABLES: `docs/audits/2026-12-15-final-mandate-audit.md` (the
+   audit) · `docs/specs/certification-v2.md` (the M20 spec: W1 the CI
+   line, W2 the FINAL-REPORT addendum v2, W3 ACCEPTANCE v3, W4 the
+   records tail, W5 the release gate under D-157) · the NEXT-SESSION-PROMPT
+   rewritten for M20 · this records tail (PROGRESS + RECON §52 + worklog).
+
+THE VERDICT: the mandate HOLDS at v0.1.95 — 1:1 proven (255/255 set-equal),
+full offline proven (145 rows + every family's probe green in one sandbox),
+the "except those things that are ruled out" clause proven COMPLETE (the
+register maps every exception to a recorded decision). No product code
+changed; credentials used, not stored.
+
+## Session M20 — the certification-v2 round: the owner-facing record set + the F-7 line + the release (2026-12-15)
+
+The owner's instruction opened the round with D-157 answered up front
+(recommendation A — the certification ships as the release). One session,
+five work items, zero product-code bytes.
+
+1. THE HEALTH CHECK (§16A-A, fresh sandbox): Go go1.27.5 (the stdlib
+   compiles — `go build std` + a five-package sample), bun 1.3.14,
+   playwright 1.64.0 + chromium 1248 installed + launch-verified (the local
+   cache held the stale 1200 build — the build-match check), the source
+   worktree at the pin `9a99e187` frozen-locked; CI green at the M19 head
+   `4c9cfbe`; gofmt = the 34 legacy files exactly; vet linux+windows PASS;
+   `go test -race ./...` EXIT=0 (16 packages, 0 SKIP lines); the island
+   gate `--check` OK ×2 (117 files).
+2. W1 — THE F-7 CI LINE: one byte-level pattern in `desktop.yml`
+   (`|^TestM18DifferentialMediaGallery$` appended to the sync-scenarios
+   lane's localapi `-run` list, the neighbors' exact style; the 74m probe
+   budget line untouched). Proven BOTH sides: locally in the exact CI shape
+   (`--- PASS: TestM18DifferentialMediaGallery (2.31s)`, four subtests,
+   0 SKIP) and in the CI lane log at `85cdd6c`
+   (`--- PASS: TestM18DifferentialMediaGallery (2.36s)` — the battery's
+   FIRST CI ride; the lane job success; 0 SKIP / 0 FAIL in the whole lane
+   log). The M18 differential finally re-runs on every push.
+3. W2 + W3 — THE TWO OWNER-FACING DOCS (one records commit, `731a633`):
+   the FINAL-REPORT ADDENDUM V2 (the three bars at OFFLINE 145 · ONLINE 72;
+   the audit §3 ruled-out register verbatim; decision 66's refreshed
+   reason — at mirror v11 hurdles/quick_notes/canvas_elements ARE mirrored,
+   links + screenshots + project_history_log remain; the closed exception
+   list; the measured probe counts; the carrying release named
+   v0.1.96-desktop; the main report's two ten-step references updated to
+   the fifteen) + ACCEPTANCE.md V3 (the twelve v2 steps kept + the three
+   post-ladder arms inserted into the offline narrative — the boards, the
+   reports + clients, the gallery — fifteen steps / ~15 minutes, optional,
+   plain language).
+4. W4 — THE RECORDS TAIL: PARITY's certification-v2 note (zero rows moved —
+   the walk facts certified) · RECON §53 (the round's record) · the M20
+   ledger row + the header + decision 157 (D-157 = A, the owner's own
+   instruction) · this block · the NEXT-SESSION-PROMPT rewritten for the
+   post-certification era.
+5. W5 — THE RELEASE GATE under D-157 = A: the fully-green checklist at the
+   pushed head → the `--no-ff` merge to main (the message carrying BOTH
+   versions: desktop 0.1.96 + island `9a99e187` / web v0.4.1.74) → the
+   autorelease's lockstep bump + the annotated tag `v0.1.96-desktop` →
+   the tag lane green → every asset downloaded + every digest re-checked
+   against the release API's own → `/releases/latest` answers
+   v0.1.96-desktop. The certified state IS the released state.
+
+Credentials used, not stored.

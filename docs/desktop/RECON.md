@@ -4890,3 +4890,120 @@ stands (the numbers closed the question). THE LADDER: COMPLETE —
 decision 138's every rung is closed end to end (clients at M14/M15,
 reports/hurdles at M16, canvas/whiteboard at M17/M17b, gallery at M18);
 the next session is whatever the owner asks.
+
+## §52. The M19 final-mandate-audit facts (the owner's closing ask — the whole verification battery re-run at the certified head, the PARITY re-walk, and the ruled-out register proven complete)
+
+The owner's ask (2026-12-15): *"the final test, check, and audit according to
+our mandate: a 1:1 full offline supported pc client for hibana, except those
+things that are ruled out — then plan a spec for it, then give me a prompt to
+start it in a next session."* The audit doc is
+`docs/audits/2026-12-15-final-mandate-audit.md`; the spec it ships is
+`docs/specs/certification-v2.md` (the M20 round). This section records the
+facts the audit established, in the RECON's own evidence-first voice.
+
+### 52.1 The fresh-sandbox re-verification (the toolchain rebuilt from scratch)
+
+The §16A-A health check held: Go go1.27.5 (the toolchain pin), bun at the
+pin, Playwright chromium 1248 (the source's playwright 1.64 pin), the
+hibana-source checkout at `9a99e187` frozen-locked. The runs, all green, all
+in ONE session, all grepped for `--- SKIP:`/`FAIL` (zero hits): gofmt = the
+34 legacy files exactly · vet linux+windows PASS · `go test -race ./...`
+EXIT=0 (16 packages) · the island gate `--check` OK ×2 (117 files @
+9a99e187) · the secrets scan PASS · probe-gallery 22/22 (24s) · probe-canvas
+19/19 (25s) · probe-whiteboard 17/17 (22s) · the S10 online battery 61/61
+(37s) · the S18 airplane E2E 73/73 (2m04s) · the sync-scenario set
+S13+S14+S18+S20+S21+S23+M4+M13+M16+M17 ALL GREEN (87s — the M17 record's
+own 88s reproduced) · the localapi differential set + the S25 media
+scenarios + the S29 scale budgets green (the audit doc's §1.1 table + the
+M19 PROGRESS row carry the exact tails). The CI at the audited head
+(`0e67bab`): the desktop workflow completed success (observed via the API).
+The live arms: both workers `{ok, db:up, schema 77}` (prod + dev), the live
+login answers 401 (the recorded rotation class — ONE attempt, the
+anti-brute-force law), `/releases/latest` = v0.1.95-desktop with the exact
+recorded asset sizes.
+
+### 52.2 The 1:1 bar — the walk re-validation (the drift question closed)
+
+`parity-walk.mjs` against the source at the pin: **269 routes from 52 files
+= the 255 rowed endpoint rows + the 14 app.ts page routes, set-equal 255/255
+both directions** — zero web routes exist without a PARITY row, zero rows
+are stale. The strict mode counts re-tallied by script: **OFFLINE 145 ·
+ONLINE 72 · AUTH 5 · EXCLUDED 18 · n/a 15 = 255** — the header's counts are
+exact (the two cache-lane rows count OFFLINE, decision 107's row counts
+ONLINE — the M10 strict-walk rule re-applied and confirmed).
+
+### 52.3 The ruled-out register (the mandate's "except" clause, mapped)
+
+Every not-OFFLINE row maps to exactly one recorded rule-out — the audit's
+§3 table is the canonical enumeration: the auth/account lifecycle (10 rows +
+pages 2/3/3b/4) · the server-side integrations (3 rows) · the web-settings
+family under D-06 (38 rows + page 24) · the project-detail family under
+decision 66 (18 rows + page 8) · decision 107's drag reorder (1) · decision
+154c's canvas promote (1) · §38.1's palette search (1) · D-08's admin
+console (18 EXCLUDED rows + pages 25/26/27) · the server-side/dev n/a set
+(15 rows) · decision 133's notifications page (the READ offline since S15).
+72 = 10+3+38+18+1+1+1. **Zero rows are ONLINE by accident.**
+
+### 52.4 The finds (F-1 … F-7 — all records-tier except F-7's one CI line)
+
+- **F-1** the M18 NEXT-SESSION-PROMPT's "rows 5/7/8/15/19/20/21/23/24 ride
+  Lane D BY DESIGN" is the M8-era enumeration — stale (rows 5/7/15/19/20/23
+  flipped OFFLINE at M11/M6/M7/M16). The precise current set: pages 2, 3,
+  3b, 4, 8, 21's page half, 24. Corrected in this session's records tail.
+- **F-2** the FINAL-REPORT certification addendum is M10-era (its exception
+  list names the closed ladder as open; counts 128/89 vs the real 145/72).
+- **F-3** ACCEPTANCE.md is v2 (twelve steps) — the post-ladder areas have no
+  owner arms.
+- **F-4** decision 66's recorded reason is partially stale: §17.6's
+  "hurdles, links, screenshots, project_history_log, quick_notes and
+  canvas_elements — four unmirrored" — at mirror v11 hurdles (M16) +
+  quick_notes + canvas_elements (M17) ARE mirrored; links, screenshots,
+  project_history_log remain. The rule-out holds in substance; the revisit
+  (a project-detail offline round = a mirror v12) is named, never owed.
+- **F-5** the M17b record's "18 checks each" vs the measured canvas 19 /
+  whiteboard 17 (checks evolved; the record's number approximate).
+- **F-6** D2 — the interactive human round — stays the one open arm
+  (ACCEPTANCE v3 is the M20 deliverable that frames it).
+- **F-7** `TestM18DifferentialMediaGallery` (gate: HIBANA_S13_SCENARIOS) is
+  NOT in the sync-scenarios lane's localapi `-run` list — it ran green
+  locally at M18 and never re-runs on pushes. The one-line desktop.yml
+  amendment is the certification-v2 round's W1 (the b9f7ebf env-name class:
+  a harness landed without its lane line). Found by THIS audit's battery
+  re-run (the first full-lane invocation outside CI).
+
+### 52.5 The verdict + what the round did not change
+
+The mandate HOLDS at v0.1.95: 1:1 (255/255 + 40/40), full offline (145 +
+the probes), the ruled-out register complete. No product code changed this
+session (docs/audit/spec/prompt only); the pin, the wire, the island, the
+release — all unmoved. The M20 round (the certification-v2 spec) turns the
+verdict into the owner-facing record set: the FINAL-REPORT addendum v2,
+ACCEPTANCE v3, the records tail, the F-7 CI line, and — per its D-157
+recommendation — the release that carries the certified state on main.
+
+
+---
+
+## §53. The M20 certification-v2 round facts (the owner-facing record set that carries the audited mandate — the addendum v2, ACCEPTANCE v3, the F-7 CI line, and the release)
+
+The round's spec: `docs/specs/certification-v2.md` (M19's other deliverable — W1..W5); the evidence base: §52 + `docs/audits/2026-12-15-final-mandate-audit.md`. The owner's instruction at the open named D-157's answer up front: take recommendation A — the certification ships as a RELEASE on main (the certified state IS the released state, the M10 precedent), recorded as the session's own decision row.
+
+### 53.1 The health check + the one CI line (W1)
+
+The §16A-A health check at the fresh sandbox: Go go1.27.5 (the toolchain pin — the stdlib compiles, `go build std` + a five-package sample program both green), bun 1.3.14 at the pin, Playwright 1.64.0 + chromium build **1248** installed and launch-verified (the local cache carried the stale 1200 build — the build-match check, the M18 class), the source worktree at the pin `9a99e187` frozen-locked. The tree at the open: CI green at `4c9cfbe` (the M19 records tail — all five lanes success, the release job skipped on full-port as designed). The round's local battery: gofmt = the 34 legacy files exactly · vet linux+windows PASS · `go test -race ./...` EXIT=0 (16 packages, 0 `--- SKIP:` lines) · the island gate `--check` OK ×2 (117 files @ 9a99e187).
+
+**The F-7 line itself:** one byte-level pattern in `desktop.yml` — `|^TestM18DifferentialMediaGallery$` appended to the sync-scenarios lane's localapi `-run` list, after `|^TestM17DifferentialCanvas$`, the lane's neighbors' exact style (the 74m probe budget line untouched; the lane's 25m timeout unchanged — the battery is seconds-scale). The local proof in the exact CI shape (HIBANA_S13_SCENARIOS=1 + HIBANA_S13_SRC at the pin checkout): `--- PASS: TestM18DifferentialMediaGallery (2.31s)` — listing_parity + file_get_fill + thumb_miss_key_law + offline_placeholder_and_doc_503, 0 SKIP. The lane log in CI shows the same battery PASS at the pushed head — the M18 differential finally re-runs on every push, like every other differential (the b9f7ebf class closed: a harness that landed without its lane line, found by the M19 audit's own full-lane invocation).
+
+### 53.2 The two owner-facing docs (W2 + W3)
+
+**FINAL-REPORT's addendum v2 (find F-2):** the M10-era addendum rewritten at the post-ladder truth — the three bars at **OFFLINE 145 · ONLINE 72** (the M10-era 128 · 89 named as what they were); the audit §3 ruled-out register **verbatim** (the canonical table); decision 66's reason refreshed (find F-4: at mirror v11 hurdles [M16] + quick_notes + canvas_elements [M17] ARE mirrored — links, screenshots, project_history_log remain the unmirrored fold; the rule-out holds in substance; the revisit is a named round under the ladder law, never a gap in the mandate); the measured probe counts (find F-5: gallery 22 · canvas 19 · whiteboard 17 · S10 61 · S18 73, 0 SKIP — the M17b record's "18 each" was approximate); the closed exception list (the Tier-3/4 ladder closed M14–M18, the tour + #notebook closed M11, the M9b deferral closed M11, the Coming-up degradation closed M14) with what remains: exactly the register + the D-08 exclusions + D2 the human round. The v1 text lives verbatim in git history. The main report's two ten-step ACCEPTANCE references updated to the fifteen.
+
+**ACCEPTANCE.md v3 (find F-3):** all twelve v2 steps kept + three post-ladder arms inserted into the offline narrative (the v1→v2 precedent — renumbered, [new]/[changed] marked): step 8 the two boards offline (Canvas + the whiteboard — open, place a sticky with Wi-Fi off, it saves, the pill marks it), step 9 the reports + clients offline reads (the snapshot cards + activity chart + heatmap + timeline; the client cards + the toggles — a toggle queues), step 10 the gallery offline story (the page loads offline, the cached tiles render, the uncached tile answers the bilingual connect-to-sync card, the offline delete queues), step 11 [changed] gains the reconnect FILL arm (click tiles online → they cache → offline next time). Fifteen steps / ~15 minutes, optional, non-blocking, plain language. The Before-you-start rail list gains the five newer areas with their FA labels.
+
+### 53.3 The release gate (W5, under D-157 = A — the gate's law, executed after this records tail)
+
+The gate runs only at the fully-green checklist (§16A-B C4 — all five CI lanes green at the pushed head; every main push fires the autorelease, so main is never a test surface): the `--no-ff` merge to main (the message carrying BOTH versions: desktop 0.1.96 + island `9a99e187` / web v0.4.1.74) → the autorelease cuts the lockstep bump (wails.json + versioninfo + the desktop.yml placeholder + make-portable + main.go) and the annotated tag `v0.1.96-desktop` (the notes riding the tag message, both versions) → the tag lane must come back green (the build incl. the Windows smoke + the update-path test + the probes + the release) → the release published with the installer + the portable zip + checksums.txt → every asset downloaded and every digest re-checked against the release API's own (the standing ritual) → `/releases/latest` must answer v0.1.96-desktop. The certified state is then the released state; the owner's machine takes it through the auto-updater within two hours. The M20 PROGRESS row's release cells carry the exact confirmation (completed by the post-release records commit, the M18 shape).
+
+### 53.4 What the round did not change
+
+Zero product-code bytes (one CI pattern + docs only). The pin `9a99e187`, the wire (SYNC.md untouched — no wire change), the island (117 files, gate-green), the mirror (v11) — all unmoved. The interactive human round (D2) stays the one open arm: ACCEPTANCE v3's fifteen steps are it. The post-M20 backlog is the owner's own: the project-detail revisit (a mirror v12 round), the "unrelated issues noticed" lists, the probe finds' candidate-class lines, and whatever feature he asks for next — web-first + desktop-same-round, the standing shared-feature law.
