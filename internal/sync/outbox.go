@@ -384,6 +384,15 @@ func pathFor(entry *store.OutboxEntry) (string, error) {
 	case "payment.patch", "payment.delete":
 		return "/api/payments/" + id, nil
 
+	// ---- the canvas family (M17; the document-table conflict model's
+	// push side — one outbox row per element, the payload ALREADY the
+	// batch shape {"elements":[…]} the server's idempotent LWW endpoint
+	// takes; consecutive syncs of the same element collapse in
+	// coalesceTx's sync arm, so the queue holds the element's newest
+	// full state exactly as the web's own IndexedDB queue does) ----
+	case "canvas_element.sync":
+		return "/api/canvas/sync", nil
+
 	default:
 		return "", fmt.Errorf("sync: unknown outbox entity %q", e)
 	}

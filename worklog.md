@@ -1635,3 +1635,123 @@ Windows synthetic-key test green on the lane with the honest arm
 recorded; the capture probe ×2 + the CI lane). S28 (Hotkeys part 2: the
 Hotkeys settings section, the tray-hidden behavior, the offline capture
 end-to-end) is the next row.
+
+## The M16 tail — the v0.1.93 release CONFIRMED (2026-12-13)
+
+THE RELEASE PUBLISHED 2026-12-13T20:31:57Z: hibana-amd64-installer.exe
+11,573,426 B [sha256 a44864dd…] + hibana-portable-0.1.93.zip 9,968,942 B
+[sha256 da8bc224…] + checksums.txt 266 B [sha256 20c8a3af…] — every asset
+downloaded + every digest re-checked against the release API's own: MATCH;
+/releases/latest answers v0.1.93-desktop; the name carries the island pin
+[Hibana 0.1.93 (island @ 3a99f7dd)]. THE MERGE LAW fired at the
+observed-green gate: the fix head 87e59d6's own five-lane run 49158492910
+ALL GREEN observed first; the two CI observations both closed by their
+root-caused follow-ups (the G1 smoke's gateway-class pages — 4a21b9b; the
+airplane banner's Lane-B endpoint — 87e59d6, three consecutive green
+runs); the merge 760e4e0 (--no-ff, both versions in the message) → the
+lockstep bump 1eae481d + the annotated tag v0.1.93-desktop → the
+tag-driven release lane success. PROGRESS: the M16 row's Verified column
+carries the release confirmation + the Last handoff stays the M17 prompt
+(canvas/whiteboard — decision 138's next rung). credentials used, not
+stored.
+
+## Session M17 — the canvas/whiteboard families, the data half (2026-12-14)
+
+Decision 138's ladder rung 3 (RECON §49 the round's record), executed as the
+four-part package split honestly at the session-size law: the data half
+landed complete and green; the page embeds split to M17b.
+
+1. THE EVALUATION (the M8 gate's shape): canvas_elements is BORN STAMPED —
+   0005's own updated_at NOT NULL is the LWW protocol's key (the sync POST's
+   client-supplied clock, the promote stamp, the pages' soft-delete
+   stamp) — NO migration, NO approval ritual (the M12/M16 class does not
+   apply). The ONE gap: the 7-day sweep's bare hard DELETE (the S04-class
+   seam closes it — deletedAt = the row's own soft-delete moment). The
+   eighth scope 'canvas' rides one delta collection (direct user_id
+   scoping, both boards, deleted=1 served). The pages are Alpine-free
+   (decision 153a passes by absence); the images are URL references (zero
+   /api/media arms); the whiteboard's #notebook exception is MOOT at the
+   pin; the promote is an online action by the web's own design (Lane C).
+2. THE WEB-FIRST ROUND (code-only, its own repo): the eighth scope + the
+   sweep seam + the 28-test both-adapter battery; verify 140 files / 1462
+   tests + every gate green; v0.4.1.74 released (CI 49176798286 + CD
+   49177995584 + the release lane all green; both workers schema 77; the
+   owner account 401 — the M12 rotation class).
+3. THE RE-PIN (da26f23): PIN_REF 3a99f7dd→9a99e187; the island byte-delta
+   = the sealed-pin metadata ALONE (the S288 belt class); the island gate
+   --check OK (104 files).
+4. THE MIRROR V11 + THE CONFLICT MODEL (87c3a7c): schema_v11 + the registry
+   + the tombstone flip + the eighth SyncScopes + the drift gates +
+   TestM17CanvasMirrorScenarios FIVE scenarios green against the REAL
+   localnode at SYNC_REF (the eight-scope pull + the differential; the
+   LWW stamps; the sweep tombstone wire-proof with the honest synthetic
+   missed-window seed; the conflict model both arms; the omission law).
+   The conflict model (decision 154b): canvas_element.sync ops, verb
+   "sync", base = the local truth's own moment; the dirty seam's
+   keep-local arm + the LWW-verdict arm (the stale-loser race found and
+   closed in the design review); the 'sync' collapse verb. THE HARNESS'S
+   OWN FIND: the fixture's "angle": null silently skipped under AP-34 —
+   the battery now asserts every element APPLIES.
+5. THE LANE B ARMS (9496300): the viewport + full reads (byte-exact vs the
+   real server — the differential caught the F-L4 port's own gap: JS
+   Number(' ') === 0, not the fallback), the LWW sync write (queue.js's
+   verbatim contract inside the window — the flush 200s, the page's queue
+   clears, the server round-trip rides the desktop's drain), the promote
+   Lane C, TestM17DifferentialCanvas FIVE arms green.
+6. WHAT REMAINS (M17b, the honest split): the two page embeds + the two
+   probes + the PARITY flips + the stale-host amendments + the release
+   v0.1.94.
+
+Standing teeth at the final head (9496300): go test ./internal/... 15
+packages green + the full sync-scenarios set green (88s) + vet linux +
+windows + race + gofmt = the 34 legacy files exactly + the island gate
+--check OK + the secrets scan PASS. credentials used, not stored.
+
+## Session M17b — the canvas/whiteboard page embeds (2026-12-14)
+
+Decision 138's ladder rung 3's second half (RECON §50 the round's record):
+the two boards' DOCS joined the island + the probes + the PARITY flips +
+the stale-host amendments + the release. The rung 3 is CLOSED.
+
+1. THE EMBEDS (447de8b): the island pipeline at the SAME pin 9a99e187 —
+   the manifest grew the boards' family (fabric + history.js + sticky.js +
+   canvas.js + whiteboard.js + the bebas-note trio) + the hand-rolled
+   strip/insert recipes (the FIRST zero-kept-vendor embeds: both pages
+   Alpine-free AND htmx-free — both vendors strip, the desktop chain
+   anchors before fabric) + the (2wb) verifyDist gates. Island: 115
+   files, --check OK ×2.
+2. THE LANES (f77c901): laneA.go's four routes (/canvas + /canvas.html +
+   /whiteboard + /whiteboard.html — nav.js's HARD_PAGES grammar) + the
+   two middlewares + islandDocPaths + the TestIslandPathsRedirectBack
+   walk. The loopback gap the M17 record named: CLOSED.
+3. THE PROBES (38fbc27): probe-canvas.mjs + probe-whiteboard.mjs over the
+   m17b harness (the board-scoped seed through the real sync POST + the
+   /server-board control arm reading the SERVER's truth). ×2 ALL GREEN
+   each (18 checks, ~15s), 0 SKIP lines. THE SURFACE LAW held (the badge
+   + the pages' own public APIs + the bridge bindings — never the
+   stores' internals). THE RUNS' FINDS: the untilVal shape, the 360px
+   drag-square overlap, the notebook's empty-twin discard law, the FA h1
+   selector.
+4. THE AMENDMENTS (13493bc): the S10 battery's canvas/whiteboard stages +
+   walk rows left for the new probes (64/64 ×2, six checks honestly
+   shed); the /gallery.html hosts + the airplane park STAY with one
+   recorded reason each; desktop.yml's two probe steps + the 74m budget
+   re-verified; the M17 data batteries re-run green.
+5. THE LEGACY-FORMAT RESTORE (a4e49be): the M2 gofmt -w had reformatted
+   the whole legacy loopback_test.go — caught at the standing gofmt tooth
+   (34→33) + restored to the pre-M2 bytes with the seven walk lines in
+   the file's own legacy style (gofmt = the 34 exactly again).
+6. THE PARITY FLIPS (e81c5cb): rows 16 + 17 + the three data endpoint
+   rows OFFLINE (the promote keeps its gateway lane by decision 154c's
+   design) + the counts OFFLINE 144 · ONLINE 73 + row 13's #notebook
+   exception amended (moot, decision 154e) + SYNC.md's M17b note (no
+   wire change — the sync contract's own consumer is now live end to
+   end).
+
+Standing teeth at the final code head: the probes ×2 ALL GREEN each +
+the S10 64/64 ×2 + the S18 airplane + the M17 data batteries + go test
+-race ./... 16 packages + the root ALL GREEN + vet linux+windows + gofmt
+= the 34 legacy files exactly + the island gate --check OK (115 files @
+9a99e187) + the secrets scan PASS. THE RELEASE v0.1.94 through the merge
+law (the record in PROGRESS). What remains of decision 138's ladder:
+GALLERY alone (the §36.6 unless-asked law). credentials used, not stored.

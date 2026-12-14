@@ -340,6 +340,13 @@ func TestIslandPathsRedirectBack(t *testing.T) {
                 // M7 (offline-1to1 Phase 3 Tier 2): the calendar lane joins the
                 // island walk.
                 "/calendar", "/calendar.html",
+                // M17b (the canvas/whiteboard page embeds): the two BOARDS
+                // join the island walk — the web's own .html routes + the
+                // desktop's extensionless twins (nav.js's HARD_PAGES grammar
+                // carries both spellings; the account menu links
+                // /whiteboard.html).
+                "/canvas", "/canvas.html",
+                "/whiteboard", "/whiteboard.html",
         } {
                 req, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+p, nil)
                 resp, err := cl.Do(req)

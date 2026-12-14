@@ -158,6 +158,9 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	if h, ok := reg.lookupReports(r, path); ok {
 		return h, true // M16: the reports page's five data arms (summary/activity/heatmap + the timeline JSON/fragment + on-this-day — the bundled page's own reads)
 	}
+	if h, ok := reg.lookupCanvas(r, path); ok {
+		return h, true // M17: the canvas family's arms (the viewport + full reads + the LWW sync write over the v11 mirror; the promote stays Lane C — the web's own page never queues it)
+	}
 	return reg.lookupRest(r, path)
 }
 

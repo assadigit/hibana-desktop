@@ -979,6 +979,7 @@ func (s *Store) ResetAccount(ctx context.Context, keepMeta ...string) error {
 		"payments",
 		"hurdles", // M16: the reports family (the v10 mirror)
 		"backlog_docs",
+		"canvas_elements", // M17: the canvas family (the v11 mirror — both boards ride the one table)
 		"projects",
 		"outbox",
 		"sadhana_tags",

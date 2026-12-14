@@ -65,6 +65,7 @@ these rows now moves it):
 | `notes` | `quick_notes`, `note_folders`, `vault_notes` |
 | `clients` | `tasks`, `payments` |
 | `reports` (M16) | `hurdles`, `backlog_docs` |
+| `canvas` (M17) | `canvas_elements` |
 | (none — always in their scope's first page) | see whole-table below |
 
 **Whole-table collections** (no trustworthy `updated_at` — RECON §7.2; the FULL
@@ -507,3 +508,50 @@ Tier-3 clients round). The notifications READ stays the S15 chrome cache
   (the reports page is a read surface; the hurdle/backlog composers are
   the project page's — a future rung's own decision, the spellings
   reserved in deltaTableFamily/tombstoneFamily).
+
+### M17's note — the canvas family (the eighth scope + the mirror v11 + the conflict model)
+
+- M17 (the canvas/whiteboard family's data half, decision 138's rung 3,
+  2026-12-14): the eighth sync scope `canvas` — ONE DELTA collection over
+  canvas_elements (the 19-field allow-list, DIRECT user_id scoping — the
+  table carries its own user_id, the quick_notes precedent; no projects
+  JOIN) — over the mirror v11 (schema_v11.go; the server half is CODE-ONLY:
+  the family was BORN STAMPED [0005's own updated_at is the LWW key — no
+  migration, no approval ritual] and the 7-day sweep gained the S04-class
+  tombstone seam, the source's v0.4.1.74). The scope APPENDS LAST (decision
+  149b's law): every pre-M17 desktop's explicit seven-scope pulls and
+  cursors stay valid verbatim — proven live by the M17 scenario battery's
+  seven-scope wire-proof arm. deleted=1 rows are SERVED (a soft delete is
+  visible row state); the sweep's canvas_element tombstone converges a
+  desktop that missed the whole soft-delete window (deletedAt = the row's
+  own soft-delete moment — a newer LOCAL edit survives it: the resurrect
+  semantic the web's own 8-day-old queue flush already has).
+- THE DOCUMENT-TABLE CONFLICT MODEL (RECON §49.3, the round's own design):
+  the Lane B sync write enqueues canvas_element.sync ops (verb "sync",
+  base = the local truth's own updated_at, payload = the batch-of-one the
+  server's endpoint takes); the delta apply's dirty seam owns the two arms
+  (keep-local-until-drain + the LWW-verdict convergence with the moot-op
+  drop); the coalescing 'sync' verb collapses consecutive full-state syncs
+  of the same element (queue.js's own one-row-per-edit law).
+- No whole-table sets ride the scope; the omission law holds.
+
+### M17b's note — the page embeds; the contract's own consumer is live
+
+- M17b (the canvas/whiteboard page embeds, 2026-12-14): NO WIRE CHANGE —
+  the round is desktop-side alone (the island grew the two pages + their
+  keep-sets at the SAME pin 9a99e187; SYNC_REF UNMOVED; the re-pin law
+  holds: a re-pin is its own same-round package). What the round DID
+  change: the sync contract's own consumer is now LIVE END TO END — the
+  pages' queue.js flush POSTs the M17-owned Lane B sync arm, whose
+  CanvasSyncLocal enqueues the canvas_element.sync ops this file records,
+  and the desktop's own drain ships them to the same server endpoint the
+  eighth scope serves. The probes' convergence arm (the /server-board
+  read through the harness's own client) is the round's proof that the
+  document-table conflict model's two arms behave through the REAL chain:
+  the offline writes ride keep-local-until-drain, the drain ships the
+  local truths, the server's LWW accepts them, and the post-drain pull
+  serves the winners back.
+- The promote arm stays OUT of every queue by the web's own design
+  (decision 154c): canvas.js sends it direct — the desktop answers it
+  through Lane C online and honestly fails it offline, exactly as the web
+  does; no outbox op, no sync verb, no mirror write.

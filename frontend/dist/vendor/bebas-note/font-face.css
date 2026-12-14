@@ -1,0 +1,26 @@
+/* Bebas Notes — handwritten marker font (user-provided, moved into assets). Used as the
+   default board text font on the Canvas + Notebook; users can opt back to the classic font
+   via the toolbar font picker. Self-hosted — zero runtime CDN dependency.
+   woff2-only since S203 (the §6 follow-up ask, same class as the S202 vazir diet): the
+   .otf/.ttf fallbacks (6 legacy files, ~281KB) were deleted — the first supported format
+   was ALWAYS woff2, so no user-visible change; every current browser fetches woff2. */
+@font-face {
+  font-family: 'Bebas Notes';
+  src: url('BebasNotes-Regular.woff2') format('woff2');
+  font-weight: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Bebas Notes';
+  src: url('BebasNotes-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Bebas Notes';
+  src: url('BebasNotes-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
+}

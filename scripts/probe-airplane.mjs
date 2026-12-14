@@ -181,6 +181,12 @@ const main = async () => {
   // embed; the island page keeps working from the mirror, so the offline
   // banner never fires there); /gallery.html (the Tier-4-gate-pending
   // surface) carries the park now.
+  // M17b (the canvas/whiteboard page embeds): the park STAYS on
+  // /gallery.html — the two boards left the gateway class this round (the
+  // M17b probes prove their island pages render from the MIRROR v11 with
+  // the server dead, so the banner never fires on them either); gallery
+  // remains the decision-138 ladder's last gateway page and the honest
+  // loaded-page host for the banner watcher.
   const gw = await context.newPage()
   await gw.goto(BASE + '/gallery.html', { waitUntil: 'domcontentloaded', timeout: 20000 })
 

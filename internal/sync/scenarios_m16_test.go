@@ -294,8 +294,8 @@ func TestM16ReportsMirrorScenarios(t *testing.T) {
 		if len(errs) != 0 {
 			t.Fatalf("pull errors: %v", errs)
 		}
-		if len(pulls) != 7 {
-			t.Fatalf("PullAll walked %d scopes, want 7 (reports appended LAST)", len(pulls))
+		if len(pulls) != 8 {
+			t.Fatalf("PullAll walked %d scopes, want 8 (canvas appended LAST — the M17 rung)", len(pulls))
 		}
 		for _, p := range pulls {
 			if !p.Applied {
@@ -306,8 +306,13 @@ func TestM16ReportsMirrorScenarios(t *testing.T) {
 				t.Fatalf("scope %s has no watermark after the first pull: %+v", p.Scope, row)
 			}
 		}
-		if pulls[len(pulls)-1].Scope != "reports" {
-			t.Fatalf("reports must walk LAST (the server's canonical order), got %+v", pulls)
+		// M17 amendment (the recorded ladder-growth class): canvas rides LAST now —
+		// reports walks second-to-last, the pre-M17 order verbatim beneath it.
+		if pulls[len(pulls)-1].Scope != "canvas" {
+			t.Fatalf("canvas must walk LAST (the server's canonical order — decision 149b's M17 rung), got %+v", pulls)
+		}
+		if pulls[len(pulls)-2].Scope != "reports" {
+			t.Fatalf("reports must walk second-to-last (the pre-M17 order verbatim), got %+v", pulls)
 		}
 
 		// The mirror holds the family, with the served columns verbatim.
