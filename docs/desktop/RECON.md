@@ -4732,3 +4732,161 @@ package — no web change rode M17b). The promote: still Lane C everywhere
 probes' rows are the harness's throwaway worlds). What remains of the
 decision-138 ladder: GALLERY alone (row 18 — the §36.6 unless-asked law
 owns it; the round after the gallery rung is the ladder's OWN end).
+
+## §51. The M18 gallery round facts (decision 138's ladder's LAST rung under the owner's call — the media library joins the island; the cache lane's own law; the probes; the PARITY flips; the release gate)
+
+### 51.1 THE ASSESSMENT (the M8-gate shape — the round's first half)
+
+The live-login arm HONESTLY ABSENT (the recorded 401 rotation class —
+Changelogs row 292: ONE careful attempt, the anti-brute-force law honored,
+no retry variations). The measurement rode the READ-ONLY D1 API instead
+(zero writes — the response meta's changed_db=false): **20 shots ·
+936,180 bytes total (≈0.89 MB) · min 5,564 · max 193,390 · avg 46,809 ·
+19 images (14 png + 5 webp) + 1 xlsx doc**. THE VERDICT: the standing §8.1
+500 MB LRU cap covers the whole library ~500× — decision 156d's revisit
+clause ("re-asks only if the measured totals say the gallery outgrows
+500 MB") closes BY THE NUMBERS; no cap change rode the round. The
+localnode arm: §39.2's own measurement (2 fixture shots) + this round's
+harness seed (twenty REAL decodable 1×1 PNGs — the §28.5 sniff-vs-decode
+law: a probe's payload must DECODE, not just pass the server's 8-byte
+sniff).
+
+### 51.2 THE CACHE LANE'S M18 LAW (the round's own design, decision 156)
+
+THE LISTING: GET /api/media owned on a warm mirror (G8 keeps first-run
+behavior the live server's own) — the S39 three-table JOIN ported VERBATIM
+over the three already-mirrored tables (screenshots + projects +
+dev_tasks), the space meter's totalBytes riding the 0054 bytes column
+exactly as the server sums it; TestM18DifferentialMediaGallery/listing_
+parity proves byte-parity (firstJSONDiff clean, objects unordered) with
+every joined field present (project_title/project_deleted/task_title/
+task_status).
+
+THE FILE GET'S THREE-WAY LAW: a QUEUED shot serves its instant-thumbnail
+keys exactly as before (never a wire touch — the drain owns its landing);
+a KNOWN shot serves the cache when bytes exist; a KNOWN shot with NO local
+bytes rides THE WIRE SEAM (Registry.SetMediaFetcher — main.go wires
+client.Media, the SAME authed GET the proxy arm would make; ONE dispatch
+point, the middleware consult and the router's Lane B identical): ONLINE
+the fetched bytes serve AND FILL the cache under shot:<id>[:thumb] (one
+wire touch per key until the cap's LRU evicts it — the on-demand law,
+NEVER a bulk prefetch; a thumb-miss fills under the ORIGINAL key — the
+local thumb-miss arm's exact pair; api.MediaResult carries X-Hibana-Thumb
+now and the middleware's proxy pass forwards it too); OFFLINE an IMAGE
+row answers THE PLACEHOLDER (the bilingual EN/FA connect-to-sync SVG —
+the offline page's own both-languages precedent — X-Hibana-Placeholder:
+offline marked, NEVER a cache entry, its 320×220 intrinsic size IS the
+probe's own assert) and a doc/video row answers the honest dead-wire 503
+(the router's own desktop_offline contract — a download that cannot
+complete is an error, never a picture); a non-200 wire verdict passes
+through as the server's own truth (a 404 = the row is gone server-side;
+the pull's tombstone converges the mirror).
+
+THE LATENT GAP THIS CLOSES: since S25 the warm-mirror file GET owned the
+path UNCONDITIONALLY and answered a LOCAL 404 on a cache miss — even
+ONLINE (the sparks/kanban tiles of server-uploaded shots never rendered
+on the desktop; the PARITY row's own words "a miss rides the wire" were
+not true in the code). The M18 law makes them true: the whole media
+family benefits (the gallery round's lanes serve every island page's
+tiles).
+
+THE LIFECYCLE TIDY (decision 156e): the per-shot DELETE + the Delete All
+drop the deleted pictures' cache keys beside the rows
+(store.DropShotCache + store.PurgeShotCache — best-effort AFTER the write
+transaction; the LRU sweep owns stragglers; the S25/S17 batteries re-ran
+green at the change — no verdict moved).
+
+### 51.3 THE EMBED + THE LANES (the M17b recipe verbatim)
+
+The SECOND zero-kept-vendor family member: gallery.html carries ZERO hx-
+attributes (gallery-page.js owns the whole grid — "JSON API, no htmx",
+gallery.html:57) and ZERO x-data, so BOTH vendors strip and the head's
+first KEPT script is app.js — the desktop chain (theme + shim + audio +
+wake + login + nav) anchors before it. The KEPT set: the restored chrome
+(app + touch-drag + nav.js [the rail's own file, the reports/clients
+class] + command-palette + zen + micro + go-to + the i18n duo) +
+magic-wand (a REAL page feature — the note editor's [data-magic]
+textarea) + the page's own controller gallery-page.js?v=15 VERBATIM
+(native fetch through the router — ZERO seam patches, the S17b law). The
+(M18) verifyDist gates: banned/kept/order/cascade/asset-drift + the
+controller tripwires (the listing literal, the thumb-tile literal, the
+per-shot write arms, the Delete All, the aria-busy contract — the
+v0.1.80 lesson's own surface). THE LANES: /gallery + /gallery.html (the
+M6 extensionless-twin pattern) onto GalleryMiddleware (the
+indexMiddleware one-liner) + islandDocPaths + the walk's two handoffs.
+Island: 117 files @ 9a99e187 (was 115) — the sync green on the FIRST run
++ the gate --check OK ×2.
+
+### 51.4 THE HARNESS + THE PROBE (the round's own finds)
+
+THE HARNESS'S FIND — THE SETLOCALAPI LAW: without bridge.SetLocalAPI(reg)
+the MediaMiddleware consult NEVER runs (the file GETs ride the proxy arm
+only → the 502 offline; the m17b harness never needed it — its pages do
+not ride the media lane; the s25 harness recorded the law at
+s25_test.go:153). Root-caused through a NODE-SIDE fetch diag: the 502's
+own body ("media proxy unavailable") named the proxy arm before any
+browser-side guessing. THE PROBE'S FIND — THE ROUTE-BLOCK DESIGN: the
+harness's LAST seed (the listing's NEWEST tile — created_at DESC) has
+its file URL ROUTE-BLOCKED through the whole online pass (a real-world
+fetch failure: the bytes never reach the machine), so the offline
+reload's placeholder arm is DETERMINISTIC — no layout guessing (the
+first design, a narrow viewport's tall grid, failed honestly: all 22
+tiles fit the lazy observer's 700px fetch window and everything cached).
+One Playwright behavior verified in isolation along the way: the
+unroute(url, handler) API works as documented (the first isolation test
+was itself CORS-broken — about:blank page origin — a recorded trap).
+
+probe-gallery.mjs (22 checks) ×2 ALL GREEN (~13s per run through the
+REAL localnode chain): the doc shape, the login, the ONLINE listing (the
+mirror JOIN + the space meter + the joined project chip), the ONLINE
+DECODE (naturalWidth === 1 — the v0.1.80 law: never aria-busy) + the
+thumb-miss wire contract (the seeds carry no .thumb tiles; the page's
+own self-heal PATCHes fire on the online pass — the recorded web
+behavior, zero page errors), the OFFLINE reload from the MIRROR + the
+CACHED tiles (the fill's proof), THE PLACEHOLDER (the uncached tile's
+bilingual card, naturalWidth === 320×220 + the X-Hibana-Placeholder
+marker, never cached), the OFFLINE per-shot DELETE + the Delete All
+through the page's own buttons (the S17 arms) + the outbox (waiting 1 →
+2), the reconnect drain + THE CONVERGENCE (the harness's /server-media
+arm: the SERVER's own listing answers count === 0), the FA pass
+(نگارخانه — the M5 override law), zero page errors.
+
+### 51.5 THE STALE-HOST AMENDMENTS (larger than M17b's — every /gallery.html host moved)
+
+THE NINE probe-online HOSTS: the sign-in card stage + the security list
++ the dead-session stage → /project.html (the deepest still-gateway
+surface — the landing asserts keep their teeth on #pd-title); the
+palette + the create-write → /notifications.html (the thinnest
+still-gateway page — the chrome is page-agnostic); the rail-brand + the
+i18n stamping + the airplane park → /settings.html (the heaviest
+still-gateway surface — the loaded-page banner subject); the gallery
+stage + the offline-walk row LEFT for probe-gallery.mjs (the M6/M16/M17b
+archive precedent; the S10 count honestly shed by three: 64 → 61). THE
+GO-SIDE TWINS: the router's Lane D walk + the loopback's token arm →
+/notifications.html; the 401 + login-redirect gates + plainPages'
+redirect target → /settings.html. THE AIRPLANE E2E's gw park →
+/notifications.html. THE G1 SMOKE'S OWN CHAIN: the fixture's redirect
+destination + the chain's terminal page + the walk's fourth row →
+/signup.html (a real still-Lane D surface — the auth row 3's own page).
+
+THE CI RED ITSELF (the honest record): the b548eaf head (the lanes
+commit) went RED on BOTH the probe lane (the S10 gallery stage — the
+page-class change preceded the probe amendments) and the build lane (the
+G1 smoke — the redirectFetch followed the 301 to /gallery.html, met the
+island handoff, and died cross-origin on wails.localhost; the chain
+stalled at the etag arm). THE ATOMICITY LESSON RE-LEARNED: a page-class
+change + its host amendments belong in ONE commit; both fixes landed by
+81b0173 (the PARITY M18 note carries the one-reason-each list).
+
+### 51.6 WHAT THE ROUND DID NOT CHANGE
+
+The wire: NOTHING (SYNC_REF unmoved; the pin stays 9a99e187 — ZERO
+public/ bytes changed between the M17 pin and the pages' state; the
+re-pin law holds: a re-pin is its own same-round package). The
+gallery-page.js + the chrome bytes: VERBATIM (copies from the pin, zero
+seam patches). The owner's data: untouched (the probe's world is the
+harness's throwaway; the D1 measurement was zero-write). The cap: 500 MB
+stands (the numbers closed the question). THE LADDER: COMPLETE —
+decision 138's every rung is closed end to end (clients at M14/M15,
+reports/hurdles at M16, canvas/whiteboard at M17/M17b, gallery at M18);
+the next session is whatever the owner asks.
