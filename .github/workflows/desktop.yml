@@ -26,23 +26,24 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: 9a99e187        # the island pin (must match scripts/sync-island.mjs) — the M17 canvas/whiteboard re-pin (web v0.4.1.74: the eighth 'canvas' scope [ONE delta collection over canvas_elements, direct user_id scoping] + the 7-day sweep's S04-class tombstone seam — CODE-ONLY, zero public bytes, no migration; the island byte-delta = the sealed-pin metadata alone, the S288 belt class)
-  WEB_VERSION: "0.4.1.74"   # the pin's package version (Release notes carry BOTH)
+  WEB_REF: 9b12b7e0        # the island pin (must match scripts/sync-island.mjs) — the M22 mirror-v12 re-pin (web v0.4.1.75: the ninth 'detail' scope [THREE delta collections — links + screenshots + project_history_log, history's watermark = created_at] + migration 0078's stamp key on links/screenshots + the one 'link' tombstone kind + the kanban whole set's additive updated_at key — the dual-serve finding; the owner's written approval D-158; SRC-ONLY: zero public bytes, the island byte-delta = the sealed-pin metadata alone, the S288 belt class)
+  WEB_VERSION: "0.4.1.75"   # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
   # first time; the two pins have coincided since. M12 was the first move since
   # S19 where the moved ref genuinely CHANGED the sync contract's wire; M16 is
-  # the second; M17 is the third: the eighth scope 'canvas' + the
-  # canvas_element tombstone kind are live server-side (the release v0.4.1.74
-  # cut, schema 77 unchanged — the round is code-only). The pre-M17 desktop
-  # consumes none of it until this round's mirror half: the seven SyncScopes
-  # never request 'canvas', delta_tombstones' default arm ignores the
-  # canvas_element entity — the forward-compat the M17 mirror battery re-proves
-  # at this pin this round (the seven-scope pull verbatim, append-last).
+  # the second; M17 is the third; M22 is the FOURTH: the ninth scope 'detail'
+  # + the 'link' tombstone kind + the whole-set stamp key are live server-side
+  # (the release v0.4.1.75 cut at schema 78 — migration 0078 under the owner's
+  # written approval D-158). The pre-M22 desktop
+  # consumes none of it until this round's mirror half: the eight SyncScopes
+  # never request 'detail', delta_tombstones' default arm ignores the
+  # link entity — the forward-compat the M22 mirror battery re-proves
+  # at this pin this round (the eight-scope pull verbatim, append-last).
   # The sync lanes keep their own SYNC_REF name + ritual so a future island
   # re-pin that outpaces the sync contract's verified generation stays a
   # DELIBERATE move, never a silent drift.
-  SYNC_REF: 9a99e187
+  SYNC_REF: 9b12b7e0
 
 jobs:
   build:

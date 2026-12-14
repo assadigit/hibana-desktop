@@ -380,8 +380,31 @@ import { fileURLToPath } from 'node:url'
 // round's mirror half (the v11 mirror + the 'canvas' pull scope + the LWW
 // document-table conflict model, the M13 shape with the keep-local-until-
 // drain seam).
-const PIN_REF = '9a99e187'
-const PIN_PACKAGE_VERSION = '0.4.1.74'
+// M21→M22 (the mirror-v12 round's re-pin, 2026-12-15): the pin moved to
+// 9b12b7e0 (web v0.4.1.75 — the project-detail family's stamping half, the
+// named revisit of decision 66's fold under the owner's written approval
+// D-158: migration 0078 [links + screenshots updated_at — additive +
+// nullable, the direct created_at copy backfills, the rule-9 indexes] + the
+// S05 seams at every mutation site [links create/PATCH; screenshots upload +
+// the caption/resolved/task-pin PATCH arms + the bytes self-heal through its
+// own fn-shape-bar helper] + the ONE links-delete tombstone seam [the
+// hurdles pattern, same-tx] + the NINTH sync scope 'detail' appended LAST
+// [three delta collections — links + screenshots + project_history_log,
+// history's watermark = created_at; every pre-M21 desktop's explicit
+// eight-scope pulls + cursors stay valid verbatim] + THE DUAL-SERVE
+// FINDING [the kanban whole set's screenshots allow-list gained the
+// additive updated_at key so the whole refresh and the detail delta agree
+// on the row's LWW key]). Another SRC-ONLY round — the S288 belt class:
+// ZERO public JS/CSS/HTML bytes changed, so every island product file
+// stays byte-identical; the island byte-delta is the sealed-pin metadata
+// ALONE (web-ref.json + desktop-settings.js's version line). The pin
+// moves so the CI lanes boot the source AT THE PIN (the genuinely-changed
+// wire generation: the detail scope + the link tombstone kind + the
+// whole-set stamp key). The desktop consumes the contract in THIS round's
+// mirror half (the v12 mirror + the 'detail' pull scope + the Lane B
+// detail arm + project.html through the pipeline — the M13/M16 shape).
+const PIN_REF = '9b12b7e0'
+const PIN_PACKAGE_VERSION = '0.4.1.75'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
