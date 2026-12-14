@@ -534,3 +534,24 @@ Tier-3 clients round). The notifications READ stays the S15 chrome cache
   drop); the coalescing 'sync' verb collapses consecutive full-state syncs
   of the same element (queue.js's own one-row-per-edit law).
 - No whole-table sets ride the scope; the omission law holds.
+
+### M17b's note — the page embeds; the contract's own consumer is live
+
+- M17b (the canvas/whiteboard page embeds, 2026-12-14): NO WIRE CHANGE —
+  the round is desktop-side alone (the island grew the two pages + their
+  keep-sets at the SAME pin 9a99e187; SYNC_REF UNMOVED; the re-pin law
+  holds: a re-pin is its own same-round package). What the round DID
+  change: the sync contract's own consumer is now LIVE END TO END — the
+  pages' queue.js flush POSTs the M17-owned Lane B sync arm, whose
+  CanvasSyncLocal enqueues the canvas_element.sync ops this file records,
+  and the desktop's own drain ships them to the same server endpoint the
+  eighth scope serves. The probes' convergence arm (the /server-board
+  read through the harness's own client) is the round's proof that the
+  document-table conflict model's two arms behave through the REAL chain:
+  the offline writes ride keep-local-until-drain, the drain ships the
+  local truths, the server's LWW accepts them, and the post-drain pull
+  serves the winners back.
+- The promote arm stays OUT of every queue by the web's own design
+  (decision 154c): canvas.js sends it direct — the desktop answers it
+  through Lane C online and honestly fails it offline, exactly as the web
+  does; no outbox op, no sync verb, no mirror write.
