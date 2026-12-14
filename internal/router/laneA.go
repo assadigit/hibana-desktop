@@ -114,6 +114,18 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// all serve the one doc; the page's five data arms are owned at
 	// Lane B since the round's reads half (reports.go).
 	reports := bridge.ReportsMiddleware(media)
+	// THE M17b CANVAS + WHITEBOARD LANES (decision 138's ladder rung 3's
+	// second half): the two BOARDS join the island — the data arms are
+	// owned at Lane B since M17 (GET /api/canvas + GET /api/canvas/full
+	// + POST /api/canvas/sync — the page's own queue.js keeps its
+	// verbatim contract); this lane closes the loopback gap the M17
+	// record named. The web's own /canvas.html + /whiteboard.html
+	// routes + the desktop's extensionless twins (the M6 pattern —
+	// nav.js's HARD_PAGES grammar carries both spellings; the account
+	// menu links /whiteboard.html) serve the one doc each; the promote
+	// arm rides Lane C direct by the web's own design (decision 154c).
+	canvas := bridge.CanvasMiddleware(media)
+	whiteboard := bridge.WhiteboardMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
 			r.URL.Path = "/"
@@ -198,6 +210,17 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 		if p := r.URL.Path; p == "/reports" || p == "/reports.html" || p == "/timeline" || p == "/timeline.html" {
 			r.URL.Path = "/reports.html"
 			reports.ServeHTTP(w, r)
+			return
+		}
+		// THE M17b CANVAS + WHITEBOARD LANES: the boards' own routes.
+		if p := r.URL.Path; p == "/canvas" || p == "/canvas.html" {
+			r.URL.Path = "/canvas.html"
+			canvas.ServeHTTP(w, r)
+			return
+		}
+		if p := r.URL.Path; p == "/whiteboard" || p == "/whiteboard.html" {
+			r.URL.Path = "/whiteboard.html"
+			whiteboard.ServeHTTP(w, r)
 			return
 		}
 		root.ServeHTTP(w, r)

@@ -302,6 +302,30 @@ func (a *API) ReportsMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/reports.html")
 }
 
+// CanvasMiddleware serves the M17b-embedded CANVAS document (canvas.html —
+// the Canvas board; the page's own queue.js + canvas.js family over the
+// M17-owned Lane B arms: GET /api/canvas [the viewport chunks] + POST
+// /api/canvas/sync [the LWW write]; the promote rides Lane C direct by the
+// web's own design — decision 154c) with the same live-auth + Wails-runtime
+// injections. The router's Lane A dispatch points the web's own
+// /canvas.html route and the desktop's /canvas extensionless twin (the M6
+// pattern — nav.js's HARD_PAGES grammar carries both spellings) at this
+// lane.
+func (a *API) CanvasMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/canvas.html")
+}
+
+// WhiteboardMiddleware serves the M17b-embedded WHITEBOARD document
+// (whiteboard.html — the Notebook board, the second face of the one
+// canvas_elements table: whiteboard.js over GET /api/canvas/full +
+// the same queue.js sync contract) with the same live-auth +
+// Wails-runtime injections. The router's Lane A dispatch points the web's
+// own /whiteboard.html route (the account menu's own link — nav.html:155)
+// and the desktop's /whiteboard extensionless twin at this lane.
+func (a *API) WhiteboardMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/whiteboard.html")
+}
+
 func (a *API) indexMiddleware(next http.Handler, injectWailsRuntime bool, docPaths ...string) http.Handler {
 	docs := make(map[string]struct{}, len(docPaths))
 	for _, p := range docPaths {

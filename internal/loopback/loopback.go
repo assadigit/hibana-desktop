@@ -106,6 +106,10 @@ var islandDocPaths = map[string]bool{
 	"/reports.html":    true,
 	"/timeline":        true, // the web's own legacy 301 pair lands on the
 	"/timeline.html":   true, // reports doc (app.ts:373-374)
+	"/canvas":          true, // the M17b canvas lane + its raw twin (nav.js's
+	"/canvas.html":     true, // HARD_PAGES grammar carries both spellings)
+	"/whiteboard":      true, // the M17b whiteboard lane + its raw twin (the
+	"/whiteboard.html": true, // account menu links /whiteboard.html)
 }
 
 // Server is the F1 loopback server.
