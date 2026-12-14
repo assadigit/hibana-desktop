@@ -1945,3 +1945,23 @@ five work items, zero product-code bytes.
    v0.1.96-desktop. The certified state IS the released state.
 
 Credentials used, not stored.
+
+THE RELEASE v0.1.96 CONFIRMED (2026-12-14T19:24:09Z). The green checklist
+held at the pushed head `b0483a1` (all five lanes success; 0 '--- SKIP:'
+lines on every green log) → the `--no-ff` merge `2cba02a` pushed to main
+(carrying BOTH versions: Hibana 0.1.96 [island @ 9a99e187 / web v0.4.1.74]
+— M20) → the autorelease fired exactly per the law (the lockstep bump
+`9b02770` + the annotated tag `v0.1.96-desktop`, the notes riding the tag
+message with both versions) → THE TAG LANE GREEN (all six jobs — the build
+incl. the Windows smoke + the update-path test + the probes + the release;
+the tag lane's own sync-scenarios log carries `--- PASS:
+TestM18DifferentialMediaGallery (1.35s)` — the battery rides the released
+tree too) → THE RELEASE PUBLISHED: the installer 11,871,812 B
+[sha256 e13ab244bd800d2b…] + the portable zip 10,266,559 B
+[sha256 7620f4e82c304a86…] + checksums.txt 266 B
+[sha256 5d2d88525673eaba…] — every asset downloaded + every digest
+re-checked against the release API's own: MATCH; the name carries the
+island pin [Hibana 0.1.96 (island @ 9a99e187)]; /releases/latest answers
+v0.1.96-desktop. THE CERTIFIED STATE IS THE RELEASED STATE — D-157 = A
+(decision 157) closed exactly as the owner instructed. The M20 PROGRESS
+row's release cells carry the full record.
