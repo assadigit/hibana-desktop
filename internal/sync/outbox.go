@@ -393,6 +393,18 @@ func pathFor(entry *store.OutboxEntry) (string, error) {
 	case "canvas_element.sync":
 		return "/api/canvas/sync", nil
 
+	// ---- the links family (M22; the PINNED 'link' spelling — the M21
+	// tombstone kind's own name, the round's registry entries; the create
+	// carries project_id for the parent lookup, the M15 clients shape) ----
+	case "link.create":
+		pid, ok := parentOf(entry, "project_id")
+		if !ok {
+			return "", fmt.Errorf("sync: %s %s: payload carries no project_id", e, id)
+		}
+		return "/api/projects/" + pid + "/links", nil
+	case "link.patch", "link.delete":
+		return "/api/links/" + id, nil
+
 	default:
 		return "", fmt.Errorf("sync: unknown outbox entity %q", e)
 	}

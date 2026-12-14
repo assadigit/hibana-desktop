@@ -177,6 +177,12 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	if h, ok := reg.lookupCanvas(r, path); ok {
 		return h, true // M17: the canvas family's arms (the viewport + full reads + the LWW sync write over the v11 mirror; the promote stays Lane C — the web's own page never queues it)
 	}
+	if h, ok := reg.lookupDetail(r, path); ok {
+		return h, true // M22: the detail payload's JSON read + the links family's JSON writes (the page's own repaint read, the fold mirror-carried end to end)
+	}
+	if h, ok := reg.lookupLinks(r, path); ok {
+		return h, true // M22: the links family's item routes + the project-scoped list read (the JSON arms; the fragment arms ride Lane C until the embed round)
+	}
 	return reg.lookupRest(r, path)
 }
 
