@@ -108,23 +108,38 @@ stand); the D2 human round (still the owner's own fifteen steps).
 ## 5. M22's checklist (the desktop half — recorded here so the next
 session's prompt can point at it)
 
-- [ ] The re-pin: `scripts/sync-island.mjs` pin consts + `desktop.yml`
+- [x] The re-pin: `scripts/sync-island.mjs` pin consts + `desktop.yml`
       WEB_REF/WEB_VERSION/SYNC_REF → the M21 source head; the island
-      re-synced; the island gate `--check` green at the new pin.
-- [ ] Mirror v12: `schema_v12.go` — `links` + `project_history_log` NEW
+      re-synced; the island gate `--check` green at the new pin. (M22,
+      2026-12-15: the pin 9a99e187 → 9b12b7e0 / v0.4.1.75, the twins moved
+      together, the gate OK over 117 files — the sealed-pin metadata alone
+      moved in git.)
+- [x] Mirror v12: `schema_v12.go` — `links` + `project_history_log` NEW
       (FK-dropped doctrine), `screenshots` gains the updated_at column (the
       existing kanban whole-set table — the dual-serve finding in the audit's
       §3.5), the wholeSet registry's pinned cols gain the key, the `link`
       tombstone kind wired, the ninth pull scope in pull.go, the drift
-      gates, the M21 scenario battery wired.
-- [ ] The reads: the detail payload's Lane B arm (the audit's §2 fold now
-      mirror-carried); the degraded consumers flipped.
+      gates, the M21 scenario battery wired. (M22: all landed — the v12
+      battery + TestApplyDeltaDetailTombstones + the nine-member scope pin +
+      the ladder-growth amendments to the M13/M16/M17 scenario batteries,
+      which now prove the nine-scope pull live at the new pin.)
+- [x] The reads: the detail payload's Lane B arm (the audit's §2 fold now
+      mirror-carried); the degraded consumers flipped. (M22: the JSON arm
+      owned + the decision-66 ownership pin flipped in localapi_test.go; the
+      PARITY rows themselves move at the embed round, the M17b precedent —
+      the htmx fragment arm + the PARITY flips are M22b's.)
 - [ ] The page: project.html through the island pipeline (the
       reports/gallery shape); the offline writes (links create/patch/delete,
       screenshot caption/resolved/pin/delete; upload rides the media queue).
-- [ ] The probe + the differential battery; the battery joins the
+      (SPLIT, decision 160: the offline writes are DONE in M22 — the links
+      family under the 'link' spelling + the screenshot arms standing since
+      S17/M18; the PAGE EMBED itself is M22b's package, the M17/M17b
+      precedent.)
+- [x] The probe + the differential battery; the battery joins the
       sync-scenarios lane's localapi -run list in the SAME commit (the
-      b9f7ebf/F-7 lesson).
+      b9f7ebf/F-7 lesson). (M22: TestM22DifferentialDetail — five arms, green
+      ×2, the lane line in the same commit; probe-projectdetail rides M22b
+      WITH the page, the M17b precedent.)
 - [ ] The PARITY flips: row 8 + the family's ONLINE rows (the register's
       18 — exact set re-walked); counts 145/72 → 163/54; the register's
       decision-66 row closes.

@@ -66,6 +66,7 @@ these rows now moves it):
 | `clients` | `tasks`, `payments` |
 | `reports` (M16) | `hurdles`, `backlog_docs` |
 | `canvas` (M17) | `canvas_elements` |
+| `detail` (M22) | `links`, `screenshots`, `project_history_log` |
 | (none — always in their scope's first page) | see whole-table below |
 
 **Whole-table collections** (no trustworthy `updated_at` — RECON §7.2; the FULL
@@ -74,7 +75,7 @@ an empty set means "replace your whole local set with nothing"):
 
 | Scope | Collections |
 |---|---|
-| `kanban` | `tags`, `categories`, `project_categories`, `project_tags`, `dev_task_tags`, `dev_task_deps`, `project_archives`, `screenshots` |
+| `kanban` | `tags`, `categories`, `project_categories`, `project_tags`, `dev_task_tags`, `dev_task_deps`, `project_archives`, `screenshots` (M22: the set's rows carry the additive `updated_at` key — the dual-serve finding; the kanban whole refresh and the `detail` delta agree on the row's LWW key) |
 | `todo` | `sadhana_tags`, `sadhana_updates`, `sadhana_recur_history`, `sadhana_quadrant_names`, `sync_state_markers` (the pseudo-collection, §5) |
 | `ideas` | `spark_folders` |
 
@@ -572,3 +573,49 @@ Tier-3 clients round). The notifications READ stays the S15 chrome cache
   collection, no wire generation change); the DELETE arms' outbox ops are
   the S17-recorded screenshot.patch/screenshot.delete/
   media.screenshots.purge spellings, unchanged.
+
+### M22's note — the ninth scope `detail` (the project-detail family's fold)
+
+- M22 (the mirror-v12 round's desktop half, 2026-12-15): the ninth sync
+  scope `detail` — THREE DELTA collections: `links` + `screenshots` +
+  `project_history_log` (the project-detail family's fold, decision 66's
+  named revisit closed under the owner's written approval D-158 — the
+  server half went live in the source's v0.4.1.75: migration 0078 + the
+  S05 seams + the one links-delete tombstone seam). The scope APPENDS
+  LAST (decision 149b's law, now D-159): every pre-M22 desktop's explicit
+  eight-scope pulls + cursors stay valid verbatim — the amended M13/M16/
+  M17 scenario batteries re-prove it live at this pin (the nine-scope
+  PullAll, detail applied last). All three scope through the projects
+  JOIN server-side (`p.user_id = ?`, NO `deleted_at` filter — the S04
+  cascade law, the hurdles precedent); history's watermark is aliased
+  from `created_at` (the born-stamped append-only family — the M17 canvas
+  class, code-only; the mirror stores the wire's alias as its own column).
+- THE DUAL-SERVE FINDING (the round's own): `screenshots` ALSO rides the
+  KANBAN whole-table set since S15 — the whole set's allow-list gained the
+  additive `updated_at` key (the M12/M16 wire-delta class: a pre-M22
+  desktop's pinned whole-set cols ignore the extra key) so the kanban
+  whole refresh and the detail delta agree on the row's LWW key. The
+  desktop's apply order (the scopes pull sequentially: kanban before
+  detail) never lets a whole-set replace clobber a dirty row's stamp —
+  the keep rules own the dirty rows (the standing §8.4 seam; the M16
+  battery proved the pattern, the M22 battery re-proves it: the whole-set
+  re-serve of a queued-op row preserves the local truth).
+- The tombstone coverage: links' one explicit hard-DELETE writes its own
+  `link` tombstone (M21's seam, the hurdles pattern — the kind APPLIES on
+  the mirror since v12; NOT scope-filtered, so an eight-scope-era pull
+  receives it too); screenshots' two delete arms already write the
+  S25-era `screenshot` entity; history has no kind of its own (append-only
+  — the cascade rides the project tombstone, which sweeps the family).
+- The offline write family: the links create/patch/delete queue under the
+  PINNED `link` spelling (the kind's own name) with the PATCH's base =
+  the row's own local updated_at (0078's stamp — the offline-write
+  conflict model's LWW base); the screenshot caption/resolved/pin/delete
+  arms are the S17-recorded `screenshot` spellings, unchanged (their
+  stamps now ride the dual-serve key). The detail READ (the payload's
+  JSON arm) is owned at Lane B on a warm mirror — the loadDetail fold is
+  mirror-carried end to end, with the ONE honest degradation the v10
+  doctrine records (backlog_doc_revisions is not served by any delta
+  collection, so the local backlog feed carries the planned-item events
+  only). The page's own htmx fragment arm (the server-side detailHtml
+  render the page's body rides) stays Lane C until the page-embed round
+  — the M17b precedent's split.

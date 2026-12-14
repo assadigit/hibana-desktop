@@ -2012,3 +2012,32 @@ EXIT=0 (16 packages, 0 SKIP) · the island gate OK (117 files) · the
 secrets scan zero hits.
 
 Credentials used, not stored.
+
+## Session M22 — the mirror-v12 round, desktop half part 1: the re-pin + the mirror v12 + the ninth 'detail' scope + the detail reads + the links writes (2026-12-15)
+
+Session M22 (the M22 prompt's own package — docs/specs/mirror-v12.md §5's
+checklist to the session-size law's honest split, decision 160; RECON §55 is
+this round's record). The data half, delivered and green: (1) THE RE-PIN —
+the island pin moved to 9b12b7e0/v0.4.1.75 with the desktop.yml twins
+TOGETHER (the M16/M17 metadata-re-pin class; the byte-delta = the sealed-pin
+metadata alone, the S288 belt class; the gate --check OK over 117 files);
+(2) THE MIRROR V12 — links + project_history_log as new tables + the
+existing screenshots table's updated_at column add (the dual-serve finding's
+desktop half) + the wholeSets registry's stamp key + the 'link' tombstone
+kind with the APPLY arm + the project cascade's new sweeps + the ninth
+'detail' pull scope appended last + the drift gates + the ladder-growth
+amendments (the scenario batteries now prove the nine-scope pull live);
+(3) THE READS + THE WRITES — the detail payload's JSON arm at Lane B (the
+loadDetail fold mirror-carried end to end, the one recorded degradation:
+the backlog feed's revision events) + the links family route-for-route under
+the PINNED 'link' spelling with the LWW bases + the decision-66 ownership
+pin flipped in localapi_test.go; (4) THE BATTERY + THE LANE LINE —
+TestM22DifferentialDetail, five arms against the real localnode at the new
+pin, green twice consecutively, the lane line riding the same commit (the
+F-7 law held this time).
+
+What was NOT built (the split, M22b's package): the project.html embed (the
+deepest gateway surface left — its body rides the server-rendered detailHtml
+fragment), probe-projectdetail, the PARITY flips (row 8 + the register's 18;
+the counts 145/72 → 163/54), and the v0.1.97 release. NO desktop release
+fired this session; the merge law holds.
