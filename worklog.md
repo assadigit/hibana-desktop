@@ -1819,3 +1819,23 @@ checks honestly shed) + probe-canvas/probe-whiteboard + the S18 airplane
 + vet linux+windows + gofmt = the 34 exactly + the island gate ×2 + the
 secrets scan + the lockstep. THE RELEASE v0.1.95 rides the merge law at
 the fully-green checklist. credentials used, not stored.
+
+THE RELEASE TAIL: v0.1.95-desktop published 2026-12-14T16:40:00Z through
+the merge law (the green checklist held at the pushed head b9f7ebf — ALL
+SIX JOBS GREEN, the probe incl. the new gallery step + the build incl.
+the amended G1 smoke → the --no-ff merge ad56dc4 carrying BOTH versions
+[Hibana 0.1.95 (island @ 9a99e187 / web v0.4.1.74) — M18] → the
+autorelease 49333…: the lockstep bump bc80929 [wails.json 0.1.95 +
+main.go 0.1.95-dev + the desktop.yml placeholder + make-portable +
+versioninfo 0.1.95.0] + the annotated tag v0.1.95-desktop → the tag lane
+GREEN → the Release: the installer 11,871,808 B [sha256
+25bff885c7f5324df341aa5a79d5ddf951591c8d511d1115d337300c9db038fd] + the
+portable zip 10,266,557 B [sha256
+e6736ec3fe6418d448fb9533db24c570f918db329a6271d0095b495b32ed3539] +
+checksums.txt 266 B [sha256
+f38e0cf7cbd28e252d831facb5bc70f3d2c14358561e30bbc637d7cf685acfc6] —
+every asset downloaded + every digest re-checked against the release
+API's own: MATCH; the name carries the island pin [Hibana 0.1.95 (island
+@ 9a99e187)]; /releases/latest answers v0.1.95-desktop. Decision 138's
+ladder: COMPLETE — every rung closed end to end; the next session is
+whatever Ali asks. credentials used, not stored.
