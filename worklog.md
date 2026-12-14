@@ -1896,3 +1896,52 @@ full offline proven (145 rows + every family's probe green in one sandbox),
 the "except those things that are ruled out" clause proven COMPLETE (the
 register maps every exception to a recorded decision). No product code
 changed; credentials used, not stored.
+
+## Session M20 — the certification-v2 round: the owner-facing record set + the F-7 line + the release (2026-12-15)
+
+The owner's instruction opened the round with D-157 answered up front
+(recommendation A — the certification ships as the release). One session,
+five work items, zero product-code bytes.
+
+1. THE HEALTH CHECK (§16A-A, fresh sandbox): Go go1.27.5 (the stdlib
+   compiles — `go build std` + a five-package sample), bun 1.3.14,
+   playwright 1.64.0 + chromium 1248 installed + launch-verified (the local
+   cache held the stale 1200 build — the build-match check), the source
+   worktree at the pin `9a99e187` frozen-locked; CI green at the M19 head
+   `4c9cfbe`; gofmt = the 34 legacy files exactly; vet linux+windows PASS;
+   `go test -race ./...` EXIT=0 (16 packages, 0 SKIP lines); the island
+   gate `--check` OK ×2 (117 files).
+2. W1 — THE F-7 CI LINE: one byte-level pattern in `desktop.yml`
+   (`|^TestM18DifferentialMediaGallery$` appended to the sync-scenarios
+   lane's localapi `-run` list, the neighbors' exact style; the 74m probe
+   budget line untouched). Proven BOTH sides: locally in the exact CI shape
+   (`--- PASS: TestM18DifferentialMediaGallery (2.31s)`, four subtests,
+   0 SKIP) and in the CI lane log at `85cdd6c`
+   (`--- PASS: TestM18DifferentialMediaGallery (2.36s)` — the battery's
+   FIRST CI ride; the lane job success; 0 SKIP / 0 FAIL in the whole lane
+   log). The M18 differential finally re-runs on every push.
+3. W2 + W3 — THE TWO OWNER-FACING DOCS (one records commit, `731a633`):
+   the FINAL-REPORT ADDENDUM V2 (the three bars at OFFLINE 145 · ONLINE 72;
+   the audit §3 ruled-out register verbatim; decision 66's refreshed
+   reason — at mirror v11 hurdles/quick_notes/canvas_elements ARE mirrored,
+   links + screenshots + project_history_log remain; the closed exception
+   list; the measured probe counts; the carrying release named
+   v0.1.96-desktop; the main report's two ten-step references updated to
+   the fifteen) + ACCEPTANCE.md V3 (the twelve v2 steps kept + the three
+   post-ladder arms inserted into the offline narrative — the boards, the
+   reports + clients, the gallery — fifteen steps / ~15 minutes, optional,
+   plain language).
+4. W4 — THE RECORDS TAIL: PARITY's certification-v2 note (zero rows moved —
+   the walk facts certified) · RECON §53 (the round's record) · the M20
+   ledger row + the header + decision 157 (D-157 = A, the owner's own
+   instruction) · this block · the NEXT-SESSION-PROMPT rewritten for the
+   post-certification era.
+5. W5 — THE RELEASE GATE under D-157 = A: the fully-green checklist at the
+   pushed head → the `--no-ff` merge to main (the message carrying BOTH
+   versions: desktop 0.1.96 + island `9a99e187` / web v0.4.1.74) → the
+   autorelease's lockstep bump + the annotated tag `v0.1.96-desktop` →
+   the tag lane green → every asset downloaded + every digest re-checked
+   against the release API's own → `/releases/latest` answers
+   v0.1.96-desktop. The certified state IS the released state.
+
+Credentials used, not stored.
