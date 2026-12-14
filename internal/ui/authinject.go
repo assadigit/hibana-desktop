@@ -326,6 +326,19 @@ func (a *API) WhiteboardMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/whiteboard.html")
 }
 
+// GalleryMiddleware serves the M18-embedded GALLERY document (gallery.html —
+// the S39 media library; the boot listing over GET /api/media [the M18-owned
+// read over the mirror's three-table JOIN] + the lazy ?variant=thumb tiles
+// over the file GET [the cache lane: the on-demand fill online, the bilingual
+// placeholder offline — decision 156] + the S17-owned write arms) with the
+// same live-auth + Wails-runtime injections. The router's Lane A dispatch
+// points the web's own /gallery.html route + the desktop's /gallery
+// extensionless twin (the M6 pattern — nav.js's HARD_PAGES grammar carries
+// both spellings) at this lane.
+func (a *API) GalleryMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/gallery.html")
+}
+
 func (a *API) indexMiddleware(next http.Handler, injectWailsRuntime bool, docPaths ...string) http.Handler {
 	docs := make(map[string]struct{}, len(docPaths))
 	for _, p := range docPaths {

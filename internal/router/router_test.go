@@ -131,6 +131,7 @@ func (f *fakeUpstream) handler() http.Handler {
 
 		case r.URL.Path == "/dashboard.html" || r.URL.Path == "/project.html" ||
 			r.URL.Path == "/settings.html" || r.URL.Path == "/reports.html" ||
+			r.URL.Path == "/notifications.html" ||
 			r.URL.Path == "/gallery.html":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = w.Write([]byte("<!doctype html><title>" + r.URL.Path + "</title><p>page body</p>"))
@@ -148,7 +149,11 @@ func (f *fakeUpstream) handler() http.Handler {
 			// lanes (the loopback answers the island handoff before any
 			// upstream hop); /notifications is a still-Lane D page, so
 			// the fixture's redirect + follow-up ride it now.
-			w.Header().Set("Location", "/gallery.html")
+			// M18 (the gallery round): the redirect TARGET moves to
+			// /settings.html — /gallery.html left the Lane D class for
+			// the island lanes (the loopback answers the island handoff
+			// before the follow-up hop could land).
+			w.Header().Set("Location", "/settings.html")
 			w.WriteHeader(http.StatusMovedPermanently)
 
 		case r.URL.Path == "/sw.js":
@@ -337,9 +342,14 @@ func TestLaneDGatewayPagesAndRedirect(t *testing.T) {
 	// island-lane arms).
 	// M16 (the reports/hurdles families): /reports.html left the Lane D class
 	// for the island lanes TOO — /gallery.html (the Tier-4-gate-pending
-	// surface) carries the walk now (the amendment moves with the lane,
+	// surface) carried the walk then (the amendment moves with the lane,
 	// never a weakened test).
-	for _, p := range []string{"/gallery.html", "/project.html", "/settings.html"} {
+	// M18 (the gallery round — decision 156): /gallery.html left the Lane D
+	// class TOO (the island lane serves the embedded doc) —
+	// /notifications.html (the thin still-gateway page) carries the walk
+	// now, one recorded reason: the notifications surface is still an
+	// honest ONLINE page (row 21), the thinnest Lane D host left.
+	for _, p := range []string{"/notifications.html", "/project.html", "/settings.html"} {
 		resp, body := httpDo(t, lb.URL, http.MethodGet, p, nil, nil)
 		if resp.StatusCode != http.StatusOK || !strings.Contains(body, "<title>"+p+"</title>") {
 			t.Fatalf("%s: %d %.100s", p, resp.StatusCode, body)
@@ -367,11 +377,11 @@ func TestLaneDGatewayPagesAndRedirect(t *testing.T) {
 	if resp.StatusCode != http.StatusMovedPermanently {
 		t.Fatalf("redirect status %d", resp.StatusCode)
 	}
-	if loc := resp.Header.Get("Location"); loc != "/gallery.html" {
+	if loc := resp.Header.Get("Location"); loc != "/settings.html" {
 		t.Fatalf("Location %q", loc)
 	}
-	resp2, body := httpDo(t, lb.URL, http.MethodGet, "/gallery.html", nil, nil)
-	if resp2.StatusCode != http.StatusOK || !strings.Contains(body, "gallery.html") {
+	resp2, body := httpDo(t, lb.URL, http.MethodGet, "/settings.html", nil, nil)
+	if resp2.StatusCode != http.StatusOK || !strings.Contains(body, "settings.html") {
 		t.Fatalf("follow-up: %d %s", resp2.StatusCode, body)
 	}
 }

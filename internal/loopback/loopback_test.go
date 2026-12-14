@@ -120,7 +120,7 @@ func f1Client(t *testing.T) *http.Client {
 func plainPages(up http.HandlerFunc) http.HandlerFunc {
         return func(w http.ResponseWriter, r *http.Request) {
                 switch r.URL.Path {
-                case "/dashboard.html", "/project.html", "/settings.html", "/reports.html", "/notes.html", "/gallery.html":
+                case "/dashboard.html", "/project.html", "/settings.html", "/reports.html", "/notes.html", "/notifications.html", "/gallery.html":
                         w.Header().Set("Content-Type", "text/html; charset=utf-8")
                         _, _ = w.Write([]byte("<!doctype html><html lang=\"en\"><head><title>" + r.URL.Path + "</title></head><body>" + r.URL.Path + "</body></html>"))
                 case "/timeline":
@@ -137,7 +137,11 @@ func plainPages(up http.HandlerFunc) http.HandlerFunc {
                         // /notifications is a still-Lane D page, so the fixture's
                         // redirect hop re-enters through the loopback like the
                         // real one did.
-                        w.Header().Set("Location", "/gallery.html")
+                        // M18 (the gallery round): the redirect TARGET moves to
+                        // /settings.html — /gallery.html left the Lane D class
+                        // for the island lanes (the loopback answers the island
+                        // handoff before the redirect's follow-up could land).
+                        w.Header().Set("Location", "/settings.html")
                         w.WriteHeader(http.StatusFound)
                 default:
                         w.WriteHeader(http.StatusNotFound)
@@ -204,9 +208,13 @@ func TestPathTokenServes(t *testing.T) {
         // redirect — so the M11 lane is asserted, not merely avoided.
         // M16 (the reports/hurdles families): /reports.html left the Lane D
         // class TOO (the reports doc's island lane) — /gallery.html (the
-        // Tier-4-gate-pending surface) carries the token arm now (the
-        // amendment moves with the lane, never a weakened test).
-        resp, err := http.Get("http://" + lb.Addr() + "/" + lb.Token() + "/gallery.html")
+        // Tier-4-gate-pending surface) carried the token arm then.
+        // M18 (the gallery round — decision 156): /gallery.html left the
+        // Lane D class TOO (the island lane serves the embedded doc) —
+        // /notifications.html (the thin still-gateway page) carries the
+        // token arm now, one recorded reason: the notifications surface
+        // stays an honest ONLINE page (row 21), the thinnest Lane D host.
+        resp, err := http.Get("http://" + lb.Addr() + "/" + lb.Token() + "/notifications.html")
         if err != nil {
                 t.Fatal(err)
         }
@@ -215,7 +223,7 @@ func TestPathTokenServes(t *testing.T) {
         if resp.StatusCode != http.StatusOK {
                 t.Fatalf("token'd page status = %d, want 200", resp.StatusCode)
         }
-        if !strings.Contains(string(body), "gallery.html") {
+        if !strings.Contains(string(body), "notifications.html") {
                 t.Fatalf("the page body did not arrive: %.80s", body)
         }
         // The M11 island-lane ownership arm (the dashboard): the no-follow
@@ -347,6 +355,9 @@ func TestIslandPathsRedirectBack(t *testing.T) {
                 // /whiteboard.html).
                 "/canvas", "/canvas.html",
                 "/whiteboard", "/whiteboard.html",
+                // M18 (the gallery embed — decision 138's LAST rung): the
+                // media library joins the island walk.
+                "/gallery", "/gallery.html",
         } {
                 req, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+p, nil)
                 resp, err := cl.Do(req)
@@ -405,7 +416,10 @@ func TestFivePagesThroughTheRealServer(t *testing.T) {
                         // alias grammar); /notifications carries the upstream
                         // redirect-passthrough subject now (the fixture's own hop —
                         // still Lane D, still the 302 + relative Location).
-                        if resp.StatusCode != http.StatusFound || resp.Header.Get("Location") != "/gallery.html" {
+                        // M18 (the gallery round): the hop's TARGET is
+                        // /settings.html — /gallery.html left Lane D for the
+                        // island lanes (the fixture + this assert moved together).
+                        if resp.StatusCode != http.StatusFound || resp.Header.Get("Location") != "/settings.html" {
                                 t.Fatalf("notifications → %d %q, want the 302 + relative Location", resp.StatusCode, resp.Header.Get("Location"))
                         }
                         continue
@@ -654,9 +668,14 @@ func TestUpstream401ServesCardThroughLoopback(t *testing.T) {
         // page carries the gate subject (the decision-143 amendment class).
         // M16 (the reports/hurdles families): the subject moves AGAIN —
         // /reports.html left Lane D for the island lanes too; /gallery.html
-        // (the Tier-4-gate-pending surface) carries the gate subject now.
+        // (the Tier-4-gate-pending surface) carried the gate subject then.
+        // M18 (the gallery round — decision 156): /gallery.html left Lane D
+        // TOO (the island lane) — /settings.html (a still-Lane D page)
+        // carries the gate subject now, one recorded reason: the settings
+        // page is the heaviest still-gateway surface (row 24), the honest
+        // place a mid-session 401 lands.
         up := func(w http.ResponseWriter, r *http.Request) {
-                if r.URL.Path == "/gallery.html" {
+                if r.URL.Path == "/settings.html" {
                         w.Header().Set("Content-Type", "text/html; charset=utf-8")
                         w.WriteHeader(http.StatusUnauthorized)
                         _, _ = w.Write([]byte("<!doctype html><html><body>denied</body></html>"))
@@ -667,7 +686,7 @@ func TestUpstream401ServesCardThroughLoopback(t *testing.T) {
         lb, _, _ := newF1(t, up, func(ctx context.Context, l, p string) (bool, string) { return true, "" })
         base := "http://" + lb.Addr() + "/" + lb.Token()
 
-        req, _ := http.NewRequest(http.MethodGet, base+"/gallery.html", nil)
+        req, _ := http.NewRequest(http.MethodGet, base+"/settings.html", nil)
         req.Header.Set("Accept", "text/html,application/xhtml+xml")
         resp, err := http.DefaultClient.Do(req)
         if err != nil {
@@ -695,13 +714,17 @@ func TestLoginRedirectServesCardThroughLoopback(t *testing.T) {
         // page carries the redirect-gate subject (the 143-class amendment).
         // M16 (the reports/hurdles families): the subject moves AGAIN —
         // /reports.html left Lane D for the island lanes this round (the
-        // loopback now hands it to the asset server); /gallery.html is a
-        // Tier-4-gate-pending page that still proxies upstream, so IT
-        // carries the redirect-gate subject now (the amendment moves with
-        // the lane, never a weakened test).
+        // loopback now hands it to the asset server); /gallery.html was a
+        // Tier-4-gate-pending page that still proxied upstream, so IT
+        // carried the redirect-gate subject then.
+        // M18 (the gallery round — decision 156): /gallery.html left Lane D
+        // TOO (the island lane) — /settings.html (a still-Lane D page)
+        // carries the redirect-gate subject now, one recorded reason: the
+        // login-redirect shape is a pure gateway subject (the upstream 302
+        // the gateWriter rewrites), which an island page never shows.
         up := func(w http.ResponseWriter, r *http.Request) {
-                if r.URL.Path == "/gallery.html" {
-                        w.Header().Set("Location", "/login.html?next=/gallery.html")
+                if r.URL.Path == "/settings.html" {
+                        w.Header().Set("Location", "/login.html?next=/settings.html")
                         w.WriteHeader(http.StatusFound)
                         return
                 }
@@ -710,7 +733,7 @@ func TestLoginRedirectServesCardThroughLoopback(t *testing.T) {
         lb, _, _ := newF1(t, up, nil)
         base := "http://" + lb.Addr() + "/" + lb.Token()
 
-        req, _ := http.NewRequest(http.MethodGet, base+"/gallery.html", nil)
+        req, _ := http.NewRequest(http.MethodGet, base+"/settings.html", nil)
         req.Header.Set("Accept", "text/html,application/xhtml+xml")
         resp, err := f1Client(t).Do(req) // no-follow: we assert OUR card, not the upstream redirect
         if err != nil {

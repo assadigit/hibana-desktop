@@ -126,6 +126,16 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// arm rides Lane C direct by the web's own design (decision 154c).
 	canvas := bridge.CanvasMiddleware(media)
 	whiteboard := bridge.WhiteboardMiddleware(media)
+	// THE M18 GALLERY LANE (decision 138's ladder's LAST rung — the
+	// owner's call, decision 156): the media library joins the island.
+	// The web's own /gallery.html route + the desktop's /gallery
+	// extensionless twin (the M6 pattern — nav.js's HARD_PAGES grammar
+	// carries both spellings) serve the one doc; the page's data arms
+	// are owned at Lane B this round (GET /api/media over the mirror's
+	// three-table JOIN + the file GET through the cache lane); the
+	// writes are the S17-owned arms (PATCH + per-shot DELETE + the
+	// Delete All).
+	gallery := bridge.GalleryMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
 			r.URL.Path = "/"
@@ -221,6 +231,12 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 		if p := r.URL.Path; p == "/whiteboard" || p == "/whiteboard.html" {
 			r.URL.Path = "/whiteboard.html"
 			whiteboard.ServeHTTP(w, r)
+			return
+		}
+		// THE M18 GALLERY LANE: the media library's own routes.
+		if p := r.URL.Path; p == "/gallery" || p == "/gallery.html" {
+			r.URL.Path = "/gallery.html"
+			gallery.ServeHTTP(w, r)
 			return
 		}
 		root.ServeHTTP(w, r)
