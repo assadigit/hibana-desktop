@@ -1706,3 +1706,52 @@ Standing teeth at the final head (9496300): go test ./internal/... 15
 packages green + the full sync-scenarios set green (88s) + vet linux +
 windows + race + gofmt = the 34 legacy files exactly + the island gate
 --check OK + the secrets scan PASS. credentials used, not stored.
+
+## Session M17b — the canvas/whiteboard page embeds (2026-12-14)
+
+Decision 138's ladder rung 3's second half (RECON §50 the round's record):
+the two boards' DOCS joined the island + the probes + the PARITY flips +
+the stale-host amendments + the release. The rung 3 is CLOSED.
+
+1. THE EMBEDS (447de8b): the island pipeline at the SAME pin 9a99e187 —
+   the manifest grew the boards' family (fabric + history.js + sticky.js +
+   canvas.js + whiteboard.js + the bebas-note trio) + the hand-rolled
+   strip/insert recipes (the FIRST zero-kept-vendor embeds: both pages
+   Alpine-free AND htmx-free — both vendors strip, the desktop chain
+   anchors before fabric) + the (2wb) verifyDist gates. Island: 115
+   files, --check OK ×2.
+2. THE LANES (f77c901): laneA.go's four routes (/canvas + /canvas.html +
+   /whiteboard + /whiteboard.html — nav.js's HARD_PAGES grammar) + the
+   two middlewares + islandDocPaths + the TestIslandPathsRedirectBack
+   walk. The loopback gap the M17 record named: CLOSED.
+3. THE PROBES (38fbc27): probe-canvas.mjs + probe-whiteboard.mjs over the
+   m17b harness (the board-scoped seed through the real sync POST + the
+   /server-board control arm reading the SERVER's truth). ×2 ALL GREEN
+   each (18 checks, ~15s), 0 SKIP lines. THE SURFACE LAW held (the badge
+   + the pages' own public APIs + the bridge bindings — never the
+   stores' internals). THE RUNS' FINDS: the untilVal shape, the 360px
+   drag-square overlap, the notebook's empty-twin discard law, the FA h1
+   selector.
+4. THE AMENDMENTS (13493bc): the S10 battery's canvas/whiteboard stages +
+   walk rows left for the new probes (64/64 ×2, six checks honestly
+   shed); the /gallery.html hosts + the airplane park STAY with one
+   recorded reason each; desktop.yml's two probe steps + the 74m budget
+   re-verified; the M17 data batteries re-run green.
+5. THE LEGACY-FORMAT RESTORE (a4e49be): the M2 gofmt -w had reformatted
+   the whole legacy loopback_test.go — caught at the standing gofmt tooth
+   (34→33) + restored to the pre-M2 bytes with the seven walk lines in
+   the file's own legacy style (gofmt = the 34 exactly again).
+6. THE PARITY FLIPS (e81c5cb): rows 16 + 17 + the three data endpoint
+   rows OFFLINE (the promote keeps its gateway lane by decision 154c's
+   design) + the counts OFFLINE 144 · ONLINE 73 + row 13's #notebook
+   exception amended (moot, decision 154e) + SYNC.md's M17b note (no
+   wire change — the sync contract's own consumer is now live end to
+   end).
+
+Standing teeth at the final code head: the probes ×2 ALL GREEN each +
+the S10 64/64 ×2 + the S18 airplane + the M17 data batteries + go test
+-race ./... 16 packages + the root ALL GREEN + vet linux+windows + gofmt
+= the 34 legacy files exactly + the island gate --check OK (115 files @
+9a99e187) + the secrets scan PASS. THE RELEASE v0.1.94 through the merge
+law (the record in PROGRESS). What remains of decision 138's ladder:
+GALLERY alone (the §36.6 unless-asked law). credentials used, not stored.

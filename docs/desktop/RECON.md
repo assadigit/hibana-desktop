@@ -4608,3 +4608,127 @@ the release v0.1.94 — ALL SPLIT TO M17b per the AGENTS.md session-size law
 complete and green end to end; the pages are still honest ONLINE surfaces
 (PARITY unchanged until the embeds). No release was cut (the v0.1.93
 release stands; M17b owns the release gate at its green checklist).
+
+## §50. The M17b canvas/whiteboard page-embed facts (decision 138's ladder rung 3's second half — the two boards' docs join the island; the probes; the PARITY flips; the release gate)
+
+### 50.1 THE EMBEDS (the M16 reports recipe, page-shaped)
+
+Both boards joined the island at the SAME pin 9a99e187 (no re-pin — ZERO
+public/ bytes changed between the pages' state and the M17 pin; the
+byte-delta = the keep-set alone). The manifest grew the boards' OWN family:
+vendor/fabric.min.js (the engine BOTH boards render through) + js/history.js
+(the shared two-stack undo/redo) + js/sticky.js (the ONE StickyNote factory
+both boards share) + js/canvas.js + js/whiteboard.js (the controllers, native
+fetch through the router — ZERO seam patches, the S17b law: canvas.js's
+MutationObservers REACT to data-theme, they never clobber the pre-paint) +
+vendor/bebas-note (the boards' own handwriting font: the CSS sheet + its
+three woff2 — the drift gate would never catch the miss as a 404 since the
+sheet loads while its woff2s silently miss). THE FIRST ZERO-KEPT-VENDOR
+EMBEDS: both pages are Alpine-free (decision 153a's check passes by
+absence — they boot on their own DOMContentLoaded window events,
+hibana-canvas-init / hibana-nb-init) AND htmx-free (zero hx- attributes),
+so BOTH vendors strip and the desktop chain anchors BEFORE fabric — the
+head's first KEPT script. Neither page ever carried boot.js (unlike the
+M6/M16 pages) — the strip lists re-record the honest shape (six script
+strips each, no boot op). The inserts: the favicon + the bundle/login-css
+pair around the manrope sheet + the desktop chain before fabric + the
+login gate before the data-nav mount (the P0-fix anchor law) + the Kanban
+back links before the toolbars (every embedded page carries one — the S19
+precedent; body.canvas-page is a 100dvh flex column + main.landmark-ghost
+is display:contents, so the link lands as the toolbar's previous sibling).
+The (2wb) verifyDist gates: the banned/kept/order/cascade/asset-drift
+checks + the controller tripwires (the viewport + full-board read
+literals, the queue enqueue literals, the promote Lane C literal, the
+boot event listeners). The island: 115 files @ 9a99e187 (--check OK ×2).
+
+### 50.2 THE LANES (the M14/M16 shape)
+
+laneA.go's dispatch: /canvas + /canvas.html + /whiteboard + /whiteboard.html
+(the web's own .html spellings + the desktop's extensionless twins — the M6
+pattern; nav.js's HARD_PAGES grammar already carried both spellings, and
+the account menu links /whiteboard.html) onto the two new middlewares
+(authinject.go's CanvasMiddleware/WhiteboardMiddleware — the same live-auth
++ Wails-runtime injections, the S249 lesson: without the lane the gate
+paints over a LIVE session and every bridge call dies unwired).
+islandDocPaths gains the four routes; TestIslandPathsRedirectBack's walk
+pins the handoffs (302 → wails.localhost). The router_test.go fixture
+stays as-is (the reports.html arm's historical-shape precedent).
+
+### 50.3 THE PROBES (the probe-reports template + the round's own finds)
+
+The m17b harness (internal/loopback/m17b_test.go, the m16 shape) adds the
+BOARD-SCOPED SEED (one sticky per board through the REAL sync POST — the
+pages' own write path; the canvas seed is type 'note' [the promote arm's
+only accepted type], the notebook seed type 'sticky'; angle as a NUMBER,
+RECON §49.3's recorded find) + the /server-board control arm (the
+harness's own logged-in client reads the SERVER's /api/canvas/full so the
+convergence is the SERVER's truth, not a store's internals).
+probe-canvas.mjs (18 checks) + probe-whiteboard.mjs (18 checks), ×2 ALL
+GREEN each through the real localnode chain (14-15s per run). THE SURFACE
+LAW held (watch-out (a)): the badge's states ([data-syncbadge] — queue.js
+paints it inside the mounted rail), the pages' own public window APIs
+(hibanaCanvas.getElement/getCanvas + hibanaNotebook.getCanvas — the
+fabric tree, the pages' own exports), and the bridge bindings
+(OutboxStatus/SyncNow) — never the IndexedDB queue's or the mirror's
+internals. THE PROMOTE IS ONLINE-ONLY (watch-out (b), decision 154c): the
+canvas probe selects the seeded sticky, clicks the promote button, answers
+the native prompt, and pins the 201 + the note STAYING on the board
+(nothing disappears — the web's own spec); the notebook has no promote arm
+at all. THE RUNS' OWN FINDS, all root-caused in the probes: (a) the m16
+until helper answers a BOOLEAN — the fact-carrying arms needed the VALUE
+(the untilVal shape); (b) the note-tool drag square is ~360px (the larger
+of the drawn width/height on BOTH axes) and mouse:down INSIDE an existing
+object aborts the draft (canvas.js's "only real objects grab the click"
+rule) — the offline drag moved to the empty lower-right quadrant; (c) the
+NOTEBOOK'S EMPTY-TWIN DISCARD LAW (whiteboard.js:918): the drag commits
+the sticky AND opens the edit twin immediately, and an EMPTY twin's exit
+DISCARDS the note (syncing the delete!) — the probe TYPES the content
+before the Escape, exactly as a user does; (d) the FA h1 selector — the
+login gate's h1 (auth.welcomeBack) is the DOM's FIRST h1; the pages' own
+sr-only h1 (nav.canvas → بوم / nav.whiteboard → برگه یادداشت) is the
+honest target.
+
+### 50.4 THE STALE-HOST AMENDMENTS (the decision-143 class, one reason each)
+
+probe-online: the canvas + whiteboard stages LEFT the gateway battery (the
+M6 archive/M16 precedent — probe-canvas.mjs + probe-whiteboard.mjs own the
+stories) + the offline-page walk DROPS its two rows (the island lanes now
+answer the probes' own offline stories, never the 503 page) + the SIX
+/gallery.html-parked stages + the airplane park STAY, each with the M17b
+reason line: canvas.html + whiteboard.html left the gateway class this
+round, so the boot-guard bounce, the palette's Lane D search arm, the
+serve-time stamping, the security list, the mid-session card, and the
+offline banner are gateway-class behaviors the island pages never show —
+gallery remains the decision-138 ladder's last gateway host. THE S10
+BATTERY: 64/64 ×2 (the count honestly shed by six: the two stages' four
+checks + the two walk rows; 0 SKIP lines) + THE S18 AIRPLANE E2E green at
+the change + the M17 data batteries re-run green (the five mirror
+scenarios + the five differential arms). desktop.yml: the probe lane gains
+the two M17b steps (+ artifacts) and the 74m budget holds (the pair adds
+~2min; the S10 battery shed its stages the same round); the
+sync-scenarios 17m/25m budgets are UNTOUCHED (no new sync battery this
+round — the M17 batteries ride them as-is).
+
+### 50.5 THE GOFMT REFORMAT TRAP, caught + closed
+
+The M2 commit's gofmt -w ran over the WHOLE legacy file
+loopback_test.go (747 insertions/740 deletions — a drive-by whole-file
+reindent the repo's discipline never allows), silently taking it OUT of
+gofmt's legacy-34 list. Caught at the standing gofmt tooth (34→33) and
+RESTORED: the file's pre-M2 bytes + the seven M17b walk lines re-applied
+in the file's OWN legacy style (the 16-space list indentation) — gofmt -l
+= THE 34 LEGACY FILES EXACTLY again, and the diff vs the M17 base carries
+only the added lines. The lesson re-learned: gofmt -w on a LEGACY-list
+file is a whole-file reformat in disguise — the tool may only ever run on
+files that are already tab-clean (or the diff must be inspected line by
+line before the commit).
+
+### 50.6 WHAT THE ROUND DID NOT CHANGE
+
+The wire: NOTHING (SYNC_REF unmoved; a re-pin is its own same-round
+package — no web change rode M17b). The promote: still Lane C everywhere
+(decision 154c). The queue.js + canvas.js + whiteboard.js bytes: VERBATIM
+(copies from the pin, zero seam patches). The owner's data: untouched (the
+probes' rows are the harness's throwaway worlds). What remains of the
+decision-138 ladder: GALLERY alone (row 18 — the §36.6 unless-asked law
+owns it; the round after the gallery rung is the ladder's OWN end).
