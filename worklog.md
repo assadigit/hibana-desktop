@@ -1755,3 +1755,14 @@ the S10 64/64 ×2 + the S18 airplane + the M17 data batteries + go test
 9a99e187) + the secrets scan PASS. THE RELEASE v0.1.94 through the merge
 law (the record in PROGRESS). What remains of decision 138's ladder:
 GALLERY alone (the §36.6 unless-asked law). credentials used, not stored.
+
+THE RELEASE TAIL: v0.1.94-desktop published 2026-12-14T03:18:11Z through
+the merge law (the merge 3e25bcd at the green checklist → the autorelease
+49203628145 → the lockstep bump cdd5865 + the tag → the tag lane
+49203646137 green → the Release: the installer 11,843,652 B + the
+portable zip 10,236,354 B + checksums.txt 266 B, every digest re-checked
+against the release API's own: MATCH; /releases/latest answers
+v0.1.94-desktop; the name carries the island pin). Decision 138's
+ladder: ONE rung remains (gallery — the §36.6 unless-asked law owns it;
+the M18 prompt records the owner's-call-first shape). credentials used,
+not stored.
