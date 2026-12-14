@@ -170,6 +170,11 @@ func (a *API) MediaMiddleware(next http.Handler) http.Handler {
 		if ct := res.ContentType; ct != "" {
 			h.Set("Content-Type", ct)
 		}
+		// M18 (decision 156c): the media family's own self-heal marker rides
+		// the proxy pass too (the page's legacy-shot thumb heal reads it).
+		if res.ThumbMiss {
+			h.Set("X-Hibana-Thumb", "miss")
+		}
 		if cc := res.CacheControl; cc != "" {
 			h.Set("Cache-Control", cc)
 		} else {

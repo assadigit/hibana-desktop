@@ -371,6 +371,10 @@ func main() {
         // public origin exactly as the server's appUrlOf(cfg) does — the
         // Registry learns it through the SetOnWrite-style setter.
         localAPI.SetBaseURL(baseURL)
+        // M18 (decision 156c): the media file GET's WIRE SEAM - the cache's
+        // on-demand FILL + the offline placeholder ride the SAME authed GET
+        // the proxy arm would make (the client's own cookie jar + Origin).
+        localAPI.SetMediaFetcher(client.Media)
 
         // THE QUICK-ACCESS WIRING (the owner's taskbar ask): the persisted
         // start-with-Windows preference (default ON — "must have an automatic

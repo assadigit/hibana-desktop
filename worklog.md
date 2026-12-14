@@ -1755,3 +1755,67 @@ the S10 64/64 ×2 + the S18 airplane + the M17 data batteries + go test
 9a99e187) + the secrets scan PASS. THE RELEASE v0.1.94 through the merge
 law (the record in PROGRESS). What remains of decision 138's ladder:
 GALLERY alone (the §36.6 unless-asked law). credentials used, not stored.
+
+THE RELEASE TAIL: v0.1.94-desktop published 2026-12-14T03:18:11Z through
+the merge law (the merge 3e25bcd at the green checklist → the autorelease
+49203628145 → the lockstep bump cdd5865 + the tag → the tag lane
+49203646137 green → the Release: the installer 11,843,652 B + the
+portable zip 10,236,354 B + checksums.txt 266 B, every digest re-checked
+against the release API's own: MATCH; /releases/latest answers
+v0.1.94-desktop; the name carries the island pin). Decision 138's
+ladder: ONE rung remains (gallery — the §36.6 unless-asked law owns it;
+the M18 prompt records the owner's-call-first shape). credentials used,
+not stored.
+
+## Session M18 — decision 138's ladder's LAST rung: the gallery, under the owner's call (2026-12-14)
+
+Decision 156 recorded the call at the session's open (the interactive
+answer, all three signals read together): the page goes offline, NO
+warm-media bulk prefetch (the owner's own words: "Skip gallery. show a
+placeholder for not loaded/cached picture and ask user to connect to
+internet to sync"), the cache fills on demand view-by-view, the standing
+500 MB LRU cap stays, the writes were owned since S17. THE LADDER IS
+COMPLETE.
+
+1. THE ASSESSMENT (the M8-gate shape): the live-login arm honestly absent
+   (the recorded 401 rotation class, one careful attempt); the read-only
+   D1 measurement instead: 20 shots · 936,180 B (≈0.89 MB — 19 images +
+   1 doc) — the 500 MB cap covers the library ~500×; the cap question
+   closes by the numbers.
+2. THE DATA HALF (658056e): the listing (GET /api/media over the mirror's
+   three-table JOIN, differential-proven) + the file GET's three-way law
+   (queued → the instant keys; known+cached → serve; known+uncached →
+   THE WIRE SEAM: fetch + serve + FILL online [shot:<id>[:thumb], a
+   thumb-miss fills under the ORIGINAL key], the bilingual PLACEHOLDER
+   offline for image rows, the honest 503 for doc/video rows) + the
+   delete arms' cache tidy. The latent S25 gap closes with it: the
+   warm-mirror miss used to 404 even ONLINE.
+3. THE EMBED (8f28d1c): the M17b recipe — the SECOND zero-kept-vendor
+   family (zero hx- + zero x-data; both vendors strip; the desktop chain
+   anchors before app.js) + the (M18) verifyDist gates. Island: 117
+   files @ 9a99e187, the sync green on the FIRST run + --check OK ×2.
+4. THE LANES (b548eaf): /gallery + /gallery.html + GalleryMiddleware +
+   islandDocPaths + the walk. THE CI-RED HEAD (the honest record): the
+   probe lane + the build lane both met the page-class change before the
+   host amendments landed — the atomicity lesson re-learned (a page-class
+   change + its amendments belong in ONE commit).
+5. THE PROBE (a933a34): the m18 harness (the SETLOCALAPI find — without
+   bridge.SetLocalAPI the MediaMiddleware consult never runs; the
+   route-block design for the deterministic placeholder arm; the
+   /server-media convergence arm) + probe-gallery.mjs (22 checks ×2 ALL
+   GREEN, ~13s) + desktop.yml's gallery step + the nine probe-online/
+   airplane host amendments.
+6. THE PARITY FLIPS (1f74b49): row 18 + GET /api/media + the file row's
+   M18 note; the counts OFFLINE 145 · ONLINE 72; the M18 note carries the
+   evidence + the one-reason-each host record + THE LADDER'S OWN END.
+7. THE G1 SMOKE'S AMENDMENT (81b0173): the redirect destination + the
+   chain's terminal page + the walk row → /signup.html (the build lane's
+   own find: the redirectFetch died at the island handoff).
+
+Standing teeth at the final code head: probe-gallery ×2 ALL GREEN + the
+M18 differential + the S25/S17 media batteries + the S10 61/61 ×2 (three
+checks honestly shed) + probe-canvas/probe-whiteboard + the S18 airplane
+(73, the park moved) + the M17 data batteries + go test -race 16 packages
++ vet linux+windows + gofmt = the 34 exactly + the island gate ×2 + the
+secrets scan + the lockstep. THE RELEASE v0.1.95 rides the merge law at
+the fully-green checklist. credentials used, not stored.

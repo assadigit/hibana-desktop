@@ -466,7 +466,9 @@ func m17bSrc(t *testing.T) string {
 	t.Helper()
 	src := os.Getenv("HIBANA_M17B_SRC")
 	if src == "" {
-		for _, k := range []string{"HIBANA_M16_SRC", "HIBANA_S10_SRC"} {
+		// M18: the gallery round's own env name rides the same chain (the
+		// shared resolver — the m18 step sets HIBANA_M18_SRC).
+		for _, k := range []string{"HIBANA_M18_SRC", "HIBANA_M16_SRC", "HIBANA_S10_SRC"} {
 			if s := os.Getenv(k); s != "" {
 				src = s
 				break

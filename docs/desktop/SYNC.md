@@ -555,3 +555,20 @@ Tier-3 clients round). The notifications READ stays the S15 chrome cache
   (decision 154c): canvas.js sends it direct — the desktop answers it
   through Lane C online and honestly fails it offline, exactly as the web
   does; no outbox op, no sync verb, no mirror write.
+
+### M18's note — the media cache is a sync-contract consumer now
+
+- M18 (the gallery round, 2026-12-14): NO WIRE CHANGE — the round is
+  desktop-side alone (the island grew the media library doc at the SAME
+  pin 9a99e187; SYNC_REF UNMOVED; the re-pin law holds). What the round
+  DID add on this file's surface: the media cache is now a REAL CONSUMER
+  of the sync contract's own data — the gallery's listing (GET /api/media
+  at Lane B) renders from the mirror's pulled rows (the screenshots +
+  projects + dev_tasks collections this file already records), and the
+  file GET's offline arms key off those same rows (a known row with no
+  local bytes answers the placeholder; a 404 from the wire converges via
+  the pull's tombstones — the screenshot entity's S05 seam). The cache's
+  FILL is view-driven (never a sync round's job — no new scope, no new
+  collection, no wire generation change); the DELETE arms' outbox ops are
+  the S17-recorded screenshot.patch/screenshot.delete/
+  media.screenshots.purge spellings, unchanged.

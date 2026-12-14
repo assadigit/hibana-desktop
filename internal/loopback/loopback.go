@@ -110,6 +110,8 @@ var islandDocPaths = map[string]bool{
 	"/canvas.html":     true, // HARD_PAGES grammar carries both spellings)
 	"/whiteboard":      true, // the M17b whiteboard lane + its raw twin (the
 	"/whiteboard.html": true, // account menu links /whiteboard.html)
+	"/gallery":         true, // the M18 gallery lane + its raw twin (the
+	"/gallery.html":    true, // decision-138 ladder's LAST island doc)
 }
 
 // Server is the F1 loopback server.

@@ -570,3 +570,72 @@ func (s *Store) MediaQueueForScreenshot(ctx context.Context, shotID string) (*Me
 	}
 	return &e, true, nil
 }
+
+// ---------------------------------------------------------------------------
+// THE M18 CACHE LIFECYCLE (decision 156e - the delete arms' tidy): a deleted
+// picture's cached bytes are dead weight under the 500 MB cap; the row's own
+// delete (mirror + outbox) drops the cache keys beside it. Best-effort by
+// design: a failed cleanup never fails the delete (the LRU sweep owns the
+// stragglers), and the CALLER runs these AFTER the write transaction - the
+// store's writeMu is NOT held here (DeleteMedia takes it).
+// ---------------------------------------------------------------------------
+
+// dropMediaKey removes one cache entry AND its file (the GetMedia read feeds
+// the path; the row goes; the bytes go).
+func (s *Store) dropMediaKey(ctx context.Context, key string) {
+	e, ok, err := s.GetMedia(ctx, key)
+	if err != nil || !ok {
+		return
+	}
+	if err := s.DeleteMedia(ctx, key); err != nil {
+		return
+	}
+	if s.media != nil && e.Path != "" {
+		if abs, perr := s.media.mediaPath(e.Path); perr == nil {
+			_ = os.Remove(abs)
+		}
+	}
+}
+
+// DropShotCache removes one shot's cached bytes (the original + the thumb)
+// - the per-shot DELETE's tidy arm.
+func (s *Store) DropShotCache(ctx context.Context, shotID string) {
+	s.dropMediaKey(ctx, "shot:"+shotID)
+	s.dropMediaKey(ctx, "shot:"+shotID+":thumb")
+}
+
+// PurgeShotCache removes EVERY shot cache entry (the gallery's Delete All
+// tidy arm - the same shot:% prefix the serve + fill lanes key by; the
+// banner: keys are another family's and stay).
+func (s *Store) PurgeShotCache(ctx context.Context) error {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
+	rows, err := s.db.QueryContext(ctx, `SELECT path FROM media_cache WHERE key LIKE 'shot:%'`)
+	if err != nil {
+		return fmt.Errorf("store: purge shot cache read: %w", err)
+	}
+	var paths []string
+	for rows.Next() {
+		var p string
+		if err := rows.Scan(&p); err != nil {
+			rows.Close()
+			return fmt.Errorf("store: purge shot cache scan: %w", err)
+		}
+		paths = append(paths, p)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("store: purge shot cache rows: %w", err)
+	}
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM media_cache WHERE key LIKE 'shot:%'`); err != nil {
+		return fmt.Errorf("store: purge shot cache delete: %w", err)
+	}
+	if s.media != nil {
+		for _, p := range paths {
+			if abs, perr := s.media.mediaPath(p); perr == nil {
+				_ = os.Remove(abs)
+			}
+		}
+	}
+	return nil
+}

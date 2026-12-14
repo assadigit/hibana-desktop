@@ -40,22 +40,38 @@
 package localapi
 
 import (
+	"context"
 	"net/http"
 	"strings"
 
+	"hibana/desktop/internal/api"
 	"hibana/desktop/internal/store"
 )
+
+// MediaFetcher is the WIRE SEAM the media file GET's miss arm rides (M18 —
+// decision 156c: the cache's on-demand FILL source). main.go wires the api
+// client's own Media call (the SAME GET the proxy arm would make); the
+// harnesses wire their client; nil = the pre-M18 shape (the miss arm's honest
+// 404 — no wire touch). ONE dispatch point either way: the registry's handler
+// owns the whole file-GET story (cache → wire+fill → placeholder), so the
+// middleware consult and the router's Lane B answer identically.
+type MediaFetcher func(ctx context.Context, path string) (*api.MediaResult, error)
 
 // Registry implements router.LocalAPI — the one Lane B lookup both dispatch
 // points consult.
 type Registry struct {
-	store   *store.Store
-	onWrite func() // the outbox-changed hook (SetOnWrite — the shell wires the hibana:outbox event)
-	baseURL string // the canonical public origin (SetBaseURL — the ICS export's UID/URL source, the SetOnWrite pattern)
+	store      *store.Store
+	onWrite    func()       // the outbox-changed hook (SetOnWrite — the shell wires the hibana:outbox event)
+	baseURL    string       // the canonical public origin (SetBaseURL — the ICS export's UID/URL source, the SetOnWrite pattern)
+	mediaFetch MediaFetcher // the file GET's wire seam (SetMediaFetcher — M18, decision 156c)
 }
 
 // New builds the Lane B registry over the mirror.
 func New(s *store.Store) *Registry { return &Registry{store: s} }
+
+// SetMediaFetcher wires the media file GET's wire seam (M18 — the cache's
+// FILL + the offline placeholder ride it; see MediaFetcher).
+func (reg *Registry) SetMediaFetcher(f MediaFetcher) { reg.mediaFetch = f }
 
 // Lookup answers whether THIS request is a Lane B one, and with what handler.
 // It receives the whole request (not just method+path) because ownership is
