@@ -417,6 +417,14 @@ const FONT_CSS = [
   'vendor/manrope/font-face.css',      // board.html:29 — Manrope 400/500/600/700
   'vendor/general-sans/font-face.css', // variables.css:45 — General Sans 400/500/600
   'vendor/vazir/font-face.css',        // variables.css:38 + i18n.js:41 — Vazir ×6 weights
+  // M17b (the canvas/whiteboard page embeds): BOTH boards' own handwriting font —
+  // canvas.html:30 + whiteboard.html:30 link its sheet, and the boards' default
+  // font pick (the toolbar's bebas option + canvas.js/whiteboard.js's bebas
+  // default) renders every text element through it. Without the ship the two
+  // pages' text arms silently fall back to the classic font — a visual 1:1
+  // break the drift gate (every local href resolves under dist) would never
+  // catch as a 404 (the CSS link loads but its woff2s miss).
+  'vendor/bebas-note/font-face.css',   // canvas.html:30 — Bebas Notes 300/400/700 (the boards' own)
 ]
 const FONT_FILES = [
   'vendor/manrope/Manrope-400.woff2',
@@ -432,6 +440,12 @@ const FONT_FILES = [
   'vendor/vazir/Vazir-Light.woff2',
   'vendor/vazir/Vazir-Medium.woff2',
   'vendor/vazir/Vazir-Black.woff2',
+  // M17b: the Bebas Notes trio the boards' font-face.css references (the
+  // GeneralSans preloads both pages carry at lines 6-8 are already shipped
+  // above — the same three woff2).
+  'vendor/bebas-note/BebasNotes-Regular.woff2',
+  'vendor/bebas-note/BebasNotes-Light.woff2',
+  'vendor/bebas-note/BebasNotes-Bold.woff2',
 ]
 
 // The JS set (guide §3.1). devboard.js/board-page.js get the §4 seam patches; the rest
@@ -550,6 +564,25 @@ const JS_FILES = [
   'js/clients-page.js',    // v4 — the /clients.html page controller (M14, the Tier-3 clients round's rung 3: the client quick-add dialog [POST /api/projects type=client — the owned S17 family], the debounced duplicate-check [the owned S24 read], the #task-<id> deep-link consumption over the htmx-swapped checklist, the rail refresh). NATIVE fetch through the router — ZERO seam patches, the S17b law.
   'js/reports-page.js',    // v11 — the /reports.html page controller (M16, the reports/hurdles families' rung 4: the Alpine `report` component — the snapshot/activity/heatmap loads over GET /api/reports/* [owned at Lane B since this round's reads], the CSV/Markdown digest exporters, the heatmap focus/touch arms, the timeline feed's Load-more over the OWNED fragment arm). NATIVE fetch through the router — ZERO seam patches, the S17b law; the feed's initial mount rides the page's ONE kept htmx element (#feed's hx-get=/api/timeline, the S24 keep class).
   'vendor/alpine.min.js',  // 3.x (the pin's own bytes, verbatim) — projects.html's filters form carries the ONE x-data surface in the family (x-init fetch('/api/tags') → the owned S16 tags read); every other island page strips alpine (zero x-data).
+  // M17b (the canvas/whiteboard page embeds — decision 138's ladder rung 3's
+  // second half): the two boards' OWN family. Both pages are ALPINE-FREE
+  // (decision 153a's queue-drain law never fires — both boot via their own
+  // DOMContentLoaded window events, hibana-canvas-init / hibana-nb-init) and
+  // HTMX-FREE (zero hx- attributes on either page — the vendors strip; the
+  // pages' own transport is queue.js + native fetch). The boards' writes
+  // enqueue through the page's own queue.js (kind:'canvas') whose flush POSTs
+  // /api/canvas/sync — owned at Lane B since M17 (the verbatim contract: the
+  // flush 200s offline, the IndexedDB queue clears, the badge shows Saved;
+  // the server round-trip rides the desktop's own outbox drain). The
+  // promote arm stays Lane C (canvas.js sends it direct — the web's own
+  // design, decision 154c). NATIVE fetch through the router — ZERO seam
+  // patches, the S17b law (canvas.js's MutationObservers REACT to
+  // data-theme; they never clobber the desktop pre-paint).
+  'vendor/fabric.min.js',  // v2 (the pin's own bytes, verbatim) — the canvas engine BOTH boards render through (the FIRST KEPT script on each page: the desktop chain anchors before it).
+  'js/history.js',        // v1 — the two-stack undo/redo engine shared by both boards (window.hibanaHistory; canvas.js returns kind-inverted records, whiteboard.js the same entry — both conventions documented in its head).
+  'js/sticky.js',         // v1 — the ONE StickyNote factory both boards share (the wrap-width pinning + the binary-search sizing + the dark-mode theming; each board injects its own hasControls/requestRender/wireTextDir wrapper).
+  'js/canvas.js',         // v35 — the /canvas.html page controller (the 8-type board: note/stroke/image/frame/shape/comment/block/sticky; the viewport chunk reads over GET /api/canvas, the saves through queue.js, the promote DIRECT [Lane C], the paper/dots/snap/export/image-from-link/comment-pin surfaces).
+  'js/whiteboard.js',     // v25 — the /whiteboard.html page controller (the notebook board=notebook over GET /api/canvas/full; the black/blue pen + the eraser + the text + the sticky family through sticky.js; the undo/redo over hibanaHistory; the PNG export pair).
 ]
 
 // The login gate's photo panel + corner brand (v0.1.2 — the owner ask: "Use the same
@@ -3758,6 +3791,275 @@ function generateClientsHtml(html) {
     const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
     lines.splice(insertAt, 0, insert)
     log.push('inserted: [clients] ' + op.name)
+  }
+  return { html: lines.join('\n'), log }
+}
+
+// ---- canvas.html (the Canvas board — M17b, decision 138's ladder rung 3's
+// second half) ------------------------------------------------------------
+// M17b (the M16 reports recipe): the Canvas board joins the island at the
+// SAME pin 9a99e187 (no re-pin — the M17 data round's own metadata move was
+// the pin, and ZERO public/ bytes changed between the pages' state and it).
+// The strip/insert discipline is the PROJECTS shape SANS ITS TWO VENDORS: the
+// page is ALPINE-FREE (decision 153a's check passes by absence — it boots on
+// its own DOMContentLoaded window event, hibana-canvas-init) AND HTMX-FREE
+// (zero hx- attributes — the whole surface is queue.js + canvas.js's native
+// fetch), so BOTH vendors strip (the first embed with ZERO kept vendors: the
+// head's first KEPT script is fabric.min.js itself and the desktop chain
+// anchors before IT). The page's own controller chain (history.js +
+// sticky.js + canvas.js) rides VERBATIM beside the restored chrome.
+const CANVAS_STRIP_LINES = [
+  // The web page's OWN 19 shared sheets (canvas.html:10-28 @ the pin — the
+  // same versioned set as M6_SHARED_CSS_STRIP; the island's one-bundle
+  // answer replaces them).
+  { name: 'strip css/variables.css', cite: 'canvas.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
+  { name: 'strip css/base.css', cite: 'canvas.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=14">' },
+  { name: 'strip css/layout.css', cite: 'canvas.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=67">' },
+  { name: 'strip css/dashboard.css', cite: 'canvas.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=43">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'canvas.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=25">' },
+  { name: 'strip css/components.css', cite: 'canvas.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=11">' },
+  { name: 'strip css/canvas.css', cite: 'canvas.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=11">' },
+  { name: 'strip css/quicknotes.css', cite: 'canvas.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=51">' },
+  { name: 'strip css/to-do-list.css', cite: 'canvas.html:18 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
+  { name: 'strip css/polish-ui.css', cite: 'canvas.html:19 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=39">' },
+  { name: 'strip css/calendar.css', cite: 'canvas.html:20 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=10">' },
+  { name: 'strip css/notifications.css', cite: 'canvas.html:21 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/polish-batch.css', cite: 'canvas.html:22 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
+  { name: 'strip css/project-header.css', cite: 'canvas.html:23 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
+  { name: 'strip css/devboard.css', cite: 'canvas.html:24 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=48">' },
+  { name: 'strip css/misc.css', cite: 'canvas.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/themes.css', cite: 'canvas.html:26 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
+  { name: 'strip css/claude-dark-theme.css', cite: 'canvas.html:27 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
+  { name: 'strip css/rtl.css', cite: 'canvas.html:28 (sheet 19 of 19 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
+  // The WEB SHELL scripts (canvas.html:31-44 @ the pin). KEPT between them:
+  // /vendor/fabric.min.js?v=2 (34 — the canvas engine, the FIRST KEPT script)
+  // + /js/queue.js (35 — the page's own offline queue, the M9-restored
+  // chrome) + app.js (36) + touch-drag (38) + command-palette (39) +
+  // zen-mode (41) + micro-interactions (42) + go-to (43) + the i18n duo
+  // (45/46) + the page's own trio (47 history.js + 48 sticky.js + 49
+  // canvas.js). STILL STRIPPED: htmx (31 — ZERO hx- attributes on the page:
+  // the first embed that strips it, the S24 sparks-keep class does not apply)
+  // + idiomorph (32 — zero hx-morph) + alpine (33 — decision 153a's
+  // Alpine-free verdict) + hib-init.js (37 — desktop-nav.js re-owns its rail
+  // role) + mobile-nav.js (40 — N/A by platform) + install-prompt.js (44 —
+  // PWA chrome). NOTE: canvas.html never carried boot.js (unlike the
+  // M6/M16 pages) — there is nothing to strip for it.
+  { name: 'strip vendor/htmx.min.js (the Canvas board carries ZERO hx- attributes — its own transport is queue.js + canvas.js native fetch)', cite: 'canvas.html:31', line: '  <script src="/vendor/htmx.min.js" defer></script>' },
+  { name: 'strip vendor/idiomorph-ext.min.js (zero hx-morph on the board)', cite: 'canvas.html:32', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
+  { name: 'strip vendor/alpine.min.js (the page is Alpine-free — decision 153a; it boots on its own hibana-canvas-init window event)', cite: 'canvas.html:33', line: '  <script src="/vendor/alpine.min.js" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'canvas.html:37', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'canvas.html:40', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
+  { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'canvas.html:44', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
+]
+const CANVAS_STRIP_BLOCKS = []
+const CANVAS_INSERTS = [
+  {
+    name: 'insert the /icon.svg favicon link after the viewport meta (canvas page)',
+    anchor: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    insert: '  <link rel="icon" type="image/svg+xml" href="/icon.svg">',
+    position: 'after',
+  },
+  {
+    name: 'insert the /css/board-bundle.css link before the manrope font sheet (canvas page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+    position: 'before',
+  },
+  {
+    name: 'insert /css/desktop-login.css after the manrope font sheet (canvas page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    position: 'after',
+  },
+  {
+    // The anchor law, page-shaped: the head's first KEPT script is
+    // fabric.min.js itself (the ZERO-kept-vendors page) — the desktop chain
+    // anchors BEFORE it, exactly where htmx sat on the clients page.
+    name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before fabric (canvas page)',
+    anchor: '<script src="/vendor/fabric.min.js?v=2" defer></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
+    position: 'before',
+  },
+  {
+    // The same anchor as the reports page: the plain <body> tag is ambiguous
+    // (the P0-fix comment law), so the gate anchors on the data-nav mount —
+    // the same first-in-body position, unambiguous.
+    name: 'insert the login gate markup at the body head, before the nav mount (canvas page)',
+    anchor: '<div data-nav></div>',
+    insert: '__CANVAS_GATE__',
+    position: 'before',
+  },
+  {
+    // The Kanban back link (the S19 precedent, every embedded page carries
+    // one): the board is the app's home surface. body.canvas-page is a
+    // 100dvh flex column and main.landmark-ghost is display:contents, so the
+    // link lands as the toolbar's PREVIOUS sibling — the same head-of-main
+    // position the sadhana/sparks/reports pages use.
+    name: 'insert the Kanban back link before the toolbar (canvas page)',
+    anchor: '<div class="canvas-toolbar" id="canvas-toolbar">',
+    insert: `    <!-- M17b: the desktop-owned back affordance — the restored rail
+         carries the app's areas; the board is the app's home surface. -->
+    <a class="btn ghost small" id="cv-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
+    position: 'before',
+  },
+]
+const CANVAS_LOGIN_GATE = SADHANA_LOGIN_GATE
+
+function generateCanvasHtml(html) {
+  const lines = html.split('\n')
+  const log = []
+  for (const op of CANVAS_STRIP_LINES) {
+    const hits = lines.filter((l) => l.trim() === op.line.trim())
+    if (hits.length !== 1) {
+      fail('CANVAS HTML op "' + op.name + '" (' + op.cite + ') matched ' + hits.length +
+        ' lines (expected exactly 1) at ref ' + PIN_REF + ' — canvas.html drifted; re-record the op in sync-island.mjs (guide §3.3.4).')
+    }
+    const idx = lines.findIndex((l) => l.trim() === op.line.trim())
+    lines.splice(idx, 1)
+    log.push('stripped : [canvas] ' + op.name)
+  }
+  for (const op of CANVAS_STRIP_BLOCKS) {
+    const n = lines.join('\n').split(op.find).length - 1
+    if (n !== 1) {
+      fail('CANVAS HTML op "' + op.name + '" matched ' + n + ' times (expected exactly 1) at ref ' + PIN_REF + '.')
+    }
+    const joined = lines.join('\n').replace(op.find, '')
+    lines.length = 0
+    lines.push(...joined.split('\n'))
+    log.push('stripped : [canvas] ' + op.name)
+  }
+  for (const op of CANVAS_INSERTS) {
+    const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
+    if (hits.length !== 1) {
+      fail('CANVAS HTML op "' + op.name + '": anchor found ' + hits.length +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — canvas.html drifted; re-record the anchor in sync-island.mjs.')
+    }
+    const insert = op.insert === '__CANVAS_GATE__' ? CANVAS_LOGIN_GATE : op.insert
+    const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
+    lines.splice(insertAt, 0, insert)
+    log.push('inserted: [canvas] ' + op.name)
+  }
+  return { html: lines.join('\n'), log }
+}
+
+// ---- whiteboard.html (the Notebook board — M17b, the canvas twin) ---------
+// The SAME discipline verbatim (the M17b twin): the notebook board is the
+// second face of the one canvas_elements table (board=notebook) — its whole
+// surface is whiteboard.js over GET /api/canvas/full + the queue enqueues.
+// The head's script order differs from the canvas page (fabric FIRST at 31,
+// htmx/idiomorph/alpine at 32-34) — the strip cites re-recorded per page.
+const WHITEBOARD_STRIP_LINES = [
+  // The web page's OWN 19 shared sheets (whiteboard.html:10-28 @ the pin).
+  { name: 'strip css/variables.css', cite: 'whiteboard.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
+  { name: 'strip css/base.css', cite: 'whiteboard.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=14">' },
+  { name: 'strip css/layout.css', cite: 'whiteboard.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=67">' },
+  { name: 'strip css/dashboard.css', cite: 'whiteboard.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=43">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'whiteboard.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=25">' },
+  { name: 'strip css/components.css', cite: 'whiteboard.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=11">' },
+  { name: 'strip css/canvas.css', cite: 'whiteboard.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=11">' },
+  { name: 'strip css/quicknotes.css', cite: 'whiteboard.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=51">' },
+  { name: 'strip css/to-do-list.css', cite: 'whiteboard.html:18 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
+  { name: 'strip css/polish-ui.css', cite: 'whiteboard.html:19 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=39">' },
+  { name: 'strip css/calendar.css', cite: 'whiteboard.html:20 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=10">' },
+  { name: 'strip css/notifications.css', cite: 'whiteboard.html:21 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/polish-batch.css', cite: 'whiteboard.html:22 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
+  { name: 'strip css/project-header.css', cite: 'whiteboard.html:23 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
+  { name: 'strip css/devboard.css', cite: 'whiteboard.html:24 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=48">' },
+  { name: 'strip css/misc.css', cite: 'whiteboard.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/themes.css', cite: 'whiteboard.html:26 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
+  { name: 'strip css/claude-dark-theme.css', cite: 'whiteboard.html:27 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
+  { name: 'strip css/rtl.css', cite: 'whiteboard.html:28 (sheet 19 of 19 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
+  // The WEB SHELL scripts (whiteboard.html:32-44 @ the pin). KEPT between
+  // them: /vendor/fabric.min.js?v=2 (31 — the engine, FIRST KEPT) + queue.js
+  // (35) + app.js (36) + touch-drag (38) + command-palette (39) + zen-mode
+  // (41) + micro-interactions (42) + go-to (43) + the i18n duo (45/46) + the
+  // page's own trio (47 history.js + 48 sticky.js + 49 whiteboard.js).
+  // STILL STRIPPED: htmx (32) + idiomorph (33) + alpine (34) + hib-init.js
+  // (37) + mobile-nav.js (40) + install-prompt.js (44). Like its twin the
+  // page never carried boot.js.
+  { name: 'strip vendor/htmx.min.js (the Notebook board carries ZERO hx- attributes)', cite: 'whiteboard.html:32', line: '  <script src="/vendor/htmx.min.js" defer></script>' },
+  { name: 'strip vendor/idiomorph-ext.min.js (zero hx-morph on the sheet)', cite: 'whiteboard.html:33', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
+  { name: 'strip vendor/alpine.min.js (the page is Alpine-free — decision 153a; it boots on its own hibana-nb-init window event)', cite: 'whiteboard.html:34', line: '  <script src="/vendor/alpine.min.js" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'whiteboard.html:37', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'whiteboard.html:40', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
+  { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'whiteboard.html:44', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
+]
+const WHITEBOARD_STRIP_BLOCKS = []
+const WHITEBOARD_INSERTS = [
+  {
+    name: 'insert the /icon.svg favicon link after the viewport meta (whiteboard page)',
+    anchor: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    insert: '  <link rel="icon" type="image/svg+xml" href="/icon.svg">',
+    position: 'after',
+  },
+  {
+    name: 'insert the /css/board-bundle.css link before the manrope font sheet (whiteboard page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+    position: 'before',
+  },
+  {
+    name: 'insert /css/desktop-login.css after the manrope font sheet (whiteboard page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    position: 'after',
+  },
+  {
+    name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before fabric (whiteboard page)',
+    anchor: '<script src="/vendor/fabric.min.js?v=2" defer></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
+    position: 'before',
+  },
+  {
+    name: 'insert the login gate markup at the body head, before the nav mount (whiteboard page)',
+    anchor: '<div data-nav></div>',
+    insert: '__WHITEBOARD_GATE__',
+    position: 'before',
+  },
+  {
+    name: 'insert the Kanban back link before the toolbar (whiteboard page)',
+    anchor: '<div class="canvas-toolbar" id="nb-toolbar">',
+    insert: `    <!-- M17b: the desktop-owned back affordance — the S19 sd-back-board
+         precedent, the canvas page's own twin. -->
+    <a class="btn ghost small" id="wb-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
+    position: 'before',
+  },
+]
+const WHITEBOARD_LOGIN_GATE = SADHANA_LOGIN_GATE
+
+function generateWhiteboardHtml(html) {
+  const lines = html.split('\n')
+  const log = []
+  for (const op of WHITEBOARD_STRIP_LINES) {
+    const hits = lines.filter((l) => l.trim() === op.line.trim())
+    if (hits.length !== 1) {
+      fail('WHITEBOARD HTML op "' + op.name + '" (' + op.cite + ') matched ' + hits.length +
+        ' lines (expected exactly 1) at ref ' + PIN_REF + ' — whiteboard.html drifted; re-record the op in sync-island.mjs (guide §3.3.4).')
+    }
+    const idx = lines.findIndex((l) => l.trim() === op.line.trim())
+    lines.splice(idx, 1)
+    log.push('stripped : [whiteboard] ' + op.name)
+  }
+  for (const op of WHITEBOARD_STRIP_BLOCKS) {
+    const n = lines.join('\n').split(op.find).length - 1
+    if (n !== 1) {
+      fail('WHITEBOARD HTML op "' + op.name + '" matched ' + n + ' times (expected exactly 1) at ref ' + PIN_REF + '.')
+    }
+    const joined = lines.join('\n').replace(op.find, '')
+    lines.length = 0
+    lines.push(...joined.split('\n'))
+    log.push('stripped : [whiteboard] ' + op.name)
+  }
+  for (const op of WHITEBOARD_INSERTS) {
+    const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
+    if (hits.length !== 1) {
+      fail('WHITEBOARD HTML op "' + op.name + '": anchor found ' + hits.length +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — whiteboard.html drifted; re-record the anchor in sync-island.mjs.')
+    }
+    const insert = op.insert === '__WHITEBOARD_GATE__' ? WHITEBOARD_LOGIN_GATE : op.insert
+    const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
+    lines.splice(insertAt, 0, insert)
+    log.push('inserted: [whiteboard] ' + op.name)
   }
   return { html: lines.join('\n'), log }
 }
@@ -11864,6 +12166,202 @@ function verifyDist(outDir, fileMap, src) {
     }
   }
 
+  // (2wb) THE M17b CANVAS + WHITEBOARD EMBEDS (decision 138's ladder rung 3's
+  // second half): the two boards join the island — the FIRST embeds with
+  // ZERO kept vendors (both pages are Alpine-free AND htmx-free: the head's
+  // first KEPT script is fabric.min.js and the desktop chain anchors before
+  // it). The pages' own controller trios (history.js + sticky.js + the
+  // board controller) ride verbatim beside the restored chrome; queue.js
+  // keeps its verbatim contract (the flush POSTs the M17-owned Lane B sync
+  // arm; the badge paints [data-syncbadge] inside the mounted rail).
+  {
+    const cvHtml = fileMap['canvas.html'] || ''
+    if (!cvHtml) {
+      problems.push('canvas.html: missing from dist (the M17b canvas embed)')
+    } else {
+      // (a) NO stripped chrome remains: BOTH vendors + the web shell + the
+      // 19 individual shared-sheet links. htmx IS banned on this page (zero
+      // hx- attributes — the first embed to ban it).
+      const cvBanned = [
+        '/vendor/htmx.min.js', '/vendor/idiomorph-ext.min.js', '/vendor/alpine.min.js',
+        '/js/hib-init.js', '/js/mobile-nav.js', '/js/install-prompt.js',
+        '/css/variables.css', '/css/base.css', '/css/layout.css', '/css/dashboard.css',
+        '/css/dashboard-todo.css', '/css/components.css', '/css/canvas.css',
+        '/css/quicknotes.css', '/css/to-do-list.css', '/css/polish-ui.css',
+        '/css/calendar.css', '/css/notifications.css', '/css/polish-batch.css',
+        '/css/project-header.css', '/css/devboard.css', '/css/misc.css',
+        '/css/themes.css', '/css/claude-dark-theme.css', '/css/rtl.css',
+      ]
+      for (const b of cvBanned) {
+        if (cvHtml.includes(b)) problems.push('canvas.html: still references stripped chrome: "' + b + '"')
+      }
+      // (b) THE KEPT MARKS: the fabric engine + the page's own controller
+      // chain + the restored chrome + queue.js (the page's own offline queue)
+      // + the i18n duo + the desktop-owned inserts + the page's own mounts.
+      const cvKept = [
+        '<html lang="en">',
+        'id="hibana-page-loader"',
+        '<script src="/vendor/fabric.min.js?v=2" defer></script>',
+        '<script src="/js/queue.js?v=3" defer></script>',
+        '<script src="/js/app.js?v=222" defer></script>',
+        '<script src="/js/touch-drag.js?v=2" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
+        '<script src="/js/zen-mode.js?v=1" defer></script>',
+        '<script src="/js/micro-interactions.js?v=1" defer></script>',
+        '<script src="/js/go-to.js?v=4" defer></script>',
+        '<script src="/js/i18n-en.js?v=119" defer></script>',
+        '<script src="/js/i18n.js?v=172" defer></script>',
+        '<script src="/js/history.js?v=1" defer></script>',
+        '<script src="/js/sticky.js?v=1" defer></script>',
+        '<script src="/js/canvas.js?v=35" defer></script>',
+        'class="canvas-page"', 'id="canvas-toolbar"', 'id="canvas-wrap"',
+        'data-i18n="nav.canvas"',
+        "new Event('hibana-canvas-init')",
+        '<div data-nav></div>',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+        '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+        '<link rel="stylesheet" href="/vendor/bebas-note/font-face.css">',
+        'rel="icon" type="image/svg+xml" href="/icon.svg"',
+        'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
+        'id="cv-back-board"', 'href="/kanban"', 'data-i18n="nav.kanban"',
+      ]
+      for (const k of cvKept) {
+        if (!cvHtml.includes(k)) problems.push('canvas.html: the M17b embed is missing "' + k + '"')
+      }
+      // (c) the desktop-owned blocking chain order: theme → shim → audio
+      // → wake → login → nav BEFORE fabric (the first KEPT script); the
+      // restored chrome + the page's own trio after it.
+      const cvThemeIdx = cvHtml.indexOf('/js/desktop-theme.js')
+      const cvShimIdx = cvHtml.indexOf('/js/desktop-shim.js')
+      const cvAudioIdx = cvHtml.indexOf('/js/desktop-audio.js')
+      const cvWakeIdx = cvHtml.indexOf('/js/desktop-wake.js')
+      const cvLoginIdx = cvHtml.indexOf('/js/desktop-login.js')
+      const cvNavIdx = cvHtml.indexOf('/js/desktop-nav.js')
+      const cvFabricIdx = cvHtml.indexOf('<script src="/vendor/fabric.min.js?v=2" defer></script>')
+      const cvQueueIdx = cvHtml.indexOf('/js/queue.js?v=3')
+      const cvAppIdx = cvHtml.indexOf('/js/app.js?v=222')
+      const cvControllerIdx = cvHtml.indexOf('/js/canvas.js?v=35')
+      if (!(cvThemeIdx !== -1 && cvShimIdx !== -1 && cvAudioIdx !== -1 && cvWakeIdx !== -1 && cvLoginIdx !== -1 && cvNavIdx !== -1 && cvFabricIdx !== -1 && cvQueueIdx !== -1 && cvAppIdx !== -1 && cvControllerIdx !== -1 &&
+          cvThemeIdx < cvShimIdx && cvShimIdx < cvAudioIdx && cvAudioIdx < cvWakeIdx && cvWakeIdx < cvLoginIdx && cvLoginIdx < cvNavIdx && cvNavIdx < cvFabricIdx && cvFabricIdx < cvQueueIdx && cvQueueIdx < cvAppIdx && cvAppIdx < cvControllerIdx)) {
+        problems.push('canvas.html: the desktop chain order broken (got indices ' + cvThemeIdx + '/' + cvShimIdx + '/' + cvAudioIdx + '/' + cvWakeIdx + '/' + cvLoginIdx + '/' + cvNavIdx + '/' + cvFabricIdx + '/' + cvQueueIdx + '/' + cvAppIdx + '/' + cvControllerIdx + ')')
+      }
+      // (d) THE CSS CASCADE SHAPE: the bundle before manrope; the login css
+      // after it; the bebas sheet stays after manrope (the boards' own font).
+      const cvBundleIdx = cvHtml.indexOf('/css/board-bundle.css?v=4')
+      const cvManropeIdx = cvHtml.indexOf('/vendor/manrope/font-face.css')
+      const cvLoginCssIdx = cvHtml.indexOf('/css/desktop-login.css?v=3')
+      const cvBebasIdx = cvHtml.indexOf('/vendor/bebas-note/font-face.css')
+      if (!(cvBundleIdx !== -1 && cvManropeIdx !== -1 && cvLoginCssIdx !== -1 && cvBebasIdx !== -1 &&
+          cvBundleIdx < cvManropeIdx && cvManropeIdx < cvLoginCssIdx && cvManropeIdx < cvBebasIdx)) {
+        problems.push('canvas.html: the CSS cascade shape broken (got indices ' + cvBundleIdx + '/' + cvManropeIdx + '/' + cvLoginCssIdx + '/' + cvBebasIdx + ')')
+      }
+      // (e) THE ASSET DRIFT GATE: every local href/src resolves under dist
+      // (the exempted route hrefs: /kanban — a Lane A doc-lane route).
+      const refReV = /(?:href|src)="([^"]+)"/g
+      let mV
+      while ((mV = refReV.exec(cvHtml)) !== null) {
+        const ref = mV[1]
+        if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:') || ref.startsWith('#')) continue
+        const clean = ref.replace(/[?#].*$/, '')
+        if (clean === '' || clean === '/') continue
+        if (clean === '/kanban') continue
+        if (!fs.existsSync(path.join(outDir, clean))) problems.push('canvas.html references missing dist file: ' + clean)
+      }
+      // (f) the page's own controller is parseable + seam-free (native
+      // fetch through the router) + the family's arms are the M17-owned
+      // reads/writes + the promote rides Lane C direct.
+      const cvJs = readDistText(outDir, 'js/canvas.js')
+      if (!cvJs.includes("send(`/api/canvas?${q}`)")) problems.push('js/canvas.js: the viewport read literal missing (the M17-owned GET /api/canvas family)')
+      if (!cvJs.includes('/api/canvas/elements/')) problems.push('js/canvas.js: the promote arm literal missing (Lane C — decision 154c: the web sends it direct, never queued)')
+      if (!cvJs.includes("window.hibanaQueue.enqueue({ kind: 'canvas', op, data })")) problems.push('js/canvas.js: the queue enqueue literal missing (the page\'s own verbatim contract)')
+      if (!cvJs.includes("hibana-canvas-init")) problems.push('js/canvas.js: the page\'s own boot event listener missing (the Alpine-free boot — decision 153a)')
+    }
+    const wbHtml = fileMap['whiteboard.html'] || ''
+    if (!wbHtml) {
+      problems.push('whiteboard.html: missing from dist (the M17b whiteboard embed)')
+    } else {
+      const wbBanned = [
+        '/vendor/htmx.min.js', '/vendor/idiomorph-ext.min.js', '/vendor/alpine.min.js',
+        '/js/hib-init.js', '/js/mobile-nav.js', '/js/install-prompt.js',
+        '/css/variables.css', '/css/base.css', '/css/layout.css', '/css/dashboard.css',
+        '/css/dashboard-todo.css', '/css/components.css', '/css/canvas.css',
+        '/css/quicknotes.css', '/css/to-do-list.css', '/css/polish-ui.css',
+        '/css/calendar.css', '/css/notifications.css', '/css/polish-batch.css',
+        '/css/project-header.css', '/css/devboard.css', '/css/misc.css',
+        '/css/themes.css', '/css/claude-dark-theme.css', '/css/rtl.css',
+      ]
+      for (const b of wbBanned) {
+        if (wbHtml.includes(b)) problems.push('whiteboard.html: still references stripped chrome: "' + b + '"')
+      }
+      const wbKept = [
+        '<html lang="en">',
+        'id="hibana-page-loader"',
+        '<script src="/vendor/fabric.min.js?v=2" defer></script>',
+        '<script src="/js/queue.js?v=3" defer></script>',
+        '<script src="/js/app.js?v=222" defer></script>',
+        '<script src="/js/touch-drag.js?v=2" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
+        '<script src="/js/zen-mode.js?v=1" defer></script>',
+        '<script src="/js/micro-interactions.js?v=1" defer></script>',
+        '<script src="/js/go-to.js?v=4" defer></script>',
+        '<script src="/js/i18n-en.js?v=119" defer></script>',
+        '<script src="/js/i18n.js?v=172" defer></script>',
+        '<script src="/js/history.js?v=1" defer></script>',
+        '<script src="/js/sticky.js?v=1" defer></script>',
+        '<script src="/js/whiteboard.js?v=25" defer></script>',
+        'class="canvas-page notebook-scroll"', 'id="nb-toolbar"', 'id="nb-board"',
+        'data-i18n="nav.whiteboard"',
+        "new Event('hibana-nb-init')",
+        '<div data-nav></div>',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+        '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+        '<link rel="stylesheet" href="/vendor/bebas-note/font-face.css">',
+        'rel="icon" type="image/svg+xml" href="/icon.svg"',
+        'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
+        'id="wb-back-board"', 'href="/kanban"', 'data-i18n="nav.kanban"',
+      ]
+      for (const k of wbKept) {
+        if (!wbHtml.includes(k)) problems.push('whiteboard.html: the M17b embed is missing "' + k + '"')
+      }
+      const wbThemeIdx = wbHtml.indexOf('/js/desktop-theme.js')
+      const wbShimIdx = wbHtml.indexOf('/js/desktop-shim.js')
+      const wbAudioIdx = wbHtml.indexOf('/js/desktop-audio.js')
+      const wbWakeIdx = wbHtml.indexOf('/js/desktop-wake.js')
+      const wbLoginIdx = wbHtml.indexOf('/js/desktop-login.js')
+      const wbNavIdx = wbHtml.indexOf('/js/desktop-nav.js')
+      const wbFabricIdx = wbHtml.indexOf('<script src="/vendor/fabric.min.js?v=2" defer></script>')
+      const wbQueueIdx = wbHtml.indexOf('/js/queue.js?v=3')
+      const wbAppIdx = wbHtml.indexOf('/js/app.js?v=222')
+      const wbControllerIdx = wbHtml.indexOf('/js/whiteboard.js?v=25')
+      if (!(wbThemeIdx !== -1 && wbShimIdx !== -1 && wbAudioIdx !== -1 && wbWakeIdx !== -1 && wbLoginIdx !== -1 && wbNavIdx !== -1 && wbFabricIdx !== -1 && wbQueueIdx !== -1 && wbAppIdx !== -1 && wbControllerIdx !== -1 &&
+          wbThemeIdx < wbShimIdx && wbShimIdx < wbAudioIdx && wbAudioIdx < wbWakeIdx && wbWakeIdx < wbLoginIdx && wbLoginIdx < wbNavIdx && wbNavIdx < wbFabricIdx && wbFabricIdx < wbQueueIdx && wbQueueIdx < wbAppIdx && wbAppIdx < wbControllerIdx)) {
+        problems.push('whiteboard.html: the desktop chain order broken (got indices ' + wbThemeIdx + '/' + wbShimIdx + '/' + wbAudioIdx + '/' + wbWakeIdx + '/' + wbLoginIdx + '/' + wbNavIdx + '/' + wbFabricIdx + '/' + wbQueueIdx + '/' + wbAppIdx + '/' + wbControllerIdx + ')')
+      }
+      const wbBundleIdx = wbHtml.indexOf('/css/board-bundle.css?v=4')
+      const wbManropeIdx = wbHtml.indexOf('/vendor/manrope/font-face.css')
+      const wbLoginCssIdx = wbHtml.indexOf('/css/desktop-login.css?v=3')
+      const wbBebasIdx = wbHtml.indexOf('/vendor/bebas-note/font-face.css')
+      if (!(wbBundleIdx !== -1 && wbManropeIdx !== -1 && wbLoginCssIdx !== -1 && wbBebasIdx !== -1 &&
+          wbBundleIdx < wbManropeIdx && wbManropeIdx < wbLoginCssIdx && wbManropeIdx < wbBebasIdx)) {
+        problems.push('whiteboard.html: the CSS cascade shape broken (got indices ' + wbBundleIdx + '/' + wbManropeIdx + '/' + wbLoginCssIdx + '/' + wbBebasIdx + ')')
+      }
+      const refReW = /(?:href|src)="([^"]+)"/g
+      let mW
+      while ((mW = refReW.exec(wbHtml)) !== null) {
+        const ref = mW[1]
+        if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:') || ref.startsWith('#')) continue
+        const clean = ref.replace(/[?#].*$/, '')
+        if (clean === '' || clean === '/') continue
+        if (clean === '/kanban') continue
+        if (!fs.existsSync(path.join(outDir, clean))) problems.push('whiteboard.html references missing dist file: ' + clean)
+      }
+      const wbJs = readDistText(outDir, 'js/whiteboard.js')
+      if (!wbJs.includes("send(`/api/canvas/full?board=${BOARD}`)")) problems.push('js/whiteboard.js: the full-board read literal missing (the M17-owned GET /api/canvas/full family)')
+      if (!wbJs.includes("window.hibanaQueue?.enqueue({ kind: 'canvas'")) problems.push('js/whiteboard.js: the queue enqueue literal missing (the page\'s own verbatim contract)')
+      if (!wbJs.includes('hibana-nb-init')) problems.push('js/whiteboard.js: the page\'s own boot event listener missing (the Alpine-free boot — decision 153a)')
+    }
+  }
+
   // (the hibanaFetch wrapper with the devtasks classifier), the sync modal
   // must carry the HERO (the living emblem: the id pair + the orbit/ring/
   // packets anatomy + the five morphing glyphs) and its controller must
@@ -12513,6 +13011,22 @@ function main() {
   const reportsAdapted = generateReportsHtml(reportsHtmlRaw.toString('utf8'))
   fileMap['reports.html'] = reportsAdapted.html
 
+  // M17b (the canvas/whiteboard page embeds — decision 138's ladder rung 3's
+  // second half): the TWO BOARDS join the island — the SAME pin 9a99e187 (no
+  // re-pin; the M17 data round's own metadata move was the pin, and ZERO
+  // public/ bytes changed between the pages' state and it). The Lane B data
+  // arms (GET /api/canvas + GET /api/canvas/full + POST /api/canvas/sync —
+  // the M17 round) already serve; this embed closes the loopback gap the M17
+  // record named (the pages' requests never reached the Lane B arms without
+  // a doc lane). The promote arm stays Lane C (decision 154c — the web's own
+  // page never queues it).
+  const canvasHtmlRaw = gitShow(src, PIN_REF, 'canvas.html')
+  const canvasAdapted = generateCanvasHtml(canvasHtmlRaw.toString('utf8'))
+  fileMap['canvas.html'] = canvasAdapted.html
+  const whiteboardHtmlRaw = gitShow(src, PIN_REF, 'whiteboard.html')
+  const whiteboardAdapted = generateWhiteboardHtml(whiteboardHtmlRaw.toString('utf8'))
+  fileMap['whiteboard.html'] = whiteboardAdapted.html
+
   // The seam patches (guide §4.1/§4.2) — copies only, never the source.
   const patchLog = applySeamPatches(fileMap)
 
@@ -12580,9 +13094,12 @@ function main() {
   for (const line of dashboardAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of projectsAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of clientsAdapted.log) process.stdout.write('  ' + line + '\n')
+  for (const line of reportsAdapted.log) process.stdout.write('  ' + line + '\n')
+  for (const line of canvasAdapted.log) process.stdout.write('  ' + line + '\n')
+  for (const line of whiteboardAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of patchLog) process.stdout.write('  ' + line + '\n')
-  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + calendar.html (M7) + dashboard.html (M11) + projects.html (M11) + clients.html (M14) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + js/desktop-tour.js (M11) + icon.svg + web-ref.json\n')
-  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), THE S24 SPARKS EMBED (the strip ops + the KEPT htmx — the shelf\'s own transport, the ONE bundled page that keeps it — + the desktop-owned chain before it + the Kanban back link + the cascade shape + the asset drift gate + the fetch tripwires), THE S24 SPARK DETAIL EMBED (the same discipline on the lean page — no htmx, the wand anchor, the not-found trio), THE M7 CALENDAR EMBED (the strip ops + the KEPT own-controller family [jalaali + jalali-holidays + the i18n trio + calendar-page.js] + the desktop-owned chain before jalaali + the Kanban back link + the cascade shape + the asset drift gate + the ICS route exemption), node --check\n')
+  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + calendar.html (M7) + dashboard.html (M11) + projects.html (M11) + clients.html (M14) + reports.html (M16) + canvas.html (M17b) + whiteboard.html (M17b) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + js/desktop-tour.js (M11) + icon.svg + web-ref.json\n')
+  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), THE S24 SPARKS EMBED (the strip ops + the KEPT htmx — the shelf\'s own transport, the ONE bundled page that keeps it — + the desktop-owned chain before it + the Kanban back link + the cascade shape + the asset drift gate + the fetch tripwires), THE S24 SPARK DETAIL EMBED (the same discipline on the lean page — no htmx, the wand anchor, the not-found trio), THE M7 CALENDAR EMBED (the strip ops + the KEPT own-controller family [jalaali + jalali-holidays + the i18n trio + calendar-page.js] + the desktop-owned chain before jalaali + the Kanban back link + the cascade shape + the asset drift gate + the ICS route exemption), THE M17b CANVAS + WHITEBOARD EMBEDS (the strip ops with BOTH vendors banned — the first zero-kept-vendor pages — + the KEPT fabric/history/sticky/controller trio + the desktop-owned chain before fabric + the login gates + the Kanban back links + the cascade shapes incl. the bebas sheet + the asset drift gates + the queue/promote/boot tripwires), node --check\n')
   process.stdout.write('  checksums: ' + Object.keys(hashes).length + ' files -> ' + path.relative(REPO_ROOT, checksPath) + '\n')
   process.stdout.write('[sync-island] DONE. Island pinned at ' + PIN_REF + ' @ v' + PIN_PACKAGE_VERSION + '.\n')
 }
