@@ -179,6 +179,12 @@ async function stageSignIn(ctx) {
   // a /login.html bounce); /gallery.html (the Tier-4-gate-pending surface)
   // carries the stage now (the amendment moves with the lane, never a
   // weakened test).
+  // M17b (the canvas/whiteboard page embeds): the host STAYS on
+  // /gallery.html — canvas.html + whiteboard.html left the gateway class
+  // this round (island lanes serving from the MIRROR v11), so the
+  // boot-guard bounce + the card are gateway-class behaviors they never
+  // show; gallery remains the honest last gateway host (the decision-138
+  // ladder's final gateway page).
   await page.goto(BASE + '/gallery.html', { waitUntil: 'load' })
   await page.waitForSelector('#go', { timeout: 15000 }) // the card's submit button
   const cardTitle = await page.locator('h1', { hasText: 'Sign in to Hibana' }).count()
@@ -276,6 +282,10 @@ async function stagePages(ctx) {
   // swap), then to /gallery.html (M16 — the reports host left the gateway
   // class for the island lanes; the search arm rides the chrome,
   // page-agnostic).
+  // M17b: the host STAYS — the canvas/whiteboard embeds left the gateway
+  // class too, and the palette's /api/search arm rides Lane D (the §38.1
+  // coupling — the T3/T4 tables), which an island page answers through the
+  // router, not the gateway; /gallery.html keeps the stage honest.
   const rp = await ctx.newPage()
   await rp.goto(BASE + '/gallery.html', { waitUntil: 'load' })
   await rp.waitForSelector('#gallery-grid', { timeout: 15000 })
@@ -319,6 +329,10 @@ async function stagePages(ctx) {
   // answer is the handoff 302 (the G2 pattern), never the gateway proxy. Its
   // OWN page (the click's navigation lands on the unresolvable island
   // origin's error screen — the page's last act).
+  // M17b: the host STAYS on /gallery.html — the rail-brand + handoff arms
+  // are gateway-page subjects (the canvas/whiteboard embeds left the
+  // gateway class this round; their rails ride the chrome cache, never the
+  // gateway's own nav partial), so gallery keeps carrying them.
   const rb = await ctx.newPage()
   await rb.goto(BASE + '/gallery.html', { waitUntil: 'load' })
   await rb.waitForSelector('#gallery-grid', { timeout: 15000 })
@@ -339,8 +353,9 @@ async function stagePages(ctx) {
   // island-handoff 302). The CREATE-WRITE the old section drove through the
   // page dialog is kept honestly through the page-class it still belongs to:
   // the same POST /api/projects the dialog rides, driven from a gateway
-  // page's own context (the reports host above) + the landing project.html
-  // (a still-gateway page) rendering the created project.
+  // page's own context (the gallery host — M16's move, STANDING in M17b:
+  // the canvas/whiteboard embeds left the gateway class too) + the landing
+  // project.html (a still-gateway page) rendering the created project.
   const rc = await ctx.newPage()
   await rc.goto(BASE + '/gallery.html', { waitUntil: 'load' })
   await rc.waitForSelector('#gallery-grid', { timeout: 15000 })
@@ -396,60 +411,24 @@ async function stagePages(ctx) {
   // --- S24 sparks precedent: the story moves to the tier probe, the Go
   // --- lane-walk pins the doc-lane handoff.
 
-  // --- canvas (§7 row 16) ----------------------------------------------------
-  const cv = await ctx.newPage()
-  await cv.goto(BASE + '/canvas.html', { waitUntil: 'load' })
-  await cv.waitForSelector('canvas#board', { timeout: 15000 })
-  await cv.waitForFunction(() => document.querySelectorAll('#canvas-wrap [data-board-loading]').length === 0, undefined, { timeout: 15000 })
-  check('probe-online:canvas: loads (the viewport chunks land, the skeleton clears)', true)
-  // Primary action (a WRITE): the note tool drops a sticky → the offline
-  // queue flushes to /api/canvas/sync through the gateway.
-  await cv.locator('#canvas-toolbar [data-tool="note"]').first().click()
-  // The note tool draws to size: hold + drag (a bare click makes no note).
-  const cvBox = await cv.locator('canvas#board').boundingBox()
-  await cv.mouse.move(cvBox.x + cvBox.width * 0.3, cvBox.y + cvBox.height * 0.3)
-  await cv.mouse.down()
-  await cv.mouse.move(cvBox.x + cvBox.width * 0.55, cvBox.y + cvBox.height * 0.55, { steps: 8 })
-  await cv.mouse.up()
-  await sleep(2600) // the queue's debounced flush
-  await cv.reload({ waitUntil: 'load' })
-  await cv.waitForFunction(() => document.querySelectorAll('#canvas-wrap [data-board-loading]').length === 0, undefined, { timeout: 15000 })
-  const cvHas = await cv.evaluate(() => !!document.querySelector('#canvas-wrap.has-content'))
-  const cvReloadClean = await cv.evaluate(() => !!document.querySelector('canvas#board'))
-  check('probe-online:canvas: the sticky write persisted (reload keeps the board + content)',
-    cvHas && cvReloadClean, `hasContent=${cvHas}`)
-  await cv.close()
+  // --- canvas (§7 row 16) — M17b (the canvas/whiteboard page embeds): the
+  // --- page LEFT the gateway battery — it is a bundled island document now
+  // --- (the board renders over the Lane B canvas arms offline + the page's
+  // --- own queue write + the badge Saved + the outbox + the reconnect
+  // --- convergence + the promote ONLINE-ONLY [decision 154c] + the FA pass
+  // --- [بوم] — probe-canvas.mjs owns the whole story, the M6 archive
+  // --- precedent). The loopback doc-lane handoff is pinned by the
+  // --- TestIslandPathsRedirectBack walk (the four routes); the page's
+  // --- offline read is PARITY row 16's own test name.
 
-  // --- whiteboard (§7 row 17) ------------------------------------------------
-  const wb = await ctx.newPage()
-  await wb.goto(BASE + '/whiteboard.html', { waitUntil: 'load' })
-  await wb.waitForSelector('canvas#nb-board', { timeout: 15000 })
-  await wb.waitForFunction(() => document.querySelectorAll('[data-board-loading]').length === 0, undefined, { timeout: 15000 })
-  check('probe-online:whiteboard: loads (the notebook board renders)', true)
-  // Primary action (a WRITE): the note tool on the sheet → the queue flushes
-  // (POST /api/canvas/sync board=notebook) — the drain + reload is the proof.
-  await wb.locator('#nb-toolbar [data-tool="note"]').first().click()
-  // The note tool draws to size: hold + drag.
-  const wbBox = await wb.locator('canvas#nb-board').boundingBox()
-  await wb.mouse.move(wbBox.x + wbBox.width * 0.3, wbBox.y + wbBox.height * 0.3)
-  await wb.mouse.down()
-  await wb.mouse.move(wbBox.x + wbBox.width * 0.55, wbBox.y + wbBox.height * 0.55, { steps: 8 })
-  await wb.mouse.up()
-  await sleep(2600)
-  let wbDrained = false
-  for (let k = 0; k < 12 && !wbDrained; k++) {
-    await sleep(1000)
-    wbDrained = await wb.evaluate(async () => {
-      const q = window.hibanaQueue
-      return !q || typeof q.count !== 'function' || (await q.count()) === 0
-    }).catch(() => false)
-  }
-  await wb.reload({ waitUntil: 'load' })
-  await wb.waitForFunction(() => document.querySelectorAll('[data-board-loading]').length === 0, undefined, { timeout: 15000 })
-  const wbCount = await wb.evaluate(() => (window.hibanaQueue && typeof window.hibanaQueue.count === 'function') ? window.hibanaQueue.count() : -1).catch(() => '?')
-  check('probe-online:whiteboard: the sticky write flushed through the gateway (queue drained + clean reload)',
-    wbDrained, `queueCount=${wbCount}`)
-  await wb.close()
+  // --- whiteboard (§7 row 17) — M17b: the page LEFT the gateway battery —
+  // --- it is a bundled island document now (the notebook sheet renders over
+  // --- the Lane B full-board read offline + the edit-twin commit + the
+  // --- badge + the outbox + the convergence + the FA pass [برگه یادداشت] —
+  // --- probe-whiteboard.mjs owns the whole story, the canvas page's twin).
+  // --- The loopback doc-lane handoff is pinned by the
+  // --- TestIslandPathsRedirectBack walk; the read is PARITY row 17's own
+  // --- test name.
 
   // --- gallery (§7 row 18) ---------------------------------------------------
   const gal = await ctx.newPage()
@@ -540,6 +519,10 @@ async function stagePages(ctx) {
   // gateway class for the island lanes; the serve-time stamping is a
   // page-class subject). M16: the host moved AGAIN — /gallery.html (the
   // reports host left the gateway class too).
+  // M17b: the host STAYS — the canvas/whiteboard pages left the gateway
+  // class this round, and the serve-time STAMP they exercise is the
+  // localnode's own (the Go-side InjectShellState is the M17b probes' own FA
+  // arm); /gallery.html carries the upstream-stamping subject honestly.
   const i18 = await ctx.newPage()
   await i18.goto(BASE + '/gallery.html', { waitUntil: 'load' })
   await i18.waitForSelector('#gallery-grid', { timeout: 15000 })
@@ -711,6 +694,10 @@ async function stageSecurity(ctx) {
   // gateway class; the security arms are page-context subjects). M16: the
   // host moved AGAIN — /gallery.html (the reports host left the gateway
   // class too).
+  // M17b: the host STAYS — the security list is a gateway-response-context
+  // subject (the headers + the CSP of the PROXIED page); the canvas/whiteboard
+  // pages left the gateway class this round, and their island serves answer
+  // from the Go side, so /gallery.html keeps the subject honest.
   const p = await ctx.newPage()
   await p.goto(BASE + '/gallery.html', { waitUntil: 'load' })
   await p.waitForSelector('#gallery-grid', { timeout: 15000 })
@@ -957,6 +944,12 @@ async function stageAuthPages(ctx) {
 async function stageOffline(ctx) {
   // Park a live gateway page first (M11: the dashboard left the gateway
   // class for the island lanes; the banner is a loaded-page subject).
+  // M16: the park moved to /gallery.html (the reports host left the gateway
+  // class too). M17b: the park STAYS — the canvas/whiteboard pages left the
+  // gateway class this round, and an island page KEEPS WORKING from the
+  // mirror with the server dead (the offline banner never fires there — the
+  // M17b probes' own offline arms prove it), so /gallery.html carries the
+  // banner subject honestly.
   const p = await ctx.newPage()
   await p.goto(BASE + '/gallery.html', { waitUntil: 'load' })
   await p.waitForSelector('#gallery-grid', { timeout: 15000 })
@@ -1010,10 +1003,14 @@ async function stageOffline(ctx) {
   // the offline page; the M11 probes own their offline stories). M14: the
   // clients row left too — the client-work home is a bundled island doc
   // (probe-clients.mjs owns the offline story: the island page + the
-  // mirrored fragment, never the offline page).
+  // mirrored fragment, never the offline page). M17b: the canvas +
+  // whiteboard rows left too — the two boards are bundled island docs now
+  // (probe-canvas.mjs + probe-whiteboard.mjs own the offline stories: the
+  // island pages render over the MIRROR v11 with the server dead, never the
+  // offline page).
   const paths = [
     ['project', '/project.html?id=' + state.ids.kanbanProjectId],
-    ['canvas', '/canvas.html'], ['whiteboard', '/whiteboard.html'], ['gallery', '/gallery.html'],
+    ['gallery', '/gallery.html'],
     ['notifications', '/notifications.html'],
     ['settings', '/settings.html'],
     ['signup', '/signup.html'], ['reset', '/reset.html'], ['confirm', '/confirm.html'],
@@ -1072,6 +1069,10 @@ async function stageDeadSession(ctx) {
   // serves the CARD (the gateWriter shape). The navigation is CACHE-BUSTED
   // (the S11/S13 flake class, RECON §13.1's stale-cache family) and carries
   // ONE retry belt — the S11 row's prescribed close.
+  // M17b: the /gallery.html host STAYS (the M16 move) — the canvas/whiteboard
+  // embeds left the gateway class this round; a mid-session-401 island page
+  // reopens its OWN login gate (never the /login.html card), so the
+  // gateway-card subject rides the last gateway page.
   const p = await ctx.newPage()
   let onCardReady = false
   for (let attempt = 0; attempt < 2 && !onCardReady; attempt++) {

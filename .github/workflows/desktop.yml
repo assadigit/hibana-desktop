@@ -379,7 +379,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 74   # S18+S21+S22+S24+S25+S27+M6+M7+M9+M11: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2/Chrome/M11-embeds probes + three localnode boots
+    timeout-minutes: 74   # S18+S21+S22+S24+S25+S27+M6+M7+M9+M11+M17b: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2/Chrome/M11-embeds/M17b-boards probes + three localnode boots (the M17b pair adds ~2min: two harness boots + the ~15s probes; the S10 battery shed its canvas/whiteboard stages the same round)
     steps:
       - uses: actions/checkout@v7
 
@@ -821,6 +821,60 @@ jobs:
         with:
           name: probe-reports
           path: ${{ runner.temp }}/probe-reports-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # M17b (the canvas/whiteboard page embeds — decision 138's ladder rung
+      # 3's second half): THE CANVAS PAGE PROBE — the same harness shape (the
+      # real localnode at SYNC_REF, the real mirror/engine/bridge/registry/
+      # router, the /wails blobs + the event relay, the control route's /kill
+      # + /revive + /server-board arms) driving the Canvas board's own
+      # surfaces: the doc shape (the FIRST zero-kept-vendor page — BOTH
+      # vendors strip), the login round-trip, the ONLINE render (the seeded
+      # sticky over the MIRROR v11), the page's own queue write + the badge
+      # Saved + the reload persistence, THE PROMOTE ONLINE-ONLY through the
+      # gateway (201 + the note stays — decision 154c), the OFFLINE reload
+      # from the MIRROR + the OFFLINE WRITE (the flush 200s at Lane B — the
+      # badge Saved — decision 154d) + the outbox, THE RECONNECT CONVERGENCE
+      # (the drain ships, the server's board === the local truth), the FA
+      # pass (بوم), zero page errors.
+      - name: The canvas page probe (M17b — Playwright through the real offline chain)
+        run: go test -run '^TestM17bCanvasProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_M17B_CANVAS_PROBE: "1"
+          HIBANA_M17B_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_M17B_CANVAS_OUT: ${{ runner.temp }}/probe-canvas-out
+
+      - name: The M17b canvas probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-canvas
+          path: ${{ runner.temp }}/probe-canvas-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # M17b: THE WHITEBOARD (Notebook) PAGE PROBE — the canvas twin minus
+      # the promote (the notebook has no promote arm by the web's own
+      # design): the doc shape, the login, the seeded sticky over the
+      # full-board Lane B read, the note-tool drag + the edit-twin's
+      # type-then-commit flow (an EMPTY twin DISCARDS the note — the
+      # web's own law), the badge + the reload persistence, the OFFLINE
+      # reload + WRITE + the outbox, the reconnect convergence, the FA pass
+      # (برگه یادداشت), zero page errors.
+      - name: The whiteboard page probe (M17b — Playwright through the real offline chain)
+        run: go test -run '^TestM17bWhiteboardProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_M17B_WHITEBOARD_PROBE: "1"
+          HIBANA_M17B_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_M17B_WHITEBOARD_OUT: ${{ runner.temp }}/probe-whiteboard-out
+
+      - name: The M17b whiteboard probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-whiteboard
+          path: ${{ runner.temp }}/probe-whiteboard-out/
           retention-days: 7
           if-no-files-found: ignore
 
