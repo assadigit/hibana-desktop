@@ -379,7 +379,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 74   # S18+S21+S22+S24+S25+S27+M6+M7+M9+M11+M17b: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2/Chrome/M11-embeds/M17b-boards probes + three localnode boots (the M17b pair adds ~2min: two harness boots + the ~15s probes; the S10 battery shed its canvas/whiteboard stages the same round)
+    timeout-minutes: 74   # S18+S21+S22+S24+S25+S27+M6+M7+M9+M11+M17b+M18: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2/Chrome/M11-embeds/M17b-boards/M18-gallery probes + three localnode boots (the M17b pair adds ~2min: two harness boots + the ~15s probes; the M18 gallery pair adds ~2min: its own harness boot + the ~13s probe; the S10 battery sheds its gallery stage + the offline-walk row the same round — the budget re-verified at the M18 change)
     steps:
       - uses: actions/checkout@v7
 
@@ -875,6 +875,35 @@ jobs:
         with:
           name: probe-whiteboard
           path: ${{ runner.temp }}/probe-whiteboard-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # M18: THE GALLERY PAGE PROBE (decision 138's ladder's LAST rung — the
+      # owner's call, decision 156): the media library's whole offline story
+      # through the real chain — the doc shape (the SECOND zero-kept-vendor
+      # family), the login, the ONLINE listing over the mirror's three-table
+      # JOIN (the tiles + the space meter + the joined project chip) + the
+      # image bytes' DECODE (the v0.1.80 law) + the thumb-miss contract, the
+      # OFFLINE reload from the MIRROR + the CACHED tiles (the fill's proof)
+      # + THE PLACEHOLDER (the uncached tile answers the bilingual
+      # connect-to-sync card — the owner's own ask, X-Hibana-Placeholder
+      # marked), the OFFLINE per-shot DELETE + the Delete All (the S17-owned
+      # arms through the page's own buttons) + the outbox, THE RECONNECT
+      # CONVERGENCE (the drain ships; the SERVER's listing answers count ===
+      # 0), the FA pass (نگارخانه), zero page errors.
+      - name: The gallery page probe (M18 — Playwright through the real offline chain)
+        run: go test -run '^TestM18GalleryProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_M18_GALLERY_PROBE: "1"
+          HIBANA_M18_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_M18_GALLERY_OUT: ${{ runner.temp }}/probe-gallery-out
+
+      - name: The M18 gallery probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-gallery
+          path: ${{ runner.temp }}/probe-gallery-out/
           retention-days: 7
           if-no-files-found: ignore
 

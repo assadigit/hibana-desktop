@@ -185,7 +185,15 @@ async function stageSignIn(ctx) {
   // boot-guard bounce + the card are gateway-class behaviors they never
   // show; gallery remains the honest last gateway host (the decision-138
   // ladder's final gateway page).
-  await page.goto(BASE + '/gallery.html', { waitUntil: 'load' })
+  // M18 (the gallery round — decision 156): the host moves AGAIN —
+  // /gallery.html left the gateway class for the island lanes (the M18
+  // gallery doc's own embed; the island's login gate owns the unauthed
+  // boot there, never a /login.html bounce); /project.html (the deepest
+  // still-gateway surface — a real data page) carries the stage now, one
+  // recorded reason: the boot-guard bounce + the live login are gateway
+  // subjects, and the landing assert keeps its teeth on the project's own
+  // data mount (#pd-title) rather than a thin shell.
+  await page.goto(BASE + '/project.html?id=' + state.ids.kanbanProjectId, { waitUntil: 'load' })
   await page.waitForSelector('#go', { timeout: 15000 }) // the card's submit button
   const cardTitle = await page.locator('h1', { hasText: 'Sign in to Hibana' }).count()
   check('probe-online:sign-in-card: the live 401 → boot-guard bounce → the card (unauthenticated navigation)',
@@ -209,13 +217,13 @@ async function stageSignIn(ctx) {
   console.log('[probe-online][diag] /__signin pre-flight from the card page: ' + JSON.stringify(pre))
   await page.click('#go')
   try {
-    await page.waitForSelector('#gallery-grid', { timeout: 20000 }) // the authed gallery page's own mount
+    await page.waitForSelector('#pd-title', { timeout: 20000 }) // the authed project page's own mount
   } catch (e) {
     const errText = await page.locator('#err').textContent().catch(() => '?')
     throw new Error('the card login did not reach the authed page — #err=' + JSON.stringify(errText) + ' url=' + page.url())
   }
   check('probe-online:sign-in-card: the LIVE round-trip (login → reload → the authenticated page renders)',
-    page.url().includes('/gallery.html'),
+    page.url().includes('/project.html'),
     `url=${page.url()}`)
 
   // /app — THE M11 OWNERSHIP CHANGE (the M9b embeds round): the web's own
@@ -286,9 +294,12 @@ async function stagePages(ctx) {
   // class too, and the palette's /api/search arm rides Lane D (the §38.1
   // coupling — the T3/T4 tables), which an island page answers through the
   // router, not the gateway; /gallery.html keeps the stage honest.
+  // M18 (the gallery round): the host moves to /notifications.html — the
+  // palette is page-agnostic chrome (any authed gateway page carries it);
+  // the notifications page is the thinnest still-gateway surface (row 21).
   const rp = await ctx.newPage()
-  await rp.goto(BASE + '/gallery.html', { waitUntil: 'load' })
-  await rp.waitForSelector('#gallery-grid', { timeout: 15000 })
+  await rp.goto(BASE + '/notifications.html', { waitUntil: 'load' })
+  await rp.waitForSelector('#notif-body', { timeout: 15000 })
   await rp.locator('[data-nav] [data-cmdk-open]').first().click()
   await rp.waitForSelector('#cmdk-dialog[open]', { timeout: 8000 })
   await rp.fill('#cmdk-input', 'Localnode')
@@ -333,9 +344,12 @@ async function stagePages(ctx) {
   // are gateway-page subjects (the canvas/whiteboard embeds left the
   // gateway class this round; their rails ride the chrome cache, never the
   // gateway's own nav partial), so gallery keeps carrying them.
+  // M18 (the gallery round): the host moves to /settings.html — the rail
+  // renders identically on every gateway page; the settings page is the
+  // heaviest still-gateway surface (row 24), the honest rail host left.
   const rb = await ctx.newPage()
-  await rb.goto(BASE + '/gallery.html', { waitUntil: 'load' })
-  await rb.waitForSelector('#gallery-grid', { timeout: 15000 })
+  await rb.goto(BASE + '/settings.html', { waitUntil: 'load' })
+  await rb.waitForSelector('main#main', { timeout: 15000 })
   const brandHandoff = await Promise.all([
     rb.waitForResponse((r) => (r.headers()['location'] || '').startsWith('http://wails.localhost/'), { timeout: 15000 }).catch(() => null),
     rb.locator('[data-nav] a.rail-brand[href="/dashboard.html"]').first().click(),
@@ -356,9 +370,13 @@ async function stagePages(ctx) {
   // page's own context (the gallery host — M16's move, STANDING in M17b:
   // the canvas/whiteboard embeds left the gateway class too) + the landing
   // project.html (a still-gateway page) rendering the created project.
+  // M18 (the gallery round): the host moves to /notifications.html — the
+  // create-write rides a gateway page's own CONTEXT (the fetch is the
+  // page's); the thinnest still-gateway page carries it, and the landing
+  // assert keeps riding the project detail page (a still-gateway page).
   const rc = await ctx.newPage()
-  await rc.goto(BASE + '/gallery.html', { waitUntil: 'load' })
-  await rc.waitForSelector('#gallery-grid', { timeout: 15000 })
+  await rc.goto(BASE + '/notifications.html', { waitUntil: 'load' })
+  await rc.waitForSelector('#notif-body', { timeout: 15000 })
   const created = await rc.evaluate(async () => {
     const r = await fetch('/api/projects', {
       method: 'POST',
@@ -430,27 +448,17 @@ async function stagePages(ctx) {
   // --- TestIslandPathsRedirectBack walk; the read is PARITY row 17's own
   // --- test name.
 
-  // --- gallery (§7 row 18) ---------------------------------------------------
-  const gal = await ctx.newPage()
-  await gal.goto(BASE + '/gallery.html', { waitUntil: 'load' })
-  await gal.waitForSelector('#gallery-grid', { timeout: 15000 })
-  await gal.waitForFunction(() => document.querySelector('#gallery-grid')?.getAttribute('aria-busy') === 'false', undefined, { timeout: 15000 })
-  const galTiles = await gal.locator('#gallery-grid figure.shot[data-shot]').count()
-  check('probe-online:gallery: loads (the fixture screenshot tile renders)', galTiles >= 1, `tiles=${galTiles}`)
-  // Primary action (a READ): the image actually loads through the gateway.
-  // Wait for the bytes, not just the element (the probe-completefacts
-  // precedent): aria-busy=false fires when the LIST renders, while the
-  // <img> bytes are still in flight through the gateway chain — the
-  // v0.1.80 tag lane lost that race exactly once (88/89: tiles rendered,
-  // image still downloading, same-commit main run green). The bounded wait
-  // keeps the assertion equally strict — the bytes MUST decode within the
-  // lane's own 15s budget — while granting the gateway its real transfer time.
-  const imgOk = await gal.waitForFunction(() => {
-    const i = document.querySelector('#gallery-grid img')
-    return !!(i && i.complete && i.naturalWidth > 0)
-  }, undefined, { timeout: 15000 }).then(() => true).catch(() => false)
-  check('probe-online:gallery: the image bytes load (naturalWidth > 0)', imgOk)
-  await gal.close()
+  // --- gallery (§7 row 18) — M18 (the gallery round — decision 156): the ---
+  // --- page LEFT the gateway battery — it is a bundled island document now
+  // --- (the listing over the mirror's three-table JOIN + the tiles through
+  // --- the cache lane's fill/placeholder law [the ONLINE decode + the
+  // --- thumb-miss contract + the OFFLINE cached render + the PLACEHOLDER —
+  // --- the v0.1.80 DECODE law rides the new probe's own arms] + the offline
+  // --- per-shot DELETE + the Delete All + the outbox + the reconnect
+  // --- convergence + the FA pass [نگارخانه] — probe-gallery.mjs owns the
+  // --- whole story, the M6/M16/M17b archive precedent). The loopback
+  // --- doc-lane handoff is pinned by the TestIslandPathsRedirectBack walk
+  // --- (the two routes); the read is PARITY row 18's own test name.
 
   // --- archive (§7 row 19) — M6 (offline-1to1 Phase 3 Tier 1): the page LEFT the
   // gateway battery — it is a bundled island document now (tasks of the same
@@ -523,9 +531,12 @@ async function stagePages(ctx) {
   // class this round, and the serve-time STAMP they exercise is the
   // localnode's own (the Go-side InjectShellState is the M17b probes' own FA
   // arm); /gallery.html carries the upstream-stamping subject honestly.
+  // M18 (the gallery round): the host moves to /settings.html — the
+  // serve-time stamping is a gateway-response subject (the upstream's own
+  // <html lang dir> stamp); the settings page stays Lane D.
   const i18 = await ctx.newPage()
-  await i18.goto(BASE + '/gallery.html', { waitUntil: 'load' })
-  await i18.waitForSelector('#gallery-grid', { timeout: 15000 })
+  await i18.goto(BASE + '/settings.html', { waitUntil: 'load' })
+  await i18.waitForSelector('main#main', { timeout: 15000 })
   const stamped = await i18.evaluate(() => ({
     lang: document.documentElement.getAttribute('lang'),
     dir: document.documentElement.getAttribute('dir'),
@@ -698,9 +709,13 @@ async function stageSecurity(ctx) {
   // subject (the headers + the CSP of the PROXIED page); the canvas/whiteboard
   // pages left the gateway class this round, and their island serves answer
   // from the Go side, so /gallery.html keeps the subject honest.
+  // M18 (the gallery round): the host moves to /project.html — the security
+  // arms are gateway-RESPONSE-context subjects (the headers + the CSP of the
+  // PROXIED page); the project detail page is the deepest still-gateway
+  // surface, the honest place to read the proxied context from.
   const p = await ctx.newPage()
-  await p.goto(BASE + '/gallery.html', { waitUntil: 'load' })
-  await p.waitForSelector('#gallery-grid', { timeout: 15000 })
+  await p.goto(BASE + '/project.html?id=' + state.ids.kanbanProjectId, { waitUntil: 'load' })
+  await p.waitForSelector('#pd-title', { timeout: 15000 })
 
   // The blocklist: the admin console page + its API family + the encoded variant.
   const adm = await ctx.newPage()
@@ -951,8 +966,12 @@ async function stageOffline(ctx) {
   // M17b probes' own offline arms prove it), so /gallery.html carries the
   // banner subject honestly.
   const p = await ctx.newPage()
-  await p.goto(BASE + '/gallery.html', { waitUntil: 'load' })
-  await p.waitForSelector('#gallery-grid', { timeout: 15000 })
+  // M18 (the gallery round): the park moves to /settings.html — the banner
+  // is a loaded-gateway-page subject (the parked page's own watcher); the
+  // settings page is the heaviest still-gateway surface, the honest loaded
+  // host for the banner + the offline rail-click arms.
+  await p.goto(BASE + '/settings.html', { waitUntil: 'load' })
+  await p.waitForSelector('main#main', { timeout: 15000 })
   // The rail mounts async (/api/nav) — wait for it BEFORE the kill: the
   // offline rail-click arm reads the parked page's rail after the server is
   // dead (the rail's link count is the arm's gate — a not-yet-mounted rail
@@ -1008,9 +1027,12 @@ async function stageOffline(ctx) {
   // (probe-canvas.mjs + probe-whiteboard.mjs own the offline stories: the
   // island pages render over the MIRROR v11 with the server dead, never the
   // offline page).
+  // M18: the gallery row LEFT the walk — the page is a bundled island doc
+  // now (its loopback answer is the island-handoff 302, never the offline
+  // page; probe-gallery.mjs owns the offline story: the listing + the
+  // cached tiles + the placeholder render with the server dead).
   const paths = [
     ['project', '/project.html?id=' + state.ids.kanbanProjectId],
-    ['gallery', '/gallery.html'],
     ['notifications', '/notifications.html'],
     ['settings', '/settings.html'],
     ['signup', '/signup.html'], ['reset', '/reset.html'], ['confirm', '/confirm.html'],
@@ -1075,8 +1097,13 @@ async function stageDeadSession(ctx) {
   // gateway-card subject rides the last gateway page.
   const p = await ctx.newPage()
   let onCardReady = false
+  // M18 (the gallery round): the host moves to /project.html — the
+  // mid-session-401 card is a pure gateway subject (the upstream 302 →
+  // /login.html → the gateWriter's card; an island page's own gate owns its
+  // 401 recovery); the project detail page (a real data page) carries the
+  // cache-busted navigation + the landing assert.
   for (let attempt = 0; attempt < 2 && !onCardReady; attempt++) {
-    await p.goto(BASE + '/gallery.html?_dead=' + Date.now() + '-' + attempt, { waitUntil: 'load' })
+    await p.goto(BASE + '/project.html?id=' + state.ids.kanbanProjectId + '&_dead=' + Date.now() + '-' + attempt, { waitUntil: 'load' })
     try {
       await p.waitForSelector('#go', { timeout: 20000 })
       onCardReady = true
@@ -1089,13 +1116,13 @@ async function stageDeadSession(ctx) {
     onCard, `url=${p.url()}`)
   // Re-sign-in through the card → the reload renders the host page
   // authenticated (M11: the /app landing is the island lane now — the
-  // reports host carries the landing assert).
+  // project host carries the landing assert).
   await p.fill('#login', state.user)
   await p.fill('#password', state.password)
   await p.click('#go')
-  await p.waitForSelector('#gallery-grid', { timeout: 20000 })
+  await p.waitForSelector('#pd-title', { timeout: 20000 })
   check('probe-online:sign-in-card: the re-sign-in round-trip (card → login → the page renders authenticated)',
-    p.url().includes('/gallery.html'), `url=${p.url()}`)
+    p.url().includes('/project.html'), `url=${p.url()}`)
   await p.close()
 }
 
