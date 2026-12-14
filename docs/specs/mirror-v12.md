@@ -111,9 +111,12 @@ session's prompt can point at it)
 - [ ] The re-pin: `scripts/sync-island.mjs` pin consts + `desktop.yml`
       WEB_REF/WEB_VERSION/SYNC_REF → the M21 source head; the island
       re-synced; the island gate `--check` green at the new pin.
-- [ ] Mirror v12: `schema_v12.go` (three tables, FK-dropped doctrine),
-      the registry + tombstone kinds, the ninth pull scope in pull.go, the
-      drift gates, the M21 scenario battery wired.
+- [ ] Mirror v12: `schema_v12.go` — `links` + `project_history_log` NEW
+      (FK-dropped doctrine), `screenshots` gains the updated_at column (the
+      existing kanban whole-set table — the dual-serve finding in the audit's
+      §3.5), the wholeSet registry's pinned cols gain the key, the `link`
+      tombstone kind wired, the ninth pull scope in pull.go, the drift
+      gates, the M21 scenario battery wired.
 - [ ] The reads: the detail payload's Lane B arm (the audit's §2 fold now
       mirror-carried); the degraded consumers flipped.
 - [ ] The page: project.html through the island pipeline (the

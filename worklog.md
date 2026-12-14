@@ -1965,3 +1965,50 @@ island pin [Hibana 0.1.96 (island @ 9a99e187)]; /releases/latest answers
 v0.1.96-desktop. THE CERTIFIED STATE IS THE RELEASED STATE — D-157 = A
 (decision 157) closed exactly as the owner instructed. The M20 PROGRESS
 row's release cells carry the full record.
+
+
+## Session M21 — the mirror-v12 round, web half: the named project-detail revisit stamped + scoped + released as v0.4.1.75 (2026-12-15)
+
+The owner's ask (the natural backlog's first item, confirmed at the
+ask-clarify ritual — decisions 158/159): the full round, migration 0078
+approved in writing, sliced per the M16 precedent — the web half this
+session, the desktop half M22.
+
+1. THE HEALTH CHECK (§16A-A, fresh sandbox): Go go1.27.5 (the stdlib
+   compiles — go build std + a five-package sample), bun 1.3.14, playwright
+   1.64.0 + chromium 1248 installed + launch-verified, CI green at bf17ffa,
+   the source fast subset 116/116.
+2. THE RITUAL: the audit (docs/audits/2026-12-15-mirror-v12-audit.md) +
+   the spec (docs/specs/mirror-v12.md) + decisions 158/159 committed first
+   (W1, 0f08701).
+3. THE SOURCE HALF (W2+W3+W4): migration 0078 + the seams (links create/
+   PATCH; screenshots upload + three PATCH arms + the self-heal helper)
+   + the links-delete tombstone seam + the ninth 'detail' scope (three
+   delta collections; history's watermark = created_at) + THE DUAL-SERVE
+   FINDING (screenshots rides the kanban whole set since S15 — the set's
+   allow-list gained the additive stamp key). The battery 31/31 (both
+   adapters) + npm run verify 141 files / 1493 tests, every gate green.
+4. THE DEPLOY RITUAL (W5): bookmarks dev 000019bb / prod 00003367 at
+   schema 77 → 0078 to both D1s ahead of the code (via the owner's own
+   d1-migrate.mjs — the wrangler CLI proved UNUSABLE: the ledger's
+   0067–0077-era entries record without the .sql suffix, so the CLI
+   re-applies them and dies on the duplicate-column; the finding is
+   recorded for every future round) → the read-only verify GREEN (zero
+   NULLs; both indexes; 93 tables unchanged; dev 0/0/1 rows, prod
+   1/20/806 all stamped) → the push dedc5394 (the version bump riding
+   the code commit) → CI + CD + the release lane green → THE WEB RELEASE
+   v0.4.1.75 CUT (published 2026-12-14T21:05:04Z) → both workers health
+   {ok, schema 78}; the live login 401 (the recorded rotation class, ONE
+   attempt).
+5. THE RECORDS TAIL: source (Changelogs row + the §1 chain rotated +
+   worklog M21, 9b12b7e0) + desktop (RECON §54 + the M21 row + the
+   header + this block + the M22 prompt + the audit's dual-serve
+   correction).
+
+The desktop tree changed ZERO product bytes; the pin 9a99e187 + SYNC_REF
+stay unmoved (M22's own ritual). The standing teeth at the M21 head:
+gofmt = the 34 legacy files exactly · vet linux+windows · the race suite
+EXIT=0 (16 packages, 0 SKIP) · the island gate OK (117 files) · the
+secrets scan zero hits.
+
+Credentials used, not stored.
