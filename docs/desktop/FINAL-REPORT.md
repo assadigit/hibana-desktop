@@ -104,11 +104,11 @@ Done; every promised feature is built, tested and released.
 ## What could NOT be verified (and why)
 
 - **The interactive human round**: a real hand pressing the hotkeys,
-  typing in the capture window, and doing the ten steps of
+  typing in the capture window, and doing the fifteen steps of
   [`ACCEPTANCE.md`](ACCEPTANCE.md) on Ali's own PC. The CI proved the same
   chains with synthetic key events and driven pages (the capture smoke
   25/25, the real-window arm, the focus law); the human round is the one
-  recorded open arm of PARITY row D2 — Ali's own optional 5 minutes.
+  recorded open arm of PARITY row D2 — Ali's own optional ~15 minutes.
 - **Real-DPAPI at rest outside the Windows lane**: the wrap's real
   round-trip and the at-rest container tests run on the Windows CI lane
   (green at the final head); Linux exercises the wrap/migration logic
@@ -175,9 +175,9 @@ Phase-1 additions (`sync_tombstones` + `sync_state_markers`, migrations
 **Nothing is required.** Both repo secrets were verified live via the API
 (decision 120: RELEASE_PAT + HIBANA_SOURCE_TOKEN; the v0.1.76/v0.1.77
 auto-releases prove the lane pushes) — `OWNER-STEPS.md` was never needed.
-The only optional, non-blocking task is the 5-minute acceptance round:
-[`ACCEPTANCE.md`](ACCEPTANCE.md) — ten numbered steps on your own PC; if
-all ten behave as described, the port is accepted end to end.
+The only optional, non-blocking task is the ~15-minute acceptance round:
+[`ACCEPTANCE.md`](ACCEPTANCE.md) — fifteen numbered steps on your own PC; if
+all fifteen behave as described, the port is accepted end to end.
 
 ## Where each doc lives
 
@@ -197,112 +197,136 @@ shared with the agent sessions.*
 
 ---
 
-# The addendum — the OFFLINE-1TO1 certification (M10, 2026-12-12)
+# The addendum v2 — the post-ladder certification (M20, 2026-12-15)
 
-The offline-1to1 program (docs/specs/offline-1to1.md, the owner's 2026-12-10
+The offline-1to1 mandate (docs/specs/offline-1to1.md, the owner's 2026-12-10
 directive: "a 1:1 version for desktop, then all options available offline,
-with sync button and automatic sync") is **certified**. This addendum is the
-certification statement against the program's three bars, with the honest
-exception list each bar carries. The evidence: the M10 PARITY re-walk (every
-row re-verified at the head — PARITY.md's M10 note), the standing batteries
-re-run at the certification head, and the release that carries this record.
+with sync button and automatic sync" — restated by the owner at M19 as "a
+1:1 full offline supported pc client for hibana, except those things that
+are ruled out") is **certified v2, at the post-ladder truth**. This
+addendum rewrites the M10-era v1 statement (which lives on verbatim in git
+history) after decision 138's Tier-3/4 ladder completed (M14–M18) and the
+M19 final mandate audit re-proved every bar in one fresh sandbox at
+v0.1.95. The evidence base: `docs/audits/2026-12-15-final-mandate-audit.md`
+(the M19 audit — the whole battery re-run, the PARITY re-walk, the
+ruled-out register mapped row by row); the M10-era counts OFFLINE 128 ·
+ONLINE 89 are now **145 · 72**. The release that carries this record:
+**v0.1.96-desktop** (the M10 precedent — the v1 addendum rode v0.1.87).
 
 ## The three bars
 
-**1:1 — CERTIFIED, with the recorded platform exceptions.** Every
-user-visible capability of the web app exists and works inside the desktop
-app. The M10 re-walk walked all 303 PARITY rows (A+D 40 feature rows, B 14
-routes, C 255 endpoints) at the re-pin head: every row is Done or a RECORDED
-exception — never a silent gap. The shell chrome restoration (M9: the
-palette, zen mode, soft navigation, the Vim g-keys, micro-interactions, the
-FAB stack, the rail) closed the last interaction-tier gap; the S289 round
-then closed the chrome's one recorded race (the go-to.js hint-pill rAF race)
-web-first with the desktop seam deleted — the island's go-to.js is now
-byte-identical to the web's, the program's first fully closed shared-feature
-cycle (RECON §41). The strict endpoint counts: OFFLINE 128 · ONLINE 89 ·
-AUTH 5 · EXCLUDED 18 · n/a 15 (the summary line's historical off-by-one
-corrected by the re-walk — the rows never disagreed).
+**1:1 — CERTIFIED.** Every user-visible capability of the web app exists
+and works inside the desktop app. The M19 drift question — did the web grow
+a route the parity matrix never rowed? — was closed with the walker itself:
+269 routes walked from 52 files at the pin `9a99e187` = the 255 rowed
+endpoint rows + the 14 app.ts page routes, **set-equal 255/255 both
+directions** (zero web routes without a row, zero stale rows). All 40
+feature rows Done with their citations. The shell chrome (M9), the tour
+variant and the #notebook widget (M11 — decisions 146/147), and every
+post-ladder page — the boards (M17b), the gallery (M18), the reports
+(M16), the client-work page (M14) — are bundled island documents. The
+desktop extras are green (the tray, the global hotkeys + capture window,
+quick access, the DPAPI wrap, the auto-updater). The D-08 exclusions
+(admin console, web clipper, owner tools) are recorded with the blocklist
+tests that enforce them.
 
-**2: Full offline — CERTIFIED, with the inherent-online list honest.** With
-the network completely absent, a signed-in user with a warm mirror boots
-straight into the board (D-01's presumed-live session — no login wall), uses
-every core area's full read/write surface (Kanban, To-do incl. recurrence and
-the journal, Notes incl. the vault, Ideas incl. folders and banners), search,
-the language switch, the desktop Settings sheet, the keyboard chrome, the
-FAB's three captures — every write queues in the real outbox and converges
-automatically when the internet returns. Images added offline queue and
-upload on reconnect (the 500 MB LRU cache). The inherent-online surfaces are
-recorded, never silently broken: first sign-in on a new machine, signup,
-password recovery (both channels), invites, the AI-access (MCP) server side,
-the server-side integrations (email/Telegram), app updates, the admin
-console — honestly online by nature (the audit's §5 list).
+**2: Full offline — CERTIFIED at OFFLINE 145 · ONLINE 72** (strict
+counts, script-tallied over the table; the two cache-lane rows count
+OFFLINE, decision 107's row counts ONLINE — the M10 strict-walk rule).
+With the network completely absent, a signed-in user with a warm mirror
+boots straight into the board (D-01), reads and writes every core area,
+and every offline write queues in the real outbox and converges
+automatically when the internet returns (the airplane E2E proves it end to
+end). Every offline family's own probe was re-run green in the M19 fresh
+sandbox — the MEASURED counts (find F-5's precision): **probe-gallery
+22/22 · probe-canvas 19/19 · probe-whiteboard 17/17 · the S10 online
+battery 61/61 · the S18 airplane E2E 73/73 — 0 SKIP on every log** — plus
+the sync-scenario set 10/10, the localapi differential set 18/18 (the M18
+media-gallery differential included — it joins the CI sync-scenarios lane
+this round), and the S29 scale budgets (12,524 rows seeded, cold pull
+821 ms against the 30 s budget).
 
-**3: Sync button + automatic sync — CERTIFIED, all six triggers live.** The
-original §10 contract is complete: on start ✓ · every 5 minutes (configurable
-1–60) ✓ · window focus (throttled ≥30 s) ✓ · ~2 s after the last local write
-(the debounced drain) ✓ · when the internet returns (the reconnect trigger) ✓
-· the manual button ✓ — plus the polish set (pending media visible in the
-badge/quiet line/sheet; the sheet's Retry/Restore runs a full round; the
-backoff tick drains media; the §9 markAllSyncing vocabulary; the tray
-"Sync now"). The probe arms proved each trigger's behavior in a real browser.
+**3: Sync button + automatic sync — CERTIFIED, all six triggers live**
+(unchanged since v1, re-proven at the M19 head): on start · every
+5 minutes (configurable 1–60) · window focus (throttled ≥30 s) · ~2 s
+after the last local write · when the internet returns · the manual
+button — plus the polish set (pending media visible in the badge/quiet
+line/sheet, Retry/Restore, the tray's "Sync now").
 
-## The honest exception list (what certification does NOT claim)
+## The ruled-out register (the mandate's "except" clause — verbatim from the M19 audit §3)
 
-> **Addendum (2026-12-12, v0.1.88 / M11 — read after the certification-era
-> bullets):** the certification-era snapshot below was written at the M10 head
-> (v0.1.87). Since then, the M11 round RESOLVED the first and third bullets:
-> the dashboard + projects PAGES are now embedded bundled offline documents
-> (the reads were already Lane B-owned; the pages' own documents, their
-> page-script families, the htmx fragment arms, THE DESKTOP TOUR VARIANT
-> [decision 146] and the #notebook WIDGET ARMS [decision 147] all landed —
-> probe-dashboard 23 + probe-projects 22 checks ALL GREEN, RECON §43; the
-> projects page's backlog/hurdles signals ship THE HONEST DEGRADED EMBED
-> [decision 145] until the clients round's mirror extension). The remaining
-> exceptions below are unchanged: the D-08 exclusions, the Tier-3/4 ladder
-> (now the clients round first — decision 138's order), the whiteboard's
-> #notebook arm, the client-tasks Coming-up degradation, and the palette's
-> online search arm. The ladder's order becomes: the clients round →
-> reports/hurdles → canvas/whiteboard → gallery.
+Every not-OFFLINE row of the 255, mapped to the recorded decision that
+rules it out. **Nothing is ONLINE by accident.**
 
-- **The D-08 platform exclusions** (recorded since the port): the admin
-  console, the web clipper and the owner tools stay browser/server surfaces
-  — offered as "open in browser", not rebuilt.
-- **The deferred page embeds (M9b)**: the dashboard PAGE and the projects
-  PAGE still open through the gateway (online) rather than as bundled
-  offline pages. Their data is offline every way it can be read (the reads
-  are Lane B-owned since M6/M7); the pages' own embeds are the recorded
-  next rung (decision 134/137's split; the projects page's fragment family
-  still needs the backlog_docs/hurdles mirror).
-- **The Tier-3/4 ONLINE pages (decision 138's ladder)**: reports, client
-  work, canvas, whiteboard, gallery remain honest ONLINE surfaces — each
-  is a real multi-session sub-project (new mirrors, sync scopes, conflict
-  models), recorded with its dependency graph and deliberately not rushed.
-  The ladder's order: M9b → the clients round → reports/hurdles →
-  canvas/whiteboard → gallery.
-- **The tour + the #notebook widget (decisions 140/141)**: the first-run
-  tour is a dashboard-page surface; the #notebook is the dashboard's own
-  fragment — both ride the dashboard's embed round (M9b), never silently
-  dropped.
-- **The client-tasks "Coming-up" rail list**: honestly degraded to empty
-  offline (the client-tasks table is unmirrored until the Tier-3 clients
-  round — decision 135's other half); the rail panel itself renders
-  offline from the mirror.
-- **The palette's search arm** is online-only by its data's nature (it
-  spans unmirrored FTS families); offline it answers its own honest
-  best-effort empty groups — never fabricated.
-- **D2, the interactive human round**: the one arm the machines cannot
-  close for Ali — [`ACCEPTANCE.md`](ACCEPTANCE.md) v2's twelve steps are
-  it (the offline boot, the hands-off reconnect, the 2-second ship, the
-  keyboard chrome, the FAB, plus the ten v1 steps); whenever he takes his
-  ~10 minutes, the certification's last open arm closes.
+| Rule-out class | Rows | The recorded authority |
+|---|---|---|
+| **The auth/account lifecycle** (signup, reset, verify, invites, captcha, password change) | 10 endpoint rows + section A rows 2, 3, 3b, 4 | the audit's §5 inherent-online list (first sign-in, signup, recovery, invites — honestly online by nature) |
+| **Server-side integrations** (the AI proxy, the dev Telegram status) | 3 endpoint rows | audit §5 (server-side integrations: AI/MCP, email, Telegram) |
+| **The web Settings page family** (settings, avatar, trash, Telegram link, the 22 MCP-settings rows, Obsidian import, the three server-side exports) | 38 endpoint rows + section A row 24 | **D-06**: the web settings page stays online; the desktop Settings sheet (D3) is the offline surface — every one of these is a settings-page or server-side surface |
+| **The project-detail page family** (projects/:id, logo×3, note, backlog×3, hurdles×5, links×4, the :id PATCH/DELETE arms) | 18 endpoint rows + section A row 8 | **decision 66** (§19.3/§17.6): the detail payload folds tables the mirror does not carry — *see the refreshed reason below* |
+| **The projects drag reorder** | 1 endpoint row | **decision 107**: the projects page's own drag surface; the island's board never calls it |
+| **The canvas promote** | 1 endpoint row | **decision 154c**: the web's own page sends it direct, never queued — an online action by the web's own design |
+| **The palette search arm** | 1 endpoint row | **§38.1**: spans unmirrored FTS families; offline it answers its own honest best-effort empty groups |
+| **The admin console** | 18 EXCLUDED endpoint rows + section A rows 25/26/27 | **D-08**: admin console, web clipper, owner tools — browser/server surfaces by nature, offered as "open in browser" |
+| **Server-side/dev surfaces** (MCP OAuth, webhooks, health, dev ping) | 15 n/a rows + section A row 30 | never app surfaces (PARITY's own header class) |
+| **The notifications PAGE** | section A row 21 (page half) | **decision 133**: the READ is offline since S15 (the chrome cache serves the last-known feed verbatim); the page itself stays a gateway surface — no web write arms exist to port |
+
+72 = 10 + 3 + 38 + 18 + 1 + 1 + 1. The auth family's 5 AUTH rows (login,
+logout, me, the two 0076 recovery endpoints) are the bridge's own card —
+the relogin resume is the battle-tested S18 arm.
+
+## Decision 66's reason, refreshed (the one precision fix)
+
+The v1-era record named the detail payload's unmirrored tables as
+"hurdles, links, screenshots, project_history_log, quick_notes and
+canvas_elements — four of those the mirror does not carry". At **mirror
+v11** the truth is: **hurdles (M16), quick_notes and canvas_elements
+(M17) ARE mirrored; links, screenshots and project_history_log remain
+the unmirrored fold.** The rule-out still holds in substance — the
+detail payload still folds tables the mirror does not carry — so the
+project-detail page (row 8) stays the recorded by-design ONLINE surface.
+The revisit is named honestly: a project-detail offline round would need
+a mirror v12 (links + screenshots + history) — its own round under the
+ladder law, never a gap in the mandate.
+
+## The closed exception list (what the v1 statement carried as open)
+
+- **The Tier-3/4 ladder — CLOSED (M14–M18).** Client work (M14/M15:
+  the page, the reads, the write families), reports + hurdles (M16),
+  canvas/whiteboard (M17/M17b), gallery (M18) — every family closed end
+  to end: bundled page, mirrored data, offline writes, own probes. What
+  remains of decision 138's ladder is nothing.
+- **The tour + the #notebook widget — CLOSED (M11).** The first-run
+  tour variant (decision 146) and the #notebook widget arms (decision
+  147) landed with the dashboard/projects embeds; decisions 140/141
+  retire as recorded-closed.
+- **The M9b dashboard/projects page deferral — CLOSED (M11).** Both
+  pages are bundled island documents (probe-dashboard 23 + probe-projects
+  22 checks, all green); the reads were already Lane B-owned since
+  M6/M7.
+- **The client-tasks "Coming-up" degradation — CLOSED (M14).** The
+  rail list reads offline from the mirror now; decision 135's other
+  half retired with the clients round.
+
+What the certification does NOT claim today is exactly the register
+above — the by-design ONLINE set (the auth family, the integrations, the
+web settings family, project detail under decision 66's refreshed
+reason, the one-row rule-outs: the drag reorder, the canvas promote, the
+palette search arm, the notifications page half), the D-08 exclusions,
+and the one arm the machines cannot close for Ali: **D2, the interactive
+human round** — [`ACCEPTANCE.md`](ACCEPTANCE.md) v3's fifteen steps are
+it; whenever he takes his ~15 minutes, the certification's last open
+arm closes.
 
 ## What could NOT be verified, and by whom it was
 
-The Windows-runtime arms (the real hotkey surface, the real DPAPI wrap at
-rest, the installer's SmartScreen path) verify on the CI's Windows lane —
-no Windows host exists in this build sandbox (the standing law since S02).
-The interactive human round above is Ali's own optional pass. Everything
-else in this statement was re-run or re-walked at the certification head
-in this session, and the release that carries the record is confirmed by
-its own artifacts (installer + portable zip + checksums, every digest
-re-checked against the release API's own).
+The Windows-runtime arms (the real hotkey surface, the real DPAPI wrap
+at rest, the installer's SmartScreen path) verify on the CI's Windows
+lane — no Windows host exists in this build sandbox (the standing law
+since S02). The live-login arm stays honestly absent (the recorded
+credential-rotation class — the M19 audit's single careful 401). The
+interactive human round above is Ali's own optional pass. Everything
+else in this statement was re-run or re-walked at the audited head in
+the M19 fresh sandbox, and the release that carries this record is
+confirmed by its own artifacts (installer + portable zip + checksums,
+every digest re-checked against the release API's own).
