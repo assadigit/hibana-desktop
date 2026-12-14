@@ -154,16 +154,21 @@ func TestV11RegistrySpellings(t *testing.T) {
 	if deltaPK["canvas_elements"] != "id" {
 		t.Fatalf("deltaPK[canvas_elements] = %q, want id", deltaPK["canvas_elements"])
 	}
-	// the append-LAST law (decision 149b): canvas_elements walks LAST in the
-	// delta apply order, and the prefix is the pre-M17 set verbatim.
-	if got := deltaUpsertOrder[len(deltaUpsertOrder)-1]; got != "canvas_elements" {
-		t.Fatalf("deltaUpsertOrder's tail = %q, want canvas_elements (append LAST)", got)
+	// the append-LAST law (decision 149b): canvas_elements walked LAST in the
+	// delta apply order at the M17 head — the M22 mirror-v12 round appended the
+	// `detail` trio after it (the same law one rung further, recorded in
+	// schema_v12_test.go's TestV12RegistrySpellings); the v11-era invariant is
+	// now "canvas_elements is the pre-M22 tail" and the prefix is the pre-M17
+	// set verbatim.
+	if got := deltaUpsertOrder[len(deltaUpsertOrder)-4]; got != "canvas_elements" {
+		t.Fatalf("deltaUpsertOrder's pre-M22 tail = %q, want canvas_elements (append LAST until M22's detail trio)", got)
 	}
 	want := []string{"projects", "strategies", "sprints", "dev_tasks",
 		"sadhana_tasks", "quick_notes", "note_folders", "vault_notes",
-		"tasks", "payments", "hurdles", "backlog_docs"}
-	if len(deltaUpsertOrder) != len(want)+1 {
-		t.Fatalf("deltaUpsertOrder has %d members, want %d", len(deltaUpsertOrder), len(want)+1)
+		"tasks", "payments", "hurdles", "backlog_docs", "canvas_elements",
+		"links", "screenshots", "project_history_log"}
+	if len(deltaUpsertOrder) != len(want) {
+		t.Fatalf("deltaUpsertOrder has %d members, want %d", len(deltaUpsertOrder), len(want))
 	}
 	for i, w := range want {
 		if deltaUpsertOrder[i] != w {

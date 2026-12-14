@@ -68,6 +68,17 @@ var tombstoneTable = map[string]string{
 	// sweep's tombstone deletes a stale live row and converges the
 	// missed-window desktop.
 	"canvas_element": "canvas_elements",
+	// M22 (the mirror-v12 round's desktop half): the detail family's ONE new
+	// kind — links' explicit hard-DELETE seam (the source's M21 round:
+	// pre-read-gated, same-tx, the hurdles pattern). The flip from the ignored
+	// default arm to the APPLY arms rides this round's battery; the tombstone
+	// is NOT scope-filtered (SYNC.md Â§4), so even an eight-scope-era pull
+	// already RECEIVES it — pre-M22 the default arm silently ignored it.
+	// (screenshots' own 'screenshot' kind stays in the belt-and-braces
+	// whole-set arm below — its deletes' S25-era tombstones already landed
+	// there; history has NO kind of its own: append-only, the cascade rides
+	// the project tombstone.)
+	"link": "links",
 }
 
 // tombstoneFamily maps the entity names to the outbox family that
@@ -91,6 +102,10 @@ var tombstoneFamily = map[string]string{
 	// per-element ops (canvas_element.sync, the document-table conflict
 	// model's keep-local-until-drain seam).
 	"canvas_element": "canvas_element",
+	// M22: the detail family's write spelling — links' offline writes
+	// (create/patch/delete, this round's Lane B arms) spell themselves "link"
+	// (the tombstone kind's own name, decision 54's law).
+	"link": "link",
 }
 
 // softDeleteTables carry a deleted_at column (the trash-visible families).
@@ -439,7 +454,9 @@ func deleteMirroredEntityTx(ctx context.Context, tx *sql.Tx, entity, id string) 
 			{`DELETE FROM payments WHERE project_id = ?`, []any{id}},
 			{`DELETE FROM hurdles WHERE project_id = ?`, []any{id}}, // M16: the reports family (the S04 cascade law — the family leaves with its project)
 			{`DELETE FROM backlog_docs WHERE project_id = ?`, []any{id}},
-			{`DELETE FROM projects WHERE id = ?`, []any{id}}, // strategies cascade
+			{`DELETE FROM links WHERE project_id = ?`, []any{id}},               // M22: the detail family (the S04 cascade law — the project tombstone covers the children)
+			{`DELETE FROM project_history_log WHERE project_id = ?`, []any{id}}, // M22: history never deletes on its own — the cascade alone removes it
+			{`DELETE FROM projects WHERE id = ?`, []any{id}},                    // strategies cascade
 		}
 	case "sprint":
 		stmts = []tombstoneStmt{{`DELETE FROM sprints WHERE id = ?`, []any{id}}}
@@ -494,6 +511,10 @@ func deleteMirroredEntityTx(ctx context.Context, tx *sql.Tx, entity, id string) 
 		// visible deleted=1 row state the delta serves, and the tombstone
 		// only ever rides the sweep's hard DELETE).
 		stmts = []tombstoneStmt{{`DELETE FROM canvas_elements WHERE id = ?`, []any{id}}}
+	case "link":
+		// M22: the M21 server kind's APPLY arm — the deleted project link's
+		// row goes (hard-DELETE family; no children, no trash view).
+		stmts = []tombstoneStmt{{`DELETE FROM links WHERE id = ?`, []any{id}}}
 	default:
 		return nil
 	}

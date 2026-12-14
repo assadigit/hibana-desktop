@@ -59,7 +59,16 @@ func newClientID() string { return uuid.NewString() }
 // desktop's explicit seven-scope pulls and cursors stay valid verbatim).
 // Delta-only too (canvas_elements alone — user_id direct-scoped, both boards
 // riding the one table; no whole-table sets).
-var SyncScopes = []string{"projects", "kanban", "todo", "notes", "ideas", "clients", "reports", "canvas"}
+// M22 (the mirror-v12 round's desktop half): the ninth `detail` scope arrives
+// APPENDED LAST-LAST-LAST-LAST — the same contract one more rung (every
+// pre-M22 desktop's explicit eight-scope pulls and cursors stay valid
+// verbatim). Delta-only too: THREE delta collections — links +
+// screenshots + project_history_log (the project-detail family's fold,
+// decision 66's named revisit closed under the owner's written approval
+// D-158) — with the dual-serve finding's shape: screenshots ALSO rides the
+// kanban whole set (S15), and both serves carry the same updated_at stamp
+// key, so the whole-set refresh and this delta agree on the row's LWW key.
+var SyncScopes = []string{"projects", "kanban", "todo", "notes", "ideas", "clients", "reports", "canvas", "detail"}
 
 // overlapWindow is the spec §8.2.4 CLIENT-side 5-second overlap: the pull
 // sends since = watermark − 5s, so clock/commit skew between the server's

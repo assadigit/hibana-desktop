@@ -302,8 +302,8 @@ func TestM17CanvasMirrorScenarios(t *testing.T) {
 		if len(errs) != 0 {
 			t.Fatalf("pull errors: %v", errs)
 		}
-		if len(pulls) != 8 {
-			t.Fatalf("PullAll walked %d scopes, want 8 (canvas appended LAST)", len(pulls))
+		if len(pulls) != 9 {
+			t.Fatalf("PullAll walked %d scopes, want 9 (canvas appended LAST, then the M22 `detail` rung — the ladder-growth class)", len(pulls))
 		}
 		for _, p := range pulls {
 			if !p.Applied {

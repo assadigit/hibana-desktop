@@ -299,8 +299,8 @@ func TestM13ClientsMirrorScenarios(t *testing.T) {
 		if len(errs) != 0 {
 			t.Fatalf("pull errors: %v", errs)
 		}
-		if len(pulls) != 8 {
-			t.Fatalf("PullAll walked %d scopes, want 8 (clients then reports then canvas appended LAST — the M13/M16/M17 ladder)", len(pulls))
+		if len(pulls) != 9 {
+			t.Fatalf("PullAll walked %d scopes, want 9 (clients then reports then canvas then detail appended LAST — the M13/M16/M17/M22 ladder)", len(pulls))
 		}
 		for _, p := range pulls {
 			if !p.Applied {

@@ -294,8 +294,8 @@ func TestM16ReportsMirrorScenarios(t *testing.T) {
 		if len(errs) != 0 {
 			t.Fatalf("pull errors: %v", errs)
 		}
-		if len(pulls) != 8 {
-			t.Fatalf("PullAll walked %d scopes, want 8 (canvas appended LAST — the M17 rung)", len(pulls))
+		if len(pulls) != 9 {
+			t.Fatalf("PullAll walked %d scopes, want 9 (canvas appended LAST then detail — the M17/M22 rungs)", len(pulls))
 		}
 		for _, p := range pulls {
 			if !p.Applied {
