@@ -112,6 +112,8 @@ var islandDocPaths = map[string]bool{
 	"/whiteboard.html": true, // account menu links /whiteboard.html)
 	"/gallery":         true, // the M18 gallery lane + its raw twin (the
 	"/gallery.html":    true, // decision-138 ladder's LAST island doc)
+	"/project":         true, // the M22b project-detail lane + its raw twin
+	"/project.html":    true, // (the mirror-v12 round's page half)
 }
 
 // Server is the F1 loopback server.

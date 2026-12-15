@@ -619,3 +619,35 @@ Tier-3 clients round). The notifications READ stays the S15 chrome cache
   only). The page's own htmx fragment arm (the server-side detailHtml
   render the page's body rides) stays Lane C until the page-embed round
   — the M17b precedent's split.
+
+### M22b's note — the ninth scope's page half (the fragment family + the offline writes close)
+
+- M22b (the mirror-v12 round's desktop half part 2, 2026-12-15): the page's
+  own htmx FRAGMENT arm — the Lane C sentence above — is OWNED at Lane B
+  now (detail_fragment.go: the whole #project-body render, byte-exact vs
+  the wire, EN + FA; the spark HX-Redirect hand-off + the etag class). The
+  links' own htmx fragment arms land with it (linksListHTML + the POST's
+  201 fragment + the DELETE's re-render + the PATCH's toast), and the
+  hurdles/backlog/note/logo write families join the offline story (the
+  hurdles family under the PINNED `hurdle` spelling route-for-route; the
+  backlog docs under `backlog_doc`; the note POST over the ProjectNote
+  core; the logo PUT through the media queue's `logo` kind + the file GET
+  through the cache lane + the DELETE's un-landed-upload cancel).
+- THE NON-IDEMPOTENT CREATE RECONCILIATION (the round's own doctrine, the
+  S13 category class adapted for delta families): the hurdles + backlog-doc
+  creates are the two routes whose server MINTS ITS OWN IDS — the create's
+  OWN 2xx body carries the server's id, and RetargetClientBorn renames the
+  mirror row + every queued op + the reorder payloads in ONE transaction.
+  The honest risk of the class WITHOUT a server 409 guard, recorded: a
+  transport-unknown first attempt (the request landed but the response was
+  lost) can duplicate server-side — the web's own dedupe surface (a 409 on
+  a client-known id) is the future shared-feature round.
+- The FA law the probe pinned: the fragment's language rides the me CHROME
+  cache (meLang), which the sync round's own RefreshChrome refreshes — a
+  SetLanguage flip reaches the fragment on the NEXT round, exactly as the
+  production loop delivers it (the battery's fragment_parity_fa does the
+  same RefreshChrome explicitly).
+- The Lane A lane closed the round's own gap: the island commit had landed
+  the doc without the dispatch — ProjectDetailMiddleware + laneA.go's
+  /project + /project.html + islandDocPaths' pair landed with the probe
+  (the M17b lesson re-learned; RECON §55.5.3).

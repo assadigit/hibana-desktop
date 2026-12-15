@@ -131,7 +131,7 @@ func (f *fakeUpstream) handler() http.Handler {
 
 		case r.URL.Path == "/dashboard.html" || r.URL.Path == "/project.html" ||
 			r.URL.Path == "/settings.html" || r.URL.Path == "/reports.html" ||
-			r.URL.Path == "/notifications.html" ||
+			r.URL.Path == "/notifications.html" || r.URL.Path == "/signup.html" ||
 			r.URL.Path == "/gallery.html":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = w.Write([]byte("<!doctype html><title>" + r.URL.Path + "</title><p>page body</p>"))
@@ -349,7 +349,15 @@ func TestLaneDGatewayPagesAndRedirect(t *testing.T) {
 	// /notifications.html (the thin still-gateway page) carries the walk
 	// now, one recorded reason: the notifications surface is still an
 	// honest ONLINE page (row 21), the thinnest Lane D host left.
-	for _, p := range []string{"/notifications.html", "/project.html", "/settings.html"} {
+	// M22b (the mirror-v12 round's page half): /project.html left the Lane D
+	// class TOO (the island lane serves the embedded project detail doc) —
+	// /signup.html (the card's own Create-account link target, a still-gateway
+	// page the router never special-cases) joins the walk, one recorded
+	// reason: the signup surface is a pure gateway subject (the web's own
+	// unauthenticated document — NOT /login.html, which the router's sign-in
+	// gate serves as the card itself; the amendment moves with the lane,
+	// never a weakened test).
+	for _, p := range []string{"/notifications.html", "/signup.html", "/settings.html"} {
 		resp, body := httpDo(t, lb.URL, http.MethodGet, p, nil, nil)
 		if resp.StatusCode != http.StatusOK || !strings.Contains(body, "<title>"+p+"</title>") {
 			t.Fatalf("%s: %d %.100s", p, resp.StatusCode, body)

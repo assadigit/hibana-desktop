@@ -128,21 +128,30 @@ session's prompt can point at it)
       owned + the decision-66 ownership pin flipped in localapi_test.go; the
       PARITY rows themselves move at the embed round, the M17b precedent —
       the htmx fragment arm + the PARITY flips are M22b's.)
-- [ ] The page: project.html through the island pipeline (the
+- [x] The page: project.html through the island pipeline (the
       reports/gallery shape); the offline writes (links create/patch/delete,
       screenshot caption/resolved/pin/delete; upload rides the media queue).
       (SPLIT, decision 160: the offline writes are DONE in M22 — the links
       family under the 'link' spelling + the screenshot arms standing since
-      S17/M18; the PAGE EMBED itself is M22b's package, the M17/M17b
-      precedent.)
+      S17/M18; the PAGE EMBED landed in M22b — c097fc5 the fragment family
+      + 9369671 the island embed [119 files @ 9b12b7e0] + THE LANE A LANE
+      [the round's own find: the doc had landed WITHOUT the dispatch —
+      ProjectDetailMiddleware + laneA.go's /project + /project.html +
+      islandDocPaths landed with the probe, RECON §55.5.3]; probe-projectdetail
+      13 checks ALL GREEN ×2 — the doc shape + the login + the ONLINE
+      fragment + the OFFLINE reload from the mirror + the OFFLINE link write
+      + the outbox + the convergence + the FA pass.)
 - [x] The probe + the differential battery; the battery joins the
       sync-scenarios lane's localapi -run list in the SAME commit (the
       b9f7ebf/F-7 lesson). (M22: TestM22DifferentialDetail — five arms, green
       ×2, the lane line in the same commit; probe-projectdetail rides M22b
       WITH the page, the M17b precedent.)
-- [ ] The PARITY flips: row 8 + the family's ONLINE rows (the register's
+- [x] The PARITY flips: row 8 + the family's ONLINE rows (the register's
       18 — exact set re-walked); counts 145/72 → 163/54; the register's
-      decision-66 row closes.
+      decision-66 row closes. (M22b: row 8 + the eighteen rows flipped;
+      the counts re-tallied by script over the table — OFFLINE 163 · ONLINE
+      54, the flip set exactly 18; decision 66's family left the ruled-out
+      register — 54 = 10+3+38+1+1+1, zero rows online by accident.)
 - [ ] The standing teeth at the change (gofmt = the 34 · vet linux+windows ·
       `go test -race ./...` · the island gate · the secrets scan).
 - [ ] The release v0.1.97 through the merge law at the fully-green

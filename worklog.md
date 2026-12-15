@@ -2041,3 +2041,68 @@ deepest gateway surface left — its body rides the server-rendered detailHtml
 fragment), probe-projectdetail, the PARITY flips (row 8 + the register's 18;
 the counts 145/72 → 163/54), and the v0.1.97 release. NO desktop release
 fired this session; the merge law holds.
+
+## Session M22b — the mirror-v12 round, desktop half part 2: the page embed + the probe + the PARITY flips + the release (2026-12-15)
+
+Session M22b (decision 160's split closed — docs/specs/mirror-v12.md §5's
+checklist COMPLETE; RECON §55.5 is this round's record). The page half,
+delivered and green: (1) THE FRAGMENT ARMS + THE PAGE-EMBED FAMILY (c097fc5)
+— detail_fragment.go + detail_render/card/board/modals (detail-helpers.ts @
+9b12b7e0 ported BYTE-EXACT, the M11 fragment law, EN + FA) + the links' own
+htmx fragment arms + the hurdles family route-for-route + the backlog family
+under 'backlog_doc' + the note POST + the logo family (PUT through the media
+queue — migration 13's 'logo' kind; DELETE with the un-landed-upload cancel;
+the file GET through the cache lane) + THE NON-IDEMPOTENT CREATE
+RECONCILIATION (RetargetClientBorn for the two server-minted creates) +
+TestM22bDifferentialDetailPage, seven arms, green twice consecutively.
+(2) THE ISLAND EMBED (9369671) — project.html + project-page.js through the
+pipeline at the SAME pin (119 files, zero re-pin; the S24 sparks keep class:
+htmx KEPT as the page's own transport; alpine + idiomorph STRIP — zero
+x-data at the pin). (3) THE LANE A LANE + THE PROBE — THE ROUND'S OWN FIND:
+the island commit had landed the doc but NOT the Lane A dispatch, so the
+auth stamp + the Wails runtime injection never reached the page and the
+login form's bridge never wired (the probe caught it at its second check);
+ProjectDetailMiddleware + laneA.go's /project + /project.html + the loopback's
+islandDocPaths landed WITH the probe (the M17b "the lanes close the loopback
+gap" lesson re-learned). probe-projectdetail.mjs + the m22b harness: 13
+checks ALL GREEN twice consecutively — the doc shape (the gate + the back
+link + htmx kept + the body-tail controller family + the restored chrome +
+the banned chrome stripped), the real login round-trip, the ONLINE fragment
+over the Lane B arm (the h1 + the stage badge + the five-column board + the
+six tabs + the seeded link row + the wire's own 200 text/html), the OFFLINE
+reload rendering FROM THE MIRROR with the server dead, the OFFLINE link
+write through the page's own hx-post form + the DESKTOP'S OWN OUTBOX, the
+reconnect convergence (the drain ships; the SERVER's own links read the row
+back), the FA pass (dir=rtl + lang=fa + the fragment's own یادداشت‌ها),
+zero page errors. The probe's own first-run finds, fixed at the root: the
+undeclared seedTitle identifier (every bodyState call threw inside
+untilVal's catch — the honest fix is the binding), the window.OutboxStatus/
+SyncNow/SetLanguage bindings (the real surface is window.go.desktop.API.*),
+and the FA sequence (the fragment's lang rides the me-chrome cache, which
+the sync round's RefreshChrome refreshes — SetLanguage + SyncNow + reload
+is the production-realistic order). (4) THE STALE-HOST AMENDMENTS (the
+decision-143 class): probe-online's sign-in card + security list +
+dead-session stages ride /settings.html (the heaviest still-gateway surface
+— the landing asserts keep their teeth on #settings-account), the
+create-write landing becomes the gateway read-back (GET /api/projects/:id
+from the page context), the project-detail row + the offline-walk row
+honestly shed to the new probe (the M16 reports precedent — the S10 battery
+57/57), the router test's Lane D walk gains /signup.html (NOT /login.html —
+the router's sign-in gate serves the card itself), the loopback's five-pages
+walk asserts the M22b island handoff + the token arms ride
+/notifications.html, probe-chrome's FAB project-create landing comment
+refreshed (28/28 green — the landing now the island page), probe-clients
+re-proven (the quick-add lands on the island doc). (5) THE PARITY FLIPS —
+section-A row 8 + the register's EIGHTEEN endpoint rows OFFLINE; the counts
+OFFLINE 145 → 163 · ONLINE 72 → 54, re-tallied by script over the table
+(the flip set exactly 18); decision 66's family LEAVES the ruled-out
+register (54 = 10+3+38+1+1+1, zero rows online by accident); the M22b note
++ parity-gen's row-8 seed. (6) THE RELEASE GATE — the standing teeth at the
+change (gofmt = the 34 legacy files exactly; vet linux + windows;
+go test -race ./... with 0 '--- SKIP:' lines; the island gate --check over
+119 files @ 9b12b7e0; the secrets scan) → the merge only at the fully-green
+checklist → the autorelease cuts v0.1.97 → the tag lane → every asset
+digest re-checked → the notes carrying BOTH versions (desktop 0.1.97 + the
+island pin 9b12b7e0 / web v0.4.1.75). The round CLOSES the mirror-v12
+program: the project detail family — the desktop's deepest gateway surface —
+is offline end to end.

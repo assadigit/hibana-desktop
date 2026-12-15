@@ -380,7 +380,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 74   # S18+S21+S22+S24+S25+S27+M6+M7+M9+M11+M17b+M18: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2/Chrome/M11-embeds/M17b-boards/M18-gallery probes + three localnode boots (the M17b pair adds ~2min: two harness boots + the ~15s probes; the M18 gallery pair adds ~2min: its own harness boot + the ~13s probe; the S10 battery sheds its gallery stage + the offline-walk row the same round — the budget re-verified at the M18 change)
+    timeout-minutes: 74   # S18+S21+S22+S24+S25+S27+M6+M7+M9+M11+M17b+M18+M22b: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2/Chrome/M11-embeds/M17b-boards/M18-gallery/M22b-project-detail probes + three localnode boots (the M17b pair adds ~2min: two harness boots + the ~15s probes; the M18 gallery pair adds ~2min: its own harness boot + the ~13s probe; the S10 battery sheds its gallery stage + the offline-walk row the same round; the M22b pair adds ~2min: its own harness boot + the ~9s probe; the S10 battery sheds its project-detail stage + the project offline-walk row + the landing asserts the same round — the budget re-verified at the M22b change)
     steps:
       - uses: actions/checkout@v7
 
@@ -905,6 +905,39 @@ jobs:
         with:
           name: probe-gallery
           path: ${{ runner.temp }}/probe-gallery-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # M22b (the mirror-v12 round's page half, decision 160's split): THE
+      # PROJECT DETAIL PAGE PROBE — the deepest gateway surface's whole
+      # offline story through the real chain: the doc shape (the island's
+      # project page — the login gate + the Kanban back link + htmx KEPT as
+      # the page's own transport [the S24 sparks class] + the body-tail
+      # controller family + the restored chrome; alpine + idiomorph + the
+      # web shell + the projects bundle stripped), the real login
+      # round-trip, the ONLINE fragment over the Lane B detailHtml arm (the
+      # h1 title + the stage badge + the five-column board + the six tabs +
+      # the seeded link row + the wire's own 200 text/html), the OFFLINE
+      # reload rendering FROM THE MIRROR v12 (the offline page never shows),
+      # the OFFLINE link write through the page's own hx-post form + the
+      # DESKTOP'S OWN OUTBOX (the OutboxStatus bridge), THE RECONNECT
+      # CONVERGENCE (the drain ships; the SERVER's own links read the row
+      # back), the FA pass (dir=rtl + lang=fa + the fragment's own
+      # یادداشت‌ها), zero page errors. The same SYNC_REF pin as the rounds
+      # above (decision 76).
+      - name: The project detail page probe (M22b — Playwright through the real offline chain)
+        run: go test -run '^TestM22bProjectDetailProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_M22B_PROBE: "1"
+          HIBANA_M17B_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_M22B_OUT: ${{ runner.temp }}/probe-projectdetail-out
+
+      - name: The M22b project-detail probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-projectdetail
+          path: ${{ runner.temp }}/probe-projectdetail-out/
           retention-days: 7
           if-no-files-found: ignore
 
