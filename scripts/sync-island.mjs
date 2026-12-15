@@ -403,8 +403,32 @@ import { fileURLToPath } from 'node:url'
 // whole-set stamp key). The desktop consumes the contract in THIS round's
 // mirror half (the v12 mirror + the 'detail' pull scope + the Lane B
 // detail arm + project.html through the pipeline — the M13/M16 shape).
-const PIN_REF = '9b12b7e0'
-const PIN_PACKAGE_VERSION = '0.4.1.75'
+// M22→M24 (the create-dedupe round's consumption re-pin, 2026-12-15): the
+// pin moved to 77dc7084 (web v0.4.1.77 — the owner's four-part order, part
+// A's desktop consumption + part B riding the same re-pin per the owner's
+// call at the M24 open: v0.4.1.76 [the M23 web half] put the S05 §8.2.2
+// idempotent-create contract on the wire for the detail family's three
+// creates — hurdles' carried id [one op → one row → one id, D-162; the
+// replay answers 200 {ok,id,ids,duplicate:true}, never a second row, never
+// a 500 on the PK] + the backlog-doc create's optional uuid id + the links
+// create's guard [D-161 — 'mine' → 200 {ok,id,duplicate:true}, 'foreign' →
+// 409 id_conflict, the stuck-badge close]; v0.4.1.77 [part B] fixed the
+// detail fragment's canvasPromos block — the htmlx SafeHtml OBJECT
+// interpolated into a plain template literal rendered '[object Object]';
+// the block now renders the REAL backlinks rows, so the served
+// GET /api/projects/:id fragment bytes CHANGE for projects with promoted
+// canvas notes). Another SRC-ONLY round — the S288 belt class: ZERO public
+// JS/CSS/HTML bytes changed across 9b12b7e0→77dc7084, so every island
+// product file stays byte-identical; the island byte-delta is the
+// sealed-pin metadata ALONE (web-ref.json + desktop-settings.js's version
+// line). The pin moves so the CI lanes boot the source AT THE PIN (the
+// genuinely-changed wire generation: the three creates' 200-duplicate/409
+// arms + the fixed fragment bytes). The desktop consumes the contract in
+// THIS round: the backlog-doc payload id [the one seam] + the localapi
+// guard arms for byte-parity + the canvasPromosBlock Go mirror + the
+// differential/prove arms (the M13/M16/M22 shape).
+const PIN_REF = '77dc7084'
+const PIN_PACKAGE_VERSION = '0.4.1.77'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 

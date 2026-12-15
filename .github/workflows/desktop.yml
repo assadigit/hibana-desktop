@@ -26,8 +26,8 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: 9b12b7e0        # the island pin (must match scripts/sync-island.mjs) — the M22 mirror-v12 re-pin (web v0.4.1.75: the ninth 'detail' scope [THREE delta collections — links + screenshots + project_history_log, history's watermark = created_at] + migration 0078's stamp key on links/screenshots + the one 'link' tombstone kind + the kanban whole set's additive updated_at key — the dual-serve finding; the owner's written approval D-158; SRC-ONLY: zero public bytes, the island byte-delta = the sealed-pin metadata alone, the S288 belt class)
-  WEB_VERSION: "0.4.1.75"   # the pin's package version (Release notes carry BOTH)
+  WEB_REF: 77dc7084        # the island pin (must match scripts/sync-island.mjs) — the M24 create-dedupe consumption re-pin (web v0.4.1.77: the S05 §8.2.2 idempotent-create contract on the wire for the detail family's three creates [v0.4.1.76, the M23 web half — hurdles' carried id + the backlog-doc optional id + the links guard D-161] + the canvasPromos [object Object] fragment fix [v0.4.1.77, part B riding the same re-pin per the owner's call]; SRC-ONLY: zero public bytes, the island byte-delta = the sealed-pin metadata alone, the S288 belt class)
+  WEB_VERSION: "0.4.1.77"   # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
   # first time; the two pins have coincided since. M12 was the first move since
@@ -35,15 +35,20 @@ env:
   # the second; M17 is the third; M22 is the FOURTH: the ninth scope 'detail'
   # + the 'link' tombstone kind + the whole-set stamp key are live server-side
   # (the release v0.4.1.75 cut at schema 78 — migration 0078 under the owner's
-  # written approval D-158). The pre-M22 desktop
-  # consumes none of it until this round's mirror half: the eight SyncScopes
-  # never request 'detail', delta_tombstones' default arm ignores the
-  # link entity — the forward-compat the M22 mirror battery re-proves
-  # at this pin this round (the eight-scope pull verbatim, append-last).
+  # written approval D-158). M24 is the FIFTH: the detail family's three
+  # creates now carry the S05 §8.2.2 idempotent-create arms on the WRITE wire
+  # (v0.4.1.76 — 'mine' → 200 same-body + duplicate:true, 'foreign' → 409
+  # id_conflict, the client id canonical), so the desktop's drained create
+  # replays ride the contract at this pin — the scenarios + the differential
+  # batteries prove the replay arms end to end against the real server here.
+  # The pre-M24 desktop consumed none of it as a contract change (the
+  # 2xx-same-id no-ops RetargetClientBorn by design; the 409 arm already
+  # dropped + surfaced — the S04-era shape); the backlog-doc payload id seam
+  # + the localapi guard arms are M24's own consumption half.
   # The sync lanes keep their own SYNC_REF name + ritual so a future island
   # re-pin that outpaces the sync contract's verified generation stays a
   # DELIBERATE move, never a silent drift.
-  SYNC_REF: 9b12b7e0
+  SYNC_REF: 77dc7084
 
 jobs:
   build:
