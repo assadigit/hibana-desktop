@@ -2106,3 +2106,76 @@ digest re-checked → the notes carrying BOTH versions (desktop 0.1.97 + the
 island pin 9b12b7e0 / web v0.4.1.75). The round CLOSES the mirror-v12
 program: the project detail family — the desktop's deepest gateway surface —
 is offline end to end.
+
+THE RELEASE v0.1.97 CONFIRMED (2026-12-15T03:16:21Z). The green checklist
+held at the pushed head `a734f51` (ALL FIVE LANES GREEN — run 49450039168:
+probe · build · sync-scenarios · security · localnode; the same five green
+again at the merge `d075255` [49452789632] and at the bump `566ced49`
+[49452814230]; 0 '--- SKIP:' lines on the green probe + sync-scenarios
+logs) → the `--no-ff` merge `d075255` pushed to main (carrying BOTH
+versions: Hibana 0.1.97 [island @ 9b12b7e0 / web v0.4.1.75] — M22 + M22b:
+THE MIRROR-V12 DESKTOP HALF) → the autorelease fired exactly per the law
+(the lockstep bump `566ced49`: wails.json 0.1.97 + main.go 0.1.97-dev +
+the desktop.yml placeholder + make-portable 0.1.97 + versioninfo 0.1.97.0 +
+the annotated tag `v0.1.97-desktop`, its notes 14 bullets + the island
+line — both versions) → THE TAG LANE GREEN (all six jobs — run 49452815415:
+build [incl. the Windows G1 smoke on the round's own amendment] · probe ·
+security · localnode · sync-scenarios · release; the tag lane's own logs
+carry `--- PASS: TestM22bProjectDetailProbe (7.78s)` + `--- PASS:
+TestM22DifferentialDetail (2.28s)` — the round's batteries ride the
+RELEASED tree too) → THE RELEASE PUBLISHED: the installer 12,117,408 B
+[sha256 1f443f2e701f2aa4…] + the portable zip 10,526,012 B
+[sha256 494c62324bfd50e0…] + checksums.txt 266 B
+[sha256 edd96e371835986e…] — every asset downloaded + every digest
+re-checked against the release API's own: MATCH (checksums.txt's own lines
+agree); the name carries the island pin [Hibana 0.1.97 (island @
+9b12b7e0)]; /releases/latest answers v0.1.97-desktop. THE MIRROR-V12
+PROGRAM IS CLOSED: M21 the web half [v0.4.1.75] + M22/M22b the desktop
+half [v0.1.97]; the strict PARITY counts OFFLINE 163 · ONLINE 54, every
+remaining online row offline-by-design with its recorded rule-out.
+
+Credentials used, not stored.
+
+## Session M23 — the create-dedupe round, web half: the 409-on-client-id contract reaches the detail family (2026-12-15)
+
+The owner's four-part order at the standing-state prompt (A the dedupe →
+B the canvasPromos fix → C the settings family → D the notifications
+page, one by one, split across sessions). Part A ran web-first under the
+shared-feature law; this repo carried the ritual docs + the records; the
+desktop consumption half is M24 behind a start prompt.
+
+1. THE RITUAL (this repo, commit c45d8f3): the audit
+   (docs/audits/2026-12-15-create-dedupe-audit.md — the three creates at
+   the pin 9b12b7e0: the hurdles create's schema-legal-but-route-IGNORED
+   id, the backlog-doc create's id-less grammar, the UNGUARDED links
+   create whose replay answered 500 on the PK [the stuck-badge form];
+   the S05 guard already exists; the desktop's drained hurdles payload
+   already carries the client id — the backlog-doc payload does not)
+   + the spec (docs/specs/create-dedupe-409.md) + the decisions
+   (D-161 the links guard joins the round; D-162 the id-bearing hurdles
+   create is single-line).
+2. THE SOURCE HALF (hibana-source 9fae0e31 = v0.4.1.76): the three
+   routes' arms through the idempotencyVerdict service at project scope
+   — mine → 200 same-body + duplicate:true (never a second row, no
+   phantom re-stamp) · foreign → 409 id_conflict · absent →
+   byte-identical, the client id canonical. The hurdles replay arm rides
+   the module-level hurdleReplayArm helper (the devTaskReplay
+   fn-shape-bar shape). Zero public bytes.
+3. THE PROOF + THE RIDE: the M23 battery (6 tests both adapters, green
+   ×2) + verify 142 files / 1499 tests + every gate green; CI
+   49465917788 + CD 49467389934 + the release lane 49465917809 ALL
+   GREEN → v0.4.1.76 published 2026-12-15T04:48:32Z. Live probes: both
+   workers health {ok, schema 78}; the three routes route-live on both
+   workers (unauth + Origin → 401; without Origin → 403 the T6 gate); the
+   login 401 — the recorded rotation class, ONE attempt.
+4. THE DESKTOP TREE: zero product bytes (docs only; the pin 9b12b7e0 +
+   SYNC_REF unmoved until M24's own ritual). The standing teeth at this
+   head: gofmt = the 34 legacy files exactly · vet linux + windows PASS
+   · go test -race ./... EXIT=0 (16 packages, 0 '--- SKIP:' lines) · the
+   island gate --check OK (119 files @ 9b12b7e0) · the secrets scan
+   zero hits.
+5. THE RECORDS: RECON §56 (incl. §56.3 the M24 consumption map) +
+   SYNC's M23 note + the PROGRESS M23 header/row + the M24
+   NEXT-SESSION-PROMPT.
+
+Credentials used, not stored.

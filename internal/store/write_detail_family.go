@@ -55,11 +55,15 @@ type HurdlePatchBody struct {
 	StatusSet bool
 }
 
-// HurdleWriteResult is one core's outcome.
+// HurdleWriteResult is one core's outcome (Duplicate: the S05 §8.2.2
+// replay arm — a landed client id answers the create's SAME body shape at
+// 200 with duplicate:true, never a second row; the M24 consumption of the
+// M23 web half).
 type HurdleWriteResult struct {
-	OK   bool
-	Code WriteCode
-	IDs  []string
+	OK        bool
+	Code      WriteCode
+	IDs       []string
+	Duplicate bool
 }
 
 // CreateHurdles is POST /api/projects/:projectId/hurdles (hurdles.ts:42):
@@ -68,6 +72,15 @@ type HurdleWriteResult struct {
 // now for created_at + updated_at (the M16 composer law), the project touch,
 // and one idempotent hurdle.create op PER LINE (the client ids ride the
 // payloads).
+//
+// M24 (the create-dedupe consumption, the web half v0.4.1.76): the route
+// now honors the carried id — one op → one row → one id (decision D-162 in
+// PROGRESS): an id-bearing create is SINGLE-LINE (id + a multi-line text is
+// ambiguous and answers invalid_input, exactly the wire's grammar), and a
+// landed id replays through the S05 §8.2.2 guard ('mine' → 200 same-body +
+// duplicate:true; 'foreign' → 409 id_conflict; the store's WriteCode arm).
+// The desktop's drained create ops are always single-line (one queued op per
+// line), so the grammar is dead-honest for the drain.
 func (s *Store) CreateHurdles(ctx context.Context, userID, projectID string, body HurdleCreateBody, mintID func() string, now string) (HurdleWriteResult, error) {
 	s.writeMu.Lock()
 	defer s.writeMu.Unlock()
@@ -100,6 +113,32 @@ func (s *Store) CreateHurdles(ctx context.Context, userID, projectID string, bod
 	if len(lines) == 0 {
 		return HurdleWriteResult{OK: false, Code: WriteInvalidInput}, nil
 	}
+	// M24 (D-162, the wire's own grammar — hurdles.ts:88): the id-bearing
+	// create is SINGLE-LINE — one op → one row → one id; an id + a
+	// multi-line text is ambiguous and answers invalid_input.
+	if body.ID != "" && len(lines) > 1 {
+		return HurdleWriteResult{OK: false, Code: WriteInvalidInput}, nil
+	}
+	// M24 (the S05 §8.2.2 guard, the web half v0.4.1.76): a landed client id
+	// replays — 'mine' answers the create's SAME body shape at 200 with
+	// duplicate:true (never a second row, never a 500 on the PK, no phantom
+	// project re-stamp); 'foreign' answers the ownership failure (409
+	// id_conflict). The CreateDevTask replay shape verbatim.
+	if body.ID != "" {
+		var owner string
+		err := tx.QueryRowContext(ctx,
+			`SELECT p.user_id FROM hurdles h JOIN projects p ON p.id = h.project_id WHERE h.id = ?`,
+			body.ID).Scan(&owner)
+		switch {
+		case err == nil:
+			if owner != userID {
+				return HurdleWriteResult{OK: false, Code: WriteIDConflict}, nil
+			}
+			return HurdleWriteResult{OK: true, IDs: []string{body.ID}, Duplicate: true}, nil
+		case err != sql.ErrNoRows:
+			return HurdleWriteResult{}, fmt.Errorf("store: create hurdles replay: %w", err)
+		}
+	}
 
 	var count int
 	if err := tx.QueryRowContext(ctx,
@@ -118,7 +157,7 @@ func (s *Store) CreateHurdles(ctx context.Context, userID, projectID string, bod
 		}
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO hurdles (id, project_id, text, status, sort_order, created_at, updated_at)
-			 VALUES (?, ?, ?, 'open', ?, ?, ?)`,
+                         VALUES (?, ?, ?, 'open', ?, ?, ?)`,
 			id, projectID, line, sortOrder, now, now); err != nil {
 			return HurdleWriteResult{}, fmt.Errorf("store: create hurdle: %w", err)
 		}
@@ -344,9 +383,13 @@ func (s *Store) DeleteHurdle(ctx context.Context, userID, hurdleID, now string) 
 
 // ---- the backlog plan docs --------------------------------------------------
 
-// BacklogDocBody is the create/update grammar (devboard/schemas.ts:174):
-// title 1..200 (trimmed), content 0..50000.
+// BacklogDocBody is createBacklogDocSchema + updateBacklogDocSchema
+// (devboard/schemas.ts): the create carries title 1..200 + content 0..50000
+// + (M24, the web half v0.4.1.76) the OPTIONAL uuid id — the S05 §8.2.2
+// client-id contract; the patch carries the two optional fields (the Set
+// flags distinguish absent from present).
 type BacklogDocBody struct {
+	ID         string
 	Title      string
 	Content    string
 	TitleSet   bool
@@ -357,6 +400,15 @@ type BacklogDocBody struct {
 // (misc.ts:92): the INSERT (birth stamp ONE now), the project touch, the
 // idempotent backlog_doc.create op. The revision + the history rows are the
 // server's own (the drain lands them; the pull brings the history event).
+//
+// M24 (the create-dedupe consumption, the web half v0.4.1.76): the optional
+// client id is CANONICAL — the row carries it, the drained payload rides it
+// (THE round's one seam: the payload gains the id key), and a landed id
+// replays through the S05 §8.2.2 guard ('mine' → 200 same-body +
+// duplicate:true; 'foreign' → 409 id_conflict). With the server honoring
+// the payload id, the create's 2xx body id equals the client's and the
+// drain's RetargetClientBorn no-ops by design (the machinery stays as
+// belt-and-braces for a server-minted path).
 func (s *Store) CreateBacklogDoc(ctx context.Context, userID, projectID string, body BacklogDocBody, mintID func() string, now string) (HurdleWriteResult, error) {
 	s.writeMu.Lock()
 	defer s.writeMu.Unlock()
@@ -371,17 +423,40 @@ func (s *Store) CreateBacklogDoc(ctx context.Context, userID, projectID string, 
 	} else if !ok {
 		return HurdleWriteResult{OK: false, Code: WriteNotFound}, nil
 	}
-	id := mintID()
+	// M24 (the S05 §8.2.2 guard — the CreateDevTask replay shape verbatim):
+	// a landed client id is the replay of a create whose first response was
+	// lost (the transport-unknown window) — 'mine' answers the create's SAME
+	// body shape at 200 with duplicate:true, never a second row; 'foreign'
+	// answers the ownership failure.
+	if body.ID != "" {
+		var owner string
+		err := tx.QueryRowContext(ctx,
+			`SELECT p.user_id FROM backlog_docs d JOIN projects p ON p.id = d.project_id WHERE d.id = ?`,
+			body.ID).Scan(&owner)
+		switch {
+		case err == nil:
+			if owner != userID {
+				return HurdleWriteResult{OK: false, Code: WriteIDConflict}, nil
+			}
+			return HurdleWriteResult{OK: true, IDs: []string{body.ID}, Duplicate: true}, nil
+		case err != sql.ErrNoRows:
+			return HurdleWriteResult{}, fmt.Errorf("store: create backlog doc replay: %w", err)
+		}
+	}
+	id := body.ID
+	if id == "" {
+		id = mintID()
+	}
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO backlog_docs (id, project_id, title, content, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?)`,
+                 VALUES (?, ?, ?, ?, ?, ?)`,
 		id, projectID, body.Title, body.Content, now, now); err != nil {
 		return HurdleWriteResult{}, fmt.Errorf("store: create backlog doc: %w", err)
 	}
 	if err := touchProjectTx(ctx, tx, projectID, now); err != nil {
 		return HurdleWriteResult{}, err
 	}
-	payload, err := json.Marshal(map[string]any{"title": body.Title, "content": body.Content, "project_id": projectID})
+	payload, err := json.Marshal(map[string]any{"id": id, "title": body.Title, "content": body.Content, "project_id": projectID})
 	if err != nil {
 		return HurdleWriteResult{}, err
 	}
@@ -417,8 +492,8 @@ func (s *Store) PatchBacklogDoc(ctx context.Context, userID, docID string, body 
 	}
 	err = tx.QueryRowContext(ctx,
 		`SELECT d.project_id, d.title, d.content, d.updated_at FROM backlog_docs d
-		 JOIN projects p ON p.id = d.project_id
-		 WHERE d.id = ? AND p.user_id = ?`, docID, userID).
+                 JOIN projects p ON p.id = d.project_id
+                 WHERE d.id = ? AND p.user_id = ?`, docID, userID).
 		Scan(&row.ProjectID, &row.Title, &row.Content, &row.UpdatedAt)
 	if err == sql.ErrNoRows {
 		return WriteNotFound, nil
@@ -488,8 +563,8 @@ func (s *Store) DeleteBacklogDoc(ctx context.Context, userID, docID string) (Wri
 	var projectID string
 	err = tx.QueryRowContext(ctx,
 		`SELECT d.project_id FROM backlog_docs d
-		 JOIN projects p ON p.id = d.project_id
-		 WHERE d.id = ? AND p.user_id = ?`, docID, userID).Scan(&projectID)
+                 JOIN projects p ON p.id = d.project_id
+                 WHERE d.id = ? AND p.user_id = ?`, docID, userID).Scan(&projectID)
 	if err == sql.ErrNoRows {
 		return WriteNotFound, nil
 	}

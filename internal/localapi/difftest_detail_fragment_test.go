@@ -4,28 +4,28 @@ package localapi
 // mirror-v12 round's desktop half, part 2: the page embed): the detail
 // family's fragment + write arms, live vs local. Arms:
 //
-//	(1) fragment_parity — THE detailHtml FRAGMENT, byte-exact live vs local
-//	    over a world that exercises every render family (hurdles, links,
-//	    screenshots, history rows, tags, quick notes, canvas promos, the
-//	    five board columns + the deadline row + the sprint badge + the dep
-//	    badges + the label chips + the category chip + the pins, sprints,
-//	    backlog docs + the plans, the problems tab, the related notes);
-//	(2) fragment_parity_fa — the FA arm (the me-cache's language_pref flip);
-//	(3) links_htmx_arms — the links family's htmx arms: the GET fragment +
-//	    the POST's 201 fragment + the PATCH's toast + the DELETE's
-//	    re-render, byte-exact, plus the offline writes' drain + the
-//	    convergence (the M22 JSON arms stay proven by the M22 battery);
-//	(4) hurdles_family — the JSON GET live-vs-local + the htmx fragment +
-//	    the offline create/patch/reorder/delete → THE DRAIN → the
-//	    client-born sweep + the server's own rows read back (the
-//	    non-idempotent-create reconciliation);
-//	(5) backlog_family — the GET payload live-vs-local + the offline
-//	    doc create/patch/delete → the drain → the server's rows read back;
-//	(6) note_post — the toast arm + the offline note → the drain → the
-//	    server's latest_note + the history row arriving with the pull;
-//	(7) logo_family — the PUT through the media queue (the instant cache
-//	    write + the file GET serving the queued bytes) → the drain → the
-//	    server's logo_path + the DELETE's row NULL + the drain's NULL.
+//      (1) fragment_parity — THE detailHtml FRAGMENT, byte-exact live vs local
+//          over a world that exercises every render family (hurdles, links,
+//          screenshots, history rows, tags, quick notes, canvas promos, the
+//          five board columns + the deadline row + the sprint badge + the dep
+//          badges + the label chips + the category chip + the pins, sprints,
+//          backlog docs + the plans, the problems tab, the related notes);
+//      (2) fragment_parity_fa — the FA arm (the me-cache's language_pref flip);
+//      (3) links_htmx_arms — the links family's htmx arms: the GET fragment +
+//          the POST's 201 fragment + the PATCH's toast + the DELETE's
+//          re-render, byte-exact, plus the offline writes' drain + the
+//          convergence (the M22 JSON arms stay proven by the M22 battery);
+//      (4) hurdles_family — the JSON GET live-vs-local + the htmx fragment +
+//          the offline create/patch/reorder/delete → THE DRAIN → the
+//          client-born sweep + the server's own rows read back (the
+//          non-idempotent-create reconciliation);
+//      (5) backlog_family — the GET payload live-vs-local + the offline
+//          doc create/patch/delete → the drain → the server's rows read back;
+//      (6) note_post — the toast arm + the offline note → the drain → the
+//          server's latest_note + the history row arriving with the pull;
+//      (7) logo_family — the PUT through the media queue (the instant cache
+//          write + the file GET serving the queued bytes) → the drain → the
+//          server's logo_path + the DELETE's row NULL + the drain's NULL.
 import (
 	"context"
 	"encoding/base64"
@@ -438,8 +438,17 @@ func TestM22bDifferentialDetailPage(t *testing.T) {
 			t.Fatalf("the server's solved row must be the only 'offline one' (sweep + pull): %d err %v", solved, err)
 		}
 		var clientBorn int
-		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM hurdles WHERE id IN (?, ?)`, []any{created.IDs[0], created.IDs[1]}, &clientBorn); err != nil || clientBorn != 0 {
-			t.Fatalf("the client-born rows must be swept: %d err %v", clientBorn, err)
+		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM hurdles WHERE id IN (?, ?)`, []any{created.IDs[0], created.IDs[1]}, &clientBorn); err != nil || clientBorn != 1 {
+			// M24 amendment (the decision-143 class, the recorded reason: the
+			// create-dedupe contract at the M24 pin 77dc7084): the wire now
+			// HONORS the payload id — the server's rows carry the CLIENT ids,
+			// the 2xx body's id equals the op's, and RetargetClientBorn no-ops
+			// by design. The pre-M24 assert read "the client-born rows must be
+			// swept" (the server minted its own ids and the retarget renamed
+			// the local rows after them); the honest assert now: the SURVIVING
+			// row keeps its client id (the contract's canonical one), the
+			// deleted one is gone — exactly one of the pair remains.
+			t.Fatalf("the surviving row must KEEP its client id (the contract's canonical id): %d err %v", clientBorn, err)
 		}
 		var gone int
 		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM hurdles WHERE project_id = ? AND text = 'offline two'`, []any{pid}, &gone); err != nil || gone != 0 {
@@ -489,12 +498,19 @@ func TestM22bDifferentialDetailPage(t *testing.T) {
 			t.Fatalf("the offline doc patch: %d %s", rec.Code, recBody(rec))
 		}
 
-		// THE DRAIN + THE SWEEP: the client-born doc is swept; the server's
-		// canonical row lands with the patched content.
+		// THE DRAIN + THE CONVERGENCE. M24 amendment (the decision-143 class,
+		// the recorded reason: the create-dedupe contract at the M24 pin
+		// 77dc7084 — the round's ONE SEAM): the drained payload now carries
+		// the local id, so the server's doc lands with the CLIENT id and the
+		// row KEEPS it (the 2xx body's id equals the op's — RetargetClientBorn
+		// no-ops by design). The pre-M24 assert read "the client-born doc must
+		// be swept" (the server minted its own id and the retarget renamed the
+		// local row after it); the honest assert now: the doc IS its own
+		// canonical row, under the very id the create answered.
 		drain()
 		var docCount int
-		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM backlog_docs WHERE id = ?`, []any{docRes.ID}, &docCount); err != nil || docCount != 0 {
-			t.Fatalf("the client-born doc must be swept: %d err %v", docCount, err)
+		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM backlog_docs WHERE id = ?`, []any{docRes.ID}, &docCount); err != nil || docCount != 1 {
+			t.Fatalf("the doc must KEEP its client id (the seam: the payload id is canonical): %d err %v", docCount, err)
 		}
 		var serverDoc int
 		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM backlog_docs WHERE project_id = ? AND title = 'Offline doc' AND content = 'second body'`,

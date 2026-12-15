@@ -181,7 +181,7 @@ func hurdlesHTML(hurdles []hurdleRow, lang string) string {
 func (reg *Registry) queryHurdles(ctx contextContext, projectID string) ([]hurdleRow, error) {
 	rows, err := reg.store.DB().QueryContext(ctx,
 		`SELECT id, project_id, text, status, sort_order, created_at, solved_at, updated_at
-		 FROM hurdles WHERE project_id = ? ORDER BY sort_order, created_at`, projectID)
+                 FROM hurdles WHERE project_id = ? ORDER BY sort_order, created_at`, projectID)
 	if err != nil {
 		return nil, err
 	}
@@ -282,6 +282,24 @@ func (reg *Registry) serveHurdlesCreate(w http.ResponseWriter, r *http.Request, 
 		return
 	}
 	reg.notifyWrite()
+	// M24 (the S05 §8.2.2 replay arm — the web's hurdleReplayArm, byte-parity
+	// with the v0.4.1.76 wire): a landed client id answers the fresh create's
+	// own shapes at 200 — the list fragment for htmx, {ok,id,ids,duplicate}
+	// for JSON — never a second row, never a 500 on the PK.
+	if res.Duplicate {
+		if r.Header.Get("HX-Request") != "" {
+			hurdles, qerr := reg.queryHurdles(r.Context(), projectID)
+			if qerr != nil {
+				http.Error(w, "localapi: hurdles re-read", http.StatusInternalServerError)
+				return
+			}
+			serveHTML(w, hurdlesHTML(hurdles, reg.meLang(r.Context())))
+			return
+		}
+		ids, _ := marshalJSON(res.IDs)
+		serveWriteJSON(w, writeOK(`{"ok":true,"id":`+quoteJSON(firstID(res.IDs))+`,"ids":`+ids+`,"duplicate":true}`))
+		return
+	}
 	if r.Header.Get("HX-Request") != "" {
 		hurdles, qerr := reg.queryHurdles(r.Context(), projectID)
 		if qerr != nil {
@@ -495,6 +513,16 @@ func (reg *Registry) serveBacklogDocCreate(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	var body store.BacklogDocBody
+	// M24 (the web half v0.4.1.76): the optional uuid id — createBacklogDocSchema
+	// gained it; the client id is canonical on the row + the drained payload.
+	if raw, present := fields["id"]; present {
+		var s *string
+		if err := json.Unmarshal(raw, &s); err != nil || s == nil || !uuidOK(*s) {
+			serveWriteJSON(w, errResult(store.WriteInvalidInput))
+			return
+		}
+		body.ID = *s
+	}
 	raw, present := fields["title"]
 	if !present {
 		serveWriteJSON(w, errResult(store.WriteInvalidInput))
@@ -536,6 +564,13 @@ func (reg *Registry) serveBacklogDocCreate(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	reg.notifyWrite()
+	// M24 (the S05 §8.2.2 replay arm, byte-parity with the v0.4.1.76 wire):
+	// a landed client id answers the create's SAME body shape at 200 with
+	// duplicate:true — never a second doc.
+	if res.Duplicate {
+		serveWriteJSON(w, writeOK(`{"ok":true,"id":`+quoteJSON(firstID(res.IDs))+`,"duplicate":true}`))
+		return
+	}
 	serveWriteJSON(w, writeResult{http.StatusCreated, `{"ok":true,"id":` + quoteJSON(firstID(res.IDs)) + `}`})
 }
 
