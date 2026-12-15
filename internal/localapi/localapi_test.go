@@ -186,6 +186,18 @@ func TestRegistryOwnershipRules(t *testing.T) {
 	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodPost, "/api/projects", nil)); !ok {
 		t.Error("POST /api/projects: the S17 create is owned (the island's desktop-newproject)")
 	}
+	// M22 (the mirror-v12 round's data half): the detail payload's JSON read
+	// is OWNED on a warm mirror — the loadDetail fold is mirror-carried end to
+	// end (links + screenshots + history joined the mirror at v12; the page's
+	// htmx fragment arm stays Lane C until the page-embed round).
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/projects/p1", nil)); !ok {
+		t.Error("M22: GET /api/projects/p1 (the detail JSON arm) is owned on a warm mirror (decision 66's fold closed at mirror v12)")
+	}
+	hxdetail := httptest.NewRequest(http.MethodGet, "/api/projects/p1", nil)
+	hxdetail.Header.Set("HX-Request", "true")
+	if _, ok := reg.Lookup(hxdetail); ok {
+		t.Error("M22: the detail's htmx fragment arm rides Lane C until the page-embed round (the S10 law)")
+	}
 	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/projects/p1/archives", nil)); !ok {
 		t.Error("GET /api/projects/p1/archives: the S17 shelf read is owned")
 	}
@@ -197,7 +209,6 @@ func TestRegistryOwnershipRules(t *testing.T) {
 	// Not owned: wrong methods (the server's 405/404 is correct by
 	// construction through Lane C), unknown paths, the htmx arm.
 	notOwned := []struct{ method, target string }{
-		{http.MethodGet, "/api/projects/p1"}, // decision 66: a PROJECT row's detail stays ONLINE (RECON §17.6 — four unmirrored tables); S24 owns only sparks
 		{http.MethodDelete, "/api/projects/p1/devboard"},
 		{http.MethodGet, "/api/projects//devboard"},
 		{http.MethodGet, "/api/projects/p1/other/devboard"},

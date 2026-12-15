@@ -339,6 +339,21 @@ func (a *API) GalleryMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/gallery.html")
 }
 
+// ProjectDetailMiddleware serves the M22b-embedded PROJECT DETAIL document
+// (project.html — the mirror-v12 round's page half, decision 160's split;
+// the deepest gateway surface's close: the page's whole #project-body rides
+// the server-rendered detailHtml htmx fragment [hx-get=/api/projects/__ID__
+// hx-trigger=load], the fragment arm owned at Lane B since the round's
+// fragment commit — the htmx transport is the page's OWN, the S24 sparks
+// keep class) with the same live-auth + Wails-runtime injections. The
+// router's Lane A dispatch points the web's own /project.html route (the
+// rail rows' + the boards' own href spelling — nav.js:903) and the
+// desktop's /project extensionless twin (the M6 pattern — the rail icon's
+// railNorm grammar carries the spelling) at this lane.
+func (a *API) ProjectDetailMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/project.html")
+}
+
 func (a *API) indexMiddleware(next http.Handler, injectWailsRuntime bool, docPaths ...string) http.Handler {
 	docs := make(map[string]struct{}, len(docPaths))
 	for _, p := range docPaths {

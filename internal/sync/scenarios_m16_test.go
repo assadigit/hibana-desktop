@@ -294,8 +294,8 @@ func TestM16ReportsMirrorScenarios(t *testing.T) {
 		if len(errs) != 0 {
 			t.Fatalf("pull errors: %v", errs)
 		}
-		if len(pulls) != 8 {
-			t.Fatalf("PullAll walked %d scopes, want 8 (canvas appended LAST — the M17 rung)", len(pulls))
+		if len(pulls) != 9 {
+			t.Fatalf("PullAll walked %d scopes, want 9 (canvas appended LAST then detail — the M17/M22 rungs)", len(pulls))
 		}
 		for _, p := range pulls {
 			if !p.Applied {
@@ -308,11 +308,14 @@ func TestM16ReportsMirrorScenarios(t *testing.T) {
 		}
 		// M17 amendment (the recorded ladder-growth class): canvas rides LAST now —
 		// reports walks second-to-last, the pre-M17 order verbatim beneath it.
-		if pulls[len(pulls)-1].Scope != "canvas" {
-			t.Fatalf("canvas must walk LAST (the server's canonical order — decision 149b's M17 rung), got %+v", pulls)
+		if pulls[len(pulls)-2].Scope != "canvas" {
+			t.Fatalf("canvas must walk last-before-detail (the server's canonical order — decision 149b's M17 rung, the M22 rung after it), got %+v", pulls)
 		}
-		if pulls[len(pulls)-2].Scope != "reports" {
-			t.Fatalf("reports must walk second-to-last (the pre-M17 order verbatim), got %+v", pulls)
+		if pulls[len(pulls)-3].Scope != "reports" {
+			t.Fatalf("reports must walk third-from-last (the pre-M17 order verbatim), got %+v", pulls)
+		}
+		if pulls[len(pulls)-1].Scope != "detail" {
+			t.Fatalf("detail must walk LAST (the M22 rung of decision 149b's ladder), got %+v", pulls)
 		}
 
 		// The mirror holds the family, with the served columns verbatim.

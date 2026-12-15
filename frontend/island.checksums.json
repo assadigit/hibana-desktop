@@ -39,7 +39,7 @@
   "js/desktop-nav.js": "4d35d943fd0fd345a9e1986367fa9e9d2cc6660f2c5001eda505c543d640abaa",
   "js/desktop-newproject.js": "49831c1dd86a2f781e6e44353d1d88d0b9f8f2ff30c69c68417e6d5f7ca02df6",
   "js/desktop-refresh.js": "03e15eb258983b811259be83080d1bf58876c082293fa69e0cdaea011b075a45",
-  "js/desktop-settings.js": "9231532956a5056f12d5211f82b3116b31e13cad263d2acfdfeb5ac7b1f64ab1",
+  "js/desktop-settings.js": "2921471792a86386ab329706b71286b86ec8cf633617478c20174ef6b04bb474",
   "js/desktop-shim.js": "83dd3ad4458dff7aa5609744f9733fdcc200202dba6c7ec15c978531366e0ce1",
   "js/desktop-sync.js": "0b733b2f6d6b4bd3fb61057a657260358bc8381588dfd46c2b5b22fd2422685a",
   "js/desktop-theme.js": "066cc0f5b98c75ffe7041cb9fcef8b9b5e34be36082a7d40a0fbb198c38ebeb1",
@@ -65,6 +65,7 @@
   "js/micro-interactions.js": "aaad9fec6a6992cecfea4488ab8a3100cbf4cb419f764059ab8500a9d7646986",
   "js/nav.js": "e3b701e17444f6cadd5ae378bdf4ad35862208e3427de5ce3776a80e77e86a06",
   "js/notes-page.js": "29bd8cd5de555481e0a50480836e50244a3bd85365a314b5a963dd8805cfeef1",
+  "js/project-page.js": "1cfb4a37ed2a45cff1ee43bce82e6a9b268c5ceb2d93ab73fbc8329676adfc4a",
   "js/projects-page.js": "a2b7628e1b3dc4a00941f9d2a1dbce9d786f7abdd74f9f19297c89f54b26adfc",
   "js/queue.js": "89aa7da535a95c1a65f5ec5e761ee5165e8e71a1361f8935e2c7af3990663b76",
   "js/reports-page.js": "9b80a815ea912af843affc2b21915f112bf7521ae0c618a0e5b8bf96dcb69bad",
@@ -83,6 +84,7 @@
   "logo-square-dark.png": "48fd51cda6a84e294da2be7fefd88d40d06985ec86451de1bdb9e68c35b360d6",
   "logo-square-light.png": "03d2e6d951f55f213122d42be046d4efbc3741cee5a77811ea877486bc3aa3a4",
   "notes.html": "5c35b7651eee76c363f60bf4457f29beabad11d605ecdde1aa7d2952ca402344",
+  "project.html": "6ba0a7bffc0f3dd577aa837a2b4a58c1dec3f3a2700b00b7aeb5c09d5e12f63f",
   "projects.html": "1322afa99e48b65657d2903edd34ae29f9da6cce1f7da3be444a1ecbfa8398f8",
   "reports.html": "9700c9b400f0826d92775ce6a99d68e59d67a4f1251a4f75eefed6d811b3d02e",
   "sadhana.html": "cd8beac122f03e1a7804f350e343cec1293633e2c782866dcef9cc9a60494f12",
@@ -114,6 +116,6 @@
   "vendor/vazir/Vazir-Regular.woff2": "d783603a0dd07db6896ecd8a3460e2256a48dca62373a0478706a05490c1a2d8",
   "vendor/vazir/Vazir-Thin.woff2": "ad3cd4cbda94aee8578c1b622b9002f9dfe345c05870eb375a02da853d08f072",
   "vendor/vazir/font-face.css": "6cd803f9783c7559ab145e9648ebfd80c1c0f944d3b3d46226a64e8cb10cfe96",
-  "web-ref.json": "baebbac0d4b339dfcd30a19cf00e535839c9e8633557f90b67f9df02efbb239c",
+  "web-ref.json": "50c001c02f23ff98d2a6ad70601b775f2275493d08e2eb20f35a5c4fb1efdfd0",
   "whiteboard.html": "fe1a862861af3727756d4ae2c70fa8e9489d39c74452b65dd82ee46c6e8cac56"
 }

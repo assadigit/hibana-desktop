@@ -26,23 +26,24 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: 9a99e187        # the island pin (must match scripts/sync-island.mjs) — the M17 canvas/whiteboard re-pin (web v0.4.1.74: the eighth 'canvas' scope [ONE delta collection over canvas_elements, direct user_id scoping] + the 7-day sweep's S04-class tombstone seam — CODE-ONLY, zero public bytes, no migration; the island byte-delta = the sealed-pin metadata alone, the S288 belt class)
-  WEB_VERSION: "0.4.1.74"   # the pin's package version (Release notes carry BOTH)
+  WEB_REF: 9b12b7e0        # the island pin (must match scripts/sync-island.mjs) — the M22 mirror-v12 re-pin (web v0.4.1.75: the ninth 'detail' scope [THREE delta collections — links + screenshots + project_history_log, history's watermark = created_at] + migration 0078's stamp key on links/screenshots + the one 'link' tombstone kind + the kanban whole set's additive updated_at key — the dual-serve finding; the owner's written approval D-158; SRC-ONLY: zero public bytes, the island byte-delta = the sealed-pin metadata alone, the S288 belt class)
+  WEB_VERSION: "0.4.1.75"   # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
   # first time; the two pins have coincided since. M12 was the first move since
   # S19 where the moved ref genuinely CHANGED the sync contract's wire; M16 is
-  # the second; M17 is the third: the eighth scope 'canvas' + the
-  # canvas_element tombstone kind are live server-side (the release v0.4.1.74
-  # cut, schema 77 unchanged — the round is code-only). The pre-M17 desktop
-  # consumes none of it until this round's mirror half: the seven SyncScopes
-  # never request 'canvas', delta_tombstones' default arm ignores the
-  # canvas_element entity — the forward-compat the M17 mirror battery re-proves
-  # at this pin this round (the seven-scope pull verbatim, append-last).
+  # the second; M17 is the third; M22 is the FOURTH: the ninth scope 'detail'
+  # + the 'link' tombstone kind + the whole-set stamp key are live server-side
+  # (the release v0.4.1.75 cut at schema 78 — migration 0078 under the owner's
+  # written approval D-158). The pre-M22 desktop
+  # consumes none of it until this round's mirror half: the eight SyncScopes
+  # never request 'detail', delta_tombstones' default arm ignores the
+  # link entity — the forward-compat the M22 mirror battery re-proves
+  # at this pin this round (the eight-scope pull verbatim, append-last).
   # The sync lanes keep their own SYNC_REF name + ritual so a future island
   # re-pin that outpaces the sync contract's verified generation stays a
   # DELIBERATE move, never a silent drift.
-  SYNC_REF: 9a99e187
+  SYNC_REF: 9b12b7e0
 
 jobs:
   build:
@@ -379,7 +380,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 74   # S18+S21+S22+S24+S25+S27+M6+M7+M9+M11+M17b+M18: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2/Chrome/M11-embeds/M17b-boards/M18-gallery probes + three localnode boots (the M17b pair adds ~2min: two harness boots + the ~15s probes; the M18 gallery pair adds ~2min: its own harness boot + the ~13s probe; the S10 battery sheds its gallery stage + the offline-walk row the same round — the budget re-verified at the M18 change)
+    timeout-minutes: 74   # S18+S21+S22+S24+S25+S27+M6+M7+M9+M11+M17b+M18+M22b: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2/Chrome/M11-embeds/M17b-boards/M18-gallery/M22b-project-detail probes + three localnode boots (the M17b pair adds ~2min: two harness boots + the ~15s probes; the M18 gallery pair adds ~2min: its own harness boot + the ~13s probe; the S10 battery sheds its gallery stage + the offline-walk row the same round; the M22b pair adds ~2min: its own harness boot + the ~9s probe; the S10 battery sheds its project-detail stage + the project offline-walk row + the landing asserts the same round — the budget re-verified at the M22b change)
     steps:
       - uses: actions/checkout@v7
 
@@ -907,6 +908,39 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # M22b (the mirror-v12 round's page half, decision 160's split): THE
+      # PROJECT DETAIL PAGE PROBE — the deepest gateway surface's whole
+      # offline story through the real chain: the doc shape (the island's
+      # project page — the login gate + the Kanban back link + htmx KEPT as
+      # the page's own transport [the S24 sparks class] + the body-tail
+      # controller family + the restored chrome; alpine + idiomorph + the
+      # web shell + the projects bundle stripped), the real login
+      # round-trip, the ONLINE fragment over the Lane B detailHtml arm (the
+      # h1 title + the stage badge + the five-column board + the six tabs +
+      # the seeded link row + the wire's own 200 text/html), the OFFLINE
+      # reload rendering FROM THE MIRROR v12 (the offline page never shows),
+      # the OFFLINE link write through the page's own hx-post form + the
+      # DESKTOP'S OWN OUTBOX (the OutboxStatus bridge), THE RECONNECT
+      # CONVERGENCE (the drain ships; the SERVER's own links read the row
+      # back), the FA pass (dir=rtl + lang=fa + the fragment's own
+      # یادداشت‌ها), zero page errors. The same SYNC_REF pin as the rounds
+      # above (decision 76).
+      - name: The project detail page probe (M22b — Playwright through the real offline chain)
+        run: go test -run '^TestM22bProjectDetailProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_M22B_PROBE: "1"
+          HIBANA_M17B_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_M22B_OUT: ${{ runner.temp }}/probe-projectdetail-out
+
+      - name: The M22b project-detail probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-projectdetail
+          path: ${{ runner.temp }}/probe-projectdetail-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: The S28 Settings probe artifacts (results + screenshots)
         if: always()
         uses: actions/upload-artifact@v4
@@ -1003,10 +1037,10 @@ jobs:
         run: bun install --frozen-lockfile
         working-directory: ${{ runner.temp }}/hibana-source
 
-      - name: The S13+S14+S18+S20+S23 sync scenarios + the M13 clients-mirror scenarios (the six-scope pull + the stamps + the tombstone flip + the trash + the omission law, against the REAL server at SYNC_REF) + the S15/S16/S17/S19/S20/S22/S23 differential batteries (4, 10, 11 — the drain; 1, 3, 5, 6, 7, 13 — the delta pull, conflicts, fallback; 2 — the S18 restart mid-way + the S20 To-do twin, the RequeueInflight sweep; the Lane B kanban reads + chrome vs the same server; the KANBAN WRITES live vs outbox+drain, the server state read back; the S17 REST FAMILIES live vs outbox+drain — sprints/strategies/categories/archives/screenshots/projects; the S19 TO-DO READS — the board + archive JSON, the focus + rename fragments byte-exact, EN + the FA arm; the S20 TO-DO WRITES — the task lifecycle + journal + quadrants + clears through the outbox+drain, the server state read back, the edit + updates fragments byte-exact EN/FA, scenarios 2+3 for the To-do; the S21 arms — scenarios 4-8 for the To-do (the kill-after-commit duplicate-safety, the same-field LWW rebase, delete-vs-edit + Restore/Discard, the tombstone propagation, THE RECURRENCE IDEMPOTENCE ROUND) + the S21 RECURRENCE PARITY battery (6 timezone arms, the resetDueRecurring port vs the real server); the S22 arms — the quick/sticky notes family (the /api/notes battery); the S23 arms — THE VAULT (the notebook/vault battery — the reads + the lifecycle + the trash + the imports live vs outbox+drain; scenarios 2-8 for the notes area — the restart mid-way, the reconnect server-equals-local, the duplicate-safety, the LWW rebase, delete-vs-edit + Restore/Discard, the tombstone propagation, THE TRASH/PURGE ROUND with the queued-restore-wins law); the S24 arms + THE S25 arms — THE IDEAS + THE MEDIA (the sparks battery — the reads (the folders list + the duplicate-check + the spark detail + the spark-shelf fragment's every arm) + the folder writes live vs outbox+drain (the replay + invalid_pair + the rename + the delete with the ideas sweep + the queued-op sweep) + the noStampTables tombstone round; the S25 MEDIA battery — the grammar parity arms + the offline attach + banner PUT through the media queue live vs drain with the server state read back; the S25 SCENARIO 9 — the offline attach + the instant thumbnail + the restart mid-way's media twin + the cap's never-evict law) (the sparks battery — the reads (the folders list + the duplicate-check + the spark detail + the spark-shelf fragment's every arm) + the folder writes live vs outbox+drain (the replay + invalid_pair + the rename + the delete with the ideas sweep + the queued-op sweep) + the noStampTables tombstone round))
+      - name: The S13+S14+S18+S20+S23 sync scenarios + the M13 clients-mirror scenarios (the six-scope pull + the stamps + the tombstone flip + the trash + the omission law, against the REAL server at SYNC_REF) + the S15/S16/S17/S19/S20/S22/S23/M22 differential batteries (4, 10, 11 — the drain; 1, 3, 5, 6, 7, 13 — the delta pull, conflicts, fallback; 2 — the S18 restart mid-way + the S20 To-do twin, the RequeueInflight sweep; the Lane B kanban reads + chrome vs the same server; the KANBAN WRITES live vs outbox+drain, the server state read back; the S17 REST FAMILIES live vs outbox+drain — sprints/strategies/categories/archives/screenshots/projects; the S19 TO-DO READS — the board + archive JSON, the focus + rename fragments byte-exact, EN + the FA arm; the S20 TO-DO WRITES — the task lifecycle + journal + quadrants + clears through the outbox+drain, the server state read back, the edit + updates fragments byte-exact EN/FA, scenarios 2+3 for the To-do; the S21 arms — scenarios 4-8 for the To-do (the kill-after-commit duplicate-safety, the same-field LWW rebase, delete-vs-edit + Restore/Discard, the tombstone propagation, THE RECURRENCE IDEMPOTENCE ROUND) + the S21 RECURRENCE PARITY battery (6 timezone arms, the resetDueRecurring port vs the real server); the S22 arms — the quick/sticky notes family (the /api/notes battery); the S23 arms — THE VAULT (the notebook/vault battery — the reads + the lifecycle + the trash + the imports live vs outbox+drain; scenarios 2-8 for the notes area — the restart mid-way, the reconnect server-equals-local, the duplicate-safety, the LWW rebase, delete-vs-edit + Restore/Discard, the tombstone propagation, THE TRASH/PURGE ROUND with the queued-restore-wins law); the S24 arms + THE S25 arms — THE IDEAS + THE MEDIA (the sparks battery — the reads (the folders list + the duplicate-check + the spark detail + the spark-shelf fragment's every arm) + the folder writes live vs outbox+drain (the replay + invalid_pair + the rename + the delete with the ideas sweep + the queued-op sweep) + the noStampTables tombstone round; the S25 MEDIA battery — the grammar parity arms + the offline attach + banner PUT through the media queue live vs drain with the server state read back; the S25 SCENARIO 9 — the offline attach + the instant thumbnail + the restart mid-way's media twin + the cap's never-evict law) + THE M22 DETAIL BATTERY — TestM22DifferentialDetail (the detail fold deep-equal live vs local — every family mirror-carried end to end (the ONE honest degradation proven exact — the doc-revision events ride the live feed only, the v10 doctrine); the links family offline — create/patch/delete through the outbox+drain with the server state read back + 0078's stamps round-tripping; the grammar verdicts — the javascript-scheme + the long label + the unknowns; THE LWW VERDICT — the queued patch whose base the served row moved past (the rebase + the overlay + ChangedOnServer + the drain's convergence)) (the sparks battery — the reads (the folders list + the duplicate-check + the spark detail + the spark-shelf fragment's every arm) + the folder writes live vs outbox+drain (the replay + invalid_pair + the rename + the delete with the ideas sweep + the queued-op sweep) + the noStampTables tombstone round))
         run: |
           go test -run '^TestS13SyncScenarios$|^TestS14SyncScenarios$|^TestS18SyncScenarios$|^TestS20TodoScenarios$|^TestS21TodoScenarios$|^TestS23NotesScenarios$|^TestM4WakePathScenarios$|^TestM13ClientsMirrorScenarios$|^TestM16ReportsMirrorScenarios$|^TestM17CanvasMirrorScenarios$' ./internal/sync -v -count=1 -timeout 17m
-          go test -run '^TestS15DifferentialKanban$|^TestS16DifferentialWrites$|^TestS17DifferentialRest$|^TestS19DifferentialTodo$|^TestS20DifferentialTodoWrites$|^TestS21RecurrenceParity$|^TestS22DifferentialNotesQuick$|^TestS23DifferentialNotesVault$|^TestS24DifferentialIdeas$|^TestS25DifferentialMedia$|^TestM7DifferentialDashboardCalendar$|^TestM14DifferentialClients$|^TestM14DifferentialNotificationsFragment$|^TestM14DifferentialCalendarTasks$|^TestM15DifferentialClientWrites$|^TestM16DifferentialReports$|^TestM17DifferentialCanvas$|^TestM18DifferentialMediaGallery$' ./internal/localapi -v -count=1 -timeout 25m
+          go test -run '^TestS15DifferentialKanban$|^TestS16DifferentialWrites$|^TestS17DifferentialRest$|^TestS19DifferentialTodo$|^TestS20DifferentialTodoWrites$|^TestS21RecurrenceParity$|^TestS22DifferentialNotesQuick$|^TestS23DifferentialNotesVault$|^TestS24DifferentialIdeas$|^TestS25DifferentialMedia$|^TestM7DifferentialDashboardCalendar$|^TestM14DifferentialClients$|^TestM14DifferentialNotificationsFragment$|^TestM14DifferentialCalendarTasks$|^TestM15DifferentialClientWrites$|^TestM16DifferentialReports$|^TestM17DifferentialCanvas$|^TestM18DifferentialMediaGallery$|^TestM22DifferentialDetail$' ./internal/localapi -v -count=1 -timeout 25m
           go test -run '^TestS25MediaScenarios$' ./internal/sync -v -count=1 -timeout 10m
         env:
           HIBANA_S13_SCENARIOS: "1"

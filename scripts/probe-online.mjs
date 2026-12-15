@@ -189,11 +189,20 @@ async function stageSignIn(ctx) {
   // /gallery.html left the gateway class for the island lanes (the M18
   // gallery doc's own embed; the island's login gate owns the unauthed
   // boot there, never a /login.html bounce); /project.html (the deepest
-  // still-gateway surface — a real data page) carries the stage now, one
+  // still-gateway surface — a real data page) carried the stage, one
   // recorded reason: the boot-guard bounce + the live login are gateway
-  // subjects, and the landing assert keeps its teeth on the project's own
+  // subjects, and the landing assert kept its teeth on the project's own
   // data mount (#pd-title) rather than a thin shell.
-  await page.goto(BASE + '/project.html?id=' + state.ids.kanbanProjectId, { waitUntil: 'load' })
+  // M22b (the mirror-v12 round's page half): the host moves AGAIN —
+  // /project.html left the gateway class for the island lanes (the M22b
+  // project-detail doc's own embed; the island's login gate owns the
+  // unauthed boot there, never a /login.html bounce); /settings.html (the
+  // heaviest still-gateway surface — row 24) carries the stage now, one
+  // recorded reason: the boot-guard bounce + the live login are gateway
+  // subjects, and the landing assert keeps its teeth on the settings
+  // page's own account section (#settings-account) rather than a thin
+  // shell.
+  await page.goto(BASE + '/settings.html', { waitUntil: 'load' })
   await page.waitForSelector('#go', { timeout: 15000 }) // the card's submit button
   const cardTitle = await page.locator('h1', { hasText: 'Sign in to Hibana' }).count()
   check('probe-online:sign-in-card: the live 401 → boot-guard bounce → the card (unauthenticated navigation)',
@@ -205,7 +214,7 @@ async function stageSignIn(ctx) {
     (await page.locator('a[href="/signup.html"]').count()) >= 1 && (await page.locator('a[href="/reset.html"]').count()) >= 1)
 
   // The real login through the card: POST /__signin (the bridge's full
-  // ritual behind it) → reload → the authenticated dashboard renders.
+  // ritual behind it) → reload → the authenticated settings page renders.
   await page.fill('#login', state.user)
   await page.fill('#password', state.password)
   // Diagnostic (temporary? no — permanent evidence): what does a page-context
@@ -217,13 +226,13 @@ async function stageSignIn(ctx) {
   console.log('[probe-online][diag] /__signin pre-flight from the card page: ' + JSON.stringify(pre))
   await page.click('#go')
   try {
-    await page.waitForSelector('#pd-title', { timeout: 20000 }) // the authed project page's own mount
+    await page.waitForSelector('#settings-account', { timeout: 20000 }) // the authed settings page's own account section
   } catch (e) {
     const errText = await page.locator('#err').textContent().catch(() => '?')
     throw new Error('the card login did not reach the authed page — #err=' + JSON.stringify(errText) + ' url=' + page.url())
   }
   check('probe-online:sign-in-card: the LIVE round-trip (login → reload → the authenticated page renders)',
-    page.url().includes('/project.html'),
+    page.url().includes('/settings.html'),
     `url=${page.url()}`)
 
   // /app — THE M11 OWNERSHIP CHANGE (the M9b embeds round): the web's own
@@ -374,6 +383,13 @@ async function stagePages(ctx) {
   // create-write rides a gateway page's own CONTEXT (the fetch is the
   // page's); the thinnest still-gateway page carries it, and the landing
   // assert keeps riding the project detail page (a still-gateway page).
+  // M22b (the mirror-v12 round's page half): the LANDING leaves the
+  // project detail page — /project.html left the gateway class for the
+  // island lanes (the island doc renders the created project over the
+  // mirror after a sync round — the M22b probe's own online-fragment
+  // story). The write's round-trip teeth stay here honestly: the created
+  // project READS BACK through the gateway (GET /api/projects/:id from the
+  // same page context — the server's own record, the title asserted).
   const rc = await ctx.newPage()
   await rc.goto(BASE + '/notifications.html', { waitUntil: 'load' })
   await rc.waitForSelector('#notif-body', { timeout: 15000 })
@@ -388,41 +404,29 @@ async function stagePages(ctx) {
   })
   check('probe-online:projects: the create write lands through the gateway (POST /api/projects from a real page context)',
     created.status === 201 && !!(created.id), JSON.stringify(created))
-  const proj = await ctx.newPage()
-  let s10ProjectUrl = ''
   if (created.id) {
-    await proj.goto(BASE + '/project.html?id=' + created.id, { waitUntil: 'load' })
-    await proj.waitForSelector('#pd-title', { timeout: 15000 })
-    const t = (await proj.locator('#pd-title').textContent() || '').trim()
-    check('probe-online:projects: the created project renders on its detail page (the write + the navigation)',
-      t.includes('LN S10 probe project'), `title=${t}`)
-    s10ProjectUrl = proj.url()
+    const readBack = await rc.evaluate(async (id) => {
+      const r = await fetch('/api/projects/' + id)
+      const b = await r.json().catch(() => ({}))
+      return { status: r.status, title: (b && (b.title || (b.project && b.project.title))) || '' }
+    }, created.id)
+    check('probe-online:projects: the created project reads back through the gateway (GET /api/projects/:id — the server\'s own record)',
+      readBack.status === 200 && String(readBack.title).includes('LN S10 probe project'), JSON.stringify(readBack))
   } else {
-    check('probe-online:projects: the created project renders on its detail page', false, 'no created id')
+    check('probe-online:projects: the created project reads back through the gateway', false, 'no created id')
   }
-  await proj.close()
   await rc.close()
 
-  // --- project detail (§7 row 8) — the fixture Kanban project ----------------
-  const pd = await ctx.newPage()
-  await pd.goto(BASE + '/project.html?id=' + state.ids.kanbanProjectId, { waitUntil: 'load' })
-  await pd.waitForSelector('#pd-title', { timeout: 15000 })
-  const pdTitle = (await pd.locator('#pd-title').textContent() || '').trim()
-  check('probe-online:project: loads (the fixture project renders)',
-    pdTitle.includes('Localnode Kanban Project'), `title=${pdTitle}`)
-  // Primary action (a WRITE): the description surface's live save.
-  await pd.fill('#pd-desc', 'S10 probe description — written through the gateway')
-  await sleep(1100) // the first input's debounce initializes descValue to the current value and saves NOTHING — let it complete
-  await pd.locator('#pd-desc').pressSequentially('.') // now the change differs from descValue: the debounced PATCH fires
-  await pd.waitForFunction(() => {
-    const s = document.querySelector('#pd-desc-status')
-    return !!s && /saved|✓/.test(s.textContent || '')
-  }, undefined, { timeout: 10000 })
-  check('probe-online:project: the description PATCH saves (the live status marker)', true)
-  // The section tabs render (the page's own structure through the gateway).
-  const tabs = await pd.locator('.detail-tab[data-detail-tab]').count()
-  check('probe-online:project: the detail tabs render', tabs >= 3, `tabs=${tabs}`)
-  await pd.close()
+  // --- project detail (§7 row 8) — M22b (the mirror-v12 round's page half):
+  // --- the page LEFT the gateway battery — it is a bundled island document
+  // --- now (the whole #project-body rides the server-rendered detailHtml
+  // --- htmx fragment over the Lane B arm + the offline render from the
+  // --- MIRROR v12 + the links form's own offline write + the outbox + the
+  // --- reconnect convergence + the FA pass [یادداشت‌ها] —
+  // --- probe-projectdetail.mjs owns the whole story, the M6 archive
+  // --- precedent). The loopback doc-lane handoff is pinned by the
+  // --- TestIslandPathsRedirectBack walk (the two routes); the read is
+  // --- PARITY row 8's own test name.
 
   // --- calendar: MOVED to the M7 tier probe (probe-tier2.mjs) — the page
   // --- is an island document since M7 (offline-1to1 Phase 3 Tier 2); the
@@ -549,7 +553,7 @@ async function stagePages(ctx) {
     `lang=${stamped.lang} dir=${stamped.dir} bannerArmed=${stamped.bannerArmed}`)
   await i18.close()
 
-  return { s10ProjectUrl }
+  return {}
 }
 
 // 3. SETTINGS — every included section + the writes + the Save-as family.
@@ -713,9 +717,14 @@ async function stageSecurity(ctx) {
   // arms are gateway-RESPONSE-context subjects (the headers + the CSP of the
   // PROXIED page); the project detail page is the deepest still-gateway
   // surface, the honest place to read the proxied context from.
+  // M22b (the mirror-v12 round's page half): the host moves AGAIN —
+  // /project.html left the gateway class for the island lanes (the island
+  // doc's serve is the Go side's own, never the proxied context);
+  // /settings.html (the heaviest still-gateway surface) carries the proxied
+  // context now — the amendment moves with the lane, never a weakened test.
   const p = await ctx.newPage()
-  await p.goto(BASE + '/project.html?id=' + state.ids.kanbanProjectId, { waitUntil: 'load' })
-  await p.waitForSelector('#pd-title', { timeout: 15000 })
+  await p.goto(BASE + '/settings.html', { waitUntil: 'load' })
+  await p.waitForSelector('#settings-account', { timeout: 15000 })
 
   // The blocklist: the admin console page + its API family + the encoded variant.
   const adm = await ctx.newPage()
@@ -1031,8 +1040,11 @@ async function stageOffline(ctx) {
   // now (its loopback answer is the island-handoff 302, never the offline
   // page; probe-gallery.mjs owns the offline story: the listing + the
   // cached tiles + the placeholder render with the server dead).
+  // M22b: the project row LEFT the walk too — the project detail page is a
+  // bundled island doc now (its loopback answer is the island-handoff 302,
+  // never the offline page; probe-projectdetail.mjs owns the offline story:
+  // the island page + the mirrored fragment render with the server dead).
   const paths = [
-    ['project', '/project.html?id=' + state.ids.kanbanProjectId],
     ['notifications', '/notifications.html'],
     ['settings', '/settings.html'],
     ['signup', '/signup.html'], ['reset', '/reset.html'], ['confirm', '/confirm.html'],
@@ -1102,8 +1114,13 @@ async function stageDeadSession(ctx) {
   // /login.html → the gateWriter's card; an island page's own gate owns its
   // 401 recovery); the project detail page (a real data page) carries the
   // cache-busted navigation + the landing assert.
+  // M22b (the mirror-v12 round's page half): the host moves AGAIN —
+  // /project.html left the gateway class for the island lanes (a
+  // mid-session-401 island page reopens its OWN login gate, never the
+  // /login.html card); /settings.html (the heaviest still-gateway surface)
+  // carries the cache-busted navigation + the landing assert now.
   for (let attempt = 0; attempt < 2 && !onCardReady; attempt++) {
-    await p.goto(BASE + '/project.html?id=' + state.ids.kanbanProjectId + '&_dead=' + Date.now() + '-' + attempt, { waitUntil: 'load' })
+    await p.goto(BASE + '/settings.html?_dead=' + Date.now() + '-' + attempt, { waitUntil: 'load' })
     try {
       await p.waitForSelector('#go', { timeout: 20000 })
       onCardReady = true
@@ -1116,13 +1133,13 @@ async function stageDeadSession(ctx) {
     onCard, `url=${p.url()}`)
   // Re-sign-in through the card → the reload renders the host page
   // authenticated (M11: the /app landing is the island lane now — the
-  // project host carries the landing assert).
+  // settings host carries the landing assert [the M22b move]).
   await p.fill('#login', state.user)
   await p.fill('#password', state.password)
   await p.click('#go')
-  await p.waitForSelector('#pd-title', { timeout: 20000 })
+  await p.waitForSelector('#settings-account', { timeout: 20000 })
   check('probe-online:sign-in-card: the re-sign-in round-trip (card → login → the page renders authenticated)',
-    p.url().includes('/project.html'), `url=${p.url()}`)
+    p.url().includes('/settings.html'), `url=${p.url()}`)
   await p.close()
 }
 

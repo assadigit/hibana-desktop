@@ -1945,3 +1945,164 @@ five work items, zero product-code bytes.
    v0.1.96-desktop. The certified state IS the released state.
 
 Credentials used, not stored.
+
+THE RELEASE v0.1.96 CONFIRMED (2026-12-14T19:24:09Z). The green checklist
+held at the pushed head `b0483a1` (all five lanes success; 0 '--- SKIP:'
+lines on every green log) → the `--no-ff` merge `2cba02a` pushed to main
+(carrying BOTH versions: Hibana 0.1.96 [island @ 9a99e187 / web v0.4.1.74]
+— M20) → the autorelease fired exactly per the law (the lockstep bump
+`9b02770` + the annotated tag `v0.1.96-desktop`, the notes riding the tag
+message with both versions) → THE TAG LANE GREEN (all six jobs — the build
+incl. the Windows smoke + the update-path test + the probes + the release;
+the tag lane's own sync-scenarios log carries `--- PASS:
+TestM18DifferentialMediaGallery (1.35s)` — the battery rides the released
+tree too) → THE RELEASE PUBLISHED: the installer 11,871,812 B
+[sha256 e13ab244bd800d2b…] + the portable zip 10,266,559 B
+[sha256 7620f4e82c304a86…] + checksums.txt 266 B
+[sha256 5d2d88525673eaba…] — every asset downloaded + every digest
+re-checked against the release API's own: MATCH; the name carries the
+island pin [Hibana 0.1.96 (island @ 9a99e187)]; /releases/latest answers
+v0.1.96-desktop. THE CERTIFIED STATE IS THE RELEASED STATE — D-157 = A
+(decision 157) closed exactly as the owner instructed. The M20 PROGRESS
+row's release cells carry the full record.
+
+
+## Session M21 — the mirror-v12 round, web half: the named project-detail revisit stamped + scoped + released as v0.4.1.75 (2026-12-15)
+
+The owner's ask (the natural backlog's first item, confirmed at the
+ask-clarify ritual — decisions 158/159): the full round, migration 0078
+approved in writing, sliced per the M16 precedent — the web half this
+session, the desktop half M22.
+
+1. THE HEALTH CHECK (§16A-A, fresh sandbox): Go go1.27.5 (the stdlib
+   compiles — go build std + a five-package sample), bun 1.3.14, playwright
+   1.64.0 + chromium 1248 installed + launch-verified, CI green at bf17ffa,
+   the source fast subset 116/116.
+2. THE RITUAL: the audit (docs/audits/2026-12-15-mirror-v12-audit.md) +
+   the spec (docs/specs/mirror-v12.md) + decisions 158/159 committed first
+   (W1, 0f08701).
+3. THE SOURCE HALF (W2+W3+W4): migration 0078 + the seams (links create/
+   PATCH; screenshots upload + three PATCH arms + the self-heal helper)
+   + the links-delete tombstone seam + the ninth 'detail' scope (three
+   delta collections; history's watermark = created_at) + THE DUAL-SERVE
+   FINDING (screenshots rides the kanban whole set since S15 — the set's
+   allow-list gained the additive stamp key). The battery 31/31 (both
+   adapters) + npm run verify 141 files / 1493 tests, every gate green.
+4. THE DEPLOY RITUAL (W5): bookmarks dev 000019bb / prod 00003367 at
+   schema 77 → 0078 to both D1s ahead of the code (via the owner's own
+   d1-migrate.mjs — the wrangler CLI proved UNUSABLE: the ledger's
+   0067–0077-era entries record without the .sql suffix, so the CLI
+   re-applies them and dies on the duplicate-column; the finding is
+   recorded for every future round) → the read-only verify GREEN (zero
+   NULLs; both indexes; 93 tables unchanged; dev 0/0/1 rows, prod
+   1/20/806 all stamped) → the push dedc5394 (the version bump riding
+   the code commit) → CI + CD + the release lane green → THE WEB RELEASE
+   v0.4.1.75 CUT (published 2026-12-14T21:05:04Z) → both workers health
+   {ok, schema 78}; the live login 401 (the recorded rotation class, ONE
+   attempt).
+5. THE RECORDS TAIL: source (Changelogs row + the §1 chain rotated +
+   worklog M21, 9b12b7e0) + desktop (RECON §54 + the M21 row + the
+   header + this block + the M22 prompt + the audit's dual-serve
+   correction).
+
+The desktop tree changed ZERO product bytes; the pin 9a99e187 + SYNC_REF
+stay unmoved (M22's own ritual). The standing teeth at the M21 head:
+gofmt = the 34 legacy files exactly · vet linux+windows · the race suite
+EXIT=0 (16 packages, 0 SKIP) · the island gate OK (117 files) · the
+secrets scan zero hits.
+
+Credentials used, not stored.
+
+## Session M22 — the mirror-v12 round, desktop half part 1: the re-pin + the mirror v12 + the ninth 'detail' scope + the detail reads + the links writes (2026-12-15)
+
+Session M22 (the M22 prompt's own package — docs/specs/mirror-v12.md §5's
+checklist to the session-size law's honest split, decision 160; RECON §55 is
+this round's record). The data half, delivered and green: (1) THE RE-PIN —
+the island pin moved to 9b12b7e0/v0.4.1.75 with the desktop.yml twins
+TOGETHER (the M16/M17 metadata-re-pin class; the byte-delta = the sealed-pin
+metadata alone, the S288 belt class; the gate --check OK over 117 files);
+(2) THE MIRROR V12 — links + project_history_log as new tables + the
+existing screenshots table's updated_at column add (the dual-serve finding's
+desktop half) + the wholeSets registry's stamp key + the 'link' tombstone
+kind with the APPLY arm + the project cascade's new sweeps + the ninth
+'detail' pull scope appended last + the drift gates + the ladder-growth
+amendments (the scenario batteries now prove the nine-scope pull live);
+(3) THE READS + THE WRITES — the detail payload's JSON arm at Lane B (the
+loadDetail fold mirror-carried end to end, the one recorded degradation:
+the backlog feed's revision events) + the links family route-for-route under
+the PINNED 'link' spelling with the LWW bases + the decision-66 ownership
+pin flipped in localapi_test.go; (4) THE BATTERY + THE LANE LINE —
+TestM22DifferentialDetail, five arms against the real localnode at the new
+pin, green twice consecutively, the lane line riding the same commit (the
+F-7 law held this time).
+
+What was NOT built (the split, M22b's package): the project.html embed (the
+deepest gateway surface left — its body rides the server-rendered detailHtml
+fragment), probe-projectdetail, the PARITY flips (row 8 + the register's 18;
+the counts 145/72 → 163/54), and the v0.1.97 release. NO desktop release
+fired this session; the merge law holds.
+
+## Session M22b — the mirror-v12 round, desktop half part 2: the page embed + the probe + the PARITY flips + the release (2026-12-15)
+
+Session M22b (decision 160's split closed — docs/specs/mirror-v12.md §5's
+checklist COMPLETE; RECON §55.5 is this round's record). The page half,
+delivered and green: (1) THE FRAGMENT ARMS + THE PAGE-EMBED FAMILY (c097fc5)
+— detail_fragment.go + detail_render/card/board/modals (detail-helpers.ts @
+9b12b7e0 ported BYTE-EXACT, the M11 fragment law, EN + FA) + the links' own
+htmx fragment arms + the hurdles family route-for-route + the backlog family
+under 'backlog_doc' + the note POST + the logo family (PUT through the media
+queue — migration 13's 'logo' kind; DELETE with the un-landed-upload cancel;
+the file GET through the cache lane) + THE NON-IDEMPOTENT CREATE
+RECONCILIATION (RetargetClientBorn for the two server-minted creates) +
+TestM22bDifferentialDetailPage, seven arms, green twice consecutively.
+(2) THE ISLAND EMBED (9369671) — project.html + project-page.js through the
+pipeline at the SAME pin (119 files, zero re-pin; the S24 sparks keep class:
+htmx KEPT as the page's own transport; alpine + idiomorph STRIP — zero
+x-data at the pin). (3) THE LANE A LANE + THE PROBE — THE ROUND'S OWN FIND:
+the island commit had landed the doc but NOT the Lane A dispatch, so the
+auth stamp + the Wails runtime injection never reached the page and the
+login form's bridge never wired (the probe caught it at its second check);
+ProjectDetailMiddleware + laneA.go's /project + /project.html + the loopback's
+islandDocPaths landed WITH the probe (the M17b "the lanes close the loopback
+gap" lesson re-learned). probe-projectdetail.mjs + the m22b harness: 13
+checks ALL GREEN twice consecutively — the doc shape (the gate + the back
+link + htmx kept + the body-tail controller family + the restored chrome +
+the banned chrome stripped), the real login round-trip, the ONLINE fragment
+over the Lane B arm (the h1 + the stage badge + the five-column board + the
+six tabs + the seeded link row + the wire's own 200 text/html), the OFFLINE
+reload rendering FROM THE MIRROR with the server dead, the OFFLINE link
+write through the page's own hx-post form + the DESKTOP'S OWN OUTBOX, the
+reconnect convergence (the drain ships; the SERVER's own links read the row
+back), the FA pass (dir=rtl + lang=fa + the fragment's own یادداشت‌ها),
+zero page errors. The probe's own first-run finds, fixed at the root: the
+undeclared seedTitle identifier (every bodyState call threw inside
+untilVal's catch — the honest fix is the binding), the window.OutboxStatus/
+SyncNow/SetLanguage bindings (the real surface is window.go.desktop.API.*),
+and the FA sequence (the fragment's lang rides the me-chrome cache, which
+the sync round's RefreshChrome refreshes — SetLanguage + SyncNow + reload
+is the production-realistic order). (4) THE STALE-HOST AMENDMENTS (the
+decision-143 class): probe-online's sign-in card + security list +
+dead-session stages ride /settings.html (the heaviest still-gateway surface
+— the landing asserts keep their teeth on #settings-account), the
+create-write landing becomes the gateway read-back (GET /api/projects/:id
+from the page context), the project-detail row + the offline-walk row
+honestly shed to the new probe (the M16 reports precedent — the S10 battery
+57/57), the router test's Lane D walk gains /signup.html (NOT /login.html —
+the router's sign-in gate serves the card itself), the loopback's five-pages
+walk asserts the M22b island handoff + the token arms ride
+/notifications.html, probe-chrome's FAB project-create landing comment
+refreshed (28/28 green — the landing now the island page), probe-clients
+re-proven (the quick-add lands on the island doc). (5) THE PARITY FLIPS —
+section-A row 8 + the register's EIGHTEEN endpoint rows OFFLINE; the counts
+OFFLINE 145 → 163 · ONLINE 72 → 54, re-tallied by script over the table
+(the flip set exactly 18); decision 66's family LEAVES the ruled-out
+register (54 = 10+3+38+1+1+1, zero rows online by accident); the M22b note
++ parity-gen's row-8 seed. (6) THE RELEASE GATE — the standing teeth at the
+change (gofmt = the 34 legacy files exactly; vet linux + windows;
+go test -race ./... with 0 '--- SKIP:' lines; the island gate --check over
+119 files @ 9b12b7e0; the secrets scan) → the merge only at the fully-green
+checklist → the autorelease cuts v0.1.97 → the tag lane → every asset
+digest re-checked → the notes carrying BOTH versions (desktop 0.1.97 + the
+island pin 9b12b7e0 / web v0.4.1.75). The round CLOSES the mirror-v12
+program: the project detail family — the desktop's deepest gateway surface —
+is offline end to end.

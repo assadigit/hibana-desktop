@@ -211,6 +211,8 @@ func mediaPathFor(e *store.MediaQueueEntry) string {
 		return "/api/projects/" + e.TargetID + "/screenshots"
 	case "banner":
 		return "/api/projects/sparks/folders/" + e.TargetID + "/banner"
+	case "logo":
+		return "/api/projects/" + e.TargetID + "/logo"
 	}
 	return ""
 }
@@ -218,7 +220,7 @@ func mediaPathFor(e *store.MediaQueueEntry) string {
 // entryOpFor is the row's HTTP verb (POST the screenshot create; PUT the
 // banner swap).
 func entryOpFor(e *store.MediaQueueEntry) string {
-	if e.Kind == "banner" {
+	if e.Kind == "banner" || e.Kind == "logo" {
 		return http.MethodPut
 	}
 	return http.MethodPost

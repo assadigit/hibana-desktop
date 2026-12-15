@@ -136,6 +136,17 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// writes are the S17-owned arms (PATCH + per-shot DELETE + the
 	// Delete All).
 	gallery := bridge.GalleryMiddleware(media)
+	// THE M22b PROJECT DETAIL LANE (the mirror-v12 round's page half,
+	// decision 160's split): the project detail page joins the island —
+	// the page's whole #project-body rides the server-rendered detailHtml
+	// htmx fragment (hx-get=/api/projects/__ID__ + hx-trigger=load), the
+	// fragment arm owned at Lane B since the round's fragment commit. The
+	// web's own /project.html route (the rail rows' + the boards' own href
+	// spelling) + the desktop's /project extensionless twin (the M6
+	// pattern — the rail icon's railNorm grammar carries the spelling)
+	// serve the one doc; the ?id= deep-link rides through untouched (the
+	// page's own boot substitutes it into the fragment URL).
+	projectdetail := bridge.ProjectDetailMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
 			r.URL.Path = "/"
@@ -237,6 +248,14 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 		if p := r.URL.Path; p == "/gallery" || p == "/gallery.html" {
 			r.URL.Path = "/gallery.html"
 			gallery.ServeHTTP(w, r)
+			return
+		}
+		// THE M22b PROJECT DETAIL LANE: the project detail page's own
+		// routes (the web's own .html spelling + the desktop's
+		// extensionless twin — the M6 pattern).
+		if p := r.URL.Path; p == "/project" || p == "/project.html" {
+			r.URL.Path = "/project.html"
+			projectdetail.ServeHTTP(w, r)
 			return
 		}
 		root.ServeHTTP(w, r)

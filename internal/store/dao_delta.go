@@ -108,7 +108,16 @@ var deltaUpsertOrder = []string{"projects", "strategies", "sprints", "dev_tasks"
         // table, no FKs, user_id direct-scoped), and the append order mirrors
         // the server's own scope append (decision 149b: `canvas` appended
         // after `reports`; the family never reorders the pre-M17 prefix).
-        "canvas_elements"}
+        "canvas_elements",
+        // M22 (the mirror-v12 round's desktop half): the `detail` scope's
+        // THREE delta collections ride LAST-LAST-LAST-LAST — the same belt
+        // (links + project_history_log reference projects alone, no FKs in
+        // the mirror; screenshots is the EXISTING kanban whole-set table —
+        // its delta upsert is the dual-serve finding's other half), and the
+        // append order mirrors the server's own scope append (decision
+        // 149b: `detail` appended after `canvas`; the family never reorders
+        // the pre-M22 prefix).
+        "links", "screenshots", "project_history_log"}
 
 // deltaColumns pins each delta collection's served column set.
 var deltaColumns = map[string][]string{
@@ -159,6 +168,27 @@ var deltaColumns = map[string][]string{
                 "color", "content", "font_size", "text_align", "promoted_project_id",
                 "z_index", "deleted", "locked", "angle", "board", "created_at",
                 "updated_at"},
+        // M22 — the `detail` scope's three delta collections (delta-
+        // collections.ts's explicit allow-lists verbatim; no user_id — the
+        // rows scope through the projects JOIN server-side, the hurdles/
+        // backlog_docs precedent; no deleted_at — the family is hard-DELETE-
+        // only, links' one explicit delete writes its own 'link' tombstone
+        // [M21's seam], the two screenshot deletes already tombstone the
+        // S25-era entity, history never deletes [the cascade rides the
+        // project tombstone]). screenshots' order here is the DETAIL delta's
+        // own serve order — the same column set the kanban whole set serves,
+        // order apart; the wholeSet registry's pinned cols carry the whole
+        // serve's own order + the same stamp key at the tail (the dual-serve
+        // finding's LWW agreement).
+        "links": {"id", "project_id", "label", "url", "created_at", "updated_at"},
+        "screenshots": {"id", "project_id", "github_path", "mime_type", "caption",
+                "resolved", "task_id", "bytes", "filename", "created_at", "updated_at"},
+        // history's updated_at is the WIRE ALIAS (h.created_at AS updated_at —
+        // the born-stamped append-only family's watermark, the M17 canvas
+        // class); the mirror stores it as its own column so the row's local
+        // stamp reads exactly what the wire serves.
+        "project_history_log": {"id", "project_id", "note", "actor", "created_at",
+                "updated_at"},
 }
 
 // deltaTableFamily maps the served collection name to the outbox entity
@@ -189,6 +219,17 @@ var deltaTableFamily = map[string]string{
         // updated_at is the whole contract) until the drain ships it; the
         // server's own LWW merges, the next pull re-serves the winner.
         "canvas_elements": "canvas_element",
+        // M22: the detail family's outbox vocabularies — links' offline
+        // writes spell themselves "link" (the tombstone kind's own name,
+        // tombstoneFamily below — the M22 write family's spelling) and
+        // screenshots' are the S25-era "screenshot" spelling (the standing
+        // wholeSingletonFamily mapping — the caption/resolved/pin/delete
+        // arms the M18 gallery round already records). project_history_log
+        // has NO outbox family by design: the table is INSERT-only at every
+        // site (append-only journal — the writes that would queue are the
+        // links/screenshot arms alone), so the dirty seam reads its rows
+        // clean forever.
+        "links": "link", "screenshots": "screenshot", "project_history_log": "project_history",
 }
 
 // deltaPK is each upsert table's conflict key (single-column ids everywhere).
@@ -198,6 +239,7 @@ var deltaPK = map[string]string{
         "vault_notes": "id", "tasks": "id", "payments": "id",
         "hurdles": "id", "backlog_docs": "id",
         "canvas_elements": "id",
+        "links": "id", "screenshots": "id", "project_history_log": "id",
 }
 
 // wholeSets is the whole-table family registry (SYNC.md §2) with each
@@ -232,7 +274,7 @@ var wholeSets = []wholeSet{
         {table: "dev_task_tags", cols: []string{"task_id", "tag_id"}, pk: []string{"task_id", "tag_id"}, scope: "kanban"},
         {table: "dev_task_deps", cols: []string{"blocker_task_id", "blocked_task_id", "created_at"}, pk: []string{"blocker_task_id", "blocked_task_id"}, scope: "kanban"},
         {table: "project_archives", cols: []string{"id", "project_id", "title", "status", "priority", "category_id", "sprint_id", "done_at", "original_created_at", "archived_at", "tags", "sprint_name_snapshot"}, pk: []string{"id"}, scope: "kanban"},
-        {table: "screenshots", cols: []string{"id", "project_id", "github_path", "mime_type", "caption", "created_at", "resolved", "task_id", "bytes", "filename"}, pk: []string{"id"}, scope: "kanban"},
+        {table: "screenshots", cols: []string{"id", "project_id", "github_path", "mime_type", "caption", "created_at", "resolved", "task_id", "bytes", "filename", "updated_at"}, pk: []string{"id"}, scope: "kanban"}, // M22: the whole set's pinned cols gain the updated_at key (the dual-serve finding — the kanban whole refresh and the detail delta agree on the row's LWW key)
         {table: "sadhana_tags", cols: []string{"task_id", "tag"}, pk: []string{"task_id", "tag"}, scope: "todo"},
         {table: "sadhana_updates", cols: []string{"id", "task_id", "text", "created_at"}, pk: []string{"id"}, scope: "todo"},
         {table: "sadhana_recur_history", cols: []string{"id", "task_id", "completed_on", "created_at"}, pk: []string{"id"}, scope: "todo"},

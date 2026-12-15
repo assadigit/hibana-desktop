@@ -86,6 +86,23 @@ type migration struct {
 //	     (schema_v11.go's canvasMirrorSchemaV11). Additive only: one
 //	     fresh table + one local idx_mirror_* board index; a warm v10
 //	     mirror upgrades in place and keeps every row.
+//	v12 — M22 (the mirror-v12 round's desktop half): the project-detail
+//	     family's fold joins the mirror — links + project_history_log as
+//	     NEW tables and the kanban whole-set screenshots table's
+//	     updated_at column ADD (the `detail` scope's three delta
+//	     collections; the server half went live in the source's v0.4.1.75:
+//	     migration 0078 under the owner's written approval D-158 + the
+//	     S05 seams + the one links-delete 'link' tombstone seam + the
+//	     dual-serve finding's whole-set stamp key). The served allow-
+//	     lists are the contract — columns/types/defaults from 0003 +
+//	     0002 + 0071 + 0078 verbatim, FK dropped per the mirrorSchemaV5/
+//	     V9/V10/V11 doctrine (schema_v12.go's detailMirrorSchemaV12).
+//	     Additive only: two fresh tables + one ALTER on the existing
+//	     screenshots table + two local idx_mirror_* project indexes; a
+//	     warm v11 mirror upgrades in place and keeps every row.
+//	     v13 — M22b: the media queue's LOGO kind (the CHECK-wider rebuild —
+//	     v7's columns verbatim, 'logo' appended to the kind list; the
+//	     project logo's offline PUT rides the queue, the banner class).
 var migrations = []migration{
 	{version: 1, sql: mirrorSchemaV1},
 	{version: 2, sql: localSchemaV2},
@@ -98,6 +115,8 @@ var migrations = []migration{
 	{version: 9, sql: clientsMirrorSchemaV9},
 	{version: 10, sql: reportsMirrorSchemaV10},
 	{version: 11, sql: canvasMirrorSchemaV11},
+	{version: 12, sql: detailMirrorSchemaV12},
+	{version: 13, sql: mediaQueueSchemaV13},
 }
 
 // migrationsTableDDL is the local bookkeeping table (see migrations above).

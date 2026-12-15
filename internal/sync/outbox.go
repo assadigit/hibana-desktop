@@ -393,6 +393,53 @@ func pathFor(entry *store.OutboxEntry) (string, error) {
 	case "canvas_element.sync":
 		return "/api/canvas/sync", nil
 
+	// ---- the links family (M22; the PINNED 'link' spelling — the M21
+	// tombstone kind's own name, the round's registry entries; the create
+	// carries project_id for the parent lookup, the M15 clients shape) ----
+	case "link.create":
+		pid, ok := parentOf(entry, "project_id")
+		if !ok {
+			return "", fmt.Errorf("sync: %s %s: payload carries no project_id", e, id)
+		}
+		return "/api/projects/" + pid + "/links", nil
+	case "link.patch", "link.delete":
+		return "/api/links/" + id, nil
+
+	// ---- the hurdles family (M22b; the PINNED 'hurdle' spelling — the
+	// M16 tombstone kind's own name; the create + the reorder carry
+	// project_id for the parent lookup; THE NON-IDEMPOTENT CREATE: the
+	// server mints its own uuids (the payload's id is schema-legal but
+	// route-ignored) — the drain's 2xx SWEEPS the client-born row and the
+	// pull lands the server's canonical row (sweepClientBorn below) ----
+	case "hurdle.create":
+		pid, ok := parentOf(entry, "project_id")
+		if !ok {
+			return "", fmt.Errorf("sync: %s %s: payload carries no project_id", e, id)
+		}
+		return "/api/projects/" + pid + "/hurdles", nil
+	case "hurdle.reorder":
+		return "/api/projects/" + id + "/hurdles/reorder", nil
+	case "hurdle.patch", "hurdle.delete":
+		return "/api/hurdles/" + id, nil
+
+	// ---- the backlog plan-doc family (M22b; the PINNED 'backlog_doc'
+	// spelling — the M16 tombstone kind's own name; the create is the same
+	// NON-IDEMPOTENT class as the hurdles create — the sweep owns the
+	// reconciliation) ----
+	case "backlog_doc.create":
+		pid, ok := parentOf(entry, "project_id")
+		if !ok {
+			return "", fmt.Errorf("sync: %s %s: payload carries no project_id", e, id)
+		}
+		return "/api/projects/" + pid + "/backlog/docs", nil
+	case "backlog_doc.patch", "backlog_doc.delete":
+		return "/api/backlog/docs/" + id, nil
+
+	// ---- the logo family's remove (M22b; the PUT rides the MEDIA queue —
+	// the banner class — only the DELETE rides the outbox) ----
+	case "project.logo.delete":
+		return "/api/projects/" + id + "/logo", nil
+
 	default:
 		return "", fmt.Errorf("sync: unknown outbox entity %q", e)
 	}
@@ -488,6 +535,7 @@ func (e *Engine) Drain(ctx context.Context) (DrainResult, error) {
 		// 2xx → done.
 		if err == nil && resp.Status >= 200 && resp.Status < 300 {
 			_ = e.store.DropOutbox(ctx, entry.Seq)
+			e.retargetClientBorn(ctx, entry, resp.Body)
 			res.Done++
 			e.pace(ctx, pause)
 			continue
@@ -522,6 +570,7 @@ func (e *Engine) Drain(ctx context.Context) (DrainResult, error) {
 					resp2, err2 := e.client.Request(ctx, entry.Op, path, outboxBody(entry))
 					if err2 == nil && resp2.Status >= 200 && resp2.Status < 300 {
 						_ = e.store.DropOutbox(ctx, entry.Seq)
+						e.retargetClientBorn(ctx, entry, resp2.Body)
 						res.Done++
 						e.pace(ctx, pause)
 						continue
@@ -630,4 +679,37 @@ func (e *Engine) pace(ctx context.Context, t *time.Ticker) {
 	case <-ctx.Done():
 	case <-t.C:
 	}
+}
+
+// retargetClientBorn is the NON-IDEMPOTENT create families' reconciliation
+// (M22b — the S13 category doctrine adapted for delta families): the
+// hurdles + backlog-doc creates are the two routes whose server mints its
+// own ids (the payload's id is schema-legal but route-ignored), so the
+// client-born local row can never be reconciled by the delta alone (the
+// server's row would carry a different id and no tombstone ever names the
+// client's). The create's OWN 2xx body carries the server's id ({ok,id}):
+// the row, every queued op of the family, and the reorder payloads all
+// RETARGET to it in one transaction — the later patch/delete/reorder ops
+// ship against the id the server knows, and the pull upserts the very same
+// row (no phantom, no window). The honest risk of the class WITHOUT a
+// server 409 guard: a transport-unknown first attempt that actually landed
+// can duplicate the row server-side on the replay (visible + user-
+// deletable, never silent data loss).
+func (e *Engine) retargetClientBorn(ctx context.Context, entry *store.OutboxEntry, body []byte) {
+	var family, table string
+	switch entry.Entity {
+	case "hurdle.create":
+		family, table = "hurdle", "hurdles"
+	case "backlog_doc.create":
+		family, table = "backlog_doc", "backlog_docs"
+	default:
+		return
+	}
+	var res struct {
+		ID string `json:"id"`
+	}
+	if json.Unmarshal(body, &res) != nil || res.ID == "" || res.ID == entry.EntityID {
+		return
+	}
+	_ = e.store.RetargetClientBorn(ctx, table, family, entry.EntityID, res.ID)
 }

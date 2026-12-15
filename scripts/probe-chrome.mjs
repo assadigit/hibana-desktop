@@ -408,10 +408,12 @@ const main = async () => {
   await page.waitForSelector('#projectadd-dialog', { state: 'visible', timeout: 6000 })
   await page.fill('#pa-title', 'M9 probe chrome offline project')
   await page.click('#pa-save')
-  // the project-add's success path navigates to /project.html (a gateway
-  // page — offline it lands on the desktop's own offline page, which carries
-  // no bridge); the WRITE already landed in the outbox. Return to the
-  // sparks page FIRST, then read the binding.
+  // the project-add's success path navigates to /project.html — an ISLAND
+  // document since M22b (the mirror-v12 round's page half): offline it boots
+  // from the island AND the fragment renders the just-created row FROM THE
+  // MIRROR (Lane B) — the desktop's own offline page never shows; the WRITE
+  // already landed in the outbox either way. Return to the sparks page
+  // FIRST, then read the binding.
   await settle(1200)
   await page.goto(BASE + '/sparks.html', { waitUntil: 'load' })
   await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })

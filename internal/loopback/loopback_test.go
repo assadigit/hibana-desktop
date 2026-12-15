@@ -358,6 +358,11 @@ func TestIslandPathsRedirectBack(t *testing.T) {
                 // M18 (the gallery embed — decision 138's LAST rung): the
                 // media library joins the island walk.
                 "/gallery", "/gallery.html",
+                // M22b (the mirror-v12 round's page half): the PROJECT
+                // DETAIL page joins the island walk — the web's own .html
+                // route (the rail rows' + the boards' own href spelling) +
+                // the desktop's extensionless twin (the M6 pattern).
+                "/project", "/project.html",
         } {
                 req, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+p, nil)
                 resp, err := cl.Do(req)
@@ -432,6 +437,20 @@ func TestFivePagesThroughTheRealServer(t *testing.T) {
                         // not merely avoided (the decision-143 amendment class).
                         if resp.StatusCode != http.StatusFound || resp.Header.Get("Location") != "http://wails.localhost/dashboard.html" {
                                 t.Fatalf("dashboard → %d %q, want the M11 island handoff 302 → wails.localhost", resp.StatusCode, resp.Header.Get("Location"))
+                        }
+                        continue
+                }
+                if p == "/project.html?id=f1" {
+                        // M22b (the mirror-v12 round's page half): the project
+                        // detail page left Lane D for the ISLAND LANES — the
+                        // token'd URL answers the island handoff (302 →
+                        // wails.localhost, where Lane A serves the M22b-embedded
+                        // document; the ?id= query rides the handoff untouched —
+                        // the page's own boot substitutes it into the fragment
+                        // URL). The ownership change is asserted, not merely
+                        // avoided (the decision-143 amendment class).
+                        if resp.StatusCode != http.StatusFound || resp.Header.Get("Location") != "http://wails.localhost/project.html?id=f1" {
+                                t.Fatalf("project → %d %q, want the M22b island handoff 302 → wails.localhost", resp.StatusCode, resp.Header.Get("Location"))
                         }
                         continue
                 }
@@ -853,7 +872,13 @@ func TestNavigationNormalizationToTokenPath(t *testing.T) {
 
         // The navigation shape: no token in the path, the token in the Referer
         // (the shape the CI failure produced: the prior document was token'd).
-        req, _ := http.NewRequest(http.MethodGet, base+"/project.html?id=g1", nil)
+        // M22b (the mirror-v12 round's page half): the subject moves to
+        // /notifications.html — /project.html left the gateway class for the
+        // island lanes (an island doc's root-relative request hands off to
+        // wails.localhost, never the token'd normalization); the notifications
+        // page is the thinnest still-gateway host (the decision-143 amendment
+        // class — the amendment moves with the lane, never a weakened test).
+        req, _ := http.NewRequest(http.MethodGet, base+"/notifications.html?id=g1", nil)
         req.Header.Set("Accept", "text/html,application/xhtml+xml")
         req.Header.Set("Referer", base+"/"+lb.Token()+"/dashboard.html")
         resp, err := cl.Do(req)
@@ -864,12 +889,12 @@ func TestNavigationNormalizationToTokenPath(t *testing.T) {
         if resp.StatusCode != http.StatusFound {
                 t.Fatalf("root-relative navigation → %d, want 302 to the token'd twin", resp.StatusCode)
         }
-        if loc := resp.Header.Get("Location"); loc != "/"+lb.Token()+"/project.html?id=g1" {
+        if loc := resp.Header.Get("Location"); loc != "/"+lb.Token()+"/notifications.html?id=g1" {
                 t.Fatalf("normalization Location = %q, want the token'd twin with the query", loc)
         }
 
         // Following it: the page serves, token'd.
-        req2, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+"/project.html?id=g1", nil)
+        req2, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+"/notifications.html?id=g1", nil)
         req2.Header.Set("Accept", "text/html")
         resp2, err := cl.Do(req2)
         if err != nil {
@@ -880,14 +905,14 @@ func TestNavigationNormalizationToTokenPath(t *testing.T) {
                 t.Fatalf("token'd follow → %d", resp2.StatusCode)
         }
         body2, _ := io.ReadAll(resp2.Body)
-        if !strings.Contains(string(body2), "project.html") {
+        if !strings.Contains(string(body2), "notifications.html") {
                 t.Fatalf("the token'd follow did not serve the page: %.80s", body2)
         }
 
         // The subresource shape (no text/html Accept) serves IN PLACE — no
         // redirect loop for scripts/styles/fetches.
         req3, _ := http.NewRequest(http.MethodGet, base+"/_smoke-ish.js", nil)
-        req3.Header.Set("Referer", base+"/"+lb.Token()+"/project.html")
+        req3.Header.Set("Referer", base+"/"+lb.Token()+"/notifications.html")
         resp3, err := cl.Do(req3)
         if err != nil {
                 t.Fatal(err)
@@ -902,7 +927,10 @@ func TestNavigationNormalizationToTokenPath(t *testing.T) {
 // stays the answer for tokenless foreign navigations).
 func TestNormalizationRequiresAuthorization(t *testing.T) {
         lb, _, _ := newF1(t, plainPages(nil), nil)
-        req, _ := http.NewRequest(http.MethodGet, "http://"+lb.Addr()+"/project.html", nil)
+        // M22b: the subject follows the normalization test's own move —
+        // /notifications.html, a still-gateway page (the /project.html move's
+        // decision-143 class).
+        req, _ := http.NewRequest(http.MethodGet, "http://"+lb.Addr()+"/notifications.html", nil)
         req.Header.Set("Accept", "text/html")
         resp, err := http.DefaultClient.Do(req)
         if err != nil {

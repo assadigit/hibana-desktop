@@ -302,8 +302,8 @@ func TestM17CanvasMirrorScenarios(t *testing.T) {
 		if len(errs) != 0 {
 			t.Fatalf("pull errors: %v", errs)
 		}
-		if len(pulls) != 8 {
-			t.Fatalf("PullAll walked %d scopes, want 8 (canvas appended LAST)", len(pulls))
+		if len(pulls) != 9 {
+			t.Fatalf("PullAll walked %d scopes, want 9 (canvas appended LAST, then the M22 `detail` rung — the ladder-growth class)", len(pulls))
 		}
 		for _, p := range pulls {
 			if !p.Applied {
@@ -314,8 +314,11 @@ func TestM17CanvasMirrorScenarios(t *testing.T) {
 				t.Fatalf("scope %s has no watermark after the first pull: %+v", p.Scope, row)
 			}
 		}
-		if pulls[len(pulls)-1].Scope != "canvas" {
-			t.Fatalf("canvas must walk LAST (the server's canonical order), got %+v", pulls)
+		if pulls[len(pulls)-2].Scope != "canvas" {
+			t.Fatalf("canvas must walk last-before-detail (the server's canonical order, the M22 rung after it), got %+v", pulls)
+		}
+		if pulls[len(pulls)-1].Scope != "detail" {
+			t.Fatalf("detail must walk LAST (the M22 rung of decision 149b's ladder — the ladder-growth class), got %+v", pulls)
 		}
 
 		// The mirror holds BOTH boards' elements (the one table, the two

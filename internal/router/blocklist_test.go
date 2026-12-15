@@ -276,9 +276,13 @@ func TestLaneDHandoffRules(t *testing.T) {
                 t.Fatalf("the handoff cookie is wrong: %+v", cookie)
         }
 
-        // The query string rides the handoff.
-        recQ := nav(t, rt, "/project.html?id=g1&x=2")
-        if loc := recQ.Header().Get("Location"); loc != "http://127.0.0.1:9/tok-abc/project.html?id=g1&x=2" {
+        // The query string rides the handoff. M22b (the mirror-v12 round's
+        // page half): the subject moves to /notifications.html — /project.html
+        // left the gateway class for the island lanes (a request through the
+        // FULL chain would answer the island lane; this router-level arm keeps
+        // its still-gateway subject honest — the decision-143 amendment class).
+        recQ := nav(t, rt, "/notifications.html?id=g1&x=2")
+        if loc := recQ.Header().Get("Location"); loc != "http://127.0.0.1:9/tok-abc/notifications.html?id=g1&x=2" {
                 t.Fatalf("handoff Location with query = %q", loc)
         }
 
