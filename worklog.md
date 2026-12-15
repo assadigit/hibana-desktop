@@ -2106,3 +2106,32 @@ digest re-checked → the notes carrying BOTH versions (desktop 0.1.97 + the
 island pin 9b12b7e0 / web v0.4.1.75). The round CLOSES the mirror-v12
 program: the project detail family — the desktop's deepest gateway surface —
 is offline end to end.
+
+THE RELEASE v0.1.97 CONFIRMED (2026-12-15T03:16:21Z). The green checklist
+held at the pushed head `a734f51` (ALL FIVE LANES GREEN — run 49450039168:
+probe · build · sync-scenarios · security · localnode; the same five green
+again at the merge `d075255` [49452789632] and at the bump `566ced49`
+[49452814230]; 0 '--- SKIP:' lines on the green probe + sync-scenarios
+logs) → the `--no-ff` merge `d075255` pushed to main (carrying BOTH
+versions: Hibana 0.1.97 [island @ 9b12b7e0 / web v0.4.1.75] — M22 + M22b:
+THE MIRROR-V12 DESKTOP HALF) → the autorelease fired exactly per the law
+(the lockstep bump `566ced49`: wails.json 0.1.97 + main.go 0.1.97-dev +
+the desktop.yml placeholder + make-portable 0.1.97 + versioninfo 0.1.97.0 +
+the annotated tag `v0.1.97-desktop`, its notes 14 bullets + the island
+line — both versions) → THE TAG LANE GREEN (all six jobs — run 49452815415:
+build [incl. the Windows G1 smoke on the round's own amendment] · probe ·
+security · localnode · sync-scenarios · release; the tag lane's own logs
+carry `--- PASS: TestM22bProjectDetailProbe (7.78s)` + `--- PASS:
+TestM22DifferentialDetail (2.28s)` — the round's batteries ride the
+RELEASED tree too) → THE RELEASE PUBLISHED: the installer 12,117,408 B
+[sha256 1f443f2e701f2aa4…] + the portable zip 10,526,012 B
+[sha256 494c62324bfd50e0…] + checksums.txt 266 B
+[sha256 edd96e371835986e…] — every asset downloaded + every digest
+re-checked against the release API's own: MATCH (checksums.txt's own lines
+agree); the name carries the island pin [Hibana 0.1.97 (island @
+9b12b7e0)]; /releases/latest answers v0.1.97-desktop. THE MIRROR-V12
+PROGRAM IS CLOSED: M21 the web half [v0.4.1.75] + M22/M22b the desktop
+half [v0.1.97]; the strict PARITY counts OFFLINE 163 · ONLINE 54, every
+remaining online row offline-by-design with its recorded rule-out.
+
+Credentials used, not stored.
