@@ -25,10 +25,10 @@ package localapi
 //
 // THE LINKS FAMILY (core/links.ts):
 //
-//	31  GET    /api/projects/:projectId/links   the JSON arm {links}
-//	40  POST   /api/projects/:projectId/links   the JSON arm 201 {ok,id}
-//	63  PATCH  /api/links/:id                   the JSON arm {ok:true}
-//	89  DELETE /api/links/:id                   the JSON arm {ok:true}
+//      31  GET    /api/projects/:projectId/links   the JSON arm {links}
+//      40  POST   /api/projects/:projectId/links   the JSON arm 201 {ok,id}
+//      63  PATCH  /api/links/:id                   the JSON arm {ok:true}
+//      89  DELETE /api/links/:id                   the JSON arm {ok:true}
 //
 // The JSON arms own; the htmx arms (the fragment re-renders + the toasts)
 // ride Lane C until the embed round — the same cold law as the read: a COLD
@@ -283,9 +283,9 @@ func (reg *Registry) serveDetailJSON(w http.ResponseWriter, r *http.Request, pro
 	var p detailProject
 	err = db.QueryRowContext(ctx,
 		`SELECT id, user_id, title, description, type, status, sort_order, latest_note,
-		        progress_percent, archived_state, client_name, due_date, reminders_enabled,
-		        folder_id, logo_path, created_at, updated_at, deleted_at, pinned_at, cover_shot_id
-		 FROM projects WHERE id = ? AND user_id = ? AND deleted_at IS NULL`,
+                        progress_percent, archived_state, client_name, due_date, reminders_enabled,
+                        folder_id, logo_path, created_at, updated_at, deleted_at, pinned_at, cover_shot_id
+                 FROM projects WHERE id = ? AND user_id = ? AND deleted_at IS NULL`,
 		projectID, user).
 		Scan(&p.ID, &p.UserID, &p.Title, &p.Description, &p.Type, &p.Status, &p.SortOrder, &p.LatestNote,
 			&p.ProgressPercent, &p.ArchivedState, &p.ClientName, &p.DueDate, &p.RemindersEnabled,
@@ -318,7 +318,7 @@ func loadDetailFold(ctx context.Context, db *sql.DB, user, projectID string, p *
 	// hurdles — ORDER BY sort_order, created_at (the blocker checklist).
 	hrows, err := db.QueryContext(ctx,
 		`SELECT id, project_id, text, status, sort_order, created_at, solved_at, updated_at
-		 FROM hurdles WHERE project_id = ? ORDER BY sort_order, created_at`, projectID)
+                 FROM hurdles WHERE project_id = ? ORDER BY sort_order, created_at`, projectID)
 	if err != nil {
 		return err
 	}
@@ -338,7 +338,7 @@ func loadDetailFold(ctx context.Context, db *sql.DB, user, projectID string, p *
 	// links — ORDER BY created_at (the project link list).
 	lrows, err := db.QueryContext(ctx,
 		`SELECT id, project_id, label, url, created_at, updated_at
-		 FROM links WHERE project_id = ? ORDER BY created_at`, projectID)
+                 FROM links WHERE project_id = ? ORDER BY created_at`, projectID)
 	if err != nil {
 		return err
 	}
@@ -358,7 +358,7 @@ func loadDetailFold(ctx context.Context, db *sql.DB, user, projectID string, p *
 	// screenshots — ORDER BY created_at DESC (the problem-report rows).
 	srows, err := db.QueryContext(ctx,
 		`SELECT id, project_id, github_path, mime_type, caption, created_at, resolved, task_id, bytes, filename, updated_at
-		 FROM screenshots WHERE project_id = ? ORDER BY created_at DESC`, projectID)
+                 FROM screenshots WHERE project_id = ? ORDER BY created_at DESC`, projectID)
 	if err != nil {
 		return err
 	}
@@ -379,7 +379,7 @@ func loadDetailFold(ctx context.Context, db *sql.DB, user, projectID string, p *
 	// history — ORDER BY created_at DESC LIMIT 20 (the feed's own cap).
 	hist, err := db.QueryContext(ctx,
 		`SELECT id, project_id, note, created_at, actor
-		 FROM project_history_log WHERE project_id = ? ORDER BY created_at DESC LIMIT 20`, projectID)
+                 FROM project_history_log WHERE project_id = ? ORDER BY created_at DESC LIMIT 20`, projectID)
 	if err != nil {
 		return err
 	}
@@ -399,8 +399,8 @@ func loadDetailFold(ctx context.Context, db *sql.DB, user, projectID string, p *
 	// tags — the project's own set, ORDER BY name.
 	trows, err := db.QueryContext(ctx,
 		`SELECT t.id, t.user_id, t.name, t.color, t.usage_count, t.created_at
-		 FROM tags t JOIN project_tags pt ON pt.tag_id = t.id WHERE pt.project_id = ?
-		 ORDER BY t.name`, projectID)
+                 FROM tags t JOIN project_tags pt ON pt.tag_id = t.id WHERE pt.project_id = ?
+                 ORDER BY t.name`, projectID)
 	if err != nil {
 		return err
 	}
@@ -419,8 +419,8 @@ func loadDetailFold(ctx context.Context, db *sql.DB, user, projectID string, p *
 	// notes — the project's attached quick notes, live only, newest first.
 	nrows, err := db.QueryContext(ctx,
 		`SELECT id, user_id, kind, title, content, deleted_at, created_at, updated_at, project_id,
-		        sort_order, color, note_date, sticky, done
-		 FROM quick_notes WHERE project_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC`, projectID)
+                        sort_order, color, note_date, sticky, done
+                 FROM quick_notes WHERE project_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC`, projectID)
 	if err != nil {
 		return err
 	}
@@ -441,7 +441,7 @@ func loadDetailFold(ctx context.Context, db *sql.DB, user, projectID string, p *
 	// canvasPromos — the backlinks (B4.4): the promoted rows, three columns.
 	crows, err := db.QueryContext(ctx,
 		`SELECT id, content, board FROM canvas_elements
-		 WHERE promoted_project_id = ? AND deleted = 0 AND user_id = ?`, projectID, user)
+                 WHERE promoted_project_id = ? AND deleted = 0 AND user_id = ?`, projectID, user)
 	if err != nil {
 		return err
 	}
@@ -476,8 +476,8 @@ func loadDetailFold(ctx context.Context, db *sql.DB, user, projectID string, p *
 	// devTaskTags — the per-project label join (taskTagsForProject).
 	ttrows, err := db.QueryContext(ctx,
 		`SELECT tt.task_id, tg.id, tg.name, tg.color FROM dev_task_tags tt
-		 JOIN dev_tasks t ON t.id = tt.task_id JOIN tags tg ON tg.id = tt.tag_id
-		 WHERE t.project_id = ? ORDER BY tg.name`, projectID)
+                 JOIN dev_tasks t ON t.id = tt.task_id JOIN tags tg ON tg.id = tt.tag_id
+                 WHERE t.project_id = ? ORDER BY tg.name`, projectID)
 	if err != nil {
 		return err
 	}
@@ -529,9 +529,9 @@ func loadDetailFold(ctx context.Context, db *sql.DB, user, projectID string, p *
 func detailDevTasks(ctx context.Context, db *sql.DB, projectID string) ([]detailTaskWire, []sprintWire, error) {
 	trows, err := db.QueryContext(ctx,
 		`SELECT t.id, t.project_id, t.title, t.status, t.priority, t.category_id, t.sprint_id, t.sort_order,
-		        t.created_at, t.done_at, t.start_at, t.end_at, t.search_tags, t.updated_at, t.due_at, t.due_origin_at
-		 FROM dev_tasks t WHERE t.project_id = ?
-		 ORDER BY `+prioOrderSQL+`, t.sort_order, t.created_at`, projectID)
+                        t.created_at, t.done_at, t.start_at, t.end_at, t.search_tags, t.updated_at, t.due_at, t.due_origin_at
+                 FROM dev_tasks t WHERE t.project_id = ?
+                 ORDER BY `+prioOrderSQL+`, t.sort_order, t.created_at`, projectID)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -586,7 +586,7 @@ func loadDetailBacklog(ctx context.Context, db *sql.DB, projectID string, out *b
 	// docs — ORDER BY updated_at DESC (0033's own feed order).
 	drows, err := db.QueryContext(ctx,
 		`SELECT id, project_id, title, content, created_at, updated_at
-		 FROM backlog_docs WHERE project_id = ? ORDER BY updated_at DESC`, projectID)
+                 FROM backlog_docs WHERE project_id = ? ORDER BY updated_at DESC`, projectID)
 	if err != nil {
 		return err
 	}
@@ -608,7 +608,7 @@ func loadDetailBacklog(ctx context.Context, db *sql.DB, projectID string, out *b
 	// backlog_doc_revisions) — the honest degradation this file records.
 	prows, err := db.QueryContext(ctx,
 		`SELECT title, created_at FROM dev_tasks WHERE project_id = ? AND status = 'planned'
-		 ORDER BY created_at DESC LIMIT 10`, projectID)
+                 ORDER BY created_at DESC LIMIT 10`, projectID)
 	if err != nil {
 		return err
 	}
@@ -633,7 +633,7 @@ func loadDetailBacklog(ctx context.Context, db *sql.DB, projectID string, out *b
 	// plans — the full planned list (S105: the Plans tab's live re-render).
 	lrows, err := db.QueryContext(ctx,
 		`SELECT id, title, priority, created_at FROM dev_tasks WHERE project_id = ? AND status = 'planned'
-		 ORDER BY created_at DESC`, projectID)
+                 ORDER BY created_at DESC`, projectID)
 	if err != nil {
 		return err
 	}
@@ -671,7 +671,7 @@ func linksListHTML(links []linkWire, lang string) string {
 func (reg *Registry) queryLinksRows(r *http.Request, projectID string) ([]linkWire, error) {
 	rows, err := reg.store.DB().QueryContext(r.Context(),
 		`SELECT id, project_id, label, url, created_at, updated_at
-		 FROM links WHERE project_id = ? ORDER BY created_at`, projectID)
+                 FROM links WHERE project_id = ? ORDER BY created_at`, projectID)
 	if err != nil {
 		return nil, err
 	}
@@ -718,7 +718,7 @@ func (reg *Registry) serveLinksListJSON(w http.ResponseWriter, r *http.Request, 
 	}
 	rows, err := db.QueryContext(ctx,
 		`SELECT id, project_id, label, url, created_at, updated_at
-		 FROM links WHERE project_id = ? ORDER BY created_at`, projectID)
+                 FROM links WHERE project_id = ? ORDER BY created_at`, projectID)
 	if err != nil {
 		http.Error(w, "localapi: links list", http.StatusInternalServerError)
 		return
@@ -782,6 +782,25 @@ func (reg *Registry) serveLinkCreate(w http.ResponseWriter, r *http.Request, pro
 		return
 	}
 	reg.notifyWrite()
+	// M24 (the S05 §8.2.2 replay arm — D-161's guard, byte-parity with the
+	// v0.4.1.76 wire): a landed client id answers the fresh create's own
+	// shapes at 200 — the links list fragment for htmx, {ok,id,duplicate}
+	// for JSON. The pre-M24 wire answered 500 on the PK here (the
+	// dead-letter + the never-clearing unsynced badge — the stuck-badge
+	// form this round closes).
+	if res.Duplicate {
+		if r.Header.Get("HX-Request") != "" {
+			links, qerr := reg.queryLinksRows(r, projectID)
+			if qerr != nil {
+				http.Error(w, "localapi: links re-read", http.StatusInternalServerError)
+				return
+			}
+			serveHTML(w, linksListHTML(links, reg.meLang(r.Context())))
+			return
+		}
+		serveWriteJSON(w, writeOK(`{"ok":true,"id":`+quoteJSON(res.ID)+`,"duplicate":true}`))
+		return
+	}
 	if r.Header.Get("HX-Request") != "" {
 		links, qerr := reg.queryLinksRows(r, projectID)
 		if qerr != nil {

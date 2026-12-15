@@ -555,18 +555,39 @@ func relatedNoteLabel(n qnWire, lang string) string {
 	return flat
 }
 
-// canvasPromosBlock is the activity tab's backlinks — THE LIVE WIRE'S OWN
-// BYTES, mirrored verbatim: the TS interpolates the htmlx tag's SafeHtml
-// OBJECT into a PLAIN template literal (detail-helpers.ts:877 —
-// `${d.canvasPromos.length ? html\`...\` : ”}`), and String(SafeHtml)
-// renders "[object Object]" — the live fragment's promos block is literally
-// that 15-byte token whenever promos exist (the empty arm renders ”). The
-// bug is the WEB's own (the backlinks' HTML never reaches the wire); the
-// byte-parity law mirrors it — the fix belongs to a future web round,
-// never forked here.
+// canvasPromosBlock is the activity tab’s backlinks — the B round’s FIXED
+// web block (v0.4.1.77 @ the M24 pin 77dc7084), ported BYTE-EXACT: the live
+// wire’s own bytes were the 15-byte token "[object Object]" whenever promos
+// existed (the htmlx SafeHtml OBJECT interpolated into the page’s PLAIN
+// template literal — the M22b differential battery’s find, mirrored verbatim
+// under the byte-parity law while the bug was the web’s own); the B fix (the
+// owner’s four-part order, landed ahead of M24 so the one re-pin carries
+// both) renders the REAL rows — plain template + the joined map, the pencil
+// icon raw, the content esc()ed at the 60-UTF-16-unit slice — and this port
+// follows at the same pin (the fragment-parity battery re-proves it).
 func canvasPromosBlock(c *detailRenderCtx, p *detailProject) string {
 	if len(p.CanvasPromos) == 0 {
 		return ""
 	}
-	return "[object Object]"
+	var b strings.Builder
+	b.WriteString(`<h3 style="margin-block-start:1.5rem">`)
+	b.WriteString(t(c.lang, "Promoted from canvas", "ترفیع‌شده از بوم"))
+	b.WriteString(`</h3>
+    <ul class="links backlinks">`)
+	for _, cp := range p.CanvasPromos {
+		href := "/canvas.html"
+		if cp.Board == "notebook" {
+			href = "/whiteboard.html"
+		}
+		// (cp.content || '').slice(0, 60): the JS slice CLAMPS on short
+		// strings — utf16Slice alone would answer '' (its end index must
+		// not exceed the length), so the length rides the clamp here.
+		n := utf16Len(cp.Content)
+		if n > 60 {
+			n = 60
+		}
+		b.WriteString(`<li class="row spread"><a href="` + href + `">` + icon("pencil") + ` ` + t(c.lang, "Canvas note", "یادداشت بوم") + `</a> <span class="muted small">` + esc(utf16Slice(cp.Content, 0, n)) + `</span></li>`)
+	}
+	b.WriteString(`</ul>`)
+	return b.String()
 }

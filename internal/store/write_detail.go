@@ -10,10 +10,10 @@ package store
 //
 // The parity sources (core/links.ts at the pin):
 //
-//	31  GET    /api/projects/:projectId/links   linksHtml | {links}
-//	40  POST   /api/projects/:projectId/links   createLinkSchema
-//	63  PATCH  /api/links/:id                   updateLinkSchema
-//	89  DELETE /api/links/:id                   {ok:true} always (pre-read 404)
+//      31  GET    /api/projects/:projectId/links   linksHtml | {links}
+//      40  POST   /api/projects/:projectId/links   createLinkSchema
+//      63  PATCH  /api/links/:id                   updateLinkSchema
+//      89  DELETE /api/links/:id                   {ok:true} always (pre-read 404)
 //
 // The seams this file owns:
 //
@@ -59,19 +59,26 @@ type LinkPatchBody struct {
 	URLSet   bool
 }
 
-// LinkWriteResult is one core's outcome (the ClientWriteResult shape).
+// LinkWriteResult is one core's outcome (Duplicate: the S05 §8.2.2 replay
+// arm — the M24 consumption of the web half v0.4.1.76 / D-161).
 type LinkWriteResult struct {
-	OK   bool
-	Code WriteCode
-	ID   string
+	OK        bool
+	Code      WriteCode
+	ID        string
+	Duplicate bool
 }
 
 // CreateLink is POST /api/projects/:projectId/links (core/links.ts:40): the
-// owned-project gate (getOwnedProject — deleted_at IS NULL), the duplicate-id
-// parity arm (the server's plain INSERT fails on the links PK → 500
-// internal_error, no replay), the birth stamp = ONE now (the M12 composer
-// law, the M21 server seam), the project side-stamp (S161), and the
-// idempotent link.create op (the client id rides the payload).
+// owned-project gate (getOwnedProject — deleted_at IS NULL), the S05 §8.2.2
+// create-id guard (M24 — the web half v0.4.1.76, decision D-161's
+// stuck-badge close: the grammar always carried the optional client id but
+// the create rode UNGUARDED — a replay of a landed id answered 500 on the
+// primary key: never a duplicate, but the op dead-lettered after 5 attempts
+// and the unsynced badge never cleared. 'mine' now answers the create's
+// SAME body shape at 200 with duplicate:true; 'foreign' answers 409
+// id_conflict), the birth stamp = ONE now (the M12 composer law, the M21
+// server seam), the project side-stamp (S161), and the idempotent
+// link.create op (the client id rides the payload).
 func (s *Store) CreateLink(ctx context.Context, userID, projectID string, body LinkCreateBody, mintID func() string, now string) (LinkWriteResult, error) {
 	s.writeMu.Lock()
 	defer s.writeMu.Unlock()
@@ -87,19 +94,30 @@ func (s *Store) CreateLink(ctx context.Context, userID, projectID string, body L
 		return LinkWriteResult{OK: false, Code: WriteNotFound}, nil
 	}
 
+	// M24 (the S05 §8.2.2 guard — the CreateDevTask replay shape verbatim;
+	// replaces the pre-M24 duplicate-id 500 parity arm, which mirrored the
+	// UNGUARDED wire the same round closed): 'mine' → the create's same body
+	// shape at 200 + duplicate:true (the replay IS the success — the drain
+	// drops the op, the badge clears); 'foreign' → the ownership failure.
+	if body.ID != "" {
+		var owner string
+		err := tx.QueryRowContext(ctx,
+			`SELECT p.user_id FROM links l JOIN projects p ON p.id = l.project_id WHERE l.id = ?`,
+			body.ID).Scan(&owner)
+		switch {
+		case err == nil:
+			if owner != userID {
+				return LinkWriteResult{OK: false, Code: WriteIDConflict}, nil
+			}
+			return LinkWriteResult{OK: true, ID: body.ID, Duplicate: true}, nil
+		case err != sql.ErrNoRows:
+			return LinkWriteResult{}, fmt.Errorf("store: create link replay: %w", err)
+		}
+	}
+
 	id := body.ID
 	if id == "" {
 		id = mintID()
-	}
-	// The duplicate-id parity arm: the server's plain INSERT fails and the
-	// wire answers 500 (the route has no replay — the M15 tasks twin).
-	var exists int
-	err = tx.QueryRowContext(ctx, `SELECT 1 FROM links WHERE id = ?`, id).Scan(&exists)
-	switch {
-	case err == nil:
-		return LinkWriteResult{OK: false, Code: WriteInternalError}, nil
-	case err != sql.ErrNoRows:
-		return LinkWriteResult{}, fmt.Errorf("store: create link dup check: %w", err)
 	}
 
 	label := body.Label
@@ -110,7 +128,7 @@ func (s *Store) CreateLink(ctx context.Context, userID, projectID string, body L
 	// composer law — the server's own M21 seam).
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO links (id, project_id, label, url, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?)`,
+                 VALUES (?, ?, ?, ?, ?, ?)`,
 		id, projectID, label, body.URL, now, now); err != nil {
 		return LinkWriteResult{}, fmt.Errorf("store: create link: %w", err)
 	}
