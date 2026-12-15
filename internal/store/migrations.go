@@ -100,6 +100,9 @@ type migration struct {
 //	     Additive only: two fresh tables + one ALTER on the existing
 //	     screenshots table + two local idx_mirror_* project indexes; a
 //	     warm v11 mirror upgrades in place and keeps every row.
+//	     v13 — M22b: the media queue's LOGO kind (the CHECK-wider rebuild —
+//	     v7's columns verbatim, 'logo' appended to the kind list; the
+//	     project logo's offline PUT rides the queue, the banner class).
 var migrations = []migration{
 	{version: 1, sql: mirrorSchemaV1},
 	{version: 2, sql: localSchemaV2},
@@ -113,6 +116,7 @@ var migrations = []migration{
 	{version: 10, sql: reportsMirrorSchemaV10},
 	{version: 11, sql: canvasMirrorSchemaV11},
 	{version: 12, sql: detailMirrorSchemaV12},
+	{version: 13, sql: mediaQueueSchemaV13},
 }
 
 // migrationsTableDDL is the local bookkeeping table (see migrations above).

@@ -202,15 +202,22 @@ func (reg *Registry) lookupDetail(r *http.Request, path string) (http.Handler, b
 	if !reg.store.MirrorWarm(r.Context()) {
 		return nil, false // cold mirror — the live server is the only honest source
 	}
-	if r.Header.Get("HX-Request") != "" {
-		return nil, false // the fragment arms are the embed round's surfaces
-	}
 	rest, ok := strings.CutPrefix(path, "/api/projects/")
 	if !ok || rest == "" || strings.Contains(rest, "/") {
 		return nil, false // not the detail GET's exact shape
 	}
 	if r.Method == http.MethodGet {
 		id := rest
+		if r.Header.Get("HX-Request") != "" {
+			// M22b: the fragment arm — the page's own #project-body transport
+			// (the me-cache's lang renders it; the S10 law lifted with the embed).
+			if _, okc, errc := reg.store.GetChrome(r.Context(), "me"); errc != nil || !okc {
+				return nil, false // the fragment render needs the me cache's lang
+			}
+			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				reg.serveDetailFragment(w, r, id)
+			}), true
+		}
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			reg.serveDetailJSON(w, r, id)
 		}), true
@@ -223,9 +230,6 @@ func (reg *Registry) lookupDetail(r *http.Request, path string) (http.Handler, b
 func (reg *Registry) lookupLinks(r *http.Request, path string) (http.Handler, bool) {
 	if !reg.store.MirrorWarm(r.Context()) {
 		return nil, false
-	}
-	if r.Header.Get("HX-Request") != "" {
-		return nil, false // the fragment arms are the embed round's surfaces
 	}
 	if strings.HasPrefix(path, "/api/projects/") && strings.HasSuffix(path, "/links") {
 		pid := strings.TrimSuffix(strings.TrimPrefix(path, "/api/projects/"), "/links")
@@ -646,6 +650,43 @@ func loadDetailBacklog(ctx context.Context, db *sql.DB, projectID string, out *b
 
 // ---- the links reads ---------------------------------------------------------
 
+// linksListHTML is core/links.ts:21 linksHtml — the #links fragment (the
+// LIST's own empty state, the li.muted twin — NOT the detail page's own
+// div.empty-state).
+func linksListHTML(links []linkWire, lang string) string {
+	if len(links) == 0 {
+		return `<li class="muted">` + t(lang, "No links yet.", "هنوز پیوندی نیست.") + `</li>`
+	}
+	var b strings.Builder
+	for _, l := range links {
+		b.WriteString(`<li class="row spread">
+        <a href="` + esc(l.URL) + `" target="_blank" rel="noopener">` + esc(l.Label) + `</a>
+        <button class="ghost danger" hx-delete="/api/links/` + l.ID + `" hx-target="#links" hx-swap="innerHTML">` + icon("x") + `</button>
+      </li>`)
+	}
+	return b.String()
+}
+
+// queryLinksRows is the family's own read (ORDER BY created_at).
+func (reg *Registry) queryLinksRows(r *http.Request, projectID string) ([]linkWire, error) {
+	rows, err := reg.store.DB().QueryContext(r.Context(),
+		`SELECT id, project_id, label, url, created_at, updated_at
+		 FROM links WHERE project_id = ? ORDER BY created_at`, projectID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []linkWire{}
+	for rows.Next() {
+		var l linkWire
+		if err := rows.Scan(&l.ID, &l.ProjectID, &l.Label, &l.URL, &l.CreatedAt, &l.UpdatedAt); err != nil {
+			return nil, err
+		}
+		out = append(out, l)
+	}
+	return out, rows.Err()
+}
+
 // serveLinksListJSON is the links GET's JSON arm: the project's links,
 // ORDER BY created_at (the fragment arm is the embed round's surface).
 func (reg *Registry) serveLinksListJSON(w http.ResponseWriter, r *http.Request, projectID string) {
@@ -664,6 +705,15 @@ func (reg *Registry) serveLinksListJSON(w http.ResponseWriter, r *http.Request, 
 		return
 	} else if err != nil {
 		http.Error(w, "localapi: links list project", http.StatusInternalServerError)
+		return
+	}
+	if r.Header.Get("HX-Request") != "" {
+		links, qerr := reg.queryLinksRows(r, projectID)
+		if qerr != nil {
+			http.Error(w, "localapi: links list", http.StatusInternalServerError)
+			return
+		}
+		serveHTML(w, linksListHTML(links, reg.meLang(ctx)))
 		return
 	}
 	rows, err := db.QueryContext(ctx,
@@ -731,8 +781,17 @@ func (reg *Registry) serveLinkCreate(w http.ResponseWriter, r *http.Request, pro
 		serveWriteJSON(w, errResult(res.Code))
 		return
 	}
-	serveWriteJSON(w, writeResult{http.StatusCreated, `{"ok":true,"id":` + quoteJSON(res.ID) + `}`})
 	reg.notifyWrite()
+	if r.Header.Get("HX-Request") != "" {
+		links, qerr := reg.queryLinksRows(r, projectID)
+		if qerr != nil {
+			http.Error(w, "localapi: links re-read", http.StatusInternalServerError)
+			return
+		}
+		serveHTMLStatus(w, linksListHTML(links, reg.meLang(r.Context())), http.StatusCreated)
+		return
+	}
+	serveWriteJSON(w, writeResult{http.StatusCreated, `{"ok":true,"id":` + quoteJSON(res.ID) + `}`})
 }
 
 // serveLinkPatch is PATCH /api/links/:id (the JSON arm).
@@ -761,8 +820,13 @@ func (reg *Registry) serveLinkPatch(w http.ResponseWriter, r *http.Request, link
 		serveWriteJSON(w, errResult(res.Code))
 		return
 	}
-	serveWriteJSON(w, writeResult{http.StatusOK, `{"ok":true}`})
 	reg.notifyWrite()
+	if r.Header.Get("HX-Request") != "" {
+		lang := reg.meLang(r.Context())
+		serveHTML(w, toastHTML(t(lang, "Link updated", "پیوند به‌روزرسانی شد"), lang, "", "ok"))
+		return
+	}
+	serveWriteJSON(w, writeResult{http.StatusOK, `{"ok":true}`})
 }
 
 // serveLinkDelete is DELETE /api/links/:id (the JSON arm).
@@ -772,6 +836,11 @@ func (reg *Registry) serveLinkDelete(w http.ResponseWriter, r *http.Request, lin
 		notFound(w)
 		return
 	}
+	// The pre-read's own project (the fragment re-render needs it).
+	var pid string
+	_ = reg.store.DB().QueryRowContext(r.Context(),
+		`SELECT project_id FROM links WHERE id = ? AND project_id IN (SELECT id FROM projects WHERE user_id = ?)`,
+		linkID, user).Scan(&pid)
 	res, err := reg.store.DeleteLink(r.Context(), user, linkID, store.NowISO())
 	if err != nil {
 		http.Error(w, "localapi: delete link", http.StatusInternalServerError)
@@ -781,8 +850,21 @@ func (reg *Registry) serveLinkDelete(w http.ResponseWriter, r *http.Request, lin
 		serveWriteJSON(w, errResult(res.Code))
 		return
 	}
-	serveWriteJSON(w, writeResult{http.StatusOK, `{"ok":true}`})
 	reg.notifyWrite()
+	if r.Header.Get("HX-Request") != "" {
+		links := []linkWire{}
+		if pid != "" {
+			var qerr error
+			links, qerr = reg.queryLinksRows(r, pid)
+			if qerr != nil {
+				http.Error(w, "localapi: links re-read", http.StatusInternalServerError)
+				return
+			}
+		}
+		serveHTML(w, linksListHTML(links, reg.meLang(r.Context())))
+		return
+	}
+	serveWriteJSON(w, writeResult{http.StatusOK, `{"ok":true}`})
 }
 
 // parseLinkCreate ports createLinkSchema (validation/schemas.ts:114): id?

@@ -133,7 +133,7 @@ func (m *mediaFiles) mediaPath(rel string) (string, error) {
 // a wedge). idempotencyKey mints the screenshot's client id (the POST's
 // optional id — the S05 replay belt).
 func (s *Store) EnqueueMediaUpload(ctx context.Context, kind, targetID, body, dataBase64, thumbBase64 string, now string) (string, error) {
-	if kind != "screenshot" && kind != "banner" {
+	if kind != "screenshot" && kind != "banner" && kind != "logo" {
 		return "", fmt.Errorf("store: media queue kind %q unknown", kind)
 	}
 	if targetID == "" || !uuidOK(targetID) {
@@ -151,6 +151,15 @@ func (s *Store) EnqueueMediaUpload(ctx context.Context, kind, targetID, body, da
 	case "banner":
 		var err error
 		id, body, err = validateBannerUploadBody(body)
+		if err != nil {
+			return "", err
+		}
+	case "logo":
+		// M22b: the project logo's PUT (index.ts:1043) — the SAME grammar
+		// as the banner (dataBase64 1..3.5 MB + mimeType image/(png|jpeg|
+		// webp) + the sniff); no id field (the route answers {ok,path}).
+		var err error
+		_, body, err = validateBannerUploadBody(body)
 		if err != nil {
 			return "", err
 		}

@@ -857,8 +857,8 @@ func TestS14SyncScenarios(t *testing.T) {
 		}
 		t.Cleanup(func() { mirror.Close() })
 		var versions int
-		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`, []any{}, &versions); err != nil || versions != 12 {
-			t.Fatalf("the v4 file must land at v12 (v6 + the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 + the M17 canvas-mirror v11 + the M22 detail-mirror v12 — the recorded ladder-growth class): %d (err %v)", versions, err)
+		if err := mirror.RawQueryRow(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`, []any{}, &versions); err != nil || versions != 13 {
+			t.Fatalf("the v4 file must land at v13 (v6 + the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 + the M17 canvas-mirror v11 + the M22 detail-mirror v12 + the M22b media-queue logo-kind v13 — the recorded ladder-growth class): %d (err %v)", versions, err)
 		}
 
 		c, err := api.New(proxy.URL)

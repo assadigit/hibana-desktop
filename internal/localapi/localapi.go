@@ -183,6 +183,9 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	if h, ok := reg.lookupLinks(r, path); ok {
 		return h, true // M22: the links family's item routes + the project-scoped list read (the JSON arms; the fragment arms ride Lane C until the embed round)
 	}
+	if h, ok := reg.lookupDetailFamily(r, path); ok {
+		return h, true // M22b: the hurdles/backlog/note/logo families (the page's own htmx + JSON arms)
+	}
 	return reg.lookupRest(r, path)
 }
 

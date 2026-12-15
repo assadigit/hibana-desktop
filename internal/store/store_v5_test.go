@@ -138,8 +138,8 @@ func TestMirrorV5SchemaFromEmptyDB(t *testing.T) {
 		versions = append(versions, v)
 	}
 	rows.Close()
-	if fmt.Sprint(versions) != fmt.Sprint([]int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}) {
-		t.Fatalf("applied versions = %v, want [1 2 3 4 5 6 7 8 9 10 11 12] (v7 = the S25 media_queue table; v8 = the M5 projects_fts mirror; v9 = the M13 clients-mirror tables; v10 = the M16 reports-mirror tables; v11 = the M17 canvas-mirror table; v12 = the M22 detail-mirror tables — the recorded ladder-growth class)", versions)
+	if fmt.Sprint(versions) != fmt.Sprint([]int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13}) {
+		t.Fatalf("applied versions = %v, want [1 2 3 4 5 6 7 8 9 10 11 12 13] (v7 = the S25 media_queue table; v8 = the M5 projects_fts mirror; v9 = the M13 clients-mirror tables; v10 = the M16 reports-mirror tables; v11 = the M17 canvas-mirror table; v12 = the M22 detail-mirror tables; v13 = the M22b media-queue logo kind — the recorded ladder-growth class)", versions)
 	}
 }
 
@@ -230,8 +230,8 @@ func TestUpgradeV4SnapshotKeepsAllKanbanData(t *testing.T) {
 
 	// (a) The bookkeeping: exactly [1 2 3 4 5 6].
 	var n int
-	if err := s5.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 12 {
-		t.Fatalf("versions after upgrade = %d (err %v), want 12 (v6 + the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 + the M17 canvas-mirror v11 + the M22 detail-mirror v12)", n, err)
+	if err := s5.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 13 {
+		t.Fatalf("versions after upgrade = %d (err %v), want 13 (v6 + the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 + the M17 canvas-mirror v11 + the M22 detail-mirror v12 + the M22b media-queue logo kind v13)", n, err)
 	}
 
 	// (b) ALL Kanban data survived, row by row.
@@ -469,8 +469,8 @@ func TestUpgradeV5SnapshotKeepsAllData(t *testing.T) {
 
 	// (a) The bookkeeping: exactly [1 2 3 4 5 6].
 	var n int
-	if err := s6.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 12 {
-		t.Fatalf("versions after upgrade = %d (err %v), want 12 (the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 + the M17 canvas-mirror v11 + the M22 detail-mirror v12 ride the reopen)", n, err)
+	if err := s6.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 13 {
+		t.Fatalf("versions after upgrade = %d (err %v), want 13 (the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 + the M17 canvas-mirror v11 + the M22 detail-mirror v12 + the M22b media-queue logo kind v13 ride the reopen)", n, err)
 	}
 
 	// (b) Every v5 row survived.
