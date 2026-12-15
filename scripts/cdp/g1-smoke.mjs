@@ -434,9 +434,14 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
         hop2: rail2.type === 'opaqueredirect' || rail2.status === 302, tokenKnown: !!tok });
     } catch (e) { await post({ phase: 'railHops', err: String(e) }); }
 
-    location.assign('/project.html?id=g1');
-  } else if (path === '/project.html') {
-    location.assign('/settings.html');
+    // M22b (the mirror-v12 round's page half): the /project.html?id=g1 hop
+    // LEFT the gateway chain — the project detail page left the gateway class
+    // for the island lanes (the loopback answers the island handoff →
+    // wails.localhost, where the fixture's driver never loads — the chain
+    // died there on the first M22b CI ride); the settings page (the heaviest
+    // still-gateway surface) carries the QUERY-PRESERVATION hop now
+    // (id=g1 rides the assign — the query's chain survival stays proven).
+    location.assign('/settings.html?id=g1');
   } else if (path === '/settings.html') {
     // S09-7: the Desktop settings card + the injected surfaces on the
     // REAL stamped settings page.
@@ -669,8 +674,7 @@ function startUpstream(port) {
 
     const pages = {
       '/notifications.html': 'g1-notifications-marker', // M11: the chain's first page (the dashboard left the gateway class for the island lanes)
-      '/project.html': 'g1-project-marker',
-      '/settings.html': 'g1-settings-marker',
+      '/settings.html': 'g1-settings-marker', // M22b: carries the query hop too (the project detail page left the gateway class for the island lanes — probe-projectdetail owns its story)
       '/signup.html': 'g1-signup-marker', // M18: the gallery page left the gateway class for the island lanes (the media library doc's own embed); the signup page (the auth row 3's own surface) carries the chain's terminal landing
     };
     if (req.method === 'GET' && pages[p]) {
@@ -810,16 +814,16 @@ try {
   // ---- scenario 1: the gateway pages (through the real HTTP server) -------
   for (const [route, marker] of [
     ['/notifications.html', 'g1-notifications-marker'],
-    ['/project.html', 'g1-project-marker'],
-    ['/settings.html', 'g1-settings-marker'],
+    ['/settings.html', 'g1-settings-marker'], // M22b: the /project.html row left the gateway walk (an island lane now — probe-projectdetail.mjs owns the page's whole story); the settings page (the heaviest still-gateway surface) carries the walk + the query hop
     ['/signup.html', 'g1-signup-marker'], // M18: the gallery row left the gateway walk (an island lane now — probe-gallery.mjs owns the page's whole story); the signup page (the auth row 3's own surface) carries the walk
   ]) {
     const hit = pageReports.find((r) => r.path === route && r.marker === marker);
     check(`page ${route} loaded through Lane D`, !!hit, hit ? `url=${hit.url}` : 'no page report');
   }
-  // The project detail page must carry the id=g1 query it was assigned with.
-  const proj = pageReports.find((r) => r.path === '/project.html');
-  check('project detail carried its query', !!proj && proj.url.includes('id=g1'), proj?.url || '');
+  // The settings page must carry the id=g1 query it was assigned with (the
+  // M22b move: the query-preservation teeth — the chain's one query hop).
+  const proj = pageReports.find((r) => r.path === '/settings.html');
+  check('the query hop carried its query (settings?id=g1)', !!proj && proj.url.includes('id=g1'), proj?.url || '');
 
   // ---- scenario 2: the login round-trip -----------------------------------
   const login = phase('login')[0];
