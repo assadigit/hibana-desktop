@@ -2135,3 +2135,47 @@ half [v0.1.97]; the strict PARITY counts OFFLINE 163 · ONLINE 54, every
 remaining online row offline-by-design with its recorded rule-out.
 
 Credentials used, not stored.
+
+## Session M23 — the create-dedupe round, web half: the 409-on-client-id contract reaches the detail family (2026-12-15)
+
+The owner's four-part order at the standing-state prompt (A the dedupe →
+B the canvasPromos fix → C the settings family → D the notifications
+page, one by one, split across sessions). Part A ran web-first under the
+shared-feature law; this repo carried the ritual docs + the records; the
+desktop consumption half is M24 behind a start prompt.
+
+1. THE RITUAL (this repo, commit c45d8f3): the audit
+   (docs/audits/2026-12-15-create-dedupe-audit.md — the three creates at
+   the pin 9b12b7e0: the hurdles create's schema-legal-but-route-IGNORED
+   id, the backlog-doc create's id-less grammar, the UNGUARDED links
+   create whose replay answered 500 on the PK [the stuck-badge form];
+   the S05 guard already exists; the desktop's drained hurdles payload
+   already carries the client id — the backlog-doc payload does not)
+   + the spec (docs/specs/create-dedupe-409.md) + the decisions
+   (D-161 the links guard joins the round; D-162 the id-bearing hurdles
+   create is single-line).
+2. THE SOURCE HALF (hibana-source 9fae0e31 = v0.4.1.76): the three
+   routes' arms through the idempotencyVerdict service at project scope
+   — mine → 200 same-body + duplicate:true (never a second row, no
+   phantom re-stamp) · foreign → 409 id_conflict · absent →
+   byte-identical, the client id canonical. The hurdles replay arm rides
+   the module-level hurdleReplayArm helper (the devTaskReplay
+   fn-shape-bar shape). Zero public bytes.
+3. THE PROOF + THE RIDE: the M23 battery (6 tests both adapters, green
+   ×2) + verify 142 files / 1499 tests + every gate green; CI
+   49465917788 + CD 49467389934 + the release lane 49465917809 ALL
+   GREEN → v0.4.1.76 published 2026-12-15T04:48:32Z. Live probes: both
+   workers health {ok, schema 78}; the three routes route-live on both
+   workers (unauth + Origin → 401; without Origin → 403 the T6 gate); the
+   login 401 — the recorded rotation class, ONE attempt.
+4. THE DESKTOP TREE: zero product bytes (docs only; the pin 9b12b7e0 +
+   SYNC_REF unmoved until M24's own ritual). The standing teeth at this
+   head: gofmt = the 34 legacy files exactly · vet linux + windows PASS
+   · go test -race ./... EXIT=0 (16 packages, 0 '--- SKIP:' lines) · the
+   island gate --check OK (119 files @ 9b12b7e0) · the secrets scan
+   zero hits.
+5. THE RECORDS: RECON §56 (incl. §56.3 the M24 consumption map) +
+   SYNC's M23 note + the PROGRESS M23 header/row + the M24
+   NEXT-SESSION-PROMPT.
+
+Credentials used, not stored.
