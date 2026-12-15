@@ -26,8 +26,8 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: 77dc7084        # the island pin (must match scripts/sync-island.mjs) — the M24 create-dedupe consumption re-pin (web v0.4.1.77: the S05 §8.2.2 idempotent-create contract on the wire for the detail family's three creates [v0.4.1.76, the M23 web half — hurdles' carried id + the backlog-doc optional id + the links guard D-161] + the canvasPromos [object Object] fragment fix [v0.4.1.77, part B riding the same re-pin per the owner's call]; SRC-ONLY: zero public bytes, the island byte-delta = the sealed-pin metadata alone, the S288 belt class)
-  WEB_VERSION: "0.4.1.77"   # the pin's package version (Release notes carry BOTH)
+  WEB_REF: 7f6e8fe3        # the island pin (must match scripts/sync-island.mjs) — the M25b D-06 settings-family re-pin (web v0.4.1.78 — the two AP-32 trash-sweep stamps at settings.ts:291/:316, the S05 seam class: the trash purge/empty arms' quick_notes null-out sweeps gain updated_at = ?, so a swept note's attach dies in every desktop's mirror through the strict-since delta re-serve; SRC-ONLY: zero public bytes across 77dc7084→7f6e8fe3, the island byte-delta = the sealed-pin metadata alone, the S288 belt class)
+  WEB_VERSION: "0.4.1.78"   # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
   # first time; the two pins have coincided since. M12 was the first move since
@@ -44,11 +44,16 @@ env:
   # The pre-M24 desktop consumed none of it as a contract change (the
   # 2xx-same-id no-ops RetargetClientBorn by design; the 409 arm already
   # dropped + surfaced — the S04-era shape); the backlog-doc payload id seam
-  # + the localapi guard arms are M24's own consumption half.
+  # + the localapi guard arms are M24's own consumption half. M25b is the
+  # SIXTH: the trash purge/empty arms now STAMP the swept quick_notes rows
+  # (v0.4.1.78 — the two AP-32 seams, the S05 class), so the desktop's local
+  # AP-32 sweep + stamps mirror the wire's own transaction shape at this pin
+  # — the M25b battery's trash arms prove the seam end to end (the swept
+  # note's updated_at moves past a pre-pull watermark on the real wire).
   # The sync lanes keep their own SYNC_REF name + ritual so a future island
   # re-pin that outpaces the sync contract's verified generation stays a
   # DELIBERATE move, never a silent drift.
-  SYNC_REF: 77dc7084
+  SYNC_REF: 7f6e8fe3
 
 jobs:
   build:

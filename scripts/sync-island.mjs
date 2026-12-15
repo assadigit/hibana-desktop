@@ -427,8 +427,24 @@ import { fileURLToPath } from 'node:url'
 // THIS round: the backlog-doc payload id [the one seam] + the localapi
 // guard arms for byte-parity + the canvasPromosBlock Go mirror + the
 // differential/prove arms (the M13/M16/M22 shape).
-const PIN_REF = '77dc7084'
-const PIN_PACKAGE_VERSION = '0.4.1.77'
+// M25b (the D-06 settings family, the owner's four-part order part C's first
+// build slice): the pin moved to 7f6e8fe3 (web v0.4.1.78) — the two AP-32
+// trash-sweep stamps (settings.ts:291/:316, the S05 seam class: the purge +
+// empty arms' quick_notes null-out sweeps gain updated_at = ?, so a swept
+// note's attach dies in every desktop's mirror through the strict-since
+// delta re-serve). Another SRC-ONLY round — the S288 belt class: ZERO
+// public JS/CSS/HTML bytes changed across 77dc7084→7f6e8fe3 (the diff is
+// src/routes/settings.ts + src/tests + package.json's version line), so
+// every island product file stays byte-identical; the island byte-delta is
+// the sealed-pin metadata ALONE (web-ref.json + desktop-settings.js's
+// version line). The pin moves so the CI lanes boot the source AT THE PIN
+// (the genuinely-changed wire generation: the trash purge/empty arms now
+// STAMP the swept notes' updated_at). The desktop consumes the round in
+// THIS session: the 4th chrome entry + the composing trash arm with the
+// age-out view filter + the queued PATCH/purge/empty/avatar arms + the
+// M25b differential battery + the F-7 lane line (the M13/M16/M22 shape).
+const PIN_REF = '7f6e8fe3'
+const PIN_PACKAGE_VERSION = '0.4.1.78'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
