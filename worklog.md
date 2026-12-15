@@ -2179,3 +2179,83 @@ desktop consumption half is M24 behind a start prompt.
    NEXT-SESSION-PROMPT.
 
 Credentials used, not stored.
+
+## Session M24 — the create-dedupe round, desktop half + the B mirror: the contract consumed end to end, v0.1.98 released (2026-12-15)
+
+The owner's four-part order, part A's consumption half + part B riding
+the same re-pin (the owner's own call at the M24 open — decision D-163:
+one re-pin carries both). The round ran across two context breaks; every
+half's work committed at its own C1.
+
+1. THE B WEB HALF (hibana-source 77dc7084 = v0.4.1.77): the detail
+   fragment's canvasPromos backlinks block — the M22b battery's own
+   [object Object] find — fixed at the web's root (the htmlx SafeHtml
+   OBJECT interpolated into a plain template literal; the block now
+   renders the real rows: the raw pencil icon + the esc()ed 60-UTF-16-
+   unit slice + the rows joined). The B battery (6 tests both adapters,
+   green ×2) + verify 143 files / 1505 tests + every gate green; CI
+   49554451230 + CD 49556675263 + the release lane 49554451275 green;
+   v0.4.1.77 published 13:45:25Z; both workers health {ok, schema 78}.
+2. THE RE-PIN (31ca9e9): the twins moved together — PIN_REF
+   9b12b7e0→77dc7084 + PIN_PACKAGE_VERSION 0.4.1.75→0.4.1.77 + the
+   desktop.yml WEB_REF/WEB_VERSION/SYNC_REF twins. The island gate 119
+   files @ 77dc7084; the byte-delta = the sealed-pin metadata alone.
+3. THE CONSUMPTION (8472560): the ONE seam (CreateBacklogDoc's queued
+   payload gains the id key — the client id canonical, the absent path
+   keeps mintID) + the three localapi guard arms for byte-parity with
+   the v0.4.1.76 wire (hurdles: D-162's single-line grammar + the S05
+   replay guard — the htmx list fragment at 200 / {ok,id,ids,duplicate:
+   true} JSON, foreign → 409; backlog-doc the same guard; links: the
+   pre-M24 500-parity arm REPLACED by the guard — D-161's stuck-badge
+   close; the replay arms queue NOTHING) + the B mirror
+   (canvasPromosBlock byte-exact) + the M24 battery (FIVE arms, the
+   drain-replay arm closing the transport-unknown window) + the M22b
+   amendments (the client-id-keeps asserts — the decision-143 class)
+   + the lane line (F-7: the M24 + M22b batteries join the
+   sync-scenarios -run list in the same commit, repairing the M22b
+   round's own F-7 debt — D-164).
+4. THE ROUND'S OWN FIND + THE REPAIR (f7415b8, this continuation half):
+   the consumption commit's lane-name edit carried three colon-space
+   pairs inside desktop.yml's unquoted plain-scalar name line — YAML
+   reads ': ' in a plain scalar as a mapping key, so the push's run
+   49557911509 died with ZERO jobs (the tell: the run's name shows the
+   file path). The repair re-words the three pairs to the file's
+   em-dash idiom — zero semantics change, the -run list byte-identical.
+   THE HONEST RE-PROOF (CI had never run at the broken head): the
+   §16A-A health check green (go1.27.5 build std + the five-package
+   sample; bun 1.3.14; playwright 1.64.0 + chromium 1248
+   launch-verified) · the island gate --check OK · gofmt = the 34
+   legacy files exactly · vet linux + windows PASS · go test -race
+   ./... EXIT=0 (16 packages, 0 SKIP) · THE BATTERIES ×2 CONSECUTIVE
+   with the gate env against the REAL localnode at the pin (M24
+   2.59s/2.60s · M22b 4.75s/5.39s · M22 2.27s/2.54s). Decision D-165
+   records the parse-check law: a workflow name-line edit is YAML, not
+   prose — parse-check before every push.
+5. THE RELEASE GATE (v0.1.98, the merge law): CI green at the pushed
+   head (49562108944 — all five lanes, the lane log carrying all three
+   batteries' PASS lines, 170 PASS / 0 SKIP) → the --no-ff merge
+   f1d06d4 to main (BOTH versions in the message) → the autorelease
+   fired (the lockstep bump 9584e486 + the annotated tag
+   v0.1.98-desktop) → THE TAG LANE GREEN (all six jobs, run
+   49564198008 — the batteries rode the RELEASED tree: M24 2.06s ·
+   M22b 3.94s · M22 2.23s; the same five green again at the merge
+   49564161763 and the bump 49564197027) → THE RELEASE PUBLISHED
+   2026-12-15T14:38:48Z: the installer 12,121,048 B [sha256 36dcecfb…]
+   + the portable zip 10,528,413 B [sha256 c7dc439d…] + checksums.txt
+   266 B [sha256 ab575111…] — every asset downloaded, every digest
+   re-checked against the release API's own: MATCH (the hibana.exe
+   inside the zip matches its line too); the name carries the island
+   pin; /releases/latest answers v0.1.98-desktop.
+
+The records tails: RECON §56.4 + SYNC's M24 note + the PROGRESS M24
+header/row/decisions D-163/164/165 + this worklog + the M25
+NEXT-SESSION-PROMPT (the D-06 settings family ritual — the owner's
+order part C). The source records tails: the §1 chain head (B) +
+worklog B, pushed as c5e49c74.
+
+THE OWNER'S FOUR-PART ORDER after this round: A CLOSED (M23 + M24) ·
+B CLOSED (v0.4.1.77 + the mirror) · C next (the D-06 settings family —
+the multi-session mirror race, M25's ritual) · D after (decision 133's
+notifications page).
+
+Credentials used, not stored.
