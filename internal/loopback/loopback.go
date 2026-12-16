@@ -116,6 +116,14 @@ var islandDocPaths = map[string]bool{
 	"/project.html":    true, // (the mirror-v12 round's page half)
 	"/settings":        true, // the M25c settings lane + its raw twin
 	"/settings.html":   true, // (the D-06 settings family's page half)
+
+	// M25d (decision 133's page — the owner's four-part order part D): the
+	// blank line above is the gofmt alignment-group break — the longer
+	// /notifications.html key must not realign the whole map (the diff-bomb
+	// class the recorded lesson warns about; the group break keeps the
+	// realignment local to the two new entries).
+	"/notifications":      true, // the M25d notifications lane + its raw
+	"/notifications.html": true, // twin (the LAST section-A gateway page)
 }
 
 // Server is the F1 loopback server.
