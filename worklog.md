@@ -2330,3 +2330,66 @@ M25c (the island embed + the probes + the PARITY flips + the v0.1.99
 release). After C closes: D — decision 133's notifications page.
 
 Credentials used, not stored.
+
+
+## Session M25c — the D-06 settings family, part 3: the push queue shipped + the page embed + the PARITY flips + the v0.1.99 release (2026-12-16)
+
+The closing slice of the owner's four-part order part C (the D-166 two-session
+shape's second half), executed at the pin 7f6e8fe3/v0.4.1.78:
+
+- **THE PUSH QUEUE SHIPPED** — the third token (the fine-grained PAT with
+  Contents:write; the dry-run proof law held before the real pushes), the
+  queue empty on both repos, CI green ×2, the lane log's
+  TestM25bDifferentialSettings FIRST ride green (0 SKIP), both workers
+  {ok, schema 78} re-probed. The first ride's own catch: the S14 scenario13
+  ladder count (migration 14's missed same-commit amendment) — fixed at the
+  root (6f531d2), the M22b both-halves law restored.
+- **THE ISLAND EMBED** (b21abd6) — settings.html through the pipeline: htmx +
+  ALPINE KEPT (the page's own x-data contract), the controller pair in the
+  wire's P0 order, the D-08 hiding style insert, the gate-anchor find (the
+  web's own comment-swallowed loader, mirrored verbatim) + the mcp.css
+  cascade audit. 123 files @ the pin; the island gate ×2.
+- **THE LANE A LANE + THE CHIPS FRAGMENT ARM** (f5b9352) — the
+  SettingsMiddleware trio; the S16 round's own NOT-owned gap closes (the
+  chips arm byte-exact EN/FA + the delete re-render + the S43 Vary law +
+  the D-169 pin); the M25c chips battery ×4 green ×2 + the F-7 lane line;
+  the 143 amendments (the S09 settings-card test retires; the hosts move).
+- **THE PROBE** (659233e) — probe-settingspage.mjs GREEN ×2 (18 checks) +
+  its CI lane line; the two-round law + the S75 empty-array truthiness +
+  the stale-preview S75/S171 class + the media-dir wiring, each found +
+  recorded.
+- **THE S10 CI CATCH** (bd6e5d1) — the island-handoff 302 caught the parked
+  stages the local run could not; the stageSettings retirement + three host
+  moves; TestS10OnlineProbes 44/44 ×2.
+- **THE PARITY FLIPS** (a0b5a65) — the NINE endpoint rows + page row 24;
+  OFFLINE 163 → 172 · ONLINE 54 → 45 re-tallied by script (45 =
+  10+3+29+1+1+1 confirmed); the ruled-out register's named partial close
+  (the 29 server-only rows keep their re-verified rule-outs).
+- **THE RELEASE v0.1.99 CUT + PUBLISHED** through the merge law at the
+  fully-green checklist: CI green ×2 at the pushed head bd6e5d1 (run
+  49708381708 — all five lanes, the batteries + the probes in the lane
+  logs, 0 SKIP) → the --no-ff merge 6b6713b to main (BOTH versions in the
+  message: Hibana 0.1.99 [island @ 7f6e8fe3 / web v0.4.1.78]; the merge's
+  own lane 49711484929 + the bump's own lane 49712063838 green again) →
+  THE AUTORELEASE'S OWN FIND + REPAIR (the first firing run 49711484848
+  died at checkout — the sealed RELEASE_PAT, the classic PAT that cut
+  v0.1.98, expired; the fresh fine-grained PAT re-sealed into the secret
+  through the Actions secrets API [PUT 204] + the run re-dispatched →
+  SUCCESS — the automation repaired for every future release) → the
+  lockstep bump b68c759 + the annotated tag v0.1.99-desktop → THE TAG LANE
+  GREEN all six jobs (run 49712063853; the released tree's own lane log
+  carries PASS: TestM25bDifferentialSettings + TestM25cDifferentialChips,
+  0 SKIP) → published 2026-12-16T03:47:54Z: the installer 12,203,354 B
+  [sha256 5839e694…] + the portable zip 10,606,978 B [sha256 5ccd9247…] +
+  checksums.txt 266 B [sha256 7e475a0b…] — EVERY asset downloaded + every
+  digest re-checked against the release API's own: MATCH (the hibana.exe
+  inside the zip [26,344,448 B] matches its line too); /releases/latest
+  answers v0.1.99-desktop; both workers re-probed {ok, schema 78}
+  (2026-12-16T03:53Z, prod + dev).
+
+The standing teeth green at every step (gofmt = the 34 exactly · vet
+linux + windows · race EXIT=0, 0 SKIP · the island gate ×2 · the D-165
+parse-check · the secrets scan zero hits). Next: the owner's order part D —
+decision 133's notifications page.
+
+Credentials used, not stored.
