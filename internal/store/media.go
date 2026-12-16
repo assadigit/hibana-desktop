@@ -133,7 +133,7 @@ func (m *mediaFiles) mediaPath(rel string) (string, error) {
 // a wedge). idempotencyKey mints the screenshot's client id (the POST's
 // optional id — the S05 replay belt).
 func (s *Store) EnqueueMediaUpload(ctx context.Context, kind, targetID, body, dataBase64, thumbBase64 string, now string) (string, error) {
-	if kind != "screenshot" && kind != "banner" && kind != "logo" {
+	if kind != "screenshot" && kind != "banner" && kind != "logo" && kind != "avatar" {
 		return "", fmt.Errorf("store: media queue kind %q unknown", kind)
 	}
 	if targetID == "" || !uuidOK(targetID) {
@@ -158,6 +158,19 @@ func (s *Store) EnqueueMediaUpload(ctx context.Context, kind, targetID, body, da
 		// M22b: the project logo's PUT (index.ts:1043) — the SAME grammar
 		// as the banner (dataBase64 1..3.5 MB + mimeType image/(png|jpeg|
 		// webp) + the sniff); no id field (the route answers {ok,path}).
+		var err error
+		_, body, err = validateBannerUploadBody(body)
+		if err != nil {
+			return "", err
+		}
+	case "avatar":
+		// M25b (the D-06 avatar trio): the profile PUT (settings.ts:211 +
+		// avatarUploadSchema) — the SAME grammar as the banner/logo pair
+		// (dataBase64 1..3.5 MB + mimeType image/(png|jpeg|webp) + the
+		// SEC-9 sniff); the target is the mirror's USER id (a uuid — the
+		// row's own constraint holds); the route answers {ok,path} and the
+		// local arm answers the queued {"ok":true} shape (the GITHUB-ONLY
+		// class — the M22b logo arm's own law).
 		var err error
 		_, body, err = validateBannerUploadBody(body)
 		if err != nil {

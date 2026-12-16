@@ -457,6 +457,21 @@ func main() {
                 func(lang string) error { return mirror.SetMeta(context.Background(), ui.LangPendingMetaKey, lang) },
                 func() error { return mirror.DeleteMeta(context.Background(), ui.LangPendingMetaKey) },
         )
+        // M25b (the D-06 settings family) - THE LANGUAGE SEAT'S UI HALF: the
+        // embedded settings page's PATCH /api/settings language flip routes
+        // through the SAME seat the sheet owns (the spec's seat-harmony law):
+        // the store wrote the ui.language_pending row (the seat the flush's
+        // 2xx owns the clear of), and this hook carries the in-memory override
+        // + the live-surface event the store cannot reach - bridge.SetLangSeed
+        // + the hibana:lang relay (the sheet's own local-first arm's payload),
+        // so the sheet's segmented control, the tray and the page never
+        // disagree.
+        localAPI.SetLangApply(func(lang string) {
+                bridge.SetLangSeed(ui.NormalizeLanguage(lang))
+                if c, ok := appCtxVal.Load().(context.Context); ok {
+                        wailsruntime.EventsEmit(c, "hibana:lang", map[string]any{"lang": lang, "pending": true})
+                }
+        })
         // THE MANUAL SYNC ROUND (S217 — v0.1.6): the toolbar's physical Sync
         // button → ui.SyncNow → engine.SyncRound, every transition relayed to
         // the modal live (js/desktop-sync.js paints the step rows). A session
