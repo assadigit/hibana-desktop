@@ -5246,3 +5246,155 @@ this addendum wait on the fix; nothing else moved.
 age-out doctrine arm + migration 14) + the PROGRESS M25b header + row + the M25c NEXT-SESSION-PROMPT. PARITY
 untouched (the flips are M25c's own — page row 24 + the nine endpoint rows; the M25b data half moves the rows'
 underpinnings, the register's flip + the script re-tally ride M25c).
+
+---
+
+## §59. The M25c round facts (the D-06 settings family, part 3 — the push queue shipped + the page embed + the flips + the v0.1.99 release)
+
+**THE PUSH QUEUE SHIPPED (the third token — the §58 addendum's one-step fix worked):** the owner's fresh
+fine-grained PAT (Contents: Read and write) answered the sharpened law's own test first — `git push --dry-run`
+clean on BOTH repos (the real proof, never a bare 200 from /user) — then the real pushes: source main 6fede563
+(the docs worklog) + desktop full-port 986c2ad → 6f64e04 (the re-pin + the consumption + the records tail + the
+push-block addendum). THE C1/C2 EXIT CHECKS: the desktop's first CI ride caught ONE failure — the S14
+scenario13 ladder count (below) — and after the fix run 49696749255 went GREEN all five lanes with the M25b
+battery's FIRST ride in the lane log (`--- PASS: TestM25bDifferentialSettings`, all 5 arms, **0 '--- SKIP:'
+lines**, decision 108) + `--- PASS: TestM25cDifferentialChips` riding beside it; re-probed ×2. The source's
+docs-only push correctly triggered no CI (the workflow's own `paths-ignore: '**.md'`) — the pin's code runs
+(CI 49609341626 + the release lane 49609341538) green, re-probed ×2. BOTH WORKERS re-probed at the head:
+hibana.ir prod + hibana.aliassadi.workers.dev dev answer {ok:true, schema_version:"78"} (2026-12-16T02:08Z).
+
+**THE S14 LADDER-COUNT CI CATCH (the first ride's own find, fixed at the root):** desktop CI run 49694420278
+failed TestS14SyncScenarios/scenario13_v4_snapshot_older_server_fallback — "the v4 file must land at v13 …: 14".
+Migration 14 (the M25b data half's media-queue avatar kind) amended store_v5's three ladder counts in its own
+commit but MISSED the S14 scenario's count (the M22b precedent amended BOTH halves together — "the amended
+ladder counts (store_v5 + the S14 scenario)" was that round's own law). WHY every local tooth passed while CI
+failed: scenario13 rides the HIBANA_S13_SCENARIOS opt-in gate — the standing `go test -race ./...` SKIPs it by
+design, so the stale count could only surface where the lane actually runs. THE FIX (6f531d2): the count
+13 → 14 + the message gains the M25b media-queue avatar kind entry, byte-parity with store_v5's own amended
+messages; green ×2 locally + green in the lane (0.10s). The standing teeth re-run at the fix; the secrets scan
+zero hits.
+
+**THE PAGE EMBED (b21abd6):** settings.html through the pipeline at the SAME pin 7f6e8fe3 — the S19 sadhana
+shape (the 19 individual shared-sheet links → the ONE board-bundle insert) + the M22b script law, with the
+page's own needs class KEPT: htmx (the S24 class — #taglist's hx-get + the chips' hx-delete + the create
+form's hx-post) + **ALPINE KEPT** (the page's OWN x-data contract — the eight Settings components; the spec's
+law, never rewritten) + the controller pair in the wire's own P0 order (settings-page.js v21 BEFORE alpine) +
+jalaali + the restored chrome chain + the body-tail image-resize.js (the avatar's client-side square-crop).
+STRIPPED: idiomorph (zero hx-morph verified at the pin) + boot.js + hib-init.js + mobile-nav.js +
+install-prompt.js. THE GATE-ANCHOR FIND (a web bug mirrored verbatim): the pin's own bytes carry the skip-link
++ the page-loader div INSIDE the P0 comment block (settings.html:34-44 — the comment swallowed them; the
+loader never renders on the live web page either), so the project page's loader anchor is DEAD and `<body>`
+appears twice in the text — the gate anchors on the page's main mount instead. THE CASCADE AUDIT (the S22
+class): mcp.css rides VERBATIM at its original position — 100% .mcp-* namespaced (one [dir=rtl] .mcp-switch
+override, still mcp-scoped; logical properties throughout per its own header comment), no shared sheet carries
+.mcp-* rules, the web order's only follower (rtl.css) has zero .mcp-* rules — order-independent,
+collision-free. THE D-08 HIDING STYLE rides the island doc (the desktop-owned insert carrying the gateway's
+own three selectors — #owner-tools + #settings-clipper + [data-admin-link]; the EXCLUDED rows stay excluded on
+the embedded page). THE MANIFEST: +js/settings-page.js +js/mcp-settings.js +css/mcp.css — 123 files @ the pin;
+the island gate --check OK ×2.
+
+**THE LANE A LANE + THE CHIPS FRAGMENT ARM (f5b9352):** SettingsMiddleware (the ProjectDetailMiddleware class)
++ laneA.go's dispatch (the web's /settings.html + the desktop's /settings twin — the M6 pattern) +
+loopback.go's islandDocPaths pair. THE CHIPS ARM closes the S16 round's own recorded NOT-owned gap
+(labels.go's header named it): serveTagsList's HX branch (tags.ts:90-98 — the chips row byte-exact, the S43
+Vary: HX-Request law on the ONE url) + serveTagDelete's HX re-render (tags.ts:231-240) + chipsHTML
+(tags.ts:79's port — the used tag's hx-confirm with the count baked in, Latin digits in BOTH locales exactly as
+the wire's own template interpolates them) + the lookupWrites HX gate's tags-family exception (every other
+route still declines to Lane C — the flipped pin's own test keeps the devtasks teeth). THE M25c CHIPS BATTERY
+(TestM25cDifferentialChips, 4 arms, green ×2): chips_parity_en + chips_parity_fa (byte-exact) +
+chips_delete_re_render (byte-exact + the drain's 404 residue verdict) + create_form_pins_the_201_json_swap
+(D-169 pinned: the HX POST answers the wire's own {ok,id} JSON, never a fragment) + the F-7 lane line in the
+SAME commit.
+
+**THE 143 AMENDMENTS (the lane flip's own class — one recorded reason each):** router_test's walk + redirect
+target → /reset.html · loopback_test's login-redirect + cookie-arm + five-pages + asset-chain-handoff +
+401-gate hosts → /reset.html · s09_test's gated-401 host → /reset.html · **THE S09 SETTINGS-CARD TEST
+RETIRES** (its subject — the gateway settings page's injected Desktop signpost — died with the lane; the
+fail-open branch + its unit proof stay at gateway/pages.go + pages_test 4b, the M25c note on the stampHTML
+comment) · kanban_write_test's HX pin flips · probe-online's hosts → /notifications.html · g1-smoke's chain
+restructure (the query-preservation hop rides /signup.html?id=g1; the settings phase's injected-surfaces post
+rides the signup branch as gatewayInject).
+
+**THE PROBE (659233e): probe-settingspage.mjs — GREEN ×2 (18 checks)** — the m22b template; the probe seeds
+its own world through the page's own surfaces (the local-first law). THE ROUND'S OWN FINDS, honestly recorded:
+(1) **THE TWO-ROUND LAW** — round.go's choreography refreshes the chrome QUARTET at the round's HEAD, BEFORE
+the drain, so the FIRST round after a write captures the pre-drain overview and only the SECOND round's
+refresh carries the write's server-side truth (exactly the production loop's repeated-rounds shape; the probe
+waits for the refreshed cache before the reload). (2) **THE S75 EMPTY-ARRAY TRUTHINESS** — the panel reads
+ov?.trash?.items first; an EMPTY ARRAY IS TRUTHY, so the direct-GET fallback never fires when the cache
+answers (the wire's own behavior). (3) **THE STALE PREVIEW (S75/S171)** — the page's upload() re-reads the
+module-cached overview, so the settings preview keeps the boot-time me after an upload; the honest proof rides
+the COMPOSED surfaces (a fresh /api/auth/me answers the desktop-pending-avatar marker + the file GET serves
+the queued bytes — 728 — never a fake repaint). (4) **THE MEDIA-DIR WIRING** — m22bBootWorld gains
+mirror.SetMediaDir (the S25 lane's own law; without it the avatar PUT answers its honest 503 — the queue
+refuses loudly). The FA pass (dir=rtl + تنظیمات) + zero page errors; the harness's HIBANA_M25C_PROBE gate +
+the probe lane line in the SAME commit.
+
+**THE S10 CI CATCH (bd6e5d1):** the f5b9352 intermediate head's probe lane caught what the local run could
+not — probe-online's remaining stages still parked on /settings.html (the island-handoff 302 → wails.localhost
+serves nowhere in the S10 harness — the CONNECTION_REFUSED class; the M22b "the lanes close the loopback gap"
+lesson re-learned at the lane granularity): the stageSettings stage RETIRES (the page's whole story rides
+probe-settingspage; the Save-as composition proof stands as the gateway record of a page-independent
+capability) + the stageSecurity/stageOffline/stageDeadSession hosts → /notifications.html + the offline-walk's
+settings row retires. TestS10OnlineProbes ALL GREEN 44/44 ×2 locally.
+
+**THE PARITY FLIPS (a0b5a65):** the hand-maintained register (the M22b row-8 class — the generator's
+older-era rules stay stale by design; a full re-run would corrupt 32 hand-maintained rows, proven honestly
+before the revert): the NINE endpoint rows flip ONLINE→OFFLINE (each row's cells carry the M25b/M25c record)
++ the section-A PAGE ROW 24 flips + THE COUNTS re-tallied by script over the table: **OFFLINE 163 → 172 ·
+ONLINE 54 → 45** (170 plain + the 2 cache-lane rows count OFFLINE per the M10 strict-walk rule; 44 plain +
+decision 107's row counts ONLINE) — the arithmetic the M25 ritual's spec derived (45 = 10+3+29+1+1+1)
+CONFIRMED by script. THE RULED-OUT REGISTER UPDATE (the decision-66 refresh class, a NAMED PARTIAL CLOSE):
+the D-06 family's nine rows LEAVE the register; the 29 server-only rows KEEP their recorded rule-outs with
+re-verified reasons (the 22 MCP rows + the Telegram link trio + the Obsidian import + the three file exports).
+The generator seed mirrors the flipped state (row 24 + the nine ordered rules ahead of the generic settings
+rule).
+
+**THE RELEASE v0.1.99 (the merge law's checklist closed one by one, honestly
+recorded incl. the round's third CI-class catch):** CI green at the pushed head
+bd6e5d1 (run 49708381708 — all five lanes, the lane logs carrying
+TestM25bDifferentialSettings + TestM25cDifferentialChips in sync-scenarios +
+TestM25cSettingsPageProbe + TestS10OnlineProbes in probe, 0 '--- SKIP:' lines,
+checked ×2) → the --no-ff merge 6b6713b pushed to main (BOTH versions in the
+message: Hibana 0.1.99 [island @ 7f6e8fe3 / web v0.4.1.78]) → **THE
+AUTORELEASE'S OWN FIND + REPAIR (the M25b push saga's own class, caught by the
+release lane itself):** the first firing (run 49711484848) died at CHECKOUT —
+the sealed RELEASE_PAT is the owner's classic PAT, the one that cut v0.1.98 at
+2026-12-15T14:32Z and expired between then and this round; checkout's git
+answered "could not read Username for 'https://github.com': terminal prompts
+disabled". THE FIX through the designed mechanism, never a workaround: the
+owner's fresh fine-grained PAT (the third token that shipped the push queue —
+Contents:write + Workflows + Secrets) re-sealed into the RELEASE_PAT secret
+through the Actions secrets API (the repo public key 3380204578043523366 +
+the libsodium sealed box + PUT 204) + the run re-dispatched: SUCCESS. The
+automation is REPAIRED for every future release — the bump push carries a
+desktop.yml byte (the dev-placeholder lockstep, hard rule 9), so the token
+needs the Workflows permission, and the merge 6b6713b itself (which pushed
+desktop.yml bytes clean) proved live that the new PAT carries it. → the
+lockstep bump b68c759 ("chore(release): bump to 0.1.99 (auto-release)":
+wails.json 0.1.99 + main.go 0.1.99-dev + the desktop.yml placeholder +
+make-portable 0.1.99 + versioninfo 0.1.99.0) + the annotated tag
+v0.1.99-desktop pushed by the bot → THE TAG LANE GREEN ALL SIX JOBS (run
+49712063853: build · probe · security · localnode · sync-scenarios · release;
+the released tree's own sync-scenarios log carries PASS:
+TestM25bDifferentialSettings + TestM25cDifferentialChips, 0 SKIP — the
+batteries ride the RELEASED tree; the merge's own lane 49711484929 + the
+bump's own lane 49712063838 green too) → THE RELEASE PUBLISHED
+2026-12-16T03:47:54Z: the installer 12,203,354 B [sha256
+5839e6948d40bf6102a152dbf654693af4eb83b22d32547f201c2be69fdc752e] + the
+portable zip 10,606,978 B [sha256
+5ccd9247ea0644f2e0ede775b40977d9b1fc6c14ce08ab9fe014e8504b633819] +
+checksums.txt 266 B [sha256
+7e475a0bc185bd808221f5231d778dd80888296cfcd595436c7b6d76d7dd7d1a] — EVERY
+asset downloaded + every digest re-checked against the release API's own:
+MATCH (checksums.txt's own lines agree; the hibana.exe inside the zip,
+26,344,448 B, matches its line); the name carries the island pin [Hibana
+0.1.99 (island @ 7f6e8fe3)]; /releases/latest answers v0.1.99-desktop. BOTH
+WORKERS re-probed at the close: {ok:true, schema_version:"78"} prod + dev
+(2026-12-16T03:53Z).
+
+**THE PUSH-MECHANICS ADDENDUM (the M25d session's own law):** origin's remote
+URL is now TOKEN-LESS (the dead embedded credential removed — public-repo
+reads answer anonymously, which is why every read kept passing while the
+pushes 401'd; writes ride the one-shot `https://x-access-token:<PAT>@github…`
+form, and the §58 dry-run proof law holds before every real push).

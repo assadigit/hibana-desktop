@@ -126,11 +126,12 @@ const checks = [];
 // ------------------------------------------------------ the page-side driver
 // Served as /_smoke/driver.js through Lane D (a JS asset through the
 // router is itself part of the proof). Every page reports itself; the
-// notifications page runs the API scenarios (M11: the chain's first page moved
-  // off /dashboard.html — now an island lane served by the asset server's Lane A,
-  // the gateway-class stub + driver never reach it; the pages chain to each other; the
-// /signup.html landing posts the completion (M18: the gallery page left
-// the gateway class for the island lanes). At S08 the chain rides the
+// signup page's ?nav=1 visit runs the API scenarios (M25d: the scenario
+// host moved off /notifications.html — an island lane served by the asset
+// server's Lane A now, where the gateway-class stub + driver never load;
+// the pages chain to each other); the /signup.html?id=g1 + plain visits
+// post the gatewayInject + completion (M18: the gallery page left the
+// gateway class for the island lanes). At S08 the chain rides the
 // F1 loopback (the 302 handoff); the FIRST F1 document carries the token
 // in its path — remembered in sessionStorage so later (root-relative)
 // pages can normalize their reported path.
@@ -167,7 +168,17 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
   const f1 = location.origin.startsWith('http://127.0.0.1');
   await post({ phase: 'page', path, marker, url: location.href, f1, origin: location.origin });
 
-  if (path === '/notifications.html') { // M11: the scenario host — the chain's first gateway page
+  // M25d (decision 133's page — the owner's four-part order part D): the
+  // scenario host moves AGAIN — /notifications.html left the gateway class
+  // for the island lanes (the M25d embed's own Lane A lane; its loopback
+  // answer is the island-handoff 302 → wails.localhost, where the fixture's
+  // driver never loads — the chain would die there on this CI ride), so the
+  // chain's FIRST page is /signup.html?nav=1 (a still-gateway pre-auth page
+  // the fake upstream serves with the driver; the ?nav=1 query distinguishes
+  // the scenario visit from the landing visits — the page's own landing
+  // shape [plain /signup.html + /signup.html?id=g1] stays the M25c chain),
+  // one recorded reason.
+  if (path === '/signup.html' && location.search.indexOf('nav=1') >= 0) { // M25d: the scenario host — the chain's first gateway page
     const loginBody = JSON.stringify({ login: 'bench@local.test', password: 'localnode-fixture-password' });
     const lr = await fetch('/api/auth/login', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: loginBody,
@@ -269,7 +280,7 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
     const e2 = await fetch('/_smoke/etag?probe=' + Date.now() + '-' + Math.random().toString(36).slice(2), { headers: { 'If-None-Match': '"g1-etag"' } });
     await post({ phase: 'etag', status: e2.status, body: await e2.text() });
 
-    const rr = await fetch('/notifications'); // M16: /timeline is an island lane — the extensionless notifications page carries the fixture's 301
+    const rr = await fetch('/register'); // M25d: /notifications is an island lane now — /register (the web's own still-live 301 pair) carries the fixture's 301
     await post({ phase: 'redirectFetch', status: rr.status, finalUrl: rr.url, body: await rr.text() });
 
     // ---- THE S09 BATTERY (gateway completeness, the real-WebView2 half) --
@@ -288,7 +299,7 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
       document.body.appendChild(a);
       a.click();
       a.remove();
-      await post({ phase: 'saveAsClick', fired: true, stillHere: location.pathname.indexOf('notifications') >= 0 });
+      await post({ phase: 'saveAsClick', fired: true, stillHere: location.pathname.indexOf('signup') >= 0 });
     } catch (e) { await post({ phase: 'saveAsClick', fired: false, err: String(e) }); }
 
     // S09-2: EXTERNAL LINKS — a cross-host anchor click must NEVER
@@ -467,7 +478,11 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
     if (location.search.indexOf('id=g1') >= 0) {
       // the query-pass: the 301 hop re-enters through the loopback (the
       // still-Lane D subject) and lands on this same page again.
-      location.assign('/notifications'); // M16: the 301 + Location through the loopback
+      // M25d (decision 133's page): the hop path moves /notifications →
+      // /register — the web's OWN still-live 301 pair (extensionless
+      // /notifications is an island lane now; the fixture's arm moved with
+      // this chain, one recorded reason).
+      location.assign('/register');
       return;
     }
     await post({ phase: 'complete', marker, f1 });
@@ -673,28 +688,35 @@ function startUpstream(port) {
       return;
     }
 
-    // M16 (the reports/hurdles families): the redirect subject moves from
+    // M16 (the reports/hurdles families): the redirect subject moved from
     // /timeline (an ISLAND lane now — the loopback hands it to the asset
     // server before any upstream fetch, so this fixture arm was unreachable)
-    // to extensionless /notifications (still Lane D); the destination moved
-    // from /reports.html (an island lane too) to /gallery.html.
-    // M18 (the gallery round — decision 156): the destination moves AGAIN —
+    // to extensionless /notifications (then still Lane D); the destination
+    // moved from /reports.html (an island lane too) to /gallery.html.
+    // M18 (the gallery round — decision 156): the destination moved AGAIN —
     // /gallery.html left the gateway class for the island lanes (the loopback
     // answers the island handoff before the redirect's follow-up could land,
     // so the chain's redirectFetch died cross-origin on wails.localhost);
     // /signup.html (a real still-Lane D surface — the auth row 3's own page)
-    // carries the redirect + the terminal landing now.
-    if (p === '/notifications') {
+    // carried the redirect + the terminal landing then.
+    // M25d (decision 133's page — the owner's four-part order part D): the
+    // redirect subject moves AGAIN — extensionless /notifications is an
+    // island lane now TOO (the M25d embed; the loopback answers the island
+    // handoff before any upstream fetch), so the fixture's 301 rides
+    // /register — the web's OWN still-live 301 pair (app.ts redirects
+    // /register → /signup, kept for old links); the destination stays
+    // /signup.html, one recorded reason.
+    if (p === '/register') {
       res.writeHead(301, { Location: '/signup.html' });
       res.end();
       return;
     }
 
     const pages = {
-      '/notifications.html': 'g1-notifications-marker', // M11: the chain's first page (the dashboard left the gateway class for the island lanes)
-      // M25c: the /settings.html row retired with the lane — the island
-      // lanes own the page now (probe-settingspage owns its whole story);
-      // the signup page carries the walk + the query hop.
+      // M25d (decision 133's page): the /notifications.html row retired with
+      // the lane — the island lanes own the page now (probe-notificationspage
+      // owns its whole story); the signup page (the chain's own first page
+      // now, via ?nav=1) carries the walk + the query hop + the landing.
       '/signup.html': 'g1-signup-marker', // M18: the gallery page left the gateway class for the island lanes (the media library doc's own embed); the signup page (the auth row 3's own surface) carries the chain's terminal landing
     };
     if (req.method === 'GET' && pages[p]) {
@@ -734,7 +756,7 @@ if (!fs.existsSync(exe)) {
 
 const upstream = await startUpstream(UP_PORT);
 log(`fake upstream listening on ${BASE}`);
-log(`launching ${exe} with HIBANA_BASE_URL=${BASE}, HIBANA_SMOKE_NAV=/notifications.html`);
+log(`launching ${exe} with HIBANA_BASE_URL=${BASE}, HIBANA_SMOKE_NAV=/signup.html?nav=1`);
 
 const APPLOG = path.join(ARTDIR, 'app.log');
 // The S09 CI-only hooks (the HIBANA_SMOKE_NAV family — never set in any
@@ -747,7 +769,7 @@ const child = spawn(exe, [], {
   env: {
     ...process.env,
     HIBANA_BASE_URL: BASE,
-    HIBANA_SMOKE_NAV: '/notifications.html',
+    HIBANA_SMOKE_NAV: '/signup.html?nav=1', // M25d: the chain's first page — the notifications page left the gateway class (the M25d embed); the ?nav=1 query distinguishes the scenario visit from the landing visits
     HIBANA_LOGFILE: APPLOG, // CI-only by contract (the HIBANA_SMOKE_NAV family) — the windowsgui build's stdout is detached, this is how the harness sees the boot log
     HIBANA_SMOKE_SAVEAS: SAVEAS_FILE, // CI-only: skip the Save-as dialog, land the download here
     HIBANA_SMOKE_EXTOPEN: EXTOPEN_FILE, // CI-only: record external opens instead of spawning a browser
@@ -826,15 +848,18 @@ try {
 
   // ---- the F1 mount: the chain rode the loopback origin -------------------
   const pageReports = phase('page');
-  const first = pageReports.find((r) => r.path === '/notifications.html');
+  const first = pageReports.find((r) => r.path === '/signup.html' && (r.url || '').includes('nav=1'));
   check('THE F1 HANDOFF: the gateway page rode the loopback origin (the 302 from the asset chain)',
     !!first && first.f1 === true && (first.origin || '').startsWith('http://127.0.0.1:'),
-    first ? `origin=${first.origin} path=${first.path}` : 'no notifications page report');
+    first ? `origin=${first.origin} path=${first.path}` : 'no signup page report');
 
   // ---- scenario 1: the gateway pages (through the real HTTP server) -------
+  // M25d (decision 133's page): the notifications row RETIRED from the walk
+  // — the page left the gateway class for the island lanes (the M25d embed);
+  // the signup page carries the whole chain now (the scenario visit via
+  // ?nav=1 + the query hop + the landing).
   for (const [route, marker] of [
-    ['/notifications.html', 'g1-notifications-marker'],
-    ['/signup.html', 'g1-signup-marker'], // M18: the gallery row left the gateway walk (an island lane now — probe-gallery.mjs owns the page's whole story); the signup page (the auth row 3's own surface) carries the walk + the M25c query hop (the settings row left the walk — the island lanes own the page now; probe-settingspage owns its whole story)
+    ['/signup.html', 'g1-signup-marker'], // M18: the gallery row left the gateway walk (an island lane now — probe-gallery.mjs owns the page's whole story); the signup page (the auth row 3's own surface) carries the walk + the M25c query hop (the settings row left the walk — the island lanes own the page now; probe-settingspage owns its whole story) + the M25d scenario host (the notifications row retired with the lane — probe-notificationspage owns its whole story)
   ]) {
     const hit = pageReports.find((r) => r.path === route && r.marker === marker);
     check(`page ${route} loaded through Lane D`, !!hit, hit ? `url=${hit.url}` : 'no page report');
@@ -842,7 +867,7 @@ try {
   // The signup page must carry the id=g1 query it was assigned with (the
   // M22b move's teeth, carried by the M25c host: the query-preservation
   // hop — the chain's one query hop).
-  const proj = pageReports.find((r) => r.path === '/signup.html');
+  const proj = pageReports.find((r) => r.path === '/signup.html' && (r.url || '').includes('id=g1'));
   check('the query hop carried its query (signup?id=g1)', !!proj && proj.url.includes('id=g1'), proj?.url || '');
 
   // ---- scenario 2: the login round-trip -----------------------------------

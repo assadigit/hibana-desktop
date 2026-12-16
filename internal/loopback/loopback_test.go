@@ -120,7 +120,14 @@ func f1Client(t *testing.T) *http.Client {
 func plainPages(up http.HandlerFunc) http.HandlerFunc {
         return func(w http.ResponseWriter, r *http.Request) {
                 switch r.URL.Path {
-                case "/dashboard.html", "/project.html", "/settings.html", "/reports.html", "/notes.html", "/notifications.html", "/gallery.html", "/reset.html":
+                // M25d (decision 133's page — the owner's four-part order part D):
+                // /notifications.html is an ISLAND LANE now (the M25d embed) — this
+                // upstream arm stays only as the fixture's historical shape; no
+                // desktop test reaches it (the M16 /timeline style). /signup.html
+                // joins the served set: the navigation-normalization hosts moved
+                // to it (the decision-143 amendment class — the still-gateway
+                // pre-auth pages are the gateway class's own remainder).
+                case "/dashboard.html", "/project.html", "/settings.html", "/reports.html", "/notes.html", "/notifications.html", "/gallery.html", "/reset.html", "/signup.html":
                         w.Header().Set("Content-Type", "text/html; charset=utf-8")
                         _, _ = w.Write([]byte("<!doctype html><html lang=\"en\"><head><title>" + r.URL.Path + "</title></head><body>" + r.URL.Path + "</body></html>"))
                 case "/timeline":
@@ -129,23 +136,26 @@ func plainPages(up http.HandlerFunc) http.HandlerFunc {
                         // fixture's historical shape; no desktop test reaches it.
                         w.Header().Set("Location", "/reports.html")
                         w.WriteHeader(http.StatusMovedPermanently)
+                case "/register":
+                        // M25d (decision 133's page — the owner's four-part
+                        // order part D): the upstream redirect-passthrough
+                        // subject moves from extensionless /notifications (now
+                        // an ISLAND LANE — the loopback answers the island
+                        // handoff before any upstream hop) to /register — the
+                        // web's OWN still-live 301 pair (app.ts redirects
+                        // /register → /signup, kept for old links), so the
+                        // fixture's hop re-enters through the loopback with the
+                        // real web's own shape; the TARGET moves to
+                        // /signup.html (a still-Lane D pre-auth page), one
+                        // recorded reason (the fixture + both assert sites
+                        // moved together — the M16/M18/M25c precedent).
+                        w.Header().Set("Location", "/signup.html")
+                        w.WriteHeader(http.StatusMovedPermanently)
                 case "/notifications":
-                        // M16 (the reports/hurdles families): the upstream
-                        // redirect-passthrough subject — /timeline left the
-                        // Lane D class for the island lanes (the loopback answers
-                        // the island handoff before any upstream hop);
-                        // /notifications is a still-Lane D page, so the fixture's
-                        // redirect hop re-enters through the loopback like the
-                        // real one did.
-                        // M18 (the gallery round): the redirect TARGET moves to
-                        // /settings.html — /gallery.html left the Lane D class
-                        // for the island lanes (the loopback answers the island
-                        // handoff before the redirect's follow-up could land).
-                        // M25c (the D-06 settings family's page half): the
-                        // TARGET moves AGAIN — /settings.html left the Lane D
-                        // class for the island lanes TOO (the embedded settings
-                        // doc's own Lane A lane); /reset.html (a still-Lane D
-                        // page) receives the hop now, one recorded reason.
+                        // M25d: /notifications is an ISLAND LANE now (the M25d
+                        // embed) — this upstream arm stays only as the fixture's
+                        // historical shape; no desktop test reaches it (the M16
+                        // /timeline style).
                         w.Header().Set("Location", "/reset.html")
                         w.WriteHeader(http.StatusFound)
                 default:
@@ -216,10 +226,15 @@ func TestPathTokenServes(t *testing.T) {
         // Tier-4-gate-pending surface) carried the token arm then.
         // M18 (the gallery round — decision 156): /gallery.html left the
         // Lane D class TOO (the island lane serves the embedded doc) —
-        // /notifications.html (the thin still-gateway page) carries the
-        // token arm now, one recorded reason: the notifications surface
-        // stays an honest ONLINE page (row 21), the thinnest Lane D host.
-        resp, err := http.Get("http://" + lb.Addr() + "/" + lb.Token() + "/notifications.html")
+        // /notifications.html (the thin still-gateway page) carried the
+        // token arm then, one recorded reason: the notifications surface
+        // stayed an honest ONLINE page (row 21), the thinnest Lane D host.
+        // M25d (decision 133's page — the owner's four-part order part D):
+        // /notifications.html left the Lane D class TOO (the M25d embed's
+        // own Lane A lane; its loopback answer is the island-handoff 302) —
+        // /reset.html (a still-Lane D pre-auth page) carries the token arm
+        // now, one recorded reason (the decision-143 amendment class).
+        resp, err := http.Get("http://" + lb.Addr() + "/" + lb.Token() + "/reset.html")
         if err != nil {
                 t.Fatal(err)
         }
@@ -228,7 +243,7 @@ func TestPathTokenServes(t *testing.T) {
         if resp.StatusCode != http.StatusOK {
                 t.Fatalf("token'd page status = %d, want 200", resp.StatusCode)
         }
-        if !strings.Contains(string(body), "notifications.html") {
+        if !strings.Contains(string(body), "reset.html") {
                 t.Fatalf("the page body did not arrive: %.80s", body)
         }
         // The M11 island-lane ownership arm (the dashboard): the no-follow
@@ -373,6 +388,10 @@ func TestIslandPathsRedirectBack(t *testing.T) {
                 // route (the rail rows' + the boards' own href spelling) +
                 // the desktop's extensionless twin (the M6 pattern).
                 "/project", "/project.html",
+                // M25d (decision 133's page — the owner's four-part order
+                // part D): the NOTIFICATIONS page joins the island walk — the
+                // register's LAST section-A gateway page (the M25d embed).
+                "/notifications", "/notifications.html",
         } {
                 req, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+p, nil)
                 resp, err := cl.Do(req)
@@ -420,7 +439,10 @@ func TestFivePagesThroughTheRealServer(t *testing.T) {
         // Lane A lane) — /reset.html (a still-Lane D page) joins the walk,
         // one recorded reason: the no-cache stamp + the lang/dir pair
         // assert a pure Lane D subject (the decision-143 amendment class).
-        for _, p := range []string{"/dashboard.html", "/project.html?id=f1", "/reset.html", "/notifications"} {
+        // M25d (decision 133's page): the redirect-passthrough host moves
+        // /notifications → /register (the web's own still-live 301 pair —
+        // the fixture arm + the plainPages case moved together).
+        for _, p := range []string{"/dashboard.html", "/project.html?id=f1", "/reset.html", "/register"} {
                 req, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+p, nil)
                 resp, err := cl.Do(req)
                 if err != nil {
@@ -428,23 +450,31 @@ func TestFivePagesThroughTheRealServer(t *testing.T) {
                 }
                 body, _ := io.ReadAll(resp.Body)
                 resp.Body.Close()
-                if p == "/notifications" {
+                if p == "/register" {
                         // M16 (the reports/hurdles families): /timeline left the
                         // Lane D class for the island lanes — the loopback answers
                         // the island handoff (302 → wails.localhost/timeline, where
                         // Lane A serves the M16-embedded REPORTS doc — the legacy
-                        // alias grammar); /notifications carries the upstream
-                        // redirect-passthrough subject now (the fixture's own hop —
-                        // still Lane D, still the 302 + relative Location).
-                        // M18 (the gallery round): the hop's TARGET is
+                        // alias grammar); the redirect-passthrough subject rode
+                        // /notifications then (the fixture's own hop — still Lane
+                        // D, still the 302 + relative Location).
+                        // M18 (the gallery round): the hop's TARGET was
                         // /settings.html — /gallery.html left Lane D for the
-                        // island lanes (the fixture + this assert moved together).
+                        // island lanes (the fixture + the assert moved together).
                         // M25c (the D-06 settings family's page half): the
-                        // TARGET is /reset.html now (the fixture + this assert
-                        // moved together again — /settings.html left Lane D for
-                        // the island lanes TOO).
-                        if resp.StatusCode != http.StatusFound || resp.Header.Get("Location") != "/reset.html" {
-                                t.Fatalf("notifications → %d %q, want the 302 + relative Location", resp.StatusCode, resp.Header.Get("Location"))
+                        // TARGET was /reset.html then (moved together again —
+                        // /settings.html left Lane D for the island lanes TOO).
+                        // M25d (decision 133's page): the HOST moves to
+                        // /register — extensionless /notifications is an island
+                        // lane now (the M25d embed; the loopback answers the
+                        // island handoff before any upstream hop), and /register
+                        // is the web's OWN still-live 301 pair (app.ts:
+                        // /register → /signup, kept for old links); the TARGET is
+                        // /signup.html now — the fixture + this assert moved
+                        // together, one recorded reason (the amendment moves
+                        // with the lane, never a weakened test).
+                        if resp.StatusCode != http.StatusMovedPermanently || resp.Header.Get("Location") != "/signup.html" {
+                                t.Fatalf("register → %d %q, want the 301 + relative Location", resp.StatusCode, resp.Header.Get("Location"))
                         }
                         continue
                 }
@@ -908,13 +938,17 @@ func TestNavigationNormalizationToTokenPath(t *testing.T) {
 
         // The navigation shape: no token in the path, the token in the Referer
         // (the shape the CI failure produced: the prior document was token'd).
-        // M22b (the mirror-v12 round's page half): the subject moves to
+        // M22b (the mirror-v12 round's page half): the subject moved to
         // /notifications.html — /project.html left the gateway class for the
         // island lanes (an island doc's root-relative request hands off to
         // wails.localhost, never the token'd normalization); the notifications
-        // page is the thinnest still-gateway host (the decision-143 amendment
+        // page was the thinnest still-gateway host (the decision-143 amendment
         // class — the amendment moves with the lane, never a weakened test).
-        req, _ := http.NewRequest(http.MethodGet, base+"/notifications.html?id=g1", nil)
+        // M25d (decision 133's page): the host moves AGAIN — /notifications.html
+        // left the gateway class for the island lanes TOO (the M25d embed);
+        // /signup.html (a still-gateway pre-auth page) carries the
+        // normalization subject now, one recorded reason.
+        req, _ := http.NewRequest(http.MethodGet, base+"/signup.html?id=g1", nil)
         req.Header.Set("Accept", "text/html,application/xhtml+xml")
         req.Header.Set("Referer", base+"/"+lb.Token()+"/dashboard.html")
         resp, err := cl.Do(req)
@@ -925,12 +959,12 @@ func TestNavigationNormalizationToTokenPath(t *testing.T) {
         if resp.StatusCode != http.StatusFound {
                 t.Fatalf("root-relative navigation → %d, want 302 to the token'd twin", resp.StatusCode)
         }
-        if loc := resp.Header.Get("Location"); loc != "/"+lb.Token()+"/notifications.html?id=g1" {
+        if loc := resp.Header.Get("Location"); loc != "/"+lb.Token()+"/signup.html?id=g1" {
                 t.Fatalf("normalization Location = %q, want the token'd twin with the query", loc)
         }
 
         // Following it: the page serves, token'd.
-        req2, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+"/notifications.html?id=g1", nil)
+        req2, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+"/signup.html?id=g1", nil)
         req2.Header.Set("Accept", "text/html")
         resp2, err := cl.Do(req2)
         if err != nil {
@@ -941,14 +975,14 @@ func TestNavigationNormalizationToTokenPath(t *testing.T) {
                 t.Fatalf("token'd follow → %d", resp2.StatusCode)
         }
         body2, _ := io.ReadAll(resp2.Body)
-        if !strings.Contains(string(body2), "notifications.html") {
+        if !strings.Contains(string(body2), "signup.html") {
                 t.Fatalf("the token'd follow did not serve the page: %.80s", body2)
         }
 
         // The subresource shape (no text/html Accept) serves IN PLACE — no
         // redirect loop for scripts/styles/fetches.
         req3, _ := http.NewRequest(http.MethodGet, base+"/_smoke-ish.js", nil)
-        req3.Header.Set("Referer", base+"/"+lb.Token()+"/notifications.html")
+        req3.Header.Set("Referer", base+"/"+lb.Token()+"/signup.html")
         resp3, err := cl.Do(req3)
         if err != nil {
                 t.Fatal(err)
@@ -963,10 +997,13 @@ func TestNavigationNormalizationToTokenPath(t *testing.T) {
 // stays the answer for tokenless foreign navigations).
 func TestNormalizationRequiresAuthorization(t *testing.T) {
         lb, _, _ := newF1(t, plainPages(nil), nil)
-        // M22b: the subject follows the normalization test's own move —
-        // /notifications.html, a still-gateway page (the /project.html move's
-        // decision-143 class).
-        req, _ := http.NewRequest(http.MethodGet, "http://"+lb.Addr()+"/notifications.html", nil)
+        // M22b: the subject followed the normalization test's own move —
+        // /notifications.html, a then-still-gateway page (the /project.html
+        // move's decision-143 class).
+        // M25d (decision 133's page): the subject follows the move AGAIN —
+        // /signup.html (the notifications page left the gateway class for
+        // the island lanes; the pre-auth pages are the class's remainder).
+        req, _ := http.NewRequest(http.MethodGet, "http://"+lb.Addr()+"/signup.html", nil)
         req.Header.Set("Accept", "text/html")
         resp, err := http.DefaultClient.Do(req)
         if err != nil {

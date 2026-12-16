@@ -369,6 +369,20 @@ func (a *API) SettingsMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/settings.html")
 }
 
+// NotificationsMiddleware serves the M25d-embedded NOTIFICATIONS document
+// (notifications.html — decision 133's page, the owner's four-part order
+// part D; the register's LAST section-A gateway page closes): the page's
+// whole surface rides the ALREADY-OWNED arms — the htmx fragment arm over
+// the mirror (M14's six aggregate queries, the S24 fall-through law) + the
+// JSON + ?counts=1 arms at the chrome cache (S15, the badge's own surface)
+// — the route is read-only at the pin, so no localapi code landed with this
+// lane. The router's Lane A dispatch points the web's own
+// /notifications.html route and the desktop's /notifications extensionless
+// twin (the M6 pattern) at this lane.
+func (a *API) NotificationsMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/notifications.html")
+}
+
 func (a *API) indexMiddleware(next http.Handler, injectWailsRuntime bool, docPaths ...string) http.Handler {
 	docs := make(map[string]struct{}, len(docPaths))
 	for _, p := range docPaths {

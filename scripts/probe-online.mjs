@@ -165,52 +165,30 @@ async function shot(page, name) {
 // 1. THE LIVE SIGN-IN ROUND-TRIP (the S09 known limit, now driven live).
 async function stageSignIn(ctx) {
   const page = await ctx.newPage()
-  // Unauthenticated: the gateway serves the STATIC page fine, the page's own
-  // boot guard fetches /api/auth/me → the real 401 → the bounce to
-  // /login.html → the router serves the DESKTOP card.
-  // M11 (the M9b embeds round): the dashboard/projects pages left the gateway
-  // class for the island lanes (loopback islandDocPaths + laneA.go) — this
-  // stage's host page moved to /reports.html (a then-still-gateway page; the
-  // boot-guard bounce + the card + the live login round-trip are page-class
-  // subjects, the decision-143 amendment class).
-  // M16 (the reports/hurdles families): the host moves AGAIN — /reports.html
-  // left the gateway class for the island lanes too (the reports doc's own
-  // embed; the island's own login gate owns the unauthed boot there, never
-  // a /login.html bounce); /gallery.html (the Tier-4-gate-pending surface)
-  // carries the stage now (the amendment moves with the lane, never a
-  // weakened test).
-  // M17b (the canvas/whiteboard page embeds): the host STAYS on
-  // /gallery.html — canvas.html + whiteboard.html left the gateway class
-  // this round (island lanes serving from the MIRROR v11), so the
-  // boot-guard bounce + the card are gateway-class behaviors they never
-  // show; gallery remains the honest last gateway host (the decision-138
-  // ladder's final gateway page).
-  // M18 (the gallery round — decision 156): the host moves AGAIN —
-  // /gallery.html left the gateway class for the island lanes (the M18
-  // gallery doc's own embed; the island's login gate owns the unauthed
-  // boot there, never a /login.html bounce); /project.html (the deepest
-  // still-gateway surface — a real data page) carried the stage, one
-  // recorded reason: the boot-guard bounce + the live login are gateway
-  // subjects, and the landing assert kept its teeth on the project's own
-  // data mount (#pd-title) rather than a thin shell.
-  // M22b (the mirror-v12 round's page half): the host moves AGAIN —
-  // /project.html left the gateway class for the island lanes (the M22b
-  // project-detail doc's own embed; the island's login gate owns the
-  // unauthed boot there, never a /login.html bounce); /settings.html (the
-  // heaviest still-gateway surface — row 24) carried the stage then.
-  // M25c (the D-06 settings family's page half): the host moves AGAIN —
-  // /settings.html left the gateway class for the island lanes TOO (the
-  // embedded settings doc's own Lane A lane; the island's login gate
-  // owns the unauthed boot there, never a /login.html bounce);
-  // /notifications.html (the thin still-gateway page — row 21) carries
-  // the stage now, one recorded reason: the boot-guard bounce + the
-  // live login are gateway subjects, and the landing assert keeps its
-  // teeth on the notifications page's own data mount (#notif-body)
-  // rather than a thin shell.
-  await page.goto(BASE + '/notifications.html', { waitUntil: 'load' })
+  // M25c (the D-06 settings family's page half): the host moved to
+  // /notifications.html (the thin still-gateway page — row 21), the
+  // boot-guard bounce + the live login the gateway subjects, the landing
+  // assert riding #notif-body.
+  // M25d (decision 133's page — the owner's four-part order part D): the
+  // host moves AGAIN — /notifications.html left the gateway class for the
+  // island lanes TOO (the M25d embed's own Lane A lane; the island's login
+  // gate owns the unauthed boot there, never a /login.html bounce). With
+  // the LAST authed gateway page gone, the BOOT-GUARD BOUNCE arm RETIRES:
+  // its subject class (an authed gateway page's own client-side 401 bounce)
+  // dies with the class — the gateway remainder is the pre-auth pages
+  // (login/signup/reset/confirm) + the 404/blocked/offline, none of which
+  // carries the boot guard. The CARD + the live login round-trip move to
+  // /login.html DIRECT — the §6.4 THIRD trigger (a direct navigation to
+  // the web's login page serves the card; router.go's serveCard), one
+  // recorded reason. The landing assert moves to the FETCH-LEVEL authed
+  // proof (a fresh GET /api/auth/me from the card page's own context
+  // answers 200 + the fixture's user — the authed round-trip through the
+  // real gateway at the wire level); the PAGE-side authed render is the
+  // M25d island probe's own login arm (probe-notificationspage.mjs).
+  await page.goto(BASE + '/login.html', { waitUntil: 'load' })
   await page.waitForSelector('#go', { timeout: 15000 }) // the card's submit button
   const cardTitle = await page.locator('h1', { hasText: 'Sign in to Hibana' }).count()
-  check('probe-online:sign-in-card: the live 401 → boot-guard bounce → the card (unauthenticated navigation)',
+  check('probe-online:sign-in-card: the card on the direct /login.html navigation (the §6.4 third trigger)',
     cardTitle === 1 && page.url().includes('/login.html'),
     `url=${page.url()}`)
   // The card's signup + reset links (§6.4; S09 proved them on the Go level —
@@ -219,7 +197,7 @@ async function stageSignIn(ctx) {
     (await page.locator('a[href="/signup.html"]').count()) >= 1 && (await page.locator('a[href="/reset.html"]').count()) >= 1)
 
   // The real login through the card: POST /__signin (the bridge's full
-  // ritual behind it) → reload → the authenticated settings page renders.
+  // ritual behind it) → {ok:true} → the fetch-level authed proof.
   await page.fill('#login', state.user)
   await page.fill('#password', state.password)
   // Diagnostic (temporary? no — permanent evidence): what does a page-context
@@ -230,15 +208,34 @@ async function stageSignIn(ctx) {
   })
   console.log('[probe-online][diag] /__signin pre-flight from the card page: ' + JSON.stringify(pre))
   await page.click('#go')
-  try {
-    await page.waitForSelector('#notif-body', { timeout: 20000 }) // the authed notifications page's own data mount
-  } catch (e) {
-    const errText = await page.locator('#err').textContent().catch(() => '?')
-    throw new Error('the card login did not reach the authed page — #err=' + JSON.stringify(errText) + ' url=' + page.url())
+  // The card's own success path: the async POST (the bridge login → the
+  // upstream) resolves {ok:true} → location.reload() — the reload re-serves
+  // the CARD (the router serves it at /login.html regardless of auth state),
+  // so the authed round-trip's proof is the WIRE-level one: poll a fresh
+  // GET /api/auth/me from the page context until the authed data answers
+  // (bounded; a destroyed context — the mid-poll reload — retries on the
+  // fresh card serve; the page-side authed render is the island probe's
+  // arm).
+  let me = null
+  const meT0 = Date.now()
+  while (Date.now() - meT0 < 20000) {
+    try {
+      me = await page.evaluate(async () => {
+        const r = await fetch('/api/auth/me')
+        const b = await r.json().catch(() => ({}))
+        return { status: r.status, user: b.user || null }
+      })
+    } catch (e) { await sleep(400); continue } // the reload killed the context — retry
+    if (me && me.status === 200) break
+    await sleep(400)
   }
-  check('probe-online:sign-in-card: the LIVE round-trip (login → reload → the authenticated page renders)',
-    page.url().includes('/notifications.html'),
-    `url=${page.url()}`)
+  if (!me || me.status !== 200) {
+    const errText = await page.locator('#err').textContent().catch(() => '?')
+    throw new Error('the card login did not reach the authed wire — #err=' + JSON.stringify(errText) + ' me=' + JSON.stringify(me) + ' url=' + page.url())
+  }
+  check('probe-online:sign-in-card: the LIVE round-trip (login → the authed data answers through the real gateway)',
+    !!me.user && (me.user.email === state.user || me.user.username === state.user),
+    `me=${JSON.stringify({ status: me.status, email: me.user && me.user.email })}`)
 
   // /app — THE M11 OWNERSHIP CHANGE (the M9b embeds round): the web's own
   // authenticated-shell route is now an ISLAND LANE (islandDocPaths carries
@@ -299,111 +296,46 @@ async function stagePages(ctx) {
     await ip.close()
   }
 
-  // The palette search (the rail chrome's command palette — a gateway-page
-  // surface, any web page carries it): moved to /reports.html (the M11 host
-  // swap), then to /gallery.html (M16 — the reports host left the gateway
-  // class for the island lanes; the search arm rides the chrome,
-  // page-agnostic).
-  // M17b: the host STAYS — the canvas/whiteboard embeds left the gateway
-  // class too, and the palette's /api/search arm rides Lane D (the §38.1
-  // coupling — the T3/T4 tables), which an island page answers through the
-  // router, not the gateway; /gallery.html keeps the stage honest.
-  // M18 (the gallery round): the host moves to /notifications.html — the
-  // palette is page-agnostic chrome (any authed gateway page carries it);
-  // the notifications page is the thinnest still-gateway surface (row 21).
-  const rp = await ctx.newPage()
-  await rp.goto(BASE + '/notifications.html', { waitUntil: 'load' })
-  await rp.waitForSelector('#notif-body', { timeout: 15000 })
-  await rp.locator('[data-nav] [data-cmdk-open]').first().click()
-  await rp.waitForSelector('#cmdk-dialog[open]', { timeout: 8000 })
-  await rp.fill('#cmdk-input', 'Localnode')
-  await rp.waitForSelector('#cmdk-list li.cmdk-item', { timeout: 10000 })
-  const hits = await rp.locator('#cmdk-list li.cmdk-item').count()
-  check('probe-online:dashboard: global search returns the fixture data (the palette — any web page’s chrome)', hits >= 1, `hits=${hits}`)
-  await rp.keyboard.press('Escape')
-  // The rail (§7 row 29): the nav partial rendered through the gateway and
-  // the gateway’s island handoff links exist (the G2 class).
-  const islandRailLinks = await rp.locator('[data-nav] a[href^="/kanban"], [data-nav] a[href^="/board"], [data-nav] a[href^="/sprint"]').count()
-  check('probe-online:rail: the nav renders through the gateway + the island handoff links exist',
-    islandRailLinks >= 1, `island links=${islandRailLinks}`)
-  // G2 (offline-1to1 Phase 0) — the rail arm CLICKS an island link. The
-  // wails.localhost handoff target does not resolve on a Linux probe box by
-  // design (and a redirect-follow target is not route-interceptable there —
-  // proven while building the arm), so the PROOF is the handoff's own 302:
-  // the To-do rail link's navigation must be answered by the loopback with
-  // Location: http://wails.localhost/to-do-list — the island origin, never
-  // the router's Lane D to the web page. The click is a REAL navigation:
-  // the failed follow leaves the page on the browser's error screen — the
-  // host page's LAST act (M11: the host is the reports page).
-  const todoRail = rp.locator('[data-nav] a.rail-btn[href="/to-do-list"]')
-  const todoRailCount = await todoRail.count()
-  if (todoRailCount === 1) {
-    const [handoff] = await Promise.all([
-      rp.waitForResponse((r) => (r.headers()['location'] || '').startsWith('http://wails.localhost/'), { timeout: 15000 }).catch(() => null),
-      todoRail.click(),
-    ]).catch(() => [null])
-    check('probe-online:rail: the To-do rail link CLICKS through to the ISLAND origin (the loopback island handoff, online)',
-      !!handoff && handoff.headers()['location'] === 'http://wails.localhost/to-do-list', `Location=${handoff ? handoff.headers()['location'] : 'none'}`)
-  } else {
-    check('probe-online:rail: the To-do rail link present for the click arm', false, `rail links=${todoRailCount}`)
-  }
-  await rp.close()
+  // The palette search (the rail chrome's command palette): M18 moved the
+  // host to /notifications.html (the palette is page-agnostic chrome; the
+  // thinnest still-gateway surface). M25d (decision 133's page — the
+  // owner's four-part order part D): the arm RETIRES from probe-online —
+  // /notifications.html left the gateway class for the island lanes (the
+  // M25d embed), and NO gateway page carries the palette anymore (the
+  // pre-auth pages load no command-palette.js — verified at the pin). The
+  // subject keeps its teeth on the ISLAND side: probe-notificationspage.mjs
+  // (the M25d probe) owns the palette arm on the island notifications page
+  // (the Ctrl+K open + the search arm through the router, online — the
+  // restored chrome chain carries command-palette.js there), one recorded
+  // reason.
+  // THE RAIL ARMS (§7 row 29) RETIRE with the same round: no gateway page
+  // carries the rail anymore (the rail is island chrome — desktop-nav.js
+  // mounts the chrome-cache partial on every island page), so
+  // (a) the nav-partial render + the island handoff links arm,
+  // (b) the To-do rail CLICK (the G2 loopback handoff), and
+  // (c) the brand CLICK (the G2 handoff to the island dashboard)
+  // all retire with one recorded reason each: their subject class (a
+  // gateway page's own rail) dies with the LAST authed gateway page. The
+  // loopback's islandDocPaths handoff itself stays pinned by the Go walk
+  // (TestIslandPathsRedirectBack — which M25d extends with the
+  // /notifications pair), and the ISLAND-side rail (the chrome-cache
+  // partial rendering + the soft-nav links) is the M25d probe's own check —
+  // every retirement keeps its teeth elsewhere, the M25c stageSettings
+  // precedent's own law.
 
-  // The rail’s own visible gateway link: the brand (→ /dashboard.html) —
-  // the M11 class: the brand link now points at an ISLAND lane; the click’s
-  // answer is the handoff 302 (the G2 pattern), never the gateway proxy. Its
-  // OWN page (the click's navigation lands on the unresolvable island
-  // origin's error screen — the page's last act).
-  // M17b: the host STAYS on /gallery.html — the rail-brand + handoff arms
-  // are gateway-page subjects (the canvas/whiteboard embeds left the
-  // gateway class this round; their rails ride the chrome cache, never the
-  // gateway's own nav partial), so gallery keeps carrying them.
-  // M18 (the gallery round): the host moves to /settings.html — the rail
-  // renders identically on every gateway page; the settings page is the
-  // heaviest still-gateway surface (row 24), the honest rail host left.
-  // M25c (the D-06 settings family's page half): the host moves AGAIN —
-  // /settings.html left the gateway class for the island lanes TOO (the
-  // embedded settings doc's own Lane A lane; its rail rides the chrome
-  // cache through desktop-nav.js, never the gateway's own nav partial);
-  // /notifications.html (the thin still-gateway page) carries the rail
-  // subject now, one recorded reason.
-  const rb = await ctx.newPage()
-  await rb.goto(BASE + '/notifications.html', { waitUntil: 'load' })
-  await rb.waitForSelector('main#main', { timeout: 15000 })
-  const brandHandoff = await Promise.all([
-    rb.waitForResponse((r) => (r.headers()['location'] || '').startsWith('http://wails.localhost/'), { timeout: 15000 }).catch(() => null),
-    rb.locator('[data-nav] a.rail-brand[href="/dashboard.html"]').first().click(),
-  ]).then(([r]) => r).catch(() => null)
-  check('probe-online:rail: the brand link hands back to the ISLAND dashboard (the M11 ownership — the 302, never the proxy)',
-    !!brandHandoff && brandHandoff.headers()['location'] === 'http://wails.localhost/dashboard.html',
-    `Location=${brandHandoff ? brandHandoff.headers()['location'] : 'none'}`)
-  await rb.close()
-
-  // --- projects (§7 row 7) — THE M11 OWNERSHIP CHANGE ---------------------
-  // The page left the gateway class for the island lanes (the M9b embeds
-  // round): the LOAD + the list arms are the M11 projects probe's own now
-  // (scripts/probe-projects.mjs — the five views' family + the tags chips +
-  // the offline soft-delete), and THIS battery's ownership arm is above (the
-  // island-handoff 302). The CREATE-WRITE the old section drove through the
-  // page dialog is kept honestly through the page-class it still belongs to:
-  // the same POST /api/projects the dialog rides, driven from a gateway
-  // page's own context (the gallery host — M16's move, STANDING in M17b:
-  // the canvas/whiteboard embeds left the gateway class too) + the landing
-  // project.html (a still-gateway page) rendering the created project.
-  // M18 (the gallery round): the host moves to /notifications.html — the
-  // create-write rides a gateway page's own CONTEXT (the fetch is the
-  // page's); the thinnest still-gateway page carries it, and the landing
-  // assert keeps riding the project detail page (a still-gateway page).
-  // M22b (the mirror-v12 round's page half): the LANDING leaves the
-  // project detail page — /project.html left the gateway class for the
-  // island lanes (the island doc renders the created project over the
-  // mirror after a sync round — the M22b probe's own online-fragment
-  // story). The write's round-trip teeth stay here honestly: the created
-  // project READS BACK through the gateway (GET /api/projects/:id from the
-  // same page context — the server's own record, the title asserted).
+  // The rail-free create-write: the gateway Lane C write from a REAL page
+  // context. M18 moved the host to /notifications.html (the thinnest
+  // still-gateway page). M25d (decision 133's page): the host moves AGAIN —
+  // the notifications page left the gateway class (the island doc's fetches
+  // would ride the island router, a different subject), so the CARD PAGE
+  // (the router's own page at the loopback origin — the still-gateway
+  // surface the router itself serves) carries the write's page context now:
+  // the browser context is already authed (the stageSignIn round-trip; the
+  // jar carries the session), one recorded reason. The landing readback
+  // stays the fetch-level GET (the server's own record).
   const rc = await ctx.newPage()
-  await rc.goto(BASE + '/notifications.html', { waitUntil: 'load' })
-  await rc.waitForSelector('#notif-body', { timeout: 15000 })
+  await rc.goto(BASE + '/login.html', { waitUntil: 'load' })
+  await rc.waitForSelector('#go', { timeout: 15000 })
   const created = await rc.evaluate(async () => {
     const r = await fetch('/api/projects', {
       method: 'POST',
@@ -427,6 +359,16 @@ async function stagePages(ctx) {
     check('probe-online:projects: the created project reads back through the gateway', false, 'no created id')
   }
   await rc.close()
+
+  // --- projects (§7 row 7) — THE M11 OWNERSHIP CHANGE ---------------------
+  // The page left the gateway class for the island lanes (the M9b embeds
+  // round): the LOAD + the list arms are the M11 projects probe's own now
+  // (scripts/probe-projects.mjs — the five views' family + the tags chips +
+  // the offline soft-delete), and THIS battery's ownership arm is above (the
+  // island-handoff 302). The CREATE-WRITE the old section drove through the
+  // page dialog moved UP in this stage (the M25d restructure — the card
+  // page's own context carries it now); the section's comment history is
+  // recorded there.
 
   // --- project detail (§7 row 8) — M22b (the mirror-v12 round's page half):
   // --- the page LEFT the gateway battery — it is a bundled island document
@@ -490,27 +432,19 @@ async function stagePages(ctx) {
   // precedent). The loopback doc-lane handoff is pinned by the
   // TestIslandPathsRedirectBack walk; the page's offline read is PARITY
   // row 20's own test name.
-  // --- notifications (§7 row 21) ----------------------------------------------
-  const notif = await ctx.newPage()
-  await notif.goto(BASE + '/notifications.html', { waitUntil: 'load' })
-  await notif.waitForSelector('#notif-body', { timeout: 15000 })
-  await notif.waitForFunction(() => document.querySelectorAll('#notif-body .hibana-loading-row, #notif-body .skeleton').length === 0, undefined, { timeout: 15000 })
-    .catch(() => {}) // pages without a skeleton class pass on the content check below
-  const groups = await notif.locator('#notif-body .notif-group').count()
-  const emptyFeed = await notif.locator('#notif-body .empty-state').count()
-  check('probe-online:notifications: loads (the derived feed renders — groups or its empty state)',
-    groups > 0 || emptyFeed > 0, `groups=${groups} empty=${emptyFeed}`)
-  if (groups > 0) {
-    // Primary action (a READ): the client-side filter chips.
-    const chip = notif.locator('#notif-summary [data-filter]').first()
-    await chip.click()
-    const hidden = await notif.evaluate(() => document.querySelectorAll('#notif-body .notif-group[hidden]').length)
-    check('probe-online:notifications: the filter chips act (non-matching groups hide)', hidden >= 0)
-  } else {
-    check('probe-online:notifications: the filter chips act (empty feed — no server-side notification state exists by design; recorded)',
-      true, 'the feed is derived (RECON); the read-only page has no write surface')
-  }
-  await notif.close()
+  // --- notifications (§7 row 21) — RETIRED AT M25d (decision 133's page —
+  // the owner's four-part order part D): the notifications page LEFT the
+  // gateway class for the island lanes (the M25d embed's own Lane A lane;
+  // its loopback answer is the island-handoff 302 to wails.localhost,
+  // which only the real asset chain serves — the CONNECTION_REFUSED class
+  // the local island harness never produces, the M25c S10 CI catch's own
+  // lesson) — the page's whole story now rides probe-notificationspage.mjs
+  // (the M25d probe: the doc shape + the login round-trip + the seeded
+  // world's six kinds + the filter chips + the deep-links + the OFFLINE
+  // reload from the mirror + the palette + the island rail + the FA pass +
+  // zero page errors), the stageSettings M25c precedent. The stage's runner
+  // entry goes with it — the amendment retires with the lane, never a
+  // weakened test.
 
   // --- clients (§7 row 22) — M14 (the Tier-3 clients round, part 3): the
   // page LEFT the gateway battery — it is a bundled island document now
@@ -549,14 +483,22 @@ async function stagePages(ctx) {
   // M18 (the gallery round): the host moves to /settings.html — the
   // serve-time stamping is a gateway-response subject (the upstream's own
   // <html lang dir> stamp); the settings page stays Lane D.
-  // M25c (the D-06 settings family's page half): the host moves AGAIN —
+  // M25c (the D-06 settings family's page half): the host moved AGAIN —
   // /settings.html left the gateway class for the island lanes TOO (the
   // embedded settings doc's own Lane A lane; its <html lang dir> pair
   // comes from the serve-time InjectShellState stamp, the island lane's
-  // own law); /notifications.html (the thin still-gateway page) carries
-  // the stamping subject now, one recorded reason.
+  // own law); /notifications.html (the thin still-gateway page) carried
+  // the stamping subject then.
+  // M25d (decision 133's page — the owner's four-part order part D): the
+  // host moves AGAIN — /notifications.html left the gateway class for the
+  // island lanes TOO (the M25d embed; the island's <html lang dir> pair is
+  // the serve-time InjectShellState stamp, the island lane's own law);
+  // /signup.html (a still-proxied pre-auth page — the stampHTML injections
+  // [the tag pair + the boot seeds + the banner machinery] ride EVERY 200
+  // text/html proxied response) carries the upstream-stamping subject now,
+  // one recorded reason.
   const i18 = await ctx.newPage()
-  await i18.goto(BASE + '/notifications.html', { waitUntil: 'load' })
+  await i18.goto(BASE + '/signup.html', { waitUntil: 'load' })
   await i18.waitForSelector('main#main', { timeout: 15000 })
   const stamped = await i18.evaluate(() => ({
     lang: document.documentElement.getAttribute('lang'),
@@ -611,12 +553,16 @@ async function stageSecurity(ctx) {
   // M25c (the D-06 settings family's page half): the host moves AGAIN —
   // /settings.html left the gateway class for the island lanes TOO (the
   // embedded settings doc's own Lane A lane); /notifications.html (the thin
-  // still-gateway page) carries the proxied context now, one recorded
-  // reason: the security arms are gateway-RESPONSE-context subjects (the
-  // headers + the CSP of the PROXIED page).
+  // still-gateway page) carried the proxied context then: the security arms
+  // are gateway-RESPONSE-context subjects (the headers + the CSP of the
+  // PROXIED page).
+  // M25d (decision 133's page — the owner's four-part order part D): the
+  // host moves AGAIN — /notifications.html left the gateway class for the
+  // island lanes TOO (the M25d embed); /signup.html (a still-proxied
+  // pre-auth page) carries the proxied context now, one recorded reason.
   const p = await ctx.newPage()
-  await p.goto(BASE + '/notifications.html', { waitUntil: 'load' })
-  await p.waitForSelector('#notif-body', { timeout: 15000 })
+  await p.goto(BASE + '/signup.html', { waitUntil: 'load' })
+  await p.waitForSelector('main#main', { timeout: 15000 })
 
   // The blocklist: the admin console page + its API family + the encoded variant.
   const adm = await ctx.newPage()
@@ -867,23 +813,27 @@ async function stageOffline(ctx) {
   // M17b probes' own offline arms prove it), so /gallery.html carries the
   // banner subject honestly.
   const p = await ctx.newPage()
-  // M18 (the gallery round): the park moves to /settings.html — the banner
+  // M18 (the gallery round): the park moved to /settings.html — the banner
   // is a loaded-gateway-page subject (the parked page's own watcher); the
-  // settings page is the heaviest still-gateway surface, the honest loaded
-  // host for the banner + the offline rail-click arms.
-  // M25c (the D-06 settings family's page half): the park moves AGAIN —
+  // settings page was the heaviest still-gateway surface.
+  // M25c (the D-06 settings family's page half): the park moved AGAIN —
   // /settings.html left the gateway class for the island lanes TOO (its
   // loopback answer is the island-handoff 302, and an island page KEEPS
   // WORKING from the mirror with the server dead — the banner never fires
-  // there); /notifications.html (the thin still-gateway page) carries the
-  // banner subject now, one recorded reason.
-  await p.goto(BASE + '/notifications.html', { waitUntil: 'load' })
+  // there); /notifications.html (the thin still-gateway page) carried the
+  // banner subject then.
+  // M25d (decision 133's page — the owner's four-part order part D): the
+  // park moves AGAIN — /notifications.html left the gateway class for the
+  // island lanes TOO (the M25d embed; an island page keeps working from
+  // the mirror, the banner never fires there); /signup.html (a
+  // still-proxied pre-auth page — the banner machinery rides every proxied
+  // page) carries the banner subject now, one recorded reason. THE OFFLINE
+  // RAIL-CLICK ARM RETIRES with the same round: no gateway page carries
+  // the rail anymore (the rail is island chrome), and the loopback's
+  // islandDocPaths offline behavior stays pinned by the Go walk
+  // (TestIslandPathsRedirectBack), one recorded reason.
+  await p.goto(BASE + '/signup.html', { waitUntil: 'load' })
   await p.waitForSelector('main#main', { timeout: 15000 })
-  // The rail mounts async (/api/nav) — wait for it BEFORE the kill: the
-  // offline rail-click arm reads the parked page's rail after the server is
-  // dead (the rail's link count is the arm's gate — a not-yet-mounted rail
-  // reads zero links and fails the arm on a lost race).
-  await p.waitForSelector('[data-nav] a.rail-btn[href="/to-do-list"]', { timeout: 15000 }).catch(() => {})
   await ctl('kill')
   await sleep(400)
   // The in-page banner: the page's own fetch answers the 503 desktop_offline
@@ -898,28 +848,6 @@ async function stageOffline(ctx) {
   await p.waitForSelector('#hibana-offline-banner.hib-on', { state: 'visible', timeout: 10000 })
   check('probe-online:offline-banner: a loaded page\'s failed fetch shows the offline banner (the 503 desktop_offline contract)', true, JSON.stringify(bannerFetch))
   await shot(p, 'offline-banner')
-
-  // G2 (offline-1to1 Phase 0) — the OFFLINE direction of the rail-click
-  // arm: with the upstream dead, the parked gateway page's To-do rail link
-  // must still hand back to the ISLAND area (the loopback's islandDocPaths
-  // handoff is local — it never consults the upstream): the 302 must point
-  // at wails.localhost/to-do-list, NEVER at the loopback's offline page (the
-  // pre-fix fallthrough: the path rode Lane D, the dead upstream answered
-  // 503, the offline page painted). The failed follow to the (unresolvable)
-  // island origin leaves the page on the browser's error screen — this is
-  // the parked page's last act before close.
-  const todoRailOffline = p.locator('[data-nav] a.rail-btn[href="/to-do-list"]')
-  const todoRailOfflineCount = await todoRailOffline.count()
-  if (todoRailOfflineCount === 1) {
-    const [handoff] = await Promise.all([
-      p.waitForResponse((r) => (r.headers()['location'] || '').startsWith('http://wails.localhost/'), { timeout: 15000 }),
-      todoRailOffline.click(),
-    ])
-    check('probe-online:rail-offline: the To-do rail link hands back to the ISLAND area with the server dead (never the offline page)',
-      handoff.headers()['location'] === 'http://wails.localhost/to-do-list', `Location=${handoff.headers()['location']}`)
-  } else {
-    check('probe-online:rail-offline: the To-do rail link present on the parked offline page', false, `rail links=${todoRailOfflineCount}`)
-  }
   await p.close()
 
   // Every online row + the 404: with the upstream dead, each navigation
@@ -946,8 +874,13 @@ async function stageOffline(ctx) {
   // island doc now (its loopback answer is the island-handoff 302, never the
   // offline page; probe-settingspage.mjs owns the offline story: the island
   // page + the mirror/chrome-cache cards render with the server dead).
+  // M25d (decision 133's page — the owner's four-part order part D): the
+  // notifications row LEAVES the walk too — the notifications page is a
+  // bundled island doc now (its loopback answer is the island-handoff 302,
+  // never the offline page; probe-notificationspage.mjs owns the offline
+  // story: the island page + the mirrored feed render with the server dead),
+  // one recorded reason.
   const paths = [
-    ['notifications', '/notifications.html'],
     ['signup', '/signup.html'], ['reset', '/reset.html'], ['confirm', '/confirm.html'],
     ['unknown-path', '/still-nothing-here'],
   ]
@@ -998,36 +931,46 @@ async function stageDeadSession(ctx) {
     throw new Error("stageDeadSession: the sessions table never stayed empty (a keep-alive keeps recreating rows — the belt's own honest escape)")
   }
   // The server-side-gated route's MID-SESSION-401 story (M11: /app left the
-  // gateway class for the island lanes — the host page is a still-gateway
-  // page; the cache-busted navigation + the card + the re-sign-in are the
+  // gateway class for the island lanes — the host page was a still-gateway
+  // page; the cache-busted navigation + the card + the re-sign-in were the
   // stage's subjects): the upstream 302 → /login.html → the router's gate
-  // serves the CARD (the gateWriter shape). The navigation is CACHE-BUSTED
+  // served the CARD (the gateWriter shape). The navigation is CACHE-BUSTED
   // (the S11/S13 flake class, RECON §13.1's stale-cache family) and carries
   // ONE retry belt — the S11 row's prescribed close.
-  // M17b: the /gallery.html host STAYS (the M16 move) — the canvas/whiteboard
-  // embeds left the gateway class this round; a mid-session-401 island page
+  // M17b: the /gallery.html host STAYED (the M16 move) — the canvas/whiteboard
+  // embeds left the gateway class that round; a mid-session-401 island page
   // reopens its OWN login gate (never the /login.html card), so the
-  // gateway-card subject rides the last gateway page.
-  const p = await ctx.newPage()
-  let onCardReady = false
-  // M18 (the gallery round): the host moves to /project.html — the
+  // gateway-card subject rode the last gateway page.
+  // M18 (the gallery round): the host moved to /project.html — the
   // mid-session-401 card is a pure gateway subject (the upstream 302 →
   // /login.html → the gateWriter's card; an island page's own gate owns its
-  // 401 recovery); the project detail page (a real data page) carries the
+  // 401 recovery); the project detail page (a real data page) carried the
   // cache-busted navigation + the landing assert.
-  // M22b (the mirror-v12 round's page half): the host moves AGAIN —
+  // M22b (the mirror-v12 round's page half): the host moved AGAIN —
   // /project.html left the gateway class for the island lanes (a
   // mid-session-401 island page reopens its OWN login gate, never the
   // /login.html card); /settings.html (the heaviest still-gateway surface)
   // carried the cache-busted navigation + the landing assert then.
-  // M25c (the D-06 settings family's page half): the host moves AGAIN —
+  // M25c (the D-06 settings family's page half): the host moved AGAIN —
   // /settings.html left the gateway class for the island lanes TOO (a
   // mid-session-401 island page reopens its OWN login gate); the
-  // notifications page (the thin still-gateway surface) carries the
-  // cache-busted navigation + the landing assert now, one recorded reason:
-  // the mid-session-401 card is a pure gateway subject.
+  // notifications page (the thin still-gateway surface) carried the
+  // cache-busted navigation + the landing assert then: the mid-session-401
+  // card is a pure gateway subject.
+  // M25d (decision 133's page — the owner's four-part order part D): the
+  // host moves AGAIN — /notifications.html left the gateway class for the
+  // island lanes TOO (the M25d embed), and the gateway no longer proxies
+  // ANY auth-required page, so the UPSTREAM-302 arm RETIRES with its class
+  // (its subject — a gateway page navigation the upstream auth-gates —
+  // dies with the last authed gateway page; the island pages' 401 recovery
+  // is the island login gate, the M25d probe's own story), one recorded
+  // reason. The re-sign-in round-trip keeps its teeth on the CARD page
+  // DIRECT (/login.html — the §6.4 third trigger; the router serves the
+  // card there regardless of auth state) + the fetch-level authed proof.
+  const p = await ctx.newPage()
+  let onCardReady = false
   for (let attempt = 0; attempt < 2 && !onCardReady; attempt++) {
-    await p.goto(BASE + '/notifications.html?_dead=' + Date.now() + '-' + attempt, { waitUntil: 'load' })
+    await p.goto(BASE + '/login.html?_dead=' + Date.now() + '-' + attempt, { waitUntil: 'load' })
     try {
       await p.waitForSelector('#go', { timeout: 20000 })
       onCardReady = true
@@ -1036,17 +979,35 @@ async function stageDeadSession(ctx) {
     }
   }
   const onCard = (await p.locator('h1', { hasText: 'Sign in to Hibana' }).count()) === 1
-  check('probe-online:sign-in-card: the LIVE mid-session 401 (dead cookie → the server redirect → the card)',
+  check('probe-online:sign-in-card: the card on the dead-session cache-busted navigation (the §6.4 third trigger)',
     onCard, `url=${p.url()}`)
-  // Re-sign-in through the card → the reload renders the host page
-  // authenticated (M11: the /app landing is the island lane now — the
-  // settings host carries the landing assert [the M22b move]).
+  // Re-sign-in through the card → the fetch-level authed proof (the M25d
+  // landing shape — the card's async POST + reload; the poll handles both
+  // the in-flight login and the mid-poll context destroy, exactly the
+  // stageSignIn shape).
   await p.fill('#login', state.user)
   await p.fill('#password', state.password)
   await p.click('#go')
-  await p.waitForSelector('#notif-body', { timeout: 20000 })
-  check('probe-online:sign-in-card: the re-sign-in round-trip (card → login → the page renders authenticated)',
-    p.url().includes('/notifications.html'), `url=${p.url()}`)
+  let reMe = null
+  const reT0 = Date.now()
+  while (Date.now() - reT0 < 20000) {
+    try {
+      reMe = await p.evaluate(async () => {
+        const r = await fetch('/api/auth/me')
+        const b = await r.json().catch(() => ({}))
+        return { status: r.status, user: b.user || null }
+      })
+    } catch (e) { await sleep(400); continue } // the reload killed the context — retry
+    if (reMe && reMe.status === 200) break
+    await sleep(400)
+  }
+  if (!reMe || reMe.status !== 200) {
+    const errText = await p.locator('#err').textContent().catch(() => '?')
+    throw new Error('the dead-session re-sign-in did not reach the authed wire — #err=' + JSON.stringify(errText) + ' reMe=' + JSON.stringify(reMe) + ' url=' + p.url())
+  }
+  check('probe-online:sign-in-card: the re-sign-in round-trip (card → login → the authed data answers through the real gateway)',
+    !!reMe.user && (reMe.user.email === state.user || reMe.user.username === state.user),
+    `me=${JSON.stringify({ status: reMe.status, email: reMe.user && reMe.user.email })}`)
   await p.close()
 }
 

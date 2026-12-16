@@ -277,12 +277,17 @@ func TestLaneDHandoffRules(t *testing.T) {
         }
 
         // The query string rides the handoff. M22b (the mirror-v12 round's
-        // page half): the subject moves to /notifications.html — /project.html
+        // page half): the subject moved to /notifications.html — /project.html
         // left the gateway class for the island lanes (a request through the
         // FULL chain would answer the island lane; this router-level arm keeps
         // its still-gateway subject honest — the decision-143 amendment class).
-        recQ := nav(t, rt, "/notifications.html?id=g1&x=2")
-        if loc := recQ.Header().Get("Location"); loc != "http://127.0.0.1:9/tok-abc/notifications.html?id=g1&x=2" {
+        // M25d (decision 133's page — the owner's four-part order part D):
+        // the subject moves AGAIN — /notifications.html is an island lane now
+        // (the M25d embed; its loopback answer is the island-handoff 302), so
+        // /signup.html (a still-gateway pre-auth page) carries the query hop,
+        // one recorded reason.
+        recQ := nav(t, rt, "/signup.html?id=g1&x=2")
+        if loc := recQ.Header().Get("Location"); loc != "http://127.0.0.1:9/tok-abc/signup.html?id=g1&x=2" {
                 t.Fatalf("handoff Location with query = %q", loc)
         }
 

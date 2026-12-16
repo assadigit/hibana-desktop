@@ -160,6 +160,17 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// /settings.html route + the desktop's /settings extensionless twin
 	// (the M6 pattern) serve the one doc.
 	settings := bridge.SettingsMiddleware(media)
+	// THE M25d NOTIFICATIONS LANE (decision 133's page — the owner's
+	// four-part order part D): the derived-feed page joins the island —
+	// the register's LAST section-A gateway page (row 21, "the thin
+	// still-gateway page"). The page's data arms are the ALREADY-OWNED
+	// family (M14's fragment arm over the mirror + S15's chrome-cache
+	// JSON/counts arms — the badge's own surface); the route is
+	// read-only at the pin, so no localapi code landed with this lane.
+	// The web's own /notifications.html route + the desktop's
+	// /notifications extensionless twin (the M6 pattern) serve the one
+	// doc.
+	notifications := bridge.NotificationsMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
 			r.URL.Path = "/"
@@ -277,6 +288,14 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 		if p := r.URL.Path; p == "/settings" || p == "/settings.html" {
 			r.URL.Path = "/settings.html"
 			settings.ServeHTTP(w, r)
+			return
+		}
+		// THE M25d NOTIFICATIONS LANE: the notifications page's own
+		// routes (the web's own .html spelling + the desktop's
+		// extensionless twin — the M6 pattern).
+		if p := r.URL.Path; p == "/notifications" || p == "/notifications.html" {
+			r.URL.Path = "/notifications.html"
+			notifications.ServeHTTP(w, r)
 			return
 		}
 		root.ServeHTTP(w, r)

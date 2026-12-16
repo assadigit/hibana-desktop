@@ -659,6 +659,7 @@ const JS_FILES = [
   'js/project-page.js',   // v89 — the /project.html page controller (the deepest gateway surface's own brain: the ?id= boot substitution over #project-body's hx-get, the title/desc/tag/logo/stage flows, the problems tab's bug-task lifecycle, the Plans tab's doc editor + the item composer, the links tab's htmx forms, the shots grid's upload/pin/note/resolve/delete, the five-column board's inline composers + drag + the priority cycle + the filter bar, the sprint create/enter flows, the archives section, the fullscreen editors). NATIVE fetch + htmx through the router — ZERO seam patches, the S17b law.
   'js/settings-page.js',   // v21 — the /settings.html page controller (M25c, the D-06 settings family's page embed): the eight Settings Alpine components (prefs, views, account, avatar, theme, telegram, invites + the account/telegram wiring) register via __hibanaPage; the prefs GET/PATCH + the trash panel's listing/purge/empty + the avatar trio + the account saves all ride the M25b-owned localapi arms through native fetch — ZERO seam patches, the S17b law. The file's own P0 contract holds verbatim: it loads BEFORE alpine.min.js (the page's own head order, kept).
   'js/mcp-settings.js',    // v10 — the MCP section's own controller (x-data mcpSettings): the verb-matrix editor + the Activity timeline + the undo sheet over the /api/mcp-settings family — the 22 server-only rows keep their recorded rule-outs (D-168), so its fetches ride Lane C online and answer the honest dead-wire states offline; the controller stays VERBATIM (the page's own x-data contract).
+  'js/notifications-page.js',  // v2 — the /notifications.html page controller (M25d, decision 133's page embed — the LAST section-A gateway page): the S191 severity-group FILTER CHIPS (counts read from the landed fragment's own DOM — one source of truth, no second fetch) + the hash deep-links (#urgent|#warning|#info, hashchange included) + the htmx:afterSwap rebuild + the no-htmx fallback poll + the hibana:i18n re-localize. Registers via __hibanaPage; the feed itself rides #notif-body's hx-get → the M14-OWNED fragment arm over the mirror — ZERO seam patches, the S17b law.
 ]
 
 // The login gate's photo panel + corner brand (v0.1.2 — the owner ask: "Use the same
@@ -4585,6 +4586,116 @@ function generateSettingsHtml(html) {
     const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
     lines.splice(insertAt, 0, insert)
     log.push('inserted: [settings] ' + op.name)
+  }
+  return { html: lines.join('\n'), log }
+}
+
+// ---- notifications.html (the Notifications page — M25d, decision 133's
+// page embed: the owner's four-part order part D — the LAST section-A
+// gateway page, the register's "the thin still-gateway page") -------------
+// M25d: the derived-feed page joins the island — the SAME pin 7f6e8fe3 (no
+// re-pin; the pin-vs-main diff is empty, verified at the audit — no web half
+// is in scope). The strip discipline is the M6 tasks/archive shape VERBATIM
+// (the thinnest page class): the 19 shared-sheet links (notifications.html:10-28
+// @ the pin — the same set + the same ?v= numbers as the M6 list, contiguously
+// placed; manrope at 29) replaced by the ONE board-bundle insert; htmx KEPT
+// (the page's OWN transport — #notif-body's hx-get=/api/notifications, the
+// S24 sparks class: the M14-owned fragment arm answers it through the router);
+// ALPINE STRIPPED (the page carries ZERO x-data attributes — verified at the
+// pin, the M17b boards' class); idiomorph STRIPPED (zero hx-morph — the swap
+// is innerHTML); boot.js (desktop-theme.js + the shim own the pre-paint),
+// hib-init.js (desktop-nav.js re-owns the rail role), mobile-nav.js (D-07) +
+// install-prompt.js (the desktop is not a PWA) STRIPPED; the restored chrome
+// chain KEPT (queue + app + touch-drag + the i18n trio + nav + palette + zen
+// + micro + go-to — the M9 keep-set) + the page's OWN controller
+// notifications-page.js (the body-tail, v2). The page has NO D-08 subject
+// (no owner-tools/clipper/admin-link in its own markup — verified at the pin;
+// the rail's own admin row is desktop-nav.js's role-gated branch, the M9 law
+// on every island page). <body> appears exactly ONCE (line 48 — no
+// comment-swallow bug here, unlike settings.html's own P0 find) and the main
+// mount is the tasks.html twin (<main class="shell" id="main">).
+const NOTIFICATIONS_STRIP_LINES = m6StripOps('notifications', [])
+const NOTIFICATIONS_STRIP_BLOCKS = []
+const NOTIFICATIONS_INSERTS = [
+  {
+    name: 'insert the /icon.svg favicon link after the viewport meta (notifications page)',
+    anchor: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    insert: '  <link rel="icon" type="image/svg+xml" href="/icon.svg">',
+    position: 'after',
+  },
+  {
+    name: 'insert the /css/board-bundle.css link before the manrope font sheet (notifications page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+    position: 'before',
+  },
+  {
+    name: 'insert /css/desktop-login.css after the manrope font sheet (notifications page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    position: 'after',
+  },
+  {
+    // The S24 keep-class anchor law: the head's first KEPT script is the
+    // page's own transport (htmx); the desktop chain anchors BEFORE it.
+    name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before htmx (notifications page)',
+    anchor: '<script src="/vendor/htmx.min.js" defer></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
+    position: 'before',
+  },
+  {
+    // The gate anchors after <body> — the tasks.html shape (the pin's own
+    // bytes carry the skip-link + the page-loader + [data-nav] as REAL
+    // elements after <body>, so the anchor is live here).
+    name: 'insert the login gate markup after <body> (notifications page)',
+    anchor: '<body>',
+    insert: '__NOTIFICATIONS_GATE__',
+    position: 'after',
+  },
+  {
+    name: "insert the Kanban back link at the main's head (notifications page)",
+    anchor: '<main class="shell" id="main" tabindex="-1">',
+    insert: `    <!-- M25d: the desktop-owned back affordance — the board is the
+         app's home surface. nav.kanban is the pin's own key. -->
+    <a class="btn ghost small" id="notif-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
+    position: 'after',
+  },
+]
+const NOTIFICATIONS_LOGIN_GATE = SADHANA_LOGIN_GATE
+
+function generateNotificationsHtml(html) {
+  const lines = html.split('\n')
+  const log = []
+  for (const op of NOTIFICATIONS_STRIP_LINES) {
+    const hits = lines.filter((l) => l.trim() === op.line.trim())
+    if (hits.length !== 1) {
+      fail('NOTIFICATIONS HTML op "' + op.name + '" (' + op.cite + ') matched ' + hits.length +
+        ' lines (expected exactly 1) at ref ' + PIN_REF + ' — notifications.html drifted; re-record the op in sync-island.mjs (guide §3.3.4).')
+    }
+    const idx = lines.findIndex((l) => l.trim() === op.line.trim())
+    lines.splice(idx, 1)
+    log.push('stripped : [notifications] ' + op.name)
+  }
+  for (const op of NOTIFICATIONS_STRIP_BLOCKS) {
+    const n = lines.join('\n').split(op.find).length - 1
+    if (n !== 1) {
+      fail('NOTIFICATIONS HTML op "' + op.name + '" matched ' + n + ' times (expected exactly 1) at ref ' + PIN_REF + '.')
+    }
+    const joined = lines.join('\n').replace(op.find, '')
+    lines.length = 0
+    lines.push(...joined.split('\n'))
+    log.push('stripped : [notifications] ' + op.name)
+  }
+  for (const op of NOTIFICATIONS_INSERTS) {
+    const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
+    if (hits.length !== 1) {
+      fail('NOTIFICATIONS HTML op "' + op.name + '": anchor found ' + hits.length +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — notifications.html drifted; re-record the anchor in sync-island.mjs.')
+    }
+    const insert = op.insert === '__NOTIFICATIONS_GATE__' ? NOTIFICATIONS_LOGIN_GATE : op.insert
+    const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
+    lines.splice(insertAt, 0, insert)
+    log.push('inserted: [notifications] ' + op.name)
   }
   return { html: lines.join('\n'), log }
 }
@@ -13267,6 +13378,134 @@ function verifyDist(outDir, fileMap, src) {
       }
     }
   }
+
+  // (M25d) THE NOTIFICATIONS EMBED (decision 133's page — the owner's
+  // four-part order part D, the LAST section-A gateway page): the derived-
+  // feed page joins the island. ALPINE STRIPS HERE (the page carries ZERO
+  // x-data — the M17b boards' class, unlike the settings page's own x-data
+  // contract); htmx KEPT (the page's own transport — #notif-body's hx-get
+  // over the M14-owned fragment arm); idiomorph + boot.js + hib-init +
+  // mobile-nav + install-prompt strip; the 19 shared sheet links replaced by
+  // the ONE bundle; the restored chrome chain + the page's own controller
+  // kept.
+  {
+    const ntHtml = fileMap['notifications.html'] || ''
+    if (!ntHtml) {
+      problems.push('notifications.html: missing from dist (the M25d notifications embed)')
+    } else {
+      // (a) NO stripped chrome remains: idiomorph + boot + hib-init +
+      // mobile-nav + install-prompt + ALPINE (zero x-data on this page —
+      // the M17b class, unlike settings) + the 19 shared sheet links.
+      const ntBanned = [
+        '/vendor/idiomorph-ext.min.js',
+        '/js/boot.js', '/js/hib-init.js', '/js/mobile-nav.js', '/js/install-prompt.js',
+        '/vendor/alpine.min.js',
+        'href="/css/variables.css?v=27"', 'href="/css/base.css?v=14"', 'href="/css/layout.css?v=67"',
+        'href="/css/dashboard.css?v=43"', 'href="/css/dashboard-todo.css?v=25"', 'href="/css/components.css?v=11"',
+        'href="/css/canvas.css?v=11"', 'href="/css/quicknotes.css?v=51"', 'href="/css/to-do-list.css?v=13"',
+        'href="/css/polish-ui.css?v=39"', 'href="/css/calendar.css?v=10"', 'href="/css/notifications.css?v=12"',
+        'href="/css/polish-batch.css?v=30"', 'href="/css/project-header.css?v=51"', 'href="/css/devboard.css?v=48"',
+        'href="/css/misc.css?v=24"', 'href="/css/themes.css?v=9"', 'href="/css/claude-dark-theme.css?v=32"',
+        'href="/css/rtl.css?v=5"',
+      ]
+      for (const b of ntBanned) {
+        if (ntHtml.includes(b)) problems.push('notifications.html: still references stripped chrome: "' + b + '"')
+      }
+      // (b) THE KEPT MARKS: the page's own transport + the restored chrome
+      // chain + the page's own controller + the page's own mounts (the feed
+      // + the summary chips + the skeleton + the rail mount) + the
+      // desktop-owned inserts.
+      const ntKept = [
+        '<html lang="en">',
+        '<script src="/vendor/htmx.min.js" defer></script>',
+        '<script src="/js/queue.js?v=3" defer></script>',
+        '<script src="/js/app.js?v=222" defer></script>',
+        '<script src="/js/touch-drag.js?v=2" defer></script>',
+        '<script src="/js/i18n-en.js?v=119" defer></script>',
+        '<script src="/js/i18n.js?v=172" defer></script>',
+        '<script src="/js/nav.js?v=45" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
+        '<script src="/js/zen-mode.js?v=1" defer></script>',
+        '<script src="/js/micro-interactions.js?v=1" defer></script>',
+        '<script src="/js/go-to.js?v=4" defer></script>',
+        '<script src="/js/notifications-page.js?v=2" defer></script>',
+        '<div data-nav></div>',
+        'id="notif-summary"', 'id="notif-body"', 'id="notif-loading"',
+        'hx-get="/api/notifications"', 'hx-trigger="load"', 'hx-swap="innerHTML"',
+        'data-i18n="notif.title"', 'data-i18n="notif.subtitle"',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+        '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+        'rel="icon" type="image/svg+xml" href="/icon.svg"',
+        'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
+        'id="notif-back-board"', 'href="/kanban"', 'data-i18n="nav.kanban"',
+      ]
+      for (const k of ntKept) {
+        if (!ntHtml.includes(k)) problems.push('notifications.html: the M25d embed is missing "' + k + '"')
+      }
+      // (c) the desktop-owned blocking chain order: theme → shim → audio
+      // → wake → login → nav BEFORE htmx (the head's first KEPT script —
+      // the S24 keep-class anchor law); the page's own controller stays in
+      // the wire's own body-tail position (after </main>).
+      const nThemeIdx = ntHtml.indexOf('/js/desktop-theme.js')
+      const nShimIdx = ntHtml.indexOf('/js/desktop-shim.js')
+      const nAudioIdx = ntHtml.indexOf('/js/desktop-audio.js')
+      const nWakeIdx = ntHtml.indexOf('/js/desktop-wake.js')
+      const nLoginIdx = ntHtml.indexOf('/js/desktop-login.js')
+      const nNavIdx = ntHtml.indexOf('/js/desktop-nav.js')
+      const nHtmxIdx = ntHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
+      const nControllerIdx = ntHtml.indexOf('/js/notifications-page.js?v=2')
+      const nMainIdx = ntHtml.indexOf('<main class="shell" id="main" tabindex="-1">')
+      if (!(nThemeIdx !== -1 && nShimIdx !== -1 && nAudioIdx !== -1 && nWakeIdx !== -1 && nLoginIdx !== -1 && nNavIdx !== -1 && nHtmxIdx !== -1 && nControllerIdx !== -1 && nMainIdx !== -1 &&
+          nThemeIdx < nShimIdx && nShimIdx < nAudioIdx && nAudioIdx < nWakeIdx && nWakeIdx < nLoginIdx && nLoginIdx < nNavIdx && nNavIdx < nHtmxIdx && nMainIdx < nControllerIdx)) {
+        problems.push('notifications.html: the desktop chain order broken (got indices ' + nThemeIdx + '/' + nShimIdx + '/' + nAudioIdx + '/' + nWakeIdx + '/' + nLoginIdx + '/' + nNavIdx + '/' + nHtmxIdx + '/' + nControllerIdx + '/' + nMainIdx + ')')
+      }
+      // (d) THE CSS CASCADE SHAPE: the bundle before manrope; the login css
+      // after it (the page carries NO own sheet — notifications.css is
+      // sheet 12 of the 19, inside the bundle).
+      const nBundleIdx = ntHtml.indexOf('/css/board-bundle.css?v=4')
+      const nManropeIdx = ntHtml.indexOf('/vendor/manrope/font-face.css')
+      const nLoginCssIdx = ntHtml.indexOf('/css/desktop-login.css?v=3')
+      if (!(nBundleIdx !== -1 && nManropeIdx !== -1 && nLoginCssIdx !== -1 &&
+          nBundleIdx < nManropeIdx && nManropeIdx < nLoginCssIdx)) {
+        problems.push('notifications.html: the CSS cascade shape broken (got indices ' + nBundleIdx + '/' + nManropeIdx + '/' + nLoginCssIdx + ')')
+      }
+      // (e) THE ASSET DRIFT GATE: every local href/src resolves under dist
+      // (the exempted route hrefs: /kanban — a Lane A doc-lane route; #main
+      // — the skip-link's own fragment).
+      const refReN = /(?:href|src)="([^"]+)"/g
+      let mN
+      while ((mN = refReN.exec(ntHtml)) !== null) {
+        const ref = mN[1]
+        if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:') || ref.startsWith('#')) continue
+        const clean = ref.replace(/[?#].*$/, '')
+        if (clean === '' || clean === '/') continue
+        // the page's own ROUTE hrefs (none are assets): /kanban — a Lane A
+        // doc-lane route (the desktop-owned back link).
+        if (clean === '/kanban') continue
+        if (!fs.existsSync(path.join(outDir, clean))) problems.push('notifications.html references missing dist file: ' + clean)
+      }
+      // (f) the page's own controller parses + carries the family's arms
+      // (the S191 chips + the deep-links + the afterSwap rebuild — the
+      // feed itself rides the M14 fragment arm through #notif-body's own
+      // hx-get, asserted above).
+      const ntJs = readDistText(outDir, 'js/notifications-page.js')
+      if (!ntJs.includes("getElementById('notif-summary')")) {
+        problems.push("js/notifications-page.js: the summary chips mount literal missing (the S191 filter chips)")
+      }
+      if (!ntJs.includes("getElementById('notif-body')")) {
+        problems.push("js/notifications-page.js: the feed mount literal missing")
+      }
+      if (!ntJs.includes('htmx:afterSwap')) {
+        problems.push("js/notifications-page.js: the afterSwap rebuild literal missing")
+      }
+      if (!ntJs.includes('data-filter')) {
+        problems.push("js/notifications-page.js: the chip filter literal missing")
+      }
+      if (!ntJs.includes('hashchange')) {
+        problems.push("js/notifications-page.js: the hash deep-link literal missing")
+      }
+    }
+  }
   // (the hibanaFetch wrapper with the devtasks classifier), the sync modal
   // must carry the HERO (the living emblem: the id pair + the orbit/ring/
   // packets anatomy + the five morphing glyphs) and its controller must
@@ -13972,6 +14211,20 @@ function main() {
   const settingsAdapted = generateSettingsHtml(settingsHtmlRaw.toString('utf8'))
   fileMap['settings.html'] = settingsAdapted.html
 
+  // M25d (decision 133's page embed — the owner's four-part order part D):
+  // the NOTIFICATIONS page joins the island — the SAME pin 7f6e8fe3 (no
+  // re-pin; the pin-vs-main diff is empty — the audit's own verification, no
+  // web half in scope). The page's whole data story is ALREADY OWNED: the
+  // htmx fragment arm at M14 (the six aggregate queries verbatim over the
+  // mirror, the S24 fall-through law) + the JSON + ?counts=1 arms at the
+  // chrome cache since S15 (the badge's own surface); the route is
+  // read-only at the pin — ZERO write arms, so the round owes no localapi
+  // code, no migration, no battery. This embed closes the register's last
+  // section-A gateway page (row 21).
+  const notificationsHtmlRaw = gitShow(src, PIN_REF, 'notifications.html')
+  const notificationsAdapted = generateNotificationsHtml(notificationsHtmlRaw.toString('utf8'))
+  fileMap['notifications.html'] = notificationsAdapted.html
+
   // The seam patches (guide §4.1/§4.2) — copies only, never the source.
   const patchLog = applySeamPatches(fileMap)
 
@@ -14047,7 +14300,7 @@ function main() {
   for (const line of settingsAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of patchLog) process.stdout.write('  ' + line + '\n')
   process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + calendar.html (M7) + dashboard.html (M11) + projects.html (M11) + clients.html (M14) + reports.html (M16) + canvas.html (M17b) + whiteboard.html (M17b) + gallery.html (M18) + project.html (M22b) + settings.html (M25c) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + js/desktop-tour.js (M11) + icon.svg + web-ref.json\n')
-  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), THE S24 SPARKS EMBED (the strip ops + the KEPT htmx — the shelf\'s own transport, the ONE bundled page that keeps it — + the desktop-owned chain before it + the Kanban back link + the cascade shape + the asset drift gate + the fetch tripwires), THE S24 SPARK DETAIL EMBED (the same discipline on the lean page — no htmx, the wand anchor, the not-found trio), THE M7 CALENDAR EMBED (the strip ops + the KEPT own-controller family [jalaali + jalali-holidays + the i18n trio + calendar-page.js] + the desktop-owned chain before jalaali + the Kanban back link + the cascade shape + the asset drift gate + the ICS route exemption), THE M17b CANVAS + WHITEBOARD EMBEDS (the strip ops with BOTH vendors banned — the first zero-kept-vendor pages — + the KEPT fabric/history/sticky/controller trio + the desktop-owned chain before fabric + the login gates + the Kanban back links + the cascade shapes incl. the bebas sheet + the asset drift gates + the queue/promote/boot tripwires), THE M18 GALLERY EMBED (the strip ops with BOTH vendors banned — the second zero-kept-vendor family — + the KEPT controller [gallery-page.js] + the restored chrome incl. nav.js + magic-wand + the desktop-owned chain before app.js + the login gate + the Kanban back link + the cascade shape + the asset drift gate + the listing/tile/delete-arms tripwires), THE M22b PROJECT DETAIL EMBED (the strip ops with alpine + idiomorph banned [zero x-data, zero hx-morph] + the KEPT htmx [the page\'s own transport] + the KEPT body-tail controller family [image-resize + chip-render + sync-state + jalaali + devboard + project-page.js] + the restored chrome incl. nav.js + resume + magic-wand + the desktop-owned chain before htmx + the login gate + the Kanban back link + the cascade shape incl. the wand sheet + the asset drift gate + the boot/fragment tripwires), THE M25c SETTINGS EMBED (the strip ops with idiomorph banned [zero hx-morph] + boot.js + the web shell out, the KEPT htmx [the page\'s own transport — #taglist\'s hx-get + the chips\' hx-delete + the create form\'s hx-post] + the KEPT ALPINE [the page\'s own x-data contract, the spec\'s law] + the kept controller pair in the wire\'s own P0 order [settings-page.js before alpine] + mcp.css verbatim at its own position [the S22-class cascade audit: 100% .mcp-* namespaced] + the desktop-owned chain before htmx + the login gate at the main mount [the page-loader anchor is dead — the web\'s own comment-swallowed markup bug, mirrored verbatim] + the Kanban back link + the asset drift gate + the P0 boot-order tripwire), node --check\n')
+  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), THE S24 SPARKS EMBED (the strip ops + the KEPT htmx — the shelf\'s own transport, the ONE bundled page that keeps it — + the desktop-owned chain before it + the Kanban back link + the cascade shape + the asset drift gate + the fetch tripwires), THE S24 SPARK DETAIL EMBED (the same discipline on the lean page — no htmx, the wand anchor, the not-found trio), THE M7 CALENDAR EMBED (the strip ops + the KEPT own-controller family [jalaali + jalali-holidays + the i18n trio + calendar-page.js] + the desktop-owned chain before jalaali + the Kanban back link + the cascade shape + the asset drift gate + the ICS route exemption), THE M17b CANVAS + WHITEBOARD EMBEDS (the strip ops with BOTH vendors banned — the first zero-kept-vendor pages — + the KEPT fabric/history/sticky/controller trio + the desktop-owned chain before fabric + the login gates + the Kanban back links + the cascade shapes incl. the bebas sheet + the asset drift gates + the queue/promote/boot tripwires), THE M18 GALLERY EMBED (the strip ops with BOTH vendors banned — the second zero-kept-vendor family — + the KEPT controller [gallery-page.js] + the restored chrome incl. nav.js + magic-wand + the desktop-owned chain before app.js + the login gate + the Kanban back link + the cascade shape + the asset drift gate + the listing/tile/delete-arms tripwires), THE M22b PROJECT DETAIL EMBED (the strip ops with alpine + idiomorph banned [zero x-data, zero hx-morph] + the KEPT htmx [the page\'s own transport] + the KEPT body-tail controller family [image-resize + chip-render + sync-state + jalaali + devboard + project-page.js] + the restored chrome incl. nav.js + resume + magic-wand + the desktop-owned chain before htmx + the login gate + the Kanban back link + the cascade shape incl. the wand sheet + the asset drift gate + the boot/fragment tripwires), THE M25c SETTINGS EMBED (the strip ops with idiomorph banned [zero hx-morph] + boot.js + the web shell out, the KEPT htmx [the page\'s own transport — #taglist\'s hx-get + the chips\' hx-delete + the create form\'s hx-post] + the KEPT ALPINE [the page\'s own x-data contract, the spec\'s law] + the kept controller pair in the wire\'s own P0 order [settings-page.js before alpine] + mcp.css verbatim at its own position [the S22-class cascade audit: 100% .mcp-* namespaced] + the desktop-owned chain before htmx + the login gate at the main mount [the page-loader anchor is dead — the web\'s own comment-swallowed markup bug, mirrored verbatim] + the Kanban back link + the asset drift gate + the P0 boot-order tripwire), THE M25d NOTIFICATIONS EMBED (the strip ops with BOTH vendors banned [zero x-data — the M17b boards\' class; zero hx-morph] + boot.js + the web shell out, the KEPT htmx [the page\'s own transport — #notif-body\'s hx-get over the M14-owned fragment arm] + the kept restored chrome chain + the body-tail controller [notifications-page.js] + the desktop-owned chain before htmx + the login gate after <body> [the page\'s own real-elements shape — no comment-swallow bug] + the Kanban back link + the cascade shape + the asset drift gate + the chips/deep-link/afterSwap tripwires), node --check\n')
   process.stdout.write('  checksums: ' + Object.keys(hashes).length + ' files -> ' + path.relative(REPO_ROOT, checksPath) + '\n')
   process.stdout.write('[sync-island] DONE. Island pinned at ' + PIN_REF + ' @ v' + PIN_PACKAGE_VERSION + '.\n')
 }

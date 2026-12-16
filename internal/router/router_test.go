@@ -129,6 +129,14 @@ func (f *fakeUpstream) handler() http.Handler {
 			w.Header().Set("Cache-Control", "private, max-age=3600")
 			_, _ = w.Write([]byte("\x89PNG-tile"))
 
+		// M25d (decision 133's page — the owner's four-part order part D):
+		// /notifications.html is an ISLAND LANE now (the M25d embed) — this
+		// upstream arm stays only as the fixture's historical shape; no
+		// desktop test reaches it (the M16 /timeline style).
+		// M25d (decision 133's page — the owner's four-part order part D):
+		// /notifications.html is an ISLAND LANE now (the M25d embed) — this
+		// upstream arm stays only as the fixture's historical shape; no
+		// desktop test reaches it (the M16 /timeline style).
 		case r.URL.Path == "/dashboard.html" || r.URL.Path == "/project.html" ||
 			r.URL.Path == "/settings.html" || r.URL.Path == "/reports.html" ||
 			r.URL.Path == "/notifications.html" || r.URL.Path == "/signup.html" ||
@@ -143,23 +151,23 @@ func (f *fakeUpstream) handler() http.Handler {
 			w.Header().Set("Location", "/reports.html")
 			w.WriteHeader(http.StatusMovedPermanently)
 
+		case r.URL.Path == "/register":
+			// M25d (decision 133's page — the owner's four-part order
+			// part D): the upstream redirect subject moves from
+			// extensionless /notifications (now an ISLAND LANE — the
+			// loopback answers the island handoff before any upstream
+			// hop) to /register — the web's OWN still-live 301 pair
+			// (app.ts redirects /register → /signup, kept for old links);
+			// the TARGET is /signup.html (a still-Lane D pre-auth page),
+			// one recorded reason (the fixture + both assert sites moved
+			// together — the M16/M18/M25c precedent).
+			w.Header().Set("Location", "/signup.html")
+			w.WriteHeader(http.StatusMovedPermanently)
 		case r.URL.Path == "/notifications":
-			// M16 (the reports/hurdles families): the upstream redirect
-			// subject — /timeline left the Lane D class for the island
-			// lanes (the loopback answers the island handoff before any
-			// upstream hop); /notifications is a still-Lane D page, so
-			// the fixture's redirect + follow-up ride it now.
-			// M18 (the gallery round): the redirect TARGET moves to
-			// /settings.html — /gallery.html left the Lane D class for
-			// the island lanes (the loopback answers the island handoff
-			// before the follow-up hop could land).
-			// M25c (the D-06 settings family's page half): the TARGET moves
-			// AGAIN — /settings.html left the Lane D class for the island
-			// lanes TOO (the embedded settings doc's own Lane A lane);
-			// /reset.html (a still-Lane D page the router never
-			// special-cases) receives the redirect now, one recorded
-			// reason: the redirect + follow-up hop is a pure gateway
-			// subject.
+			// M25d: /notifications is an ISLAND LANE now (the M25d
+			// embed) — this upstream arm stays only as the fixture's
+			// historical shape; no desktop test reaches it (the M16
+			// /timeline style).
 			w.Header().Set("Location", "/reset.html")
 			w.WriteHeader(http.StatusMovedPermanently)
 
@@ -369,27 +377,37 @@ func TestLaneDGatewayPagesAndRedirect(t *testing.T) {
 	// /reset.html (the card's own Forgot-password link target, a
 	// still-gateway page the router never special-cases) joins the walk,
 	// one recorded reason: the reset surface is a pure gateway subject.
-	for _, p := range []string{"/notifications.html", "/signup.html", "/reset.html"} {
+	// M25d (decision 133's page — the owner's four-part order part D):
+	// the notifications row LEAVES the walk — /notifications.html is an
+	// island lane now (the M25d embed; its loopback answer is the
+	// island-handoff 302, never the proxied page — the M22b project-row
+	// precedent), so the walk is the pre-auth pair and 2 upstream hits.
+	for _, p := range []string{"/signup.html", "/reset.html"} {
 		resp, body := httpDo(t, lb.URL, http.MethodGet, p, nil, nil)
 		if resp.StatusCode != http.StatusOK || !strings.Contains(body, "<title>"+p+"</title>") {
 			t.Fatalf("%s: %d %.100s", p, resp.StatusCode, body)
 		}
 	}
-	if got := fake.hits.Load() - before; got != 3 {
-		t.Fatalf("pages produced %d upstream hits (want 3)", got)
+	if got := fake.hits.Load() - before; got != 2 {
+		t.Fatalf("pages produced %d upstream hits (want 2)", got)
 	}
 
 	// The redirect: delivered as-is; the follow-up hop re-enters the chain.
-	// M16 (the reports/hurdles families): the subject moves from /timeline
+	// M16 (the reports/hurdles families): the subject moved from /timeline
 	// (now an island lane — the reports doc's legacy alias; the loopback
 	// answers the island handoff before any upstream hop) to
-	// /notifications — a still-Lane D page whose fixture redirect lands
-	// on /gallery.html. The amendment moves with the lane, never a
+	// /notifications — a then-still-Lane D page whose fixture redirect
+	// landed on /gallery.html. The amendment moves with the lane, never a
 	// weakened test.
+	// M25d (decision 133's page — the owner's four-part order part D): the
+	// subject moves AGAIN — extensionless /notifications is an island lane
+	// now (the M25d embed), so the host path is /register (the web's own
+	// still-live 301 pair) and the fixture redirect lands on /signup.html
+	// (a still-Lane D pre-auth page), one recorded reason.
 	client := &http.Client{CheckRedirect: func(req *http.Request, via []*http.Request) error {
 		return http.ErrUseLastResponse
 	}}
-	resp, err := client.Get(lb.URL + "/notifications")
+	resp, err := client.Get(lb.URL + "/register")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -397,11 +415,11 @@ func TestLaneDGatewayPagesAndRedirect(t *testing.T) {
 	if resp.StatusCode != http.StatusMovedPermanently {
 		t.Fatalf("redirect status %d", resp.StatusCode)
 	}
-	if loc := resp.Header.Get("Location"); loc != "/reset.html" {
+	if loc := resp.Header.Get("Location"); loc != "/signup.html" {
 		t.Fatalf("Location %q", loc)
 	}
-	resp2, body := httpDo(t, lb.URL, http.MethodGet, "/reset.html", nil, nil)
-	if resp2.StatusCode != http.StatusOK || !strings.Contains(body, "reset.html") {
+	resp2, body := httpDo(t, lb.URL, http.MethodGet, "/signup.html", nil, nil)
+	if resp2.StatusCode != http.StatusOK || !strings.Contains(body, "signup.html") {
 		t.Fatalf("follow-up: %d %s", resp2.StatusCode, body)
 	}
 }
