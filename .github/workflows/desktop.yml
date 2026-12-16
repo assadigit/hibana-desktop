@@ -390,7 +390,7 @@ jobs:
   # the modified-click WebView2 default) ride the build lane's smoke below.
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 74   # S18+S21+S22+S24+S25+S27+M6+M7+M9+M11+M17b+M18+M22b: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2/Chrome/M11-embeds/M17b-boards/M18-gallery/M22b-project-detail probes + three localnode boots (the M17b pair adds ~2min: two harness boots + the ~15s probes; the M18 gallery pair adds ~2min: its own harness boot + the ~13s probe; the S10 battery sheds its gallery stage + the offline-walk row the same round; the M22b pair adds ~2min: its own harness boot + the ~9s probe; the S10 battery sheds its project-detail stage + the project offline-walk row + the landing asserts the same round — the budget re-verified at the M22b change)
+    timeout-minutes: 74   # S18+S21+S22+S24+S25+S27+M6+M7+M9+M11+M17b+M18+M22b: the S10 battery + two airplane E2E rounds + the To-do/Notes/Ideas/Media/Capture/Tier1/Tier2/Chrome/M11-embeds/M17b-boards/M18-gallery/M22b-project-detail probes + three localnode boots (the M17b pair adds ~2min: two harness boots + the ~15s probes; the M18 gallery pair adds ~2min: its own harness boot + the ~13s probe; the S10 battery sheds its gallery stage + the offline-walk row the same round; the M22b pair adds ~2min: its own harness boot + the ~9s probe; the S10 battery sheds its project-detail stage + the project offline-walk row + the landing asserts the same round — the budget re-verified at the M22b change; the M25c settings probe adds ~2min: its own harness boot + the ~15s probe; the M25d notifications probe adds ~2min more: its own harness boot + the ~1min probe [the six-kind seeded world + the two-round FA pass] — the S10 battery sheds its notifications stage + the offline-walk row the same round — the budget re-verified at the M25d change)
     steps:
       - uses: actions/checkout@v7
 
@@ -979,6 +979,41 @@ jobs:
         with:
           name: probe-settingspage
           path: ${{ runner.temp }}/probe-settingspage-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # M25d (decision 133's page — the owner's four-part order part D):
+      # THE NOTIFICATIONS-PAGE PROBE — the register's LAST section-A gateway
+      # page's whole story through the REAL chain (the localnode at the
+      # SYNC_REF pin behind the production Lane A/Lane B stack): the doc shape
+      # (the island's notifications page — the gate + the back link + htmx
+      # KEPT [the page's own transport over the M14-owned fragment arm] + the
+      # restored chrome chain + the page's own controller; ALPINE + idiomorph
+      # + the web shell + the 19 shared sheet links stripped — zero x-data,
+      # the M17b class), the login round-trip, the seeded six-kind world (the
+      # honest split: the four API-mintable kinds + the stamped spark through
+      # the page's own fetch into the mirror + the stale kind in the
+      # chrome-cached JSON — the badge's surface; the old stamp never
+      # re-serves, the wire's own law), the S191 filter chips + the hash
+      # deep-links, THE PALETTE + THE ISLAND RAIL (the moved probe-online
+      # arms — the §38.1 Lane D search class online + the chrome-cache
+      # partial through desktop-nav.js), the OFFLINE reload from the mirror,
+      # the reconnect convergence, the FA pass (the TWO-ROUND law applied to
+      # the fragment's me-cache language — فوری/به‌زودی/توجه + the Persian
+      # digits), zero page errors.
+      - name: The notifications page probe (M25d — Playwright through the real offline chain)
+        run: go test -run '^TestM25dNotificationsPageProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_M25D_PROBE: "1"
+          HIBANA_M17B_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_M25D_OUT: ${{ runner.temp }}/probe-notificationspage-out
+
+      - name: The M25d notifications-page probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-notificationspage
+          path: ${{ runner.temp }}/probe-notificationspage-out/
           retention-days: 7
           if-no-files-found: ignore
 
