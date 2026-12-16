@@ -573,155 +573,21 @@ async function stagePages(ctx) {
   return {}
 }
 
-// 3. SETTINGS — every included section + the writes + the Save-as family.
-async function stageSettings(ctx) {
-  const p = await ctx.newPage()
-  await p.goto(BASE + '/settings.html', { waitUntil: 'load' })
-
-  // Every included section (§7 row 24): Preferences, View options, Account,
-  // Theme, Tags, Categories, Invites, Telegram, Obsidian import, Export &
-  // backup, Trash, AI Access (MCP).
-  const sections = [
-    ['Preferences', '#settings-prefs'],
-    ['View options', '#settings-views'],
-    ['Account (avatar)', '#settings-account'],
-    ['Theme', '#settings-appearance'],
-    ['Tags', '#taglist'],
-    ['Categories', '#catlist'],
-    ['Telegram', '#settings-telegram'],
-    ['Obsidian import', '#settings-data'],
-    ['Trash', '#settings-trash'],
-    ['AI Access (MCP)', '#settings-mcp'],
-  ]
-  let allSections = true
-  const missing = []
-  for (const [name, sel] of sections) {
-    const n = await p.locator(sel).count()
-    if (n < 1) { allSections = false; missing.push(name + ' (' + sel + ')') }
-  }
-  // The Invites card + the Export & backup card carry no id — match by heading.
-  const inviteCard = await p.locator('.card [x-data="invites"], .card[x-data="invites"], .card:has(h3:text-is("Invites"))').count()
-  const exportCard = await p.locator('.card:has(a[href="/api/export?format=json"])').count()
-  if (inviteCard < 1) { allSections = false; missing.push('Invites') }
-  if (exportCard < 1) { allSections = false; missing.push('Export & backup') }
-  check('probe-online:settings: EVERY included section renders (prefs, views, account, theme, tags, categories, invites, telegram, obsidian, export, trash, MCP)',
-    allSections, missing.length ? 'missing: ' + missing.join(', ') : '12/12 present')
-
-  // The hidden EXCLUDED sections (§6.4 D6 + the injected stylesheet).
-  const hiddenOk = await p.evaluate(() => {
-    const h = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display === 'none' : false }
-    return {
-      ownerTools: h('#owner-tools'),
-      clipper: h('#settings-clipper'),
-      adminLink: h('[data-admin-link]'),
-    }
-  })
-  check('probe-online:settings: Owner tools + Web clipper hidden + the admin nav link hidden (the injected stylesheet)',
-    hiddenOk.ownerTools && hiddenOk.clipper && hiddenOk.adminLink, JSON.stringify(hiddenOk))
-
-  // The S09 Desktop settings card — RETIRED AT M25c (the D-06 settings
-  // family's page half): the settings page LEFT the gateway class for the
-  // island lanes, so the loopback never proxies it anymore — the card's
-  // only home (the gateway page's injected signpost) died with the lane
-  // (the fail-open branch + its unit proof stay at gateway/pages_test 4b;
-  // the island doc IS the desktop app now — a signpost pointing at
-  // itself would be noise). The stage walks the island doc below; every
-  // other check keeps its teeth (the D-08 hiding rides the island's own
-  // desktop-owned style, one recorded reason).
-
-  // The Tags card: the fixture chips + the create form render. (The create
-  // itself is a LIVE WEB BUG at the pin AND main — the form's Alpine
-  // @submit="name = ''" clears the input synchronously before htmx
-  // serializes, the POST leaves with an empty name, the 400's body swaps
-  // into #taglist and wipes the chips — proven by a direct localnode
-  // mini-test; the desktop passes the flow through faithfully. Recorded in
-  // the results' findings; hibana-source business, untouched this session.)
-  // S11: the tags list is htmx-swapped into #taglist after page load —
-  // wait for the chips before counting (the count once ran before the
-  // swap landed: chips=0, a render-timing flake, not the web bug).
-  try {
-    await p.waitForSelector('#taglist .chip', { timeout: 8000 })
-  } catch (e) { /* the count below reports the honest state */ }
-  const tagsChips = await p.locator('#taglist .chip').count()
-  check('probe-online:settings: the Tags card renders (the fixture chips + the create form)',
-    tagsChips >= 2 && (await p.locator('form[hx-post="/api/tags"]').count()) === 1,
-    `chips=${tagsChips} (the create form's Alpine/htmx empty-name race = a recorded web bug)`)
-
-  // The library write: create a CATEGORY through the real form (the
-  // JS-driven create — no Alpine race).
-  const catsBefore = await p.locator('#catlist .pd-cat-row').count()
-  await p.fill('#cat-add-name', 'S10 probe category')
-  await p.locator('#cat-add-form button').first().click()
-  try {
-    await p.waitForFunction((n) => document.querySelectorAll('#catlist .pd-cat-row').length > n, catsBefore, undefined, { timeout: 15000 })
-  } catch (e) {
-    const dump = await p.evaluate(() => ({ rows: document.querySelectorAll('#catlist .pd-cat-row').length })).catch(() => null)
-    throw new Error('the category create never rendered: ' + JSON.stringify(dump))
-  }
-  check('probe-online:settings: the Categories create writes through the gateway (the library write)', true)
-
-  // The Theme write: set Light then back to Claude dark (two real PATCHes).
-  await p.locator('#settings-appearance button.ghost', { hasText: 'Light' }).click()
-  await sleep(700)
-  const lightActive = await p.locator('#settings-appearance button.ghost.active', { hasText: 'Light' }).count()
-  await p.locator('#settings-appearance button.ghost', { hasText: 'Claude dark' }).click()
-  await sleep(700)
-  const darkActive = await p.locator('#settings-appearance button.ghost.active', { hasText: 'Claude dark' }).count()
-  check('probe-online:settings: the Theme switch persists a preference (set + restore)', lightActive === 1 && darkActive === 1)
-
-  // The Avatar upload (the file input + the page's upload crossing the
-  // gateway). HONEST HARNESS LIMIT: the route pushes the image to the real
-  // GitHub assets repo (gh().pushFile) — with the localnode dummy token
-  // (GITHUB_OWNER=x/GITHUB_REPO=y/GITHUB_TOKEN=x) the server answers 500,
-  // so the full round-trip (the new avatar rendering) is not verifiable on
-  // this harness; what IS proven: the real file input accepts the file and
-  // the page's own upload PUT crosses the gateway (the response arrives).
-  const PNG = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
-  let avatarStatus = 0
-  const avatarRespP = p.waitForResponse((r) => r.url().includes('/api/settings/avatar') && r.request().method() === 'PUT', undefined, { timeout: 15000 }).then((r) => { avatarStatus = r.status(); return true }).catch(() => false)
-  await p.setInputFiles('#avatar-file', { name: 's10-avatar.png', mimeType: 'image/png', buffer: PNG })
-  const avatarCrossed = await avatarRespP
-  check('probe-online:settings: the avatar upload crosses the gateway (the real file input + the PUT; the server 500 = the dummy GitHub storage)',
-    avatarCrossed, `PUT status=${avatarStatus} (the new-avatar render needs the real assets repo — a harness limit)`)
-
-  // THE SAVE-AS EXPORT FAMILY (the S09-surface extension on the real
-  // buttons): each export anchor's click must (a) fire NO browser download
-  // event (the 204 composition — the Save seam took it), (b) land the file
-  // in the harness's save dir, (c) byte-match the SAME endpoint page-fetched
-  // (which keeps streaming at the page — the composition rule live).
-  const exports = [
-    ['json', 'a[href="/api/export?format=json"]', /hibana-export\.json$/],
-    ['markdown', 'a[href="/api/export?format=md"]', /hibana-export\.md$/],
-    ['csv', 'a[href="/api/export/tasks.csv"]', /hibana-tasks\.csv$/],
-    ['obsidian.zip', 'a[href="/api/export/obsidian.zip"]', /hibana-vault-.*\.zip$/],
-    ['calendar.ics', 'a[href="/api/export/calendar.ics"]', /hibana-calendar-.*\.ics$/],
-  ]
-  for (const [name, sel, fileRe] of exports) {
-    const manifestBefore = (await saveManifest()).length
-    const urlBefore = p.url()
-    await p.locator(sel).first().click()
-    await sleep(1800) // the export family's server round-trip + the file write
-    const manifest = await saveManifest()
-    const entry = manifest.slice(manifestBefore).find((m) => fileRe.test(m.filename))
-    const pageStayed = p.url() === urlBefore
-    // The composition proof on one endpoint (the ics): the page-fetched copy
-    // still STREAMS AT THE PAGE with byte-identical content.
-    let fetchSha = ''
-    if (name === 'calendar.ics') {
-      const resp = await p.request.get(BASE + '/api/export/calendar.ics')
-      const buf = Buffer.from(await resp.body())
-      fetchSha = sha256(buf)
-    }
-    const ok = !!entry && pageStayed
-    let detail = ''
-    if (entry && name === 'calendar.ics') detail = `saved sha=${(entry.sha256 || '').slice(0, 12)} fetched sha=${fetchSha.slice(0, 12)}`
-    else if (entry) detail = `file=${entry.filename} bytes=${entry.bytes}`
-    check(`probe-online:settings: the ${name} export lands through the Save seam (the file written, the page stays)`,
-      ok && pageStayed && (name !== 'calendar.ics' || !fetchSha || fetchSha === entry.sha256), detail)
-  }
-  await p.close()
-}
+// 3. SETTINGS — RETIRED AT M25c (the D-06 settings family's page half): the
+// settings page LEFT the gateway class for the island lanes, so the S10
+// probe can no longer walk it through the loopback (its answer is the
+// island-handoff 302 to wails.localhost, which only the real asset chain
+// serves) — the page's whole story now rides probe-settingspage.mjs (the
+// M25c probe, GREEN x2: the fifteen cards + the seeded world through the
+// page's own surfaces + the chips through the M25c fragment arm + the
+// trash listing + the offline queued writes + the avatar trio's honest
+// marker + the honest dead-wire cards + the FA pass + zero page errors).
+// The Save-as export family's composition proof (the S09-surface extension
+// on the real buttons — the 204 seam, the file landing, the byte-match)
+// stands as the gateway record of a desktop-shell capability that is
+// page-independent; the export anchors themselves stay asserted by
+// probe-settingspage's honest-cards check. The stage's runner entry goes
+// with it — the amendment retires with the lane, never a weakened test.
 
 // 4. THE SECURITY LIST (§14.6 + the S09 surfaces) ON REAL PAGES.
 async function stageSecurity(ctx) {
@@ -740,11 +606,17 @@ async function stageSecurity(ctx) {
   // M22b (the mirror-v12 round's page half): the host moves AGAIN —
   // /project.html left the gateway class for the island lanes (the island
   // doc's serve is the Go side's own, never the proxied context);
-  // /settings.html (the heaviest still-gateway surface) carries the proxied
-  // context now — the amendment moves with the lane, never a weakened test.
+  // /settings.html (the heaviest still-gateway surface) carried the proxied
+  // context then.
+  // M25c (the D-06 settings family's page half): the host moves AGAIN —
+  // /settings.html left the gateway class for the island lanes TOO (the
+  // embedded settings doc's own Lane A lane); /notifications.html (the thin
+  // still-gateway page) carries the proxied context now, one recorded
+  // reason: the security arms are gateway-RESPONSE-context subjects (the
+  // headers + the CSP of the PROXIED page).
   const p = await ctx.newPage()
-  await p.goto(BASE + '/settings.html', { waitUntil: 'load' })
-  await p.waitForSelector('#settings-account', { timeout: 15000 })
+  await p.goto(BASE + '/notifications.html', { waitUntil: 'load' })
+  await p.waitForSelector('#notif-body', { timeout: 15000 })
 
   // The blocklist: the admin console page + its API family + the encoded variant.
   const adm = await ctx.newPage()
@@ -999,7 +871,13 @@ async function stageOffline(ctx) {
   // is a loaded-gateway-page subject (the parked page's own watcher); the
   // settings page is the heaviest still-gateway surface, the honest loaded
   // host for the banner + the offline rail-click arms.
-  await p.goto(BASE + '/settings.html', { waitUntil: 'load' })
+  // M25c (the D-06 settings family's page half): the park moves AGAIN —
+  // /settings.html left the gateway class for the island lanes TOO (its
+  // loopback answer is the island-handoff 302, and an island page KEEPS
+  // WORKING from the mirror with the server dead — the banner never fires
+  // there); /notifications.html (the thin still-gateway page) carries the
+  // banner subject now, one recorded reason.
+  await p.goto(BASE + '/notifications.html', { waitUntil: 'load' })
   await p.waitForSelector('main#main', { timeout: 15000 })
   // The rail mounts async (/api/nav) — wait for it BEFORE the kill: the
   // offline rail-click arm reads the parked page's rail after the server is
@@ -1064,9 +942,12 @@ async function stageOffline(ctx) {
   // bundled island doc now (its loopback answer is the island-handoff 302,
   // never the offline page; probe-projectdetail.mjs owns the offline story:
   // the island page + the mirrored fragment render with the server dead).
+  // M25c: the settings row LEFT the walk — the settings page is a bundled
+  // island doc now (its loopback answer is the island-handoff 302, never the
+  // offline page; probe-settingspage.mjs owns the offline story: the island
+  // page + the mirror/chrome-cache cards render with the server dead).
   const paths = [
     ['notifications', '/notifications.html'],
-    ['settings', '/settings.html'],
     ['signup', '/signup.html'], ['reset', '/reset.html'], ['confirm', '/confirm.html'],
     ['unknown-path', '/still-nothing-here'],
   ]
@@ -1138,9 +1019,15 @@ async function stageDeadSession(ctx) {
   // /project.html left the gateway class for the island lanes (a
   // mid-session-401 island page reopens its OWN login gate, never the
   // /login.html card); /settings.html (the heaviest still-gateway surface)
-  // carries the cache-busted navigation + the landing assert now.
+  // carried the cache-busted navigation + the landing assert then.
+  // M25c (the D-06 settings family's page half): the host moves AGAIN —
+  // /settings.html left the gateway class for the island lanes TOO (a
+  // mid-session-401 island page reopens its OWN login gate); the
+  // notifications page (the thin still-gateway surface) carries the
+  // cache-busted navigation + the landing assert now, one recorded reason:
+  // the mid-session-401 card is a pure gateway subject.
   for (let attempt = 0; attempt < 2 && !onCardReady; attempt++) {
-    await p.goto(BASE + '/settings.html?_dead=' + Date.now() + '-' + attempt, { waitUntil: 'load' })
+    await p.goto(BASE + '/notifications.html?_dead=' + Date.now() + '-' + attempt, { waitUntil: 'load' })
     try {
       await p.waitForSelector('#go', { timeout: 20000 })
       onCardReady = true
@@ -1157,9 +1044,9 @@ async function stageDeadSession(ctx) {
   await p.fill('#login', state.user)
   await p.fill('#password', state.password)
   await p.click('#go')
-  await p.waitForSelector('#settings-account', { timeout: 20000 })
+  await p.waitForSelector('#notif-body', { timeout: 20000 })
   check('probe-online:sign-in-card: the re-sign-in round-trip (card → login → the page renders authenticated)',
-    p.url().includes('/settings.html'), `url=${p.url()}`)
+    p.url().includes('/notifications.html'), `url=${p.url()}`)
   await p.close()
 }
 
@@ -1187,7 +1074,8 @@ async function main() {
   const stages = [
     ['stageSignIn', stageSignIn],
     ['stagePages', stagePages],
-    ['stageSettings', stageSettings],
+    // M25c: the stageSettings entry RETIRED with the stage — the settings
+    // page left the gateway class; probe-settingspage owns the story.
     ['stageSecurity', stageSecurity],
     ['stageAuthPages', stageAuthPages],
     ['stageOffline', stageOffline],
