@@ -5128,7 +5128,8 @@ The round's ask: the owner's four-part order part C — the D-06 settings family
 **The honest observation the round records for the build sessions (the logo-family note)**: the M22b logo PUT arm answers `{"ok":true}` while the wire answers `{ok:true, path}` (projects/index.ts:1074) — the body difference is the GITHUB-ONLY class (the localnode cannot run the wire's happy path, so the battery pins the queued shape + the drain verdict alone; the M22b battery's logo_family arm pins the 200, not the body). The avatar arms follow the same class DELIBERATELY (the wire's `path` is the server's mint — a queued upload cannot know it); any future web-side answer-shape change rides the shared-feature law. Listed here so the M25b battery names the class in its own comments rather than rediscovering it.
 
 **The records tail this session**: this section + the PROGRESS M25 header/row/decisions + the worklog block + the M25b NEXT-SESSION-PROMPT. PARITY untouched (the flips are M25c's own); SYNC untouched (the chrome-quartet note rides M25b's records tail, the M21 precedent — the ritual names the change, the build session records it). The standing teeth re-run on the desktop tree at the unmoved pin: gofmt = the 34 legacy files exactly · vet linux + windows PASS · `go test -race ./...` EXIT=0 (0 '--- SKIP:' lines) · the island gate `--check` OK (119 files @ 77dc7084) · the secrets scan zero hits.
-## §58. The M25b round facts (the D-06 settings family, part 2 — the web seams landed + the re-pin + the desktop data half + the battery; the push queue blocked on a rotated GitHub token)
+
+## §58. The M25b round facts (the D-06 settings family, part 2 — the web seams landed + the re-pin + the desktop data half + the battery; the push queue blocked on token permissions — the rotated first token + the metadata:read-only second token)
 
 **The round's ask**: the spec's first build slice (docs/specs/d06-settings-family.md §2 M25b) — the two web stamp seams +
 the v0.4.1.78 web release (the previous session's half, already live), then the re-pin, then the desktop data half (the
@@ -5222,6 +5223,24 @@ half's session (its pushes succeeded). The push QUEUE therefore waits, all commi
 (the docs worklog) · desktop full-port 655f390 (the re-pin) + 30c2a88 (the consumption + the battery + the lane line)
 + this records tail. CI green (the C2 checkpoint) + the lane's FIRST battery ride land with the push when a fresh
 token arrives; the next session's first step is the queue push.
+
+**THE PUSH BLOCK, addendum — the second token (2026-12-16, the same session's continuation)**: the owner's FRESH
+token (a fine-grained github_pat_*) AUTHENTICATES — `GET /user` answers 200 (login assadigit), the repo API
+answers, `git ls-remote` + `git fetch` succeed on both repos — but `git push --dry-run` answers **403
+"Permission to assadigit/hibana-<repo>.git denied to assadigit"** on BOTH repos (source main + desktop
+full-port, both the basic and the x-access-token auth forms). THE DIAGNOSIS, byte-proof: the fine-grained token
+carries ONLY **metadata:read** — the API's own header names it (`x-accepted-github-permissions: metadata=read`)
+— and a git push needs **Contents: Read and write**. Both repos are PUBLIC (the first block's "the repo is
+private" assumption stands corrected here — anonymous reads answer, so the token never gated the read side at
+all), so every READ passes with any token (ls-remote/fetch proved nothing about the token), and the repo API's
+`permissions:{push:true}` mirrors the USER's collaborator role, NOT the token's granular permission — two
+different layers; the header is the token's truth. THE LAW SHARPENED: a 200 from `/user` proves IDENTITY, never
+WRITE SCOPE — the real proof is the dry-run push answering without a 403 (the M25c prompt's token test updated
+accordingly). THE OWNER'S ONE-STEP FIX: edit the fine-grained token (Settings → Developer settings → Personal
+access tokens → Repository permissions → **Contents: Read and write**) or mint a classic PAT with the repo
+scope. The pre-push teeth re-run green at the attempt: the D-165 parse-check (desktop.yml, all 6 jobs parse) + the
+push-range secrets scan (0 hits — desktop 2652 diff lines + source 86). THE QUEUE UNCHANGED — the four commits +
+this addendum wait on the fix; nothing else moved.
 
 **The records tail this session**: this section + SYNC's M25b note (the chrome QUARTET + the queued op kinds + the
 age-out doctrine arm + migration 14) + the PROGRESS M25b header + row + the M25c NEXT-SESSION-PROMPT. PARITY

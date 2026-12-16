@@ -693,4 +693,7 @@ Tier-3 clients round). The notifications READ stays the S15 chrome cache
 - The battery (TestM25bDifferentialSettings, 5 arms, green ×2 on the real localnode at the pin) rides the
   sync-scenarios lane from this commit (the F-7 law, the lane line in the same commit); the lane's localapi -run list
   now carries 23 batteries. THE PUSH QUEUE waits on a fresh GitHub token (the taskbook's token answers 401 — the
-  honest block recorded in RECON §58); CI green + the lane's first battery ride land with the push.
+  honest block recorded in RECON §58); CI green + the lane's first battery ride land with the push — THE ADDENDUM
+  (2026-12-16, the same session's continuation): the owner's second token authenticates but carries only
+  metadata:read (no Contents write), so the push still 403s on both repos; the full diagnosis + the one-step fix
+  live in RECON §58's addendum; the queue waits unchanged.
