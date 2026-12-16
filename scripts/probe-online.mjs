@@ -197,12 +197,17 @@ async function stageSignIn(ctx) {
   // /project.html left the gateway class for the island lanes (the M22b
   // project-detail doc's own embed; the island's login gate owns the
   // unauthed boot there, never a /login.html bounce); /settings.html (the
-  // heaviest still-gateway surface — row 24) carries the stage now, one
-  // recorded reason: the boot-guard bounce + the live login are gateway
-  // subjects, and the landing assert keeps its teeth on the settings
-  // page's own account section (#settings-account) rather than a thin
-  // shell.
-  await page.goto(BASE + '/settings.html', { waitUntil: 'load' })
+  // heaviest still-gateway surface — row 24) carried the stage then.
+  // M25c (the D-06 settings family's page half): the host moves AGAIN —
+  // /settings.html left the gateway class for the island lanes TOO (the
+  // embedded settings doc's own Lane A lane; the island's login gate
+  // owns the unauthed boot there, never a /login.html bounce);
+  // /notifications.html (the thin still-gateway page — row 21) carries
+  // the stage now, one recorded reason: the boot-guard bounce + the
+  // live login are gateway subjects, and the landing assert keeps its
+  // teeth on the notifications page's own data mount (#notif-body)
+  // rather than a thin shell.
+  await page.goto(BASE + '/notifications.html', { waitUntil: 'load' })
   await page.waitForSelector('#go', { timeout: 15000 }) // the card's submit button
   const cardTitle = await page.locator('h1', { hasText: 'Sign in to Hibana' }).count()
   check('probe-online:sign-in-card: the live 401 → boot-guard bounce → the card (unauthenticated navigation)',
@@ -226,13 +231,13 @@ async function stageSignIn(ctx) {
   console.log('[probe-online][diag] /__signin pre-flight from the card page: ' + JSON.stringify(pre))
   await page.click('#go')
   try {
-    await page.waitForSelector('#settings-account', { timeout: 20000 }) // the authed settings page's own account section
+    await page.waitForSelector('#notif-body', { timeout: 20000 }) // the authed notifications page's own data mount
   } catch (e) {
     const errText = await page.locator('#err').textContent().catch(() => '?')
     throw new Error('the card login did not reach the authed page — #err=' + JSON.stringify(errText) + ' url=' + page.url())
   }
   check('probe-online:sign-in-card: the LIVE round-trip (login → reload → the authenticated page renders)',
-    page.url().includes('/settings.html'),
+    page.url().includes('/notifications.html'),
     `url=${page.url()}`)
 
   // /app — THE M11 OWNERSHIP CHANGE (the M9b embeds round): the web's own
@@ -356,8 +361,14 @@ async function stagePages(ctx) {
   // M18 (the gallery round): the host moves to /settings.html — the rail
   // renders identically on every gateway page; the settings page is the
   // heaviest still-gateway surface (row 24), the honest rail host left.
+  // M25c (the D-06 settings family's page half): the host moves AGAIN —
+  // /settings.html left the gateway class for the island lanes TOO (the
+  // embedded settings doc's own Lane A lane; its rail rides the chrome
+  // cache through desktop-nav.js, never the gateway's own nav partial);
+  // /notifications.html (the thin still-gateway page) carries the rail
+  // subject now, one recorded reason.
   const rb = await ctx.newPage()
-  await rb.goto(BASE + '/settings.html', { waitUntil: 'load' })
+  await rb.goto(BASE + '/notifications.html', { waitUntil: 'load' })
   await rb.waitForSelector('main#main', { timeout: 15000 })
   const brandHandoff = await Promise.all([
     rb.waitForResponse((r) => (r.headers()['location'] || '').startsWith('http://wails.localhost/'), { timeout: 15000 }).catch(() => null),
@@ -538,8 +549,14 @@ async function stagePages(ctx) {
   // M18 (the gallery round): the host moves to /settings.html — the
   // serve-time stamping is a gateway-response subject (the upstream's own
   // <html lang dir> stamp); the settings page stays Lane D.
+  // M25c (the D-06 settings family's page half): the host moves AGAIN —
+  // /settings.html left the gateway class for the island lanes TOO (the
+  // embedded settings doc's own Lane A lane; its <html lang dir> pair
+  // comes from the serve-time InjectShellState stamp, the island lane's
+  // own law); /notifications.html (the thin still-gateway page) carries
+  // the stamping subject now, one recorded reason.
   const i18 = await ctx.newPage()
-  await i18.goto(BASE + '/settings.html', { waitUntil: 'load' })
+  await i18.goto(BASE + '/notifications.html', { waitUntil: 'load' })
   await i18.waitForSelector('main#main', { timeout: 15000 })
   const stamped = await i18.evaluate(() => ({
     lang: document.documentElement.getAttribute('lang'),
@@ -602,12 +619,15 @@ async function stageSettings(ctx) {
   check('probe-online:settings: Owner tools + Web clipper hidden + the admin nav link hidden (the injected stylesheet)',
     hiddenOk.ownerTools && hiddenOk.clipper && hiddenOk.adminLink, JSON.stringify(hiddenOk))
 
-  // The S09 Desktop settings card is on the page (the signpost).
-  const desktopCard = await p.evaluate(() => {
-    const cards = [...document.querySelectorAll('.card.settings-section')]
-    return cards.some((c) => (c.textContent || '').toLowerCase().includes('desktop'))
-  })
-  check('probe-online:settings: the S09 Desktop settings card renders', desktopCard)
+  // The S09 Desktop settings card — RETIRED AT M25c (the D-06 settings
+  // family's page half): the settings page LEFT the gateway class for the
+  // island lanes, so the loopback never proxies it anymore — the card's
+  // only home (the gateway page's injected signpost) died with the lane
+  // (the fail-open branch + its unit proof stay at gateway/pages_test 4b;
+  // the island doc IS the desktop app now — a signpost pointing at
+  // itself would be noise). The stage walks the island doc below; every
+  // other check keeps its teeth (the D-08 hiding rides the island's own
+  // desktop-owned style, one recorded reason).
 
   // The Tags card: the fixture chips + the create form render. (The create
   // itself is a LIVE WEB BUG at the pin AND main — the form's Alpine

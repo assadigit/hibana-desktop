@@ -120,7 +120,7 @@ func f1Client(t *testing.T) *http.Client {
 func plainPages(up http.HandlerFunc) http.HandlerFunc {
         return func(w http.ResponseWriter, r *http.Request) {
                 switch r.URL.Path {
-                case "/dashboard.html", "/project.html", "/settings.html", "/reports.html", "/notes.html", "/notifications.html", "/gallery.html":
+                case "/dashboard.html", "/project.html", "/settings.html", "/reports.html", "/notes.html", "/notifications.html", "/gallery.html", "/reset.html":
                         w.Header().Set("Content-Type", "text/html; charset=utf-8")
                         _, _ = w.Write([]byte("<!doctype html><html lang=\"en\"><head><title>" + r.URL.Path + "</title></head><body>" + r.URL.Path + "</body></html>"))
                 case "/timeline":
@@ -141,7 +141,12 @@ func plainPages(up http.HandlerFunc) http.HandlerFunc {
                         // /settings.html — /gallery.html left the Lane D class
                         // for the island lanes (the loopback answers the island
                         // handoff before the redirect's follow-up could land).
-                        w.Header().Set("Location", "/settings.html")
+                        // M25c (the D-06 settings family's page half): the
+                        // TARGET moves AGAIN — /settings.html left the Lane D
+                        // class for the island lanes TOO (the embedded settings
+                        // doc's own Lane A lane); /reset.html (a still-Lane D
+                        // page) receives the hop now, one recorded reason.
+                        w.Header().Set("Location", "/reset.html")
                         w.WriteHeader(http.StatusFound)
                 default:
                         w.WriteHeader(http.StatusNotFound)
@@ -249,8 +254,13 @@ func TestCookieTokenArmServes(t *testing.T) {
         // M11: /settings.html — the cookie arm's Lane D representative
         // (the dashboard/projects pages left Lane D for the island lanes;
         // the cookie arm is a Lane D subject, so a Lane D page carries it).
+        // M25c (the D-06 settings family's page half): the representative
+        // moves AGAIN — /settings.html left Lane D for the island lanes TOO
+        // (the embedded settings doc's own Lane A lane); /reset.html (a
+        // still-Lane D page) carries the cookie-arm subject now, one
+        // recorded reason: the cookie arm is a pure Lane D subject.
         cl := f1Client(t)
-        req, _ := http.NewRequest(http.MethodGet, base+"/settings.html", nil)
+        req, _ := http.NewRequest(http.MethodGet, base+"/reset.html", nil)
         req.AddCookie(&http.Cookie{Name: CookieName, Value: lb.Token()})
         resp, err := cl.Do(req)
         if err != nil {
@@ -405,7 +415,12 @@ func TestFivePagesThroughTheRealServer(t *testing.T) {
         base := "http://" + lb.Addr()
         cl := f1Client(t) // no-follow: /timeline's hop rides the cookie in the real WebView
 
-        for _, p := range []string{"/dashboard.html", "/project.html?id=f1", "/settings.html", "/notifications"} {
+        // M25c (the D-06 settings family's page half): /settings.html left
+        // the walk for the island lanes (the embedded settings doc's own
+        // Lane A lane) — /reset.html (a still-Lane D page) joins the walk,
+        // one recorded reason: the no-cache stamp + the lang/dir pair
+        // assert a pure Lane D subject (the decision-143 amendment class).
+        for _, p := range []string{"/dashboard.html", "/project.html?id=f1", "/reset.html", "/notifications"} {
                 req, _ := http.NewRequest(http.MethodGet, base+"/"+lb.Token()+p, nil)
                 resp, err := cl.Do(req)
                 if err != nil {
@@ -424,7 +439,11 @@ func TestFivePagesThroughTheRealServer(t *testing.T) {
                         // M18 (the gallery round): the hop's TARGET is
                         // /settings.html — /gallery.html left Lane D for the
                         // island lanes (the fixture + this assert moved together).
-                        if resp.StatusCode != http.StatusFound || resp.Header.Get("Location") != "/settings.html" {
+                        // M25c (the D-06 settings family's page half): the
+                        // TARGET is /reset.html now (the fixture + this assert
+                        // moved together again — /settings.html left Lane D for
+                        // the island lanes TOO).
+                        if resp.StatusCode != http.StatusFound || resp.Header.Get("Location") != "/reset.html" {
                                 t.Fatalf("notifications → %d %q, want the 302 + relative Location", resp.StatusCode, resp.Header.Get("Location"))
                         }
                         continue
@@ -563,7 +582,12 @@ func TestLaneDHandoffFromAssetChain(t *testing.T) {
         // handoff, not the upstream proxy), so a still-Lane D page carries
         // the handoff subject (the decision-143 amendment class: assert the
         // page class the subject owns).
-        req := httptest.NewRequest(http.MethodGet, "/settings.html", nil)
+        // M25c (the D-06 settings family's page half): the representative
+        // moves AGAIN — /settings.html left Lane D for the island lanes TOO
+        // (the embedded settings doc's own Lane A lane); /reset.html (a
+        // still-Lane D page) carries the handoff subject now, one recorded
+        // reason: the F1 handoff is a pure Lane D subject.
+        req := httptest.NewRequest(http.MethodGet, "/reset.html", nil)
         req.Header.Set("Accept", "text/html,application/xhtml+xml")
         rec := httptest.NewRecorder()
         rt.ServeHTTP(rec, req)
@@ -572,8 +596,8 @@ func TestLaneDHandoffFromAssetChain(t *testing.T) {
                 t.Fatalf("asset-chain Lane D status = %d, want 302 (the F1 handoff)", rec.Code)
         }
         loc := rec.Header().Get("Location")
-        if !strings.HasPrefix(loc, base+"/") || !strings.HasSuffix(loc, "/settings.html") {
-                t.Fatalf("handoff Location = %q, want %s/<token>/settings.html", loc, base)
+        if !strings.HasPrefix(loc, base+"/") || !strings.HasSuffix(loc, "/reset.html") {
+                t.Fatalf("handoff Location = %q, want %s/<token>/reset.html", loc, base)
         }
         var cookie string
         for _, c := range rec.Result().Cookies() {
@@ -693,8 +717,15 @@ func TestUpstream401ServesCardThroughLoopback(t *testing.T) {
         // carries the gate subject now, one recorded reason: the settings
         // page is the heaviest still-gateway surface (row 24), the honest
         // place a mid-session 401 lands.
+        // M25c (the D-06 settings family's page half): the subject moves
+        // AGAIN — /settings.html left Lane D for the island lanes TOO (the
+        // embedded settings doc's own Lane A lane; the loopback answers the
+        // island handoff, so an upstream 401 keyed on the settings page is
+        // unreachable by construction); /reset.html (a still-Lane D page)
+        // carries the gate subject now, one recorded reason: the mid-session
+        // 401 gate is a pure Lane D subject.
         up := func(w http.ResponseWriter, r *http.Request) {
-                if r.URL.Path == "/settings.html" {
+                if r.URL.Path == "/reset.html" {
                         w.Header().Set("Content-Type", "text/html; charset=utf-8")
                         w.WriteHeader(http.StatusUnauthorized)
                         _, _ = w.Write([]byte("<!doctype html><html><body>denied</body></html>"))
@@ -705,7 +736,7 @@ func TestUpstream401ServesCardThroughLoopback(t *testing.T) {
         lb, _, _ := newF1(t, up, func(ctx context.Context, l, p string) (bool, string) { return true, "" })
         base := "http://" + lb.Addr() + "/" + lb.Token()
 
-        req, _ := http.NewRequest(http.MethodGet, base+"/settings.html", nil)
+        req, _ := http.NewRequest(http.MethodGet, base+"/reset.html", nil)
         req.Header.Set("Accept", "text/html,application/xhtml+xml")
         resp, err := http.DefaultClient.Do(req)
         if err != nil {
@@ -741,9 +772,14 @@ func TestLoginRedirectServesCardThroughLoopback(t *testing.T) {
         // carries the redirect-gate subject now, one recorded reason: the
         // login-redirect shape is a pure gateway subject (the upstream 302
         // the gateWriter rewrites), which an island page never shows.
+        // M25c (the D-06 settings family's page half): the subject moves
+        // AGAIN — /settings.html left Lane D for the island lanes TOO (the
+        // embedded settings doc's own Lane A lane); /reset.html (a
+        // still-Lane D page) carries the redirect-gate subject now, one
+        // recorded reason: the reset surface is a pure gateway subject.
         up := func(w http.ResponseWriter, r *http.Request) {
-                if r.URL.Path == "/settings.html" {
-                        w.Header().Set("Location", "/login.html?next=/settings.html")
+                if r.URL.Path == "/reset.html" {
+                        w.Header().Set("Location", "/login.html?next=/reset.html")
                         w.WriteHeader(http.StatusFound)
                         return
                 }
@@ -752,7 +788,7 @@ func TestLoginRedirectServesCardThroughLoopback(t *testing.T) {
         lb, _, _ := newF1(t, up, nil)
         base := "http://" + lb.Addr() + "/" + lb.Token()
 
-        req, _ := http.NewRequest(http.MethodGet, base+"/settings.html", nil)
+        req, _ := http.NewRequest(http.MethodGet, base+"/reset.html", nil)
         req.Header.Set("Accept", "text/html,application/xhtml+xml")
         resp, err := f1Client(t).Do(req) // no-follow: we assert OUR card, not the upstream redirect
         if err != nil {

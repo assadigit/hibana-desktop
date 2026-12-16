@@ -4509,6 +4509,18 @@ const SETTINGS_INSERTS = [
     position: 'after',
   },
   {
+    // THE D-08 HIDING STYLE (the audit's rows 25/26 + the admin link): the
+    // gateway page hid these three selectors through the loopback's own
+    // injected stylesheet (gateway/pages.go's hidingCSS); the island doc
+    // owns the same hiding through a desktop-owned insert — the EXCLUDED
+    // rows stay excluded (the owner tools are the markup's own hidden attr
+    // too, but the clipper + the admin link need the style).
+    name: 'insert the D-08 hiding style after the login css (the clipper + the owner tools + the admin link — the EXCLUDED rows stay excluded)',
+    anchor: '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    insert: '  <style id="hibana-desktop-inject">#owner-tools,#settings-clipper,[data-admin-link]{display:none !important}</style>',
+    position: 'after',
+  },
+  {
     // The S24 keep-class anchor law: the head's first KEPT script is the
     // page's own transport (htmx); the desktop chain anchors BEFORE it.
     name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before htmx (settings page)',
@@ -13167,6 +13179,7 @@ function verifyDist(outDir, fileMap, src) {
         '<link rel="stylesheet" href="/css/mcp.css?v=2">',
         '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+        'id="hibana-desktop-inject"',
         'rel="icon" type="image/svg+xml" href="/icon.svg"',
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
         'id="settings-back-board"', 'href="/kanban"', 'data-i18n="nav.kanban"',

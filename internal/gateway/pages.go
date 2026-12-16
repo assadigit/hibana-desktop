@@ -127,6 +127,12 @@ func responseNeedsHTMLHandling(resp *http.Response) bool {
 // settings hiding, plus the S09 surfaces — the external-links/drop-guard
 // script (s09Script) on every gateway page and the Desktop settings card
 // (desktopSettingsCard) on /settings.html only. Fail-open at every step.
+// M25c (the D-06 settings family's page half): the settings page LEFT the
+// gateway class for the island lanes, so the card branch never fires on
+// the live chain anymore — it stays as the fail-open gateway capability
+// (pages_test 4b owns the unit-level proof); the card's home died with
+// the gateway page (the loopback-level S09 settings-card test retired
+// with this round — the island doc carries the D-08 hiding style itself).
 func (p *Proxy) stampHTML(body []byte, path string) []byte {
         theme, lang := "system", "en"
         if p.prefs != nil {
