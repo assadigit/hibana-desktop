@@ -187,14 +187,21 @@ const main = async () => {
   // the server dead, so the banner never fires on them either); gallery
   // remains the decision-138 ladder's last gateway page and the honest
   // loaded-page host for the banner watcher.
-  // M18 (the gallery round — decision 156): the park moves to
+  // M18 (the gallery round — decision 156): the park moved to
   // /notifications.html — the banner is a loaded-gateway-page subject and
   // the gallery page left the gateway class for the island lanes (the
   // island page keeps working from the mirror, so the banner never fires
   // there — probe-gallery.mjs proves the offline render); the
-  // notifications page is the thinnest still-gateway host.
+  // notifications page was the thinnest still-gateway host.
+  // M25d (decision 133's page — the owner's four-part order part D): the
+  // park moves AGAIN — /notifications.html left the gateway class for the
+  // island lanes TOO (the M25d embed; its loopback answer is the
+  // island-handoff 302, and an island page keeps working from the mirror —
+  // the banner never fires there); /signup.html (a still-proxied pre-auth
+  // page — the banner machinery rides every proxied page) carries the
+  // banner subject now, one recorded reason.
   const gw = await context.newPage()
-  await gw.goto(BASE + '/notifications.html', { waitUntil: 'domcontentloaded', timeout: 20000 })
+  await gw.goto(BASE + '/signup.html', { waitUntil: 'domcontentloaded', timeout: 20000 })
 
   // ---------------------------------------------------------- 2. THE OFFLINE PHASE
   await ctl('/kill')
