@@ -213,14 +213,16 @@ func mediaPathFor(e *store.MediaQueueEntry) string {
 		return "/api/projects/sparks/folders/" + e.TargetID + "/banner"
 	case "logo":
 		return "/api/projects/" + e.TargetID + "/logo"
+	case "avatar":
+		return "/api/settings/avatar" // M25b: the D-06 trio's PUT (user-scoped; the target id is the mirror's user)
 	}
 	return ""
 }
 
 // entryOpFor is the row's HTTP verb (POST the screenshot create; PUT the
-// banner swap).
+// banner swap — and the avatar's PUT, the logo/banner family's queued shape).
 func entryOpFor(e *store.MediaQueueEntry) string {
-	if e.Kind == "banner" || e.Kind == "logo" {
+	if e.Kind == "banner" || e.Kind == "logo" || e.Kind == "avatar" {
 		return http.MethodPut
 	}
 	return http.MethodPost
@@ -270,6 +272,13 @@ func (e *Engine) cacheDrainedUpload(ctx context.Context, entry *store.MediaQueue
 		}
 	case "banner":
 		_ = e.store.PutMediaFile(ctx, "banner:"+entry.TargetID, mimeType, raw)
+	case "avatar":
+		// M25b: the bare key "avatar" (one user per mirror) + the seat
+		// dissolves — the server minted its own path; the next me and
+		// overview re-cache carries it (the composed slices answer the
+		// cached truth verbatim again).
+		_ = e.store.PutMediaFile(ctx, "avatar", mimeType, raw)
+		_ = e.store.ClearAvatarSeat(ctx)
 	}
 }
 

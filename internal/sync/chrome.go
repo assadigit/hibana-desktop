@@ -27,13 +27,19 @@ import (
 
 // chromeRefreshPaths: the path → cache name table (the names mirror
 // internal/localapi's chromeNames — the cache row is the shared contract).
-var chromeRefreshPaths = [3]struct{ path, name string }{
+// M25b (the D-06 settings family): the QUARTET — the settings overview
+// joins the trio as the 4th cached read (S75's one-boot-read: the page's
+// eight-load-GETs composition, cached + re-served verbatim offline; the
+// prefs/avatar seats compose ON TOP of the cached body at serve time,
+// never inside the cache row — the verbatim law).
+var chromeRefreshPaths = [4]struct{ path, name string }{
 	{"/api/nav", "nav"},
 	{"/api/auth/me", "me"},
 	{"/api/notifications", "notifications"},
+	{"/api/settings/overview", "settings_overview"},
 }
 
-// RefreshChrome re-captures the chrome trio into the mirror's cache and
+// RefreshChrome re-captures the chrome QUARTET into the mirror's cache and
 // re-stamps the account identity. Best-effort: every endpoint is
 // independent, failures keep the old copy, and the method returns nil
 // unless the store itself is unwritable (the one error a caller might care

@@ -103,6 +103,9 @@ type migration struct {
 //	     v13 — M22b: the media queue's LOGO kind (the CHECK-wider rebuild —
 //	     v7's columns verbatim, 'logo' appended to the kind list; the
 //	     project logo's offline PUT rides the queue, the banner class).
+//	     v14 — M25b: the media queue's AVATAR kind (the same CHECK-wider
+//	     rebuild, v13's columns verbatim, 'avatar' appended; the profile
+//	     picture's offline PUT rides the queue, the logo/banner class).
 var migrations = []migration{
 	{version: 1, sql: mirrorSchemaV1},
 	{version: 2, sql: localSchemaV2},
@@ -117,6 +120,7 @@ var migrations = []migration{
 	{version: 11, sql: canvasMirrorSchemaV11},
 	{version: 12, sql: detailMirrorSchemaV12},
 	{version: 13, sql: mediaQueueSchemaV13},
+	{version: 14, sql: mediaQueueSchemaV14},
 }
 
 // migrationsTableDDL is the local bookkeeping table (see migrations above).

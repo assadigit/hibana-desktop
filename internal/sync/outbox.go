@@ -440,6 +440,21 @@ func pathFor(entry *store.OutboxEntry) (string, error) {
 	case "project.logo.delete":
 		return "/api/projects/" + id + "/logo", nil
 
+	// ---- the settings family (M25b; the D-06 queued write family — the
+	// LWW-by-nature route set: no ids to conflict, no 409 class; the
+	// trash arms' 404 is the residue class — the cron got there first,
+	// the drain's generic 404 drops + surfaces it; the avatar PUT rides
+	// the MEDIA queue (the logo/banner class) — only the DELETE rides
+	// the outbox) ----
+	case "settings.patch":
+		return "/api/settings", nil // entity_id = "prefs" (the one LWW entity; consecutive patches merge in the outbox's own patch arm)
+	case "settings.trash_purge":
+		return "/api/settings/trash/purge", nil // payload {kind,id} verbatim
+	case "settings.trash_empty":
+		return "/api/settings/trash/empty", nil // no body (the wire reads none)
+	case "settings.avatar.delete":
+		return "/api/settings/avatar", nil
+
 	default:
 		return "", fmt.Errorf("sync: unknown outbox entity %q", e)
 	}
@@ -536,6 +551,7 @@ func (e *Engine) Drain(ctx context.Context) (DrainResult, error) {
 		if err == nil && resp.Status >= 200 && resp.Status < 300 {
 			_ = e.store.DropOutbox(ctx, entry.Seq)
 			e.retargetClientBorn(ctx, entry, resp.Body)
+			e.clearSettingsSeats(ctx, entry)
 			res.Done++
 			e.pace(ctx, pause)
 			continue
@@ -571,6 +587,7 @@ func (e *Engine) Drain(ctx context.Context) (DrainResult, error) {
 					if err2 == nil && resp2.Status >= 200 && resp2.Status < 300 {
 						_ = e.store.DropOutbox(ctx, entry.Seq)
 						e.retargetClientBorn(ctx, entry, resp2.Body)
+						e.clearSettingsSeats(ctx, entry)
 						res.Done++
 						e.pace(ctx, pause)
 						continue
@@ -682,6 +699,9 @@ func (e *Engine) pace(ctx context.Context, t *time.Ticker) {
 }
 
 // retargetClientBorn is the NON-IDEMPOTENT create families' reconciliation
+// helper (the drain's 2xx arm calls it for every entity — a no-op unless the
+// family is named): a create whose server-minted id differs from the
+// client's sweeps the local row + its queued family to the canonical id.
 // (M22b — the S13 category doctrine adapted for delta families): the
 // hurdles + backlog-doc creates are the two routes whose server mints its
 // own ids (the payload's id is schema-legal but route-ignored), so the
@@ -712,4 +732,27 @@ func (e *Engine) retargetClientBorn(ctx context.Context, entry *store.OutboxEntr
 		return
 	}
 	_ = e.store.RetargetClientBorn(ctx, table, family, entry.EntityID, res.ID)
+}
+
+// clearSettingsSeats is the D-06 queued family's 2xx reconciliation (M25b —
+// the retargetClientBorn shape: the drain calls it for EVERY entity, a no-op
+// unless the family is named). A landed settings op's seats dissolve:
+//   - settings.patch    → the pending-prefs row clears (SettingsPrefsPendingKey
+//     — the round's RefreshChrome re-caches the overview with the server's
+//     confirmed truth, and the composed GETs answer it verbatim again). The
+//     LANGUAGE seat never clears here — it is the sheet's own row and the
+//     loop's FlushPendingLanguage owns its lifecycle (the queued op ships
+//     the same value the flush ships; LWW by nature, both writes agree).
+//   - settings.avatar.delete → the avatar seat clears (the server's own
+//     null is the truth; the next me/overview re-cache carries it).
+//
+// Best-effort by law: a failed meta write never fails the drain (the seat
+// self-heals at the next landed op — the row is idempotent).
+func (e *Engine) clearSettingsSeats(ctx context.Context, entry *store.OutboxEntry) {
+	switch entry.Entity {
+	case "settings.patch":
+		_ = e.store.DeleteMeta(ctx, store.SettingsPrefsPendingKey)
+	case "settings.avatar.delete":
+		_ = e.store.ClearAvatarSeatUnlessQueued(ctx)
+	}
 }

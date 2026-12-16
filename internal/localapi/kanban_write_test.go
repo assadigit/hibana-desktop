@@ -83,10 +83,21 @@ func TestWriteLookupOwnership(t *testing.T) {
 			t.Errorf("%s %s: want not-owned, got owned", c.method, c.target)
 		}
 	}
+	// M25c (the D-06 settings family's page half): the htmx TAGS family is
+	// OWNED now — the settings page's #taglist arms close the S16 round's
+	// own NOT-owned gap (GET's chips arm + the chips' hx-delete re-render;
+	// the create form stays the wire's PINNED 201-JSON swap, D-169). The
+	// HX gate still declines EVERY other route (the Lane C law) — the pin
+	// below keeps its teeth on the devtasks family.
 	hx := httptest.NewRequest(http.MethodDelete, "/api/tags/g1", nil)
 	hx.Header.Set("HX-Request", "true")
-	if _, ok := reg.Lookup(hx); ok {
-		t.Error("the htmx tag delete (the settings chips fragment) must ride Lane C")
+	if _, ok := reg.Lookup(hx); !ok {
+		t.Error("the htmx tag delete must now be OWNED (the M25c chips arm — the S16 gap closes)")
+	}
+	hxOther := httptest.NewRequest(http.MethodDelete, "/api/devtasks/t1", nil)
+	hxOther.Header.Set("HX-Request", "true")
+	if _, ok := reg.Lookup(hxOther); ok {
+		t.Error("the htmx devtasks delete must still ride Lane C (every non-tags fragment stays a web-page surface)")
 	}
 }
 

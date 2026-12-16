@@ -427,8 +427,24 @@ import { fileURLToPath } from 'node:url'
 // THIS round: the backlog-doc payload id [the one seam] + the localapi
 // guard arms for byte-parity + the canvasPromosBlock Go mirror + the
 // differential/prove arms (the M13/M16/M22 shape).
-const PIN_REF = '77dc7084'
-const PIN_PACKAGE_VERSION = '0.4.1.77'
+// M25b (the D-06 settings family, the owner's four-part order part C's first
+// build slice): the pin moved to 7f6e8fe3 (web v0.4.1.78) — the two AP-32
+// trash-sweep stamps (settings.ts:291/:316, the S05 seam class: the purge +
+// empty arms' quick_notes null-out sweeps gain updated_at = ?, so a swept
+// note's attach dies in every desktop's mirror through the strict-since
+// delta re-serve). Another SRC-ONLY round — the S288 belt class: ZERO
+// public JS/CSS/HTML bytes changed across 77dc7084→7f6e8fe3 (the diff is
+// src/routes/settings.ts + src/tests + package.json's version line), so
+// every island product file stays byte-identical; the island byte-delta is
+// the sealed-pin metadata ALONE (web-ref.json + desktop-settings.js's
+// version line). The pin moves so the CI lanes boot the source AT THE PIN
+// (the genuinely-changed wire generation: the trash purge/empty arms now
+// STAMP the swept notes' updated_at). The desktop consumes the round in
+// THIS session: the 4th chrome entry + the composing trash arm with the
+// age-out view filter + the queued PATCH/purge/empty/avatar arms + the
+// M25b differential battery + the F-7 lane line (the M13/M16/M22 shape).
+const PIN_REF = '7f6e8fe3'
+const PIN_PACKAGE_VERSION = '0.4.1.78'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -641,6 +657,8 @@ const JS_FILES = [
   // morph-free (zero hx-morph): both vendors strip; htmx KEPT (the S24
   // sparks class — the page's own transport).
   'js/project-page.js',   // v89 — the /project.html page controller (the deepest gateway surface's own brain: the ?id= boot substitution over #project-body's hx-get, the title/desc/tag/logo/stage flows, the problems tab's bug-task lifecycle, the Plans tab's doc editor + the item composer, the links tab's htmx forms, the shots grid's upload/pin/note/resolve/delete, the five-column board's inline composers + drag + the priority cycle + the filter bar, the sprint create/enter flows, the archives section, the fullscreen editors). NATIVE fetch + htmx through the router — ZERO seam patches, the S17b law.
+  'js/settings-page.js',   // v21 — the /settings.html page controller (M25c, the D-06 settings family's page embed): the eight Settings Alpine components (prefs, views, account, avatar, theme, telegram, invites + the account/telegram wiring) register via __hibanaPage; the prefs GET/PATCH + the trash panel's listing/purge/empty + the avatar trio + the account saves all ride the M25b-owned localapi arms through native fetch — ZERO seam patches, the S17b law. The file's own P0 contract holds verbatim: it loads BEFORE alpine.min.js (the page's own head order, kept).
+  'js/mcp-settings.js',    // v10 — the MCP section's own controller (x-data mcpSettings): the verb-matrix editor + the Activity timeline + the undo sheet over the /api/mcp-settings family — the 22 server-only rows keep their recorded rule-outs (D-168), so its fetches ride Lane C online and answer the honest dead-wire states offline; the controller stays VERBATIM (the page's own x-data contract).
 ]
 
 // The login gate's photo panel + corner brand (v0.1.2 — the owner ask: "Use the same
@@ -723,7 +741,22 @@ const M11_OWN_CSS = [
   'css/task-controls.css', // v6 — the dashboard's todo-quadrant card controls
 ]
 
-const COPY_MANIFEST = [...CSS_SHEETS, ...FONT_CSS, ...FONT_FILES, ...JS_FILES, ...LOGIN_ASSETS, ...RAIL_LOGOS, ...EMPTY_STATE_ICONS, ...SADHANA_OWN_CSS, ...NOTES_OWN_CSS, ...M11_OWN_CSS]
+// M25c (the D-06 settings family's page embed): the Settings page's OWN
+// sheet — mcp.css is carried ONLY by settings.html @ the pin (the MCP v2
+// verb-matrix editor + the Activity timeline + the undo sheet). The web
+// cascade order: the 19 shared sheets (10-27 + rtl at 29) → mcp.css (28) →
+// manrope (30); the island's answer: the shared links replaced by the ONE
+// board-bundle and mcp.css rides VERBATIM at its original position (before
+// manrope) — the S22-class cascade audit: mcp.css is 100% .mcp-* namespaced
+// (one [dir=rtl] .mcp-switch override, still mcp-scoped; logical properties
+// throughout for RTL per its own header comment), NO shared sheet carries
+// .mcp-* rules, and the web order's only follower (rtl.css) has zero
+// .mcp-* rules — the move is order-independent, verified collision-free.
+const M25C_OWN_CSS = [
+  'css/mcp.css',          // v2 — the MCP section's surfaces (the verb matrix, the token list, the approval inbox, the activity timeline, the undo sheet)
+]
+
+const COPY_MANIFEST = [...CSS_SHEETS, ...FONT_CSS, ...FONT_FILES, ...JS_FILES, ...LOGIN_ASSETS, ...RAIL_LOGOS, ...EMPTY_STATE_ICONS, ...SADHANA_OWN_CSS, ...NOTES_OWN_CSS, ...M11_OWN_CSS, ...M25C_OWN_CSS]
 
 // ---------------------------------------------------------------------------
 // KNOWN-REMAINS (documented, deliberate). S256/DT-5 PRUNE: items 1, 3 and 4 of the
@@ -4380,6 +4413,178 @@ function generateProjectHtml(html) {
     const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
     lines.splice(insertAt, 0, insert)
     log.push('inserted: [project] ' + op.name)
+  }
+  return { html: lines.join('\n'), log }
+}
+
+// ---- settings.html (the Settings page — M25c, the D-06 settings family's
+// page half, the owner's four-part order part C's closing slice) -----------
+// M25c (the D-06 round's page embed): the app's Settings page joins the
+// island — the register's biggest remaining gateway block (section A page
+// row 24, the heaviest still-gateway surface). The SAME pin 7f6e8fe3 (no
+// re-pin; the M25b data half landed the localapi arms + migration 14 + the
+// battery at this pin, and ZERO public/ bytes changed between). The strip
+// discipline is the SADHANA shape (the 19 individual shared-sheet links
+// replaced by the ONE board-bundle insert; a web-side sheet bump makes the
+// strips MISS and the sync fails loudly) + the M22b script law: htmx KEPT
+// (the S24 sparks class — #taglist's hx-get + the chips' hx-delete + the
+// create form's hx-post + the obsidian/admin dead-wire forms), ALPINE KEPT
+// (the page's OWN x-data contract — the eight Settings components: prefs,
+// views, account, avatar, theme, telegram, invites, mcpSettings — the spec's
+// KEPT law, NEVER rewritten), the page's two controllers KEPT in the wire's
+// own order (settings-page.js BEFORE alpine — the P0 contract the head
+// comment itself records), jalaali KEPT (the FA calendar derivation), the
+// restored chrome chain (app + touch-drag + nav + palette + zen + micro +
+// go-to + the i18n trio) + the body-tail image-resize.js KEPT (the avatar's
+// client-side square-crop). STRIPPED: idiomorph (zero hx-morph verified at
+// the pin), boot.js (desktop-theme.js + the shim own the pre-paint),
+// hib-init.js (desktop-nav.js re-owns the rail role), mobile-nav.js (N/A by
+// platform — D-07), install-prompt.js (the desktop is not a PWA). The page's
+// OWN mcp.css rides VERBATIM at its original position (before manrope) —
+// the S22-class cascade audit: mcp.css is 100% .mcp-* namespaced (one
+// [dir=rtl] .mcp-switch override, still mcp-scoped; logical properties
+// throughout for RTL), no shared sheet carries .mcp-* rules, so the island
+// bundle landing AFTER it is order-independent (the web order's only
+// follower is rtl.css, which has zero .mcp-* rules).
+const SETTINGS_STRIP_LINES = [
+  // The 19 SHARED stylesheet links (settings.html:10-27 + 29 @ the pin — the
+  // same set board.html carries, the same ?v= numbers as the S19 sadhana
+  // list) — replaced by the ONE /css/board-bundle.css?v=4 insert. mcp.css
+  // (line 28) is NOT here: it is the page's OWN sheet and rides verbatim.
+  { name: 'strip css/variables.css', cite: 'settings.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
+  { name: 'strip css/base.css', cite: 'settings.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=14">' },
+  { name: 'strip css/layout.css', cite: 'settings.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=67">' },
+  { name: 'strip css/dashboard.css', cite: 'settings.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=43">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'settings.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=25">' },
+  { name: 'strip css/components.css', cite: 'settings.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=11">' },
+  { name: 'strip css/canvas.css', cite: 'settings.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=11">' },
+  { name: 'strip css/quicknotes.css', cite: 'settings.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=51">' },
+  { name: 'strip css/to-do-list.css', cite: 'settings.html:18 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
+  { name: 'strip css/polish-ui.css', cite: 'settings.html:19 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=39">' },
+  { name: 'strip css/calendar.css', cite: 'settings.html:20 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=10">' },
+  { name: 'strip css/notifications.css', cite: 'settings.html:21 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/polish-batch.css', cite: 'settings.html:22 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
+  { name: 'strip css/project-header.css', cite: 'settings.html:23 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
+  { name: 'strip css/devboard.css', cite: 'settings.html:24 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=48">' },
+  { name: 'strip css/misc.css', cite: 'settings.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/themes.css', cite: 'settings.html:26 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
+  { name: 'strip css/claude-dark-theme.css', cite: 'settings.html:27 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
+  { name: 'strip css/rtl.css', cite: 'settings.html:29 (sheet 19 of 19 — rtl LAST in the web cascade; it rides inside the island bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
+  // The web shell scripts (settings.html:31-58 @ the pin). KEPT between them:
+  // /vendor/htmx.min.js (31 — the page's OWN transport, the S24 keep class:
+  // #taglist's hx-get + the chips' hx-delete + the create form's hx-post)
+  // + settings-page.js (45) + mcp-settings.js (46) + alpine.min.js (47 —
+  // the page's OWN x-data contract, the spec's KEPT law) + jalaali (48)
+  // + the restored chrome chain (app 49, touch-drag 51, nav 52, palette 53,
+  // zen 55, micro 56, go-to 57) + the i18n trio (59/60) + the body-tail
+  // image-resize.js (836 — the avatar's client-side square-crop).
+  // STILL STRIPPED: idiomorph (zero hx-morph on the page — verified at the
+  // pin), boot.js (desktop-theme.js + the shim own the pre-paint), hib-init
+  // (desktop-nav.js re-owns its rail role), mobile-nav (N/A by platform),
+  // install-prompt (the desktop is not a PWA).
+  { name: 'strip vendor/idiomorph-ext.min.js (the page carries zero hx-morph attributes — verified at the pin)', cite: 'settings.html:32', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
+  { name: 'strip js/boot.js (the web pre-paint boot — desktop-theme.js + the shim own it here)', cite: 'settings.html:33', line: '  <script src="/js/boot.js?v=7"></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'settings.html:50', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'settings.html:54', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
+  { name: 'strip js/install-prompt.js (the PWA install banner — the desktop is not a PWA)', cite: 'settings.html:58', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
+]
+const SETTINGS_STRIP_BLOCKS = []
+const SETTINGS_INSERTS = [
+  {
+    name: 'insert the /icon.svg favicon link after the viewport meta (settings page)',
+    anchor: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    insert: '  <link rel="icon" type="image/svg+xml" href="/icon.svg">',
+    position: 'after',
+  },
+  {
+    name: 'insert the /css/board-bundle.css link before the manrope font sheet (settings page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+    position: 'before',
+  },
+  {
+    name: 'insert /css/desktop-login.css after the manrope font sheet (settings page)',
+    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
+    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    position: 'after',
+  },
+  {
+    // THE D-08 HIDING STYLE (the audit's rows 25/26 + the admin link): the
+    // gateway page hid these three selectors through the loopback's own
+    // injected stylesheet (gateway/pages.go's hidingCSS); the island doc
+    // owns the same hiding through a desktop-owned insert — the EXCLUDED
+    // rows stay excluded (the owner tools are the markup's own hidden attr
+    // too, but the clipper + the admin link need the style).
+    name: 'insert the D-08 hiding style after the login css (the clipper + the owner tools + the admin link — the EXCLUDED rows stay excluded)',
+    anchor: '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+    insert: '  <style id="hibana-desktop-inject">#owner-tools,#settings-clipper,[data-admin-link]{display:none !important}</style>',
+    position: 'after',
+  },
+  {
+    // The S24 keep-class anchor law: the head's first KEPT script is the
+    // page's own transport (htmx); the desktop chain anchors BEFORE it.
+    name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before htmx (settings page)',
+    anchor: '<script src="/vendor/htmx.min.js" defer></script>',
+    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
+    position: 'before',
+  },
+  {
+    // THE GATE ANCHOR IS THE MAIN MOUNT, not the page-loader: the pin's own
+    // bytes carry the skip-link + the page-loader div INSIDE the P0 comment
+    // block (settings.html:34-44 — the web's own markup bug, mirrored
+    // verbatim under the byte-parity law; the loader never renders on the
+    // live web page either), so the project page's loader anchor is DEAD
+    // here and <body> appears twice (the comment's own text says
+    // "<body>"). The main mount is the body's first rendered element.
+    name: "insert the login gate markup before the page's main mount (settings page)",
+    anchor: '<main class="shell narrow" id="main" tabindex="-1">',
+    insert: '__SETTINGS_GATE__',
+    position: 'before',
+  },
+  {
+    name: "insert the Kanban back link at the main's head (settings page)",
+    anchor: '<main class="shell narrow" id="main" tabindex="-1">',
+    insert: `    <!-- M25c: the desktop-owned back affordance — the board is the
+         app's home surface. nav.settings is the pin's own key. -->
+    <a class="btn ghost small" id="settings-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
+    position: 'after',
+  },
+]
+const SETTINGS_LOGIN_GATE = SADHANA_LOGIN_GATE
+
+function generateSettingsHtml(html) {
+  const lines = html.split('\n')
+  const log = []
+  for (const op of SETTINGS_STRIP_LINES) {
+    const hits = lines.filter((l) => l.trim() === op.line.trim())
+    if (hits.length !== 1) {
+      fail('SETTINGS HTML op "' + op.name + '" (' + op.cite + ') matched ' + hits.length +
+        ' lines (expected exactly 1) at ref ' + PIN_REF + ' — settings.html drifted; re-record the op in sync-island.mjs (guide §3.3.4).')
+    }
+    const idx = lines.findIndex((l) => l.trim() === op.line.trim())
+    lines.splice(idx, 1)
+    log.push('stripped : [settings] ' + op.name)
+  }
+  for (const op of SETTINGS_STRIP_BLOCKS) {
+    const n = lines.join('\n').split(op.find).length - 1
+    if (n !== 1) {
+      fail('SETTINGS HTML op "' + op.name + '" matched ' + n + ' times (expected exactly 1) at ref ' + PIN_REF + '.')
+    }
+    const joined = lines.join('\n').replace(op.find, '')
+    lines.length = 0
+    lines.push(...joined.split('\n'))
+    log.push('stripped : [settings] ' + op.name)
+  }
+  for (const op of SETTINGS_INSERTS) {
+    const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
+    if (hits.length !== 1) {
+      fail('SETTINGS HTML op "' + op.name + '": anchor found ' + hits.length +
+        ' times (expected exactly 1) at ref ' + PIN_REF + ' — settings.html drifted; re-record the anchor in sync-island.mjs.')
+    }
+    const insert = op.insert === '__SETTINGS_GATE__' ? SETTINGS_LOGIN_GATE : op.insert
+    const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
+    lines.splice(insertAt, 0, insert)
+    log.push('inserted: [settings] ' + op.name)
   }
   return { html: lines.join('\n'), log }
 }
@@ -12913,6 +13118,155 @@ function verifyDist(outDir, fileMap, src) {
       }
     }
   }
+
+  // (M25c) THE SETTINGS EMBED (the D-06 settings family's page half — the
+  // register's biggest remaining gateway block): the Settings page joins
+  // the island. ALPINE IS KEPT HERE (the page's OWN x-data contract — the
+  // spec's law; the M22b project page's alpine ban does NOT apply); htmx
+  // KEPT (the page's own transport); idiomorph + boot.js + the web shell
+  // STRIP; the 19 shared sheet links replaced by the ONE bundle; mcp.css
+  // rides verbatim at its own position.
+  {
+    const stHtml = fileMap['settings.html'] || ''
+    if (!stHtml) {
+      problems.push('settings.html: missing from dist (the M25c settings embed)')
+    } else {
+      // (a) NO stripped chrome remains: idiomorph + boot + the web shell +
+      // the 19 shared sheet links (mcp.css is KEPT — the .mcp-* namespace).
+      const stBanned = [
+        '/vendor/idiomorph-ext.min.js',
+        '/js/boot.js', '/js/hib-init.js', '/js/mobile-nav.js', '/js/install-prompt.js',
+        'href="/css/variables.css?v=27"', 'href="/css/base.css?v=14"', 'href="/css/layout.css?v=67"',
+        'href="/css/dashboard.css?v=43"', 'href="/css/dashboard-todo.css?v=25"', 'href="/css/components.css?v=11"',
+        'href="/css/canvas.css?v=11"', 'href="/css/quicknotes.css?v=51"', 'href="/css/to-do-list.css?v=13"',
+        'href="/css/polish-ui.css?v=39"', 'href="/css/calendar.css?v=10"', 'href="/css/notifications.css?v=12"',
+        'href="/css/polish-batch.css?v=30"', 'href="/css/project-header.css?v=51"', 'href="/css/devboard.css?v=48"',
+        'href="/css/misc.css?v=24"', 'href="/css/themes.css?v=9"', 'href="/css/claude-dark-theme.css?v=32"',
+        'href="/css/rtl.css?v=5"',
+      ]
+      for (const b of stBanned) {
+        if (stHtml.includes(b)) problems.push('settings.html: still references stripped chrome: "' + b + '"')
+      }
+      // (b) THE KEPT MARKS: the page's own transport + ALPINE (the x-data
+      // contract) + the controller pair in the wire's own P0 order + the
+      // restored chrome chain + the body-tail crop + the page's own mounts
+      // (the fifteen cards' section ids + #taglist's own hx-get + the
+      // create form's hx-post + the data-nav rail mount) + the desktop-owned
+      // inserts.
+      const stKept = [
+        '<html lang="en">',
+        '<script src="/vendor/htmx.min.js" defer></script>',
+        '<script src="/js/settings-page.js?v=21" defer></script>',
+        '<script src="/js/mcp-settings.js?v=10" defer></script>',
+        '<script src="/vendor/alpine.min.js" defer></script>',
+        '<script src="/vendor/jalaali.min.js" defer></script>',
+        '<script src="/js/app.js?v=222" defer></script>',
+        '<script src="/js/touch-drag.js?v=2" defer></script>',
+        '<script src="/js/nav.js?v=45" defer></script>',
+        '<script src="/js/command-palette.js?v=20" defer></script>',
+        '<script src="/js/zen-mode.js?v=1" defer></script>',
+        '<script src="/js/micro-interactions.js?v=1" defer></script>',
+        '<script src="/js/go-to.js?v=4" defer></script>',
+        '<script src="/js/i18n-en.js?v=119" defer></script>',
+        '<script src="/js/i18n.js?v=172" defer></script>',
+        '<script src="/js/image-resize.js?v=1" defer></script>',
+        '<div data-nav></div>',
+        'id="settings-prefs"', 'id="settings-views"', 'id="settings-account"', 'id="settings-appearance"',
+        'id="settings-categories"', 'id="settings-telegram"', 'id="settings-data"', 'id="settings-trash"',
+        'id="settings-clipper"', 'id="owner-tools"', 'id="settings-mcp"', 'id="taglist"',
+        'hx-get="/api/tags"', 'hx-trigger="load"', 'hx-post="/api/tags"', 'hx-target="#taglist"',
+        'x-data="prefs"', 'x-data="views"', 'x-data="account"', 'x-data="invites"', 'x-data="mcpSettings"',
+        '<link rel="stylesheet" href="/css/mcp.css?v=2">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=4">',
+        '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
+        'id="hibana-desktop-inject"',
+        'rel="icon" type="image/svg+xml" href="/icon.svg"',
+        'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
+        'id="settings-back-board"', 'href="/kanban"', 'data-i18n="nav.kanban"',
+      ]
+      for (const k of stKept) {
+        if (!stHtml.includes(k)) problems.push('settings.html: the M25c embed is missing "' + k + '"')
+      }
+      // (c) the desktop-owned blocking chain order: theme → shim → audio
+      // → wake → login → nav BEFORE htmx (the head's first KEPT script —
+      // the S24 keep-class anchor law); then the P0 contract — htmx →
+      // settings-page.js → mcp-settings.js → alpine (the page's own head
+      // order kept verbatim: the controllers register at alpine:init).
+      const sThemeIdx = stHtml.indexOf('/js/desktop-theme.js')
+      const sShimIdx = stHtml.indexOf('/js/desktop-shim.js')
+      const sAudioIdx = stHtml.indexOf('/js/desktop-audio.js')
+      const sWakeIdx = stHtml.indexOf('/js/desktop-wake.js')
+      const sLoginIdx = stHtml.indexOf('/js/desktop-login.js')
+      const sNavIdx = stHtml.indexOf('/js/desktop-nav.js')
+      const sHtmxIdx = stHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
+      const sControllerIdx = stHtml.indexOf('/js/settings-page.js?v=21')
+      const sMcpIdx = stHtml.indexOf('/js/mcp-settings.js?v=10')
+      const sAlpineIdx = stHtml.indexOf('<script src="/vendor/alpine.min.js" defer></script>')
+      if (!(sThemeIdx !== -1 && sShimIdx !== -1 && sAudioIdx !== -1 && sWakeIdx !== -1 && sLoginIdx !== -1 && sNavIdx !== -1 && sHtmxIdx !== -1 && sControllerIdx !== -1 && sMcpIdx !== -1 && sAlpineIdx !== -1 &&
+          sThemeIdx < sShimIdx && sShimIdx < sAudioIdx && sAudioIdx < sWakeIdx && sWakeIdx < sLoginIdx && sLoginIdx < sNavIdx && sNavIdx < sHtmxIdx && sHtmxIdx < sControllerIdx && sControllerIdx < sMcpIdx && sMcpIdx < sAlpineIdx)) {
+        problems.push('settings.html: the desktop chain order broken (got indices ' + sThemeIdx + '/' + sShimIdx + '/' + sAudioIdx + '/' + sWakeIdx + '/' + sLoginIdx + '/' + sNavIdx + '/' + sHtmxIdx + '/' + sControllerIdx + '/' + sMcpIdx + '/' + sAlpineIdx + ')')
+      }
+      // (d) THE CSS CASCADE SHAPE: the page's own mcp.css at its ORIGINAL
+      // position (before the bundle — the web order's own 20th sheet, kept
+      // verbatim); the bundle before manrope; the login css after it.
+      const sMcpCssIdx = stHtml.indexOf('/css/mcp.css?v=2')
+      const sBundleIdx = stHtml.indexOf('/css/board-bundle.css?v=4')
+      const sManropeIdx = stHtml.indexOf('/vendor/manrope/font-face.css')
+      const sLoginCssIdx = stHtml.indexOf('/css/desktop-login.css?v=3')
+      if (!(sMcpCssIdx !== -1 && sBundleIdx !== -1 && sManropeIdx !== -1 && sLoginCssIdx !== -1 &&
+          sMcpCssIdx < sBundleIdx && sBundleIdx < sManropeIdx && sManropeIdx < sLoginCssIdx)) {
+        problems.push('settings.html: the CSS cascade shape broken (got indices ' + sMcpCssIdx + '/' + sBundleIdx + '/' + sManropeIdx + '/' + sLoginCssIdx + ')')
+      }
+      // (e) THE ASSET DRIFT GATE: every local href/src resolves under dist
+      // (the exempted route hrefs: /kanban — a Lane A doc-lane route).
+      const refReS = /(?:href|src)="([^"]+)"/g
+      let mS
+      while ((mS = refReS.exec(stHtml)) !== null) {
+        const ref = mS[1]
+        if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:') || ref.startsWith('#')) continue
+        // the clipper bookmarklet is a javascript: URL, never an asset
+        if (ref.startsWith('javascript:')) continue
+        const clean = ref.replace(/[?#].*$/, '')
+        if (clean === '' || clean === '/') continue
+        // the page's own ROUTE hrefs + the Alpine bindings (none are assets):
+        // /kanban — a Lane A doc-lane route · the Data section's export
+        // download hrefs (the server-only rows, D-168's recorded rule-outs —
+        // the honest dead-wire cards: /api/export [the ?format=json/md pair
+        // strips to it] + tasks.csv + obsidian.zip + calendar.ics) ·
+        // /admin.html — the owner-tools' super-admin link (a Lane D gateway
+        // route) · url + connectUrl — the Alpine :src/:href shorthand
+        // bindings (the avatar preview + the Telegram connect link — runtime
+        // expressions, never assets).
+        if (clean === '/kanban' || clean === '/api/export' || clean === '/api/export/tasks.csv' ||
+            clean === '/api/export/obsidian.zip' || clean === '/api/export/calendar.ics' ||
+            clean === '/admin.html' || clean === 'url' || clean === 'connectUrl') continue
+        if (!fs.existsSync(path.join(outDir, clean))) problems.push('settings.html references missing dist file: ' + clean)
+      }
+      // (f) the page's own controllers parse + carry the family's arms (the
+      // M25b-owned read/write surfaces the page drives: the overview boot
+      // fetch + the prefs PATCH + the trash purge/empty + the avatar PUT).
+      const stJs = readDistText(outDir, 'js/settings-page.js')
+      if (!stJs.includes("fetch('/api/settings/overview')")) {
+        problems.push("js/settings-page.js: the overview boot fetch literal missing (the chrome QUARTET's 4th entry)")
+      }
+      if (!stJs.includes("fetch('/api/settings', { method: 'PATCH'")) {
+        problems.push("js/settings-page.js: the prefs PATCH literal missing (the queued arm)")
+      }
+      if (!stJs.includes("'/api/settings/trash/purge'") && !stJs.includes('`/api/settings/trash/purge`')) {
+        problems.push("js/settings-page.js: the trash purge literal missing (the queued arm)")
+      }
+      if (!stJs.includes("'/api/settings/trash/empty'") && !stJs.includes('`/api/settings/trash/empty`')) {
+        problems.push("js/settings-page.js: the trash empty literal missing (the queued arm)")
+      }
+      if (!stJs.includes("'/api/settings/avatar'") && !stJs.includes('`/api/settings/avatar`')) {
+        problems.push("js/settings-page.js: the avatar trio literal missing (the queued arm)")
+      }
+      const mcpJs = readDistText(outDir, 'js/mcp-settings.js')
+      if (!mcpJs.includes("fetch('/api/mcp-settings'")) {
+        problems.push("js/mcp-settings.js: the MCP family literal missing (the server-only rows' own controller)")
+      }
+    }
+  }
   // (the hibanaFetch wrapper with the devtasks classifier), the sync modal
   // must carry the HERO (the living emblem: the id pair + the orbit/ring/
   // packets anatomy + the five morphing glyphs) and its controller must
@@ -13602,6 +13956,22 @@ function main() {
   const projectAdapted = generateProjectHtml(projectHtmlRaw.toString('utf8'))
   fileMap['project.html'] = projectAdapted.html
 
+  // M25c (the D-06 settings family's page half): the SETTINGS page joins the
+  // island — the SAME pin 7f6e8fe3 (no re-pin; the M25b data half landed the
+  // localapi arms at this pin). The page's whole surface rides the M25b-owned
+  // arms: the chrome QUARTET's cached overview + the composed me/prefs + the
+  // mirror's trash listing (the age-out filter) + the queued PATCH/purge/
+  // empty/avatar family through the real outbox/media lanes + the chips
+  // fragment arm (the S16 round's own NOT-owned gap closes at Lane B this
+  // round — GET /api/tags' HX arm + the chips' hx-delete re-render, while
+  // the create form's 201-JSON swap stays the wire's PINNED observed
+  // behavior, D-169). The server-only sections (the 22 MCP rows, the
+  // Telegram link trio, the Obsidian import, the three file exports) answer
+  // their own honest dead-wire states — the register's recorded rule-outs.
+  const settingsHtmlRaw = gitShow(src, PIN_REF, 'settings.html')
+  const settingsAdapted = generateSettingsHtml(settingsHtmlRaw.toString('utf8'))
+  fileMap['settings.html'] = settingsAdapted.html
+
   // The seam patches (guide §4.1/§4.2) — copies only, never the source.
   const patchLog = applySeamPatches(fileMap)
 
@@ -13674,9 +14044,10 @@ function main() {
   for (const line of whiteboardAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of galleryAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of projectAdapted.log) process.stdout.write('  ' + line + '\n')
+  for (const line of settingsAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of patchLog) process.stdout.write('  ' + line + '\n')
-  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + calendar.html (M7) + dashboard.html (M11) + projects.html (M11) + clients.html (M14) + reports.html (M16) + canvas.html (M17b) + whiteboard.html (M17b) + gallery.html (M18) + project.html (M22b) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + js/desktop-tour.js (M11) + icon.svg + web-ref.json\n')
-  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), THE S24 SPARKS EMBED (the strip ops + the KEPT htmx — the shelf\'s own transport, the ONE bundled page that keeps it — + the desktop-owned chain before it + the Kanban back link + the cascade shape + the asset drift gate + the fetch tripwires), THE S24 SPARK DETAIL EMBED (the same discipline on the lean page — no htmx, the wand anchor, the not-found trio), THE M7 CALENDAR EMBED (the strip ops + the KEPT own-controller family [jalaali + jalali-holidays + the i18n trio + calendar-page.js] + the desktop-owned chain before jalaali + the Kanban back link + the cascade shape + the asset drift gate + the ICS route exemption), THE M17b CANVAS + WHITEBOARD EMBEDS (the strip ops with BOTH vendors banned — the first zero-kept-vendor pages — + the KEPT fabric/history/sticky/controller trio + the desktop-owned chain before fabric + the login gates + the Kanban back links + the cascade shapes incl. the bebas sheet + the asset drift gates + the queue/promote/boot tripwires), THE M18 GALLERY EMBED (the strip ops with BOTH vendors banned — the second zero-kept-vendor family — + the KEPT controller [gallery-page.js] + the restored chrome incl. nav.js + magic-wand + the desktop-owned chain before app.js + the login gate + the Kanban back link + the cascade shape + the asset drift gate + the listing/tile/delete-arms tripwires), THE M22b PROJECT DETAIL EMBED (the strip ops with alpine + idiomorph banned [zero x-data, zero hx-morph] + the KEPT htmx [the page\'s own transport] + the KEPT body-tail controller family [image-resize + chip-render + sync-state + jalaali + devboard + project-page.js] + the restored chrome incl. nav.js + resume + magic-wand + the desktop-owned chain before htmx + the login gate + the Kanban back link + the cascade shape incl. the wand sheet + the asset drift gate + the boot/fragment tripwires), node --check\n')
+  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + calendar.html (M7) + dashboard.html (M11) + projects.html (M11) + clients.html (M14) + reports.html (M16) + canvas.html (M17b) + whiteboard.html (M17b) + gallery.html (M18) + project.html (M22b) + settings.html (M25c) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + js/desktop-tour.js (M11) + icon.svg + web-ref.json\n')
+  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), THE S24 SPARKS EMBED (the strip ops + the KEPT htmx — the shelf\'s own transport, the ONE bundled page that keeps it — + the desktop-owned chain before it + the Kanban back link + the cascade shape + the asset drift gate + the fetch tripwires), THE S24 SPARK DETAIL EMBED (the same discipline on the lean page — no htmx, the wand anchor, the not-found trio), THE M7 CALENDAR EMBED (the strip ops + the KEPT own-controller family [jalaali + jalali-holidays + the i18n trio + calendar-page.js] + the desktop-owned chain before jalaali + the Kanban back link + the cascade shape + the asset drift gate + the ICS route exemption), THE M17b CANVAS + WHITEBOARD EMBEDS (the strip ops with BOTH vendors banned — the first zero-kept-vendor pages — + the KEPT fabric/history/sticky/controller trio + the desktop-owned chain before fabric + the login gates + the Kanban back links + the cascade shapes incl. the bebas sheet + the asset drift gates + the queue/promote/boot tripwires), THE M18 GALLERY EMBED (the strip ops with BOTH vendors banned — the second zero-kept-vendor family — + the KEPT controller [gallery-page.js] + the restored chrome incl. nav.js + magic-wand + the desktop-owned chain before app.js + the login gate + the Kanban back link + the cascade shape + the asset drift gate + the listing/tile/delete-arms tripwires), THE M22b PROJECT DETAIL EMBED (the strip ops with alpine + idiomorph banned [zero x-data, zero hx-morph] + the KEPT htmx [the page\'s own transport] + the KEPT body-tail controller family [image-resize + chip-render + sync-state + jalaali + devboard + project-page.js] + the restored chrome incl. nav.js + resume + magic-wand + the desktop-owned chain before htmx + the login gate + the Kanban back link + the cascade shape incl. the wand sheet + the asset drift gate + the boot/fragment tripwires), THE M25c SETTINGS EMBED (the strip ops with idiomorph banned [zero hx-morph] + boot.js + the web shell out, the KEPT htmx [the page\'s own transport — #taglist\'s hx-get + the chips\' hx-delete + the create form\'s hx-post] + the KEPT ALPINE [the page\'s own x-data contract, the spec\'s law] + the kept controller pair in the wire\'s own P0 order [settings-page.js before alpine] + mcp.css verbatim at its own position [the S22-class cascade audit: 100% .mcp-* namespaced] + the desktop-owned chain before htmx + the login gate at the main mount [the page-loader anchor is dead — the web\'s own comment-swallowed markup bug, mirrored verbatim] + the Kanban back link + the asset drift gate + the P0 boot-order tripwire), node --check\n')
   process.stdout.write('  checksums: ' + Object.keys(hashes).length + ' files -> ' + path.relative(REPO_ROOT, checksPath) + '\n')
   process.stdout.write('[sync-island] DONE. Island pinned at ' + PIN_REF + ' @ v' + PIN_PACKAGE_VERSION + '.\n')
 }

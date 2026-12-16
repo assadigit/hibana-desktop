@@ -119,6 +119,21 @@ const RULES = [
   R((r) => r.path.startsWith('/api/calendar'), G('calendar')),
   R((r) => r.path.startsWith('/api/canvas'), G('canvas')),
   R((r) => r.path.startsWith('/api/media'), G('gallery')),
+  // M25c (the D-06 settings family's page half — decision 167's FULL NINE): the
+  // settings family's NINE endpoint rows flip OFFLINE (the M25b data half's
+  // localapi arms + the M25c page embed + the chips fragment arm). The 29
+  // server-only rows KEEP their recorded rule-outs BELOW (D-168 — the
+  // exports, the Telegram trio, the Obsidian import, the MCP family; the
+  // decision-66 refresh class: a named partial close, never a silent gap).
+  R((r) => r.method === 'GET' && r.path === '/api/settings', L('settings', 'S75/M25b/M25c')),
+  R((r) => r.method === 'PATCH' && r.path === '/api/settings', L('settings', 'S75/M25b/M25c')),
+  R((r) => r.method === 'GET' && r.path === '/api/settings/overview', L('settings (chrome QUARTET)', 'S75/M25b/M25c')),
+  R((r) => r.method === 'GET' && r.path === '/api/settings/trash', L('settings (mirror + the age-out filter)', 'M25b/M25c')),
+  R((r) => r.method === 'POST' && r.path === '/api/settings/trash/purge', L('settings (queued purge)', 'M25b/M25c')),
+  R((r) => r.method === 'POST' && r.path === '/api/settings/trash/empty', L('settings (queued empty)', 'M25b/M25c')),
+  R((r) => r.method === 'PUT' && r.path === '/api/settings/avatar', L('settings (media queue)', 'M25b/M25c')),
+  R((r) => r.method === 'DELETE' && r.path === '/api/settings/avatar', L('settings (the seat + the un-landed-upload cancel)', 'M25b/M25c')),
+  R((r) => r.method === 'GET' && r.path === '/api/settings/avatar/file', L('settings (cache lane)', 'M25b/M25c')),
   R((r) => r.path.startsWith('/api/settings'), G('settings')),
   R((r) => r.path.startsWith('/api/auth/'), G('signup/reset (auth pages)')),
   R((r) => r.path.startsWith('/api/telegram'), G('settings (Telegram)')),
@@ -178,7 +193,7 @@ const PAGES = [
   ['21', 'Notifications', 'notifications.html', 'ONLINE', 'Works; the rail badge uses the last known count when offline.', 'gateway (page) + localapi · chrome (badge cache)', 'probe-online:notifications', 'Not started'],
   ['22', 'Client-work (clients, payments, reminders)', 'clients.html + project sections', 'ONLINE', 'Works. (No Windows notifications in this version.)', 'gateway', 'probe-online:clients', 'Not started'],
   ['23', 'All-tasks view', 'tasks.html', 'ONLINE', 'Works — verified: the static htmx shell + GET /api/ov-tasks fragment (RECON §5).', 'gateway', 'probe-online:tasks', 'Not started'],
-  ['24', 'Settings: Preferences, View options, Account (avatar), Theme, Tags, Categories, Invites, Telegram, Obsidian import (one-time), Export & backup, Trash, AI Access (MCP) tokens/consent/activity', 'settings.html', 'ONLINE', 'All listed sections work, including file upload (avatar, Obsidian import) and downloads (export/backup).', 'gateway', 'probe-online:settings (every included section)', 'Not started'],
+  ['24', 'Settings: Preferences, View options, Account (avatar), Theme, Tags, Categories, Invites, Telegram, Obsidian import (one-time), Export & backup, Trash, AI Access (MCP) tokens/consent/activity', 'settings.html', 'OFFLINE', 'The whole page offline: the doc from the island (the M25c embed), the prefs read composes the chrome QUARTET cached overview + the pending seats, the writes queue through the outbox (the PATCH prefs + the trash purge/empty) + the media queue (the avatar trio), the chips ride the M25c fragment arm; the 29 server-only sections render their honest dead-wire states (D-168 rule-outs: the MCP rows, the Telegram trio, the Obsidian import, the file exports).', 'bundled page + localapi \u00b7 settings (M25b arms + the M25c chips arm)', 'probe-settingspage (M25c) + TestM25bDifferentialSettings + TestM25cDifferentialChips', 'Done (M25c \u2014 the PARITY register row carries the full record; the generator seed mirrors the flipped state)'],
   ['25', 'Settings → Owner tools', 'settings.html', 'EXCLUDED', 'Hidden (§6.4; selectors verified in RECON §4).', 'gateway (hide + blocklist)', 'gateway-blocklist (S08/S10)', 'Not started'],
   ['26', 'Settings → Web clipper', 'settings.html, clip.html', 'EXCLUDED', 'Hidden / blocked page.', 'gateway (hide + blocklist)', 'gateway-blocklist (S08/S10)', 'Not started'],
   ['27', 'Admin console', 'admin.html, /api/admin/*', 'EXCLUDED', 'Blocked page with "Open in browser".', 'gateway blocklist', 'gateway-blocklist (S08/S10)', 'Not started'],

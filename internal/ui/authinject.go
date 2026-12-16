@@ -354,6 +354,21 @@ func (a *API) ProjectDetailMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/project.html")
 }
 
+// SettingsMiddleware serves the M25c-embedded SETTINGS document (settings.html
+// — the D-06 settings family's page half; the register's biggest remaining
+// gateway block closes: the page's whole surface rides the M25b-owned localapi
+// arms — the chrome QUARTET's cached overview + the composed me/prefs slices +
+// the mirror's trash listing with the age-out view filter + the queued
+// PATCH/purge/empty/avatar family through the real outbox/media lanes + the
+// M25c chips fragment arm [GET /api/tags' HX arm + the chips' hx-delete
+// re-render; the create form stays the wire's PINNED 201-JSON swap, D-169])
+// with the same live-auth + Wails-runtime injections. The router's Lane A
+// dispatch points the web's own /settings.html route and the desktop's
+// /settings extensionless twin (the M6 pattern) at this lane.
+func (a *API) SettingsMiddleware(next http.Handler) http.Handler {
+	return a.indexMiddleware(next, true, "/settings.html")
+}
+
 func (a *API) indexMiddleware(next http.Handler, injectWailsRuntime bool, docPaths ...string) http.Handler {
 	docs := make(map[string]struct{}, len(docPaths))
 	for _, p := range docPaths {

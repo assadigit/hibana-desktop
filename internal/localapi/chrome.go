@@ -19,10 +19,14 @@ import (
 
 // chromeNames maps each chrome path to its cache row (store.ChromePrefix
 // + name). The names double as the cache keys sync's refresh writes.
+// M25b (the D-06 settings family): the QUARTET — the settings overview
+// joins the trio (the 4th cached read, both pinned contracts — this table
+// + sync/chrome.go's chromeRefreshPaths — extended additively together).
 var chromeNames = map[string]string{
-	"/api/nav":           "nav",
-	"/api/auth/me":       "me",
-	"/api/notifications": "notifications",
+	"/api/nav":               "nav",
+	"/api/auth/me":           "me",
+	"/api/notifications":     "notifications",
+	"/api/settings/overview": "settings_overview",
 }
 
 // serveChrome answers with the cached copy. The stored status is always

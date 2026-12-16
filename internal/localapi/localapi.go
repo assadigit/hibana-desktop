@@ -61,9 +61,10 @@ type MediaFetcher func(ctx context.Context, path string) (*api.MediaResult, erro
 // points consult.
 type Registry struct {
 	store      *store.Store
-	onWrite    func()       // the outbox-changed hook (SetOnWrite — the shell wires the hibana:outbox event)
-	baseURL    string       // the canonical public origin (SetBaseURL — the ICS export's UID/URL source, the SetOnWrite pattern)
-	mediaFetch MediaFetcher // the file GET's wire seam (SetMediaFetcher — M18, decision 156c)
+	onWrite    func()            // the outbox-changed hook (SetOnWrite — the shell wires the hibana:outbox event)
+	baseURL    string            // the canonical public origin (SetBaseURL — the ICS export's UID/URL source, the SetOnWrite pattern)
+	mediaFetch MediaFetcher      // the file GET's wire seam (SetMediaFetcher — M18, decision 156c)
+	langApply  func(lang string) // the language seat's in-memory half (SetLangApply — M25b; the row itself is the store's own write)
 }
 
 // New builds the Lane B registry over the mirror.
@@ -72,6 +73,17 @@ func New(s *store.Store) *Registry { return &Registry{store: s} }
 // SetMediaFetcher wires the media file GET's wire seam (M18 — the cache's
 // FILL + the offline placeholder ride it; see MediaFetcher).
 func (reg *Registry) SetMediaFetcher(f MediaFetcher) { reg.mediaFetch = f }
+
+// SetLangApply wires the D-06 PATCH arm's language seat's UI half (M25b —
+// the D-04=A local-first law's seat harmony): the store writes the
+// ui.language_pending row (the seat the sheet's own SetLangPersist persist
+// hook writes — the flush's 2xx owns the clear), and THIS hook carries the
+// in-memory override + the live-surface event the store cannot reach —
+// main.go wires bridge.SetLangSeed + EventsEmit("hibana:lang", …) so the
+// sheet's segmented control, the tray and the page's own flip never
+// disagree. Nil (a harness) = the row alone (the flip lands at the next
+// boot's seed; the queued op still ships it). The hook must never block.
+func (reg *Registry) SetLangApply(f func(lang string)) { reg.langApply = f }
 
 // Lookup answers whether THIS request is a Lane B one, and with what handler.
 // It receives the whole request (not just method+path) because ownership is
@@ -98,6 +110,14 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	// overdue-tasks arm's family is mirrored since rung 2); a decline falls
 	// through to the chrome cache's last-known JSON exactly as before.
 	if h, ok := reg.lookupNotifFragment(r); ok {
+		return h, true
+	}
+	// M25b (the D-06 settings family): the family's arms own BEFORE the
+	// chrome lane — the composition arms (the me/overview seats) must
+	// precede the verbatim cache; every other arm declines cold mirrors +
+	// foreign paths so the chain below keeps its turn (the fall-through
+	// law).
+	if h, ok := reg.lookupSettings(r, path); ok {
 		return h, true
 	}
 	if h, ok := reg.lookupChrome(r, chromeNames[path]); ok && isChromePath(path) && r.Method == http.MethodGet {
@@ -189,9 +209,12 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	return reg.lookupRest(r, path)
 }
 
-// isChromePath answers whether path is one of the three chrome endpoints.
+// isChromePath answers whether path is one of the chrome QUARTET (M25b:
+// the settings overview joined nav/me/notifications — both pinned
+// contracts, sync/chrome.go's chromeRefreshPaths + this table, extended
+// additively together).
 func isChromePath(path string) bool {
-	return path == "/api/nav" || path == "/api/auth/me" || path == "/api/notifications"
+	return path == "/api/nav" || path == "/api/auth/me" || path == "/api/notifications" || path == "/api/settings/overview"
 }
 
 // lookupList owns GET /api/projects for the JSON arms of a warm mirror —

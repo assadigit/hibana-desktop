@@ -797,8 +797,12 @@ func (reg *Registry) lookupWrites(r *http.Request, path string) (http.Handler, b
 	wrap := func(fn http.HandlerFunc) (http.Handler, bool) {
 		return http.HandlerFunc(fn), true
 	}
-	if r.Header.Get("HX-Request") != "" {
-		return nil, false // fragments are web-page surfaces (Lane C)
+	if r.Header.Get("HX-Request") != "" && !(path == "/api/tags" || strings.HasPrefix(path, "/api/tags/")) {
+		return nil, false // fragments are web-page surfaces (Lane C) — EXCEPT
+		// the tags chips family (M25c: the settings page's #taglist arms close
+		// the S16 round's own NOT-owned gap — GET's chips arm + the chips'
+		// hx-delete re-render; the create form stays the wire's PINNED
+		// 201-JSON swap into #taglist, D-169 — never a web fix)
 	}
 
 	// ---- the labels family (/api/tags…) ----

@@ -55,8 +55,10 @@
 //   File, the paste listener receives its File); EXTERNAL LINKS never
 //   navigate the WebView (a cross-host anchor click stays on the origin
 //   while /__extopen lands the URL in HIBANA_SMOKE_EXTOPEN); the SIGN-IN
-//   CARD's signup/reset links exist; /settings.html carries the Desktop
-//   settings card; the RAIL's two handoff hops exist (opaqueredirect
+//   CARD's signup/reset links exist; the stamped gateway page carries
+//   the injected surfaces (the Desktop settings card's home died with
+//   the gateway settings page — retired at M25c, the island lanes own
+//   the page now); the RAIL's two handoff hops exist (opaqueredirect
 //   probes on both arms) and the chain's final navigation rides the real
 //   island handoff.
 //
@@ -441,17 +443,33 @@ try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch
     // died there on the first M22b CI ride); the settings page (the heaviest
     // still-gateway surface) carries the QUERY-PRESERVATION hop now
     // (id=g1 rides the assign — the query's chain survival stays proven).
-    location.assign('/settings.html?id=g1');
-  } else if (path === '/settings.html') {
-    // S09-7: the Desktop settings card + the injected surfaces on the
-    // REAL stamped settings page.
-    await post({ phase: 'settingsCard',
-      card: !!document.getElementById('hibana-desktop-card'),
+    // M22b (the mirror-v12 round's page half): the /project.html?id=g1 hop
+    // LEFT the gateway chain — the project detail page left the gateway
+    // class for the island lanes; the settings page carried the hop then.
+    // M25c (the D-06 settings family's page half): the settings page LEFT
+    // the gateway chain TOO — the island lanes own it now (the loopback
+    // answers the island handoff → wails.localhost, where the fixture's
+    // driver never loads — the chain would die there on this CI ride);
+    // the signup page (the chain's terminal page, a still-gateway surface)
+    // carries the QUERY-PRESERVATION hop now (id=g1 rides the assign —
+    // the query's chain survival stays proven), one recorded reason.
+    location.assign('/signup.html?id=g1');
+  } else if (path === '/signup.html') {
+    // S09-7 (the M25c move): the injected surfaces on the REAL stamped
+    // gateway page — the Desktop settings card's home died with the
+    // gateway settings page (retired with the lane); the drop guard +
+    // the ext-links interceptor + the hiding style ride every gateway
+    // page, so the phase keeps its teeth minus the card.
+    await post({ phase: 'gatewayInject',
       guard: window.__hibanaDropGuard === true,
       extLinks: window.__hibanaExtLinks === true,
       hidden: !!document.getElementById('hibana-desktop-inject') });
-    location.assign('/notifications'); // M16: the 301 + Location through the loopback (the still-Lane D subject)
-  } else if (path === '/signup.html') { // M18: the chain's terminal page — the gallery page left the gateway class for the island lanes (the media library doc's own embed); the signup page (the auth row 3's own surface) carries the terminal landing
+    if (location.search.indexOf('id=g1') >= 0) {
+      // the query-pass: the 301 hop re-enters through the loopback (the
+      // still-Lane D subject) and lands on this same page again.
+      location.assign('/notifications'); // M16: the 301 + Location through the loopback
+      return;
+    }
     await post({ phase: 'complete', marker, f1 });
     // S09-8: THE RAIL NAVIGATION end-to-end (the real navigation the web
     // rail's Kanban link makes): normalize → the island handoff → the real
@@ -674,7 +692,9 @@ function startUpstream(port) {
 
     const pages = {
       '/notifications.html': 'g1-notifications-marker', // M11: the chain's first page (the dashboard left the gateway class for the island lanes)
-      '/settings.html': 'g1-settings-marker', // M22b: carries the query hop too (the project detail page left the gateway class for the island lanes — probe-projectdetail owns its story)
+      // M25c: the /settings.html row retired with the lane — the island
+      // lanes own the page now (probe-settingspage owns its whole story);
+      // the signup page carries the walk + the query hop.
       '/signup.html': 'g1-signup-marker', // M18: the gallery page left the gateway class for the island lanes (the media library doc's own embed); the signup page (the auth row 3's own surface) carries the chain's terminal landing
     };
     if (req.method === 'GET' && pages[p]) {
@@ -814,16 +834,16 @@ try {
   // ---- scenario 1: the gateway pages (through the real HTTP server) -------
   for (const [route, marker] of [
     ['/notifications.html', 'g1-notifications-marker'],
-    ['/settings.html', 'g1-settings-marker'], // M22b: the /project.html row left the gateway walk (an island lane now — probe-projectdetail.mjs owns the page's whole story); the settings page (the heaviest still-gateway surface) carries the walk + the query hop
-    ['/signup.html', 'g1-signup-marker'], // M18: the gallery row left the gateway walk (an island lane now — probe-gallery.mjs owns the page's whole story); the signup page (the auth row 3's own surface) carries the walk
+    ['/signup.html', 'g1-signup-marker'], // M18: the gallery row left the gateway walk (an island lane now — probe-gallery.mjs owns the page's whole story); the signup page (the auth row 3's own surface) carries the walk + the M25c query hop (the settings row left the walk — the island lanes own the page now; probe-settingspage owns its whole story)
   ]) {
     const hit = pageReports.find((r) => r.path === route && r.marker === marker);
     check(`page ${route} loaded through Lane D`, !!hit, hit ? `url=${hit.url}` : 'no page report');
   }
-  // The settings page must carry the id=g1 query it was assigned with (the
-  // M22b move: the query-preservation teeth — the chain's one query hop).
-  const proj = pageReports.find((r) => r.path === '/settings.html');
-  check('the query hop carried its query (settings?id=g1)', !!proj && proj.url.includes('id=g1'), proj?.url || '');
+  // The signup page must carry the id=g1 query it was assigned with (the
+  // M22b move's teeth, carried by the M25c host: the query-preservation
+  // hop — the chain's one query hop).
+  const proj = pageReports.find((r) => r.path === '/signup.html');
+  check('the query hop carried its query (signup?id=g1)', !!proj && proj.url.includes('id=g1'), proj?.url || '');
 
   // ---- scenario 2: the login round-trip -----------------------------------
   const login = phase('login')[0];
@@ -1010,10 +1030,13 @@ try {
     sl?.status === 200 && sl?.signup === true && sl?.reset === true,
     JSON.stringify(sl));
 
-  // S09-6/7: THE SETTINGS CARD + the injected surfaces + the RAIL hops.
-  const sc = phase('settingsCard')[0];
-  check('S09 settings card: /settings.html carries the Desktop card + the injected surfaces',
-    sc?.card === true && sc?.guard === true && sc?.extLinks === true && sc?.hidden === true,
+  // S09-6/7 (the M25c move): THE INJECTED SURFACES + the RAIL hops — the
+  // Desktop settings card's home died with the gateway settings page
+  // (retired with the lane); the drop guard + the ext-links interceptor
+  // + the hiding style stay proven on the stamped gateway page.
+  const sc = phase('gatewayInject')[0];
+  check('S09 injected surfaces: the stamped gateway page carries the drop guard + the ext-links interceptor + the hiding style (the settings card retired with the M25c lane)',
+    sc?.guard === true && sc?.extLinks === true && sc?.hidden === true,
     JSON.stringify(sc));
   const rh = phase('railHops')[0];
   check("S09 rail: both handoff hops exist (the tokenless link redirects + the token'd twin redirects)",

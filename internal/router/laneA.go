@@ -147,6 +147,19 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// serve the one doc; the ?id= deep-link rides through untouched (the
 	// page's own boot substitutes it into the fragment URL).
 	projectdetail := bridge.ProjectDetailMiddleware(media)
+	// THE M25c SETTINGS LANE (the D-06 settings family's page half): the
+	// Settings page joins the island — the register's biggest remaining
+	// gateway block. The page's data arms are the M25b-owned localapi
+	// family (the chrome QUARTET's cached overview + the composed me/prefs
+	// + the mirror's trash listing with the age-out filter + the queued
+	// PATCH/purge/empty/avatar family through the real outbox/media
+	// lanes) + the round's own chips fragment arm (the S16 round's
+	// NOT-owned gap closes: GET /api/tags' HX arm + the chips' hx-delete
+	// re-render; the create form's flow PINS the wire's observed 201-JSON
+	// swap into #taglist — D-169, never a web fix). The web's own
+	// /settings.html route + the desktop's /settings extensionless twin
+	// (the M6 pattern) serve the one doc.
+	settings := bridge.SettingsMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
 			r.URL.Path = "/"
@@ -256,6 +269,14 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 		if p := r.URL.Path; p == "/project" || p == "/project.html" {
 			r.URL.Path = "/project.html"
 			projectdetail.ServeHTTP(w, r)
+			return
+		}
+		// THE M25c SETTINGS LANE: the settings page's own routes (the web's
+		// own .html spelling + the desktop's extensionless twin — the M6
+		// pattern).
+		if p := r.URL.Path; p == "/settings" || p == "/settings.html" {
+			r.URL.Path = "/settings.html"
+			settings.ServeHTTP(w, r)
 			return
 		}
 		root.ServeHTTP(w, r)

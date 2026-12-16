@@ -278,7 +278,13 @@ func TestS09SignInCardLinks(t *testing.T) {
         // island lanes (the loopback answers it with the island handoff, so
         // the upstream 401 the gate answers never fires); a still-Lane D page
         // carries the gated-card subject (the 143-class amendment).
-        req, _ := http.NewRequest(http.MethodGet, "http://"+lb2.Addr()+"/"+lb2.Token()+"/settings.html", nil)
+        // M25c (the D-06 settings family's page half): the representative
+        // page moves AGAIN — /settings.html left Lane D for the island
+        // lanes TOO (the embedded settings doc's own Lane A lane; the
+        // loopback answers the island handoff, so the upstream 401 the
+        // gate answers never fires); /reset.html (a still-Lane D page)
+        // carries the gated-card subject now, one recorded reason.
+        req, _ := http.NewRequest(http.MethodGet, "http://"+lb2.Addr()+"/"+lb2.Token()+"/reset.html", nil)
         req.Header.Set("Accept", "text/html,application/xhtml+xml")
         resp2, err := f1Client(t).Do(req)
         if err != nil {
@@ -294,34 +300,15 @@ func TestS09SignInCardLinks(t *testing.T) {
         }
 }
 
-// 5. THE SETTINGS CARD + the S09 script through the real server: the
-// gateway /settings.html carries the Desktop card + the drop guard.
-func TestS09SettingsCardThroughTheLoopback(t *testing.T) {
-        up := func(w http.ResponseWriter, r *http.Request) {
-                if r.URL.Path == "/settings.html" {
-                        w.Header().Set("Content-Type", "text/html; charset=utf-8")
-                        _, _ = w.Write([]byte("<!doctype html><html lang=\"en\"><head></head><body>settings</body></html>"))
-                        return
-                }
-                w.WriteHeader(http.StatusNotFound)
-        }
-        lb, _ := newF1S09(t, up, nil, nil)
-
-        resp, err := http.Get("http://" + lb.Addr() + "/" + lb.Token() + "/settings.html")
-        if err != nil {
-                t.Fatal(err)
-        }
-        body, _ := io.ReadAll(resp.Body)
-        resp.Body.Close()
-        if resp.StatusCode != http.StatusOK {
-                t.Fatalf("settings.html → %d", resp.StatusCode)
-        }
-        if !strings.Contains(string(body), `id="hibana-desktop-card"`) {
-                t.Fatal("the Desktop settings card is missing through the loopback")
-        }
-        if !strings.Contains(string(body), "__hibanaDropGuard") {
-                t.Fatal("the drop guard is missing through the loopback")
-        }
-}
+// 5. THE SETTINGS CARD THROUGH THE LOOPBACK — RETIRED AT M25c (the D-06
+// settings family's page half): the settings page LEFT the gateway class
+// for the island lanes, so the loopback never proxies /settings.html
+// anymore — the S09 Desktop settings card's only home (the gateway
+// page's injected signpost) died with the lane. The card injection's
+// UNIT-level proof keeps living at gateway/pages_test.go 4b (the
+// fail-open capability, never a live surface); the drop guard's
+// loopback proof keeps living at the dropPaste arm (g1-smoke) + the
+// gateway package's own tests. The amendment retires with the lane,
+// never a weakened test — the subject class it walked is gone.
 
 // (end of the S09 battery)
