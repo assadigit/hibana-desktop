@@ -5128,3 +5128,102 @@ The round's ask: the owner's four-part order part C — the D-06 settings family
 **The honest observation the round records for the build sessions (the logo-family note)**: the M22b logo PUT arm answers `{"ok":true}` while the wire answers `{ok:true, path}` (projects/index.ts:1074) — the body difference is the GITHUB-ONLY class (the localnode cannot run the wire's happy path, so the battery pins the queued shape + the drain verdict alone; the M22b battery's logo_family arm pins the 200, not the body). The avatar arms follow the same class DELIBERATELY (the wire's `path` is the server's mint — a queued upload cannot know it); any future web-side answer-shape change rides the shared-feature law. Listed here so the M25b battery names the class in its own comments rather than rediscovering it.
 
 **The records tail this session**: this section + the PROGRESS M25 header/row/decisions + the worklog block + the M25b NEXT-SESSION-PROMPT. PARITY untouched (the flips are M25c's own); SYNC untouched (the chrome-quartet note rides M25b's records tail, the M21 precedent — the ritual names the change, the build session records it). The standing teeth re-run on the desktop tree at the unmoved pin: gofmt = the 34 legacy files exactly · vet linux + windows PASS · `go test -race ./...` EXIT=0 (0 '--- SKIP:' lines) · the island gate `--check` OK (119 files @ 77dc7084) · the secrets scan zero hits.
+## §58. The M25b round facts (the D-06 settings family, part 2 — the web seams landed + the re-pin + the desktop data half + the battery; the push queue blocked on a rotated GitHub token)
+
+**The round's ask**: the spec's first build slice (docs/specs/d06-settings-family.md §2 M25b) — the two web stamp seams +
+the v0.4.1.78 web release (the previous session's half, already live), then the re-pin, then the desktop data half (the
+4th chrome entry + the composing trash arm with the age-out filter + the queued write family + the composed slices + the
+battery + the F-7 lane line in the same commit). NO release this session (v0.1.99 + the PARITY flips are M25c's own).
+
+**The health check at the open**: the sandbox had been RECYCLED since the M25 ritual — the Go toolchain wiped; go1.27.5
+re-provisioned to /home/z/goroot (`go build std` + the whole tree compile green). The source worktree verified at
+7f6e8fe3 + its local worklog commit 6fede563; the desktop tree at the re-pin 655f390 with the consumption half in the
+working tree (the previous session's unfinished state — the sync/media.go tab corruption REPAIRED byte-exact: the file
+was restored from HEAD and the three avatar hunks re-applied with byte-level tabs through a script; the Edit-tool class
+recorded — the session's tooling expanded tabs to spaces on that one file, the same class that corrupted it originally).
+
+**The web half's live state re-probed this session**: hibana.ir (prod) + hibana.aliassadi.workers.dev (dev) both answer
+`{ok:true, schema_version:"78"}` (2026-12-16T01:02Z) — the v0.4.1.78 generation serves; the release was cut
+2026-12-15T17:59:57Z; the CD find (run 49613302613 — wrangler 4.149.0's deferred code_update_strategy POSTs against the
+CF API's own Partially-Degraded window) stands recorded for every future round.
+
+**The re-pin (655f390)**: the twins moved together (PIN_REF 77dc7084→7f6e8fe3 + PIN_PACKAGE_VERSION 0.4.1.78 +
+desktop.yml's WEB_REF/WEB_VERSION/SYNC_REF); the island byte-delta = the sealed-pin metadata alone (zero public
+JS/CSS/HTML bytes across 77dc7084→7f6e8fe3); the workflow parse-checked before the push attempt (the D-165 law).
+
+**The consumption (30c2a88) — the four product surfaces**: (1) THE 4TH CHROME ENTRY — /api/settings/overview joins the
+QUARTET (sync/chrome.go's chromeRefreshPaths [3]→[4] + localapi/chrome.go's chromeNames + isChromePath — both pinned
+contracts extended additively together, the S75 one-boot-read cached + re-served verbatim offline; the never-captured
+arm answers the chrome law's honest 503). (2) THE COMPOSING READ ARMS — GET /api/settings (the cached overview's prefs
+slice, the S75 shape byte-for-byte) + GET /api/settings/trash (collectTrashItems' EXACT shape over the mirror: the
+per-family LIMIT 50, the list-wide 100, days_left, the note's first-line snippet rule incl. the list-kind JSON parse,
+newest first) + THE AGE-OUT VIEW FILTER (SYNC.md §4's doctrine arm — rows past the 7-day window are the server cron's
+purged ghosts, they never surface, the live rows are NEVER touched, the boundary the server's own math: day-7 rows
+still show at days_left 0 until the cron runs). (3) THE QUEUED WRITE FAMILY (the D-04=A local-first law generalized):
+the PATCH prefs arm routes language_pref through THE SEAT THE SHEET OWNS (store.LangPendingMetaKey — the sheet's own
+ui.language_pending row + the shell-wired SetLangApply hook carrying bridge.SetLangSeed + the hibana:lang event, so
+the sheet's segmented control, the tray and the page never disagree) and the other prefs through the family's own
+pending row (SettingsPrefsPendingKey — the local truth wins until the round refresh confirms); the trash purge/empty
+arms apply the LOCAL TRUTH immediately (the row drops + the AP-32 null-out sweep WITH the local stamps — byte-parity
+with v0.4.1.78's seamed web behavior — + the S253 project_archives named sweep) and queue
+settings.trash_purge/settings.trash_empty (the drain's 404 on a cron-won purge drops + surfaces — the residue class);
+the avatar trio rides the MEDIA QUEUE (MIGRATION 14 — the v13 logo precedent's CHECK-wider rebuild, 'avatar' appended,
+every queue row survives verbatim; the MIRROR's own LOCAL chain alone, never a D1 byte — the pin law + rule 4 hold) +
+the instant cache write + the pending seat (the composed me/overview slices answer the honestly-named
+desktop-pending-avatar marker, never a fake server path) + the queued {"ok":true} shape (the GITHUB-ONLY class, the
+M22b logo arm's own law) + the delete's un-landed-upload cancel (the id-window ordering law — a stuck drain would
+re-set the avatar the user just removed). (4) THE COMPOSITION ARMS own /api/auth/me + /api/settings/overview BEFORE
+the chrome lane exactly when a seat is owed (the M14 notifications-fragment precedent) — the composed overview
+re-marshals in the wire's own literal key order (the ordered-struct law: prefs, me, invites, ai, telegram, trash —
+every untouched slice rides as raw bytes verbatim), and when NOTHING is owed the arms DECLINE so the chrome lane
+serves the cached bytes untouched (the verbatim law holds by construction). The drain's reconciliation —
+clearSettingsSeats (the retargetClientBorn shape: a no-op unless the family is named) — dissolves the prefs seat on
+the landed settings.patch and the avatar seat on the landed delete unless a NEWER upload is still queued.
+
+**THE BATTERY'S OWN FINDS — the honest record, fixed at the root this round**: (1) THE CLAMP LAW: the sparks family's
+utf16Slice answers "" for past-the-end bounds (a pinned contract over a corpus that never cuts past the end), but the
+wire's trash listing cuts with JS's CLAMPED first.slice(0,80)/(0,120) — the first run's local listing rendered the
+seeded note as '(untitled)' against the wire's real first line; the new utf16ClampSlice helper owns the clamped
+semantics and never reuses the sparks helper for a clamped arm. (2) THE PATCH GRAMMAR'S STRIP LAW: the first port
+400'd unknown keys and treated a bare calendar_pref as the empty update — but zod STRIPS unknown keys (the wire's own
+verdicts: the all-unknown body is the empty-update 400, the mixed body lands, the bare calendar_pref is a 200 — a
+schema key the refine counts, the stored value the server's own derivation); the battery now pins all three. (3) THE
+ESCAPE-FREE MARSHAL + the ordered overview + the no-ETag law: marshalJSON everywhere a body re-serves (a title
+carrying < > & must byte-match the wire's c.json, never Go's \u003c class); the composed overview's top-level order is
+the wire's literal, never a map's alphabet; the bare c.json GETs carry no ETag and a composed body is never
+revalidated with the cached body's ETag. (4) THE EXACT Math.floor for days_left (the negative edge under clock skew).
+(5) THE HARNESS TRUTHS: the S25 media-dir wiring (the queue refuses without it), the round's second half (the seeded
+trash changed the wire's overview answer — the chrome cache re-captures before any verbatim compare), the age-out
+arm's byte-exact stamp restore, and THE NOTE PURGE: the wire hard-deletes ONLY the row the kind names — 0017's
+project_id is a BARE column (no FK cascade), so the attached trashed note SURVIVES the project purge exactly as the
+seam proves, and the convergence the arm promises needs the note's own local purge + drain (the battery's first draft
+assumed a cascade the wire does not have).
+
+**The battery**: TestM25bDifferentialSettings — 5 arms, GREEN ×2 CONSECUTIVE against the REAL localnode at the pin
+7f6e8fe3 with the gate env (prefs_get_byte_equal · trash_listing_byte_equal · age_out_view_filter ·
+queued_patch_roundtrip — the grammar verdicts, the seated flip, the drain + the RefreshChrome convergence, THE S05
+SEAM PROVEN ON THE WIRE (the swept note re-served past a pre-pull watermark with project_id null) and the note purge's
+own end · avatar_queued_trio — the instant bytes, the composed me's pending marker, the honest GITHUB-ONLY drain
+verdict (the upload HOLDS on the wire's 503 github_not_configured, never dropped), the delete's un-landed-upload
+cancel). The F-7 lane line (^TestM25bDifferentialSettings$ joins the sync-scenarios lane's localapi -run list) rides
+the SAME commit; the workflow parse-checked (the D-165 law, all 6 jobs); the lane budget re-verified (~3.7s against
+the 25m budget).
+
+**The standing teeth at the change**: gofmt = the 34 legacy files exactly (the new files gofmt-clean, the repaired
+sync/media.go byte-identical to HEAD's whitespace) · vet linux + windows PASS · go test -race ./... EXIT=0 (16
+packages, 0 '--- SKIP:' lines — decision 108; the migration-ladder pins re-based for v14 — the recorded
+ladder-growth class) · the island gate --check OK ×2 (119 files @ 7f6e8fe3) · the secrets scan zero hits (both scopes
++ the staged diff's direct token scan — 2310 lines clean).
+
+**THE PUSH BLOCK — the honest record**: the session taskbook's GitHub token answers 401 Bad credentials against
+api.github.com (proven directly — Authorization: token/Bearer, the x-access-token + basic forms, ×3 retries with
+waits; the repo is private so an anonymous check cannot substitute). The token expired or was rotated since the web
+half's session (its pushes succeeded). The push QUEUE therefore waits, all committed locally: source main 6fede563
+(the docs worklog) · desktop full-port 655f390 (the re-pin) + 30c2a88 (the consumption + the battery + the lane line)
++ this records tail. CI green (the C2 checkpoint) + the lane's FIRST battery ride land with the push when a fresh
+token arrives; the next session's first step is the queue push.
+
+**The records tail this session**: this section + SYNC's M25b note (the chrome QUARTET + the queued op kinds + the
+age-out doctrine arm + migration 14) + the PROGRESS M25b header + row + the M25c NEXT-SESSION-PROMPT. PARITY
+untouched (the flips are M25c's own — page row 24 + the nine endpoint rows; the M25b data half moves the rows'
+underpinnings, the register's flip + the script re-tally ride M25c).

@@ -663,3 +663,34 @@ Tier-3 clients round). The notifications READ stays the S15 chrome cache
 - M24 (the owner's four-part order parts A-consumption + B, 2026-12-15 — desktop v0.1.98 @ the island 77dc7084 / web v0.4.1.77): the re-pin moved the twins together to the one ref carrying BOTH web halves (the create-dedupe contract of v0.4.1.76 + the canvasPromos backlinks fix of v0.4.1.77, the owner's own call — one re-pin carries both). The consumption map executed: the ONE seam (CreateBacklogDoc's queued payload gains the id — every detail-family create op now drains with the client id canonical) + the three localapi guard arms for byte-parity (the hurdles D-162 single-line grammar + the replay guard, the backlog-doc guard, the links guard replacing the pre-M24 500-parity arm) + the B mirror (canvasPromosBlock renders the real backlinks rows offline — the '[object Object]' era retired at the same pin).
 - THE DRAIN'S OWN TRUTH (the M23 note's contract, now PROVEN by the M24 battery's fifth arm): a re-queued create op whose row already landed (the transport-unknown window — the first attempt's response was lost) drains to the 200-duplicate and DROPS — Done, never Held, never Dead — the server's row count unchanged, and the 2xx body's id equals the client's so `RetargetClientBorn` no-ops by design. The stuck-badge class and the duplicate-row class are BOTH closed end to end: the non-idempotent create risk the M22b note recorded retires.
 - The round's own operational find (the lane-line YAML break — three colon-space pairs in a workflow name scalar killed the whole workflow parse, run 49557911509 with ZERO jobs): the standing law going forward is parse-check desktop.yml after every lane-name edit (the file's own idiom never uses colon-space in a name scalar — em-dashes instead). The repair f7415b8 + the full re-proof (the batteries ×2 consecutive with the gate env) rode the same round; CI green at every head that followed (49562108944 at the repair, then the merge + tag lanes).
+### M25b's note — the settings family's data half (the chrome QUARTET + the queued op kinds + the age-out doctrine arm; the page embed + the PARITY flips are M25c's)
+
+- M25b (the owner's four-part order part C's first build slice, 2026-12-16 — the consumption at the island pin 7f6e8fe3
+  / web v0.4.1.78): THE CHROME QUARTET — /api/settings/overview joins nav/me/notifications as the 4th cached read
+  (both pinned contracts extended additively together: sync/chrome.go's chromeRefreshPaths + localapi/chrome.go's
+  chromeNames; the S75 one-boot-read — the page's eight-load-GETs composition cached at the round + re-served
+  VERBATIM offline; the never-captured arm answers the chrome law's honest 503, never a fabricated body). The
+  COMPOSITION ARMS own /api/auth/me + /api/settings/overview BEFORE the chrome lane exactly while a seat is owed (the
+  M14 precedent) — the seats patch in, nothing owed the arms decline and the verbatim law holds by construction.
+- THE QUEUED OP KINDS — four new outbox entities ride the drain: settings.patch (the LWW-by-nature prefs route — no
+  ids, no 409 class; consecutive patches coalesce in the outbox's own patch arm; the drain's 2xx dissolves the
+  pending-prefs seat via clearSettingsSeats, the retargetClientBorn shape), settings.trash_purge (the wire's own
+  {kind,id} payload; a 404 means the server's cron won the race first — the residue class: drop + surface, the pull
+  owns the truth), settings.trash_empty (no body; the same counts shape), settings.avatar.delete (the avatar's PUT
+  never rides the outbox — it rides the MEDIA QUEUE as the new 'avatar' kind, MIGRATION 14: the v13 logo precedent's
+  CHECK-wider rebuild, 'avatar' appended, every queue row survives verbatim; the MIRROR's own local chain alone,
+  never a D1 byte). The delete CANCELS the un-landed upload (the id-window ordering law — a stuck drain would re-set
+  the avatar the user just removed), and the drain's 2xx clears the avatar seat unless a NEWER upload is still
+  queued.
+- THE AGE-OUT VIEW FILTER — SYNC.md §4's doctrine arm made real: the mirror's trash view drops rows whose deleted_at
+  is older than the 7-day window (the server's cron already purged them server-side; the mirror's ghosts never
+  surface), a VIEW filter only — live rows are never touched, and the boundary is the server's own math (day-7 rows
+  still show at days_left 0 — "purges today" — until the cron runs; the filter cuts at strictly-past the window).
+- The LOCAL TRUTH stamps byte-parity with the seamed web: the trash purge/empty arms' AP-32 null-out sweeps apply
+  LOCALLY WITH the local stamps (v0.4.1.78's S05 seam — the sweep is VISIBLE state of the swept notes; the stamp is
+  what lets the delta re-serve them), and the drain replays the wire's own arms so every OTHER desktop learns the
+  same truth through its own pull.
+- The battery (TestM25bDifferentialSettings, 5 arms, green ×2 on the real localnode at the pin) rides the
+  sync-scenarios lane from this commit (the F-7 law, the lane line in the same commit); the lane's localapi -run list
+  now carries 23 batteries. THE PUSH QUEUE waits on a fresh GitHub token (the taskbook's token answers 401 — the
+  honest block recorded in RECON §58); CI green + the lane's first battery ride land with the push.
