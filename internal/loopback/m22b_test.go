@@ -95,6 +95,14 @@ func m22bBootWorld(t *testing.T) *m22bProbeWorld {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// M25c (the D-06 settings family's page half): the media file layer
+	// wires HERE now — the settings probe's avatar trio rides the media
+	// queue (the S25 lane's own law: without SetMediaDir the queue refuses
+	// loudly, the avatar PUT's honest 503); the m22b probe's own story
+	// never touches media, so the wiring is inert for it.
+	if err := mirror.SetMediaDir(filepath.Join(workDir, "media")); err != nil {
+		t.Fatal(err)
+	}
 	t.Cleanup(func() { mirror.Close() })
 
 	engine := hibanasync.New(client, mirror)

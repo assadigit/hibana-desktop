@@ -951,6 +951,37 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # M25c (the D-06 settings family's page half): THE SETTINGS-PAGE PROBE —
+      # the page's whole offline story through the REAL chain (the localnode
+      # at the SYNC_REF pin behind the production Lane A/Lane B stack): the
+      # doc shape (the island's settings page — the gate + the back link +
+      # htmx + ALPINE KEPT [the page's own x-data contract] + the controller
+      # pair + mcp.css + the D-08 hiding style), the login round-trip, the
+      # seeded world through the page's own surfaces (the chips through the
+      # M25c chips arm + the trash listing from the mirror), the OFFLINE
+      # reload from the island + the mirror/chrome cache (the offline page
+      # never shows), the offline queued write family (the timezone flip +
+      # the trash purge + the avatar trio's instant bytes through the
+      # DESKTOP'S OWN OUTBOX), the honest dead-wire cards, THE RECONNECT
+      # CONVERGENCE (the drain ships; the avatar HOLDS as the honest
+      # GITHUB-ONLY verdict on the tokenless localnode — never dropped), the
+      # FA pass (dir=rtl + the wire's own FA tabs), zero page errors.
+      - name: The settings page probe (M25c — Playwright through the real offline chain)
+        run: go test -run '^TestM25cSettingsPageProbe$' ./internal/loopback -v -count=1 -timeout 15m
+        env:
+          HIBANA_M25C_PROBE: "1"
+          HIBANA_M17B_SRC: ${{ runner.temp }}/hibana-source-sync
+          HIBANA_M25C_OUT: ${{ runner.temp }}/probe-settingspage-out
+
+      - name: The M25c settings-page probe artifacts (results + screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-settingspage
+          path: ${{ runner.temp }}/probe-settingspage-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: The S28 Settings probe artifacts (results + screenshots)
         if: always()
         uses: actions/upload-artifact@v4
