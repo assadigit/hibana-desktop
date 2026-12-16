@@ -5398,3 +5398,148 @@ URL is now TOKEN-LESS (the dead embedded credential removed — public-repo
 reads answer anonymously, which is why every read kept passing while the
 pushes 401'd; writes ride the one-shot `https://x-access-token:<PAT>@github…`
 form, and the §58 dry-run proof law holds before every real push).
+## §60. The M25d round facts (decision 133's notifications page — the owner's four-part order part D, the LAST section-A gateway page)
+
+**THE RITUAL (f4fa129, the M25 template):** the audit
+(docs/audits/2026-12-16-notifications-audit.md — the page's own 15-row surface map at the
+pin; the data verdict: BOTH arms ALREADY OWNED — the htmx fragment at M14 over the mirror +
+the JSON/?counts=1 arms at the chrome cache since S15; the mutation map: ZERO write arms,
+the route read-only at the pin, decision 133's own verification re-holds — so the round owes
+ZERO localapi code, ZERO migrations, no S14 bump, no battery; THE 143-CLASS HOST INVENTORY —
+the 18-row map that is the round's real work; the rule-out re-verification: the pin-vs-main
+diff is EMPTY, no server-side need — no re-pin, no web half, the web-first law not
+triggered) + the spec (docs/specs/notifications-page.md — the one-session PAGE-ONLY shape:
+the M22b/M25c page-half precedent; the M25b/M25c two-session split does NOT apply, the data
+half landed at M14/S15; the done-criteria checklist). NO owner questions — no real fork
+appeared (the M25 precedent's questions rode real choices; this round had none). The
+standing teeth at the ritual head: gofmt = the 34 exactly · vet linux + windows · race
+EXIT=0 (16 packages, 0 SKIP) · the island gate --check OK (123 files @ 7f6e8fe3) · the
+secrets scan zero hits.
+
+**THE EMBED + THE LANE (the pipeline commit + c0eddf8):** notifications.html through the
+pipeline at the SAME pin 7f6e8fe3 — the M6 tasks-shape strip/keep VERBATIM (the 19 shared
+sheets → the ONE board-bundle; htmx KEPT — the page's own transport, the S24 class;
+ALPINE + idiomorph + boot + hib-init + mobile-nav + install-prompt STRIPPED — zero x-data,
+the M17b boards' class, verified at the pin; the restored chrome chain + the page's own
+controller kept; the login gate after `<body>` [exactly one — no comment-swallow bug,
+unlike settings.html's own P0 find] + the Kanban back link at the tasks.html twin anchor) +
+the manifest's ONE new file (js/notifications-page.js v2) — 125 files @ the pin, the island
+gate --check OK ×2. The Lane A lane: NotificationsMiddleware + laneA.go's dispatch
+(/notifications + /notifications.html, the M6 pattern) + loopback.go's islandDocPaths pair
+— with THE ALIGNMENT-GROUP BREAK: the longer `/notifications.html` key would have forced
+gofmt to realign the WHOLE map (the diff-bomb class the recorded lesson warns about), so a
+blank line breaks the group and the realignment stays local to the two new entries (the
+lesson: when a map gains a key longer than the current column width, break the alignment
+group deliberately).
+
+**THE 143-CLASS AMENDMENT WAVE (c01f6d2 + the Go half at c0eddf8), one recorded reason
+each — the audit's 18-row map:** the gateway class after this round is the pre-auth
+remainder (login/signup/reset/confirm + the 404/blocked/offline) — NO authed gateway page
+remains. The five probe-online stages: the card on /login.html DIRECT (the §6.4 THIRD
+trigger — a direct navigation to the web's login page serves the card) with the
+BOOT-GUARD-BOUNCE arm RETIRED (its subject class — an authed gateway page's own
+client-side 401 bounce — dies with the LAST authed gateway page; every island page's
+unauthed boot rides the island's OWN login gate) + the landing assert moved to the
+FETCH-LEVEL authed proof (a polled fresh GET /api/auth/me answers 200 + the fixture's
+user — THE ROUND'S OWN RACE FIND: the card's POST is async AND its success reload
+destroys the evaluate context, so the proof polls with the context-destroy retry, fixed at
+the root); the PALETTE + the RAIL arms + the notifications FEED arm RETIRED (the M25d
+probe owns them through the real asset chain; TestIslandPathsRedirectBack owns the handoff
+table); the i18n stamping + stageSecurity + the offline-banner hosts moved to
+/signup.html (the still-proxied pre-auth pages — stampHTML injects the tag pair + the boot
+seeds + the banner machinery into EVERY 200 text/html proxied response); the create-write
+rides the CARD PAGE's post-login context (the router's own page at the loopback origin;
+the 201 + the readback asserts byte-identical); the dead-session re-sign-in keeps its
+teeth on the card (the UPSTREAM-302 arm RETIRES — the gateway no longer proxies any
+auth-required page); the offline walk's notifications row LEAVES. The airplane park →
+/signup.html. The g1-smoke chain's first page → /signup.html?nav=1 (the ?nav=1 query
+distinguishes the scenario visit from the landing visits) + the redirect hop → /register
+(THE WEB'S OWN STILL-LIVE 301 PAIR — app.ts redirects /register → /signup, kept for old
+links; the honest equivalent of the retired extensionless /notifications fixture hop). The
+Go test hosts: the token arm → /reset.html · the navigation-normalization hosts →
+/signup.html · the five-pages redirect-passthrough hop + router_test's redirect test →
+/register (landing on /signup.html) · the router walk's notifications row LEAVES (the
+pre-auth pair + 2 upstream hits) · the blocklist query hop → /signup.html?id=g1&x=2 ·
+TestIslandPathsRedirectBack GAINS the /notifications pair · the dead fixture arms
+retire-with-comment (the M16 /timeline style).
+
+**THE INTERMEDIATE-HEAD CI CATCH (run 49804496997 on c0eddf82, honestly recorded — the
+M25c f5b9352/bd6e5d1 precedent re-learned):** the lane flip landed BEFORE the g1-smoke
+amendment in the push queue, so the intermediate head's Windows lane drove the smoke's
+chain onto the flipped lane — /notifications.html answered the island-handoff 302 →
+wails.localhost, where the fixture's driver never loads, and the smoke timed out red (the
+build + probe lanes). The c01f6d2 amendment (the next commit) completed it; every head
+after is green. THE LESSON: the Windows-lane-dependent amendments (the smoke chain's
+pages, the fixture arms) land WITH the lane flip, same commit — the lane's own dispatch
+change and every probe that rides the flipped path are ONE unit.
+
+**THE PROBE (b6a7fd9, GREEN ×2 — 19 checks):** probe-notificationspage.mjs + the m25d
+harness + the lane line in the SAME commit (the F-7 atomicity; the D-165 parse-check
+green, all 6 jobs; the lane budget re-verified: +~2min against the 74m budget). The
+checks: the doc shape (the gate + the back link + the feed + the summary; htmx + the
+chrome chain + the controller KEPT; alpine + idiomorph + the web shell STRIPPED) · the
+unauth boot paints the island's login card · the login round-trip · THE SEEDED SIX-KIND
+WORLD (the four API-mintable kinds through the page's own fetch — landing in the mirror
+through the localapi arms, the local-first law — + the STAMPED SPARK through the harness's
+direct writer: created 8d old + updated NOW, the M25b trash-stamp law's own shape [the
+stamp lets the delta re-serve the backdated row into the mirror] + the stale project
+[created + updated 40d old]) · THE TWO-ROUND LAW applied twice (the seeded truth: two
+SyncNow rounds; the FA pass: the fragment reads the me-cache's RAW language_pref — never
+the seat composition — so the language PATCH drains in round 1 and the round-2 refresh
+re-caches the fa me) · the feed renders the three severity groups over the five
+mirror-carried rows · THE HONEST SPLIT (the stale kind rides the server's own answer in
+the CHROME-CACHED JSON — the badge's surface, the QUARTET's notifications entry; the old
+stamp never re-serves into the mirror, the wire's own law — the M14 battery's cold-mirror
+arm owns the full-six-kinds byte-parity proof) · the S191 chips act (aria-pressed + the
+hidden groups) · the HASH DEEP-LINK (#urgent on arrival) · THE PALETTE + THE ISLAND RAIL
+(the moved probe-online arms — the search answers the fixture data through the router
+online; the chrome-cache partial mounts + the notifications row's own link) · the OFFLINE
+reload from the mirror (the offline page never shows) · the reconnect · the FA pass
+(dir=rtl + فوری/به‌زودی/توجه + the Persian digits) · zero page errors. THE RUN-1 FINDS,
+honestly recorded + fixed at the root: (1) the skeleton is the PRE-SWAP state — htmx's
+hx-trigger=load fires on the unauthed boot too (the localapi arm answers from the
+harness's warm mirror), so the swap consumes the skeleton before the capture; the doc's
+own markup is pinned by the sync-island verifyDist gate, so the runtime shape check
+asserts the mounts + the strips; (2) the rail row's href carries the CURRENT HASH (the
+deep-link rides the rail grammar — #urgent survives the click), so the honest assert is
+the prefix.
+
+**THE PARITY FLIPS (a833bf8):** the section-A PAGE ROW 21 flips OFFLINE (read) → OFFLINE —
+the register's LAST section-A gateway page closes. THE ENDPOINT COUNTS DO NOT MOVE
+(OFFLINE 172 · ONLINE 45, re-tallied by script over the table) — every endpoint row the
+page touches was ALREADY OFFLINE (M14's fragment arm + S15's chrome-cache JSON/counts
+arms); the register's FIRST PAGE-ONLY flip (the M17b boards' shape: the page rows are
+their own rows, the endpoint walk stays put). The M25d note lands after the M25c note +
+the counts line's move history gains the sentence + the generator seed's row 21 mirrors
+the flipped state (the M22b law).
+
+**THE RELEASE v0.1.100-desktop (the merge law's checklist closed one by one):** CI green at
+the pushed head a833bf8 (run 49807877705 — all five lanes, checked ×2; the lane logs
+carrying PASS: TestM25dNotificationsPageProbe + TestS10OnlineProbes [36/36] + the airplane
+E2E on the new host + the restructured g1-smoke chain green on the real Windows exe, 0
+'--- SKIP:' lines) → the --no-ff merge 8ab0954 pushed to main (BOTH versions in the
+message: Hibana 0.1.100 [island @ 7f6e8fe3 / web v0.4.1.78]) → THE AUTORELEASE FIRED CLEAN
+(the M25c-repaired RELEASE_PAT's first full ride: the bump d9e513ad "chore(release): bump
+to 0.1.100 (auto-release)" + the annotated tag v0.1.100-desktop; the loop-guard run on the
+bump exit-success) → THE TAG LANE GREEN ALL SIX JOBS (run 49810679153: build · probe ·
+security · localnode · sync-scenarios · release; the released tree's own logs carry PASS:
+TestM25dNotificationsPageProbe + TestS10OnlineProbes + TestM14DifferentialNotificationsFragment
++ TestM25bDifferentialSettings, 0 SKIP — the batteries ride the RELEASED tree) → THE
+RELEASE PUBLISHED 2026-12-16T13:49:54Z: the installer 12,206,126 B [sha256
+69f3926ed960a0d3be39dd065e7e34248624c8811ab89366498118df526702b6] + the portable zip
+10,607,780 B [sha256 e00165f652fd9cf5690c85e10ae5ed13e8923c2bff3703c1381601b236dc2544] +
+checksums.txt 267 B [sha256 a39a13eb548a026d77cba441ae302edcd4bb428041b2cedcc88915f98f2e6099]
+— EVERY asset downloaded + every digest re-checked against the release API's own: MATCH
+(checksums.txt's own lines agree; the hibana.exe inside the zip [26,360,832 B] matches its
+line); the name carries the island pin [Hibana 0.1.100 (island @ 7f6e8fe3)];
+/releases/latest answers v0.1.100-desktop. BOTH WORKERS re-probed at the close:
+{ok:true, schema_version:"78"} prod + dev (2026-12-16T13:57Z). THE TOKEN STATE: the
+fine-grained PAT carries the pushes + the repo-API reads (the actions API answers through
+it; the anonymous API rate-limits under polling — poll with the PAT); the classic PAT is
+dead for both git and the API; the RELEASE_PAT (the fine-grained seal) fired the release
+clean — the automation's repair holds.
+
+**THE OWNER'S FOUR-PART ORDER CLOSES:** A CLOSED (M23 + M24) · B CLOSED (v0.4.1.77 + the
+mirror) · C CLOSED (M25a–M25c at v0.1.99) · D CLOSED (this round, v0.1.100 — decision
+133's notifications page is a bundled island document; the section-A table's only gateway
+remainder is the pre-auth pages [rows 1-4] + the EXCLUDED rows, every one by design).
