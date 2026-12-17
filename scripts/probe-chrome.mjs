@@ -23,9 +23,10 @@
 //      other half, no client tasks seeded).
 //   5. THE COMMAND PALETTE (Ctrl+K): opens; its search arm's HONEST ONLINE
 //      behavior (the seeded project's row answers through Lane D — the live
-//      server) and its HONEST OFFLINE behavior (the server dead: the palette
-//      stays usable, the server-sourced groups stay EMPTY — never fabricated;
-//      the §38.1 coupling recorded).
+//      server) and its HONEST OFFLINE behavior — THE M26 FLIP (the server
+//      dead: the palette's search answers the MIRROR's truth at Lane B over
+//      the v15 FTS family, so the seeded row stays PRESENT — never
+//      fabricated, never the old honest-empty; the §38.1 coupling closed).
 //   6. ZEN MODE (Ctrl+.): body.zen-mode + the exit pill; Esc exits.
 //   7. THE VIM G-KEYS: g k → /kanban (the island's board doc answers).
 //   8. THE MICRO-INTERACTIONS: a To-do checkbox's is-just-done pop on
@@ -295,11 +296,11 @@ const main = async () => {
   await page.keyboard.press('Escape')
   await settle(300)
 
-  // ------------------------------------------------ 7. the palette OFFLINE (the honest failure)
+  // ------------------------------------------------ 7. the palette OFFLINE (the M26 flip — Lane B)
   await page.keyboard.press('Control+k')
   await page.waitForSelector('#cmdk-dialog', { state: 'visible', timeout: 6000 })
   await page.fill('#cmdk-input', SEED_TITLE.slice(0, 12))
-  await settle(1200) // the search arm's failure settles (best-effort, never fabricated)
+  await settle(1200) // the search arm's MIRROR answer settles (the M26 flip — Lane B owns offline)
   const palOff = await evalRetry(() => page.evaluate((title) => {
     const list = document.getElementById('cmdk-list')
     return {
@@ -307,8 +308,8 @@ const main = async () => {
       open: !!(document.getElementById('cmdk-dialog') && document.getElementById('cmdk-dialog').open),
     }
   }, SEED_TITLE))
-  check('the palette\'s search arm answers the HONEST OFFLINE FAILURE (the server-sourced row stays ABSENT — never fabricated; the §38.1 coupling)',
-    !!palOff && palOff.open && !palOff.serverHit, palOff ? JSON.stringify(palOff) : 'never evaluated')
+  check('the palette\'s search arm answers the MIRROR\'S TRUTH OFFLINE — THE M26 FLIP (the server dead: the seeded row stays PRESENT through Lane B over the warm mirror\'s v15 FTS family — never fabricated, the §38.1 honest-empty era closed)',
+    !!palOff && palOff.open && !!palOff.serverHit, palOff ? JSON.stringify(palOff) : 'never evaluated')
   // The palette stays USABLE: clear the query → the actions list renders.
   await page.fill('#cmdk-input', '')
   await settle(600)
