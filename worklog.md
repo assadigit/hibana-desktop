@@ -1,3 +1,107 @@
+# Worklog M27 — THE M26 ORDER'S BUILD SESSION (the search arm offline + the degraded-notes close-out + the pre-auth close; v0.1.101-desktop rides the merge law)
+
+Session M27 (2026-12-17) — the owner's two-part order executed: the two forks
+answered at the open (D-171 = road A, keep the by-design pre-auth record;
+D-172 = keep the dashboard section-prefs degrade), then the (a) build per the
+spec's own slicing and the (b) records-only close, closed with the
+v0.1.101-desktop release through the merge law.
+
+## What was built
+
+- **THE TWO OWNER ANSWERS at the open** (the AGENTS.md §1 format, the
+  recommended roads taken): (b) pre-auth road A — keep (D-171; the ten
+  ONLINE auth rows are the server's own security rituals, an embed buys only
+  an offline shell at the cost of re-walking the 143-class hosts M25d just
+  settled); (a) prefs fork A — keep the recorded degrade (D-172; the
+  arrangement is personal + made once, the web-first marker extension is a
+  real web round for a cosmetic delta). Both decision rows recorded in
+  RECON §62 with their options + reasons + revisit triggers.
+- **SLICE 1 — THE MIRROR v15 FTS FAMILY** (`ea38455`): the five missing
+  search virtual tables by the M5/v8 recipe VERBATIM (the server's
+  0040/0051 DDL + the ai/ad/au trigger trios + the migration-final
+  'rebuild'); the store's ladder reads 15; the v14→v15 upgrade test
+  (TestUpgradeV14SnapshotBackfillsSearchFts) pins the backfill + the
+  trigger-current law (ai/au/ad on post-upgrade writes).
+- **SLICE 2 — THE LOCALAPI ARM + THE BATTERY** (`44b2d43`, the F-7 atomic
+  commit): internal/localapi/search.go — GET /api/search's seven groups
+  with the server's own SQL verbatim (the phrase MATCH grammar, the snippet
+  windows, the vault LIKE + ESCAPE + snippetOf with the UTF-16 index
+  arithmetic, the orderings, the LIMIT 20s, the rule-1 joins, the
+  searchSchema twin, the ETag law, NO me-cache — pure-data JSON); the two
+  declines (the htmx shape per the S15 law — command-palette.js is the ONLY
+  consumer, grep-verified at the pin; the cold mirror per the G8
+  passthrough — the palette's own best-effort catch owns the cold surface,
+  zero client changes); the registry line + the registry's own test arms;
+  TestM26DifferentialSearch ×2 green vs the real localnode at SYNC_REF (the
+  empty world's byte-equal envelope, the phrase hit + the fuzzy negatives,
+  the per-group hit + miss, the snippet windows + the vault folder join,
+  the substrate arm, the escaped wildcards, the ordering, the rule-1
+  isolation — seven foreign rows through every join, the 400 arms, the
+  htmx decline) + the sync-scenarios lane line + the budget note (the D-165
+  parse-check caught the first name-line draft's ': ' — the law working).
+- **SLICE 3 — THE PROBE'S OFFLINE PALETTE PAIR** (`b19ed45`):
+  probe-notificationspage ×2 ALL GREEN 20 checks — the palette's search
+  answers BOTH WORLDS the same 8 hits (the offline pair inside section 7's
+  kill, through Lane B over the warm mirror's FTS family); the online
+  pair's assert re-pointed to "both worlds, the same bytes".
+- **SLICE 4 — THE PARITY FLIPS + THE AMENDMENTS + THE SEED + THE COMMENTS**
+  (`4c1cc86`): row 505 flips ONLINE→OFFLINE; the counts line moves
+  OFFLINE 172→173 · ONLINE 45→44 (re-tallied by script — the tally verified
+  against the recorded state before and after); rows 5/7/423's cells
+  amended to the M16 truth (the four-way truth split executed, the cells
+  that lagged decision 145's flip corrected with their date + law); the
+  four dashboard-family file-head comments re-written byte-exact
+  (solvedThisWeek = the M16 flip; the P-signal zeros = the §38.1
+  web-parity shape); the parity-gen seed line moved; the M27 note.
+- **THE LANE-AMENDMENT COMMIT — THE INTERMEDIATE-HEAD CI CATCH**
+  (`f8bc340`): the desktop runs at the four intermediate heads failed the
+  probe + sync-scenarios lanes on the flip's TWO lane pins (probe-chrome's
+  offline palette pin — the pre-flip honest-empty assert — and the S14
+  scenario-13's hardcoded ladder count 14). Both re-pointed with the flip's
+  truth; the full lane lists re-run locally ALL GREEN before the push; the
+  c0eddf82/D-170 lesson re-applied and honestly recorded (the pins should
+  have ridden the flip's own commit).
+- **THE (b) RECORDS-ONLY CLOSE** (`602c1a4`): PARITY's rows 1-4 + the
+  fifteen endpoint rows gain the D-171 re-verification note (the card's
+  §6.4 native law, the stamping machinery's coverage, the ten ONLINE rows'
+  server-side nature); the counts do not move.
+- **THE RELEASE v0.1.101-desktop through the merge law**: CI green ×2 at
+  the pushed heads (f8bc340 + 602c1a4, all five lanes, one S21-airplane
+  flake at the docs head re-run green — the 401 session race, recorded not
+  silenced) → the --no-ff merge `afd05e9` (BOTH versions: island @
+  7f6e8fe3 / web v0.4.1.78) → the autorelease fired clean (the bump
+  `78866a0` + the annotated tag v0.1.101-desktop) → the tag lane ALL SIX
+  green (run 50022234196 — the logs carrying PASS: TestM26DifferentialSearch
+  + the 20-check probe + the re-pointed M9 pin, 0 SKIP) → the release
+  published 2026-12-17T09:43:12Z with every asset digest re-checked MATCH
+  (the installer 12,215,392 B + the portable zip 10,618,152 B +
+  checksums.txt 267 B + the hibana.exe inside the zip) →
+  /releases/latest answers v0.1.101-desktop → both workers re-probed
+  {ok, schema 78}.
+- **THE RECORDS TAIL**: RECON §62 (the round's facts + the D-171/D-172
+  decision rows + the intermediate-head catch + the release record) + this
+  worklog + the PROGRESS M27 header + row + the M28 NEXT-SESSION-PROMPT.
+
+## Verification
+
+- The standing teeth at every commit: gofmt = the 34 legacy files exactly ·
+  go vet linux + windows EXIT=0 · go test -race ./... EXIT=0 (16 packages,
+  0 '--- SKIP:' lines) · the island gate --check OK ×2 (125 files @
+  7f6e8fe3 — the pin UNMOVED, zero web changes this round) · the staged-diff
+  secrets scan zero hits.
+- The ×2 consecutive law: TestM26DifferentialSearch (1.63s/1.91s, 0 SKIP) ·
+  probe-notificationspage (14.88s/15.02s — 20 checks) · probe-chrome
+  (18.92s/18.78s — 28 checks) · the store tests ×2 · TestS14SyncScenarios
+  after the ladder fix.
+- The full sync-scenarios lane's both go-test lists re-run locally ALL
+  GREEN before the amendment push (the sync scenarios 10/10 + the 24
+  localapi batteries).
+- CI: green ×2 at f8bc340 and 602c1a4 (all five lanes); the four
+  intermediate-head failures + the one flake honestly recorded in RECON §62.
+- The release: every asset downloaded + digested locally against
+  checksums.txt's own lines + /releases/latest verified + both workers
+  probed live.
+
 # Worklog M26 — THE TWO-SUBJECT RITUAL (the dashboard/projects interaction layer + the pre-auth class)
 
 Session M26 (2026-12-17) — the owner's two-part order, the RITUAL ONLY (their standing law:

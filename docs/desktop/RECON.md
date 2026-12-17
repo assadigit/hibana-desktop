@@ -5613,3 +5613,140 @@ through the merge law) + the owner's two answers at the open: the (b) road (A/B/
 docs/specs/pre-auth-pages.md §0) and the (a) prefs fork (keep vs the web-first marker
 extension) — the answers land as the next decision numbers (D-171/D-172 in the order the
 owner answers them).
+
+## §62. The M27 round facts (the M26 order's BUILD SESSION — the search arm offline + the degraded-notes close-out + the pre-auth close per the owner's two answers)
+
+**THE TWO OWNER ANSWERS at the open** (the AGENTS.md §1 format, both recommended
+roads taken, both recorded here as the session's decision rows):
+
+- **D-171 (the (b) road — pre-auth-pages.md §0): ROAD A, keep the by-design
+  record.** Options considered: (A) keep — the register's stance · (B) the
+  card-linked pair embeds (signup + reset as island documents) · (C) the full
+  four. Reason in one sentence: the ten ONLINE auth rows are the server's own
+  security rituals (captcha, invites, register, reset, verify — sign-in
+  surfaces never go Lane B), so an embed buys only an offline SHELL around
+  online arms, at the cost of re-walking the 143-class host wave M25d just
+  settled onto exactly these pages. Decided by the owner at the M27 open.
+  Revisit trigger: a future owner ask for in-app pre-auth consistency. The
+  execution: the records-only close (commit `602c1a4` — PARITY's rows 1-4 +
+  the fifteen endpoint rows gain the D-171 re-verification note; zero code,
+  no release of its own).
+- **D-172 (the (a) prefs fork — dashboard-projects-search.md §5): keep the
+  recorded offline degrade of the dashboard section order/visibility.**
+  Options considered: (A) keep — the offline fragment renders the default
+  four sections in the default order; the web's Settings page owns the
+  arrangement online · (B) the web-first `sync_state_markers` extension (the
+  five dash_show_*/dash_order prefs travel; a named web round + the re-pin +
+  the desktop consumption half). Reason in one sentence: the prefs are a
+  personal arrangement made once, the offline default renders the same four
+  sections, and the web-first marker extension is a real web round for a
+  cosmetic delta. Decided by the owner at the M27 open. Revisit trigger: an
+  owner ask for offline prefs parity.
+
+**THE (a) BUILD per the spec's own §4 slicing** (docs/specs/
+dashboard-projects-search.md, five commits on full-port, the pin UNMOVED
+7f6e8fe3/v0.4.1.78 — the pin-vs-main diff empty, verified at the M26 ritual;
+M27 expected and made ZERO web changes, the web-first law not triggered):
+
+1. **THE MIRROR v15 FTS FAMILY** (`ea38455`): schema_v15.go — the five
+   missing virtual tables by the M5/v8 recipe VERBATIM (0040's
+   quick_notes_fts / backlog_docs_fts / sadhana_tasks_fts /
+   canvas_elements_fts + 0051/0062's dev_tasks_fts; the ai/ad/au trigger
+   trios + the migration-final 'rebuild' so a warm v14 mirror backfills in
+   the same transaction); the store's version ladder reads 15 (all FOUR
+   hardcoded ladder sites — the from-empty list + the two upgrade-reopen
+   counts + the S14 scenario-13 count, the last found by the CI catch
+   below); TestUpgradeV14SnapshotBackfillsSearchFts pins the backfill + the
+   trigger-current law.
+2. **THE LOCALAPI ARM + THE BATTERY, the F-7 atomic commit** (`44b2d43`):
+   search.go (the seven groups' server SQL verbatim, the phrase MATCH
+   grammar, the snippet windows, the vault LIKE + ESCAPE + snippetOf with
+   the UTF-16 index arithmetic, the searchSchema twin, the ETag law, NO
+   me-cache; declines the htmx shape + the cold mirror) + the registry line
+   + the registry's own test arms + TestM26DifferentialSearch ×2 green vs
+   the real localnode at SYNC_REF (ten arms: the empty world byte-equal
+   envelope, the phrase hit + the fuzzy negatives, the per-group hit +
+   miss, the snippet windows + the folder join, the substrate arm, the
+   escaped wildcards, the ordering, the rule-1 isolation — seven foreign
+   rows through every join, the 400 arms, the htmx decline) + the
+   sync-scenarios lane line + the budget note.
+3. **THE PROBE'S OFFLINE PALETTE PAIR** (`b19ed45`): probe-notificationspage
+   ×2 ALL GREEN 20 checks — the palette's search answers BOTH WORLDS the
+   same bytes (the offline pair inside section 7's kill: the SAME 8 hits
+   through Lane B over the warm mirror's FTS family); the online pair's
+   assert re-pointed; the m25d harness reused unchanged.
+4. **THE PARITY FLIPS + THE AMENDMENTS + THE SEED + THE COMMENTS**
+   (`4c1cc86`): row 505 ONLINE→OFFLINE; the counts line moves
+   **OFFLINE 172→173 · ONLINE 45→44** (re-tallied by script over the table
+   — the M10 strict-row-walk class, the tally verified against the recorded
+   172/45 BEFORE the flip); rows 5/7/423's cells amended to the M16 truth
+   (the audit's four-way truth split executed — the cells that lagged
+   decision 145's flip corrected with their date + law); the M27 note; the
+   parity-gen seed line flipped (the M22b law); the four dashboard-family
+   file-head comments re-written byte-exact (solvedThisWeek = the M16 flip;
+   the P-signal zeros = the §38.1 web-parity shape, never "unmirrored").
+5. **THE (b) RECORDS-ONLY CLOSE** (`602c1a4`): the rows' D-171 rule-out
+   refresh; the counts do not move.
+
+**THE INTERMEDIATE-HEAD CI CATCH, honestly recorded (the c0eddf82/D-170
+lesson re-applied):** the desktop runs at the intermediate heads
+(`50006345718` @ ea38455 · `50010112242` @ 44b2d43 · `50010693968` @
+b19ed45 · `50011328572` @ 4c1cc86) failed the probe + sync-scenarios lanes
+on the M26 flip's TWO lane pins the build slices should have carried with
+the flip itself: (1) probe-chrome's offline palette pin — the §38.1
+coupling's PRE-flip pin ("the server-sourced row stays ABSENT — never
+fabricated") now answers the MIRROR's truth ({serverHit:true} exactly as
+the failure log showed) — re-pointed to assert the PRESENT row through Lane
+B; (2) the S14 scenario-13's hardcoded ladder count 14 → 15. The amendment
+commit `f8bc340` landed both with the full local proof (probe-chrome ×2
+28 checks; TestS14SyncScenarios; the ENTIRE sync-scenarios lane's both
+go-test lists re-run locally ALL GREEN — the sync scenarios 10/10 + the 24
+localapi batteries; TestS10OnlineProbes). One further flake: the run at
+`602c1a4` attempt-1 died on the S21 Todo airplane E2E's outbox count (the
+harness's 401 session race — a docs-only commit cannot change the outbox;
+attempts 2 + 3 green, the flake recorded not silenced).
+
+**THE RELEASE v0.1.101-desktop's full merge-law record:** CI green ×2 at
+the pushed heads (f8bc340 run `50013331226` attempts 1+2 all five lanes ·
+602c1a4 run `50017168872` attempts 2+3) → the `--no-ff` merge `afd05e9` to
+main (BOTH versions: island @ 7f6e8fe3 / web v0.4.1.78) → THE AUTORELEASE
+FIRED CLEAN (the bump `78866a0` "chore(release): bump to 0.1.101
+(auto-release)" + the annotated tag `v0.1.101-desktop`, its notes the
+commit-range log since v0.1.100-desktop) → THE TAG LANE ALL SIX GREEN (run
+`50022234196` — probe · sync-scenarios · security · build · localnode ·
+release; the lane logs carrying `PASS: TestM26DifferentialSearch` +
+`PASS: TestM25dNotificationsPageProbe` (the 20-check probe) + the M9
+re-pointed palette pin, 0 '--- SKIP:' lines) → the release published
+2026-12-17T09:43:12Z, every asset downloaded + every digest re-checked
+against the release API's own: MATCH (the installer 12,215,392 B
+[sha256 5fc14481…] + the portable zip 10,618,152 B [sha256 5f8947fd…] +
+checksums.txt 267 B [sha256 59f95502…] + the hibana.exe inside the zip
+[sha256 d3623fb8…] matching its own line), /releases/latest answers
+v0.1.101-desktop → both workers re-probed {ok, schema 78} (hibana.ir prod
++ hibana.aliassadi.workers.dev dev, 2026-12-17T09:47Z).
+
+**THE STANDING TEETH at every step:** gofmt = the 34 legacy files exactly
+(never `gofmt -w` a legacy-list file; the two NEW files formatted with
+gofmt -w — new files are the lawful target) · go vet linux + windows
+EXIT=0 · `go test -race ./...` EXIT=0 (16 packages, 0 '--- SKIP:' lines —
+decision 108) · the island gate `--check` OK (125 files @ 7f6e8fe3, ×2 at
+every commit — the pin never moved) · the staged-diff secrets scan zero
+hits at every commit · the D-165 yaml parse-check before the workflow push
+(which caught the first lane-name draft's ': ' inside the plain scalar —
+the law working exactly as recorded, the find honestly carried in the
+slice-2 commit message).
+
+**THE LANE BUDGET NOTES:** the M26 battery adds ~2s + one harness boot
+against the sync-scenarios lane's 25m budget; the probe's offline pair
+adds ~1.5s against the probe lane's 74m budget — both re-verified at the
+change, both far inside.
+
+**WHAT M28 OWES:** the M26 order is now CLOSED ((a) built + released at
+v0.1.101-desktop; (b) closed by D-171's records-only round; D-172 keeps
+the last named degrade as the recorded design). The register's endpoint
+walk stands at its recorded end state: **OFFLINE 173 · ONLINE 44** — the
+44 = 10 auth rows (D-171's by-design class) + 29 server-only rows (D-168's
+named rule-outs) + decision 107 + decision 154c + the 3 server-side
+integrations. The honest candidates for the owner's next call: a polish
+round from the owner's own use · the remaining server-only partial closes
+(if the owner ever wants one named) · anything the owner orders.
