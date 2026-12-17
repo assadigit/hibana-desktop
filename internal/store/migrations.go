@@ -106,6 +106,17 @@ type migration struct {
 //	     v14 — M25b: the media queue's AVATAR kind (the same CHECK-wider
 //	     rebuild, v13's columns verbatim, 'avatar' appended; the profile
 //	     picture's offline PUT rides the queue, the logo/banner class).
+//	v15 — M26/M27 (the dashboard/projects search round): the FIVE remaining
+//	     search virtual tables, MIRRORED — the server's own FTS5 tables
+//	     (0040_search_depth.sql's quick_notes_fts / backlog_docs_fts /
+//	     sadhana_tasks_fts / canvas_elements_fts + 0051/0062's
+//	     dev_tasks_fts, DDL + ai/ad/au trigger trios verbatim) + the
+//	     migration-final 'rebuild' so a warm v14 mirror backfills in the
+//	     same transaction (schema_v15.go's searchFtsSchemaV15). Additive
+//	     only: GET /api/search's local arm (M26) answers the palette's
+//	     seven groups with the web's own search semantics over the
+//	     mirrored rows — the M5/v8 projects_fts recipe, the family's
+//	     completion.
 var migrations = []migration{
 	{version: 1, sql: mirrorSchemaV1},
 	{version: 2, sql: localSchemaV2},
@@ -121,6 +132,7 @@ var migrations = []migration{
 	{version: 12, sql: detailMirrorSchemaV12},
 	{version: 13, sql: mediaQueueSchemaV13},
 	{version: 14, sql: mediaQueueSchemaV14},
+	{version: 15, sql: searchFtsSchemaV15},
 }
 
 // migrationsTableDDL is the local bookkeeping table (see migrations above).
