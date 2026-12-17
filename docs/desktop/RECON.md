@@ -5543,3 +5543,73 @@ clean — the automation's repair holds.
 mirror) · C CLOSED (M25a–M25c at v0.1.99) · D CLOSED (this round, v0.1.100 — decision
 133's notifications page is a bundled island document; the section-A table's only gateway
 remainder is the pre-auth pages [rows 1-4] + the EXCLUDED rows, every one by design).
+
+## §61. The M26 ritual facts (the owner's two-part order — the dashboard/projects interaction layer + the pre-auth class; the SPEC-AND-PLAN session)
+
+**THE SESSION'S OWN SHAPE (the owner's standing order, a first for the ledger):** the M26
+prompt asked the owner to name the next round; the owner named TWO subjects — (a) the
+dashboard + projects INTERACTION-layer pages (decisions 134/137's family — "the heaviest
+remaining OFFLINE-with-degraded-notes surfaces") and (b) the pre-auth page class ("a real
+design fork, not a gap") — and ordered the RITUAL ONLY this session: "spec and plan, next
+session implement." The session therefore delivered the M25 ritual's first two artifacts ×2
+and NOTHING buildable: the audits
+(docs/audits/2026-12-17-dashboard-projects-audit.md +
+docs/audits/2026-12-17-pre-auth-audit.md) + the specs (docs/specs/dashboard-projects-search.md
++ docs/specs/pre-auth-pages.md). ZERO product bytes, ZERO Go bytes, ZERO pin movement — the
+desktop tree changed docs only; the island pin 7f6e8fe3/v0.4.1.78 stands UNMOVED (the
+pin-vs-main diff verified EMPTY this session: `git diff 7f6e8fe3 6fede563 -- public/ src/`).
+
+**THE (a) AUDIT'S FOUR-WAY TRUTH SPLIT — the session's own find, the round's real work:**
+the register's "OFFLINE-with-degraded-notes" language for rows 5/7 decomposes into FOUR
+different truths that the audit separates once and for all: (1) ONE real remaining ONLINE
+endpoint row — GET /api/search (row 505, the palette's 7-group arm) — unblocked since the
+Tier-3/4 ladder closed every base table it spans (projects_fts already mirrored at v8; the
+five other groups' base tables all in: quick_notes S22, backlog_docs v10, sadhana_tasks
+S19, canvas_elements v11, dev_tasks S15, vault_notes + note_folders S23); owning it = the
+mirror-v15 FTS family (the five missing vtables by the M5/v8 recipe) + one localapi arm
+(the server's own seven-group SQL, pure-data JSON, NO me-cache owed) + the differential
+battery + the probe's offline pair; the htmx branch stays gateway (the S15 law — no bundled
+page drives it; command-palette.js:316 is the ONLY consumer, verified by grep at the pin);
+(2) row 7's signals-degrade note is STALE — the M16 flip (decision 145's recorded revisit)
+already answers the backlog/hurdles signals + the hurdles progress REAL over the mirror in
+code (projects_render.go), so the row's cells owe an AMENDMENT, not code; (3) the dashboard
+fragment's solvedThisWeek chip is ALREADY FLIPPED at M16 too (dashboard_render.go:279) —
+four stale file-head comments still narrate the M7-era zeros: comment debt only; and (4)
+ONE honest degrade genuinely remains — the dashboard section order/visibility
+(users.dash_show_*/dash_order reads the DEFAULT offline because the users row never
+travels: only sadhana_quadrant_order rides the sync_state_markers pseudo-collection) —
+carried to the owner as the (a) fork (keep the recorded degrade vs a web-first
+pseudo-collection extension), NOT blocking the search work.
+
+**THE (b) AUDIT'S FORK MAP:** the pre-auth class = five pages + fifteen endpoint rows in
+two ownership shapes: the NATIVE surfaces (the sign-in card at /login.html — §6.4's third
+trigger — + the recovery card behind /api/auth/recover/*) and the FOUR gateway pages
+(signup/reset/confirm/recover — the real web pages proxied with the stampHTML machinery).
+The fork's own anchor: the ten ONLINE rows (captcha, invites ×3, password, register,
+reset ×2, verify ×2) are the server's own security rituals — they can NEVER go Lane B, so
+"pre-auth offline" can only ever mean an offline SHELL around online arms. Three roads
+weighed with the M25d-settled 143-class host wave as the real cost side: (A) keep the
+by-design record — RECOMMENDED · (B) the card-linked pair (signup + reset) embeds ·
+(C) the full four. The spec carries all three roads' complete plans so the M27 build session
+executes the owner's answer without a new ritual.
+
+**THE SESSION'S OWN LAWS, honestly recorded:** (1) the ritual-only session still runs the
+standing teeth at the records tail (the secrets scan of the staged diff; the parse-check
+not owed — no workflow file touched) but owes NO probes/batteries — nothing buildable
+changed; (2) the token state re-verified at the open: the classic PAT is STILL dead (401 on
+/user, tested this session), the fine-grained PAT carries the API reads + the pushes
+(the anonymous API rate-limits under polling — poll with the PAT); (3) the push-queue state
+verified BEFORE any work: everything from M25d already landed (desktop full-port a078bf4 +
+main d9e513a + the tag v0.1.100-desktop + the release assets + web main 6fede563 — all
+confirmed via the API this session, CI green on both repos) — the owner's "push this
+first" answered with evidence, nothing pending; (4) the sandbox recycle law: /home/z/work
+was gone at the open — the re-clone ritual (token-less origins) is now part of every
+session's opening moves.
+
+**WHAT M27 OWES (the NEXT-SESSION-PROMPT's own source):** the (a) build per
+docs/specs/dashboard-projects-search.md's own slicing (the mirror v15 → the arm + the
+battery → the probe's offline pair → the flips + the amendments → the v0.1.101 release
+through the merge law) + the owner's two answers at the open: the (b) road (A/B/C per
+docs/specs/pre-auth-pages.md §0) and the (a) prefs fork (keep vs the web-first marker
+extension) — the answers land as the next decision numbers (D-171/D-172 in the order the
+owner answers them).

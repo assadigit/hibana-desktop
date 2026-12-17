@@ -1,3 +1,76 @@
+# Worklog M26 — THE TWO-SUBJECT RITUAL (the dashboard/projects interaction layer + the pre-auth class)
+
+Session M26 (2026-12-17) — the owner's two-part order, the RITUAL ONLY (their standing law:
+"spec and plan, next session implement"). ZERO product bytes, ZERO Go bytes, ZERO pin
+movement — the desktop tree changed docs only; the build is M27's.
+
+## What was delivered
+
+The four ritual artifacts + the records tail:
+
+- **THE (a) AUDIT** (docs/audits/2026-12-17-dashboard-projects-audit.md) — the
+  four-way truth split, the session's own find: rows 5/7's "degraded notes" decompose into
+  (1) ONE real remaining ONLINE endpoint row — GET /api/search, the palette's 7-group arm,
+  unblocked since the Tier-3/4 ladder closed every base table it spans (only the five FTS
+  vtables are missing — the M5/v8 recipe covers them; the vault group needs no schema
+  work); (2) row 7's STALE signals cell — the M16 flip (decision 145's revisit) already
+  answers the backlog/hurdles signals + the hurdles progress REAL over the mirror in code;
+  (3) four stale file-head comments narrating the M7-era zeros (solvedThisWeek flipped at
+  M16 in code); (4) ONE genuine degrade — the dashboard section prefs (dash_show_*/
+  dash_order), a real fork carried to the owner (keep vs the web-first sync_state_markers
+  extension). The htmx branch ruling: command-palette.js is the ONLY /api/search consumer
+  (verified by grep at the pin) — no bundled page drives the fragment, so the S15 law keeps
+  it gateway after the JSON arm owns.
+- **THE (b) AUDIT** (docs/audits/2026-12-17-pre-auth-audit.md) — the fork map: five pages +
+  fifteen endpoint rows; the native surfaces (the sign-in card at /login.html + the
+  recovery card) vs the four proxied gateway pages (signup/reset/confirm/recover with the
+  stampHTML machinery); the fork's anchor (the ten ONLINE auth rows are the server's own
+  security rituals — pre-auth offline can only ever mean an offline shell around online
+  arms); the three roads weighed (A keep [recommended] · B the card-linked pair · C the
+  full four) with the M25d-settled 143-class host wave as the embed's real cost.
+- **THE (a) SPEC** (docs/specs/dashboard-projects-search.md) — the buildable core: the
+  mirror v15 FTS family + the localapi arm + TestM26DifferentialSearch + the probe's
+  offline pair + the PARITY flips (row 505 + rows 5/7/423's amendments + OFFLINE 172→173 ·
+  ONLINE 45→44 + the seed line) + the stale comments re-written + the v0.1.101-desktop
+  release through the merge law; the done-criteria checklist + the M27 commit slicing
+  carried.
+- **THE (b) SPEC** (docs/specs/pre-auth-pages.md) — the owner's A/B/C question (A
+  recommended) + all three roads' COMPLETE plans (A the records-only close · B the
+  two-page embed with the Lane A lanes + the 143-class host wave + the probe + the honest
+  bundled-page/gateway-arms mode annotation · C the full four) so the build session
+  executes the owner's answer without a new ritual.
+
+## The session's own finds, honestly recorded
+
+(1) The stale register cells: the M16 round amended rows 5/20's families but row 7's
+"What it does" cell + row 423's M11 amendment trail still narrate the signals zeros as
+current — the audit separates the register's truth from the code's truth and the (a) spec
+carries the amendment. (2) The file-head comment debt: dashboard_fragment.go /
+dashboard_render.go / dashboard_render_todo.go / dashboard.go still describe the M7-era
+degradations their own code abandoned at M16. (3) The pin-vs-main diff is EMPTY for both
+subjects (verified: git diff 7f6e8fe3 6fede563 -- public/ src/) — no re-pin, no web
+session, the web-first law not triggered. (4) The sandbox recycle: /home/z/work was gone
+at the open — the re-clone ritual (token-less origins) is now part of the opening moves;
+the classic PAT re-tested and STILL dead (401); the fine-grained PAT carries the API
+reads.
+
+## The open-of-session verification (the owner's "push this first")
+
+Everything from M25d confirmed landed via the GitHub API BEFORE any work: desktop
+full-port a078bf4 + main d9e513a + the tag v0.1.100-desktop + the release's three assets +
+web main 6fede563 (docs-only above the pin); CI green on both repos (the tag lane ALL SIX;
+the scheduled lanes on the heads). Nothing was pending — the M26 session started from a
+closed queue.
+
+## What was NOT done (the ritual session's own law)
+
+No probes, no batteries, no lanes, no release — nothing buildable was owed. The standing
+teeth that DO run at the records tail: the staged-diff secrets scan (zero hits). M27 owes
+the (a) build + the owner's two answers at its open (the (b) road A/B/C + the (a) prefs
+fork — D-171/D-172 in the order answered).
+
+Credentials used, not stored.
+
 # Worklog M25d — DECISION 133's NOTIFICATIONS PAGE (v0.1.100 rides the merge law — the owner's four-part order part D closes)
 
 Session M25d (2026-12-16) — the LAST section-A gateway page joins the island; the one-session
