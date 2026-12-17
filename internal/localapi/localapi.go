@@ -206,6 +206,9 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	if h, ok := reg.lookupDetailFamily(r, path); ok {
 		return h, true // M22b: the hurdles/backlog/note/logo families (the page's own htmx + JSON arms)
 	}
+	if h, ok := reg.lookupSearch(r, path); ok {
+		return h, true // M26: the palette's 7-group search arm (the dashboard family's last gateway data lane — Lane B over the mirror v15 FTS family)
+	}
 	return reg.lookupRest(r, path)
 }
 
