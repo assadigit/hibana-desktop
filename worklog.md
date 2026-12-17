@@ -1,3 +1,173 @@
+# Worklog M26 — THE TWO-SUBJECT RITUAL (the dashboard/projects interaction layer + the pre-auth class)
+
+Session M26 (2026-12-17) — the owner's two-part order, the RITUAL ONLY (their standing law:
+"spec and plan, next session implement"). ZERO product bytes, ZERO Go bytes, ZERO pin
+movement — the desktop tree changed docs only; the build is M27's.
+
+## What was delivered
+
+The four ritual artifacts + the records tail:
+
+- **THE (a) AUDIT** (docs/audits/2026-12-17-dashboard-projects-audit.md) — the
+  four-way truth split, the session's own find: rows 5/7's "degraded notes" decompose into
+  (1) ONE real remaining ONLINE endpoint row — GET /api/search, the palette's 7-group arm,
+  unblocked since the Tier-3/4 ladder closed every base table it spans (only the five FTS
+  vtables are missing — the M5/v8 recipe covers them; the vault group needs no schema
+  work); (2) row 7's STALE signals cell — the M16 flip (decision 145's revisit) already
+  answers the backlog/hurdles signals + the hurdles progress REAL over the mirror in code;
+  (3) four stale file-head comments narrating the M7-era zeros (solvedThisWeek flipped at
+  M16 in code); (4) ONE genuine degrade — the dashboard section prefs (dash_show_*/
+  dash_order), a real fork carried to the owner (keep vs the web-first sync_state_markers
+  extension). The htmx branch ruling: command-palette.js is the ONLY /api/search consumer
+  (verified by grep at the pin) — no bundled page drives the fragment, so the S15 law keeps
+  it gateway after the JSON arm owns.
+- **THE (b) AUDIT** (docs/audits/2026-12-17-pre-auth-audit.md) — the fork map: five pages +
+  fifteen endpoint rows; the native surfaces (the sign-in card at /login.html + the
+  recovery card) vs the four proxied gateway pages (signup/reset/confirm/recover with the
+  stampHTML machinery); the fork's anchor (the ten ONLINE auth rows are the server's own
+  security rituals — pre-auth offline can only ever mean an offline shell around online
+  arms); the three roads weighed (A keep [recommended] · B the card-linked pair · C the
+  full four) with the M25d-settled 143-class host wave as the embed's real cost.
+- **THE (a) SPEC** (docs/specs/dashboard-projects-search.md) — the buildable core: the
+  mirror v15 FTS family + the localapi arm + TestM26DifferentialSearch + the probe's
+  offline pair + the PARITY flips (row 505 + rows 5/7/423's amendments + OFFLINE 172→173 ·
+  ONLINE 45→44 + the seed line) + the stale comments re-written + the v0.1.101-desktop
+  release through the merge law; the done-criteria checklist + the M27 commit slicing
+  carried.
+- **THE (b) SPEC** (docs/specs/pre-auth-pages.md) — the owner's A/B/C question (A
+  recommended) + all three roads' COMPLETE plans (A the records-only close · B the
+  two-page embed with the Lane A lanes + the 143-class host wave + the probe + the honest
+  bundled-page/gateway-arms mode annotation · C the full four) so the build session
+  executes the owner's answer without a new ritual.
+
+## The session's own finds, honestly recorded
+
+(1) The stale register cells: the M16 round amended rows 5/20's families but row 7's
+"What it does" cell + row 423's M11 amendment trail still narrate the signals zeros as
+current — the audit separates the register's truth from the code's truth and the (a) spec
+carries the amendment. (2) The file-head comment debt: dashboard_fragment.go /
+dashboard_render.go / dashboard_render_todo.go / dashboard.go still describe the M7-era
+degradations their own code abandoned at M16. (3) The pin-vs-main diff is EMPTY for both
+subjects (verified: git diff 7f6e8fe3 6fede563 -- public/ src/) — no re-pin, no web
+session, the web-first law not triggered. (4) The sandbox recycle: /home/z/work was gone
+at the open — the re-clone ritual (token-less origins) is now part of the opening moves;
+the classic PAT re-tested and STILL dead (401); the fine-grained PAT carries the API
+reads.
+
+## The open-of-session verification (the owner's "push this first")
+
+Everything from M25d confirmed landed via the GitHub API BEFORE any work: desktop
+full-port a078bf4 + main d9e513a + the tag v0.1.100-desktop + the release's three assets +
+web main 6fede563 (docs-only above the pin); CI green on both repos (the tag lane ALL SIX;
+the scheduled lanes on the heads). Nothing was pending — the M26 session started from a
+closed queue.
+
+## What was NOT done (the ritual session's own law)
+
+No probes, no batteries, no lanes, no release — nothing buildable was owed. The standing
+teeth that DO run at the records tail: the staged-diff secrets scan (zero hits). M27 owes
+the (a) build + the owner's two answers at its open (the (b) road A/B/C + the (a) prefs
+fork — D-171/D-172 in the order answered).
+
+Credentials used, not stored.
+
+# Worklog M25d — DECISION 133's NOTIFICATIONS PAGE (v0.1.100 rides the merge law — the owner's four-part order part D closes)
+
+Session M25d (2026-12-16) — the LAST section-A gateway page joins the island; the one-session
+PAGE-ONLY shape (the M22b/M25c page-half precedent — the data half landed at M14/S15: the htmx
+fragment arm over the mirror + the chrome-cache JSON/counts arms, so this round owed ZERO
+localapi code, ZERO migrations, no S14 bump, no battery; the route is read-only at the pin,
+decision 133's own verification re-holds).
+
+## What was built
+
+The four-part package per the spec's own slicing: (1) THE RITUAL (f4fa129 — the audit
+[docs/audits/2026-12-16-notifications-audit.md: the page's own 15-row surface map; the data
+verdict; the zero-mutation map; the 18-row 143-class host inventory — the round's real work]
++ the spec [docs/specs/notifications-page.md: the one-session page-only shape + the
+done-criteria] + ZERO owner questions — no real fork appeared; the pin-vs-main diff is EMPTY,
+so no re-pin and no web half — the web-first law not triggered). (2) THE ISLAND EMBED (the M6
+tasks-shape strip/keep VERBATIM at the SAME pin 7f6e8fe3: the 19 shared sheets → the ONE
+board-bundle; htmx KEPT [the page's own transport over the M14 fragment arm]; ALPINE +
+idiomorph + boot + hib-init + mobile-nav + install-prompt STRIPPED [zero x-data — the M17b
+boards' class, verified at the pin]; the restored chrome chain + the page's own controller
+kept; the login gate after <body> [exactly one — no comment-swallow bug] + the Kanban back
+link; the manifest's ONE new file js/notifications-page.js v2; 125 files, the island gate
+--check ×2). (3) THE LANE A LANE (NotificationsMiddleware + laneA.go's dispatch + loopback.go's
+islandDocPaths pair [with THE ALIGNMENT-GROUP BREAK — the longer /notifications.html key
+would have realigned the whole map, the diff-bomb class; a blank line keeps it local] +
+TestIslandPathsRedirectBack's new pair). (4) THE 143-CLASS AMENDMENT WAVE (one recorded reason
+each — the audit's 18-row map): the five probe-online stages + the airplane park + the g1-smoke
+chain + the four Go test hosts, all moved to the still-gateway pre-auth pages (login/signup/
+reset/confirm — the gateway class's honest remainder after this round) or retired with their
+class (the boot-guard bounce — the LAST authed gateway page is gone; the gateway rail + its G2
+clicks — the Go walk owns the handoff table; the notifications feed arm — the M25d probe owns
+the whole story), every retirement keeping its teeth elsewhere; the redirect-passthrough host
+moves to /register (the web's OWN still-live 301 pair); the g1-smoke chain's first page moves
+to /signup.html?nav=1. (5) THE PROBE (probe-notificationspage.mjs GREEN ×2, 19 checks + the
+m25d harness + the lane line in the SAME commit — the F-7 atomicity): the doc shape + the
+login round-trip + the seeded SIX-KIND world (the honest split: the four API-mintable kinds +
+the STAMPED spark [created 8d old + updated NOW — the M25b trash-stamp law's own shape: the
+stamp lets the delta re-serve the backdated row into the mirror] render in the fragment from
+the mirror, while the STALE kind [old stamps never re-serve — the wire's own law] rides the
+chrome-cached JSON — the badge's surface; the M14 battery's cold-mirror arm owns the
+full-six-kinds byte-parity proof) + the S191 chips + the hash deep-links + the PALETTE + the
+island rail (the moved probe-online arms) + the OFFLINE reload from the mirror + the reconnect
++ the FA pass (the two-round law applied to the fragment's me-cache language — فوری/به‌زودی/
+توجه + the Persian digits) + zero page errors. (6) THE PARITY FLIPS (the section-A page row 21
+flips OFFLINE (read) → OFFLINE — the LAST section-A gateway page closes; THE ENDPOINT COUNTS
+DO NOT MOVE: OFFLINE 172 · ONLINE 45 re-tallied by script — the register's FIRST PAGE-ONLY
+flip; the M25d note + the counts-line sentence + the generator seed's row-21 mirror).
+
+## The round's own finds, honestly recorded
+
+(1) THE CARD-LOGIN RACE (probe-online's new fetch-level proof): the card's POST is async AND
+its success reload destroys the evaluate context — the proof polls GET /api/auth/me with the
+context-destroy retry (caught red on the first run: 34/36; fixed at the root; 36/36 ×2). (2)
+THE SKELETON IS THE PRE-SWAP STATE: htmx's hx-trigger=load fires on the unauthed boot too (the
+localapi arm answers from the harness's warm mirror), so the swap consumes the skeleton before
+the capture — the doc's own markup is pinned by the sync-island verifyDist gate; the runtime
+shape check asserts the mounts + the strips. (3) THE RAIL GRAMMAR CARRIES THE HASH: the rail's
+notifications row href gets the current location hash appended (the deep-link survives the
+click) — the honest assert is the prefix. (4) THE INTERMEDIATE-HEAD CI CATCH (run 49804496997
+on c0eddf82, the M25c f5b9352 precedent re-learned): the lane flip landed before the g1-smoke
+amendment in the push queue, so the Windows smoke's chain died on the flipped lane; the c01f6d2
+amendment completed it — THE LESSON: the Windows-lane-dependent amendments land WITH the lane
+flip, same commit (recorded as D-170).
+
+## The release gate (the merge law, closed one by one)
+
+CI green at the pushed head a833bf8 (run 49807877705 — all five lanes, checked ×2; the lane
+logs carrying PASS: TestM25dNotificationsPageProbe + TestS10OnlineProbes [36/36] + the airplane
+E2E on the new host + the restructured g1-smoke chain green on the real Windows exe, 0 '---
+SKIP:' lines) → the --no-ff merge 8ab0954 pushed to main (BOTH versions: Hibana 0.1.100
+[island @ 7f6e8fe3 / web v0.4.1.78]) → THE AUTORELEASE FIRED CLEAN — the M25c-repaired
+RELEASE_PAT's first full ride: the bump d9e513ad + the annotated tag v0.1.100-desktop (the
+loop-guard run exit-success) → THE TAG LANE GREEN ALL SIX JOBS (run 49810679153 — the released
+tree's own logs carry the round's PASS lines, 0 SKIP) → THE RELEASE PUBLISHED
+2026-12-16T13:49:54Z: the installer 12,206,126 B [sha256 69f3926e…] + the portable zip
+10,607,780 B [sha256 e00165f6…] + checksums.txt 267 B [sha256 a39a13eb…] — EVERY asset
+downloaded + every digest re-checked against the release API's own: MATCH (checksums.txt's own
+lines agree; the hibana.exe inside the zip [26,360,832 B] matches its line); the name carries
+the island pin; /releases/latest answers v0.1.100-desktop. BOTH WORKERS re-probed at the
+close: {ok:true, schema_version:"78"} prod + dev (2026-12-16T13:57Z).
+
+## The standing teeth (green at every step)
+
+gofmt = the 34 legacy files exactly (the two 8-space legacy test files patched BYTE-EXACT
+through scripts — never gofmt -w) · go vet linux + windows EXIT=0 · go test -race ./...
+EXIT=0 (16 packages, 0 '--- SKIP:' lines — decision 108) · the island gate --check OK ×2
+(125 files @ 7f6e8fe3) · the D-165 yaml parse-check (all 6 jobs) · the staged-diff secrets
+scan zero hits at every commit.
+
+## Where things stand
+
+THE OWNER'S FOUR-PART ORDER: A CLOSED (M23+M24) · B CLOSED (v0.4.1.77 + the mirror) · C CLOSED
+(M25a–M25c at v0.1.99) · D CLOSED (this round at v0.1.100). The section-A table's only
+gateway remainder is the pre-auth pages (rows 1–4) + the EXCLUDED rows — every one by design.
+The next round is the owner's call (the NEXT-SESSION-PROMPT asks). credentials used, not
+stored.
+
 # Worklog M16 — THE REPORTS/HURDLES FAMILIES (v0.1.93 rides the merge law)
 
 Session M16 (2026-12-13) — decision 138's ladder's rung 4 (the four-part package: the evaluation + the stamping half web-first [v0.4.1.73, Ali's option-A written approval] + the re-pin + the desktop mirror half + the reads/page; RECON §48 is this round's own record).

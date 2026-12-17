@@ -206,6 +206,17 @@ func TestRegistryOwnershipRules(t *testing.T) {
 	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/projects?q=needle", nil)); !ok {
 		t.Error("M5: the search arm is owned on a warm mirror (the offline q fallback)")
 	}
+	// M26 (the dashboard/projects search round): the palette's 7-group arm is
+	// OWNED on the warm mirror — the five v15 FTS vtables answer the route's
+	// own SQL over the mirrored rows (PARITY row 505's flip).
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/search?q=needle", nil)); !ok {
+		t.Error("M26: GET /api/search is owned on a warm mirror (the v15 FTS family)")
+	}
+	hxSearch := httptest.NewRequest(http.MethodGet, "/api/search?q=needle", nil)
+	hxSearch.Header.Set("HX-Request", "true")
+	if _, ok := reg.Lookup(hxSearch); ok {
+		t.Error("M26: the search route's htmx shape must ride Lane C/D (the S15 law — no bundled page drives the legacy fragment)")
+	}
 	// Not owned: wrong methods (the server's 405/404 is correct by
 	// construction through Lane C), unknown paths, the htmx arm.
 	notOwned := []struct{ method, target string }{
@@ -308,7 +319,7 @@ func TestRegistryColdMirrorPassthrough(t *testing.T) {
 	// arm rides the SAME gate (G8): a cold mirror never fabricates an
 	// answer — the honest empty list is the WARM-mirror miss's own verdict.
 	for _, target := range []string{"/api/projects", "/api/projects?q=needle", "/api/projects/p1/devboard",
-		"/api/ov-tasks", "/api/ov-tasks?status=bug"} {
+		"/api/ov-tasks", "/api/ov-tasks?status=bug", "/api/search?q=needle"} {
 		if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, target, nil)); ok {
 			t.Errorf("cold mirror: GET %s must fall through to the live server", target)
 		}
@@ -340,6 +351,10 @@ func TestRegistryColdMirrorPassthrough(t *testing.T) {
 	}
 	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/projects", nil)); !ok {
 		t.Error("a warm mirror must own the kanban reads")
+	}
+	// M26: the pull marker opens the search gate too (the warm arm owns).
+	if _, ok := reg.Lookup(httptest.NewRequest(http.MethodGet, "/api/search?q=needle", nil)); !ok {
+		t.Error("a warm mirror must own the search arm (M26)")
 	}
 }
 

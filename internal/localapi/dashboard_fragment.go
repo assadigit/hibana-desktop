@@ -8,17 +8,22 @@ package localapi
 // (61-743) @ the pin dae2fc6 — the M7 JSON arm's own file gained the
 // fragment half.
 //
-// THE HONEST DEGRADATIONS (the M7 JSON arm's own, carried into the
-// fragment; RECON §38.1 + the M9b record — never fabricated, never an
-// error):
-//   - solvedThisWeek answers 0 (hurdles unmirrored — the chip renders
-//     only when > 0);
-//   - the P-signal backlog/hurdles arms answer 0 (backlog_docs unmirrored
-//     — the web's own .catch(() => []) shape);
+// THE HONEST RECORDS (re-written to the M16 truth by the M26 audit's
+// four-way truth split, 2026-12-17 — the M7-era zeros below closed at
+// M16; the one real degrade stays honestly named):
+//   - solvedThisWeek answers the REAL 7-day count since the M16 flip (the
+//     v10 hurdles mirror — decision 145's recorded revisit, "the zeros
+//     then close"; the render keeps its own > 0 gate);
+//   - the P-signal backlog/hurdles arms are WEB PARITY, not a degrade (the
+//     S115 retirement — the web's own fragment renders only the bug
+//     bubble; the sigBl/sigH rows are fetched-then-unrendered, the
+//     §38.1 shape — never "unmirrored": both tables ARE in the
+//     mirror since v10);
 //   - the section order/visibility reads the DEFAULT (todo, projects,
 //     notebook, activity — the users-row dash_show_*/dash_order prefs do
 //     not travel through the sync scopes; the web's own Settings page is
-//     the online surface that owns them).
+//     the online surface that owns them) — the ONE honest degrade,
+//     kept by the owner's D-172=A answer.
 //
 // The JSON arm + the resume seed stay dashboard.go's (M7).
 

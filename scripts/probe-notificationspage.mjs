@@ -29,9 +29,12 @@
 //      group omits.
 //   5. THE FILTER CHIPS ACT — the click hides the non-matching groups + the
 //      hash deep-link (#urgent) activates the filter on arrival.
-//   6. THE PALETTE (the moved probe-online arm) — the Ctrl+K palette opens
-//      on the island page + the search arm answers the fixture data through
-//      the router (online — the §38.1 Lane D arm).
+//   6. THE PALETTE (the moved probe-online arm + THE M26 OFFLINE PAIR) —
+//      the Ctrl+K palette opens on the island page + the search arm answers
+//      the fixture data through the router in BOTH WORLDS, the same bytes:
+//      online (the §38.1 Lane D arm) and OFFLINE (the kill → the palette's
+//      search STILL answers through Lane B over the warm mirror's v15 FTS
+//      family — the M26 flip's own arm, row 505's close).
 //   7. THE ISLAND RAIL — the chrome-cache partial mounts (desktop-nav.js)
 //      + the island links + the notifications row's own link serves the
 //      SAME island doc (a same-origin Lane A navigation, never the gateway).
@@ -345,7 +348,7 @@ const main = async () => {
     const hits = document.querySelectorAll('#cmdk-list li.cmdk-item').length
     return { ok: true, hits }
   }))
-  check('THE PALETTE opens on the island page + the search arm answers the fixture data through the router (the moved probe-online arm — the §38.1 Lane D class, online)',
+  check('THE PALETTE opens on the island page + the search arm answers the fixture data through the router — BOTH WORLDS, the same bytes (online here — the §38.1 Lane D arm; the offline twin below rides the M26 Lane B flip over the mirror v15 FTS family)',
     !!(paletteOk && paletteOk.ok && paletteOk.hits >= 1), JSON.stringify(paletteOk))
   await page.keyboard.press('Escape').catch(() => {})
   await page.screenshot({ path: path.join(OUT, '03-palette.png'), fullPage: false })
@@ -382,6 +385,32 @@ const main = async () => {
   check('the OFFLINE reload boots from the island AND the feed renders from the MIRROR through the M14 fragment arm (the offline page never shows)', !!offline,
     JSON.stringify(offline ? { groups: offline.groups, items: offline.items } : {}))
   await page.screenshot({ path: path.join(OUT, '05-offline-feed.png'), fullPage: false })
+
+  // THE M26 OFFLINE PAIR (the search round's own arm, the palette check's
+  // offline twin): the kill left the server DEAD — the palette's search
+  // STILL answers the fixture truth through the router (Lane B: the warm
+  // mirror's v15 FTS family). The same bytes as the online pair above —
+  // the M26 flip's own law (the probe pins both directions).
+  await page.waitForSelector('[data-nav] [data-cmdk-open]', { timeout: 15000 }).catch(() => {})
+  const paletteOffline = await evalRetry(() => page.evaluate(async () => {
+    const btn = document.querySelector('[data-nav] [data-cmdk-open]')
+    if (!btn) return { ok: false, step: 'no cmdk open' }
+    btn.click()
+    await new Promise((r) => setTimeout(r, 500))
+    const dialog = document.querySelector('#cmdk-dialog')
+    if (!dialog || !dialog.open) return { ok: false, step: 'dialog never opened' }
+    const input = document.querySelector('#cmdk-input')
+    if (!input) return { ok: false, step: 'no input' }
+    input.value = 'Localnode'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await new Promise((r) => setTimeout(r, 900))
+    const hits = document.querySelectorAll('#cmdk-list li.cmdk-item').length
+    return { ok: true, hits }
+  }))
+  check('THE OFFLINE PALETTE PAIR: the server DEAD + the palette\'s search STILL answers the fixture truth through the router (Lane B — the warm mirror\'s v15 FTS family, the M26 flip; the same bytes as the online pair)',
+    !!(paletteOffline && paletteOffline.ok && paletteOffline.hits >= 1), JSON.stringify(paletteOffline))
+  await page.keyboard.press('Escape').catch(() => {})
+  await page.screenshot({ path: path.join(OUT, '05b-offline-palette.png'), fullPage: false })
 
   // ---------------------------------------------- 8. THE RECONNECT CONVERGENCE
   const revived = await reviveUpstream()

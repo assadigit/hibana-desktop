@@ -138,8 +138,8 @@ func TestMirrorV5SchemaFromEmptyDB(t *testing.T) {
 		versions = append(versions, v)
 	}
 	rows.Close()
-	if fmt.Sprint(versions) != fmt.Sprint([]int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14}) {
-		t.Fatalf("applied versions = %v, want [1 2 3 4 5 6 7 8 9 10 11 12 13 14] (v7 = the S25 media_queue table; v8 = the M5 projects_fts mirror; v9 = the M13 clients-mirror tables; v10 = the M16 reports-mirror tables; v11 = the M17 canvas-mirror table; v12 = the M22 detail-mirror tables; v13 = the M22b media-queue logo kind; v14 = the M25b media-queue avatar kind — the recorded ladder-growth class)", versions)
+	if fmt.Sprint(versions) != fmt.Sprint([]int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}) {
+		t.Fatalf("applied versions = %v, want [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15] (v7 = the S25 media_queue table; v8 = the M5 projects_fts mirror; v9 = the M13 clients-mirror tables; v10 = the M16 reports-mirror tables; v11 = the M17 canvas-mirror table; v12 = the M22 detail-mirror tables; v13 = the M22b media-queue logo kind; v14 = the M25b media-queue avatar kind; v15 = the M26/M27 search FTS family — the recorded ladder-growth class)", versions)
 	}
 }
 
@@ -230,8 +230,8 @@ func TestUpgradeV4SnapshotKeepsAllKanbanData(t *testing.T) {
 
 	// (a) The bookkeeping: exactly [1 2 3 4 5 6].
 	var n int
-	if err := s5.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 14 {
-		t.Fatalf("versions after upgrade = %d (err %v), want 14 (v6 + the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 + the M17 canvas-mirror v11 + the M22 detail-mirror v12 + the M22b media-queue logo kind v13 + the M25b media-queue avatar kind v14)", n, err)
+	if err := s5.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 15 {
+		t.Fatalf("versions after upgrade = %d (err %v), want 15 (v6 + the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 + the M17 canvas-mirror v11 + the M22 detail-mirror v12 + the M22b media-queue logo kind v13 + the M25b media-queue avatar kind v14 + the M26/M27 search FTS family v15)", n, err)
 	}
 
 	// (b) ALL Kanban data survived, row by row.
@@ -469,8 +469,8 @@ func TestUpgradeV5SnapshotKeepsAllData(t *testing.T) {
 
 	// (a) The bookkeeping: exactly [1 2 3 4 5 6].
 	var n int
-	if err := s6.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 14 {
-		t.Fatalf("versions after upgrade = %d (err %v), want 14 (the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 + the M17 canvas-mirror v11 + the M22 detail-mirror v12 + the M22b media-queue logo kind v13 + the M25b media-queue avatar kind v14 ride the reopen)", n, err)
+	if err := s6.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 15 {
+		t.Fatalf("versions after upgrade = %d (err %v), want 15 (the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 + the M17 canvas-mirror v11 + the M22 detail-mirror v12 + the M22b media-queue logo kind v13 + the M25b media-queue avatar kind v14 + the M26/M27 search FTS family v15 ride the reopen)", n, err)
 	}
 
 	// (b) Every v5 row survived.
@@ -870,5 +870,107 @@ func TestResetAccountWipesV5Tables(t *testing.T) {
 	}
 	if _, ok, _ := s.GetMeta(ctx, "etag:projects"); ok {
 		t.Fatalf("account-scoped meta cursor must die with the account")
+	}
+}
+
+// 4. THE v14→v15 UPGRADE — the M26/M27 search FTS family's own backfill arm:
+// a real v14 snapshot (rows in all five base tables, written through the
+// pre-v15 write paths) upgrades in place, and the migration-final 'rebuild'
+// backfills every warm row's index inside the same transaction — then the
+// trigger trios keep the indexes current for every later write (the M5/v8
+// recipe's own law: the writer paths keep the index current for free).
+func TestUpgradeV14SnapshotBackfillsSearchFts(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "mirror.db")
+
+	// ---- Build the REAL v14 snapshot ---------------------------------------
+	s14 := openSnapshotAtVersion(t, path, 14)
+	exec := func(q string, args ...any) {
+		t.Helper()
+		if _, err := s14.db.ExecContext(ctx, q, args...); err != nil {
+			t.Fatalf("v14 seed %q: %v", q[:min(60, len(q))], err)
+		}
+	}
+	// One row in each of the five base tables — the v14-era write shapes.
+	exec(`INSERT INTO projects (id, user_id, title, description, type, status, sort_order, latest_note,
+	      created_at, updated_at) VALUES ('p-s','u-1','Searchable Project','the v14 era body','personal','developing',0,'',
+	      '2026-01-01T00:00:00.000Z','2026-01-02T00:00:00.000Z')`)
+	exec(`INSERT INTO dev_tasks (id, project_id, title, status, priority, sort_order, created_at, search_tags, updated_at)
+	      VALUES ('t-s','p-s','Searchable Task','planned','medium',0,'2026-01-01T00:00:00.000Z','seektag','2026-01-01T00:00:00.000Z')`)
+	exec(`INSERT INTO quick_notes (id, user_id, kind, title, content, created_at, updated_at)
+	      VALUES ('n-s','u-1','note','Searchable Note','the needle rests here','2026-01-01T00:00:00.000Z','2026-01-01T00:00:00.000Z')`)
+	exec(`INSERT INTO backlog_docs (id, project_id, title, content, created_at, updated_at)
+	      VALUES ('d-s','p-s','Searchable Backlog','the backlog needle','2026-01-01T00:00:00.000Z','2026-01-01T00:00:00.000Z')`)
+	exec(`INSERT INTO sadhana_tasks (id, user_id, quadrant, title, note, done, position, progress, created_at, updated_at)
+	      VALUES ('k-s','u-1',1,'Searchable Todo','the todo needle',0,0,'untouched','2026-01-01T00:00:00.000Z','2026-01-01T00:00:00.000Z')`)
+	exec(`INSERT INTO canvas_elements (id, user_id, type, x, y, color, content, z_index, board, created_at, updated_at)
+	      VALUES ('c-s','u-1','note',0,0,'#fff','the canvas needle',0,'canvas','2026-01-01T00:00:00.000Z','2026-01-01T00:00:00.000Z')`)
+	if err := s14.Close(); err != nil {
+		t.Fatalf("close v14 store: %v", err)
+	}
+
+	// ---- Upgrade: the production Open path migrates the file to v15 -------
+	s15, err := Open(path)
+	if err != nil {
+		t.Fatalf("reopen v14 snapshot → v15: %v", err)
+	}
+	defer s15.Close() //nolint:errcheck // test teardown
+
+	// (a) The bookkeeping: 15.
+	var n int
+	if err := s15.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 15 {
+		t.Fatalf("versions after upgrade = %d (err %v), want 15 (the M26/M27 search FTS family v15 rides the reopen)", n, err)
+	}
+
+	// (b) THE BACKFILL — the migration-final 'rebuild' indexed every warm row:
+	// a phrase MATCH over each vtable answers the v14-era row.
+	for _, q := range []struct{ sql, want string }{
+		{`SELECT COUNT(*) FROM quick_notes_fts WHERE quick_notes_fts MATCH '"Searchable Note"'`, "1"},
+		{`SELECT COUNT(*) FROM backlog_docs_fts WHERE backlog_docs_fts MATCH '"Searchable Backlog"'`, "1"},
+		{`SELECT COUNT(*) FROM sadhana_tasks_fts WHERE sadhana_tasks_fts MATCH '"Searchable Todo"'`, "1"},
+		{`SELECT COUNT(*) FROM canvas_elements_fts WHERE canvas_elements_fts MATCH '"canvas needle"'`, "1"},
+		{`SELECT COUNT(*) FROM dev_tasks_fts WHERE dev_tasks_fts MATCH '"Searchable Task"'`, "1"},
+		{`SELECT COUNT(*) FROM dev_tasks_fts WHERE dev_tasks_fts MATCH '"seektag"'`, "1"},
+	} {
+		var got int
+		if err := s15.db.QueryRowContext(ctx, q.sql).Scan(&got); err != nil {
+			t.Fatalf("%s: %v", q.sql, err)
+		}
+		if fmt.Sprint(got) != q.want {
+			t.Fatalf("%s = %d, want %s (the 'rebuild' backfill missed a warm row)", q.sql, got, q.want)
+		}
+	}
+
+	// (c) THE TRIGGER TRIOS stay current for post-upgrade writes: one create,
+	// one update, one delete (the ai/au/ad law).
+	exec15 := func(q string, args ...any) {
+		t.Helper()
+		if _, err := s15.db.ExecContext(ctx, q, args...); err != nil {
+			t.Fatalf("v15 write %q: %v", q[:min(60, len(q))], err)
+		}
+	}
+	// ai: a fresh row lands in the index the moment it is written.
+	exec15(`INSERT INTO quick_notes (id, user_id, kind, title, content, created_at, updated_at)
+	      VALUES ('n-new','u-1','note','Fresh Note','a fresh needle','2026-01-03T00:00:00.000Z','2026-01-03T00:00:00.000Z')`)
+	var got int
+	if err := s15.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM quick_notes_fts WHERE quick_notes_fts MATCH '"Fresh Note"'`).Scan(&got); err != nil || got != 1 {
+		t.Fatalf("the ai trigger missed the fresh row (got %d, err %v)", got, err)
+	}
+	// au: an update moves the index entry (the old phrase stops matching).
+	exec15(`UPDATE quick_notes SET title = 'Renamed Note' WHERE id = 'n-new'`)
+	if err := s15.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM quick_notes_fts WHERE quick_notes_fts MATCH '"Fresh Note"'`).Scan(&got); err != nil || got != 0 {
+		t.Fatalf("the au trigger left a stale index row (got %d, err %v)", got, err)
+	}
+	if err := s15.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM quick_notes_fts WHERE quick_notes_fts MATCH '"Renamed Note"'`).Scan(&got); err != nil || got != 1 {
+		t.Fatalf("the au trigger never indexed the update (got %d, err %v)", got, err)
+	}
+	// ad: a delete clears the index entry.
+	exec15(`DELETE FROM quick_notes WHERE id = 'n-new'`)
+	if err := s15.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM quick_notes_fts WHERE quick_notes_fts MATCH '"Renamed Note"'`).Scan(&got); err != nil || got != 0 {
+		t.Fatalf("the ad trigger left a dead index row (got %d, err %v)", got, err)
+	}
+	// Every pre-existing row survived the whole dance.
+	if err := s15.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM quick_notes`).Scan(&got); err != nil || got != 1 {
+		t.Fatalf("quick_notes rows = %d (err %v), want 1 (the v14-era row)", got, err)
 	}
 }
