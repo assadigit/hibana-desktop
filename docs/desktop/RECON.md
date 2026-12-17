@@ -5750,3 +5750,121 @@ named rule-outs) + decision 107 + decision 154c + the 3 server-side
 integrations. The honest candidates for the owner's next call: a polish
 round from the owner's own use · the remaining server-only partial closes
 (if the owner ever wants one named) · anything the owner orders.
+
+## §63. The M28 round facts (the POLISH-ROUND RITUAL — the owner's 11 named frictions audited + specced into four build sessions)
+
+**THE OWNER'S CALL at the open** (the M28 question, AGENTS.md §1's format):
+A — a polish round from the owner's own use. They then named ELEVEN
+frictions (all MEDIUM) with the order: "create a plan and spec for them,
+then start them in next sessions. It can be multiple sessions." This session
+is therefore the M25 ritual (AGENTS.md §3): the audit + the spec + the
+records tail; the build rides the sessions the spec slices. ZERO product
+bytes, ZERO Go bytes, ZERO pin movement this session (the island gate
+--check OK, 125 files @ 7f6e8fe3; the pin-vs-main diff re-verified EMPTY at
+the open).
+
+**THE ELEVEN ITEMS, each audited on BOTH surfaces**
+(docs/audits/2026-12-18-polish-round-audit.md carries every file/line):
+
+1. **First page = dashboard** — the WEB is already compliant ("/" → /app →
+   dashboard.html, src/app.ts:451); the DESKTOP's "/" IS the board document.
+   The fix: the DashboardMiddleware lane (the SprintMiddleware/
+   SadhanaMiddleware recipe, authinject.go's own per-document pattern).
+   DESKTOP-ONLY.
+2. **The "Kanban" navbar on top of the dashboard** — #dsh-back-board
+   (dist/dashboard.html:162, the M11 sync-island.mjs amendment). Removal
+   deletes the amendment block + re-points the probe asserts in the SAME
+   commit (the F-7/D-170 law). The ~10-member back-board family (sd/nt/sp/
+   spk/tsk/arc/cal/dsh/prj/settings) is RECORDED + KEPT — the named-only
+   scope, a sweep is the owner's later option.
+3. **Focus mode must be opt-in (never auto-entered on add)** — the static
+   read finds NO auto-enter on either add path (data-add → openEditor; the
+   enlarge sheet's quick-add). The suspects: the sheet's STAYS-OPEN grammar
+   after an Enter-create (probe-focus's own pin) + the persisted toggle's
+   load auto-restore (fires only when the owner's own toggle is ON).
+   REPRODUCE on the real desktop FIRST, then classify: island bytes →
+   web-first; desktop state → the owner's answer (D-174's fork).
+4. **The ideas-column collapse on the standalone board** — the project
+   board's fold EXISTS on both surfaces (pd-col-collapse,
+   detail_board.go:88-94); the standalone /kanban board has NO lane fold
+   anywhere. A NEW web feature (the hibana-pd-cols-collapsed persistence
+   pattern), consumed by the re-pin. WEB-FIRST.
+5. **The project-switcher dropdown vs the left rail** — .db-switch-pop
+   (devboard.css:1357, z-index 80) vs the edge-auto rail's hover expansion.
+   The owner named the desktop; the web check rides S1 (if the web collides
+   too, the offset lands web-first; else the desktop amendment). D-176's
+   fork.
+6. **Refresh vs Sync same icons** — byte-verified: sync-island.mjs:1191
+   (#db-sync-button) + :1497 (#db-refresh-button) embed the IDENTICAL glyph.
+   The web has NO same-icon pair (its board toolbar has neither button; the
+   chip-render SYNC_ICONS family is distinct). The fix: the desktop Sync CTA
+   swaps to an exchange glyph; the web's syncing badge MAY ride the same swap
+   for consistency (one line, S2).
+7. **A "+" on each column head** — the head (columnHtml) has no add; the
+   data-add path lives at the lane's bottom only. The head grows a ghost "+"
+   (the SAME openEditor seam, zero new fetches). WEB-FIRST, re-pin consumed.
+8. **The DELETE button too small for its text** — root cause byte-verified:
+   base.css:519-531 gives `.ghost.danger:not(.btn):not(.small)` the 1.75rem
+   28px icon-square; app.js:437's confirm OK button is plain
+   `class="ghost danger"` (the rule's own comment already EXCLUDES text-wide
+   buttons — the violation is the missing exclusion class); devboard's
+   smFoot (:2413) the same. THE SWEEP: every text-carrying ghost-danger
+   button across the island controllers, each classified (icon ✕ squares
+   stay). WEB-FIRST.
+9. **Sticky-note edit + four colors** — the audit's map: the edit twin
+   (double-click) + the SEVEN-pastel recolor palette ALREADY SHIP on the web
+   canvas + whiteboard + quick-notes, and the island byte-carries them; the
+   desktop NEVER probed the pair (probe-canvas covers placement/persist/
+   promote only). The owner's FOUR named colors (yellow/green/pink/blue) do
+   NOT match the seven — strong evidence the surface they use paints
+   neither → a real desktop-side break to reproduce. THE OPEN QUESTION
+   (A/B/C, carried to the owner): which sticky surface — the Canvas board /
+   the Notebook whiteboard / the dashboard quick-notes. D-175's fork (the
+   palette curation: keep the seven [the owner's four are present] vs curate
+   to exactly four).
+10. **The dashboard's recent activity: de-chip, make a log** — the chips are
+    STATUS_BADGE (src/routes/dashboard.ts:239-247) with the desktop Go twin
+    at dashboard_render.go:130-145. WEB-FIRST; the Go twin flips in S3 (the
+    desktop render is desktop code, no pin dependency).
+11. **The settings gear on kanban does nothing (real PC)** — the gear
+    (#db-settings-button, index.html:696) is wired (desktop-settings.js:1285)
+    + probe-proven in the harness; the real-app report needs the live
+    reproduce. The recorded suspect: openSheet's synchronous paint chain
+    (localize/paintUpdateStatus/paintLangSeg/paintThemeSeg/paintFocusSeg/
+    paintHotkeys) has NO try/catch before dlg.showModal() — one throw kills
+    the click. The defensive fix rides regardless: the paint chain wrapped
+    so showModal ALWAYS runs. DESKTOP-ONLY.
+
+**THE SPEC'S SESSION SLICING** (docs/specs/polish-round-m28.md — the
+web-first law drives it): S1/M29 THE WEB BOARD ROUND (items 3-web, 4, 5-web
+check, 6-web, 7) · S2/M30 THE WEB SHARED-CHROME ROUND (items 8, 10) ·
+S3/M31 THE DESKTOP HOME ROUND (the re-pin consuming S1+S2 + items 1, 2,
+10-Go-twin, 11) · S4/M32 THE DESKTOP POLISH + RELEASE ROUND (items 5d, 6d,
+9d + the v0.1.102-desktop release through the merge law + the records
+tail). The forks D-173/D-174/D-175/D-176 are recorded in the spec, each to
+be answered in its session per the AGENTS.md §1 format.
+
+**THE OPEN-OF-SESSION VERIFICATION** (the fresh-sandbox ritual, RECON §61's
+own law): both repos re-cloned token-less · Go 1.27.5 reinstalled at
+$HOME/.local/go (the sandbox recycle wiped /home/z/work + the prior install
+— everything under my-project survived) · the pin-vs-main diff verified
+EMPTY · the desktop full-port head 5026bfd CI green (the run at the head,
+attempt 1, all lanes) · /releases/latest answers v0.1.101-desktop · both
+workers probed {ok:true, db:"up", schema 78} (prod + dev, 2026-12-17T13:18Z).
+
+**THE STANDING TEETH at the ritual's own docs-only commit** (the M26
+precedent, RECON §61): gofmt -l = the 34 legacy files EXACTLY (no new
+entries) · go vet linux EXIT=0 · GOOS=windows go vet EXIT=0 · the island
+gate --check OK (125 files @ 7f6e8fe3, the pin UNMOVED) · the staged-diff
+secrets scan zero hits before the push. Not owed: no probes, no batteries,
+no CI lanes beyond the docs push's own run — nothing buildable changed.
+
+**WHAT M29 OWES** (S1, the first build session): THE WEB BOARD ROUND —
+item 7 (the column-head "+"), item 4 (the lane fold — the new feature),
+item 3's web half (the reproduce + classify + D-174's fork to the owner),
+item 5's web check (D-176's fork), item 6's web half (the one-line syncing
+badge swap, optional). The web repo's own teeth (tsc · eslint · vitest ·
+prod build · portability · fn-shape · boundaries) green ×2, the release per
+the web repo's own law, the web worklog entry. ZERO desktop bytes. The
+M29 NEXT-SESSION-PROMPT carries the owner's open questions (the sticky
+surface A/B/C for S4 + any fork the reproduce surfaces).

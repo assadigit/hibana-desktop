@@ -1,3 +1,80 @@
+# Worklog M28 — THE POLISH-ROUND RITUAL (the owner's 11 named frictions: the audit + the spec + the four-session slicing; zero product bytes)
+
+Session M28 (2026-12-18) — the owner's answer at the open: **A — a polish
+round from their own use**, with ELEVEN named frictions (all MEDIUM), and
+the order "create a plan and spec for them, then start them in next
+sessions. It can be multiple sessions." This session is the M25 ritual
+(AGENTS.md §3): the audit + the spec + the records tail. ZERO product
+bytes, ZERO Go bytes, ZERO pin movement (the island gate --check OK, 125
+files @ 7f6e8fe3; the pin-vs-main diff re-verified EMPTY at the open). The
+build rides FOUR sessions per the web-first law.
+
+## What was built
+
+- **THE AUDIT** (docs/audits/2026-12-18-polish-round-audit.md): every item
+  audited on BOTH surfaces with file/line evidence. The load-bearing finds:
+  (1) the WEB already boots to the dashboard ("/" → /app → dashboard.html;
+  src/app.ts:451) — item 1 is DESKTOP-ONLY (the desktop's "/" IS the board;
+  the fix is the SprintMiddleware/SadhanaMiddleware recipe as a new
+  DashboardMiddleware lane); (2) the "Kanban navbar on top of the dashboard"
+  is #dsh-back-board (dist/dashboard.html:162, the M11 amendment) — removal
+  deletes the sync-island.mjs block + re-points the probe asserts in the
+  same commit (the F-7 law); (3) the refresh/sync same-icon pair is
+  byte-verified (sync-island.mjs:1191 + :1497 — the identical glyph on BOTH
+  toolbar buttons; the web has NO same-icon pair); (4) the DELETE-button
+  root cause is byte-verified (base.css:519's 1.75rem square shape applies
+  to app.js:437's plain `ghost danger` confirm OK — the rule's own comment
+  already excludes text-wide buttons; the sweep list recorded); (5) the
+  sticky edit + palette ALREADY SHIP on every web sticky surface (canvas
+  double-click twin + the 7-pastel palette; whiteboard parity; quick-notes
+  CRUD) and the island byte-carries them — the desktop never probed the
+  edit/palette pair, and the owner's four named colors (which do NOT match
+  the seven) say they are seeing a surface that paints neither → a real
+  desktop-side breakage to reproduce, with the A/B/C surface question
+  carried to the owner; (6) the project-board column collapse EXISTS on
+  both surfaces (pd-col-collapse + detail_board.go:88-94) — the gap is the
+  STANDALONE board (no lane fold anywhere) → a NEW web feature; (7) the
+  recent-activity chips are STATUS_BADGE (dashboard.ts:239-247) with the
+  desktop Go twin at dashboard_render.go:130-145; (8) the gear
+  (#db-settings-button) is wired + probe-proven in the harness — the real
+  app's "does nothing" needs the live reproduce; openSheet's paint chain
+  has no try/catch before dlg.showModal() (the recorded suspect + the
+  defensive fix).
+- **THE SPEC** (docs/specs/polish-round-m28.md): the four-session slicing —
+  S1/M29 THE WEB BOARD ROUND (items 3-web, 4, 5-web-check, 6-web, 7) ·
+  S2/M30 THE WEB SHARED-CHROME ROUND (items 8, 10) · S3/M31 THE DESKTOP
+  HOME ROUND (the re-pin consuming S1+S2 + items 1, 2, 10-Go-twin, 11) ·
+  S4/M32 THE DESKTOP POLISH + RELEASE ROUND (items 5d, 6d, 9d + the
+  v0.1.102-desktop release through the merge law + the records tail). The
+  forks recorded as D-173 (the home flip + the back-board family
+  named-only scope), D-174 (the sheet-stays-open fork), D-175 (the sticky
+  surface + the palette curation), D-176 (item 5's web-vs-desktop home) —
+  each answered in its session per the AGENTS.md §1 format.
+- **THE RECORDS TAIL**: RECON §63 + the PROGRESS M28 header + row + this
+  worklog + the M29 NEXT-SESSION-PROMPT (the S1 build session's prompt,
+  carrying the audit + spec by name + the standing teeth + the owner's
+  open questions).
+
+## What was NOT done (the ritual session's own law)
+
+No product bytes were changed: no Go files, no dist bytes, no workflow
+bytes, no pin movement. The four build sessions (M29-M32) owe the actual
+fixes; each opens by reading AGENTS.md + this spec + the audit.
+
+## Verification
+
+- The fresh-sandbox ritual at the open: both repos re-cloned token-less ·
+  Go 1.27.5 at $HOME/.local/go · the pin-vs-main diff verified EMPTY ·
+  the desktop full-port head confirmed 5026bfd with CI green (run at the
+  head, attempt 1, all lanes) · /releases/latest answers v0.1.101-desktop ·
+  both workers probed {ok:true, db:"up", schema 78} (prod + dev,
+  2026-12-17T13:18Z).
+- The standing teeth at the ritual's own commit (docs-only, the M26
+  precedent): gofmt -l = the 34 legacy files EXACTLY (no new entries) ·
+  go vet linux EXIT=0 · GOOS=windows go vet EXIT=0 · the island gate
+  --check OK (125 files @ 7f6e8fe3, the pin UNMOVED) · the staged-diff
+  secrets scan zero hits before the push.
+
 # Worklog M27 — THE M26 ORDER'S BUILD SESSION (the search arm offline + the degraded-notes close-out + the pre-auth close; v0.1.101-desktop rides the merge law)
 
 Session M27 (2026-12-17) — the owner's two-part order executed: the two forks
