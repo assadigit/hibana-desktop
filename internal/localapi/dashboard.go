@@ -12,15 +12,13 @@ package localapi
 //   - GET /api/dashboard, the JSON arm (`return await etag(c, c.json(data))`,
 //     dashboard.ts:744): {counts, recent, recents, solvedThisWeek, notes,
 //     urgent, urgentTotal} over projects + dev_tasks + quick_notes — every
-//     source table mirrored. THE ONE DEGRADED FIELD: solvedThisWeek — the
-//     hurdles table is NOT mirrored (the §37.1 fact), so the local arm
-//     answers 0 where the server counts hurdles solved in the last 7 days
-//     (dashboard.ts:85-88). The honest record: an account with
-//     freshly-solved hurdles reads 0 offline; the number feeds exactly one
-//     chip (the todo section's "solved this week", rendered only when > 0)
-//     and one JSON field — never an error, never a fabrication. The battery
-//     pins byte-parity on the honest fixture (the localnode seeds no
-//     hurdles, so both sides answer 0). RECON §38.1, decision 134.
+//     source table mirrored. solvedThisWeek — THE M16 FLIP (the honest
+//     re-write of this block's M7-era record, 2026-12-17): the hurdles
+//     table IS mirrored since v10, so the local arm answers the REAL count
+//     of hurdles solved in the last 7 days (dashboard.ts:85-88 — decision
+//     145's recorded revisit, "the zeros then close"; the number feeds
+//     exactly one chip and one JSON field; the battery's fixture pins the
+//     parity). RECON §38.1, decision 134.
 //   - GET /api/dashboard's htmx FRAGMENT arm (HX-Request) is NOT owned:
 //     the S15/S19/S20 htmx-arm law — fragments are web-page surfaces,
 //     owned only when a BUNDLED page drives them (the S24 spark shelf +
@@ -35,9 +33,10 @@ package localapi
 // The P-signal queries (sigBlRows/sigHRows over backlog_docs + hurdles)
 // are NEVER the local arm's to run: their results do not render anywhere
 // (S115 retired the meta line; only the bug bubble renders, and it reads
-// dev_tasks) and the mirror carries neither table — the queries' own
-// .catch(() => []) arms answer [] on a server without the tables, so the
-// local arm's omission is the same shape the web itself degrades to.
+// dev_tasks) — this is WEB PARITY, not an unmirrored gap (the tables ARE
+// in the mirror since v10; the web's own sigBl/sigH rows are
+// fetched-then-unrendered, so the local arm's omission is the same shape
+// the web itself takes).
 // Recorded so a future re-port does not "helpfully" add them (the §37.2
 // ov-tasks precedent).
 

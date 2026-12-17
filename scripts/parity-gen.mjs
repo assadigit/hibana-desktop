@@ -113,7 +113,9 @@ const RULES = [
   R((r) => /^\/api\/projects\/[^/]+\/logo\/file$/.test(r.path), G('project (logo bytes)')),
   // ONLINE — everything else, by page family (spec §7 rows)
   R((r) => r.path.startsWith('/api/dashboard'), G('dashboard')),
-  R((r) => r.path.startsWith('/api/search'), G('dashboard (global search)')),
+  // M26/M27 (the dashboard/projects search round): the register's last
+  // dashboard-family ONLINE row flips OFFLINE over the mirror v15 FTS family.
+  R((r) => r.path.startsWith('/api/search'), L('search', 'M26/M27')),
   R((r) => r.path.startsWith('/api/reports') || r.path.startsWith('/api/timeline'), G('reports')),
   R((r) => r.path.startsWith('/api/export'), G('settings (export & backup)')),
   R((r) => r.path.startsWith('/api/calendar'), G('calendar')),

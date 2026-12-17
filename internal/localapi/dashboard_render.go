@@ -21,15 +21,18 @@ package localapi
 //     sadhana_render.go (the M6 shared twins)
 //   - timeAgo                                 sparks_render.go (sparkTimeAgoAt)
 //
-// THE HONEST DEGRADATIONS (the M7 JSON arm's own, carried into the fragment;
-// RECON §38.1 + the M9b record):
-//   - solvedThisWeek answers 0 (hurdles unmirrored — the chip renders only
-//     when > 0, so an account with freshly-solved hurdles reads nothing
-//     offline; never an error, never a fabrication);
-//   - the P-signal backlog/hurdles arms answer 0 (backlog_docs +
-//     hurdles unmirrored — the web's own .catch(() => []) shape);
+// THE HONEST RECORDS (re-written to the M16 truth by the M26 audit's
+// four-way truth split, 2026-12-17 — the M7-era zeros below closed at
+// M16; the one real degrade stays honestly named):
+//   - solvedThisWeek answers the REAL 7-day count since the M16 flip (the
+//     v10 hurdles mirror — decision 145's recorded revisit; the chip
+//     keeps its own > 0 gate);
+//   - the P-signal backlog/hurdles arms are WEB PARITY, not a degrade (the
+//     S115 retirement — the web's own fragment renders only the bug
+//     bubble; the §38.1 shape — never "unmirrored");
 //   - the section order/visibility reads the DEFAULT (the users-row
-//     dash_show_*/dash_order prefs do not travel through the sync scopes).
+//     dash_show_*/dash_order prefs do not travel through the sync scopes)
+//     — the ONE honest degrade, kept by D-172=A.
 
 import (
 	"context"

@@ -316,8 +316,9 @@ func displaySym(sym string) string {
 // the Today chips (overdue/pinned/solved-this-week), the head with the
 // long date, the quadrant grid (the stored order), the swipe hint + dots.
 //
-// solvedWeek rides the fragment's honest degradation (0 — the hurdles table
-// unmirrored; the chip renders only when > 0).
+// solvedWeek answers the REAL 7-day count since the M16 flip (the v10
+// hurdles mirror — the M7-era honest 0 closed; the chip keeps its own
+// > 0 gate).
 func dashTodoSection(tasksByQ map[int][]*dashTodoTask, names map[int]dashTodoQuadrant, notes map[string]*dashTodoNote, order []int, lang, cal, todayIso string, overdue, pinned int, solvedWeek int) string {
 	dateLabel := dashFormatDateLong(todayIso, cal)
 	chips := ""
