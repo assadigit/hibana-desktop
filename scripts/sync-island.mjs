@@ -9756,15 +9756,20 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
     }
 
     // ---- the gear ----
+    // M31/S3 (item 11, the owner's real-PC "the gear does nothing" report —
+    // the DEFENSIVE fix that rides regardless of the reproduce): every paint
+    // step is wrapped so a throwing step can never block dlg.showModal() —
+    // the sheet OPENS even if a paint stumbles (the fail-visible law's
+    // cousin: a settings sheet must open). The harness round is green (the
+    // s28 probe's gear->sheet arm); the exact real-app cause rides the
+    // owner's reproduce on the real build — this wrap closes the whole
+    // "one throw kills the click" class either way. The probe's new arm
+    // sabotages gear.setAttribute to prove the wrap BITES.
     function openSheet() {
-      localize()
-      paintUpdateStatus()
-      paintLangSeg()
-      paintLangPendingState()
-      paintThemeSeg()
-      paintFocusSeg()
-      paintHotkeys()
-      resolveLive()
+      var steps = [localize, paintUpdateStatus, paintLangSeg, paintLangPendingState, paintThemeSeg, paintFocusSeg, paintHotkeys, resolveLive]
+      for (var i = 0; i < steps.length; i++) {
+        try { steps[i]() } catch (e) { /* a stumbling paint never blocks the sheet */ }
+      }
       dlg.showModal()
     }
     gear.addEventListener('click', openSheet)
