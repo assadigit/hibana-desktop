@@ -1,3 +1,85 @@
+# Worklog M31 — THE DESKTOP HOME ROUND (S3 of the M28 POLISH ROUND: the re-pin consuming S1+S2 + items 1, 2, 11 + item 10's Go twin)
+
+Session M31 (2026-12-18) — the round's first DESKTOP build session (spec
+docs/specs/polish-round-m28.md §S3; the audit's file/line map). Four working
+commits + the records tail; ZERO web bytes; NO release (v0.1.102-desktop is
+S4's, through the merge law).
+
+## What was built
+
+- **THE RE-PIN FIRST (6036ba2, the M25b consumption shape, ATOMIC with the
+  Go twin per the D-170 lesson)**: PIN_REF 7f6e8fe3 -> 49e8a366 (web
+  v0.4.1.80 — S1's lane fold + head "+" + exchange glyph + S2's DELETE
+  sweep + the activity de-chip, ALL consumed) + the desktop.yml DT-1 twins
+  (WEB_REF/WEB_VERSION + SYNC_REF) moved together. The island byte-delta =
+  the changed carriers' families; 34 anchors re-pointed in the generator +
+  ONE missed carrier (project-page.js v89->v90) caught live by the sync's
+  own loud failure — the complete-sweep lesson. THE DESKTOP-OWNED TWIN of
+  S2's DELETE fix: the shim's confirm OK adopts the web app.js:436-443
+  bytes VERBATIM ('ghost small danger'; the web's
+  :not([data-hib-confirm="ok"]) belt covers the twin — the selector reads
+  the data attribute, not the class list). ITEM 10's Go twin in the SAME
+  commit: dashActivityItem drops the statusBadge chip (dashboard.ts:244-249
+  @ 49e8a366 VERBATIM). PROOF: TestM11DifferentialDashboardFragment ×2 +
+  THE BITE PROVEN (the twin stashed -> the battery FAILS on the badge
+  bytes; restored -> green); probe-chrome ×2 · the m11 embeds ×2 ·
+  probe-sprintdeadline ×2 (its tag pins re-pointed in the same commit) ·
+  probe-focus ×2 + ITS NEW CONSUMPTION LEG 2b (the fold + the head "+"
+  rendered + toggled + persisted — the consumption is a STANDING probe arm
+  now) · the one-off m31_consume harness 12 checks ×2 (the S1+S2 output
+  measured on the desktop: the fold, the head "+", the exchange glyph, the
+  85px DELETE-confirm shape).
+- **ITEM 1 — THE HOME FLIP (bceb3be)**: laneA.go's dispatch gains its FIRST
+  ARM — "/" rewrites to /dashboard.html + the DashboardMiddleware lane (the
+  Sprint/Sadhana recipe; the root was never pointed at it). /kanban KEEPS
+  the board (the kanban arm's rewrite stays "/" — the /index.html attempt
+  hit http.FileServer's 301-to-"./" index-redirect class, caught live by
+  the probe's /kanban arm + fixed at the root). The consumers re-checked:
+  the login/logout reloads land on the dashboard (same-URL); the tray +
+  quickaccess carry zero URL knowledge (grep-verified); the offline page's
+  links still point at /kanban; go-to's g k unchanged; main.go's head
+  comment re-pointed. THE TOUR'S GAP the flip exposed + closed:
+  desktop-tour's path gate gains "/" (the first-run walk now greets the
+  fresh account at the app's own boot). PROOF: probe-dashboard's two
+  home-flip arms + the login-at-root arm (25 checks ×2); probe-chrome ×2
+  (the g-keys arm = the /kanban-keeps-the-board proof).
+- **ITEM 2 — THE #dsh-back-board REMOVAL (12a2aed, D-173=A named-only)**:
+  THREE emitters closed in one commit (the sync-island amendment op + the
+  verifyDist markers + the Go pageH1 + the m11 battery's const — no prefix
+  strip now: the local fragment byte-equal to the web's + the h1 head).
+  The ~10-member back-board family KEEPS every other member
+  (probe-projects' prj-back-board green ×2 = the keep's proof; the sweep
+  stays the owner's later option). PROOF: the difftest ×2 + probe-dashboard
+  ×2 with the ABSENCE-shape asserts.
+- **ITEM 11 — THE GEAR'S DEFENSIVE WRAP (5523122)**: openSheet's paint
+  chain wrapped step-by-step so dlg.showModal() ALWAYS runs (the audit's
+  suspect closed unconditionally; the static reading honestly recorded:
+  every paint is already null-guarded — the wrap is the belt for the
+  real-build-only class). The probe's new arm 8b BITE-PROVEN: the
+  gear.setAttribute sabotage -> the sheet STILL opens; the dist temporarily
+  un-wrapped -> the arm FAILS exactly as designed (the wrap is the
+  difference, caught live). NOT VERIFIED honestly recorded: the real-PC
+  reproduce (the Windows build + the console read — this sandbox is Linux;
+  the harness round is this side's instrument).
+
+## The standing teeth (every commit)
+
+gofmt = the 34 legacy files EXACTLY · go vet linux + windows EXIT=0 ·
+go test -race ./... -count=1 EXIT=0 (16 packages, fresh at the head) · the
+island gate --check ×2 at the NEW pin (125 files @ 49e8a366) · node --check
+on every touched .mjs · the D-165 yaml parse-check · the staged-diff secrets
+scan zero hits before every push (the one-shot x-access-token PAT form, the
+dry-run proof held). CI: GREEN at 6036ba2 + bceb3be + 12a2aed (runs
+50396412849 · 50398159114 · 50399004069) + the D/E heads verified at the
+close. Both workers re-probed at the close {ok, schema 78} (prod + dev,
+2026-12-18T22:23Z).
+
+Next: M32/S4 — the desktop polish round + the release (items 5d/6d/9d + the
+v0.1.102-desktop release through the merge law + the records tail). The
+NEXT-SESSION-PROMPT is rewritten for it.
+
+Credentials used, not stored.
+
 # Worklog M28 — THE POLISH-ROUND RITUAL (the owner's 11 named frictions: the audit + the spec + the four-session slicing; zero product bytes)
 
 Session M28 (2026-12-18) — the owner's answer at the open: **A — a polish

@@ -5893,3 +5893,129 @@ genuinely-forking reproduce carries its one question to that session's
 open per the AGENTS.md §1 format. CI at the ritual's pushed head 453746f:
 GREEN (the desktop run 424, attempt 1, verified at this close — the
 ritual-only law's own bar, nothing buildable changed).
+
+## §64. The M31 round facts (the M28 polish round's THIRD BUILD SLICE — THE DESKTOP HOME ROUND: the re-pin consuming S1+S2 + items 1, 2, 11 + item 10's Go twin)
+
+**THE SESSION'S OWN SHAPE** (spec §S3, the audit's file/line map): the first
+DESKTOP build session of the round — the re-pin FIRST (the M25b consumption
+shape), then the four named items. Four working commits on full-port:
+6036ba2 (the re-pin + the Go twin, ATOMIC per the D-170 lesson) · bceb3be
+(item 1, the home flip) · 12a2aed (item 2, the back-link removal) · 5523122
+(item 11, the gear's defensive wrap) + this records tail. ZERO product bytes
+beyond the named arms; NO release (v0.1.102-desktop is S4's, through the
+merge law).
+
+**THE OPEN-OF-SESSION VERIFICATION** (the fresh-sandbox ritual, RECON §61's
+own law): both repos re-cloned token-less · Go 1.27.5 at $HOME/.local/go ·
+the full-port head f626ca4 CI green (run 50329060934, attempt 1) ·
+/releases/latest = v0.1.101-desktop · both workers {ok, schema 78} (prod +
+dev, 2026-12-18T21:27Z) · the pin-vs-main diff at the open = the S1+S2
+delta itself (54 files, 1052+/228- — the web rounds had landed; the audit's
+EMPTY-check law applies only until the web rounds land, which is the point
+of this session).
+
+**ARM 1 — THE RE-PIN (6036ba2, the M25b consumption shape, ATOMIC with the
+Go twin)**: PIN_REF 7f6e8fe3 -> 49e8a366 (web v0.4.1.80) + the desktop.yml
+DT-1 twins (WEB_REF/WEB_VERSION + SYNC_REF) moved together. The island
+byte-delta: base.css v15 + layout.css v68 + devboard.css v50 +
+board-bundle.css v6 + projects-bundle.css v6 + app.js v223 + board-page.js
+v40 (the [data-db-col-fold] fold grammar + the hibana-db-cols-collapsed
+board-scoped store + the both-tails re-apply + the drop-unfold) +
+chip-render.js v15 (the EXCHANGE glyph) + devboard.js v42 + sprint-page.js
+v32 + project-page.js v90 + the i18n trio (v120/v173/v114) + every page's
+re-bumped tags; 34 anchors re-pointed in the generator (the drift gate's
+own law) + ONE MISSED CARRIER caught live by the sync's loud failure
+(project-page.js v89->v90 — the complete-sweep lesson recorded). THE
+DESKTOP-OWNED TWIN of S2's DELETE fix: the shim's confirm OK adopts the
+web app.js:436-443 bytes VERBATIM ('ghost small danger' — the pre-fix 'ghost
+danger' was the same 28px square bug; the web's :not([data-hib-confirm="ok"])
+belt covers the twin). THE ITEM-10 GO TWIN rides the SAME commit (the
+D-170 law: the difftest lane boots the web at SYNC_REF; the de-chipped
+fragment bytes at the pin): dashboard_render.go's dashActivityItem drops
+the statusBadge chip (dashboard.ts:244-249 @ 49e8a366 VERBATIM). THE PROOF:
+TestM11DifferentialDashboardFragment GREEN ×2 + THE BITE PROVEN (the twin
+stashed -> the battery FAILS on exactly the badge bytes; restored ->
+green); probe-chrome ×2 (28 checks) + TestM11EmbedsProbe ×2 (25+22) +
+probe-sprintdeadline ×2 (its devboard v42/board-page v40 tag pins
+re-pointed in the same commit — the F-7 law) + probe-focus ×2 + ITS NEW
+CONSUMPTION LEG 2b (the fold + the head "+" rendered + toggled + persisted
+on the real board — the consumption is a STANDING probe arm now) + the
+session's one-off m31_consume harness (12 checks ×2: the fold/head/exchange
+glyph rendered + the shim's confirm OK measured 85px covering DELETE).
+
+**ARM 2 — ITEM 1, THE HOME FLIP (bceb3be)**: laneA.go's dispatch gains its
+FIRST ARM — "/" rewrites to /dashboard.html + the DashboardMiddleware lane
+(the M11-old lane; the root was never pointed at it). /kanban keeps the
+board document (the kanban arm's rewrite stays "/" — the /index.html
+attempt hit http.FileServer's 301-to-"./" index-redirect class, caught live
+by the probe's /kanban arm + fixed at the root before the commit). Every
+consumer re-checked: the login/logout reloads are same-URL -> land on the
+dashboard; the tray + quickaccess carry zero URL knowledge (grep-verified);
+the offline page's Open Kanban links still point at /kanban; go-to's g k +
+every /kanban link unchanged; main.go's head comment re-pointed. THE TOUR'S
+OWN GAP the flip exposed + closed: desktop-tour.js's path gate never carried
+"/" — the first-run walk would NEVER fire at the app's own boot; the gate
+admits the root now (the walk greets the fresh account at the boot — the
+flip's own gain). THE PROOF: probe-dashboard's two new home-flip arms + the
+re-pointed login-at-root arm — 25 checks GREEN ×2; probe-chrome ×2 (the
+g-keys arm is the /kanban-keeps-the-board standing proof).
+
+**ARM 3 — ITEM 2, THE #dsh-back-board REMOVAL (12a2aed, D-173=A named-only)**:
+THREE EMITTERS closed in one commit — the sync-island amendment op (deleted
++ the verifyDist kept-marker triplet) + the sync re-run (grep-verified: zero
+dsh-back-board bytes in the generated dashboard.html) + dashboard_fragment.go's
+pageH1 drops the link + the m11 battery's m11BackLink const retired (no
+prefix strip — the local fragment byte-equal to the web's + the h1 head).
+THE FAMILY KEPT: the ~10-member back-board family keeps every other member
+(probe-projects' prj-back-board assert green through both runs is the
+keep's proof; a family sweep stays the owner's later option). THE PROOF:
+the difftest ×2 + probe-dashboard ×2 (the docShape + /app lane asserts
+flipped to the ABSENCE shape).
+
+**ARM 4 — ITEM 11, THE GEAR'S DEFENSIVE WRAP (5523122)**: openSheet's
+synchronous paint chain wrapped step-by-step so dlg.showModal() ALWAYS runs
+(the audit's recorded suspect closed unconditionally — the spec's own "the
+defensive fix rides regardless" order). The static reading honestly
+recorded: every paint is already null-guarded end-to-end, so the wrap is
+the belt for the real-build-only class. THE PROBE'S NEW ARM 8b (bite-proven):
+the gear.setAttribute sabotage -> the sheet STILL opens with the wrap; the
+dist temporarily un-wrapped -> the arm FAILS exactly as designed (the
+throwing paint kills the OLD chain) -> restored through the generator.
+HONESTLY NOT VERIFIED: the real-PC reproduce (the Windows build + the
+devtools console read) — this sandbox is Linux; the harness round is this
+side's instrument; if the owner's real-app cause is outside the wrap's
+class, the next report names it.
+
+**THE STANDING TEETH at every commit** (all green, verified in-session):
+gofmt -l = the 34 legacy files EXACTLY · go vet linux + GOOS=windows EXIT=0
+· go test -race ./... -count=1 EXIT=0 (16 packages, run fresh at the head)
+· the island gate --check ×2 at the NEW pin (125 files @ 49e8a366) ·
+node --check on every touched .mjs · the D-165 yaml parse-check on the
+touched desktop.yml · the staged-diff secrets scan zero hits before every
+push (the one-shot x-access-token PAT form, the dry-run proof held every
+time). CI: GREEN at 6036ba2 + bceb3be + 12a2aed (runs 50396412849 ·
+50398159114 · 50399004069, attempt 1 each) — the 5523122 head's run +
+this records tail's run verified at the close (the CI-green-×2 law's own
+count: A/B/C three consecutive + D/E's own runs).
+
+**THE CLOSE-OF-SESSION PROBES**: both workers {ok, schema 78} re-probed
+(prod + dev, 2026-12-18T22:23Z) — the web half untouched this session, as
+designed (ZERO web bytes; the standing law's consumption half is this
+whole session).
+
+**WHAT M32/S4 OWES** (the NEXT-SESSION-PROMPT's own source): item 5d (the
+switch popover's left offset — S1's web check recorded NO web collision, so
+the offset is the desktop CSS amendment) · item 6d (the desktop Sync CTA's
+exchange glyph + the probe's two-icons-distinct arm) · item 9d (the sticky
+edit + palette reproduce + fix on EVERY sticky surface — the Canvas board +
+the whiteboard + the dashboard quick-notes, D-175's answered scope; the
+palette KEEPS the seven pastels; probe-canvas grows the edit + palette
+arms) · THE RELEASE v0.1.102-desktop THROUGH THE MERGE LAW (CI green ×2 at
+the pushed heads -> the --no-ff merge to main carrying BOTH versions [the
+new island pin 49e8a366 + the web v0.4.1.80] -> the autorelease -> the tag
+lane ALL SIX green -> every asset digest re-checked -> /releases/latest
+answers -> both workers re-probed) · the records tail (RECON §65+ · the
+PROGRESS rows · the worklog · the next NEXT-SESSION-PROMPT — the round's
+eleven all fixed, deployed, and released).
+
+credentials used, not stored
