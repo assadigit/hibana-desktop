@@ -70,9 +70,15 @@ island gate --check ×2 at the NEW pin (125 files @ 49e8a366) · node --check
 on every touched .mjs · the D-165 yaml parse-check · the staged-diff secrets
 scan zero hits before every push (the one-shot x-access-token PAT form, the
 dry-run proof held). CI: GREEN at 6036ba2 + bceb3be + 12a2aed (runs
-50396412849 · 50398159114 · 50399004069) + the D/E heads verified at the
-close. Both workers re-probed at the close {ok, schema 78} (prod + dev,
-2026-12-18T22:23Z).
+50396412849 · 50398159114 · 50399004069) + 961d3eb (run 50401255585). THE
+ONE CI FLAKE honestly recorded: the 5523122 head's sync-scenarios lane
+failed ONCE on TestM15DifferentialClientWrites's delete-vs-edit seam (the
+timestamp-resolution race class — got 0 conflicts; the same lane GREEN at
+the B/C heads over the identical test + SYNC_REF; the local reproduce:
+fail 1 / pass 1; nothing in the D commit touches the sync engine) — the
+re-run: attempt 2 ALL SIX JOBS GREEN. Recorded not silenced; the root cause
+is pre-existing (the arm's stamp-window race). Both workers re-probed at
+the close {ok, schema 78} (prod + dev, 2026-12-18T22:23Z).
 
 Next: M32/S4 — the desktop polish round + the release (items 5d/6d/9d + the
 v0.1.102-desktop release through the merge law + the records tail). The

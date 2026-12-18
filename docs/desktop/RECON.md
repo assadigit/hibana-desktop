@@ -5994,9 +5994,19 @@ node --check on every touched .mjs · the D-165 yaml parse-check on the
 touched desktop.yml · the staged-diff secrets scan zero hits before every
 push (the one-shot x-access-token PAT form, the dry-run proof held every
 time). CI: GREEN at 6036ba2 + bceb3be + 12a2aed (runs 50396412849 ·
-50398159114 · 50399004069, attempt 1 each) — the 5523122 head's run +
-this records tail's run verified at the close (the CI-green-×2 law's own
-count: A/B/C three consecutive + D/E's own runs).
+50398159114 · 50399004069, attempt 1 each) + 961d3eb (run 50401255585,
+attempt 1). THE ONE CI FLAKE honestly recorded (the M27 precedent's shape,
+recorded not silenced): the 5523122 head's sync-scenarios lane failed ONCE
+on TestM15DifferentialClientWrites's delete-vs-edit seam ("must render ONE
+conflict — got 0" — the timestamp-resolution race class: the live DELETE
+and the seam pull land within the same stamp window; the arm is
+nondeterministic at the margins; the same lane was GREEN at the B + C heads
+over the identical test + the identical SYNC_REF, and NOTHING in the D
+commit touches the sync engine — the gear wrap + the probe arm only). The
+local reproduce: fail 1 / pass 1. The re-run: attempt 2 ALL SIX JOBS GREEN
+(run 50399928791's sync-scenarios re-run — the job's own verdict flips the
+run to success). The root cause is PRE-EXISTING (the arm's stamp-window
+race); S4's opener carries the note.
 
 **THE CLOSE-OF-SESSION PROBES**: both workers {ok, schema 78} re-probed
 (prod + dev, 2026-12-18T22:23Z) — the web half untouched this session, as
