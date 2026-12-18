@@ -44,10 +44,11 @@ import (
 	hibanasync "hibana/desktop/internal/sync"
 )
 
-// m11BackLink is the desktop-owned Kanban back link (dashboard_fragment.go's
-// pageH1 head — the aa2d9f3 embed's first-node law; every authed fragment
-// response carries it, the web's own fragment never does).
-const m11BackLink = `<a class="btn ghost small" id="dsh-back-board" hx-preserve="true" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`
+// M31/S3 (item 2): the desktop-owned Kanban back link is REMOVED
+// (dashboard_fragment.go's pageH1 no longer carries it — the home flip made
+// the dashboard the app's own home; D-173=A, the named-only scope). The
+// fragment compares byte-equal to the web's own + the h1 head now — no
+// prefix strip owed.
 
 // m11Boot boots the battery's shared stack: the localnode + the client +
 // the production-populated mirror + the router. Returns the localnode state
@@ -255,12 +256,8 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 	if st1 != st2 {
 		t.Errorf("dashboard fragment status: live %d local %d", st1, st2)
 	}
-	if !strings.HasPrefix(local1, m11BackLink) {
-		t.Errorf("the local fragment must open with the desktop-owned back link: %q", local1[:min(120, len(local1))])
-	} else {
-		m11Dump("dashboard", live1, local1)
-		m11Diff(t, "GET /api/dashboard", live1, local1[len(m11BackLink):])
-	}
+	m11Dump("dashboard", live1, local1)
+	m11Diff(t, "GET /api/dashboard", live1, local1)
 
 	// (2) the #notebook widget GET (the flagged arm).
 	st3, live2 := m11LiveFragment(t, client, base, "/api/notes?dashboard=1")

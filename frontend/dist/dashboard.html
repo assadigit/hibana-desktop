@@ -153,13 +153,6 @@
        dashboard hook is now the .shell-dash
        class (CSS + app.js + htmx targets all point at main.shell-dash). -->
   <main class="shell shell-dash" id="main" tabindex="-1" hx-get="/api/dashboard" hx-trigger="load" hx-swap="innerHTML" aria-busy="true">
-    <!-- M11: the desktop-owned back affordance — the board is the app's
-         home surface (the dashboard is the WEB app's home; the desktop
-         boots to the board). hx-preserve — the h1's own law: the element
-         sits INSIDE the main's innerHTML swap target, so the fragment
-         swaps must never wipe it (the probe's first find: the first
-         swap had already eaten the link before the shape arm ran). -->
-    <a class="btn ghost small" id="dsh-back-board" hx-preserve="true" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>
     <!-- a11y (S51-A) → S181 (opening block 1 — the page opens with its name): the h1
          is VISIBLE — the same opening every page speaks (Projects, Settings, …). It
          stays INSIDE <main> so it sits in a landmark (axe region) and first-in-response

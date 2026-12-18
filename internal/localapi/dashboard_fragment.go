@@ -153,15 +153,14 @@ func (reg *Registry) serveDashboardFragment(w http.ResponseWriter, r *http.Reque
 
 	// The page h1 (S181): first node of every htmx response so the swap
 	// can never orphan it.
-	// M11 (the island half): the DESKTOP-OWNED Kanban back link re-lands with
-	// the h1 — the same law: the main is the page family's ONE innerHTML swap
-	// target, so every fragment response must carry the affordance or the
-	// swap eats it (the probe's first find). The words are the client-i18n
-	// pair (the static page's own shape); the Lane D cold-online fragment
-	// (the web's own, pre-first-pull) carries neither — the login gate owns
-	// that unauthed window, and every authed boot answers this arm.
-	pageH1 := `<a class="btn ghost small" id="dsh-back-board" hx-preserve="true" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>` +
-		`<h1>` + t(lang, "Dashboard", "پیشخوان") + `</h1>`
+	// M31/S3 (item 2, D-173=A named-only): the DESKTOP-OWNED Kanban back link
+	// is REMOVED from the fragment too — the home flip (item 1, the same
+	// session) made the dashboard the app's own home, so the "← Kanban"
+	// affordance atop it is redundant (the rail carries the Kanban entry;
+	// /kanban keeps its own path). The h1 keeps its own law (the first node
+	// of every swap); the fragment is byte-equal to the web's own shape plus
+	// the h1 — the m11 battery's prefix strip retires with the link.
+	pageH1 := `<h1>` + t(lang, "Dashboard", "پیشخوان") + `</h1>`
 	serveHTML(w, pageHost1(pageH1)+vaultBanner+out)
 }
 

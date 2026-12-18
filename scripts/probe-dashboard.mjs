@@ -190,7 +190,7 @@ const main = async () => {
   check('the unauth /dashboard.html boot paints the island\'s login card', true)
   const docShape = await page.evaluate(() => ({
     gate: !!document.getElementById('login-gate'),
-    backLink: !!document.getElementById('dsh-back-board'),
+    noBackBoard: !document.getElementById('dsh-back-board'),
     htmx: !!document.querySelector('script[src="/vendor/htmx.min.js"]'),
     resume: !!document.querySelector('script[src^="/js/resume.js"]'),
     autopolish: !!document.querySelector('script[src^="/js/ai-autopolish.js"]'),
@@ -209,8 +209,8 @@ const main = async () => {
     noInstall: !document.querySelector('script[src^="/js/install-prompt.js"]'),
     noWebTour: !document.querySelector('script[src^="/js/tour.js"]'),
   }))
-  check('the served document is the island\'s dashboard page (Lane A — the gate + the back link + the KEPT htmx + the page\'s own family + the tour variant + the FAB + the rail; the web shell stripped)',
-    docShape.gate && docShape.backLink && docShape.htmx && docShape.resume && docShape.autopolish && docShape.wand && docShape.emoji && docShape.tourVariant && docShape.fab && docShape.rail && docShape.mainGet &&
+  check("the served document is the island's dashboard page (Lane A — the gate + the M31/S3 back-link-free head + the KEPT htmx + the page's own family + the tour variant + the FAB + the rail; the web shell stripped)",
+    docShape.gate && docShape.noBackBoard && docShape.htmx && docShape.resume && docShape.autopolish && docShape.wand && docShape.emoji && docShape.tourVariant && docShape.fab && docShape.rail && docShape.mainGet &&
     docShape.noIdiomorph && docShape.noAlpine && docShape.noBoot && docShape.noHibInit && docShape.noMobileNav && docShape.noInstall && docShape.noWebTour,
     JSON.stringify(docShape))
 
@@ -301,9 +301,9 @@ const main = async () => {
     const ok = await evalRetry(() => page.evaluate(() => ({
       h1: (document.querySelector('main h1') || { textContent: '' }).textContent.trim(),
       project: document.body.textContent.includes('LN M11 probe alpha'),
-      backLink: !!document.getElementById('dsh-back-board'),
+      noBackBoard: !document.getElementById('dsh-back-board'),
     })))
-    return ok.h1 && ok.project && ok.backLink ? ok : null
+    return ok.h1 && ok.project && ok.noBackBoard ? ok : null
   }, 20000)
   check('the web\'s own AUTHENTICATED SHELL route /app serves the island\'s dashboard doc (the M11 lane\'s third route — the board toolbar\'s Dashboard anchor lands here, not the gateway)',
     !!appLane, appLane ? JSON.stringify({ h1: appLane.h1 }) : 'never settled')

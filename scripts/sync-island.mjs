@@ -3512,18 +3512,12 @@ const DASHBOARD_INSERTS = [
     insert: '__DASHBOARD_GATE__',
     position: 'after',
   },
-  {
-    name: 'insert the Kanban back link at the main\'s head (dashboard page)',
-    anchor: '<main class="shell shell-dash" id="main" tabindex="-1" hx-get="/api/dashboard" hx-trigger="load" hx-swap="innerHTML" aria-busy="true">',
-    insert: `    <!-- M11: the desktop-owned back affordance — the board is the app's
-         home surface (the dashboard is the WEB app's home; the desktop
-         boots to the board). hx-preserve — the h1's own law: the element
-         sits INSIDE the main's innerHTML swap target, so the fragment
-         swaps must never wipe it (the probe's first find: the first
-         swap had already eaten the link before the shape arm ran). -->
-    <a class="btn ghost small" id="dsh-back-board" hx-preserve="true" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
-    position: 'after',
-  },
+  // M31/S3 (item 2, D-173=A named-only): the #dsh-back-board insert op is
+  // REMOVED — the home flip (item 1, the same session) made the dashboard
+  // the app's own home, so the "← Kanban" affordance atop it is redundant
+  // (the rail carries the Kanban entry; /kanban keeps its own path). The
+  // ~10-member back-board family KEEPS every other member (the named-only
+  // scope; a family sweep stays the owner's later option).
   {
     // Decision 140's execution: the desktop tour VARIANT rides the web
     // tour's exact slot (the last deferred script — after go-to.js).
@@ -12321,7 +12315,6 @@ function verifyDist(outDir, fileMap, src) {
         'rel="icon" type="image/svg+xml" href="/icon.svg"',
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
         'class="theme-floater"',
-        'id="dsh-back-board"', 'href="/kanban"', 'data-i18n="nav.kanban"',
         'class="fab-stack"', 'data-fab-toggle',
       ]
       for (const k of kept) {
