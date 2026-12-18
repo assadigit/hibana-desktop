@@ -5868,3 +5868,28 @@ prod build · portability · fn-shape · boundaries) green ×2, the release per
 the web repo's own law, the web worklog entry. ZERO desktop bytes. The
 M29 NEXT-SESSION-PROMPT carries the owner's open questions (the sticky
 surface A/B/C for S4 + any fork the reproduce surfaces).
+
+**THE OWNER'S CLOSE-OF-SESSION ORDER (recorded at the M28 close, same
+session)**: "give me prompt for next session to fix implement and deploy
+and release them. make sure you address all of them." → the M29
+NEXT-SESSION-PROMPT reworked from the S1-only scope to THE FULL-ARC BUILD
+OPENER: all eleven items named with their slice homes, the S1→S4 order per
+the web-first law, the web deploys through the CD lane (the recorded
+wrangler-4.149.0 deferred-POST CF-500 fallback included), the web releases
+per the web repo's own law, the desktop release v0.1.102-desktop through
+the merge law at S4's end, and the continuation protocol (M30 → S2 ·
+M31 → S3 · M32 → S4 — a slice closes cleanly at ~80% budget and writes the
+next slice's opener; the round is multi-session by the owner's own word).
+**D-175 ANSWERED by the owner's own words** ("address all of them"): the
+sticky scope = EVERY sticky surface (the Canvas board's stickies + the
+Notebook/whiteboard stickies + the dashboard quick-notes — each probed,
+the edit twin + the palette working on BOTH surfaces); the palette KEEPS
+the seven pastels (the owner's four — yellow, green, pink, blue — are
+present; no curation unless the owner names one later). The spec's S4
+item-9 arm + its DECISIONS row amended to the answered shape. D-173/D-174/
+D-176 keep their recorded defaults (A named-only · A keep-open · the
+reproduce decides) — the build never blocks on the owner; a
+genuinely-forking reproduce carries its one question to that session's
+open per the AGENTS.md §1 format. CI at the ritual's pushed head 453746f:
+GREEN (the desktop run 424, attempt 1, verified at this close — the
+ritual-only law's own bar, nothing buildable changed).

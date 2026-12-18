@@ -75,6 +75,27 @@ fixes; each opens by reading AGENTS.md + this spec + the audit.
   --check OK (125 files @ 7f6e8fe3, the pin UNMOVED) · the staged-diff
   secrets scan zero hits before the push.
 
+## The M28 close (the same session's tail — the owner's post-ritual order)
+
+- The owner's order at the close: "give me prompt for next session to fix
+  implement and deploy and release them. make sure you address all of
+  them." → the M29 NEXT-SESSION-PROMPT reworked from the S1-only scope to
+  THE FULL-ARC BUILD OPENER: all eleven items with their slice homes, the
+  S1→S4 order per the web-first law, the web deploys (the CD lane + the
+  recorded wrangler fallback) + the web releases per the web repo's own
+  law, the desktop release v0.1.102-desktop through the merge law at S4,
+  the continuation protocol (M30 → S2 · M31 → S3 · M32 → S4).
+- **D-175 ANSWERED** by the owner's own "address all of them": every
+  sticky surface in scope (canvas + whiteboard + quick-notes — the edit
+  twin + the palette working on each, on both surfaces); the palette KEEPS
+  the seven pastels (the four named are present). The spec's S4 arm +
+  DECISIONS row amended. D-173/D-174/D-176 keep their recorded defaults —
+  the build never blocks on the owner.
+- CI at the ritual's pushed head 453746f verified GREEN at this close (the
+  desktop run 424, attempt 1 — the ritual-only law's bar). The close
+  itself: docs-only (the prompt + the spec amendment + the RECON §63
+  paragraph + this block), the secrets scan zero hits.
+
 # Worklog M27 — THE M26 ORDER'S BUILD SESSION (the search arm offline + the degraded-notes close-out + the pre-auth close; v0.1.101-desktop rides the merge law)
 
 Session M27 (2026-12-17) — the owner's two-part order executed: the two forks

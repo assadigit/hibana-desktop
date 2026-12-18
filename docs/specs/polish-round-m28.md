@@ -132,12 +132,14 @@ Items 5(desktop), 6(desktop), 9(desktop) + the release v0.1.102-desktop.
    shape (sync-island.mjs:1191 amendment + desktop-sync.js's own glyph
    uses); Refresh keeps the circular arrows; the probe-chrome sync-pair
    arm grows the two-icons-distinct check.
-3. **Item 9's desktop reproduce + fix**: the owner's surface answered
-   (A/B/C — the question rides the M29 prompt); reproduce the sticky
-   edit + palette on the real desktop build; fix the exact break; if the
-   owner wants exactly four colors, the palette curation lands S1-STYLE
-   web-first (a one-line follow-on the web session can also pre-carry);
-   the probe-canvas grows the edit + palette arms (the F-7 law).
+3. **Item 9's desktop reproduce + fix**: the scope ANSWERED at the M28
+   close (the owner's own "address all of them") — EVERY sticky surface
+   (the Canvas board's stickies + the Notebook/whiteboard stickies + the
+   dashboard quick-notes), the edit twin + the palette working on EACH,
+   on BOTH surfaces; reproduce on the desktop, fix the exact break per
+   surface; the palette KEEPS the seven pastels (the owner's four named
+   colors are present in it — D-175 answered, no curation); the
+   probe-canvas grows the edit + palette arms (the F-7 law).
 4. **The release v0.1.102-desktop through the merge law**: CI green ×2 at
    the pushed heads → the --no-ff merge to main (BOTH versions: the new
    island pin + the web release) → the autorelease fires → the tag lane
@@ -159,9 +161,13 @@ verified live · the records tail complete.
   change that fully solves the ask] · (B) sweep the whole family now.
 - D-174 (S1): the sheet-stays-open fork after an Enter quick-add.
   (A) keep open [recommended — batch capture] · (B) close per add.
-- D-175 (S4): the sticky surface (the owner's A/B/C answer) + the palette
-  curation (keep the seven pastels [recommended — the owner's four are
-  present] · curate to exactly four).
+- D-175 (S4) — ANSWERED at the M28 close by the owner's own order
+  ("make sure you address all of them"): the scope = EVERY sticky surface
+  (the Canvas board's stickies + the Notebook/whiteboard stickies + the
+  dashboard quick-notes — each probed + fixed on both surfaces); the
+  palette = KEEP the seven pastels (the owner's four — yellow, green,
+  pink, blue — are present in it; no curation unless the owner names one
+  later).
 - D-176 (S1/S3): item 5's home — the web devboard.css offset if the web
   collides, else the desktop amendment [the reproduce decides].
 
