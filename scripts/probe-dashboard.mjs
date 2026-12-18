@@ -8,6 +8,13 @@
 // SYNC_REF, the real mirror/engine/bridge/registry/router, the /wails blobs +
 // event relay, the control route's /kill + /revive arms):
 //
+//   0. THE M31/S3 HOME FLIP (the M28 polish round's item 1): "/" boots the
+//      DASHBOARD — the web app's own home (the desktop's "/" WAS the board
+//      doc — the owner's named friction); /kanban keeps the board document
+//      at its own path. The arms: the "/" boot serves the dashboard doc's
+//      markers (never the board's #db-board); /kanban still serves the board
+//      doc; the login round-trip happens AT "/" (the post-login reload
+//      lands on the dashboard).
 //   1. THE PAGE IS SERVED: /dashboard.html returns the island's document
 //      (Lane A — the M11 embed) — the doc-lane markers + the login gate +
 //      the KEPT htmx (the page's OWN transport — the S24 sparks shape) + the
@@ -150,6 +157,32 @@ const main = async () => {
     return false
   }
 
+  // ---------------------------------- 0. THE M31/S3 HOME FLIP (item 1)
+  const rootResp = await page.goto(BASE + '/', { waitUntil: 'load' })
+  await page.waitForSelector('#login-gate', { state: 'visible', timeout: 8000 })
+  const rootShape = await page.evaluate(() => ({
+    path: location.pathname,
+    gate: !!document.getElementById('login-gate'),
+    mainGet: !!document.querySelector('main[hx-get="/api/dashboard"]'),
+    tourVariant: !!document.querySelector('script[src^="/js/desktop-tour.js"]'),
+    boardDoc: !!document.getElementById('db-board'),
+    boardPageTag: !!document.querySelector('script[src^="/js/board-page.js"]'),
+  }))
+  check("THE HOME FLIP: '/' boots the DASHBOARD (status 200 + the dashboard doc markers + the login gate; NEVER the board doc)",
+    rootResp && rootResp.status() === 200 && rootShape.gate && rootShape.mainGet && rootShape.tourVariant && !rootShape.boardDoc && !rootShape.boardPageTag,
+    JSON.stringify(rootShape))
+  const kanbanResp = await page.goto(BASE + '/kanban', { waitUntil: 'load' })
+  const kanbanShape = await page.evaluate(() => ({
+    path: location.pathname,
+    board: !!document.getElementById('db-board'),
+    boardPageTag: !!document.querySelector('script[src^="/js/board-page.js"]'),
+    mainGet: !!document.querySelector('main[hx-get="/api/dashboard"]'),
+  }))
+  check("THE HOME FLIP: /kanban KEEPS the board document (status 200 + #db-board + board-page.js; never the dashboard doc)",
+    kanbanResp && kanbanResp.status() === 200 && kanbanShape.board && kanbanShape.boardPageTag && !kanbanShape.mainGet,
+    JSON.stringify(kanbanShape))
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+
   // ---------------------------------------------- 1. the unauthed boot + doc shape
   const firstResp = await page.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
   console.log('  [diag] /dashboard.html first load: status=' + (firstResp ? firstResp.status() : 'none') + ' url=' + page.url())
@@ -182,13 +215,24 @@ const main = async () => {
     JSON.stringify(docShape))
 
   // ---------------------------------------------- 2. the login round-trip
+  // THE M31/S3 HOME FLIP's own arm: the login happens AT "/" — the gate's
+  // own post-login location.reload() is same-URL, so the authed boot lands
+  // ON the dashboard (the root), exactly the after-login done-criterion.
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  await page.waitForSelector('#login-gate', { state: 'visible', timeout: 8000 })
   await page.fill('#login-gate-login', USER)
   await page.fill('#login-gate-password', PASSWORD)
   await page.click('#login-gate-submit')
-  await settle(1500) // the login round-trip + the gate's reload
-  await page.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
+  await settle(1500) // the login round-trip + the gate's reload (same URL)
+  await page.goto(BASE + '/', { waitUntil: 'load' })
   await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })
-  check('the real login round-trip boots the dashboard page (the gate never shows)', true)
+  const rootAuthed = await page.evaluate(() => ({
+    path: location.pathname,
+    boardDoc: !!document.getElementById('db-board'),
+    mainGet: !!document.querySelector('main[hx-get="/api/dashboard"]'),
+  }))
+  check('the real login round-trip AT the ROOT boots the dashboard (the gate never shows; the post-login reload lands on the dashboard doc, never the board)',
+    !rootAuthed.boardDoc && rootAuthed.mainGet, JSON.stringify(rootAuthed))
 
   // ---------------------------------------------- 3. THE FRAGMENT RENDERS ONLINE
   const frag = await until(async () => {

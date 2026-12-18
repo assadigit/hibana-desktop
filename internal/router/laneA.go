@@ -16,9 +16,11 @@ import (
 
 // LaneA builds the document-lane middleware exactly as main.go wires it in
 // production (assetserver.Options.Middleware): the media proxy wraps the
-// default asset chain, the three document lanes (root, kanban alias,
-// sprint) wrap the media, and the dispatch follows the island's own entry
-// contract.
+// default asset chain, the document lanes (root, kanban alias, sprint + the
+// per-page family) wrap the media, and the dispatch follows the island's own
+// entry contract. The M31/S3 HOME FLIP: the dispatch's first arm points "/"
+// at the dashboard lane (the web app's own home — the desktop's "/" was the
+// board); the kanban family keeps the board document at its own path.
 //
 // The next handler is the Wails asset chain — in production
 // assetHandler{Assets, Handler: router}; in the loopback replica the same
@@ -32,6 +34,10 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	media := bridge.MediaMiddleware(next)
 	root := bridge.IndexMiddleware(media)
 	kanban := bridge.KanbanIndexMiddleware(media)
+	// (The M31/S3 home flip: "/" is the DASHBOARD lane's own now — the
+	// dispatch below sends the root request to the dashboard middleware
+	// directly; this kanban lane serves the BOARD document at /kanban +
+	// its aliases through the /index.html rewrite.)
 	// THE S249 SPRINT LANE ("clicking Sprints sends me back to login"): the
 	// S235 sprint page is a SECOND island document; SprintMiddleware stamps
 	// the live auth state + the runtime tags onto the sprint document's own
@@ -172,7 +178,29 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// doc.
 	notifications := bridge.NotificationsMiddleware(media)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// THE M31/S3 HOME FLIP (the M28 polish round's item 1, spec §S3):
+		// "/" boots the DASHBOARD — the web app's own home ("/" → /app →
+		// dashboard.html, app.ts:451; the desktop's "/" WAS the board — the
+		// owner's named friction). The board keeps its own entry below:
+		// /kanban + its aliases serve the island's board document (their
+		// rewrite keeps pointing at the root doc — the kanban middleware
+		// owns it). Every login/logout reload is same-URL → lands
+		// on the dashboard; the tray + quickaccess launch boots "/" with
+		// no URL knowledge; go-to's g k + every /kanban link unchanged. The
+		// kanban arm below keeps its "/" rewrite: kanban.ServeHTTP calls the
+		// MIDDLEWARE directly (never this dispatch again), so the flip's
+		// first arm cannot steal the board doc out from under it.
+		if r.URL.Path == "/" {
+			r.URL.Path = "/dashboard.html"
+			dashboard.ServeHTTP(w, r)
+			return
+		}
 		if p := r.URL.Path; p == "/kanban" || p == "/kanban.html" || p == "/board.html" {
+			// The rewrite stays "/" (NOT /index.html — http.FileServer answers
+			// /index.html itself with a 301 to "./", the index-redirect class;
+			// the kanban middleware's docPaths own the root doc directly, and
+			// ServeHTTP here never re-enters this dispatch, so the flip's first
+			// arm above cannot steal it back).
 			r.URL.Path = "/"
 			kanban.ServeHTTP(w, r)
 			return
