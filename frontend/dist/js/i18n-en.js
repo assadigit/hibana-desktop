@@ -686,6 +686,8 @@ window.__hibanaDictEN = {
       'db.empty.inprog.title': 'Nothing in progress', 'db.empty.inprog.text': 'Move tasks here when you start working.',
       'db.empty.done.title': 'No completed tasks', 'db.empty.done.text': 'Completed tasks will appear here.',
       'db.colMenu': 'Column actions', 'db.helperHint': 'Start by adding a task to move your work forward.',
+      // M29/S1 (the owner's polish round): the head "+" fast-create + the lane fold.
+      'db.addTaskHead': 'Add a task to this column', 'db.foldLane': 'Collapse / expand this lane',
       // S237 (Focus Mode): the settings toggle + the two per-lane head buttons +
       // the enlarge sheet strings. Every call site carries the inline EN fallback.
       'db.focus.mode': 'Focus mode', 'db.focus.hint': 'Adds focus and enlarge controls to each board column. Off by default.',

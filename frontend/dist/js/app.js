@@ -429,9 +429,14 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
       // a destructive confirm renders the OK button as a danger ghost (red ink on the
       // danger-soft fill) — S186 keeps ONE primary per view, and a destructive primary
       // speaks the danger palette rather than the teal CTA.
+      // M30 (item 8, the owner's DELETE-button find): the plain 'ghost danger' class set
+      // hit base.css's 1.75rem icon-square rule (28px) and clipped the DELETE/حذف label —
+      // the shape rule's own comment already excludes text-wide danger buttons. .small
+      // joins the class set so the confirm OK keeps the auto-width padded shape; base.css
+      // additionally excludes [data-hib-confirm="ok"] from the square rule (the belt).
       if (o.danger) {
         const okBtn = card.querySelector('[data-hib-confirm="ok"]')
-        if (okBtn) { okBtn.className = 'ghost danger'; okBtn.style.background = ''; okBtn.style.color = '' }
+        if (okBtn) { okBtn.className = 'ghost small danger'; okBtn.style.background = ''; okBtn.style.color = '' }
       }
       overlay.appendChild(card)
       document.body.appendChild(overlay)

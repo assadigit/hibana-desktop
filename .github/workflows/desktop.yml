@@ -26,8 +26,8 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: 7f6e8fe3        # the island pin (must match scripts/sync-island.mjs) — the M25b D-06 settings-family re-pin (web v0.4.1.78 — the two AP-32 trash-sweep stamps at settings.ts:291/:316, the S05 seam class: the trash purge/empty arms' quick_notes null-out sweeps gain updated_at = ?, so a swept note's attach dies in every desktop's mirror through the strict-since delta re-serve; SRC-ONLY: zero public bytes across 77dc7084→7f6e8fe3, the island byte-delta = the sealed-pin metadata alone, the S288 belt class)
-  WEB_VERSION: "0.4.1.78"   # the pin's package version (Release notes carry BOTH)
+  WEB_REF: 49e8a366        # the island pin (must match scripts/sync-island.mjs) — the M31/S3 re-pin (web v0.4.1.80 — the M28 polish round's first two build slices consumed: S1/M29's lane fold + head "+" + the exchange glyph + S2/M30's DELETE-button sweep [the .small exclusions + the base.css :not([data-hib-confirm="ok"]) belt + the devboard.css .db-modal-foot pin] + the activity-log de-chip; the island byte-delta = the changed carriers' families [base v15 + layout v68 + devboard v50 + board-bundle v6 + projects-bundle v6 + app v223 + board-page v40 + chip-render v15 + devboard v42 + the i18n trio v120/v173/v114] + every island page's re-bumped tags)
+  WEB_VERSION: "0.4.1.80"  # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
   # first time; the two pins have coincided since. M12 was the first move since
@@ -53,7 +53,7 @@ env:
   # The sync lanes keep their own SYNC_REF name + ritual so a future island
   # re-pin that outpaces the sync contract's verified generation stays a
   # DELIBERATE move, never a silent drift.
-  SYNC_REF: 7f6e8fe3
+  SYNC_REF: 49e8a366
 
 jobs:
   build:
