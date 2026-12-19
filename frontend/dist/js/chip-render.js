@@ -410,12 +410,17 @@
   // component for every kanban card type — the client twin of detail-helpers.ts's
   // server-side badge (a fresh server render is 'synced' by definition: the data
   // came from the server). Markup contract shared with the server twin — keep
-  // them byte-compatible. Icons: the SAME 24×24 stroke grammar as the page
-  // header's Sync button (base.css .icon — one stroke-weight system), all four
-  // the same size; the syncing glyph is the header Sync button's own arrows.
+  // them byte-compatible. Icons: the SAME 24×24 stroke grammar (base.css .icon —
+  // one stroke-weight system), all four the same size. M29/S1 (the owner's polish
+  // round, item 6's web half): the SYNCING glyph is the EXCHANGE shape (the
+  // up/down arrow pair — the honest push+pull metaphor), the desktop Sync CTA's
+  // own twin — it was the header Sync button's refresh arrows, which read as a
+  // refresh, not a sync (the M28 audit's find: the desktop toolbar's Sync +
+  // Refresh carried the BYTE-IDENTICAL glyph; the badge family stays distinct:
+  // pending cloud+↓, syncing exchange, synced cloud+✓, failed cloud+!).
   const SYNC_ICONS = {
     pending: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 13.5a4 4 0 0 0-.3-7.99A5.5 5.5 0 0 0 6.9 4.6 3.5 3.5 0 0 0 7 13.5Z"/><path d="M12 21v-5"/><path d="M9.5 18.5 12 16l2.5 2.5"/></svg>',
-    syncing: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10"/><path d="M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg>',
+    syncing: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v14"/><path d="M4.5 6.5 8 3l3.5 3.5"/><path d="M16 21V7"/><path d="M12.5 17.5 16 21l3.5-3.5"/></svg>',
     synced: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 18.5a4 4 0 0 0-.3-7.99A5.5 5.5 0 0 0 6.9 9.6 3.5 3.5 0 0 0 7 18.5Z"/><path d="m9.5 12.5 2 2 3.5-3.5"/></svg>',
     failed: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 18.5a4 4 0 0 0-.3-7.99A5.5 5.5 0 0 0 6.9 9.6 3.5 3.5 0 0 0 7 18.5Z"/><path d="M12 9.5v4.5"/><path d="M12 17.4v.3"/></svg>',
   }

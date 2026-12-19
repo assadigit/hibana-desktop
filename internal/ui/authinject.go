@@ -48,22 +48,28 @@ const htmlOpenTag = `<html lang="en">`
 // isRuntimeInjectionMatch() only fires for paths ending in "/" or
 // "/index.html". The island's own entry guard (board-page.js:29
 // `location.replace('/kanban')` when neither ?project= nor the /kanban entry
-// is present) boots the WebView at "/" for a flash and then NAVIGATES it to
-// /kanban — the document the user actually lands on. For /kanban the Wails
-// matcher never runs, so without this injection window.go is never defined on
-// the live page: the bridge bindings (login, theme, sync — and, before the
-// S17b island migration, the fetch seam's HibanaBridgeNotWired) die and the
-// login card fails with "The desktop bridge is not wired — restart the app."
-// (the v0.1.0 white board + the v0.1.1 dogfood report — ONE root cause, fixed
-// here; since S17b the island's hibanaFetch rides the router's HTTP path, and
-// the login/theme/sync bindings own this failure mode). main.go aliases
-// /kanban (+ /kanban.html, /board.html) to the root
-// document and serves them through KanbanIndexMiddleware, which adds these
-// tags; the true "/" keeps Wails' own injection (never duplicated — the
-// Contains guard below skips an already-injected document). The S235 sprint
-// page (/sprint.html — a SECOND island document, NOT a /"-suffix path) rides
-// the same rule through SprintMiddleware: without the tags every bridge call
-// on the sprint timeline dies the same v0.1.1 death.
+// is present) boots the WebView at a bare board document ("/", pre-M31/S3,
+// or /board.html + /index.html direct hits today) for a flash and then
+// NAVIGATES it to /kanban — the document the user actually lands on. THE
+// M31/S3 HOME FLIP moved the app's own boot to the dashboard: laneA.go's
+// dispatch rewrites "/" to /dashboard.html BEFORE the asset chain, so the
+// boot lands on the web's own home document (no flash, no navigate); the
+// board document's guard now guards only the alias boots. For /kanban the
+// Wails matcher never runs, so without this injection window.go is never
+// defined on the live page: the bridge bindings (login, theme, sync — and,
+// before the S17b island migration, the fetch seam's HibanaBridgeNotWired)
+// die and the login card fails with "The desktop bridge is not wired —
+// restart the app." (the v0.1.0 white board + the v0.1.1 dogfood report — ONE
+// root cause, fixed here; since S17b the island's hibanaFetch rides the
+// router's HTTP path, and the login/theme/sync bindings own this failure
+// mode). laneA.go aliases /kanban (+ /kanban.html, /board.html) to the
+// /index.html document and serves them through KanbanIndexMiddleware, which
+// adds these tags; the true "/" rides the DashboardMiddleware lane's own
+// injection (never duplicated — the Contains guard below skips an
+// already-injected document). The S235 sprint page (/sprint.html — a SECOND
+// island document, NOT a /"-suffix path) rides the same rule through
+// SprintMiddleware: without the tags every bridge call on the sprint timeline
+// dies the same v0.1.1 death.
 const wailsRuntimeScripts = `<script src="/wails/ipc.js"></script><script src="/wails/runtime.js"></script>`
 
 // InjectShellState rewrites the island's index.html bytes with the live
@@ -133,25 +139,29 @@ func InjectWailsRuntime(body []byte) []byte {
 	return out
 }
 
-// IndexMiddleware wraps the asset handler for the HTML root: every GET of /
-// (or /index.html) is served with the CURRENT auth state injected into the
-// <html> tag. Conditional-request headers (If-Modified-Since / If-None-Match
-// / Range) are stripped for the root document so the WebView can never
-// revalidate into a 304 whose cached copy would bypass the injection (the
-// gate state would go stale across a sign-in); the rewritten response is
-// explicitly no-store. The Wails runtime scripts are NOT injected here — the
-// asset server's own top-level recorder handles "/" documents.
+// IndexMiddleware wraps the asset handler for the HTML root document
+// (/index.html — the board document's own path; since the M31/S3 home flip
+// the "/" boot itself goes to the DashboardMiddleware lane instead): every
+// GET of the doc paths is served with the CURRENT auth state injected into
+// the <html> tag. Conditional-request headers (If-Modified-Since /
+// If-None-Match / Range) are stripped for the root document so the WebView
+// can never revalidate into a 304 whose cached copy would bypass the
+// injection (the gate state would go stale across a sign-in); the rewritten
+// response is explicitly no-store. The Wails runtime scripts are NOT
+// injected here — the asset server's own top-level recorder handles
+// "/"-suffix documents.
 func (a *API) IndexMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, false, "/", "/index.html")
 }
 
-// KanbanIndexMiddleware serves the root document for the /kanban entry
-// aliases (main.go rewrites /kanban, /kanban.html and /board.html to /): the
-// same live-auth injection as IndexMiddleware PLUS the Wails runtime scripts,
-// because the asset server's isRuntimeInjectionMatch() never fires for the
-// aliased paths (see wailsRuntimeScripts) — without them the page the WebView
-// actually boots on carries no window.go and every bridge call dies with
-// "bridge not wired".
+// KanbanIndexMiddleware serves the BOARD document for the /kanban entry
+// aliases (laneA.go's dispatch rewrites /kanban, /kanban.html and /board.html
+// to /index.html — the M31/S3 home flip: the rewrite used to point at the
+// root, but "/" is the dashboard lane's own now): the same live-auth injection
+// as IndexMiddleware PLUS the Wails runtime scripts, because the asset
+// server's isRuntimeInjectionMatch() never fires for the aliased paths (see
+// wailsRuntimeScripts) — without them the page the WebView actually boots on
+// carries no window.go and every bridge call dies with "bridge not wired".
 func (a *API) KanbanIndexMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/", "/index.html")
 }
@@ -258,12 +268,17 @@ func (a *API) CalendarMiddleware(next http.Handler) http.Handler {
 // over GET /api/dashboard + the #notebook widget arms + the resume seed,
 // all owned at Lane B since M9b-1) with the same live-auth +
 // Wails-runtime injections. The router's Lane A dispatch points the
-// web's own /dashboard.html route, the desktop's /dashboard alias, and
-// the web's own AUTHENTICATED SHELL route /app (the web's /app serves
+// web's own /dashboard.html route, the desktop's /dashboard alias, the
+// web's own AUTHENTICATED SHELL route /app (the web's /app serves
 // dashboard.html's bytes to a live session — app.ts:451 — the island doc
 // is the 1:1 answer; the board toolbar's v0.1.69 Dashboard anchor href
-// /app lands here now, not on the gateway) at this lane. The tour's
-// desktop variant (js/desktop-tour.js — decision 140) rides the doc.
+// /app lands here now, not on the gateway), AND — since the M31/S3 HOME
+// FLIP (the M28 polish round's item 1) — THE ROOT "/" ITSELF: laneA.go's
+// dispatch arm sends every "/" boot here, so the app's first page is the
+// dashboard exactly like the web's own home (the desktop's "/" was the
+// board — the owner's named friction; /kanban keeps the board at its
+// own path). The tour's desktop variant (js/desktop-tour.js — decision
+// 140) rides the doc — and now it fires at the app's own boot.
 func (a *API) DashboardMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/dashboard.html")
 }

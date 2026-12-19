@@ -447,9 +447,16 @@
           '<button type="button" class="ghost" data-hib-confirm="cancel">' + cancelLabel + '</button>' +
           '<button type="button" data-hib-confirm="ok">' + confirmLabel + '</button>' +
         '</div>'
+      // M30 (item 8, the owner's DELETE-button find — the shim's 1:1 twin of the
+      // web app.js:436-443 fix this re-pin consumes): the plain 'ghost danger'
+      // class set hit base.css's 1.75rem icon-square rule (28px) and clipped the
+      // DELETE/حذف label. .small joins the class set so the confirm OK keeps the
+      // auto-width padded shape; base.css's [data-hib-confirm="ok"] belt (the web's
+      // same-round :not() exclusion) covers the shim's twin too — the selector reads
+      // the data attribute, not the class list.
       if (o.danger) {
         var okBtn = card.querySelector('[data-hib-confirm="ok"]')
-        if (okBtn) { okBtn.className = 'ghost danger'; okBtn.style.background = ''; okBtn.style.color = '' }
+        if (okBtn) { okBtn.className = 'ghost small danger'; okBtn.style.background = ''; okBtn.style.color = '' }
       }
       overlay.appendChild(card)
       document.body.appendChild(overlay)

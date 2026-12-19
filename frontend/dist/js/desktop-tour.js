@@ -285,11 +285,14 @@
   }
 
   // Trigger on dashboard load (first time only). The island serves the page at
-  // /dashboard.html — one of the web gate's own arms.
+  // /dashboard.html — one of the web gate's own arms. THE M31/S3 HOME FLIP:
+  // the app's own boot is "/" now (laneA.go's dispatch points the root at the
+  // dashboard doc), so the path gate gains it — the first-run walk fires at
+  // the app's boot exactly like the web's own home fires it.
   document.addEventListener('DOMContentLoaded', () => {
     if (!shouldShowTour()) return
     const p = location.pathname
-    if (p !== '/app' && p !== '/dashboard.html' && p !== '/dashboard') return
+    if (p !== '/' && p !== '/app' && p !== '/dashboard.html' && p !== '/dashboard') return
     // The AUTHED gate (the M11 refinement): the tour is the AUTHED first-run
     // walk — an unauthed boot's subject is the login gate (the overlay would
     // paint over the card at +1200ms, the wrong first impression). The stamp

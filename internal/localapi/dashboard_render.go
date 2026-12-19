@@ -129,8 +129,11 @@ func dashBugBubble(id string, sig map[string]*dashSignals, lang string) string {
 
 // ---------------------------------------------------------------- activity
 
-// dashActivityItem is activityItemHtml (dashboard.ts:221-227): one recent
-// row — the title link + the status badge + the muted sub line.
+// dashActivityItem is activityItemHtml (dashboard.ts:244-249 @ 49e8a366):
+// one recent row — the M30 de-chip shape VERBATIM: the muted title link +
+// the note · time sub-line, NO stage chip (the stage information is not
+// lost — the projects section's boxes on the same dashboard carry every
+// stage; the web dropped STATUS_BADGE the same round this re-pin consumes).
 func dashActivityItem(p *dashProjectRow, lang string, now time.Time) string {
 	sub := ""
 	if p.LatestNote != "" {
@@ -140,7 +143,6 @@ func dashActivityItem(p *dashProjectRow, lang string, now time.Time) string {
 	return `<li class="activity-item">
         <span class="activity-main">
           <a href="/project.html?id=` + p.ID + `">` + esc(p.Title) + `</a>
-          ` + statusBadge(p.Status, lang) + `
         </span>
         <span class="muted small activity-sub">` + esc(sub) + ` · ` + sparkTimeAgoAt(p.UpdatedAt, now, lang) + `</span>
       </li>`

@@ -1551,7 +1551,7 @@
         // delegated so htmx re-renders of #project-body (status select etc.) keep working.
         // S256 (FE-13, audit remediation Phase 5): the byte-equal esc twin retires into
         // chip-render.js through the existing window.HibanaChips gating. project.html loads
-        // chip-render.js?v=14 BEFORE this file, so the chip branch always resolves on the
+        // chip-render.js?v=15 BEFORE this file, so the chip branch always resolves on the
         // real page; HibanaBoard (devboard.js, also loaded first) is the fallback root.
         // Output identical; one definition serves the whole island.
         const pdEsc = (s) => (window.HibanaChips ? window.HibanaChips.esc(s) : window.HibanaBoard.esc(s))
@@ -3314,7 +3314,7 @@
         const ensureBoardLib = (cb) => {
           if (window.HibanaBoard) return cb()
           const s = document.createElement('script')
-          s.src = '/js/devboard.js?v=41'
+          s.src = '/js/devboard.js?v=42'
           s.onload = () => cb()
           s.onerror = () => window.hibana?.toast(_t('sparks.saveFailed', "Couldn't load"), 'err')
           document.head.appendChild(s)

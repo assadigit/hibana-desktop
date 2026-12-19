@@ -1,3 +1,293 @@
+# Worklog M31 — THE DESKTOP HOME ROUND (S3 of the M28 POLISH ROUND: the re-pin consuming S1+S2 + items 1, 2, 11 + item 10's Go twin)
+
+Session M31 (2026-12-18) — the round's first DESKTOP build session (spec
+docs/specs/polish-round-m28.md §S3; the audit's file/line map). Four working
+commits + the records tail; ZERO web bytes; NO release (v0.1.102-desktop is
+S4's, through the merge law).
+
+## What was built
+
+- **THE RE-PIN FIRST (6036ba2, the M25b consumption shape, ATOMIC with the
+  Go twin per the D-170 lesson)**: PIN_REF 7f6e8fe3 -> 49e8a366 (web
+  v0.4.1.80 — S1's lane fold + head "+" + exchange glyph + S2's DELETE
+  sweep + the activity de-chip, ALL consumed) + the desktop.yml DT-1 twins
+  (WEB_REF/WEB_VERSION + SYNC_REF) moved together. The island byte-delta =
+  the changed carriers' families; 34 anchors re-pointed in the generator +
+  ONE missed carrier (project-page.js v89->v90) caught live by the sync's
+  own loud failure — the complete-sweep lesson. THE DESKTOP-OWNED TWIN of
+  S2's DELETE fix: the shim's confirm OK adopts the web app.js:436-443
+  bytes VERBATIM ('ghost small danger'; the web's
+  :not([data-hib-confirm="ok"]) belt covers the twin — the selector reads
+  the data attribute, not the class list). ITEM 10's Go twin in the SAME
+  commit: dashActivityItem drops the statusBadge chip (dashboard.ts:244-249
+  @ 49e8a366 VERBATIM). PROOF: TestM11DifferentialDashboardFragment ×2 +
+  THE BITE PROVEN (the twin stashed -> the battery FAILS on the badge
+  bytes; restored -> green); probe-chrome ×2 · the m11 embeds ×2 ·
+  probe-sprintdeadline ×2 (its tag pins re-pointed in the same commit) ·
+  probe-focus ×2 + ITS NEW CONSUMPTION LEG 2b (the fold + the head "+"
+  rendered + toggled + persisted — the consumption is a STANDING probe arm
+  now) · the one-off m31_consume harness 12 checks ×2 (the S1+S2 output
+  measured on the desktop: the fold, the head "+", the exchange glyph, the
+  85px DELETE-confirm shape).
+- **ITEM 1 — THE HOME FLIP (bceb3be)**: laneA.go's dispatch gains its FIRST
+  ARM — "/" rewrites to /dashboard.html + the DashboardMiddleware lane (the
+  Sprint/Sadhana recipe; the root was never pointed at it). /kanban KEEPS
+  the board (the kanban arm's rewrite stays "/" — the /index.html attempt
+  hit http.FileServer's 301-to-"./" index-redirect class, caught live by
+  the probe's /kanban arm + fixed at the root). The consumers re-checked:
+  the login/logout reloads land on the dashboard (same-URL); the tray +
+  quickaccess carry zero URL knowledge (grep-verified); the offline page's
+  links still point at /kanban; go-to's g k unchanged; main.go's head
+  comment re-pointed. THE TOUR'S GAP the flip exposed + closed:
+  desktop-tour's path gate gains "/" (the first-run walk now greets the
+  fresh account at the app's own boot). PROOF: probe-dashboard's two
+  home-flip arms + the login-at-root arm (25 checks ×2); probe-chrome ×2
+  (the g-keys arm = the /kanban-keeps-the-board proof).
+- **ITEM 2 — THE #dsh-back-board REMOVAL (12a2aed, D-173=A named-only)**:
+  THREE emitters closed in one commit (the sync-island amendment op + the
+  verifyDist markers + the Go pageH1 + the m11 battery's const — no prefix
+  strip now: the local fragment byte-equal to the web's + the h1 head).
+  The ~10-member back-board family KEEPS every other member
+  (probe-projects' prj-back-board green ×2 = the keep's proof; the sweep
+  stays the owner's later option). PROOF: the difftest ×2 + probe-dashboard
+  ×2 with the ABSENCE-shape asserts.
+- **ITEM 11 — THE GEAR'S DEFENSIVE WRAP (5523122)**: openSheet's paint
+  chain wrapped step-by-step so dlg.showModal() ALWAYS runs (the audit's
+  suspect closed unconditionally; the static reading honestly recorded:
+  every paint is already null-guarded — the wrap is the belt for the
+  real-build-only class). The probe's new arm 8b BITE-PROVEN: the
+  gear.setAttribute sabotage -> the sheet STILL opens; the dist temporarily
+  un-wrapped -> the arm FAILS exactly as designed (the wrap is the
+  difference, caught live). NOT VERIFIED honestly recorded: the real-PC
+  reproduce (the Windows build + the console read — this sandbox is Linux;
+  the harness round is this side's instrument).
+
+## The standing teeth (every commit)
+
+gofmt = the 34 legacy files EXACTLY · go vet linux + windows EXIT=0 ·
+go test -race ./... -count=1 EXIT=0 (16 packages, fresh at the head) · the
+island gate --check ×2 at the NEW pin (125 files @ 49e8a366) · node --check
+on every touched .mjs · the D-165 yaml parse-check · the staged-diff secrets
+scan zero hits before every push (the one-shot x-access-token PAT form, the
+dry-run proof held). CI: GREEN at 6036ba2 + bceb3be + 12a2aed (runs
+50396412849 · 50398159114 · 50399004069) + 961d3eb (run 50401255585). THE
+ONE CI FLAKE honestly recorded: the 5523122 head's sync-scenarios lane
+failed ONCE on TestM15DifferentialClientWrites's delete-vs-edit seam (the
+timestamp-resolution race class — got 0 conflicts; the same lane GREEN at
+the B/C heads over the identical test + SYNC_REF; the local reproduce:
+fail 1 / pass 1; nothing in the D commit touches the sync engine) — the
+re-run: attempt 2 ALL SIX JOBS GREEN. Recorded not silenced; the root cause
+is pre-existing (the arm's stamp-window race). Both workers re-probed at
+the close {ok, schema 78} (prod + dev, 2026-12-18T22:23Z).
+
+Next: M32/S4 — the desktop polish round + the release (items 5d/6d/9d + the
+v0.1.102-desktop release through the merge law + the records tail). The
+NEXT-SESSION-PROMPT is rewritten for it.
+
+Credentials used, not stored.
+
+# Worklog M28 — THE POLISH-ROUND RITUAL (the owner's 11 named frictions: the audit + the spec + the four-session slicing; zero product bytes)
+
+Session M28 (2026-12-18) — the owner's answer at the open: **A — a polish
+round from their own use**, with ELEVEN named frictions (all MEDIUM), and
+the order "create a plan and spec for them, then start them in next
+sessions. It can be multiple sessions." This session is the M25 ritual
+(AGENTS.md §3): the audit + the spec + the records tail. ZERO product
+bytes, ZERO Go bytes, ZERO pin movement (the island gate --check OK, 125
+files @ 7f6e8fe3; the pin-vs-main diff re-verified EMPTY at the open). The
+build rides FOUR sessions per the web-first law.
+
+## What was built
+
+- **THE AUDIT** (docs/audits/2026-12-18-polish-round-audit.md): every item
+  audited on BOTH surfaces with file/line evidence. The load-bearing finds:
+  (1) the WEB already boots to the dashboard ("/" → /app → dashboard.html;
+  src/app.ts:451) — item 1 is DESKTOP-ONLY (the desktop's "/" IS the board;
+  the fix is the SprintMiddleware/SadhanaMiddleware recipe as a new
+  DashboardMiddleware lane); (2) the "Kanban navbar on top of the dashboard"
+  is #dsh-back-board (dist/dashboard.html:162, the M11 amendment) — removal
+  deletes the sync-island.mjs block + re-points the probe asserts in the
+  same commit (the F-7 law); (3) the refresh/sync same-icon pair is
+  byte-verified (sync-island.mjs:1191 + :1497 — the identical glyph on BOTH
+  toolbar buttons; the web has NO same-icon pair); (4) the DELETE-button
+  root cause is byte-verified (base.css:519's 1.75rem square shape applies
+  to app.js:437's plain `ghost danger` confirm OK — the rule's own comment
+  already excludes text-wide buttons; the sweep list recorded); (5) the
+  sticky edit + palette ALREADY SHIP on every web sticky surface (canvas
+  double-click twin + the 7-pastel palette; whiteboard parity; quick-notes
+  CRUD) and the island byte-carries them — the desktop never probed the
+  edit/palette pair, and the owner's four named colors (which do NOT match
+  the seven) say they are seeing a surface that paints neither → a real
+  desktop-side breakage to reproduce, with the A/B/C surface question
+  carried to the owner; (6) the project-board column collapse EXISTS on
+  both surfaces (pd-col-collapse + detail_board.go:88-94) — the gap is the
+  STANDALONE board (no lane fold anywhere) → a NEW web feature; (7) the
+  recent-activity chips are STATUS_BADGE (dashboard.ts:239-247) with the
+  desktop Go twin at dashboard_render.go:130-145; (8) the gear
+  (#db-settings-button) is wired + probe-proven in the harness — the real
+  app's "does nothing" needs the live reproduce; openSheet's paint chain
+  has no try/catch before dlg.showModal() (the recorded suspect + the
+  defensive fix).
+- **THE SPEC** (docs/specs/polish-round-m28.md): the four-session slicing —
+  S1/M29 THE WEB BOARD ROUND (items 3-web, 4, 5-web-check, 6-web, 7) ·
+  S2/M30 THE WEB SHARED-CHROME ROUND (items 8, 10) · S3/M31 THE DESKTOP
+  HOME ROUND (the re-pin consuming S1+S2 + items 1, 2, 10-Go-twin, 11) ·
+  S4/M32 THE DESKTOP POLISH + RELEASE ROUND (items 5d, 6d, 9d + the
+  v0.1.102-desktop release through the merge law + the records tail). The
+  forks recorded as D-173 (the home flip + the back-board family
+  named-only scope), D-174 (the sheet-stays-open fork), D-175 (the sticky
+  surface + the palette curation), D-176 (item 5's web-vs-desktop home) —
+  each answered in its session per the AGENTS.md §1 format.
+- **THE RECORDS TAIL**: RECON §63 + the PROGRESS M28 header + row + this
+  worklog + the M29 NEXT-SESSION-PROMPT (the S1 build session's prompt,
+  carrying the audit + spec by name + the standing teeth + the owner's
+  open questions).
+
+## What was NOT done (the ritual session's own law)
+
+No product bytes were changed: no Go files, no dist bytes, no workflow
+bytes, no pin movement. The four build sessions (M29-M32) owe the actual
+fixes; each opens by reading AGENTS.md + this spec + the audit.
+
+## Verification
+
+- The fresh-sandbox ritual at the open: both repos re-cloned token-less ·
+  Go 1.27.5 at $HOME/.local/go · the pin-vs-main diff verified EMPTY ·
+  the desktop full-port head confirmed 5026bfd with CI green (run at the
+  head, attempt 1, all lanes) · /releases/latest answers v0.1.101-desktop ·
+  both workers probed {ok:true, db:"up", schema 78} (prod + dev,
+  2026-12-17T13:18Z).
+- The standing teeth at the ritual's own commit (docs-only, the M26
+  precedent): gofmt -l = the 34 legacy files EXACTLY (no new entries) ·
+  go vet linux EXIT=0 · GOOS=windows go vet EXIT=0 · the island gate
+  --check OK (125 files @ 7f6e8fe3, the pin UNMOVED) · the staged-diff
+  secrets scan zero hits before the push.
+
+## The M28 close (the same session's tail — the owner's post-ritual order)
+
+- The owner's order at the close: "give me prompt for next session to fix
+  implement and deploy and release them. make sure you address all of
+  them." → the M29 NEXT-SESSION-PROMPT reworked from the S1-only scope to
+  THE FULL-ARC BUILD OPENER: all eleven items with their slice homes, the
+  S1→S4 order per the web-first law, the web deploys (the CD lane + the
+  recorded wrangler fallback) + the web releases per the web repo's own
+  law, the desktop release v0.1.102-desktop through the merge law at S4,
+  the continuation protocol (M30 → S2 · M31 → S3 · M32 → S4).
+- **D-175 ANSWERED** by the owner's own "address all of them": every
+  sticky surface in scope (canvas + whiteboard + quick-notes — the edit
+  twin + the palette working on each, on both surfaces); the palette KEEPS
+  the seven pastels (the four named are present). The spec's S4 arm +
+  DECISIONS row amended. D-173/D-174/D-176 keep their recorded defaults —
+  the build never blocks on the owner.
+- CI at the ritual's pushed head 453746f verified GREEN at this close (the
+  desktop run 424, attempt 1 — the ritual-only law's bar). The close
+  itself: docs-only (the prompt + the spec amendment + the RECON §63
+  paragraph + this block), the secrets scan zero hits.
+
+# Worklog M27 — THE M26 ORDER'S BUILD SESSION (the search arm offline + the degraded-notes close-out + the pre-auth close; v0.1.101-desktop rides the merge law)
+
+Session M27 (2026-12-17) — the owner's two-part order executed: the two forks
+answered at the open (D-171 = road A, keep the by-design pre-auth record;
+D-172 = keep the dashboard section-prefs degrade), then the (a) build per the
+spec's own slicing and the (b) records-only close, closed with the
+v0.1.101-desktop release through the merge law.
+
+## What was built
+
+- **THE TWO OWNER ANSWERS at the open** (the AGENTS.md §1 format, the
+  recommended roads taken): (b) pre-auth road A — keep (D-171; the ten
+  ONLINE auth rows are the server's own security rituals, an embed buys only
+  an offline shell at the cost of re-walking the 143-class hosts M25d just
+  settled); (a) prefs fork A — keep the recorded degrade (D-172; the
+  arrangement is personal + made once, the web-first marker extension is a
+  real web round for a cosmetic delta). Both decision rows recorded in
+  RECON §62 with their options + reasons + revisit triggers.
+- **SLICE 1 — THE MIRROR v15 FTS FAMILY** (`ea38455`): the five missing
+  search virtual tables by the M5/v8 recipe VERBATIM (the server's
+  0040/0051 DDL + the ai/ad/au trigger trios + the migration-final
+  'rebuild'); the store's ladder reads 15; the v14→v15 upgrade test
+  (TestUpgradeV14SnapshotBackfillsSearchFts) pins the backfill + the
+  trigger-current law (ai/au/ad on post-upgrade writes).
+- **SLICE 2 — THE LOCALAPI ARM + THE BATTERY** (`44b2d43`, the F-7 atomic
+  commit): internal/localapi/search.go — GET /api/search's seven groups
+  with the server's own SQL verbatim (the phrase MATCH grammar, the snippet
+  windows, the vault LIKE + ESCAPE + snippetOf with the UTF-16 index
+  arithmetic, the orderings, the LIMIT 20s, the rule-1 joins, the
+  searchSchema twin, the ETag law, NO me-cache — pure-data JSON); the two
+  declines (the htmx shape per the S15 law — command-palette.js is the ONLY
+  consumer, grep-verified at the pin; the cold mirror per the G8
+  passthrough — the palette's own best-effort catch owns the cold surface,
+  zero client changes); the registry line + the registry's own test arms;
+  TestM26DifferentialSearch ×2 green vs the real localnode at SYNC_REF (the
+  empty world's byte-equal envelope, the phrase hit + the fuzzy negatives,
+  the per-group hit + miss, the snippet windows + the vault folder join,
+  the substrate arm, the escaped wildcards, the ordering, the rule-1
+  isolation — seven foreign rows through every join, the 400 arms, the
+  htmx decline) + the sync-scenarios lane line + the budget note (the D-165
+  parse-check caught the first name-line draft's ': ' — the law working).
+- **SLICE 3 — THE PROBE'S OFFLINE PALETTE PAIR** (`b19ed45`):
+  probe-notificationspage ×2 ALL GREEN 20 checks — the palette's search
+  answers BOTH WORLDS the same 8 hits (the offline pair inside section 7's
+  kill, through Lane B over the warm mirror's FTS family); the online
+  pair's assert re-pointed to "both worlds, the same bytes".
+- **SLICE 4 — THE PARITY FLIPS + THE AMENDMENTS + THE SEED + THE COMMENTS**
+  (`4c1cc86`): row 505 flips ONLINE→OFFLINE; the counts line moves
+  OFFLINE 172→173 · ONLINE 45→44 (re-tallied by script — the tally verified
+  against the recorded state before and after); rows 5/7/423's cells
+  amended to the M16 truth (the four-way truth split executed, the cells
+  that lagged decision 145's flip corrected with their date + law); the
+  four dashboard-family file-head comments re-written byte-exact
+  (solvedThisWeek = the M16 flip; the P-signal zeros = the §38.1
+  web-parity shape); the parity-gen seed line moved; the M27 note.
+- **THE LANE-AMENDMENT COMMIT — THE INTERMEDIATE-HEAD CI CATCH**
+  (`f8bc340`): the desktop runs at the four intermediate heads failed the
+  probe + sync-scenarios lanes on the flip's TWO lane pins (probe-chrome's
+  offline palette pin — the pre-flip honest-empty assert — and the S14
+  scenario-13's hardcoded ladder count 14). Both re-pointed with the flip's
+  truth; the full lane lists re-run locally ALL GREEN before the push; the
+  c0eddf82/D-170 lesson re-applied and honestly recorded (the pins should
+  have ridden the flip's own commit).
+- **THE (b) RECORDS-ONLY CLOSE** (`602c1a4`): PARITY's rows 1-4 + the
+  fifteen endpoint rows gain the D-171 re-verification note (the card's
+  §6.4 native law, the stamping machinery's coverage, the ten ONLINE rows'
+  server-side nature); the counts do not move.
+- **THE RELEASE v0.1.101-desktop through the merge law**: CI green ×2 at
+  the pushed heads (f8bc340 + 602c1a4, all five lanes, one S21-airplane
+  flake at the docs head re-run green — the 401 session race, recorded not
+  silenced) → the --no-ff merge `afd05e9` (BOTH versions: island @
+  7f6e8fe3 / web v0.4.1.78) → the autorelease fired clean (the bump
+  `78866a0` + the annotated tag v0.1.101-desktop) → the tag lane ALL SIX
+  green (run 50022234196 — the logs carrying PASS: TestM26DifferentialSearch
+  + the 20-check probe + the re-pointed M9 pin, 0 SKIP) → the release
+  published 2026-12-17T09:43:12Z with every asset digest re-checked MATCH
+  (the installer 12,215,392 B + the portable zip 10,618,152 B +
+  checksums.txt 267 B + the hibana.exe inside the zip) →
+  /releases/latest answers v0.1.101-desktop → both workers re-probed
+  {ok, schema 78}.
+- **THE RECORDS TAIL**: RECON §62 (the round's facts + the D-171/D-172
+  decision rows + the intermediate-head catch + the release record) + this
+  worklog + the PROGRESS M27 header + row + the M28 NEXT-SESSION-PROMPT.
+
+## Verification
+
+- The standing teeth at every commit: gofmt = the 34 legacy files exactly ·
+  go vet linux + windows EXIT=0 · go test -race ./... EXIT=0 (16 packages,
+  0 '--- SKIP:' lines) · the island gate --check OK ×2 (125 files @
+  7f6e8fe3 — the pin UNMOVED, zero web changes this round) · the staged-diff
+  secrets scan zero hits.
+- The ×2 consecutive law: TestM26DifferentialSearch (1.63s/1.91s, 0 SKIP) ·
+  probe-notificationspage (14.88s/15.02s — 20 checks) · probe-chrome
+  (18.92s/18.78s — 28 checks) · the store tests ×2 · TestS14SyncScenarios
+  after the ladder fix.
+- The full sync-scenarios lane's both go-test lists re-run locally ALL
+  GREEN before the amendment push (the sync scenarios 10/10 + the 24
+  localapi batteries).
+- CI: green ×2 at f8bc340 and 602c1a4 (all five lanes); the four
+  intermediate-head failures + the one flake honestly recorded in RECON §62.
+- The release: every asset downloaded + digested locally against
+  checksums.txt's own lines + /releases/latest verified + both workers
+  probed live.
+
 # Worklog M26 — THE TWO-SUBJECT RITUAL (the dashboard/projects interaction layer + the pre-auth class)
 
 Session M26 (2026-12-17) — the owner's two-part order, the RITUAL ONLY (their standing law:

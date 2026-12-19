@@ -8,6 +8,13 @@
 // SYNC_REF, the real mirror/engine/bridge/registry/router, the /wails blobs +
 // event relay, the control route's /kill + /revive arms):
 //
+//   0. THE M31/S3 HOME FLIP (the M28 polish round's item 1): "/" boots the
+//      DASHBOARD — the web app's own home (the desktop's "/" WAS the board
+//      doc — the owner's named friction); /kanban keeps the board document
+//      at its own path. The arms: the "/" boot serves the dashboard doc's
+//      markers (never the board's #db-board); /kanban still serves the board
+//      doc; the login round-trip happens AT "/" (the post-login reload
+//      lands on the dashboard).
 //   1. THE PAGE IS SERVED: /dashboard.html returns the island's document
 //      (Lane A — the M11 embed) — the doc-lane markers + the login gate +
 //      the KEPT htmx (the page's OWN transport — the S24 sparks shape) + the
@@ -150,6 +157,32 @@ const main = async () => {
     return false
   }
 
+  // ---------------------------------- 0. THE M31/S3 HOME FLIP (item 1)
+  const rootResp = await page.goto(BASE + '/', { waitUntil: 'load' })
+  await page.waitForSelector('#login-gate', { state: 'visible', timeout: 8000 })
+  const rootShape = await page.evaluate(() => ({
+    path: location.pathname,
+    gate: !!document.getElementById('login-gate'),
+    mainGet: !!document.querySelector('main[hx-get="/api/dashboard"]'),
+    tourVariant: !!document.querySelector('script[src^="/js/desktop-tour.js"]'),
+    boardDoc: !!document.getElementById('db-board'),
+    boardPageTag: !!document.querySelector('script[src^="/js/board-page.js"]'),
+  }))
+  check("THE HOME FLIP: '/' boots the DASHBOARD (status 200 + the dashboard doc markers + the login gate; NEVER the board doc)",
+    rootResp && rootResp.status() === 200 && rootShape.gate && rootShape.mainGet && rootShape.tourVariant && !rootShape.boardDoc && !rootShape.boardPageTag,
+    JSON.stringify(rootShape))
+  const kanbanResp = await page.goto(BASE + '/kanban', { waitUntil: 'load' })
+  const kanbanShape = await page.evaluate(() => ({
+    path: location.pathname,
+    board: !!document.getElementById('db-board'),
+    boardPageTag: !!document.querySelector('script[src^="/js/board-page.js"]'),
+    mainGet: !!document.querySelector('main[hx-get="/api/dashboard"]'),
+  }))
+  check("THE HOME FLIP: /kanban KEEPS the board document (status 200 + #db-board + board-page.js; never the dashboard doc)",
+    kanbanResp && kanbanResp.status() === 200 && kanbanShape.board && kanbanShape.boardPageTag && !kanbanShape.mainGet,
+    JSON.stringify(kanbanShape))
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+
   // ---------------------------------------------- 1. the unauthed boot + doc shape
   const firstResp = await page.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
   console.log('  [diag] /dashboard.html first load: status=' + (firstResp ? firstResp.status() : 'none') + ' url=' + page.url())
@@ -157,7 +190,7 @@ const main = async () => {
   check('the unauth /dashboard.html boot paints the island\'s login card', true)
   const docShape = await page.evaluate(() => ({
     gate: !!document.getElementById('login-gate'),
-    backLink: !!document.getElementById('dsh-back-board'),
+    noBackBoard: !document.getElementById('dsh-back-board'),
     htmx: !!document.querySelector('script[src="/vendor/htmx.min.js"]'),
     resume: !!document.querySelector('script[src^="/js/resume.js"]'),
     autopolish: !!document.querySelector('script[src^="/js/ai-autopolish.js"]'),
@@ -176,19 +209,30 @@ const main = async () => {
     noInstall: !document.querySelector('script[src^="/js/install-prompt.js"]'),
     noWebTour: !document.querySelector('script[src^="/js/tour.js"]'),
   }))
-  check('the served document is the island\'s dashboard page (Lane A — the gate + the back link + the KEPT htmx + the page\'s own family + the tour variant + the FAB + the rail; the web shell stripped)',
-    docShape.gate && docShape.backLink && docShape.htmx && docShape.resume && docShape.autopolish && docShape.wand && docShape.emoji && docShape.tourVariant && docShape.fab && docShape.rail && docShape.mainGet &&
+  check("the served document is the island's dashboard page (Lane A — the gate + the M31/S3 back-link-free head + the KEPT htmx + the page's own family + the tour variant + the FAB + the rail; the web shell stripped)",
+    docShape.gate && docShape.noBackBoard && docShape.htmx && docShape.resume && docShape.autopolish && docShape.wand && docShape.emoji && docShape.tourVariant && docShape.fab && docShape.rail && docShape.mainGet &&
     docShape.noIdiomorph && docShape.noAlpine && docShape.noBoot && docShape.noHibInit && docShape.noMobileNav && docShape.noInstall && docShape.noWebTour,
     JSON.stringify(docShape))
 
   // ---------------------------------------------- 2. the login round-trip
+  // THE M31/S3 HOME FLIP's own arm: the login happens AT "/" — the gate's
+  // own post-login location.reload() is same-URL, so the authed boot lands
+  // ON the dashboard (the root), exactly the after-login done-criterion.
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  await page.waitForSelector('#login-gate', { state: 'visible', timeout: 8000 })
   await page.fill('#login-gate-login', USER)
   await page.fill('#login-gate-password', PASSWORD)
   await page.click('#login-gate-submit')
-  await settle(1500) // the login round-trip + the gate's reload
-  await page.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
+  await settle(1500) // the login round-trip + the gate's reload (same URL)
+  await page.goto(BASE + '/', { waitUntil: 'load' })
   await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })
-  check('the real login round-trip boots the dashboard page (the gate never shows)', true)
+  const rootAuthed = await page.evaluate(() => ({
+    path: location.pathname,
+    boardDoc: !!document.getElementById('db-board'),
+    mainGet: !!document.querySelector('main[hx-get="/api/dashboard"]'),
+  }))
+  check('the real login round-trip AT the ROOT boots the dashboard (the gate never shows; the post-login reload lands on the dashboard doc, never the board)',
+    !rootAuthed.boardDoc && rootAuthed.mainGet, JSON.stringify(rootAuthed))
 
   // ---------------------------------------------- 3. THE FRAGMENT RENDERS ONLINE
   const frag = await until(async () => {
@@ -206,6 +250,85 @@ const main = async () => {
   check('THE FRAGMENT RENDERS ONLINE through the page\'s OWN htmx (the main\'s hx-get — the h1 + the stats + the project\'s + the to-do\'s + the #notebook\'s seeded words; Lane B, M9b-1\'s arm)',
     !!frag, frag ? JSON.stringify({ h1: frag.h1, stats: frag.stats }) : 'never settled')
   await page.screenshot({ path: path.join(OUT, '01-dashboard-online-en.png') })
+
+  // ---------------------------------------------- 3b. ITEM 9d (M32): the quick-notes' own designed affordances
+  // The audit's item-9 map's THIRD surface — the dashboard quick-notes — with
+  // the honest decode this round's reproduce landed: the owner's four named
+  // colors (yellow/green/pink/blue) are the quick-notes' OWN color family
+  // (quicknotes-helpers.ts NOTE_COLORS, stored by name — #FFF59D/#BBF7D0/
+  // #FBCFE8/#BFDBFE), so the friction reads against THIS family: the compact
+  // card (S179's design — no inline editor; the read path is the reader
+  // modal; the recolor dots are the full-card family no page mounts since
+  // the whiteboard became the fabric sheet). The arms pin the desktop
+  // chain's truth: the card paints its four-family color + a LONG note's
+  // click opens the reader modal (the designed read surface with the Edit
+  // affordance). The inline editor + the recolor dots on the dashboard card
+  // are the WEB's own design state — zero web bytes this session; the fork
+  // rides the records tail.
+  const qnCard = await evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    const card = nb ? nb.querySelector('.note-card[data-note-color="pink"]') : null
+    if (!card) return null
+    const render = card.querySelector('.note-render')
+    return {
+      kind: card.getAttribute('data-kind'),
+      color: card.getAttribute('data-note-color'),
+      noteVar: (card.getAttribute('style') || '').includes('--note-color:#FBCFE8'),
+      hasReaderHop: !!(render && render.hasAttribute('data-note-open')),
+      text: render ? render.textContent.trim().slice(0, 30) : null,
+    }
+  }))
+  check('ITEM 9d — THE QUICK-NOTE card paints its four-family color (the seeded pink #FBCFE8 — the quick-notes\' own yellow/green/pink/blue family the owner named)',
+    !!qnCard && qnCard.color === 'pink' && qnCard.noteVar && qnCard.hasReaderHop, JSON.stringify(qnCard || {}))
+  // The reader-modal hop needs a CLAMPED (long) note — a short note's click
+  // is the web's own enterNoteEdit hop (dead on the compact card by design).
+  // Compose a long note ONLINE, wait for the widget's re-render, click its
+  // clamped render, and the reader modal opens.
+  const LONG_TX = 'LN M11 probe long sticky note for the reader-modal hop — this note is deliberately long so the compact card clamps it to its three lines and the click opens the full-note reader modal instead of the short-note edit hop.'
+  await page.fill('#note-compose-box', LONG_TX)
+  await page.click('#notebook form[data-note-compose] button[type="submit"]')
+  const longThere = await until(async () => evalRetry(() => page.evaluate((tx) => {
+    const nb = document.getElementById('notebook')
+    const cards = nb ? nb.querySelectorAll('.note-card[data-kind="note"]') : []
+    for (const c of cards) {
+      const r = c.querySelector('.note-render')
+      if (r && r.textContent.includes(tx.slice(0, 24))) return true
+    }
+    return false
+  }, LONG_TX)), 15000)
+  const longCard = await evalRetry(() => page.evaluate((tx) => {
+    const nb = document.getElementById('notebook')
+    const cards = nb ? nb.querySelectorAll('.note-card[data-kind="note"]') : []
+    for (const c of cards) {
+      const r = c.querySelector('.note-render')
+      if (r && r.textContent.includes(tx.slice(0, 24))) {
+        return { clamped: r.scrollHeight > r.clientHeight + 2 }
+      }
+    }
+    return null
+  }, LONG_TX))
+  check('ITEM 9d — the long note\'s card renders CLAMPED (the compact card\'s own three-line law — the reader-modal hop\'s gate)',
+    !!longThere && !!longCard && longCard.clamped, JSON.stringify(longCard || {}))
+  await page.click('#notebook .note-card:has-text("reader-modal hop") .note-render[data-note-open]')
+  const readerOpen = await until(async () => evalRetry(() => page.evaluate(() => {
+    const dlg = document.getElementById('note-reader')
+    return !!(dlg && dlg.open)
+  })), 8000)
+  const reader = await evalRetry(() => page.evaluate((tx) => {
+    const dlg = document.getElementById('note-reader')
+    if (!dlg) return null
+    const body = (dlg.querySelector('.note-reader-body') || { textContent: '' }).textContent
+    const editBtn = dlg.querySelector('[data-note-reader-edit]')
+    return {
+      open: !!dlg.open,
+      carries: body.includes(tx.slice(0, 24)),
+      editBtn: editBtn ? !editBtn.hidden : false,
+    }
+  }, LONG_TX))
+  check('ITEM 9d — THE READER-MODAL hop opens on the clamped card (the quick-notes\' designed read surface, the Edit affordance present — the inline editor itself is the web\'s own S179 design state, carried as the round\'s fork)',
+    !!readerOpen && !!reader && reader.open && reader.carries && reader.editBtn, JSON.stringify(reader || {}))
+  await page.keyboard.press('Escape')
+  await settle(400)
 
   // ---------------------------------------------- 4. THE RESUME STRIP (M7's owned read)
   const strip = await until(async () => {
@@ -257,9 +380,9 @@ const main = async () => {
     const ok = await evalRetry(() => page.evaluate(() => ({
       h1: (document.querySelector('main h1') || { textContent: '' }).textContent.trim(),
       project: document.body.textContent.includes('LN M11 probe alpha'),
-      backLink: !!document.getElementById('dsh-back-board'),
+      noBackBoard: !document.getElementById('dsh-back-board'),
     })))
-    return ok.h1 && ok.project && ok.backLink ? ok : null
+    return ok.h1 && ok.project && ok.noBackBoard ? ok : null
   }, 20000)
   check('the web\'s own AUTHENTICATED SHELL route /app serves the island\'s dashboard doc (the M11 lane\'s third route — the board toolbar\'s Dashboard anchor lands here, not the gateway)',
     !!appLane, appLane ? JSON.stringify({ h1: appLane.h1 }) : 'never settled')

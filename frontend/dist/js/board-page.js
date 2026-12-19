@@ -536,6 +536,45 @@
           in_progress: ['Nothing in progress', 'Move tasks here when you start working.'],
           done: ['No completed tasks', 'Completed tasks will appear here.'],
         }
+        // M29/S1 item 4 (the owner's polish round): the LANE FOLD — the standalone
+        // board grows the project board's fold law (project-page.js's S175/S176
+        // grammar). Every lane head leads with a [data-db-col-fold] chevron; folding
+        // hides the cards + the bottom add row and shrinks the lane to a narrow
+        // vertical rail, so the open lanes grow into the freed width (the owner's
+        // ask: folding Ideas "to have more space"). PERSISTENCE mirrors the
+        // 'hibana-pd-cols-collapsed' pattern VERBATIM — a JSON array of lane keys in
+        // a board-scoped localStorage store ('hibana-db-cols-collapsed' — the db-
+        // prefix keeps the standalone board's folds independent of the project
+        // board's own store; the fold is a property of THIS board's UI, not per
+        // project), try/catch-guarded for private-mode. Re-applied at render()'s
+        // + renderColumn()'s tails (innerHTML rebuilds the lanes — the same law
+        // the focus dim's tail follows); a card DROPPED onto a folded lane unfolds
+        // it (the S175 law — the fold is a layout preference, never a wall between
+        // the pointer and the card that just landed).
+        const I_FOLD = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+        const DB_FOLD_KEY = 'hibana-db-cols-collapsed'
+        function dbFoldGet() { try { const v = JSON.parse(localStorage.getItem(DB_FOLD_KEY) || '[]'); return Array.isArray(v) ? v : [] } catch { return [] } }
+        function dbFoldSet(arr) { try { localStorage.setItem(DB_FOLD_KEY, JSON.stringify(arr)) } catch { /* storage blocked — session-only folding */ } }
+        const dbApplyFold = () => {
+          const folded = dbFoldGet()
+          const colsEl = root.querySelector('.db-cols')
+          root.querySelectorAll('.db-cols > .pd-col[data-status]').forEach((col) => {
+            const on = folded.includes(col.dataset.status)
+            if (on) col.setAttribute('data-collapsed', '')
+            else col.removeAttribute('data-collapsed')
+            const btn = col.querySelector('[data-db-col-fold]')
+            if (btn) btn.setAttribute('aria-expanded', on ? 'false' : 'true')
+          })
+          // any-folded switches the row to the flex track (devboard.css) — a grid's
+          // equal tracks cannot shrink per-lane, while flex hands the freed width
+          // to the open lanes (the project board's own geometry). Nothing folded →
+          // the attribute is absent and the grid path stays byte-identical.
+          if (colsEl) {
+            if (folded.length) colsEl.setAttribute('data-any-folded', '')
+            else colsEl.removeAttribute('data-any-folded')
+          }
+        }
+
         // S254 (FE-1b): ONE lane's <section> — render()'s STATUSES.map callback,
         // extracted VERBATIM (byte-identical markup). render() maps it over the five
         // lanes; renderColumn() below re-runs it for a single lane after a task
@@ -567,7 +606,14 @@
               ? '<button type="button" class="ghost small db-col-menu-btn db-focus-btn' + (focus.focusedStatus === st ? ' is-active' : '') + '" data-db-focus="' + st + '" aria-pressed="' + (focus.focusedStatus === st ? 'true' : 'false') + '" aria-label="' + B().esc(_t('db.focus.toggle', 'Focus this column')) + '" title="' + B().esc(focus.focusedStatus === st ? _t('db.focus.exit', 'Exit focus (Esc)') : _t('db.focus.toggle', 'Focus this column')) + '">' + I_TARGET + '</button>' +
                 '<button type="button" class="ghost small db-col-menu-btn db-focus-enlarge" data-db-focus-sheet="' + st + '" aria-label="' + B().esc(_t('db.focus.enlarge', 'Enlarge this column')) + '" title="' + B().esc(_t('db.focus.enlarge', 'Enlarge this column')) + '">' + I_EXPAND + '</button>'
               : ''
-            const colActionsHtml = '<span class="db-col-menu-wrap">' + focusHeadHtml +
+            const colActionsHtml = '<span class="db-col-menu-wrap">' +
+              // M29/S1 item 7: the head "+" — the SAME data-add contract the bottom
+              // .pd-task-add uses (the delegated openEditor branch below — zero new
+              // seams), rendered with focus mode on AND off. A ghost icon button in
+              // the wrap's own metrics (db-col-menu-btn), the fast-create affordance
+              // the owner named: "a + icon on top of each kanban column".
+              '<button type="button" class="ghost small db-col-menu-btn db-col-add" data-add="' + st + '" aria-label="' + B().esc(_t('db.addTaskHead', 'Add a task to this column')) + '" title="' + B().esc(_t('db.addTaskHead', 'Add a task to this column')) + '">' + I_PLUS + '</button>' +
+              focusHeadHtml +
               '<button type="button" class="ghost small db-col-menu-btn" data-db-col-menu aria-haspopup="true" aria-expanded="false" aria-label="' + B().esc(colMenuLabel) + '" title="' + B().esc(colMenuLabel) + '">' + I_ELLIPSIS + '</button>' +
               '<div class="db-col-menu" role="menu" aria-label="' + B().esc(colMenuLabel) + '" hidden>' + menuItems.join('') + '</div>' +
             '</span>'
@@ -585,13 +631,19 @@
                 '</div>'
               : ''
             return '<section class="pd-col" data-status="' + st + '">' +
-              '<header class="pd-col-head"><span class="pd-col-title">' + B().esc(B().statusLabel(st)) + '</span>' +
+              '<header class="pd-col-head">' +
+              // M29/S1 item 4: the fold chevron LEADS the head (the project board's
+              // S175 grammar) — ▼ marks the open lane, the 180° flip (▲) the folded
+              // one; aria-expanded rides the fold state, aria-controls names the
+              // lane's card list below.
+              '<button type="button" class="db-col-fold" data-db-col-fold="' + st + '" aria-expanded="true" aria-controls="db-tasks-' + st + '" aria-label="' + B().esc(_t('db.foldLane', 'Collapse / expand this lane')) + '" title="' + B().esc(_t('db.foldLane', 'Collapse / expand this lane')) + '">' + I_FOLD + '</button>' +
+              '<span class="pd-col-title">' + B().esc(B().statusLabel(st)) + '</span>' +
               '<span class="detail-tab-count">' + B().faDig(items.length) + '</span>' +
               colActionsHtml +
               '</header>' +
               // The pd column body: same container class + attr the server renders
               // (drag-over now rides the COLUMN via .pd-col.drag-over, the pd recipe).
-              '<div class="pd-tasks" data-pd-tasks="' + st + '">' +
+              '<div class="pd-tasks" id="db-tasks-' + st + '" data-pd-tasks="' + st + '">' +
                 items.map((task) => {
                   const cat = task.category_id ? B().findCategory(task.category_id) : null
                   const sprint = task.sprint_id ? B().findSprint(task.sprint_id) : null
@@ -849,6 +901,9 @@
           // refreshes its mirror (every mutation funnels through render()).
           applyFocus()
           refreshSheet()
+          // M29/S1 item 4: the fold tail — the persisted lane folds re-apply after
+          // every full rebuild (the fold survives re-renders, the focus tail's law).
+          dbApplyFold()
         }
 
         // S255 (BE-3): the reload rides the LEAN payload — the board renders nothing
@@ -894,6 +949,7 @@
           injectDbCardMenus()
           refreshSheet() // an open enlarge sheet mirrors its lane
           applyFocus() // the dim classes ride the column elements
+          dbApplyFold() // the persisted lane folds ride the repainted column (M29/S1)
           syncFilterMeta()
         }
         // repaint the lanes a task mutation touched (status move → old + new lanes)
@@ -1369,6 +1425,22 @@
             openSheet(enlargeBtn.getAttribute('data-db-focus-sheet'))
             return
           }
+          // M29/S1 item 4: the lane fold chevron — toggles THIS lane's fold +
+          // persists it (the hibana-db-cols-collapsed store, the pd pattern). The
+          // markup's own button; the delegated handler keeps zero per-lane listeners.
+          const foldBtn = e.target.closest('[data-db-col-fold]')
+          if (foldBtn) {
+            e.preventDefault()
+            const col = foldBtn.closest('.pd-col')
+            if (!col || !col.dataset.status) return
+            const folded = dbFoldGet()
+            const idx = folded.indexOf(col.dataset.status)
+            if (idx === -1) folded.push(col.dataset.status)
+            else folded.splice(idx, 1)
+            dbFoldSet(folded)
+            dbApplyFold()
+            return
+          }
           const add = e.target.closest('[data-add]')
           if (add) {
             B().openEditor(null, { defaults: { status: add.dataset.add }, onSaved: reload })
@@ -1782,6 +1854,14 @@
           // right status read). Falls back to the card's own column only when no column
           // can be resolved at all (a drop outside the board).
           const col = colAt(e) || drag.closest('.pd-col')
+          // M29/S1 item 4: a card DROPPED onto a folded lane unfolds it (the S175
+          // law) — the status change below still lands; the unfold only reveals it.
+          if (col && col.hasAttribute('data-collapsed')) {
+            const foldKey = col.dataset.status
+            const folded = dbFoldGet()
+            const fi = folded.indexOf(foldKey)
+            if (foldKey && fi >= 0) { folded.splice(fi, 1); dbFoldSet(folded); dbApplyFold() }
+          }
           const list = (col && col.querySelector('.pd-tasks')) || drag.closest('[data-pd-tasks]')
           const newStatus = list ? list.dataset.pdTasks : null
           const task = B().findTask(id)
@@ -1930,9 +2010,9 @@
           const injectAll = () => {
             if (injected || window.HibanaBoard) return
             injected = true
-            inject('/js/devboard.js?v=41') // keep in sync with the <head> tag + sw SHELL
+            inject('/js/devboard.js?v=42') // keep in sync with the <head> tag + sw SHELL
             if (!window.HibanaFocusCore) inject('/js/focus-core.js?v=2') // S237/S238: the focus + view decision core — keep in sync with the <head> tag
-            if (!window.HibanaChips) inject('/js/chip-render.js?v=14') // S36: was ?v=1 while the HTML tags say v=2 — two cache entries for one file (the cache-bust gate caught it under the sandbox's mode-bit noise). Aligned; local-dev + SW caches now share ONE url per version. S86: v8 — kept in sync with the <head> tag (previewHtml moved in). S176: v11.
+            if (!window.HibanaChips) inject('/js/chip-render.js?v=15') // S36: was ?v=1 while the HTML tags say v=2 — two cache entries for one file (the cache-bust gate caught it under the sandbox's mode-bit noise). Aligned; local-dev + SW caches now share ONE url per version. S86: v8 — kept in sync with the <head> tag (previewHtml moved in). S176: v11.
             if (!window.jalaali) inject('/vendor/jalaali.min.js') // Jalali dates for FA
           }
           const onResErr = (e) => {

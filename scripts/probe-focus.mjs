@@ -25,6 +25,11 @@
 //      hibana-focus-last=planned re-enters planned's focus automatically;
 //      disabling the toggle in the panel re-renders the buttons AWAY.
 //      ZERO page errors through the whole flow.
+//   5b. THE M31/S3 RE-PIN CONSUMPTION ARM (the re-pin at 49e8a366 consumed
+//      S1's output): every lane head carries the [data-db-col-fold] chevron
+//      + the db-col-add head "+"; the fold toggles (aria flips, the lane
+//      shrinks) + PERSISTS over a reload (the board-scoped
+//      hibana-db-cols-collapsed store); un-folding restores the lane.
 //
 // The mock server reuses probe-sprint.mjs's contract (+ the devtasks POST the
 // quick-add needs). All board data flows through the transport (hibanaFetch →
@@ -309,6 +314,65 @@ async function main() {
     check('focus mode defaults OFF (no head buttons, focusState().enabled === false)',
       shape.state && shape.state.enabled === false && !Object.values(shape.lanes).some((l) => l.focusBtn || l.enlargeBtn), JSON.stringify(shape.state))
     await page.screenshot({ path: path.join(args.out, '01-leg2-board.png') })
+    await context.close()
+  }
+
+  console.log('\n— leg 2b: the M31/S3 re-pin consumption (S1\'s lane fold + the head "+")')
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+    await context.addInitScript(AUDIO_INSTRUMENT)
+    const page = await context.newPage()
+    const pageErrors = []
+    page.on('pageerror', (e) => pageErrors.push(String(e)))
+    probe.authed = false
+    await page.goto(base + '/kanban?project=' + P1, { waitUntil: 'domcontentloaded' })
+    await page.fill('#login-gate-login', 'probe@hibana.ir')
+    await page.fill('#login-gate-password', 'probe-right')
+    await page.click('#login-gate-submit')
+    await page.waitForFunction(() => document.documentElement.getAttribute('data-desktop-authed') === 'true', null, { timeout: 10000 })
+    await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 5000 })
+    await page.waitForSelector('.db-cols > .pd-col', { timeout: 10000 })
+    const consume = await page.evaluate(() => {
+      const lanes = Array.from(document.querySelectorAll('.pd-col'))
+      return {
+        lanes: lanes.length,
+        foldBtns: Array.from(document.querySelectorAll('[data-db-col-fold]')).length,
+        headAdds: Array.from(document.querySelectorAll('.db-col-add[data-add]')).length,
+        anyFolded: !!document.querySelector('.db-cols[data-any-folded]'),
+      }
+    })
+    check('every lane head carries the [data-db-col-fold] chevron (the M31/S3 re-pin consumed S1 item 4)', consume.lanes === 5 && consume.foldBtns === 5, JSON.stringify(consume))
+    check('every lane head carries the db-col-add "+" (the M31/S3 re-pin consumed S1 item 7)', consume.headAdds === 5, 'headAdds=' + consume.headAdds)
+    check('nothing folded at rest — no [data-any-folded]', !consume.anyFolded)
+    await page.locator('[data-db-col-fold="planned"]').click()
+    await new Promise((r) => setTimeout(r, 300))
+    const folded1 = await page.evaluate(() => ({
+      anyFolded: !!document.querySelector('.db-cols[data-any-folded]'),
+      aria: document.querySelector('[data-db-col-fold="planned"]').getAttribute('aria-expanded'),
+      stored: localStorage.getItem('hibana-db-cols-collapsed'),
+    }))
+    check('folding planned hides the lane + flips aria-expanded + writes the board-scoped store', folded1.anyFolded === true && folded1.aria === 'false' && !!folded1.stored, JSON.stringify(folded1))
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.db-cols > .pd-col', { timeout: 10000 })
+    await new Promise((r) => setTimeout(r, 400))
+    const folded2 = await page.evaluate(() => ({
+      anyFolded: !!document.querySelector('.db-cols[data-any-folded]'),
+      aria: document.querySelector('[data-db-col-fold="planned"]').getAttribute('aria-expanded'),
+    }))
+    check('the fold SURVIVES the reload (the hibana-db-cols-collapsed store)', folded2.anyFolded === true && folded2.aria === 'false', JSON.stringify(folded2))
+    await page.locator('[data-db-col-fold="planned"]').click()
+    await new Promise((r) => setTimeout(r, 300))
+    const unfolded = await page.evaluate(() => {
+      localStorage.removeItem('hibana-db-cols-collapsed')
+      return {
+        anyFolded: !!document.querySelector('.db-cols[data-any-folded]'),
+        aria: document.querySelector('[data-db-col-fold="planned"]').getAttribute('aria-expanded'),
+        lanes: document.querySelectorAll('.pd-col').length,
+      }
+    })
+    check('un-folding restores the lane + the store cleared for the later legs', !unfolded.anyFolded && unfolded.aria === 'true' && unfolded.lanes === 5, JSON.stringify(unfolded))
+    await page.screenshot({ path: path.join(args.out, '01b-leg2b-fold.png') })
+    check('ZERO page errors through the consumption leg', pageErrors.length === 0, pageErrors.join(' | ').slice(0, 200))
     await context.close()
   }
 

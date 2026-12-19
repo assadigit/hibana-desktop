@@ -8,6 +8,10 @@
 //      (after the theme toggle, BEFORE Sign out — the row: Sprints | Labels |
 //      Sync | Refresh | Update | theme | ⚙ | Log out), a ghost icon button
 //      with the pin's own nav.settings aria, twin-sized with its neighbors.
+//   2b. THE DEFENSIVE GEAR ARM (M31/S3 item 11): a sabotaged, throwing
+//      paint (gear.setAttribute) never blocks the sheet — openSheet's
+//      wrapped chain keeps dlg.showModal() running (the owner's real-PC
+//      "does nothing" report's unconditional answer).
 //   2. THE SHEET: the gear opens ONE wide native dialog carrying the owner's
 //      FOUR sections in order (1. Sync 2. Update app 3. Login/logout
 //      4. Appearance), the AppInfo version line (Hibana 0.1.16 · island
@@ -1423,6 +1427,31 @@ async function main() {
     const rmSecs = parseFloat(rmTransition)
     check('prefers-reduced-motion stills the segment tween', rmSecs === 0 || rmSecs < 0.05, JSON.stringify(rmTransition))
     await rmContext.close()
+
+    // ---- 8b. M31/S3 (item 11) — THE DEFENSIVE GEAR ARM: a stumbling paint
+    //      never blocks the sheet (openSheet's paint chain is wrapped so
+    //      dlg.showModal ALWAYS runs). The sabotage proves the wrap BITES:
+    //      a throwing gear.setAttribute kills the OLD chain before the
+    //      modal ever opened; the wrapped sheet still opens. ----
+    const dgContext = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+    const dgPage = await dgContext.newPage()
+    dgPage.on('pageerror', (e) => pageErrors.push('dg: ' + String(e)))
+    await dgPage.goto(base + '/kanban', { waitUntil: 'load' })
+    await dgPage.waitForFunction(() => document.querySelectorAll('.pd-task').length === 1, null, { timeout: 8000 })
+    await dgPage.evaluate(() => {
+      const gear = document.getElementById('db-settings-button')
+      gear.setAttribute = function () { throw new Error('probe: a stumbling paint') }
+    })
+    await dgPage.click('#db-settings-button')
+    const dgOpen = await dgPage.waitForFunction(() => (document.getElementById('db-settings-dialog') || {}).open === true, null, { timeout: 5000 }).then(() => true).catch(() => false)
+    check('THE DEFENSIVE GEAR ARM: a throwing paint (the gear.setAttribute sabotage) never blocks the sheet — the dialog STILL opens (openSheet\'s wrap: showModal ALWAYS runs)', dgOpen)
+    await dgPage.screenshot({ path: path.join(args.out, 'settings-defensive-gear.png') })
+    await dgPage.keyboard.press('Escape')
+    await dgPage.evaluate(() => { delete document.getElementById('db-settings-button').setAttribute })
+    await dgPage.click('#db-settings-button')
+    const dgAgain = await dgPage.waitForFunction(() => (document.getElementById('db-settings-dialog') || {}).open === true, null, { timeout: 5000 }).then(() => true).catch(() => false)
+    check('the restored gear opens the sheet normally (the sabotage leaves no residue)', dgAgain)
+    await dgContext.close()
   } catch (err) {
     failures.push('threw: ' + err.message)
     console.error('[probe] ' + err.message)

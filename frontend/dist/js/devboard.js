@@ -2410,11 +2410,16 @@
     '<p class="db-sm-identity"><span class="db-sm-glyph" aria-hidden="true">' + esc(sprintGlyph(s)) + '</span>' +
     '<b dir="auto">' + esc(s.name || '') + '</b>' +
     (label ? '<span class="db-sm-role muted small">' + esc(label) + '</span>' : '') + '</p>'
+  // M30 (item 8): the smFoot confirm is a TEXT-carrying danger button — the plain
+  // 'ghost danger' class set hit base.css's 28px icon-square rule and clipped the
+  // "Delete Sprint"/حذف label. .small joins the set (the auto-width exclusion the rule's
+  // own comment names); devboard.css's .db-modal-foot belt additionally pins the
+  // auto-width shape so the pair can never regress to the square.
   const smFoot = (cancelLabel, confirmAttrs, confirmLabel, danger) =>
     '<div class="row spread db-modal-foot"><span class="muted small"></span>' +
     '<div class="row" style="gap:.5rem">' +
     '<button type="button" class="ghost" data-sm-cancel>' + esc(cancelLabel) + '</button>' +
-    '<button type="button" ' + confirmAttrs + (danger ? ' class="ghost danger"' : '') + '>' + esc(confirmLabel) + '</button>' +
+    '<button type="button" ' + confirmAttrs + (danger ? ' class="ghost small danger"' : '') + '>' + esc(confirmLabel) + '</button>' +
     '</div></div>'
   const smWireCancel = (el) => {
     el.querySelector('[data-sm-close]').onclick = () => closeSprintModal()

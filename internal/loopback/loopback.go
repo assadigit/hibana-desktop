@@ -74,7 +74,7 @@ const CookieName = "hibana_lb"
 // mirrors laneA.go's dispatch exactly: every route the router serves as an
 // island document must hand back to wails.localhost here.
 var islandDocPaths = map[string]bool{
-	"/":                true,
+	"/":                true, // the M31/S3 home flip: the root boots the DASHBOARD doc now (laneA.go's dispatch) — still an island document, still the wails.localhost handoff
 	"/index.html":      true,
 	"/kanban":          true,
 	"/kanban.html":     true,

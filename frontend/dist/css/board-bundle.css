@@ -1062,9 +1062,15 @@ button.active { background: var(--accent-soft); }
 /* Small icon-only controls get a ≥40px hit area via a padded pseudo-element.
    NB: .btn.ghost.danger AND .ghost.small.danger (text buttons like the modal's
    Delete and the note Clear button) are EXCLUDED — they need the auto-width
-   shape, not the 1.75rem square (which clips text like "حذف" or "پاک‌کردن" to a circle). */
+   shape, not the 1.75rem square (which clips text like "حذف" or "پاک‌کردن" to a circle).
+   M30 (item 8 — the owner's DELETE-button find, the belt): the shared confirm's OK
+   is ALSO excluded by attribute — a text-carrying confirm (data-hib-confirm="ok")
+   can never take the 28px square even if a future edit strips its .small class;
+   devboard.css pins the same auto-width law for the sprint modal's .db-modal-foot
+   danger confirms. Icon ✕/glyph squares (toast dismiss, tag chips, emoji clear)
+   carry no visible label and KEEP this shape. */
 .hurdle .toggle,
-.ghost.danger:not(.btn):not(.small),
+.ghost.danger:not(.btn):not(.small):not([data-hib-confirm="ok"]),
 .theme-floater,
 [data-theme-toggle] {
   position: relative;
@@ -1076,7 +1082,7 @@ button.active { background: var(--accent-soft); }
   line-height: 1;
 }
 .hurdle .toggle::after,
-.ghost.danger:not(.btn):not(.small)::after,
+.ghost.danger:not(.btn):not(.small):not([data-hib-confirm="ok"])::after,
 .theme-floater::after,
 [data-theme-toggle]::after {
   content: "";
@@ -2652,10 +2658,12 @@ input::placeholder, textarea::placeholder { font-size: 0.88em; opacity: 0.7; } /
 .history { font-size: var(--fs-sm); }
 .activity li, .links li { padding: 0.4rem 0.5rem; margin: 0; border-radius: 4px; }
 .activity li:hover, .links li:hover { background: var(--bg-soft); }
-/* Activity rows: the project name keeps its status badge right next to it (user request),
-   with the note/time pinned to the opposite edge — no dead space between title and badge. */
+/* Activity rows (M30 item 10 — the de-chip): a quiet log line — the muted title
+   link at the inline start, the note · time sub-line pinned to the opposite edge.
+   The old STATUS_BADGE stage chip is RETIRED from the row (the stage lives in the
+   projects section's boxes on the same dashboard); the title↔badge gap with it. */
 .activity-item { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; min-width: 0; }
-.activity-main { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.activity-main { display: inline-flex; align-items: center; min-width: 0; }
 .activity-main a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .activity-sub { margin-inline-start: auto; text-align: end; font-size: var(--fs-xs); }
 
@@ -15822,6 +15830,13 @@ main.board-shell .db-frame { min-block-size: calc(100dvh - 1.5rem); }
   scrollbar-gutter: stable;      /* no content shift when the bar appears */
 }
 .db-modal-foot { flex: none; margin-block-start: 0.2rem; padding-block-start: 0.7rem; border-block-start: 1px solid var(--line); }
+/* M30 (item 8 — the DELETE-button sweep, the smFoot belt): a danger confirm inside a
+   modal FOOTER is a text-carrying button ("Delete Sprint"/حذف اسپرینت) — it can never
+   take base.css's 28px icon-square shape. The footer pins the auto-width padded shape
+   (the button base's own box) so even a future class-strip on smFoot's .small cannot
+   regress it; the smFoot pair carries .small at the source too (the double belt).
+   The task editor's footer Delete already carries .btn and is unaffected. */
+.db-modal-foot .ghost.danger { inline-size: auto; block-size: auto; padding: 0.55rem 1rem; line-height: inherit; }
 /* S209 (kanban 1:1 parity): the FULLSCREEN WRITING mode — the project editor's
    S46.7 focus contract on the shared modal. The card grows to the viewport (78rem
    measure, the project editor's width), the writing row claims the height, and
@@ -16943,6 +16958,87 @@ main.board-shell .db-cols { grid-template-columns: repeat(5, minmax(11rem, 1fr))
 /* Ensure the menu is never clipped by a lane's overflow — the .pd-tasks scrolls, but
    the menu lives in the header (.pd-col-head, no overflow). Lift above neighbors. */
 .pd-col-head { position: relative; z-index: 5; }
+
+/* ---- M29/S1 (the owner's polish round): the lane fold + the head "+" ---------- */
+/* Item 4 — the fold chevron: a quiet icon button LEADING the head strip (the
+   project board's S175 .pd-col-collapse grammar, the board's own tokens). ▼ marks
+   the open lane; the 180° flip (▲) the folded one (direction-neutral — no RTL
+   branch). padding:0 — the global button padding would inflate the fixed square
+   (the S174 ellipse lesson); the hover spell carries background + color because
+   global button:hover leaks its green fill under quiet icon buttons. */
+.db-col-fold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--pd-ink, var(--muted));
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.db-col-fold .icon { inline-size: 1rem; block-size: 1rem; transition: transform 0.15s ease; }
+.db-col-fold:hover { background: rgb(var(--pd-c) / 0.2); color: var(--pd-ink, var(--muted)); }
+.db-col-fold:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.db-cols .pd-col[data-collapsed] .db-col-fold .icon { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .db-col-fold .icon { transition: none; } }
+/* the house touch contract — 44px on coarse pointers */
+@media (pointer: coarse) { .db-col-fold { inline-size: 44px; min-block-size: 44px; } }
+
+/* Item 4 — the FOLDED lane: the column shrinks to a narrow VERTICAL RAIL (the
+   project board's S176 form): chevron at the top, the title ROTATED to read
+   bottom→top, the count pinned at the rail's foot. The card list + the bottom add
+   row + the head's action cluster (the +, the focus pair, ⋯) hide entirely —
+   unfold to use them. The freed width goes to the open lanes (the flex switch
+   below — the grid's equal tracks cannot shrink per-lane). */
+.db-cols > .pd-col[data-collapsed] > .pd-tasks { display: none; }
+.db-cols > .pd-col[data-collapsed] .db-col-menu-wrap { display: none; }
+.db-cols > .pd-col[data-collapsed] {
+  inline-size: 2.6rem;
+  min-block-size: 9rem;
+  display: flex;
+  flex-direction: column;
+  padding: 0; /* the tinted head IS the rail face — cancel the column's ring */
+}
+.db-cols > .pd-col[data-collapsed] > .pd-col-head {
+  flex: 1 1 auto; /* fill the stretched rail (the row's align-items:stretch) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.4rem 0 0.45rem;
+  border-radius: calc(var(--radius-sm) - 1px); /* hugs the column's own box */
+}
+.db-cols > .pd-col[data-collapsed] .pd-col-title {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg); /* bottom→top reading — the S176 grammar */
+  white-space: nowrap;
+  margin-block: auto; /* centers the title in the rail's leftover space */
+  overflow: hidden;
+  max-block-size: 100%;
+  letter-spacing: 0.04em;
+}
+.db-cols > .pd-col[data-collapsed] .pd-col-title::before { display: none; }
+/* the coarse-pointer rail widens to host the 44px chevron (the house touch contract) */
+@media (pointer: coarse) { .db-cols > .pd-col[data-collapsed] { inline-size: 3.25rem; } }
+/* the any-folded FLEX SWITCH: a grid's repeat(5, minmax(11rem,1fr)) tracks are
+   equal and cannot shrink per-lane — when ANY lane is folded, the row becomes a
+   flex track so the folded rail takes fit-content and the open lanes grow into
+   the freed width (the project board's own geometry). Nothing folded → the
+   attribute is absent and the grid path stays byte-identical to today. */
+.db-cols[data-any-folded] { display: flex; }
+.db-cols[data-any-folded] > .pd-col { flex: 1 1 11rem; min-inline-size: 11rem; }
+.db-cols[data-any-folded] > .pd-col[data-collapsed] { flex: 0 0 auto; min-inline-size: 0; }
+
+/* Item 7 — the head "+": the fast-create affordance on every lane head (the
+   owner's ask), riding the wrap's own ghost metrics (db-col-menu-btn above). The
+   hover spell matches the wrap's family — the accent tint, the ⋯ button's own. */
+.db-col-add:hover { background: var(--accent-soft); color: var(--accent-ink); }
 
 /* ---- §5 the per-lane empty-state group ------------------------------------ */
 /* illustration → heading → copy → lane-colored outlined Add task. The group is

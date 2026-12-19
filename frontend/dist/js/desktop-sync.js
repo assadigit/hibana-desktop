@@ -131,10 +131,16 @@
   }
 
   // The step marks: the small ring while active, check/cross at the ends.
+  // M32/S4 (item 6): EXCHANGE replaces the old REFRESH var — the sync modal's
+  // warn/pending panel icon was the LAST desktop-sync.js use of the byte-
+  // identical circular arrows (the toolbar Refresh pill's twin — the audit's
+  // item-6 class); the panel's own metaphor is push+pull now, matching the
+  // Sync CTA + the web's syncing badge. The hero step glyphs (connect cloud /
+  // upload / orbit / ok / err) keep their own shapes, as they always did.
   var SPIN = '<span class="db-sync-spin" aria-hidden="true"></span>'
   var CHECK = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>'
   var CROSS = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>'
-  var REFRESH = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg>'
+  var EXCHANGE = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v14"/><path d="M4.5 6.5 8 3l3.5 3.5"/><path d="M16 21V7"/><path d="M12.5 17.5 16 21l3.5-3.5"/></svg>'
 
   // The bridge resolver — the same defensive chain desktop-login.js/-theme.js
   // use (all generated + drift-controlled; the duplication is by design).
@@ -358,7 +364,7 @@
     function showPanel(kind, title, body, retryable) {
       if (!panel) return
       if (kind === 'ok' && panelIcon) panelIcon.outerHTML = CHECK
-      else if (kind === 'warn' && panelIcon) panelIcon.outerHTML = REFRESH
+      else if (kind === 'warn' && panelIcon) panelIcon.outerHTML = EXCHANGE
       else if (kind === 'err' && panelIcon) panelIcon.outerHTML = CROSS
       panelIcon = panel ? panel.querySelector('.icon') : null
       panel.setAttribute('data-kind', kind)
