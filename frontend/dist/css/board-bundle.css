@@ -8918,7 +8918,13 @@ body.pd-detail-lock { overflow: hidden; }
    pointer devices until the paper is hovered or keyboard-focused (:focus-within),
    ALWAYS visible on touch (no hover to reveal with). Both controls keep their
    1.6rem (25.6px ≥ 24px) hit box at the same visual size; coarse pointers ride
-   2.5rem (40px). */
+   2.5rem (40px). M34 grows the cluster to 7 targets (the pencil + the four dots)
+     — the 2.5rem coarse bump is retired for THIS cluster: 4×40px icons + the dots
+     do not fit the fixed 180px paper (measured 235px), so every icon keeps the
+     1.6rem (25.6px ≥ 24px WCAG floor) hit box at every pointer and the dots ride
+     the colorPickerHtml family's own 1rem visual (the one-line cluster measures
+     164px — inside the 170px the paper's insets allow — so the reader-hop surface
+     below it stays clickable, the S179 design's own read path). */
 .notebook-dashboard .dash-note-acts {
   position: absolute;
   inset-block-start: 0.3rem;
@@ -8954,9 +8960,35 @@ body.pd-detail-lock { overflow: hidden; }
 .notebook-dashboard .dash-note-acts summary:focus-visible { outline: 2px solid #4D440A; outline-offset: 1px; }
 .notebook-dashboard .dash-note-acts .icon { inline-size: 0.85rem; block-size: 0.85rem; }
 .notebook-dashboard .dash-note-x:hover { color: var(--err); }
-@media (pointer: coarse) {
-  .notebook-dashboard .dash-note-acts button, .notebook-dashboard .dash-note-acts summary { inline-size: 2.5rem; block-size: 2.5rem; }
+/* M34: the S180 coarse 2.5rem bump is retired for this cluster (the comment above) —
+   the 1.6rem hit box stands at every pointer. */
+
+/* M34 (D-178): the compact card's four-dot recolor picker inside the acts cluster —
+   the DELEGATED fetch shape (data-note-color + data-note-id → app.js's one handler).
+   The dots inherit the cluster's hover-reveal + always-on-touch law (the cluster's
+   own opacity gates) and the cluster's dark ≥3:1 focus ring (button:focus-visible —
+   #4D440A on the pastel paper). The 1rem round dot is the colorPickerHtml family's
+   own visual size (the one-line cluster: 3×1.6rem icons + 4×1rem dots + gaps = 164px,
+   inside the 180px paper's 170px inset budget — the reader-hop surface under the
+   one-line cluster stays clickable). The inline background + border on each dot
+   (rendered in the markup) survive a stale cached stylesheet — the colorPickerHtml law. */
+.notebook-dashboard .dash-note-dots { display: inline-flex; align-items: center; gap: 0.2rem; flex: none; }
+.notebook-dashboard .dash-note-acts .dash-note-dots .color-dot {
+  inline-size: 1rem;
+  block-size: 1rem;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-block;
+  cursor: pointer;
 }
+.notebook-dashboard .dash-note-acts .dash-note-dots .color-dot.active {
+  outline: 2px solid rgb(0 0 0 / 0.55);
+  outline-offset: 1px;
+}
+/* M34 (D-177): the pencil — the modal editor's own trigger. It rides the cluster's
+   button grammar wholesale (the 1.6rem grid, hover, focus ring); only a hover lift
+   onto the dark paper ink is added. */
+.notebook-dashboard .dash-note-acts .dash-note-edit:hover { color: #4D440A; }
 
 /* The Move-to… popover (a native <details> menu; keyboard wiring in app.js —
    S180 block 5: Enter opens, ArrowDown/ArrowUp cycle, Escape closes). */

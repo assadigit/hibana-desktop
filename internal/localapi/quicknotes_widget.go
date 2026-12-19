@@ -19,19 +19,18 @@ package localapi
 //   - PATCH /api/notes/:id?dashboard=1 + HX-Request quicknotes.ts:210-226
 //     (the route's own flagged arm)
 //
-// THE HONEST DECLINED ARM (recorded): the widget's DETACH + the attach
-// picker's option buttons post UNFLAGGED hx-patch calls
-// (quicknotes-helpers.ts:352 + quicknotes.ts:246 — the web's own 0040 flag
-// gap: those two call sites never grew the dashboard echo). The same
-// unflagged shape is the WHITEBOARD's whole surface (a gateway page — its
-// calls must keep riding Lane C), and a request shape cannot tell the two
-// pages apart, so the unflagged htmx arms stay Lane C: ONLINE the
-// dashboard's detach/attach answers the live server exactly as the web
-// does (the server re-renders the FULL notebook into the dashboard's
-// compact #notebook — the web's own live behavior, replicated, not
-// "fixed"); OFFLINE the buttons honestly fail. The web-first fix (flagging
-// those two call sites) rides a future hibana-source round under the
-// shared-feature law.
+// THE 0040 CLOSE (M35/S2 — the web's M34 round consumed through the
+// re-pin): the widget's DETACH + the attach picker's option buttons now
+// render FLAGGED calls on the compact face (the web's face-aware URLs at
+// the pin — quicknotes-helpers.ts:396 + quicknotes.ts:239-258, the
+// register's row-13 declined arms CLOSED), so the flagged arms own here at
+// Lane B: PATCH /api/notes/:id?dashboard=1 + HX-Request answers OFFLINE
+// (the detach's htmx form body 'project_id=null' bridges through
+// parseQnPatch's null-string arm — the web's schema preprocess twin,
+// quicknotes_write.go). The UNFLAGGED shape stays the WHITEBOARD's whole
+// surface (a gateway page — its calls keep riding Lane C; a request shape
+// cannot tell the two faces apart, and the unflagged renders keep the
+// historical bytes exactly).
 //
 // OWNERSHIP GATE: HX-Request + dashboard=1 + warm mirror + the me-cache
 // (the lang source). The JSON arms (no HX-Request) stay S22's owned reads

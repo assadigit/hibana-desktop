@@ -585,13 +585,34 @@ func (reg *Registry) serveQuickNotesAttachArm(w http.ResponseWriter, r *http.Req
 		http.Error(w, "localapi: quick notes attach", http.StatusInternalServerError)
 		return
 	}
+	// M35 (the 0040 close, the M34 consumption): both fragments are
+	// FACE-AWARE — a flagged request (?dashboard=1 + the optional mode echo,
+	// exactly the web's own query reads at quicknotes.ts:245-250) renders the
+	// picker's option buttons' hx-patch + the cancel's hx-get with the echo,
+	// and the attach widget's own detach/paperclip URLs with the flag, so the
+	// compact face's attach + cancel + detach arms re-render the COMPACT
+	// widget (the two-faces law; the unflagged renders keep the historical
+	// bytes).
+	echoParts := []string{}
+	if r.URL.Query().Get("dashboard") == "1" {
+		echoParts = append(echoParts, "dashboard=1")
+	}
+	if m := r.URL.Query().Get("mode"); m == "list" || m == "note" {
+		echoParts = append(echoParts, "mode="+m)
+	}
+	echo := ""
+	echoAmp := ""
+	if len(echoParts) > 0 {
+		echo = "?" + strings.Join(echoParts, "&")
+		echoAmp = "&" + strings.Join(echoParts, "&")
+	}
 	if !picker {
 		titles, err := qnAttachedTitles(ctx, db, user, []qnRow{n})
 		if err != nil {
 			http.Error(w, "localapi: quick notes attach titles", http.StatusInternalServerError)
 			return
 		}
-		serveHTML(w, qnAttachWidgetHTML(&n, titles, bctx.lang))
+		serveHTML(w, qnAttachWidgetHTML(&n, titles, bctx.lang, r.URL.Query().Get("dashboard") == "1"))
 		return
 	}
 	projects, err := qnPickerProjects(ctx, db, user)
@@ -599,7 +620,7 @@ func (reg *Registry) serveQuickNotesAttachArm(w http.ResponseWriter, r *http.Req
 		http.Error(w, "localapi: quick notes attach picker", http.StatusInternalServerError)
 		return
 	}
-	serveHTML(w, qnAttachPickerHTML(n.ID, projects, bctx.lang))
+	serveHTML(w, qnAttachPickerHTML(n.ID, projects, bctx.lang, echo, echoAmp))
 }
 
 // qnPickerProjects is the picker's project list (quicknotes.ts:234): the 40

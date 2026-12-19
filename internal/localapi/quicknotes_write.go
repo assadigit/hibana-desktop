@@ -267,13 +267,21 @@ func parseQnPatch(m map[string]jsonRaw) (store.QnPatchInput, bool) {
 	if in.Content, ok = readStr("content", 20000); !ok {
 		return in, false
 	}
-	// project_id: uuid | null (null = the detach arm).
+	// project_id: uuid | null (null = the detach arm). M35 (the web's M34
+	// find, mirrored): htmx hx-vals='{"project_id":null}' form-encodes JSON
+	// null as the LITERAL STRING 'null' (and an empty form value arrives as
+	// '') — patchNoteSchema's z.preprocess bridges both to real null at the
+	// schema level (the JSON path's real null + the uuid path untouched); the
+	// desktop's own qnReadBody form arm marshals the same strings, so the
+	// parse bridges them here, exactly the web's preprocess shape (the
+	// detach arm answered 400 offline through the same bridge class the web
+	// recorded — quicknotes_write.go is the desktop's own parse twin).
 	if raw, present := m["project_id"]; present {
 		var s *string
 		if err := sdUnmarshal(raw, &s); err != nil {
 			return in, false
 		}
-		if s == nil {
+		if s == nil || *s == "null" || *s == "" {
 			in.ProjectID = store.OptField{Present: true, IsNull: true}
 		} else if uuidOK(*s) {
 			in.ProjectID = store.OptField{Present: true, Value: *s}

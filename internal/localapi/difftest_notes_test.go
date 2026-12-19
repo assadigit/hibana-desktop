@@ -277,6 +277,16 @@ func TestS22DifferentialNotesQuick(t *testing.T) {
 		assertFragment("the attach picker", "/api/notes/attach-picker?note_id="+fixChecklist)
 		assertFragment("the attach 404 (an unknown note)", "/api/notes/attach?note_id=11111111-1111-4111-8111-111111111111")
 		assertFragment("the picker 404 (an unknown note)", "/api/notes/attach-picker?note_id=11111111-1111-4111-8111-111111111111")
+		// M35 (the 0040 close, the M34 consumption): the FLAGGED fragments —
+		// the compact face's own picker GET + the cancel's attach GET arrive
+		// with ?dashboard=1 (+ the optional mode echo, exactly the web's own
+		// query reads) and render face-aware URLs (the echo on the option
+		// buttons' hx-patch + the cancel's hx-get + the widget's own
+		// detach/paperclip links); the byte-compare pins the twin's echo
+		// arms. The unflagged renders above keep the historical bytes.
+		assertFragment("the flagged attach picker (the compact face's echo)", "/api/notes/attach-picker?note_id="+fixChecklist+"&dashboard=1")
+		assertFragment("the flagged attach picker (the mode echo)", "/api/notes/attach-picker?note_id="+fixChecklist+"&dashboard=1&mode=list")
+		assertFragment("the flagged attach button (a free note's echo)", "/api/notes/attach?note_id="+fixChecklist+"&dashboard=1")
 
 		// The FA arm: flip the language, re-capture the chrome (decision 82),
 		// compare the FA fragments, restore.
@@ -485,6 +495,23 @@ func TestS22DifferentialNotesQuick(t *testing.T) {
 		detachedRow, _ := liveNotes(t)
 		if row := detachedRow[id]; row["project_id"] != nil {
 			t.Fatalf("the detach must clear the attach: %+v", row)
+		}
+
+		// M35 (the web's M34 find, mirrored): the htmx form bridge ships the
+		// detach as the LITERAL STRING "null" (and an empty form value
+		// arrives the same way) — patchNoteSchema's z.preprocess bridges both
+		// to real null at the schema level; the desktop's parseQnPatch
+		// bridges them identically (the qnReadBody form arm marshals the
+		// same strings). The arm: re-attach, then detach through the STRING
+		// — the parse must accept it (never the pre-fix 400) and the drained
+		// truth must land.
+		mustLocal(t, http.MethodPatch, "/api/notes/"+id, `{"project_id":"`+projID+`"}`, http.StatusOK)
+		drainAll(t)
+		mustLocal(t, http.MethodPatch, "/api/notes/"+id, `{"project_id":"null"}`, http.StatusOK)
+		drainAll(t)
+		bridgeRow, _ := liveNotes(t)
+		if row := bridgeRow[id]; row["project_id"] != nil {
+			t.Fatalf("the null-string bridge: the literal string 'null' must detach (the htmx form-bridge class the web recorded): %+v", row)
 		}
 
 		// THE UNOWNED PROJECT: 400 project_not_found (STATUS_BY_CODE).
