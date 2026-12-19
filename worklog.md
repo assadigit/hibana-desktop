@@ -1,3 +1,82 @@
+# Worklog M33 — THE QUICK-NOTES' EDIT + RECOLOR RITUAL (the M32 close's freshest fork opened: the audit + the spec + the owner's three answers)
+
+Session M33 (2026-12-19) — the M25-ritual session for the dashboard
+quick-notes' edit + recolor round (the handoff's own law: no round stood
+open, so Candidate 1 opened). The audit + the spec + the records tail;
+ZERO product bytes, ZERO Go bytes, ZERO pin movement (the island gate
+--check OK at 49e8a366, 126 files, the pin UNMOVED — the build is M34/M35's
+per the owner's own D-179=A).
+
+## What was built
+
+- **THE AUDIT (docs/audits/2026-12-19-quicknotes-edit-recolor-audit.md)**:
+  the web at the pin with the file/line map — the four-color family decode
+  re-confirmed (NOTE_COLORS = the owner's four, stored by name); the recolor
+  API exists (PATCH /api/notes/:id {color}; the two-faces law on the htmx
+  answer); THE DORMANT-FAMILY DECODE byte-verified (the full-card face is
+  mounted by NO page since the whiteboard became the fabric sheet — the
+  compact card IS the only live card face, so the round builds ON it); the
+  honest gaps (the reader's Edit = a silent no-op on the compact card;
+  Copy-as-Markdown copies ''; the short-note click = the same no-op; the
+  modal would open EMPTY; the modal's list-save = a DATA-LOSS class —
+  content:'' wipes the items JSON; a list's items are read-only on the whole
+  web UI); the data-raw carrier pattern (the archive rows' precedent — one
+  carrier serves the copy source + the modal's content, the list grammar =
+  the reader's own copy grammar); the 0040 flag gap re-verified; the desktop
+  PRE-WIRED end to end (the outbox verb + serveQnPatch's color enum + the
+  OWNED serveNotebookWidgetPatch dashboard-flagged arm + the Go twin that
+  rides the re-pin per D-170 — ZERO new engine code owed if the web
+  affordances carry the flag).
+- **THE OWNER'S THREE ANSWERS (D-177…D-179)**: D-177=A THE MODAL EDITOR
+  (the S179 "no inline editors" design stands; the modal grows
+  list-awareness + the data-loss guard; option C — the whiteboard hop —
+  died on the audit's facts: the whiteboard is the fabric sheet, the hop
+  cannot edit quick notes); D-178=A THE DOTS + THE 0040 CLOSE (the four
+  dots in the compact acts cluster via the delegated fetch shape + the
+  detach/attach call sites grow the dashboard echo); D-179=A the ritual
+  closes, the next session builds.
+- **THE SPEC (docs/specs/quicknotes-edit-recolor-m33.md)**: the
+  two-session slicing per the web-first law — S1/M34 THE WEB QUICK-NOTES
+  ROUND (the dots + the modal twin + the copy fix + the guard + the 0040
+  close + the battery + the 0.4.1.81 release per the web repo's own law) ·
+  S2/M35 THE DESKTOP CONSUMPTION ROUND + THE RELEASE (the re-pin atomic
+  with the Go twin per D-170 + the probe-dashboard arms per F-7 + the
+  PARITY rows 5/13 amend + the v0.1.103-desktop release through the merge
+  law + the records tail). Out of scope recorded: reviving the dormant
+  full-card face; the compact list's inline item toggles; any
+  migration/schema/wire change (none owed).
+- **THE RECORDS TAIL**: RECON §66 + the PROGRESS M33 header/row + this
+  worklog + the M34 NEXT-SESSION-PROMPT.
+
+## The open-of-session verification (the fresh-sandbox ritual, RECON §61's own law)
+
+Both repos re-cloned token-less · Go 1.27.5 at $HOME/.local/go · the
+pin-vs-main diff EMPTY (a0840405 is docs-only on the pin's code) · the
+full-port head 809ddc8 CI green (probe · sync-scenarios · security · build
+· localnode) · /releases/latest = v0.1.102-desktop · both workers {ok,
+schema 78} (prod + dev) · the island gate --check OK (126 files @ 49e8a366)
+· the web worktree at the pin + bun install + Playwright 1.64.0 +
+chromium-1248 + the localnode smoke 15/15 under node+tsx.
+
+## The standing teeth (the docs-only diff)
+
+gofmt -l = the 34 legacy files EXACTLY (zero Go bytes touched) · go vet
+linux + GOOS=windows EXIT=0 · the island gate --check OK (126 files @
+49e8a366, the pin UNMOVED) · the staged-diff secrets scan zero hits before
+the push (the one-shot x-access-token PAT form). Not owed this session: no
+probes, no batteries, no CI lanes beyond the docs push's own run — nothing
+buildable changed (the ritual-only session's law, RECON §61).
+
+## What was NOT done (the honest record)
+
+- Nothing buildable: the dots + the modal twin + the 0040 close + the
+  releases are M34/M35's own packages (the owner's D-179=A — the AGENTS.md
+  §3 stop honored).
+- The desktop-side probe arms (probe-dashboard's 3b re-point + the new
+  edit/recolor/offline arms) ride M35 with the re-pin, per the F-7 law.
+
+credentials used, not stored
+
 # Worklog M32 — THE DESKTOP POLISH + RELEASE ROUND (S4 of the M28 POLISH ROUND: items 5d, 6d, 9d + THE RELEASE v0.1.102-desktop — THE ARC'S OWN END)
 
 Session M32 (2026-12-19) — the round's FINAL build slice (spec

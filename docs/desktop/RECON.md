@@ -6176,3 +6176,107 @@ inline edit + recolor fork is the freshest candidate — the degrade ledger's
 remainder · anything the owner orders).
 
 credentials used, not stored
+
+## §66. The M33 ritual facts (the quick-notes' edit + recolor round OPENED — the audit + the spec + the owner's three answers; ZERO product bytes)
+
+The round's ask: the M32 close's own handoff law — no round stood open, so
+Candidate 1 (the dashboard quick-notes' inline edit + recolor, the freshest
+fork) opened through the full M25 ritual. This session delivered the
+ritual's artifacts and nothing else: the audit
+(docs/audits/2026-12-19-quicknotes-edit-recolor-audit.md), the spec
+(docs/specs/quicknotes-edit-recolor-m33.md), and the owner's three answers
+recorded as D-177…D-179. The pin 49e8a366 + SYNC_REF stand UNMOVED (the
+ritual's own law); the desktop tree changed docs only.
+
+**The open-of-session verification** (the fresh-sandbox ritual, §61's own
+law): both repos re-cloned token-less · Go 1.27.5 at $HOME/.local/go · the
+pin-vs-main diff EMPTY (a0840405 is docs-only on the pin's code) · the
+full-port head 809ddc8 CI green (probe · sync-scenarios · security · build
+· localnode, via the API with the fine-grained PAT) · /releases/latest =
+v0.1.102-desktop (published 2026-12-19T02:21:12Z) · both workers {ok,
+schema 78} (prod + dev) · the island gate --check OK (126 files @ 49e8a366)
+· the web worktree at the pin + bun install + Playwright 1.64.0 with
+chromium-1248 installed + launch-verified · the localnode smoke 15/15
+green under node+tsx.
+
+**The audit's map (the M28 audit's shape, at the pin 49e8a366)**: the
+owner's four named colors ARE NOTE_COLORS (yellow/green/pink/blue =
+#FFF59D/#BBF7D0/#FBCFE8/#BFDBFE, stored by name — quicknotes-helpers.ts
+:32-40) and the recolor API already exists (PATCH /api/notes/:id {color};
+the htmx answer picks the face off ?dashboard=1 — the two-faces law,
+app.js's notesWidgetUrl :1349-1360). THE DORMANT-FAMILY DECODE
+byte-verified: the full-card face (noteCard :240-297 — the inline textarea
++ colorPickerHtml + the ⋯ menu + the item toggles) is mounted by NO page at
+the pin (zero public/*.html references /api/notes; #notebook exists only as
+the dashboard's .notebook-dash-wrap; whiteboard.html is the FABRIC sheet
+since M17b — canvas.js :3188 only CREATES notes) — the compact card IS the
+only live card face, so the round builds the affordances ON it. THE HONEST
+GAPS: the reader-modal's Edit button is a silent no-op on the compact card
+(enterNoteEdit :3836-3840 finds no .note-text) · Copy-as-Markdown copies ''
+(the raw source reads .note-text/.note-title/.hurdle — :3850-3862) · a
+short note's click is the same no-op (the split at :4122-4130) · the modal
+editor would open EMPTY (openNoteEditor :4095-4116) · the modal's list-kind
+save is a DATA-LOSS class (patchNoteSchema accepts content:'' + patchSticky
+Core stores list content verbatim — quicknotes-cores.ts :103-105 — an
+empty-opened modal would WIPE the items JSON; latent on the dormant face
+too) · a quick-note LIST's items are read-only on the whole web UI at the
+pin (the toggles ride the dormant face; the compact list's "Open the
+notebook" link hops to the FABRIC sheet, a page that cannot edit quick-note
+lists). The data-raw carrier is the one-pattern answer (the archive rows'
+own :185 precedent — one carrier serves the reader's copy source AND the
+modal's content field; the list grammar = the reader's own copy grammar).
+THE 0040 FLAG GAP re-verified (PARITY row 13's declined arms: the detach
+quicknotes-helpers.ts :354 + the attach-picker quicknotes.ts :248 post
+unflagged hx-patch calls). THE DESKTOP IS PRE-WIRED END TO END: the outbox
+verb quick_note.patch (outbox.go :321-322) + the offline serveQnPatch with
+the color enum (quicknotes_write.go :109/:244-285) + the OWNED
+dashboard-flagged htmx arm serveNotebookWidgetPatch (quicknotes_widget.go
+:53-75/:204+ — HX-Request + ?dashboard=1 + warm mirror → patch + queue +
+the compact re-render, decision 141's shape) + the Go twin
+quicknotes_widget_render.go (the byte-exact port that rides the re-pin
+ATOMICALLY per D-170). ZERO new engine code owed if the web affordances
+carry the flag — and the spec's S1 orders exactly that.
+
+**The owner's three answers (the ask-clarify ritual, recorded as
+D-177…D-179)**: D-177=A THE MODAL EDITOR (the reader's Edit + a hover
+pencil open the existing modal filled from the data-raw carrier; the S179
+"no inline editors" design STANDS; the modal grows list-awareness [the
+checkbox-line grammar, done state preserved] + the data-loss guard [the
+save never patches content without a real source]; option C — the
+whiteboard hop — DIED on the audit's facts: the whiteboard is the fabric
+sheet, the hop cannot edit quick notes at all). D-178=A THE DOTS + THE
+0040 CLOSE (the four dots in the compact card's hover acts cluster in the
+DELEGATED fetch shape — fetch PATCH → notesWidgetUrl() re-GET, the
+two-faces law; the detach/attach call sites grow the dashboard echo — the
+register's named future web fix closed in the same round, the desktop's
+Lane C arms flip to Lane B at the re-pin). D-179=A THE RITUAL CLOSES, THE
+NEXT SESSION BUILDS (the AGENTS.md §3 stop honored — this session ships
+the artifacts + the opener; S1/M34 builds the web round; S2/M35 builds the
+desktop consumption + the release).
+
+**The spec's shape (docs/specs/quicknotes-edit-recolor-m33.md)**: S1/M34 =
+THE WEB QUICK-NOTES ROUND (the dots in the acts cluster via the delegated
+fetch path · the modal twin with the data-raw carrier + the list grammar +
+the guard · the reader's copy fix · the 0040 close on both call sites ·
+the battery arms · the web teeth · the 0.4.1.81 release per the web repo's
+own law) ; S2/M35 = THE DESKTOP CONSUMPTION ROUND + THE RELEASE (the
+re-pin FIRST, ATOMIC with the Go twin per D-170 — the desktop.yml DT-1
+twins move together, every seam op whose find-string anchors inside the
+changed regions re-recorded · the probe-dashboard arms re-pointed + grown
+per F-7 [the dots paint + the delegated PATCH offline round + the modal
+filled + the copy + the 0040 arms now answering OFFLINE] · the PARITY rows
+5/13 amend · the v0.1.103-desktop release through the merge law · the
+records tail). Out of scope: reviving the dormant full-card face on any
+page (a recorded option); the compact list's inline item toggles; any
+migration/schema/wire change (none owed).
+
+**The records tail this session**: this section + the PROGRESS M33
+header/row + the worklog block + the M34 NEXT-SESSION-PROMPT. PARITY
+untouched (the rows 5/13 amendments are M35's own, with the flips — the
+M28 precedent: the ritual names the change, the build session records it).
+The standing teeth re-run on the desktop tree at the unmoved pin: gofmt =
+the 34 legacy files exactly · vet linux + windows PASS · the island gate
+--check OK (126 files @ 49e8a366) · the staged-diff secrets scan zero
+hits.
+
+credentials used, not stored
