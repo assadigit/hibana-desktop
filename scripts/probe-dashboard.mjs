@@ -251,6 +251,85 @@ const main = async () => {
     !!frag, frag ? JSON.stringify({ h1: frag.h1, stats: frag.stats }) : 'never settled')
   await page.screenshot({ path: path.join(OUT, '01-dashboard-online-en.png') })
 
+  // ---------------------------------------------- 3b. ITEM 9d (M32): the quick-notes' own designed affordances
+  // The audit's item-9 map's THIRD surface — the dashboard quick-notes — with
+  // the honest decode this round's reproduce landed: the owner's four named
+  // colors (yellow/green/pink/blue) are the quick-notes' OWN color family
+  // (quicknotes-helpers.ts NOTE_COLORS, stored by name — #FFF59D/#BBF7D0/
+  // #FBCFE8/#BFDBFE), so the friction reads against THIS family: the compact
+  // card (S179's design — no inline editor; the read path is the reader
+  // modal; the recolor dots are the full-card family no page mounts since
+  // the whiteboard became the fabric sheet). The arms pin the desktop
+  // chain's truth: the card paints its four-family color + a LONG note's
+  // click opens the reader modal (the designed read surface with the Edit
+  // affordance). The inline editor + the recolor dots on the dashboard card
+  // are the WEB's own design state — zero web bytes this session; the fork
+  // rides the records tail.
+  const qnCard = await evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    const card = nb ? nb.querySelector('.note-card[data-note-color="pink"]') : null
+    if (!card) return null
+    const render = card.querySelector('.note-render')
+    return {
+      kind: card.getAttribute('data-kind'),
+      color: card.getAttribute('data-note-color'),
+      noteVar: (card.getAttribute('style') || '').includes('--note-color:#FBCFE8'),
+      hasReaderHop: !!(render && render.hasAttribute('data-note-open')),
+      text: render ? render.textContent.trim().slice(0, 30) : null,
+    }
+  }))
+  check('ITEM 9d — THE QUICK-NOTE card paints its four-family color (the seeded pink #FBCFE8 — the quick-notes\' own yellow/green/pink/blue family the owner named)',
+    !!qnCard && qnCard.color === 'pink' && qnCard.noteVar && qnCard.hasReaderHop, JSON.stringify(qnCard || {}))
+  // The reader-modal hop needs a CLAMPED (long) note — a short note's click
+  // is the web's own enterNoteEdit hop (dead on the compact card by design).
+  // Compose a long note ONLINE, wait for the widget's re-render, click its
+  // clamped render, and the reader modal opens.
+  const LONG_TX = 'LN M11 probe long sticky note for the reader-modal hop — this note is deliberately long so the compact card clamps it to its three lines and the click opens the full-note reader modal instead of the short-note edit hop.'
+  await page.fill('#note-compose-box', LONG_TX)
+  await page.click('#notebook form[data-note-compose] button[type="submit"]')
+  const longThere = await until(async () => evalRetry(() => page.evaluate((tx) => {
+    const nb = document.getElementById('notebook')
+    const cards = nb ? nb.querySelectorAll('.note-card[data-kind="note"]') : []
+    for (const c of cards) {
+      const r = c.querySelector('.note-render')
+      if (r && r.textContent.includes(tx.slice(0, 24))) return true
+    }
+    return false
+  }, LONG_TX)), 15000)
+  const longCard = await evalRetry(() => page.evaluate((tx) => {
+    const nb = document.getElementById('notebook')
+    const cards = nb ? nb.querySelectorAll('.note-card[data-kind="note"]') : []
+    for (const c of cards) {
+      const r = c.querySelector('.note-render')
+      if (r && r.textContent.includes(tx.slice(0, 24))) {
+        return { clamped: r.scrollHeight > r.clientHeight + 2 }
+      }
+    }
+    return null
+  }, LONG_TX))
+  check('ITEM 9d — the long note\'s card renders CLAMPED (the compact card\'s own three-line law — the reader-modal hop\'s gate)',
+    !!longThere && !!longCard && longCard.clamped, JSON.stringify(longCard || {}))
+  await page.click('#notebook .note-card:has-text("reader-modal hop") .note-render[data-note-open]')
+  const readerOpen = await until(async () => evalRetry(() => page.evaluate(() => {
+    const dlg = document.getElementById('note-reader')
+    return !!(dlg && dlg.open)
+  })), 8000)
+  const reader = await evalRetry(() => page.evaluate((tx) => {
+    const dlg = document.getElementById('note-reader')
+    if (!dlg) return null
+    const body = (dlg.querySelector('.note-reader-body') || { textContent: '' }).textContent
+    const editBtn = dlg.querySelector('[data-note-reader-edit]')
+    return {
+      open: !!dlg.open,
+      carries: body.includes(tx.slice(0, 24)),
+      editBtn: editBtn ? !editBtn.hidden : false,
+    }
+  }, LONG_TX))
+  check('ITEM 9d — THE READER-MODAL hop opens on the clamped card (the quick-notes\' designed read surface, the Edit affordance present — the inline editor itself is the web\'s own S179 design state, carried as the round\'s fork)',
+    !!readerOpen && !!reader && reader.open && reader.carries && reader.editBtn, JSON.stringify(reader || {}))
+  await page.keyboard.press('Escape')
+  await settle(400)
+
   // ---------------------------------------------- 4. THE RESUME STRIP (M7's owned read)
   const strip = await until(async () => {
     const ok = await evalRetry(() => page.evaluate(() => {

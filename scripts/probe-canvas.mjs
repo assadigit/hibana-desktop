@@ -23,6 +23,16 @@
 //      drag lands a sticky through queue.js (the flush POSTs the M17-owned
 //      Lane B sync arm — the badge shows Saved), and the reload keeps
 //      the whole board.
+//   4b. ITEM 9d (M32 — THE M28 POLISH ROUND): THE STICKY EDIT TWIN + THE
+//      RECOLOR PALETTE — the two affordances the audit found NO desktop probe
+//      had ever pinned: selection paints the SEVEN-pastel floating palette
+//      (positioned INSIDE the board wrap — the desktop-chrome suspect class)
+//      with the note's own active swatch; double-click mounts the top-level
+//      Textbox twin (Fabric's own editing path — the hidden textarea focused,
+//      the original hidden); a typed char mirrors live; exit COMMITS through
+//      the save path (the badge flips to Saved); a palette click RECOLORS
+//      the paper + the shadow + the active swatch; the recolor + the edit
+//      PERSIST the reload (the record carries both).
 //   5. THE PROMOTE — ONLINE-ONLY THROUGH THE GATEWAY (decision 154c: the
 //      web's own page sends it direct, never queued — Lane C): the seeded
 //      sticky selected + the promote button + the native prompt → the
@@ -267,6 +277,173 @@ const main = async () => {
     return st && st.real >= 2 && st.hasContent ? st : null
   }, 15000)
   check('the reload persistence: the placed sticky survives the reboot (the Lane B read carries it)', !!persisted, JSON.stringify(persisted || {}))
+
+  // ---------------------------------------------- 4b. ITEM 9d (M32): the sticky edit twin + the recolor palette
+  // The audit's item-9 find: the web ships BOTH affordances everywhere and the
+  // island byte-carries them, but NO desktop probe ever pinned the editing
+  // twin (double-click → the top-level Textbox editor over the hidden inner
+  // text) or the 7-pastel recolor palette (selection → the floating swatches
+  // → click → the paper repaints + persists). These arms are the reproduce +
+  // the standing proof through the real chain, per D-175's answered scope
+  // (the palette KEEPS the seven pastels — the owner's four named colors are
+  // present in them; no curation).
+  // THE ACCESSOR LAW: the fabric GROUPS live on the canvas's own object tree
+  // (hibanaCanvas.getCanvas().getObjects()); getElement(id) returns the RAW
+  // element record — the seeded sticky is found by its inner text.
+  const seedGroupFacts = () => evalRetry(() => page.evaluate((seedTx) => {
+    const api = window.hibanaCanvas
+    const c = api && api.getCanvas ? api.getCanvas() : null
+    if (!c) return null
+    const act = c.getActiveObject ? c.getActiveObject() : null
+    for (const g of (c.getObjects() || [])) {
+      if (g.type !== 'group' || !g.getObjects) continue
+      const inner = g.getObjects().find((x) => x.type === 'textbox')
+      if (inner && String(inner.text || '').startsWith(seedTx.slice(0, 12))) {
+        return {
+          text: String(inner.text || ''),
+          innerVisible: !!inner.visible,
+          noteColor: String(g.__noteColor || ''),
+          paper: String((g.__paper && g.__paper.fill) || ''),
+          groupSelected: act === g,
+        }
+      }
+    }
+    return null
+  }, SEED_TX))
+  await page.locator('#canvas-toolbar [data-tool="select"]').first().click()
+  const cvBoxA = await page.locator('canvas#board').boundingBox()
+  const seedPt = { x: cvBoxA.x + 120, y: cvBoxA.y + 100 } // the seeded sticky's own position (40,40 + its body)
+  await page.mouse.click(seedPt.x, seedPt.y)
+  const pal = await untilVal(async () => evalRetry(() => page.evaluate(() => {
+    const p = document.querySelector('[data-sticky-palette]')
+    if (!p || p.hidden) return null
+    const r = p.getBoundingClientRect()
+    if (r.width < 1) return null
+    const btns = p.querySelectorAll('button[data-note-color]')
+    const active = p.querySelector('button[data-note-color].active')
+    return {
+      swatches: btns.length,
+      colors: Array.from(btns).map((b) => b.dataset.noteColor),
+      active: active ? active.dataset.noteColor : null,
+    }
+  })), 8000)
+  const PAL_COLORS = ['#FFF59D', '#fef08a', '#fbcfe8', '#bbf7d0', '#bfdbfe', '#fed7aa', '#e9d5ff']
+  const ownerFour = ['#FFF59D', '#bbf7d0', '#fbcfe8', '#bfdbfe']
+  check('ITEM 9d — THE RECOLOR PALETTE paints on the selected sticky (the SEVEN pastels; the owner\'s four named colors present; the seeded note\'s active swatch)',
+    !!pal && pal.swatches === 7 && JSON.stringify(pal.colors) === JSON.stringify(PAL_COLORS) && pal.active === '#fef08a' && ownerFour.every((c) => pal.colors.includes(c)),
+    JSON.stringify(pal || {}))
+  const palGeom = await evalRetry(() => page.evaluate(() => {
+    const p = document.querySelector('[data-sticky-palette]')
+    const wrap = p ? (p.closest('#canvas-wrap') || p.parentElement) : null
+    if (!p || !wrap) return null
+    const pr = p.getBoundingClientRect()
+    const wr = wrap.getBoundingClientRect()
+    return {
+      insideX: pr.left >= wr.left - 1 && pr.right <= wr.right + 1,
+      insideY: pr.top >= wr.top - 1 && pr.bottom <= wr.bottom + 1,
+      x: Math.round(pr.x), y: Math.round(pr.y), w: Math.round(pr.width), h: Math.round(pr.height),
+    }
+  }))
+  check('ITEM 9d — the palette\'s positioning math lands INSIDE the board wrap (the desktop-chrome suspect class)',
+    !!palGeom && palGeom.insideX && palGeom.insideY, JSON.stringify(palGeom || {}))
+
+  // The edit twin: double-click the seeded sticky → the top-level Textbox
+  // editor mounts (Fabric's own editing path + the hidden original) → type a
+  // char → it mirrors live → exit on the empty canvas → the twin commits
+  // through the save path (the badge flips to Saved again).
+  await page.mouse.dblclick(seedPt.x, seedPt.y)
+  const twin = await untilVal(async () => evalRetry(() => page.evaluate((seedTx) => {
+    const api = window.hibanaCanvas
+    const c = api && api.getCanvas ? api.getCanvas() : null
+    if (!c) return null
+    const act = c.getActiveObject ? c.getActiveObject() : null
+    if (!act || act.type !== 'textbox' || !act.isEditing) return null
+    for (const g of (c.getObjects() || [])) {
+      if (g.type !== 'group' || !g.getObjects) continue
+      const inner = g.getObjects().find((x) => x.type === 'textbox')
+      if (inner && String(inner.text || '').startsWith(seedTx.slice(0, 12))) {
+        return {
+          editing: true,
+          twinText: String(act.text || ''),
+          focusedTextarea: !!(act.hiddenTextarea && act.hiddenTextarea === document.activeElement),
+          innerHidden: !inner.visible,
+        }
+      }
+    }
+    return null
+  }, SEED_TX)), 8000)
+  check('ITEM 9d — THE EDIT TWIN mounts on double-click (the top-level Textbox in Fabric editing, its hidden textarea focused, the original hidden in place)',
+    !!twin && twin.editing && twin.focusedTextarea && twin.innerHidden && twin.twinText === SEED_TX,
+    JSON.stringify(twin || {}))
+  await page.keyboard.type('X')
+  const mirrored = await untilVal(async () => evalRetry(() => page.evaluate((seedTx) => {
+    const api = window.hibanaCanvas
+    const c = api && api.getCanvas ? api.getCanvas() : null
+    if (!c) return null
+    const act = c.getActiveObject ? c.getActiveObject() : null
+    if (!act || act.type !== 'textbox' || !act.isEditing) return null
+    return { twinText: String(act.text || ''), starts: String(act.text || '').startsWith(seedTx) }
+  }, SEED_TX)), 4000)
+  check('ITEM 9d — the typed char mirrors into the twin live (the realtime mirror the twin paints)',
+    !!mirrored && mirrored.twinText === SEED_TX + 'X', JSON.stringify(mirrored || {}))
+  // exit: a click on the empty canvas (clear of every object) commits the twin
+  await page.mouse.click(cvBoxA.x + cvBoxA.width * 0.92, cvBoxA.y + cvBoxA.height * 0.92)
+  const committed = await untilVal(async () => {
+    const f = await seedGroupFacts()
+    return f && f.innerVisible && f.text === SEED_TX + 'X' ? f : null
+  }, 8000)
+  console.log('  [diag] the seeded group after the exit click: ' + JSON.stringify(await seedGroupFacts()))
+  check('ITEM 9d — the twin COMMITS on exit (the sticky\'s text carries the typed char; the inner text visible again)',
+    !!committed && committed.text === SEED_TX + 'X', JSON.stringify(committed || {}))
+  const twinSaved = await untilVal(async () => {
+    const b = await badgeText()
+    return b && !b.hidden && /Saved|ذخیره/.test(b.text) ? b : null
+  }, 15000)
+  check('ITEM 9d — the twin\'s commit rides the page\'s own save path (the badge shows Saved)',
+    !!twinSaved, JSON.stringify(twinSaved || {}))
+
+  // The recolor: with the sticky re-selected, click the PINK swatch → the
+  // paper + the shadow repaint, the active swatch flips, the save lands, and
+  // the color PERSISTS over the reload (the record carries it).
+  await page.mouse.click(seedPt.x, seedPt.y)
+  const reselected = await untilVal(async () => evalRetry(() => page.evaluate((seedTx) => {
+    const api = window.hibanaCanvas
+    const c = api && api.getCanvas ? api.getCanvas() : null
+    if (!c) return null
+    const act = c.getActiveObject ? c.getActiveObject() : null
+    if (!act || act.type !== 'group' || !act.getObjects) return null
+    const inner = act.getObjects().find((x) => x.type === 'textbox')
+    return inner && String(inner.text || '').startsWith(seedTx.slice(0, 12)) ? { ok: true } : null
+  }, SEED_TX)), 6000)
+  await page.click('[data-sticky-palette] button[data-note-color="#fbcfe8"]')
+  const recolored = await untilVal(async () => {
+    const f = await seedGroupFacts()
+    if (!f) return null
+    const active = await evalRetry(() => page.evaluate(() => {
+      const b = document.querySelector('[data-sticky-palette] button[data-note-color].active')
+      return b ? b.dataset.noteColor : null
+    }))
+    return f.noteColor === '#fbcfe8' && active === '#fbcfe8' ? { noteColor: f.noteColor, paper: f.paper, active } : null
+  }, 8000)
+  check('ITEM 9d — THE RECOLOR lands (the pink swatch click repaints the paper + the shadow rect + the active swatch flips)',
+    !!recolored && recolored.noteColor === '#fbcfe8' && recolored.paper === '#fbcfe8' && recolored.active === '#fbcfe8',
+    JSON.stringify(recolored || {}))
+  const recolorSaved = await untilVal(async () => {
+    const b = await badgeText()
+    return b && !b.hidden && /Saved|ذخیره/.test(b.text) ? b : null
+  }, 15000)
+  check('ITEM 9d — the recolor rides the persist path (the badge shows Saved — the color survives save/reload by the page\'s own contract)',
+    !!recolorSaved, JSON.stringify(recolorSaved || {}))
+  await page.reload({ waitUntil: 'load' })
+  await page.waitForFunction(() => !document.querySelector('#canvas-wrap [data-board-loading]'), undefined, { timeout: 15000 })
+  const colorPersisted = await untilVal(async () => {
+    const f = await seedGroupFacts()
+    return f && f.noteColor === '#fbcfe8' && f.text === SEED_TX + 'X' ? f : null
+  }, 15000)
+  check('ITEM 9d — the recolor + the edit PERSIST the reload (the record carries the pink + the committed text — the Lane B read renders both)',
+    !!colorPersisted && colorPersisted.noteColor === '#fbcfe8' && colorPersisted.text === SEED_TX + 'X',
+    JSON.stringify(colorPersisted || {}))
+  await page.screenshot({ path: path.join(OUT, '01b-sticky-edit-palette.png'), fullPage: true })
 
   // ---------------------------------------------- 5. THE PROMOTE — ONLINE-ONLY (decision 154c)
   // The promote is an ONLINE ACTION BY THE WEB'S OWN DESIGN (canvas.js sends
