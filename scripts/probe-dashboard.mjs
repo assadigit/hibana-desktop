@@ -550,6 +550,45 @@ const main = async () => {
     !!listSaved && listSaved.title === 'M35 probe list' && listSaved.meta.includes('2') && listSaved.raw === '# M35 probe list\n- [x] M35 probe task one\n- [ ] M35 probe task two\n- [ ] M35 probe task three',
     JSON.stringify(listSaved || {}))
 
+  // ---------------------------------------------- 3d-bis. M36: THE COMPOSER'S TWO-FACES LAW (the audit's live find, closed)
+  // The web's v225 notesComposeUrl() builder carries the face flag + the mode
+  // echo on ALL THREE client arms — the note-mode Enter + the list-mode append
+  // here; the fresh-create arm rides the empty-notebook classes. The compact
+  // face must SURVIVE every swap (the audit found it replaced by the FULL
+  // notebook on every one of them at the pin).
+  // (a) the note-mode Enter: type + Enter -> the re-render keeps the compact face.
+  await page.click('#notebook .seg-btn[data-note-mode="note"]')
+  await settle(300)
+  await page.fill('#note-compose-box', 'M36 probe enter arm note')
+  await page.press('#note-compose-box', 'Enter')
+  const enterKept = await until(async () => evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    return !!(nb && nb.classList.contains('notebook-dash-wrap') && nb.textContent.includes('M36 probe enter arm note') && !nb.querySelector('.note-view-radio'))
+  })), 15000)
+  check('M36 3d-bis — THE NOTE-MODE ENTER keeps the COMPACT FACE (the re-render lands the dashboard wrapper, never the full notebook — the audit\'s live find closed) + the new note paints',
+    !!enterKept, enterKept ? 'the compact wrapper + the new note card' : 'never settled')
+  // (b) the list-mode append: the + appends to the last existing list through the
+  //     FLAGGED URL (the M35 recorded arm) -> the compact face survives + the
+  //     item rides the list card + the server truth lands.
+  await page.click('#notebook .seg-btn[data-note-mode="list"]')
+  await settle(300)
+  await page.fill('#note-compose-box', 'M36 probe appended item')
+  await page.click('#notebook form[data-note-compose] button[type="submit"]')
+  const appendKept = await until(async () => evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    if (!nb || !nb.classList.contains('notebook-dash-wrap')) return false
+    const card = nb.querySelector('.note-card[data-kind="list"]')
+    return !!(card && (card.getAttribute('data-raw') || '').includes('M36 probe appended item') && !nb.querySelector('.note-view-radio'))
+  })), 15000)
+  const appendServer = await evalRetry(() => page.evaluate(async () => {
+    const r = await fetch('/api/notes')
+    const j = await r.json()
+    const list = (j.notes || []).find((n) => n.kind === 'list')
+    return list ? { title: list.title, has: (list.content || '').includes('M36 probe appended item') } : null
+  }))
+  check('M36 3d-bis — THE LIST-MODE APPEND keeps the COMPACT FACE + the item lands (the FLAGGED URL -> the compact re-render; the server truth carries the appended item)',
+    !!appendKept && !!appendServer && appendServer.has, JSON.stringify(appendServer || {}))
+
   // ---------------------------------------------- 3e. M35 (D-178): THE 0040 ARMS — the flagged URLs (the Lane C->B flip)
   // The attach round rides the compact face's FLAGGED picker GET + the
   // option button's FLAGGED hx-patch (both owned at Lane B since the round —
@@ -661,6 +700,21 @@ const main = async () => {
   })), 15000)
   check('M35 3f — THE OFFLINE DETACH (the 0040 arm answering OFFLINE — the Lane C->B flip; the htmx null-string bridge consumes the real form wire)',
     true, 'the chip is gone from the long note card')
+  // (iv-bis) M36: THE OFFLINE APPEND — the composer's + in list mode appends to
+  //      the last list through the FLAGGED URL at Lane B (the item-add arm) with
+  //      the server dead; the reconnect drain ships the queued content patch.
+  await page.click('#notebook .seg-btn[data-note-mode="list"]')
+  await settle(300)
+  await page.fill('#note-compose-box', 'M36 offline appended item')
+  await page.click('#notebook form[data-note-compose] button[type="submit"]')
+  const offlineAppend = await until(async () => evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    if (!nb || !nb.classList.contains('notebook-dash-wrap')) return false
+    const card = nb.querySelector('.note-card[data-kind="list"]')
+    return !!(card && (card.getAttribute('data-raw') || '').includes('M36 offline appended item'))
+  })), 15000)
+  check('M36 3f — THE OFFLINE APPEND (the server DEAD): the flagged POST /api/notes/list/:id answers at Lane B + the widget re-renders with the appended item on the compact face',
+    !!offlineAppend, offlineAppend ? 'the list card carries the appended item offline' : 'never settled')
   const obf1 = await outboxStatus()
   // The count arithmetic is the engine's OWN fold law (the coalescing merge +
   // the create overlay absorb consecutive ops — a queued create's patches ride
@@ -696,8 +750,15 @@ const main = async () => {
     const card = nb ? nb.querySelector('.note-card[data-kind="note"][data-note-color="green"]') : null
     return card ? { color: card.getAttribute('data-note-color') } : null
   }))
+  const appendSurvived = await evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    const card = nb ? nb.querySelector('.note-card[data-kind="list"]') : null
+    return !!(card && (card.getAttribute('data-raw') || '').includes('M36 offline appended item'))
+  }))
   check('M35 3f — the offline truths SURVIVE the drain (the green recolor + the edited tail + the detached state re-read from the pulled truth)',
     !!survived2 && survived2.color === 'green', JSON.stringify(survived2 || {}))
+  check('M36 3f — the appended item SURVIVES the drain (the queued content patch shipped + the pulled truth carries the item)',
+    !!appendSurvived, appendSurvived ? 'the list card carries the appended item after the drain' : 'the item was lost')
 
   // ---------------------------------------------- 6. THE /app ROUTE (the web's shell)
   await page.goto(BASE + '/app', { waitUntil: 'load' })

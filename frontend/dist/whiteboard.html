@@ -19,15 +19,16 @@
 <script src="/js/desktop-login.js"></script>
 <script src="/js/desktop-nav.js"></script>
   <script src="/vendor/fabric.min.js?v=2" defer></script>
+  <script src="/vendor/htmx.min.js" defer></script>
   <script src="/js/queue.js?v=3" defer></script>
-  <script src="/js/app.js?v=224" defer></script>
+  <script src="/js/app.js?v=225" defer></script>
   <script src="/js/touch-drag.js?v=2" defer></script>
   <script src="/js/command-palette.js?v=20" defer></script>
   <script src="/js/zen-mode.js?v=1" defer></script>
   <script src="/js/micro-interactions.js?v=1" defer></script>
   <script src="/js/go-to.js?v=4" defer></script>
-  <script src="/js/i18n-en.js?v=120" defer></script>
-  <script src="/js/i18n.js?v=173" defer></script>
+  <script src="/js/i18n-en.js?v=121" defer></script>
+  <script src="/js/i18n.js?v=174" defer></script>
   <script src="/js/history.js?v=1" defer></script>
   <script src="/js/sticky.js?v=1" defer></script>
   <script src="/js/whiteboard.js?v=25" defer></script>
@@ -189,6 +190,24 @@
       <span class="sr-only" data-i18n="wb.loading">Loading sheet…</span>
     </div>
   </div>
+
+  <!-- M36 (D-180=A): THE QUICK-NOTES PANE — the dormant full-card family revived on
+       its own page. The quick-notes family's full face (the inline textarea + the title
+       input + the ⋯ menu's attach widget + the four-dot picker + the item toggles/add/
+       remove + the view/size controls + the sticky carousel) mounts BELOW the fabric
+       sheet: a placeholder div carries hx-get="/api/notes" (the UNFLAGGED widget arm —
+       the full face's own grammar, the two-faces law verbatim: this #notebook is the
+       plain .notebook card, so notesWidgetUrl()/notesComposeUrl() stay unflagged here)
+       + hx-trigger="load" + hx-swap="outerHTML" — the answer IS the #notebook section,
+       so every htmx arm inside it lands exactly where it targets. The sheet above is
+       untouched (its own height law); the pane is purely additive in the page's scroll. -->
+  <section class="wb-notes-pane" id="wb-notes-pane" aria-labelledby="wb-notes-h">
+    <h2 class="wb-notes-title" id="wb-notes-h" data-i18n="wb.notesTitle">Quick notes</h2>
+    <p class="small muted wb-notes-sub" data-i18n="wb.notesSub">Everything you jot on the dashboard's Quick Notebook — in full, right here.</p>
+    <div hx-get="/api/notes" hx-trigger="load" hx-target="this" hx-swap="outerHTML">
+      <p class="small muted" role="status" data-i18n="wb.loading">Loading sheet…</p>
+    </div>
+  </section>
   </main><!-- /.landmark-ghost (S51-A main wrapper) -->
 
   <script>

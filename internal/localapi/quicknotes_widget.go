@@ -18,6 +18,11 @@ package localapi
 //     (the composer create — the widget re-render, 201/200 on replay)
 //   - PATCH /api/notes/:id?dashboard=1 + HX-Request quicknotes.ts:210-226
 //     (the route's own flagged arm)
+//   - POST /api/notes/list/:id?dashboard=1 + HX-Request quicknotes.ts:282-307
+//     (M36/S2 — the append's Lane B arm: the web's notesComposeUrl() carry;
+//     the composer's + in list mode APPENDS to the last existing list
+//     through the FLAGGED URL now, so the arm owns here — the S16 core write
+//     + the compact re-render with the ?mode= preference)
 //
 // THE 0040 CLOSE (M35/S2 — the web's M34 round consumed through the
 // re-pin): the widget's DETACH + the attach picker's option buttons now
@@ -64,6 +69,19 @@ func (reg *Registry) lookupNotebookWidget(r *http.Request, path string) (http.Ha
 		return http.HandlerFunc(reg.serveNotebookWidgetGet), true
 	case path == "/api/notes" && r.Method == http.MethodPost:
 		return http.HandlerFunc(reg.serveNotebookWidgetCreate), true
+	case strings.HasPrefix(path, "/api/notes/list/") && r.Method == http.MethodPost:
+		// M36/S2: the flagged append (quicknotes.ts:282-307's isHtmx arm) — the
+		// list-add's Lane B flip. The registration order owns the precedence:
+		// this lookup answers BEFORE lookupQuickNotesWrites' bare POST arm, and
+		// the flagged gate above filters everything unflagged away (the whiteboard
+		// pane's unflagged family keeps Lane C).
+		id := strings.TrimPrefix(path, "/api/notes/list/")
+		if id == "" || strings.Contains(id, "/") {
+			return nil, false
+		}
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			reg.serveNotebookWidgetItemAdd(w, r, id)
+		}), true
 	case strings.HasPrefix(path, "/api/notes/") && r.Method == http.MethodPatch:
 		id := strings.TrimPrefix(path, "/api/notes/")
 		if id == "" || strings.Contains(id, "/") {
@@ -224,6 +242,52 @@ func (reg *Registry) serveNotebookWidgetPatch(w http.ResponseWriter, r *http.Req
 	res, err := reg.store.PatchQuickNote(ctx, user, id, in, now)
 	if err != nil {
 		http.Error(w, "localapi: notebook widget patch", http.StatusInternalServerError)
+		return
+	}
+	if !res.OK {
+		serveWriteJSON(w, errResult(res.Code))
+		return
+	}
+	reg.notifyWrite()
+	reg.qnWidgetRender(w, r, qnComposerMode(r), http.StatusOK)
+}
+
+// serveNotebookWidgetItemAdd answers POST /api/notes/list/:id?dashboard=1
+// with the widget re-render (quicknotes.ts:282-307's isHtmx arm — M36/S2:
+// the web's notesComposeUrl() carry, the append's Lane C->B flip): the append
+// rides the S16 core (the item split + the content restatement + the
+// overlay-aware enqueue — the queued-create window folds the whole content
+// patch) then re-renders with the ?mode= preference (the composer keeps its
+// list mode through the swap). The composer posts form-encoded
+// (qnReadBody's string-map arm — the web's jsonBody twin).
+func (reg *Registry) serveNotebookWidgetItemAdd(w http.ResponseWriter, r *http.Request, noteID string) {
+	ctx := r.Context()
+	m, ok := qnReadBody(r)
+	if !ok {
+		serveWriteJSON(w, errResult(store.WriteInvalidInput))
+		return
+	}
+	var text string
+	if raw, present := m["text"]; present {
+		var s *string
+		if err := sdUnmarshal(raw, &s); err != nil || s == nil || len(*s) < 1 || store.JSUtf16Len(*s) > 20000 {
+			serveWriteJSON(w, errResult(store.WriteInvalidInput))
+			return
+		}
+		text = *s
+	} else {
+		serveWriteJSON(w, errResult(store.WriteInvalidInput))
+		return
+	}
+	user, uok := reg.sdUser(r)
+	if !uok {
+		notFound(w)
+		return
+	}
+	now := sdNow()
+	res, err := reg.store.AddQuickNoteItem(ctx, user, noteID, text, mintClientID, now)
+	if err != nil {
+		http.Error(w, "localapi: notebook widget item add", http.StatusInternalServerError)
 		return
 	}
 	if !res.OK {

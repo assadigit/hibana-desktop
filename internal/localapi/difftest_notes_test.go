@@ -587,6 +587,68 @@ func TestS22DifferentialNotesQuick(t *testing.T) {
 		}
 	})
 
+	t.Run("m36_item_add_lane_b", func(t *testing.T) {
+		// M36/S2 (the append's Lane B flip — the web's notesComposeUrl()
+		// carry at v0.4.1.82): the composer's + in list mode POSTs
+		// /api/notes/list/:id?dashboard=1&mode=list + HX-Request
+		// (form-encoded, the composer's own wire). The FLAGGED arm owns
+		// here (Lane B): the S16 core write + the COMPACT re-render with
+		// the mode echo; the UNFLAGGED shape stays the JSON arm (the
+		// whiteboard pane's Lane C surface).
+		req := httptest.NewRequest(http.MethodPost, "/api/notes/list/"+fixChecklist+"?dashboard=1&mode=list", strings.NewReader("text=M36+item+one%0AM36+item+two"))
+		req.Header.Set("HX-Request", "true")
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		rec := httptest.NewRecorder()
+		rt.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("the flagged item-add: %d %s", rec.Code, rec.Body.String())
+		}
+		body := rec.Body.String()
+		if !strings.Contains(body, "notebook-dash-wrap") {
+			t.Fatalf("the flagged item-add must answer the COMPACT widget (the dashboard wrapper)")
+		}
+		if strings.Contains(body, "note-view-radio") {
+			t.Fatalf("the flagged item-add must never render the full notebook's radios")
+		}
+		if !strings.Contains(body, `name="kind" value="list"`) {
+			t.Fatalf("the flagged item-add must echo the composer's LIST mode (the mode echo)")
+		}
+		if !strings.Contains(body, "M36 item one") {
+			t.Fatalf("the appended item must ride the compact re-render")
+		}
+		// the mirror row carries the two items (the S16 core write)
+		mrow := mirrorNotes(t)[fixChecklist]
+		if !strings.Contains(fmt.Sprint(mrow["content"]), "M36 item one") || !strings.Contains(fmt.Sprint(mrow["content"]), "M36 item two") {
+			t.Fatalf("the mirror content after the flagged item-add: %v", mrow["content"])
+		}
+		// the outbox carries the content restatement (the
+		// item-content-patch law — a patch op, not a create overlay:
+		// the fixture row is server-born)
+		ops, _ := mirror.ListOutbox(ctx)
+		found := false
+		for _, op := range ops {
+			if op.Entity == "quick_note.patch" && strings.Contains(op.Payload, "M36 item one") {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("the flagged item-add must queue the content restatement: %+v", ops)
+		}
+		drainAll(t)
+		live, _ := liveNotes(t)
+		if lrow := live[fixChecklist]; !strings.Contains(fmt.Sprint(lrow["content"]), "M36 item one") {
+			t.Fatalf("the server truth after the drain: %v", lrow["content"])
+		}
+		// the UNFLAGGED twin stays the JSON arm (the pane's Lane C shape):
+		// the same POST without the flag answers {ok:true} JSON.
+		rec2 := localWrite(http.MethodPost, "/api/notes/list/"+fixChecklist, `{"text":"m36 unflagged tail"}`)
+		if rec2.Code != http.StatusOK || !strings.Contains(rec2.Body.String(), `"ok":true`) {
+			t.Fatalf("the unflagged item-add: %d %s", rec2.Code, rec2.Body.String())
+		}
+		// drain the tail (the battery's own convergence law)
+		drainAll(t)
+	})
+
 	t.Run("reorder_and_delete_restore", func(t *testing.T) {
 		// Three fresh notes (A, B, C) — created + drained.
 		var ids []string

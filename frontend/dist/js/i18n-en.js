@@ -958,6 +958,9 @@ window.__hibanaDictEN = {
       'wb.sticky': 'Sticky note — drag to size (click for default)',
       'wb.undo': 'Undo', 'wb.redo': 'Redo',
       'wb.loading': 'Loading sheet…',
+      // M36: the quick-notes pane (the dormant full-card family revived on the Notebook page)
+      'wb.notesTitle': 'Quick notes',
+      'wb.notesSub': "Everything you jot on the dashboard's Quick Notebook — in full, right here.",
       // command palette (Phase B2.1)
       'cmdk.placeholder': 'Search projects or run a command…',
       'cmdk.results': 'Results',

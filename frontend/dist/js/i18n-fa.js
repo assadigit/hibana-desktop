@@ -952,6 +952,9 @@ window.__hibanaDictFA = {
       'wb.sticky': 'یادداشت چسبان — برای تعیین اندازه بکش (کلیک = اندازهٔ پیش‌فرض)',
       'wb.undo': 'بازگردانی', 'wb.redo': 'از نو',
       'wb.loading': 'در حال بارگذاری برگه…',
+      // M36: the quick-notes pane (the dormant full-card family revived on the Notebook page)
+      'wb.notesTitle': 'یادداشت‌های سریع',
+      'wb.notesSub': 'هر چه در یادداشت سریعِ داشبورد می‌نویسی — کامل، همین‌جا.',
       // command palette (Phase B2.1)
       'cmdk.placeholder': 'جستجوی پروژه یا اجرای فرمان…',
       'cmdk.results': 'نتایج',

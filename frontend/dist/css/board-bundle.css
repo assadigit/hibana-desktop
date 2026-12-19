@@ -9091,6 +9091,19 @@ body.pd-detail-lock { overflow: hidden; }
   box-shadow: 0 0 0 2px var(--bg-soft);
 }
 
+/* ═══ M36 (D-180=A): THE QUICK-NOTES PANE — the dormant full-card family revived on the
+   Notebook page (whiteboard.html) ═══
+   The pane sits BELOW the fabric sheet in the page's own scroll (the sheet keeps its
+   height law — whiteboard.js's fitSheetToContent owns it; the pane is purely additive).
+   The #notebook section itself needs no new styling (the .card.notebook family above is
+   the pane's own body) — only the pane's own wrapper: the sheet's own margin law, a
+   readable measure for the full-card list, and the quiet section title. RTL: logical
+   properties only, the same as the rest of the sheet. */
+.wb-notes-pane { margin: 0 clamp(1rem, 3vw, 2rem) clamp(1.5rem, 3vw, 2.5rem); max-inline-size: 62rem; }
+.wb-notes-title { font-size: 1.05rem; margin-block: 0.9rem 0.15rem; }
+.wb-notes-sub { margin-block-end: 0.75rem; }
+.wb-notes-pane .notebook.card { background: var(--card); }
+
 /* --- Sadhana: standalone quadrant task board (spec 2026-08-25) -------------------- */
 /* Board pages get a wide content column (audit §1): ~1536px cap, ≥64px edge padding on
    large screens — the 4 cards get room to breathe instead of hugging a ~928px column. */
