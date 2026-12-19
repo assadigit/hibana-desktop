@@ -208,6 +208,41 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 	seed(http.MethodPost, "/api/sadhana/tasks", []byte(`{"quadrant":1,"title":"M11 Diff Todo A"}`))
 	seed(http.MethodPost, "/api/sadhana/tasks", []byte(`{"quadrant":3,"title":"M11 Diff Todo B","due_date":"`+time.Now().UTC().AddDate(0, 0, 5).Format("2006-01-02")+`"}`))
 	seed(http.MethodPost, "/api/notes", []byte(`{"kind":"note","content":"M11 Diff sticky","color":"pink"}`))
+	// M35 (the 0040 consumption): attach a second note to a second
+	// project THROUGH THE REAL API — the compact card then renders the
+	// ATTACH CHIP with the FLAGGED DETACH (the web's face-aware
+	// attachWidget at the pin), and the twin's
+	// qnAttachWidgetHTML(..., true) bytes ride the widget + dashboard
+	// compares below (the byte-exact pin of the round's face-aware
+	// URLs).
+	m35NoteID := ""
+	m35ProjID := ""
+	{
+		if resp, nerr := client.RequestFresh(ctx, http.MethodPost, "/api/notes", []byte(`{"kind":"note","content":"M11 Diff attached sticky","color":"blue"}`)); nerr != nil || resp.Status >= 300 {
+			t.Fatalf("the M35 attach seed note: %d %v %s", resp.Status, nerr, resp.Body)
+		} else {
+			var row struct {
+				ID string `json:"id"`
+			}
+			_ = json.Unmarshal(resp.Body, &row)
+			m35NoteID = row.ID
+		}
+		if resp, perr := client.RequestFresh(ctx, http.MethodPost, "/api/projects", []byte(`{"title":"M11 Diff Planning 2","status":"planning"}`)); perr != nil || resp.Status >= 300 {
+			t.Fatalf("the M35 attach seed project: %d %v %s", resp.Status, perr, resp.Body)
+		} else {
+			var row struct {
+				ID string `json:"id"`
+			}
+			_ = json.Unmarshal(resp.Body, &row)
+			m35ProjID = row.ID
+		}
+		if m35NoteID == "" || m35ProjID == "" {
+			t.Fatalf("the M35 attach seed never resolved (note=%q project=%q)", m35NoteID, m35ProjID)
+		}
+		if resp, aerr := client.RequestFresh(ctx, http.MethodPatch, "/api/notes/"+m35NoteID, []byte(`{"project_id":"`+m35ProjID+`"}`)); aerr != nil || resp.Status >= 300 {
+			t.Fatalf("the M35 attach seed patch: %d %v %s", resp.Status, aerr, resp.Body)
+		}
+	}
 
 	// The honest fixture arm (the M7 precedent): the localnode seeds ONE
 	// backlog doc on the Kanban fixture project — the signals' backlog arm
@@ -299,5 +334,31 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &probe); err != nil {
 		t.Errorf("the bare GET answers JSON: %v", err)
+	}
+
+	// (5) THE M35 FA ROUND (the round's own language pairs — the dots' FA
+	// labels [زرد/سبز/صورتی/آبی] + the pencil's + the picker's): flip the
+	// fixture language, refresh the me cache (decision 82), compare the
+	// widget fragment byte-exact against the live FA render, restore.
+	{
+		if _, err := client.RequestFresh(ctx, http.MethodPatch, "/api/settings", []byte(`{"language_pref":"fa"}`)); err != nil {
+			t.Fatalf("settings patch (fa): %v", err)
+		}
+		if err := engine.RefreshChrome(ctx); err != nil {
+			t.Fatalf("RefreshChrome (fa): %v", err)
+		}
+		stFA, liveFA := m11LiveFragment(t, client, base, "/api/notes?dashboard=1")
+		stFA2, localFA := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
+		if stFA != stFA2 {
+			t.Errorf("notebook widget (FA) status: live %d local %d", stFA, stFA2)
+		}
+		m11Diff(t, "GET /api/notes?dashboard=1 (FA)", liveFA, localFA)
+		m11Dump("dashboard-fa-widget", liveFA, localFA)
+		if _, err := client.RequestFresh(ctx, http.MethodPatch, "/api/settings", []byte(`{"language_pref":"en"}`)); err != nil {
+			t.Fatalf("settings restore: %v", err)
+		}
+		if err := engine.RefreshChrome(ctx); err != nil {
+			t.Fatalf("RefreshChrome (restore): %v", err)
+		}
 	}
 }

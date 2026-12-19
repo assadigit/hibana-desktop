@@ -2,10 +2,16 @@ package localapi
 
 // quicknotes_widget_render.go — M9b: the #notebook widget's DASHBOARD
 // variant, ported byte-exact from quicknotes-helpers.ts's notebookHtml
-// dashboard branch (:383-433) + dashNoteCard (:304-352) — decision 141's
+// dashboard branch (:433-480) + dashNoteCard (:333-394) — decision 141's
 // own render: the compact card (the fixed layout — the ⚙ view controls
 // stay on the whiteboard), the composer, the 5-most-recent wrap row, the
 // "View all (N)" foot. Parity source: the repo's own file @ the pin.
+//
+// M35/S2 (the M34 consumption, D-170's lane law): the twin adopts the web
+// round's new compact markup VERBATIM — dashNoteDots (:309) + the pencil
+// (the modal editor's own trigger) + the data-raw carrier (the archive rows'
+// own pattern) + the face-aware URLs (the picker trigger's &dashboard=1 +
+// the attach widget's dashboard echo).
 
 import (
 	"strings"
@@ -95,9 +101,44 @@ func notebookDashHTML(notes []qnRow, lang string, composerMode string, titles ma
     </section>`
 }
 
-// qnDashNoteCard is dashNoteCard (quicknotes-helpers.ts:304-352): one
-// compact sticky — the move menu + the delete, the markdown render (note)
-// or the list link, the footer chip + day + clock, the attach row.
+// qnDashNoteDots is dashNoteDots (quicknotes-helpers.ts:309): the compact
+// card's four-dot recolor picker — the DELEGATED fetch shape (data-note-
+// color + data-note-id → app.js's one handler: fetch PATCH {color} → the
+// notesWidgetUrl() re-GET). The active dot paints the note's own color; the
+// inline background + border survive a stale cached stylesheet (the
+// colorPickerHtml law); the FA labels are real pairs, not the transliterated
+// names. NOTE_COLORS' own order (yellow, green, pink, blue) is the DOM order.
+var qnNoteColors = []string{"yellow", "green", "pink", "blue"}
+
+func qnDashNoteDots(n *qnRow, lang string) string {
+	label := func(c string) string {
+		switch c {
+		case "yellow":
+			return t(lang, "Yellow", "زرد")
+		case "green":
+			return t(lang, "Green", "سبز")
+		case "pink":
+			return t(lang, "Pink", "صورتی")
+		default:
+			return t(lang, "Blue", "آبی")
+		}
+	}
+	out := `<span class="dash-note-dots" role="group" aria-label="` + t(lang, "Note color", "رنگ یادداشت") + `">`
+	for _, c := range qnNoteColors {
+		active := ""
+		if n.Color == c { // the web's n.color === c — a NULL color paints yellow but shows NO active dot
+			active = " active"
+		}
+		out += `<button type="button" class="color-dot dot-` + c + active + `" data-note-color="` + c + `" data-note-id="` + n.ID + `" aria-label="` + label(c) + `" title="` + label(c) + `" style="background:` + qnNoteColorHex[c] + `;border:1px solid rgb(0 0 0 / 0.18)"></button>`
+	}
+	return out + `</span>`
+}
+
+// qnDashNoteCard is dashNoteCard (quicknotes-helpers.ts:333-394): one
+// compact sticky — the move menu + the pencil + the four dots + the delete,
+// the markdown render (note) or the list link, the footer chip + day + clock,
+// the attach row + the data-raw carrier (the reader's copy source AND the
+// modal editor's content field).
 func qnDashNoteCard(n *qnRow, lang string, titles map[string]string) string {
 	hex := qnNoteColorHex[n.Color]
 	if hex == "" {
@@ -114,24 +155,52 @@ func qnDashNoteCard(n *qnRow, lang string, titles map[string]string) string {
 	if n.Done == 1 {
 		doneCls = " is-note-done"
 	}
+	// M35 (the M34 consumption): the compact card's own picker trigger is
+	// face-flagged (this card only ever renders on the dashboard face — the
+	// picker then renders face-aware options) + the raw-text carrier (the
+	// archive rows' own esc'd-attribute law). Lists: the title as the leading
+	// H1 line only when a title exists (an empty title renders no H1 — the
+	// modal's title field opens empty, never prefilled with a fallback label);
+	// the items as `- [x]`/`- [ ]` lines — the reader's copy grammar.
+	pickerFlag := "&dashboard=1"
+	dotPicker := qnDashNoteDots(n, lang)
+	rawMd := qnDecodeEntities(n.Content)
+	if n.Kind == "list" {
+		rawMd = ""
+		if n.Title != "" {
+			rawMd = "# " + qnDecodeEntities(n.Title) + "\n"
+		}
+		lines := make([]string, 0, 4)
+		for _, it := range qnParseItemsFrag(n.Content) {
+			box := " "
+			if it.D == 1 {
+				box = "x"
+			}
+			lines = append(lines, "- ["+box+"] "+it.T)
+		}
+		rawMd += strings.Join(lines, "\n")
+	}
+	rawAttr := ` data-raw="` + esc(rawMd) + `"`
 	acts := `<div class="dash-note-acts">
       <details class="dash-note-move">
         <summary aria-label="` + t(lang, "Move to…", "انتقال به…") + `" title="` + t(lang, "Move to…", "انتقال به…") + `">` + icon("arrow-up-right") + `</summary>
         <div class="dash-note-move-pop">
           <button type="button" data-note-move="idea" data-move-id="` + n.ID + `">` + icon("idea") + `<span>` + t(lang, "Idea", "ایده") + `</span></button>
           <button type="button" data-note-move="todo" data-move-id="` + n.ID + `">` + icon("list-check") + `<span>` + t(lang, "To-do", "کار") + `</span></button>
-          <button type="button" class="dash-note-move-project" hx-get="/api/notes/attach-picker?note_id=` + n.ID + `" hx-target="#attach-` + n.ID + `" hx-swap="innerHTML">` + icon("link") + `<span>` + t(lang, "Project note", "یادداشت پروژه") + `</span></button>
+          <button type="button" class="dash-note-move-project" hx-get="/api/notes/attach-picker?note_id=` + n.ID + pickerFlag + `" hx-target="#attach-` + n.ID + `" hx-swap="innerHTML">` + icon("link") + `<span>` + t(lang, "Project note", "یادداشت پروژه") + `</span></button>
         </div>
       </details>
+      <button type="button" class="dash-note-edit" data-note-edit="` + n.ID + `" aria-label="` + t(lang, "Edit note", "ویرایش یادداشت") + `" title="` + t(lang, "Edit note", "ویرایش یادداشت") + `">` + icon("pencil") + `</button>
+      ` + dotPicker + `
       <button class="dash-note-x" data-note-delete="` + n.ID + `" aria-label="` + t(lang, "Delete", "حذف") + `" title="` + t(lang, "Delete", "حذف") + `">` + icon("x") + `</button>
     </div>`
 	attachRow := ""
 	if attached {
-		attachRow = qnAttachWidgetHTML(n, titles, lang)
+		attachRow = qnAttachWidgetHTML(n, titles, lang, true)
 	}
 	if n.Kind == "note" {
 		content := qnDecodeEntities(n.Content)
-		return `<div class="note-card note-card-dash` + doneCls + `" id="note-` + n.ID + `" data-kind="note" ` + colorAttr + ` style="` + color + `">
+		return `<div class="note-card note-card-dash` + doneCls + `" id="note-` + n.ID + `" data-kind="note" ` + colorAttr + rawAttr + ` style="` + color + `">
       ` + acts + `
       <div class="note-render markdown-body" dir="auto" data-note-open="` + n.ID + `" title="` + t(lang, "Read the full note", "خواندن کامل یادداشت") + `" role="button" tabindex="0">` + latinRuns(mdRenderMarkdown(content)) + `</div>
       <div class="note-footer"><span class="small note-meta">` + qnDateChip(n, lang) + day + ` ` + timeHM + `</span>` + dashNoteLink(n, titles, lang) + `</div>
@@ -158,7 +227,7 @@ func qnDashNoteCard(n *qnRow, lang string, titles map[string]string) string {
 		listTitle = t(lang, "List", "فهرست")
 	}
 	count := strings.ReplaceAll(t(lang, "{n} tasks", "{n} کار"), "{n}", num10(lang, openN))
-	return `<div class="note-card note-card-dash` + doneCls + `" id="note-` + n.ID + `" data-kind="list" ` + colorAttr + ` style="` + color + `">
+	return `<div class="note-card note-card-dash` + doneCls + `" id="note-` + n.ID + `" data-kind="list" ` + colorAttr + rawAttr + ` style="` + color + `">
     ` + acts + `
     <a class="dash-note-listlink" href="/whiteboard.html" title="` + t(lang, "Open the notebook", "باز کردن دفترچه") + `">
       <strong class="dash-note-title" dir="auto">` + esc(listTitle) + `</strong>

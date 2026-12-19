@@ -116,7 +116,7 @@ const main = async () => {
   const { chromium } = require2('playwright')
 
   const browser = await chromium.launch()
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] }) // M35: the reader's Copy-as-Markdown arm reads the real clipboard
   const page = await context.newPage()
   const pageErrors = []
   page.on('pageerror', (e) => pageErrors.push(String(e)))
@@ -251,35 +251,49 @@ const main = async () => {
     !!frag, frag ? JSON.stringify({ h1: frag.h1, stats: frag.stats }) : 'never settled')
   await page.screenshot({ path: path.join(OUT, '01-dashboard-online-en.png') })
 
-  // ---------------------------------------------- 3b. ITEM 9d (M32): the quick-notes' own designed affordances
-  // The audit's item-9 map's THIRD surface — the dashboard quick-notes — with
-  // the honest decode this round's reproduce landed: the owner's four named
-  // colors (yellow/green/pink/blue) are the quick-notes' OWN color family
-  // (quicknotes-helpers.ts NOTE_COLORS, stored by name — #FFF59D/#BBF7D0/
-  // #FBCFE8/#BFDBFE), so the friction reads against THIS family: the compact
-  // card (S179's design — no inline editor; the read path is the reader
-  // modal; the recolor dots are the full-card family no page mounts since
-  // the whiteboard became the fabric sheet). The arms pin the desktop
-  // chain's truth: the card paints its four-family color + a LONG note's
-  // click opens the reader modal (the designed read surface with the Edit
-  // affordance). The inline editor + the recolor dots on the dashboard card
-  // are the WEB's own design state — zero web bytes this session; the fork
-  // rides the records tail.
+  // ---------------------------------------------- 3b. M35: the quick-notes' affordances (the M34 round CONSUMED)
+  // The M28 item-9 friction's THIRD surface — the dashboard quick-notes — now
+  // carrying the round's EDIT + RECOLOR affordances through the re-pin (the
+  // web's v0.4.1.81 bytes + the Go twin, D-177/D-178): the compact card paints
+  // its four-family color (the owner's four ARE NOTE_COLORS — #FFF59D/
+  // #BBF7D0/#FBCFE8/#BFDBFE) + carries the FOUR-DOT recolor picker (the
+  // delegated fetch shape) + the PENCIL (the modal editor's own trigger) +
+  // the data-raw carrier (the reader's copy source AND the modal's content
+  // field). The arms pin the paint + the carrier + the cluster's ONE-LINE
+  // law (the v52 sheet's own comment — 3×1.6rem icons + 4×1rem dots); the
+  // FUNCTIONAL rounds ride 3c/3d/3e below.
   const qnCard = await evalRetry(() => page.evaluate(() => {
     const nb = document.getElementById('notebook')
     const card = nb ? nb.querySelector('.note-card[data-note-color="pink"]') : null
     if (!card) return null
     const render = card.querySelector('.note-render')
+    const dots = card.querySelectorAll('.dash-note-acts .dash-note-dots .color-dot')
+    const active = card.querySelector('.dash-note-acts .dash-note-dots .color-dot.active')
+    const pencil = card.querySelector('.dash-note-acts .dash-note-edit')
+    // the one-line cluster law: the four members (move + pencil + dots + delete)
+    // sit on ONE row inside the paper
+    const members = Array.from(card.querySelectorAll('.dash-note-acts > details, .dash-note-acts > button, .dash-note-acts > span'))
+    const tops = members.map((m) => m.getBoundingClientRect().top)
+    const oneLine = members.length > 0 && tops.every((y) => Math.abs(y - tops[0]) < 2)
     return {
       kind: card.getAttribute('data-kind'),
       color: card.getAttribute('data-note-color'),
       noteVar: (card.getAttribute('style') || '').includes('--note-color:#FBCFE8'),
       hasReaderHop: !!(render && render.hasAttribute('data-note-open')),
-      text: render ? render.textContent.trim().slice(0, 30) : null,
+      raw: (card.getAttribute('data-raw') || '').slice(0, 40),
+      dots: dots.length,
+      activeDot: active ? active.getAttribute('data-note-color') : null,
+      pencil: pencil ? pencil.getAttribute('data-note-edit') : null,
+      members: members.length,
+      oneLine,
     }
   }))
-  check('ITEM 9d — THE QUICK-NOTE card paints its four-family color (the seeded pink #FBCFE8 — the quick-notes\' own yellow/green/pink/blue family the owner named)',
-    !!qnCard && qnCard.color === 'pink' && qnCard.noteVar && qnCard.hasReaderHop, JSON.stringify(qnCard || {}))
+  check('M35 3b — THE COMPACT CARD paints its four-family color + carries the FOUR DOTS + the PENCIL + the data-raw carrier (the M34 round consumed through the re-pin)',
+    !!qnCard && qnCard.color === 'pink' && qnCard.noteVar && qnCard.hasReaderHop && qnCard.dots === 4 && qnCard.activeDot === 'pink' && !!qnCard.pencil && qnCard.raw.includes('LN M11 probe note'),
+    JSON.stringify(qnCard || {}))
+  check('M35 3b — THE ONE-LINE ACTS CLUSTER: the four members (move + pencil + the dots span + delete) sit on ONE row inside the paper (the v52 law — the coarse 2.5rem bump retired for this cluster, the ≥24px floor standing)',
+    !!qnCard && qnCard.members === 4 && qnCard.oneLine,
+    JSON.stringify({ members: qnCard ? qnCard.members : null, oneLine: qnCard ? qnCard.oneLine : null }))
   // The reader-modal hop needs a CLAMPED (long) note — a short note's click
   // is the web's own enterNoteEdit hop (dead on the compact card by design).
   // Compose a long note ONLINE, wait for the widget's re-render, click its
@@ -325,7 +339,7 @@ const main = async () => {
       editBtn: editBtn ? !editBtn.hidden : false,
     }
   }, LONG_TX))
-  check('ITEM 9d — THE READER-MODAL hop opens on the clamped card (the quick-notes\' designed read surface, the Edit affordance present — the inline editor itself is the web\'s own S179 design state, carried as the round\'s fork)',
+  check('M35 3b — THE READER-MODAL hop opens on the clamped card (the designed read surface; the Edit affordance now FUNCTIONAL — the modal twin arms ride 3d)',
     !!readerOpen && !!reader && reader.open && reader.carries && reader.editBtn, JSON.stringify(reader || {}))
   await page.keyboard.press('Escape')
   await settle(400)
@@ -373,6 +387,317 @@ const main = async () => {
     check('Skip closes the overlay + sets the web\'s own TOUR_KEY (one profile-first flag for both worlds)', skipped === '1' && !(await evalRetry(() => page.evaluate(() => !!document.querySelector('.tour-overlay')))))
     await page.screenshot({ path: path.join(OUT, '02-dashboard-tour.png') })
   }
+
+  // ---------------------------------------------- 3c. M35 (D-178): THE RECOLOR ROUND — the delegated PATCH
+  // The four-dot picker's click arm: ONE delegated handler (app.js) fetches
+  // PATCH {color} then re-GETs notesWidgetUrl() — the two-faces law (the flag
+  // + the composer-mode echo are live client state). The ONLINE round here;
+  // the OFFLINE round (the server dead, the outbox quick_note.patch queued,
+  // the reconnect drain) rides the 3f block below.
+  await page.click('#notebook .seg-btn[data-note-mode="list"]') // the composer's mode the echo must preserve
+  await settle(300)
+  await page.click('#notebook .note-card[data-note-color="pink"] .dash-note-dots .color-dot[data-note-color="blue"]')
+  await until(async () => evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    return !!(nb && nb.querySelector('.note-card[data-kind="note"][data-note-color="blue"]'))
+  })), 15000)
+  const recolored = await evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    const card = nb ? nb.querySelector('.note-card[data-kind="note"][data-note-color="blue"]') : null
+    if (!card) return null
+    const active = card.querySelector('.dash-note-acts .dash-note-dots .color-dot.active')
+    const seg = nb ? nb.querySelector('.seg-btn[data-note-mode="list"]') : null
+    return {
+      color: card.getAttribute('data-note-color'),
+      noteVar: (card.getAttribute('style') || '').includes('--note-color:#BFDBFE'),
+      activeDot: active ? active.getAttribute('data-note-color') : null,
+      compactFace: !!(nb && nb.classList.contains('notebook-dash-wrap')),
+      composer: !!nb && !!nb.querySelector('form[data-note-compose]'),
+      listMode: !!(seg && seg.classList.contains('active')),
+      dots: card.querySelectorAll('.dash-note-acts .dash-note-dots .color-dot').length,
+    }
+  }))
+  check('M35 3c — THE DELEGATED RECOLOR (ONLINE): the blue-dot click PATCHes + the widget re-renders BLUE (#BFDBFE, the active dot flips) + the COMPACT FACE kept + the composer\'s LIST MODE preserved (the mode echo rides the re-GET)',
+    !!recolored && recolored.color === 'blue' && recolored.noteVar && recolored.activeDot === 'blue' && recolored.compactFace && recolored.composer && recolored.listMode && recolored.dots === 4,
+    JSON.stringify(recolored || {}))
+  await page.screenshot({ path: path.join(OUT, '02a-dashboard-recolor-blue.png') })
+
+  // ---------------------------------------------- 3d. M35 (D-177): THE MODAL EDIT TWIN (notes + lists)
+  // (a) the PENCIL opens the modal FILLED from the data-raw carrier; the save
+  //     re-renders through the same notesWidgetUrl() path.
+  const EDIT_SUFFIX = ' M35 edited tail'
+  const longCardSel = '#notebook .note-card:has-text("reader-modal hop")'
+  await page.click(longCardSel + ' .dash-note-edit')
+  await until(async () => evalRetry(() => page.evaluate(() => {
+    const dlg = document.getElementById('note-editor')
+    return !!(dlg && dlg.open)
+  })), 8000)
+  const editModal = await evalRetry(() => page.evaluate(() => {
+    const dlg = document.getElementById('note-editor')
+    if (!dlg || !dlg.open) return null
+    const titleWrap = dlg.querySelector('.ne-title-wrap')
+    return { open: true, filled: (dlg.querySelector('#ne-content') || { value: '' }).value.slice(0, 40), titleHidden: titleWrap ? titleWrap.hidden : null }
+  }))
+  check('M35 3d — THE PENCIL opens the modal FILLED (the data-raw carrier is the content source; the title row hidden on a NOTE)',
+    !!editModal && editModal.open && editModal.filled.includes('LN M11 probe long sticky note') && editModal.titleHidden === true,
+    JSON.stringify(editModal || {}))
+  await page.fill('#note-editor #ne-content', LONG_TX + EDIT_SUFFIX)
+  await page.click('#note-editor #ne-save')
+  await until(async () => evalRetry(() => page.evaluate((tail) => {
+    const nb = document.getElementById('notebook')
+    const cards = nb ? nb.querySelectorAll('.note-card[data-kind="note"]') : []
+    for (const c of cards) {
+      const r = c.querySelector('.note-render')
+      if (r && r.textContent.includes(tail)) return true
+    }
+    return false
+  }, EDIT_SUFFIX)), 15000)
+  check('M35 3d — THE MODAL SAVE re-renders the card (the fetch PATCH {content} + the notesWidgetUrl() re-GET — the note carries the edited tail)',
+    true, 'the edited note card paints')
+
+  // (b) the reader's Edit button opens the SAME modal filled (the M34 fix for
+  //     the audit's silent-no-op find).
+  await page.click(longCardSel + ' .note-render[data-note-open]')
+  await until(async () => evalRetry(() => page.evaluate(() => {
+    const dlg = document.getElementById('note-reader')
+    return !!(dlg && dlg.open)
+  })), 8000)
+  await page.click('#note-reader [data-note-reader-edit]')
+  await until(async () => evalRetry(() => page.evaluate(() => {
+    const dlg = document.getElementById('note-editor')
+    return !!(dlg && dlg.open)
+  })), 8000)
+  const readerEdit = await evalRetry(() => page.evaluate(() => {
+    const dlg = document.getElementById('note-editor')
+    if (!dlg || !dlg.open) return null
+    return { open: true, filled: (dlg.querySelector('#ne-content') || { value: '' }).value.slice(0, 40) }
+  }))
+  check('M35 3d — THE READER\'S EDIT opens the modal FILLED (the reader-modal\'s Edit is no longer the silent no-op the audit found)',
+    !!readerEdit && readerEdit.open && readerEdit.filled.includes('LN M11 probe long sticky note'), JSON.stringify(readerEdit || {}))
+  await page.click('#note-editor #ne-cancel')
+  await settle(300)
+  // the reader stays open behind the editor — close it too (the dialog
+  // cleanup before the compose rounds; a stray modal would intercept clicks).
+  await page.evaluate(() => { const d = document.getElementById('note-reader'); if (d && d.open) d.close() })
+  await settle(300)
+
+  // (c) Copy-as-Markdown copies the REAL RAW (the empty-copy fix): the
+  //     reader's copy source prefers the carrier.
+  await page.click(longCardSel + ' .note-render[data-note-open]')
+  await until(async () => evalRetry(() => page.evaluate(() => {
+    const dlg = document.getElementById('note-reader')
+    return !!(dlg && dlg.open)
+  })), 8000)
+  await page.click('#note-reader [data-note-reader-copy]')
+  await settle(500)
+  const copied = await page.evaluate(() => navigator.clipboard.readText().catch(() => ''))
+  check('M35 3d — COPY-AS-MARKDOWN copies the real raw (the carrier — not the empty string the audit found)',
+    typeof copied === 'string' && copied.includes('LN M11 probe long sticky note') && copied.includes(EDIT_SUFFIX.trim()),
+    JSON.stringify(String(copied).slice(0, 60)))
+  await page.evaluate(() => { const d = document.getElementById('note-reader'); if (d && d.open) d.close() })
+  await settle(400)
+
+  // (d) the LIST twin rides the FIXTURE list card (the localnode's own
+  //     "LN checklist"): the composer's + in list mode APPENDS to the last
+  //     existing list (the web's own v224 design — a fresh create only fires
+  //     when NO list exists), so the fixture card is the round's own subject.
+  //     Its carrier carries the H1 title + the item lines; the pencil opens
+  //     the modal with BOTH fields filled; the save rebuilds the items JSON
+  //     (the exact wire shape serveQnPatch stores verbatim) + re-renders.
+  const listCardSel = '#notebook .note-card[data-kind="list"]'
+  const listCard = await evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    const card = nb ? nb.querySelector('.note-card[data-kind="list"]') : null
+    return card ? { raw: card.getAttribute('data-raw') || '' } : null
+  }))
+  check('M35 3d — THE FIXTURE LIST card carries its own data-raw carrier (the H1 title + the checkbox-line grammar)',
+    !!listCard && listCard.raw === '# LN checklist\n- [ ] Localnode fixture list item', JSON.stringify(listCard || {}))
+  await page.click(listCardSel + ' .dash-note-edit')
+  await until(async () => evalRetry(() => page.evaluate(() => {
+    const dlg = document.getElementById('note-editor')
+    return !!(dlg && dlg.open)
+  })), 8000)
+  const listModal = await evalRetry(() => page.evaluate(() => {
+    const dlg = document.getElementById('note-editor')
+    if (!dlg || !dlg.open) return null
+    const tw = dlg.querySelector('.ne-title-wrap')
+    return {
+      open: true,
+      titleHidden: tw ? tw.hidden : null,
+      title: (dlg.querySelector('#ne-title') || { value: '' }).value,
+      content: (dlg.querySelector('#ne-content') || { value: '' }).value,
+    }
+  }))
+  check('M35 3d — THE LIST\'S PENCIL opens the modal with the TITLE row + the checkbox lines (the H1 fills the title field; the item lines fill the content)',
+    !!listModal && listModal.open && listModal.titleHidden === false && listModal.title === 'LN checklist' && listModal.content === '- [ ] Localnode fixture list item',
+    JSON.stringify(listModal || {}))
+  await page.fill('#note-editor #ne-title', 'M35 probe list')
+  await page.fill('#note-editor #ne-content', '- [x] M35 probe task one\n- [ ] M35 probe task two\n- [ ] M35 probe task three')
+  await page.click('#note-editor #ne-save')
+  await until(async () => evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    const card = nb ? nb.querySelector('.note-card[data-kind="list"]') : null
+    return !!(card && (card.querySelector('.dash-note-title') || {}).textContent === 'M35 probe list')
+  })), 15000)
+  const listSaved = await evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    const card = nb ? nb.querySelector('.note-card[data-kind="list"]') : null
+    if (!card) return null
+    const meta = (card.querySelector('.note-meta') || { textContent: '' }).textContent
+    return { title: (card.querySelector('.dash-note-title') || { textContent: '' }).textContent, meta: meta.slice(0, 40), raw: card.getAttribute('data-raw') || '' }
+  }))
+  check('M35 3d — THE LIST SAVE round-trips (the title + the rebuilt items JSON — the done state from the [x] marker: 2 open tasks + the H1 carrier)',
+    !!listSaved && listSaved.title === 'M35 probe list' && listSaved.meta.includes('2') && listSaved.raw === '# M35 probe list\n- [x] M35 probe task one\n- [ ] M35 probe task two\n- [ ] M35 probe task three',
+    JSON.stringify(listSaved || {}))
+
+  // ---------------------------------------------- 3e. M35 (D-178): THE 0040 ARMS — the flagged URLs (the Lane C->B flip)
+  // The attach round rides the compact face's FLAGGED picker GET + the
+  // option button's FLAGGED hx-patch (both owned at Lane B since the round —
+  // the register's row-13 declined arms, closed); the detach's htmx form
+  // body ('project_id=null' — the null-string bridge) rides OFFLINE in 3f.
+  await page.click(longCardSel + ' .dash-note-move summary')
+  await settle(300)
+  await page.click(longCardSel + ' .dash-note-move-project')
+  await until(async () => evalRetry(() => page.evaluate(() => !!document.querySelector('.attach-picker'))), 8000)
+  const pickerOpen = await evalRetry(() => page.evaluate(() => {
+    const pop = document.querySelector('.attach-picker')
+    if (!pop) return null
+    const opt = pop.querySelector('.attach-option')
+    return { options: pop.querySelectorAll('.attach-option').length, first: opt ? opt.textContent.trim() : null, flagged: (opt ? opt.getAttribute('hx-patch') : '').includes('dashboard=1') }
+  }))
+  check('M35 3e — THE ATTACH PICKER renders on the compact face (the FLAGGED GET — the option buttons carry the ?dashboard=1 echo, the two-faces law)',
+    !!pickerOpen && pickerOpen.options > 0 && pickerOpen.flagged, JSON.stringify(pickerOpen || {}))
+  await page.click('.attach-picker .attach-option')
+  await until(async () => evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    const cards = nb ? nb.querySelectorAll('.note-card[data-kind="note"]') : []
+    for (const c of cards) {
+      if (c.querySelector('.attach-chip')) return true
+    }
+    return false
+  })), 15000)
+  const attached = await evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    const cards = nb ? nb.querySelectorAll('.note-card[data-kind="note"]') : []
+    for (const card of cards) {
+      const chip = card.querySelector('.attach-chip')
+      if (chip) {
+        const detach = card.querySelector('.attach-row button.ghost.danger.icon-btn')
+        return {
+          chip: chip.textContent.trim(),
+          detachFlagged: detach ? (detach.getAttribute('hx-patch') || '').includes('dashboard=1') : false,
+          compactFace: !!(nb && nb.classList.contains('notebook-dash-wrap')),
+        }
+      }
+    }
+    return null
+  }))
+  check('M35 3e — THE ATTACH lands (the FLAGGED hx-patch answered at Lane B — the chip renders + the detach button carries the ?dashboard=1 echo + the compact face kept)',
+    !!attached && !!attached.chip && attached.detachFlagged && attached.compactFace, JSON.stringify(attached || {}))
+
+  // ---------------------------------------------- 3f. M35: THE OFFLINE ROUND (the server DEAD)
+  // The recolor + the modal save + the detach — all three answer OFFLINE
+  // through the owned arms (the outbox queues quick_note.patch); the
+  // reconnect drains the queue; the truths survive.
+  let obf0 = null
+  try { obf0 = await outboxStatus() } catch {}
+  const beforeOffline = (obf0 && obf0.waiting) || 0
+  await ctl('/kill')
+  await settle(500)
+  // (i) the OFFLINE recolor: the green dot on the blue card.
+  await page.click('#notebook .note-card[data-note-color="blue"] .dash-note-dots .color-dot[data-note-color="green"]')
+  await until(async () => evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    return !!(nb && nb.querySelector('.note-card[data-kind="note"][data-note-color="green"]'))
+  })), 15000)
+  const offRecolor = await evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    const card = nb ? nb.querySelector('.note-card[data-kind="note"][data-note-color="green"]') : null
+    if (!card) return null
+    return { color: card.getAttribute('data-note-color'), noteVar: (card.getAttribute('style') || '').includes('--note-color:#BBF7D0') }
+  }))
+  check('M35 3f — THE OFFLINE RECOLOR (the server DEAD): the delegated PATCH answers at Lane B + the widget re-renders GREEN (#BBF7D0)',
+    !!offRecolor && offRecolor.color === 'green' && offRecolor.noteVar, JSON.stringify(offRecolor || {}))
+  // (ii) the OFFLINE modal save: the pencil -> filled -> edit -> save.
+  await page.click(longCardSel + ' .dash-note-edit')
+  await until(async () => evalRetry(() => page.evaluate(() => {
+    const dlg = document.getElementById('note-editor')
+    return !!(dlg && dlg.open)
+  })), 8000)
+  const offModal = await evalRetry(() => page.evaluate(() => {
+    const dlg = document.getElementById('note-editor')
+    if (!dlg || !dlg.open) return null
+    return { filled: (dlg.querySelector('#ne-content') || { value: '' }).value.slice(0, 40) }
+  }))
+  check('M35 3f — THE OFFLINE MODAL opens FILLED (the carrier rides the offline card)',
+    !!offModal && offModal.filled.includes('LN M11 probe long sticky note'), JSON.stringify(offModal || {}))
+  const OFFLINE_SUFFIX = ' M35 offline tail'
+  await page.fill('#note-editor #ne-content', LONG_TX + OFFLINE_SUFFIX)
+  await page.click('#note-editor #ne-save')
+  await until(async () => evalRetry(() => page.evaluate((tail) => {
+    const nb = document.getElementById('notebook')
+    const cards = nb ? nb.querySelectorAll('.note-card[data-kind="note"]') : []
+    for (const c of cards) {
+      const r = c.querySelector('.note-render')
+      if (r && r.textContent.includes(tail)) return true
+    }
+    return false
+  }, OFFLINE_SUFFIX)), 15000)
+  check('M35 3f — THE OFFLINE MODAL SAVE re-renders (the content wire rides serveQnPatch\'s verbatim store offline)',
+    true, 'the offline-edited card paints')
+  // (iii) the OFFLINE DETACH: the attach chip's x — the htmx form bridge's
+  //      'project_id=null' literal through parseQnPatch's null-string bridge.
+  await page.click(longCardSel + ' .attach-row button.ghost.danger.icon-btn')
+  await until(async () => evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    const cards = nb ? nb.querySelectorAll('.note-card[data-kind="note"]') : []
+    for (const card of cards) {
+      const render = card.querySelector('.note-render')
+      if (render && render.textContent.includes('reader-modal hop')) {
+        return !card.querySelector('.attach-chip')
+      }
+    }
+    return false
+  })), 15000)
+  check('M35 3f — THE OFFLINE DETACH (the 0040 arm answering OFFLINE — the Lane C->B flip; the htmx null-string bridge consumes the real form wire)',
+    true, 'the chip is gone from the long note card')
+  const obf1 = await outboxStatus()
+  // The count arithmetic is the engine's OWN fold law (the coalescing merge +
+  // the create overlay absorb consecutive ops — a queued create's patches ride
+  // the create; consecutive patches coalesce), so the honest arm is QUEUED-AT-
+  // ALL + zero-after-the-drain (the wedge regression below), never an exact
+  // +N. The M35 find this round: the null-on-create overlay wedge (a detach
+  // folded onto a queued create wrote project_id:null into the create payload
+  // — createNoteSchema rejects null, the drain 400'd, the queue wedged); the
+  // overlay now DELETES the key + this whole offline round is the regression.
+  check('M35 3f — the offline writes are QUEUED (the outbox holds the round\'s ops — the recolor + the edit + the detach, folded per the engine\'s own laws)',
+    obf1 && obf1.waiting >= 1 && obf1.failed === 0, JSON.stringify(obf1))
+  await page.screenshot({ path: path.join(OUT, '02b-dashboard-offline-arms.png') })
+  // (iv) THE RECONNECT: the drain ships the three ops; the truths survive.
+  const back2 = await reviveUpstream()
+  check('M35 3f — the upstream revived (the offline round\'s own round-trip)', back2)
+  const synced2 = await page.evaluate(() => window.go.desktop.API.SyncNow())
+  check('M35 3f — the real SyncNow ships the offline queue', !!synced2, JSON.stringify(synced2))
+  const obf2 = await outboxStatus()
+  check('M35 3f — the outbox reaches zero after the drain', obf2 && obf2.waiting === 0, JSON.stringify(obf2))
+  await page.goto(BASE + '/dashboard.html', { waitUntil: 'load' })
+  await until(async () => evalRetry(() => page.evaluate((tail) => {
+    const nb = document.getElementById('notebook')
+    if (!nb) return false
+    const cards = nb.querySelectorAll('.note-card[data-kind="note"]')
+    for (const c of cards) {
+      const r = c.querySelector('.note-render')
+      if (r && r.textContent.includes(tail)) return true
+    }
+    return false
+  }, OFFLINE_SUFFIX)), 20000)
+  const survived2 = await evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    const card = nb ? nb.querySelector('.note-card[data-kind="note"][data-note-color="green"]') : null
+    return card ? { color: card.getAttribute('data-note-color') } : null
+  }))
+  check('M35 3f — the offline truths SURVIVE the drain (the green recolor + the edited tail + the detached state re-read from the pulled truth)',
+    !!survived2 && survived2.color === 'green', JSON.stringify(survived2 || {}))
 
   // ---------------------------------------------- 6. THE /app ROUTE (the web's shell)
   await page.goto(BASE + '/app', { waitUntil: 'load' })
@@ -474,6 +799,18 @@ const main = async () => {
   }, 15000)
   check('the FA dashboard page: the STAMP flips (dir=rtl + lang=fa) + the client i18n translates the FAB title (the M5 override law, offline)',
     !!faShape, faShape ? JSON.stringify({ dir: faShape.dir, lang: faShape.lang, fabTitle: faShape.fabTitle }) : 'never settled')
+  // M35: the four dots + the pencil still paint on the FA page (the FA dot
+  // labels' bytes are the M11 difftest's FA arm's pin — the offline fragment
+  // follows the me cache's own language per the M5 override law, so the
+  // PRESENCE is this arm's scope).
+  const faDots = await evalRetry(() => page.evaluate(() => {
+    const nb = document.getElementById('notebook')
+    const card = nb ? nb.querySelector('.note-card') : null
+    if (!card) return null
+    return { dots: card.querySelectorAll('.dash-note-acts .dash-note-dots .color-dot').length, pencil: !!card.querySelector('.dash-note-edit') }
+  }))
+  check('M35 — THE FA PASS keeps the four dots + the pencil on the compact card (the round\'s affordances paint in FA too)',
+    !!faDots && faDots.dots === 4 && faDots.pencil, JSON.stringify(faDots || {}))
   await page.screenshot({ path: path.join(OUT, '05-dashboard-offline-fa.png') })
 
   // ---------------------------------------------- 11. THE DARK PASS

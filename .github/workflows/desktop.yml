@@ -26,8 +26,8 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: 49e8a366        # the island pin (must match scripts/sync-island.mjs) — the M31/S3 re-pin (web v0.4.1.80 — the M28 polish round's first two build slices consumed: S1/M29's lane fold + head "+" + the exchange glyph + S2/M30's DELETE-button sweep [the .small exclusions + the base.css :not([data-hib-confirm="ok"]) belt + the devboard.css .db-modal-foot pin] + the activity-log de-chip; the island byte-delta = the changed carriers' families [base v15 + layout v68 + devboard v50 + board-bundle v6 + projects-bundle v6 + app v223 + board-page v40 + chip-render v15 + devboard v42 + the i18n trio v120/v173/v114] + every island page's re-bumped tags)
-  WEB_VERSION: "0.4.1.80"  # the pin's package version (Release notes carry BOTH)
+  WEB_REF: 47706ad        # the island pin (must match scripts/sync-island.mjs) — the M35/S2 re-pin (web v0.4.1.81 — the quick-notes' edit + recolor round's S1/M34 release ref: the compact card's pencil + four-dot delegated recolor + the data-raw carrier [the modal edit twin + the copy fix] + the 0040 face-aware URLs; the island byte-delta = app.js v223->v224 + quicknotes.css v51->v52 + the regenerated board/projects bundles [their ?v=6 tags unmoved — content-addressed here] + every island page's re-bumped app.js/quicknotes.css tags; the file count stays 126)
+  WEB_VERSION: "0.4.1.81"  # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
   # first time; the two pins have coincided since. M12 was the first move since
@@ -52,8 +52,12 @@ env:
   # note's updated_at moves past a pre-pull watermark on the real wire).
   # The sync lanes keep their own SYNC_REF name + ritual so a future island
   # re-pin that outpaces the sync contract's verified generation stays a
-  # DELIBERATE move, never a silent drift.
-  SYNC_REF: 49e8a366
+  # DELIBERATE move, never a silent drift. M35: the pin moved with the island
+  # re-pin (47706ad) — NO sync-wire change this generation (no migration, no
+  # scope/stamp/tombstone bytes; the round's PATCH-acceptance preprocess is a
+  # request-parse bridge the desktop mirrors in quicknotes_write.go, not a
+  # contract change).
+  SYNC_REF: 47706ad
 
 jobs:
   build:

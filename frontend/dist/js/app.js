@@ -1409,6 +1409,42 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
       return
     }
 
+    // M34 (D-178): the compact card's four-dot recolor picker — the DELEGATED fetch
+    // shape (the doneBtn's own pattern): one handler for every card's dots, fetch
+    // PATCH {color} → the notesWidgetUrl() re-GET (the flag + the composer-mode echo
+    // are live client state — the two-faces law; the baked htmx attrs of the dormant
+    // full-card picker are NOT mounted here). The compound selector matters: the CARD
+    // root itself carries data-note-color (the current-color paint) — only the dots
+    // carry BOTH data-note-color AND data-note-id, so a click on the card body never
+    // matches this arm.
+    const dotBtn = e.target.closest('[data-note-color][data-note-id]')
+    if (dotBtn) {
+      const id = dotBtn.getAttribute('data-note-id')
+      const color = dotBtn.getAttribute('data-note-color')
+      if (!id || !color) return
+      fetch('/api/notes/' + id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ color }),
+      })
+        .then(async (r) => {
+          if (!r.ok) { handle401(r); throw new Error('color failed') }
+          if (window.htmx) window.htmx.ajax('GET', notesWidgetUrl(), { target: '#notebook', swap: 'outerHTML' })
+        })
+        .catch(() => toast(_t('notes.updateFailed', "Couldn't update the note"), 'err'))
+      return
+    }
+    // M34 (D-177): the compact card's hover pencil — the modal editor's own trigger
+    // (a short note has no reader hop; lists have no other edit path on this face).
+    // The modal FILLS from the card's data-raw carrier (openNoteEditor).
+    const pencilBtn = e.target.closest('[data-note-edit]')
+    if (pencilBtn) {
+      const id = pencilBtn.getAttribute('data-note-edit')
+      const card = id ? document.getElementById('note-' + id) : null
+      if (card) openNoteEditor(card)
+      return
+    }
+
     const seg = e.target.closest('.seg-btn[data-note-mode]')
     if (seg) {
       const group = seg.closest('.seg')
@@ -3797,7 +3833,11 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
     dlg.querySelector('[data-note-reader-edit]').addEventListener('click', () => {
       const card = document.getElementById('note-' + dlg.dataset.noteId)
       dlg.close()
-      if (card) enterNoteEdit(card)
+      // M34 (D-177): the reader's Edit opens the MODAL editor filled from the card's
+      // raw-text carrier — NOT enterNoteEdit's inline path (the compact card has no
+      // .note-text; the old call was a silent no-op — the audit's §3 find). The S179
+      // "no inline editors" design stands: the modal owns editing on this face.
+      if (card) openNoteEditor(card)
     })
     // S65: Copy as Markdown — the clipboard twin of the vault's S62 copy, for quick
     // notes: paste an idea out of the safe (Telegram/email/docs) without a download.
@@ -3827,9 +3867,15 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
     return dlg
   }
   function enterNoteEdit(card) {
-    card.classList.add('note-edit')
+    // M34 (D-177): the inline path exists only where the face HAS an inline editor
+    // (.note-text — the full card). The compact card keeps none (the S179 design),
+    // so it falls back to the MODAL editor — a short note's click (the split below)
+    // and the reader's Edit can never be a silent no-op again.
     const ta = card.querySelector('.note-text')
-    if (ta) { ta.focus(); requestAnimationFrame(() => autosizeNote(ta)) }
+    if (!ta) { openNoteEditor(card); return }
+    card.classList.add('note-edit')
+    ta.focus()
+    requestAnimationFrame(() => autosizeNote(ta))
   }
   function openNoteReader(card, render) {
     const dlg = buildNoteReader()
@@ -3840,9 +3886,13 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
     // widget open restores it, so the two sources can't leak state into each other.
     const editBtn = dlg.querySelector('[data-note-reader-edit]')
     if (editBtn) editBtn.hidden = false
-    // S65 copy source for widget cards: the card IS the live editor — the textarea (note)
-    // or the title+items (list) rebuild the paste-ready markdown on the fly.
-    if (card.dataset.kind === 'list') {
+    // M34 (D-177): the copy source prefers the card's raw-text carrier (data-raw — the
+    // archive rows' pattern; the compact card always carries it — the empty-copy fix on
+    // faces with no .note-text). Faces with live inputs (the full card) keep the
+    // on-the-fly build below, byte-identical to before.
+    if (card.dataset.raw !== undefined) {
+      dlg.dataset.raw = card.dataset.raw
+    } else if (card.dataset.kind === 'list') {
       const title = (card.querySelector('.note-title') || {}).value || ''
       const items = Array.from(card.querySelectorAll('.hurdle')).map((li) => {
         const txt = li.querySelector('span:last-child')
@@ -4055,10 +4105,38 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
       const isList = card && card.dataset.kind === 'list'
       const patch = {}
       const content = dlg.querySelector('#ne-content').value
-      patch.content = content
+      // M34 (D-177): THE DATA-LOSS GUARD — `content` is patched ONLY when the modal
+      // was filled from a real source (hadSource — the data-raw carrier or a live
+      // .note-text). A face with no content source (the full card's list kind: no
+      // .note-text, no carrier) saves the TITLE only; an empty-opened modal can
+      // never again wipe a list's items JSON (the audit's §3 latent class, closed
+      // everywhere — the schema's content:'' path stays unreachable from the modal).
+      if (dlg.dataset.hadSource === '1') {
+        if (isList) {
+          // M34: lists save through the checkbox-line grammar — the items REBUILT from
+          // the lines: the done state from the [x] markers, a fresh id for every
+          // rebuilt line (the create path's line-splitting law — the carrier grammar
+          // carries no ids, so every line is a new item record), bare lines become open
+          // items, blank lines drop. The PATCH ships the rebuilt items JSON as the
+          // content string — the exact shape patchStickyCore stores verbatim for lists,
+          // so the same request serves the web + the desktop offline twin (zero wire
+          // changes: every PATCH shape already exists).
+          const items = []
+          for (const line of content.split(/\r?\n+/)) {
+            const txt = line.trim()
+            if (!txt) continue
+            const m = txt.match(/^[-*]?\s*\[([ xX])\]\s*(.*)$/)
+            if (m) items.push({ id: crypto.randomUUID(), t: m[2].trim().slice(0, 300), d: m[1].toLowerCase() === 'x' ? 1 : 0 })
+            else items.push({ id: crypto.randomUUID(), t: txt.slice(0, 300), d: 0 })
+          }
+          patch.content = JSON.stringify(items)
+        } else {
+          patch.content = content
+        }
+      }
       if (isList) {
         const title = dlg.querySelector('#ne-title').value.trim()
-        if (title) patch.title = title
+        patch.title = title
       }
       const err = dlg.querySelector('#ne-error')
       const save = dlg.querySelector('#ne-save')
@@ -4073,6 +4151,7 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
         })
         if (!res.ok) throw new Error('save failed')
         // Re-render the notebook via htmx so the card reflects the saved content
+        // (M34: notesWidgetUrl() carries the compact face + the composer-mode echo)
         if (window.htmx) window.htmx.ajax('GET', notesWidgetUrl(), { target: '#notebook', swap: 'outerHTML' })
         dlg.close()
         toast(_t('notes.savedInModal', 'Note saved'), 'info')
@@ -4091,17 +4170,48 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
     dlg.dataset.editId = id
     const isList = card.dataset.kind === 'list'
     const titleWrap = dlg.querySelector('.ne-title-wrap')
+    // M34 (D-177): the modal FILLS from the card's raw-text carrier first (data-raw —
+    // the compact card always carries it); faces with live inputs keep them as the
+    // source (the full card's .note-title / .note-text — byte-identical behavior).
+    // hadSource records whether a real content source existed — the save's data-loss
+    // guard reads it (see the submit handler).
+    const carrier = card.dataset.raw !== undefined ? card.dataset.raw : null
+    let contentSrc = carrier
+    if (contentSrc === null) {
+      const srcTa = card.querySelector('.note-text')
+      if (srcTa) contentSrc = srcTa.value
+    }
+    dlg.dataset.hadSource = contentSrc === null ? '' : '1'
     if (isList) {
       titleWrap.hidden = false
-      const titleInput = card.querySelector('.note-title')
-      dlg.querySelector('#ne-title').value = titleInput ? titleInput.value : ''
+      const titleInput = dlg.querySelector('#ne-title')
+      if (carrier !== null) {
+        // Lists' carrier grammar: an optional leading "# title" line + the
+        // `- [x] item` lines. The H1 fills the title field (an empty-title list
+        // carries no H1 — the field opens empty, never a fallback label); the
+        // remaining lines fill the content field.
+        const lines = carrier.split('\n')
+        const first = lines[0] || ''
+        const m = first.match(/^# (.*)$/)
+        if (m) {
+          titleInput.value = m[1]
+          dlg.querySelector('#ne-content').value = lines.slice(1).join('\n')
+        } else {
+          titleInput.value = ''
+          dlg.querySelector('#ne-content').value = carrier
+        }
+      } else {
+        // The full card's list kind: the live title input is the only real source
+        // (its content is the items JSON — never editable text); the content field
+        // opens empty and the GUARD keeps the save from ever writing it.
+        const live = card.querySelector('.note-title')
+        titleInput.value = live ? live.value : ''
+        dlg.querySelector('#ne-content').value = ''
+      }
     } else {
       titleWrap.hidden = true
+      dlg.querySelector('#ne-content').value = contentSrc === null ? '' : contentSrc
     }
-    // For note kind: read the raw content from the textarea (the source of truth, not the
-    // rendered markdown). For list kind: the items are JSON in the title-less textarea.
-    const srcTa = card.querySelector('.note-text')
-    dlg.querySelector('#ne-content').value = srcTa ? srcTa.value : ''
     dlg.querySelector('#ne-save').disabled = false
     dlg.querySelector('#ne-save').textContent = _t('common.save', 'Save')
     dlg.showModal()

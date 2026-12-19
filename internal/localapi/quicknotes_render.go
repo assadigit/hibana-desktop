@@ -704,35 +704,56 @@ func qnRunesCapLocal(s string, n int) string {
 	return string(r[:n])
 }
 
-// qnAttachWidgetHTML is attachWidget (quicknotes-helpers.ts:348): a
+// qnAttachWidgetHTML is attachWidget (quicknotes-helpers.ts:396): a
 // paperclip button when free, a chip (linking to the project) + a detach
 // button when attached. The hx-* attributes are the WEB widget's own
 // transport (the online dashboard's htmx) — the bytes ride verbatim.
-func qnAttachWidgetHTML(n *qnRow, titles map[string]string, lang string) string {
+// M35 (the 0040 close, the M34 consumption): the compact face passes
+// dashboard=true — the detach's hx-patch and the attach button's picker GET
+// then carry the ?dashboard=1 echo so the htmx re-render stays on the
+// compact face (the two-faces law; the register's row-13 declined arms,
+// closed). The dormant full-card face keeps the unflagged default: its
+// rendered bytes are unchanged.
+func qnAttachWidgetHTML(n *qnRow, titles map[string]string, lang string, dashboard bool) string {
 	if n.ProjectID != "" {
 		if title, has := titles[n.ProjectID]; has {
+			flag := ""
+			if dashboard {
+				flag = "?dashboard=1"
+			}
 			return `<div class="row attach-row">
       <a dir="auto" class="chip attach-chip" href="/project.html?id=` + n.ProjectID + `">` + icon("link") + esc(title) + `</a>
-      <button class="ghost danger icon-btn" hx-patch="/api/notes/` + n.ID + `" hx-vals='{"project_id":null}' hx-target="#notebook" hx-swap="morph" aria-label="` + t(lang, "Detach", "جدا کردن") + `" title="` + t(lang, "Detach", "جدا کردن") + `">` + icon("x") + `</button>
+      <button class="ghost danger icon-btn" hx-patch="/api/notes/` + n.ID + flag + `" hx-vals='{"project_id":null}' hx-target="#notebook" hx-swap="morph" aria-label="` + t(lang, "Detach", "جدا کردن") + `" title="` + t(lang, "Detach", "جدا کردن") + `">` + icon("x") + `</button>
     </div>`
 		}
 	}
-	return `<button class="ghost small attach-btn" hx-get="/api/notes/attach-picker?note_id=` + n.ID + `" hx-target="#attach-` + n.ID + `" hx-swap="innerHTML" aria-label="` + t(lang, "Attach to a project", "اتصال به پروژه") + `" title="` + t(lang, "Attach to a project", "اتصال به پروژه") + `">` + icon("link") + ` <span class="small">` + t(lang, "Attach", "اتصال") + `</span></button>`
+	pickerFlag := ""
+	if dashboard {
+		pickerFlag = "&dashboard=1"
+	}
+	return `<button class="ghost small attach-btn" hx-get="/api/notes/attach-picker?note_id=` + n.ID + pickerFlag + `" hx-target="#attach-` + n.ID + `" hx-swap="innerHTML" aria-label="` + t(lang, "Attach to a project", "اتصال به پروژه") + `" title="` + t(lang, "Attach to a project", "اتصال به پروژه") + `">` + icon("link") + ` <span class="small">` + t(lang, "Attach", "اتصال") + `</span></button>`
 }
 
-// qnAttachPickerHTML is the attach-picker fragment (quicknotes.ts:239-252):
-// the user's live projects as one-tap attach buttons.
-func qnAttachPickerHTML(noteID string, projects []qnProjectRef, lang string) string {
+// qnAttachPickerHTML is the attach-picker fragment (quicknotes.ts:239-258):
+// the user's live projects as one-tap attach buttons. M35 (the 0040 close,
+// the M34 consumption): the picker is FACE-AWARE — a request that arrives
+// flagged (?dashboard=1 [+ mode] — the compact card's own trigger carries
+// it) renders its option buttons' hx-patch and the cancel's hx-get with the
+// echo (echo = the '.'-joined form for the option buttons' base, echoAmp =
+// the '&'-joined form for the cancel's note_id-carrying GET), so the attach
+// PATCH + the cancel re-render the COMPACT widget (the two-faces law). An
+// unflagged render keeps the historical unflagged URLs byte-for-byte.
+func qnAttachPickerHTML(noteID string, projects []qnProjectRef, lang, echo, echoAmp string) string {
 	if len(projects) == 0 {
 		return `<p class="muted small">` + t(lang, "No projects to attach to yet — create one first.", "هنوز پروژه‌ای برای اتصال نیست — اول یکی بساز.") + `</p>`
 	}
 	opts := ""
 	for _, p := range projects {
-		opts += `<button type="button" class="attach-option" hx-patch="/api/notes/` + noteID + `" hx-vals='{"project_id":"` + p.ID + `"}' hx-target="#notebook" hx-swap="morph">` + esc(p.Title) + `</button>`
+		opts += `<button type="button" class="attach-option" hx-patch="/api/notes/` + noteID + echo + `" hx-vals='{"project_id":"` + p.ID + `"}' hx-target="#notebook" hx-swap="morph">` + esc(p.Title) + `</button>`
 	}
 	return `<div class="attach-picker">
       <div class="row spread"><strong class="small">` + t(lang, "Attach to…", "اتصال به…") + `</strong>
-        <button class="ghost" hx-get="/api/notes/attach?note_id=` + noteID + `" hx-target="#attach-` + noteID + `" hx-swap="innerHTML" aria-label="` + t(lang, "Cancel", "انصراف") + `">` + icon("x") + `</button></div>
+        <button class="ghost" hx-get="/api/notes/attach?note_id=` + noteID + echoAmp + `" hx-target="#attach-` + noteID + `" hx-swap="innerHTML" aria-label="` + t(lang, "Cancel", "انصراف") + `">` + icon("x") + `</button></div>
       <div class="attach-options">
         ` + opts + `
       </div>

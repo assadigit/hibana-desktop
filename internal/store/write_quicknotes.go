@@ -583,7 +583,13 @@ func overlayQuickNoteCreate(createPayload string, in QnPatchInput) (merged strin
 	}
 	if in.ProjectID.Present {
 		if in.ProjectID.IsNull {
-			m["project_id"] = nil
+			// M35 (the probe's catch, the 400-wedge class): a detach folded onto a
+			// still-queued create must REMOVE the key — createNoteSchema's
+			// project_id is uuid-optional (NOT nullable), so a null would 400 the
+			// create at drain and wedge the whole queue (the S16 law: a 400 holds +
+			// stops every round). The attach never shipped server-side; the create
+			// ships WITHOUT it.
+			delete(m, "project_id")
 		} else {
 			m["project_id"] = in.ProjectID.Value
 		}
