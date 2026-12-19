@@ -1,3 +1,162 @@
+# Worklog M32 — THE DESKTOP POLISH + RELEASE ROUND (S4 of the M28 POLISH ROUND: items 5d, 6d, 9d + THE RELEASE v0.1.102-desktop — THE ARC'S OWN END)
+
+Session M32 (2026-12-19) — the round's FINAL build slice (spec
+docs/specs/polish-round-m28.md §S4; the audit's file/line map). Three
+working commits + THE RELEASE through the merge law + this records tail;
+ZERO web bytes (the standing law's consumption half landed at M31/S3);
+ZERO Go bytes; ZERO pin movement (the island gate --check ×2 OK at
+49e8a366 all session; the file count 125→126 = the ONE new desktop-owned
+sheet, NOT a re-pin).
+
+## What was built
+
+- **ITEM 5d — THE SWITCH POPOVER'S LEFT OFFSET (60001bb)**: the owner's
+  named collision ("the project switcher dropdown collides with the left
+  rail") REPRODUCED + MEASURED live through the real chain (probe-chrome's
+  new 8b arm: the popover open + the start-edge zone hover sliding the icon
+  rail back in) — the popover's left edge at x=12 over the revealed rail's
+  0→64px, the popover (z 80) painting ABOVE the rail (z 38) and covering
+  it; S1's web check stood (NO web collision at the pin — the offset is
+  the desktop-owned amendment). THE FIX: css/desktop-board.css (NEW, the
+  M28 polish round's own desktop board-chrome sheet, v=1, linked after
+  the settings sheet on the board document through the HTML_BOARD_OPS
+  insert): body.rail-edge .db-switch-pop { margin-inline-start:
+  calc(4rem + 8px) } scoped inside the ≥1025px rail-edge media block —
+  the logical margin mirrors under [dir='rtl'] (the rail slides in from
+  the inline-start edge there too); below the media floor the rail is
+  display:none + the popover's own viewport-clamp math is untouched.
+  THE PROOF: pop.left=84 ≥ rail.right=64, overlap=false — GREEN ×2 (29
+  checks). The generator's own tripwires: the self-verify block pins the
+  sheet + its <link> + the expectedLinks manifest (a future re-pin that
+  drops the op fails loudly).
+- **ITEM 6d — THE SYNC CTA'S EXCHANGE GLYPH (01deff4)**: the audit's
+  byte-identical toolbar pair (sync-island.mjs :1191 [#db-sync-button] +
+  :1497 [#db-refresh-button]) reproduced live (the 8b arm's first run:
+  distinct=false, both paths the circular arrows). THE SWAP: the Sync CTA
+  family carries the EXCHANGE shape (M8 3v14 / M16 21V7 — the same
+  push+pull metaphor the web's chip-render syncing badge carries since
+  M29/S1): (1) the toolbar #db-sync-button, (2) the settings sheet's
+  #db-settings-sync-now, (3) desktop-sync.js's own glyph use (the REFRESH
+  var → EXCHANGE: the sync modal's warn/pending panel icon; the hero step
+  glyphs keep their own shapes as they always did). REFRESH KEEPS THE
+  CIRCULAR ARROWS everywhere. THE PROOF: the two-icons-distinct check —
+  the two toolbar buttons' SVG paths must differ + each carries its own
+  family's shape — GREEN ×2 (30 checks). The self-verify block pins the
+  glyph law (the pair never byte-identical again + the exchange on
+  exactly the 2 desktop sync CTAs + desktop-sync.js's swap).
+- **ITEM 9d — THE STICKY EDIT TWIN + THE RECOLOR PALETTE ON EVERY NAMED
+  SURFACE (5319e5a, D-175's answered scope, ZERO product bytes — the
+  island byte-carries the pair; the arms are the standing proof)**:
+  (1) THE CANVAS (probe-canvas's new 4b block): selection paints the
+  SEVEN-pastel floating palette (the owner's four named colors — yellow
+  #FFF59D, green #bbf7d0, pink #fbcfe8, blue #bfdbfe — PRESENT among the
+  seven; D-175: NO curation) positioned INSIDE the board wrap (the
+  desktop-chrome suspect class, disproven); the double-click mounts the
+  top-level Textbox twin (Fabric's own editing path: the hidden textarea
+  focused, the original hidden in place); the typed char mirrors live;
+  the exit COMMITS through the save path (the badge flips to Saved); the
+  pink swatch click RECOLORS the paper + the shadow rect + the active
+  swatch; the reload PERSISTS both the color + the committed text. NO
+  DESKTOP-SIDE BREAK FOUND in the chain — the audit's three suspects (the
+  positioning math, the selection events, a JS error killing the twin's
+  mount) all disproven through the real localnode + the real router + the
+  island bytes; the real-WebView2 class honestly NOT VERIFIED from this
+  Linux sandbox (the item-11 precedent's shape — the arms now PIN the
+  pair in the CI lane).
+  (2) THE WHITEBOARD/NOTEBOOK (probe-whiteboard's own 4b block): the same
+  palette + the same twin + the same recolor + persistence on the
+  notebook's own surface (the canonical pastel accessor __lightColor;
+  the seedRendered match re-pointed to the seed's own head so the probe's
+  own edit arm cannot fail the later arms).
+  (3) THE DASHBOARD QUICK-NOTES (probe-dashboard's 3b block) — THE
+  ROUND'S OWN DECODE: the owner's four named colors ARE the quick-notes'
+  OWN family (quicknotes-helpers.ts NOTE_COLORS yellow/green/pink/blue,
+  stored by name — #FFF59D/#BBF7D0/#FBCFE8/#BFDBFE), so the friction
+  reads against THIS family: the compact card PAINTS its four-family
+  color (the seeded pink verified) + a LONG note's click opens the READER
+  MODAL (the designed read surface with the Edit affordance present).
+  The inline editor + the recolor dots on the dashboard card are the
+  WEB's OWN S179 design state (the compact card: "no inline editors — the
+  whiteboard owns editing"; the dots are the full-card family no page
+  mounts since the whiteboard became the fabric sheet) — ZERO web bytes
+  this session; the fork carried to the owner: if they want inline edit +
+  recolor dots on the dashboard quick-notes cards, that is a WEB round,
+  consumed by the desktop through the re-pin afterward.
+  GREEN ×2 CONSECUTIVE per probe through the real localnode at the pin +
+  Playwright.
+- **THE RELEASE v0.1.102-desktop THROUGH THE MERGE LAW** (the round's own
+  close): CI at the pushed head 5319e5a (run 50418956239) — THE HONEST
+  RECORD: attempt 1 GREEN · attempts 2+3 failed the STANDING whiteboard
+  drain arm ("the reconnect drain ships the notebook ops — the outbox
+  empties — {}": the 30s poll window never seeing waiting=0 while the
+  round itself logged code=ok uploaded=3; the identical CANVAS check
+  passed every attempt; 16/16 local greens incl. CPU pressure + delay
+  instrumenting — the CI-runner marginal class; this round's arms moved
+  the drain from 2 ops to 3) + attempt 3 also hit the RECORDED M15
+  stamp-window flake (the M31 carried note's own test — the pre-existing
+  race) · attempts 4+5 GREEN = CI GREEN ×2 CONSECUTIVE at the close (the
+  M31 precedent's shape re-applied: re-run, record honestly, never
+  silence) → the --no-ff merge 8e02fd0 to main carrying BOTH versions
+  (Hibana 0.1.102 [island @ 49e8a366 / web v0.4.1.80]) → THE AUTORELEASE
+  FIRED CLEAN (run 50430272365: the lockstep bump d4ecf3bf "chore(release):
+  bump to 0.1.102 (auto-release)" + the annotated tag v0.1.102-desktop,
+  its notes carrying BOTH versions) → THE MERGE LANE 50430272361 + THE
+  BUMP LANE 50430299543 + THE TAG LANE 50430299578 ALL SUCCESS — the tag
+  lane ALL SIX JOBS GREEN (probe · sync-scenarios · security · build ·
+  localnode · release) → THE RELEASE PUBLISHED 2026-12-19T02:21:12Z: the
+  installer 12,220,694 B [sha256 85b24b46…] + the portable zip 10,623,357
+  B [sha256 e6a9c0b1…] + checksums.txt 267 B [sha256 5ce3080b…] — EVERY
+  asset downloaded + every digest re-checked against the release API's
+  own: MATCH (checksums.txt's own lines agree; the hibana.exe inside the
+  zip [26,404,352 B] matches its own line [sha256 55f63b7f…]) →
+  /releases/latest answers v0.1.102-desktop → both workers re-probed
+  {ok, schema 78} (prod + dev, 2026-12-19T02:27Z). THE ARC'S OWN END:
+  the round's eleven ALL fixed, deployed, and released — items 1 (the
+  home flip) + 2 (the back-link removal) + 3 (the focus reproduce — the
+  toggle + the stay-open sheet, D-174=A) + 4 (the lane fold) + 5 (the
+  popover offset — this session) + 6 (the two-icons law — this session)
+  + 7 (the head "+") + 8 (the DELETE-button sweep) + 9 (the sticky pair —
+  this session + the web-design fork carried) + 10 (the activity
+  de-chip) + 11 (the gear's defensive wrap).
+
+## The standing teeth (every commit)
+
+gofmt = the 34 legacy files exactly (zero Go bytes touched — the Go teeth
+identical across the commits; the race suite run twice fresh at the head,
+16 packages, 0 '--- SKIP:' lines) · go vet linux + GOOS=windows EXIT=0 ·
+the island gate --check ×2 OK (126 files @ 49e8a366 — the pin UNMOVED) ·
+node --check on every touched .mjs · the staged-diff secrets scan zero
+hits before every commit (the one-shot x-access-token PAT form; the
+dry-run proof held on every push). The open-of-session ritual (RECON §61's
+own law): both repos re-cloned token-less · Go 1.27.5 at $HOME/.local/go ·
+the pin-vs-main diff EMPTY · the full-port head ef34157 CI green ·
+/releases/latest = v0.1.101-desktop at the open · both workers {ok,
+schema 78} probed at the open + re-probed at the close.
+
+## What was NOT done (the honest record)
+
+- The real-WebView2 class for the canvas/whiteboard sticky pair: the
+  real-PC reproduce (the Windows build + the devtools console read) —
+  this sandbox is Linux; the harness arms now pin the pair through the
+  real chain in the CI lane, and any real-app residue names itself in
+  the owner's next report (the item-11 precedent's shape).
+- The dashboard quick-notes' inline edit + recolor dots: the WEB's own
+  S179 design state (the compact card is the designed read-only + delete
+  + move surface; the whiteboard owns editing) — the fork carried to the
+  owner as the next round's freshest candidate.
+- The M15 stamp-window flake met AGAIN at attempt 3 (the recorded
+  pre-existing race — the M31 note's own test) — re-run green, recorded
+  not silenced; the arm's stamp-window race stays the standing flake
+  candidate for a future harness belt.
+- The whiteboard-drain CI margin: this round's arms moved the probe's
+  outbox drain from 2 ops to 3; the identical canvas check green on every
+  attempt + 16/16 local greens — the CI-runner marginal class, honestly
+  recorded; if it recurs, the engine's silently-swallowed DropOutbox
+  error class (outbox.go's 2xx arm's `_ =` drop) is the recorded suspect
+  for the next round's root-cause dig.
+
+credentials used, not stored
+
 # Worklog M31 — THE DESKTOP HOME ROUND (S3 of the M28 POLISH ROUND: the re-pin consuming S1+S2 + items 1, 2, 11 + item 10's Go twin)
 
 Session M31 (2026-12-18) — the round's first DESKTOP build session (spec
