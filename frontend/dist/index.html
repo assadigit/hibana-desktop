@@ -390,7 +390,7 @@
         <h3 class="db-settings-heading" id="db-settings-sync-heading">Sync</h3>
         <p class="small muted" id="db-settings-sync-body">Boards sync on launch and every 5 minutes. A manual round uploads local changes first, then pulls the cloud's truth.</p>
         <div class="db-settings-actions">
-          <button type="button" class="btn small" id="db-settings-sync-now"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg><span id="db-settings-sync-now-label">Sync now</span></button>
+          <button type="button" class="btn small" id="db-settings-sync-now"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v14"/><path d="M4.5 6.5 8 3l3.5 3.5"/><path d="M16 21V7"/><path d="M12.5 17.5 16 21l3.5-3.5"/></svg><span id="db-settings-sync-now-label">Sync now</span></button>
         </div>
         <!-- M4 (offline-1to1 Phase 1, D-02): the cadence row — "Auto-sync every
              N minutes", 1-60, default 5 (§7 S7's own number). The input seeds
@@ -642,8 +642,14 @@
            the Cloudflare server > upload > sync, then the success panel) so
            the user is 100% sure the boards are synced and will not vanish.
            js/desktop-sync.js owns the flow through the Go SyncNow binding;
-           the label + aria are desktop-localized (no pin i18n key exists). -->
-      <button type="button" class="small db-sync-cta" id="db-sync-button" aria-label="Sync now" title="Sync now"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg><span id="db-sync-btn-label">Sync</span></button>
+           the label + aria are desktop-localized (no pin i18n key exists).
+           M32/S4 (the M28 polish round's item 6): the glyph swaps to the
+           EXCHANGE shape — the up/down arrow pair (M8 3v14 / M16 21V7), the
+           same push+pull metaphor the web's chip-render syncing badge
+           carries since M29/S1 — the owner's friction was Sync + Refresh
+           carrying the BYTE-IDENTICAL circular arrows (the audit's
+           :1191/:1497 pair); Refresh keeps them, Sync reads as sync now. -->
+      <button type="button" class="small db-sync-cta" id="db-sync-button" aria-label="Sync now" title="Sync now"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v14"/><path d="M4.5 6.5 8 3l3.5 3.5"/><path d="M16 21V7"/><path d="M12.5 17.5 16 21l3.5-3.5"/></svg><span id="db-sync-btn-label">Sync</span></button>
       <!-- v0.1.12 (the owner ask: "I tried something, deleted something
            from hibana, clicked sync on the app, but it didn't got deleted.
            it seems we need a refresh button"): the toolbar's Refresh button —

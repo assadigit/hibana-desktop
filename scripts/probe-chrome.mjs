@@ -335,7 +335,23 @@ const main = async () => {
   }, 12000)
   check('THE VIM G-KEYS navigate (g k → the island\'s board document answers)', !!onBoard)
 
-  // ------------------------------------------------ 8b. M32 (item 5d): the switch popover vs the edge-auto rail
+  // ------------------------------------------------ 8b. M32: the toolbar's sync pair + the switch popover vs the rail
+  // ITEM 6d (the M28 polish round's final slice): the desktop toolbar's Sync CTA
+  // and Refresh carried the BYTE-IDENTICAL refresh glyph (the audit's :1191/:1497
+  // find — the owner's named friction). The Sync CTA now carries the EXCHANGE
+  // shape (the web chip-render family's syncing glyph — the push+pull metaphor);
+  // Refresh keeps the circular arrows. The arm pins the pair DISTINCT.
+  const syncPair = await evalRetry(() => page.evaluate(() => {
+    const sy = document.getElementById('db-sync-button')
+    const re = document.getElementById('db-refresh-button')
+    if (!sy || !re) return { present: false }
+    const paths = (b) => Array.from(b.querySelectorAll('svg path')).map((p) => p.getAttribute('d') || '').join(' ')
+    return { present: true, sync: paths(sy), refresh: paths(re), distinct: paths(sy) !== paths(re) }
+  }))
+  check('ITEM 6d — THE SYNC PAIR is DISTINCT (the toolbar Sync CTA = the exchange shape [M8 3v14]; Refresh keeps the circular arrows [M23 4v6h-6]; never the byte-identical pair again)',
+    !!syncPair && syncPair.present && syncPair.distinct && /M8 3v14/.test(syncPair.sync) && /M23 4v6h-6/.test(syncPair.refresh),
+    JSON.stringify(syncPair || {}))
+
   // ITEM 5d (the same round): the project-switcher popover vs the EDGE-AUTO rail
   // (the /kanban rail-edge page): the popover opens under the title at the
   // board's left edge, and the pointer hovering the start edge slides the icon
