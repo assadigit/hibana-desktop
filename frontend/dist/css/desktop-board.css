@@ -1,0 +1,9 @@
+/* desktop-board.css — the M28 polish round's desktop board-chrome amendments
+   (M32/S4, item 5d): the switch popover clears the revealed edge rail on
+   /kanban — the popover keeps the revealed icon rail's 4rem + an 8px gutter
+   clear, so the rail never sits under it (probe-chrome's 8b arm pins the
+   law). Logical margin: under RTL the rail slides in from the inline-start
+   edge too, and the offset mirrors with it. */
+@media (min-width: 1025px) {
+  body.rail-edge .db-switch-pop { margin-inline-start: calc(4rem + 8px); }
+}

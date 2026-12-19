@@ -2020,6 +2020,23 @@ const HTML_HOME_OPS = [
   },
 ]
 
+// ---------------------------------------------------------------------------
+// THE M28 POLISH ROUND'S DESKTOP BOARD-CHROME OPS (M32/S4, item 5d): the
+// switch popover's left offset rides its own desktop-owned sheet —
+// css/desktop-board.css — linked after the settings sheet on the board
+// document (the LAST desktop sheet before the deferred board scripts; the
+// island's own /css/ sheets stay untouched — the offset is desktop-owned,
+// S1's web check recorded NO web collision at the pin).
+// ---------------------------------------------------------------------------
+const HTML_BOARD_OPS = [
+  {
+    name: 'insert /css/desktop-board.css after the settings sheet (the M28 polish round item-5d offset — the last desktop sheet on the board document)',
+    cite: 'M32/S4 (the M28 polish round, item 5d); the switch popover clears the revealed edge-auto rail — desktop-owned board chrome',
+    anchor: `  <link rel="stylesheet" href="/css/desktop-settings.css?v=1">`,
+    insert: `  <link rel="stylesheet" href="/css/desktop-board.css?v=1">`,
+  },
+]
+
 function adaptBoardHtml(html) {
   const lines = html.split('\n')
   const log = []
@@ -2093,7 +2110,7 @@ function adaptBoardHtml(html) {
   // Labels | Sync | Refresh | Update | theme | ⚙ | Log out); the v0.1.69
   // home-entry round rides the PINNED flex-gap line — the Dashboard anchor
   // lands as the row's FIRST action (Dashboard | Sprints | Labels | …).
-  for (const op of [...HTML_THEME_OPS, ...HTML_SYNC_OPS, ...HTML_LOGOUT_OPS, ...HTML_NEWPROJECT_OPS, ...HTML_REFRESH_OPS, ...HTML_AUDIO_OPS, ...HTML_WAKE_OPS, ...HTML_UPDATE_OPS, ...HTML_SETTINGS_OPS, ...HTML_HOME_OPS]) {
+  for (const op of [...HTML_THEME_OPS, ...HTML_SYNC_OPS, ...HTML_LOGOUT_OPS, ...HTML_NEWPROJECT_OPS, ...HTML_REFRESH_OPS, ...HTML_AUDIO_OPS, ...HTML_WAKE_OPS, ...HTML_UPDATE_OPS, ...HTML_SETTINGS_OPS, ...HTML_HOME_OPS, ...HTML_BOARD_OPS]) {
     if (op.anchor !== undefined) {
       const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
       if (hits.length !== 1) {
@@ -10080,6 +10097,38 @@ const DESKTOP_SETTINGS_CSS = `/* desktop-settings.css — the settings page (v0.
 `
 
 // ---------------------------------------------------------------------------
+// desktop-board.css — THE M28 POLISH ROUND'S DESKTOP BOARD-CHROME AMENDMENTS
+// (M32/S4, item 5d — the audit's item-5 record: "the project-switcher dropdown
+// collides with the left rail" on the desktop /kanban). The island's CSS bytes
+// are copied verbatim from the pin and NEVER hand-edited, so the round's
+// desktop-owned board chrome rides its own sheet. THE COLLISION, reproduced +
+// measured by probe-chrome's 8b arm through the real chain: the switch
+// popover (.db-switch-pop — board-page.js's positionSwitch anchors it at the
+// switch button's left edge, x≈12px on the full-bleed rail-edge board) painted
+// ABOVE the edge-auto rail (z 80 over the rail's 38) and COVERED the revealed
+// icon rail (0→64px) whenever the pointer's start-edge hover slid it back in —
+// the popover's left rows sat on the rail. THE OFFSET (the owner's named fix):
+// the popover keeps the revealed rail's 4rem width + an 8px gutter clear —
+// margin-inline-start rides the rail's own inline-start side in LTR AND RTL
+// (the logical property mirrors under [dir='rtl'], where the rail slides in
+// from the inline-start edge too), scoped inside the ≥1025px rail-edge media
+// block exactly like the rail's own geometry — below it the rail is
+// display:none and the popover keeps its own viewport-clamp math untouched.
+// The arm pins the law: the popover + the expanded rail BOTH visible, the
+// popover's left edge ≥ the rail's right edge.
+// ---------------------------------------------------------------------------
+const DESKTOP_BOARD_CSS = `/* desktop-board.css — the M28 polish round's desktop board-chrome amendments
+   (M32/S4, item 5d): the switch popover clears the revealed edge rail on
+   /kanban — the popover keeps the revealed icon rail's 4rem + an 8px gutter
+   clear, so the rail never sits under it (probe-chrome's 8b arm pins the
+   law). Logical margin: under RTL the rail slides in from the inline-start
+   edge too, and the offset mirrors with it. */
+@media (min-width: 1025px) {
+  body.rail-edge .db-switch-pop { margin-inline-start: calc(4rem + 8px); }
+}
+`
+
+// ---------------------------------------------------------------------------
 // desktop-audio.js — generated below into dist/js/ (the v0.1.13 sound round —
 // the owner ask: "I want some sound engineering, some modern, futurist and
 // low-key sounds. for this: 1. when you login. 2. when you delete a task
@@ -11349,7 +11398,7 @@ function verifyDist(outDir, fileMap, src) {
   // head link block — the gate sheet (guide §5.5), then the sync modal's sheet
   // (v0.1.6), then the sign-out round's sheet (v0.1.9); the island's 19-sheet
   // order + rtl-last are untouched around them.
-  const expectedLinks = [...CSS_SHEETS.map((p) => '/' + p), '/vendor/manrope/font-face.css', '/css/desktop-login.css', '/css/desktop-sync.css', '/css/desktop-logout.css', '/css/desktop-newproject.css', '/css/desktop-refresh.css', '/css/desktop-update.css', '/css/desktop-settings.css']
+  const expectedLinks = [...CSS_SHEETS.map((p) => '/' + p), '/vendor/manrope/font-face.css', '/css/desktop-login.css', '/css/desktop-sync.css', '/css/desktop-logout.css', '/css/desktop-newproject.css', '/css/desktop-refresh.css', '/css/desktop-update.css', '/css/desktop-settings.css', '/css/desktop-board.css']
   if (JSON.stringify(links) !== JSON.stringify(expectedLinks)) {
     problems.push('index.html CSS manifest mismatch:\n    expected: ' + JSON.stringify(expectedLinks) + '\n    actual:   ' + JSON.stringify(links))
   }
@@ -13756,6 +13805,18 @@ function verifyDist(outDir, fileMap, src) {
     if (count(indexHtml, 'href="/app"') !== 1) problems.push('index.html: expected exactly 1 href="/app" (the home entry), found ' + count(indexHtml, 'href="/app"'))
   }
 
+  // (M32) THE M28 POLISH ROUND'S DESKTOP AMENDMENTS (item 5d): the
+  // board-chrome sheet. Item 5d's tripwire: css/desktop-board.css exists +
+  // carries the rail-edge popover offset + the board document links it.
+  {
+    const boardCss = fileMap['css/desktop-board.css'] || ''
+    for (const kept of ['body.rail-edge .db-switch-pop', 'margin-inline-start: calc(4rem + 8px)']) {
+      if (!boardCss.includes(kept)) problems.push('css/desktop-board.css: the M32 item-5d offset law is missing "' + kept + '"')
+    }
+    if (!fs.existsSync(path.join(outDir, 'css/desktop-board.css'))) problems.push('css/desktop-board.css: missing from dist')
+    if (!indexHtml.includes('/css/desktop-board.css?v=1')) problems.push('index.html: the desktop-board.css <link> is missing (the M32 item-5d offset)')
+  }
+
   // (1s7) THE S237 FOCUS-MODE ROUND: the NEW pure decision core ships in the
   // island (board.html @ the pin carries its own <script> tag — kept verbatim,
   // loading BEFORE devboard.js), the copied board-page.js carries the focus
@@ -14285,6 +14346,7 @@ function main() {
   fileMap['css/desktop-update.css'] = DESKTOP_UPDATE_CSS
   fileMap['js/desktop-settings.js'] = DESKTOP_SETTINGS_JS
   fileMap['css/desktop-settings.css'] = DESKTOP_SETTINGS_CSS
+  fileMap['css/desktop-board.css'] = DESKTOP_BOARD_CSS
   fileMap['icon.svg'] = ICON_SVG
 
   // Wipe + regenerate dist (deterministic + idempotent: running twice is byte-identical;
@@ -14331,8 +14393,8 @@ function main() {
   for (const line of projectAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of settingsAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of patchLog) process.stdout.write('  ' + line + '\n')
-  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + calendar.html (M7) + dashboard.html (M11) + projects.html (M11) + clients.html (M14) + reports.html (M16) + canvas.html (M17b) + whiteboard.html (M17b) + gallery.html (M18) + project.html (M22b) + settings.html (M25c) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + js/desktop-tour.js (M11) + icon.svg + web-ref.json\n')
-  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), THE S24 SPARKS EMBED (the strip ops + the KEPT htmx — the shelf\'s own transport, the ONE bundled page that keeps it — + the desktop-owned chain before it + the Kanban back link + the cascade shape + the asset drift gate + the fetch tripwires), THE S24 SPARK DETAIL EMBED (the same discipline on the lean page — no htmx, the wand anchor, the not-found trio), THE M7 CALENDAR EMBED (the strip ops + the KEPT own-controller family [jalaali + jalali-holidays + the i18n trio + calendar-page.js] + the desktop-owned chain before jalaali + the Kanban back link + the cascade shape + the asset drift gate + the ICS route exemption), THE M17b CANVAS + WHITEBOARD EMBEDS (the strip ops with BOTH vendors banned — the first zero-kept-vendor pages — + the KEPT fabric/history/sticky/controller trio + the desktop-owned chain before fabric + the login gates + the Kanban back links + the cascade shapes incl. the bebas sheet + the asset drift gates + the queue/promote/boot tripwires), THE M18 GALLERY EMBED (the strip ops with BOTH vendors banned — the second zero-kept-vendor family — + the KEPT controller [gallery-page.js] + the restored chrome incl. nav.js + magic-wand + the desktop-owned chain before app.js + the login gate + the Kanban back link + the cascade shape + the asset drift gate + the listing/tile/delete-arms tripwires), THE M22b PROJECT DETAIL EMBED (the strip ops with alpine + idiomorph banned [zero x-data, zero hx-morph] + the KEPT htmx [the page\'s own transport] + the KEPT body-tail controller family [image-resize + chip-render + sync-state + jalaali + devboard + project-page.js] + the restored chrome incl. nav.js + resume + magic-wand + the desktop-owned chain before htmx + the login gate + the Kanban back link + the cascade shape incl. the wand sheet + the asset drift gate + the boot/fragment tripwires), THE M25c SETTINGS EMBED (the strip ops with idiomorph banned [zero hx-morph] + boot.js + the web shell out, the KEPT htmx [the page\'s own transport — #taglist\'s hx-get + the chips\' hx-delete + the create form\'s hx-post] + the KEPT ALPINE [the page\'s own x-data contract, the spec\'s law] + the kept controller pair in the wire\'s own P0 order [settings-page.js before alpine] + mcp.css verbatim at its own position [the S22-class cascade audit: 100% .mcp-* namespaced] + the desktop-owned chain before htmx + the login gate at the main mount [the page-loader anchor is dead — the web\'s own comment-swallowed markup bug, mirrored verbatim] + the Kanban back link + the asset drift gate + the P0 boot-order tripwire), THE M25d NOTIFICATIONS EMBED (the strip ops with BOTH vendors banned [zero x-data — the M17b boards\' class; zero hx-morph] + boot.js + the web shell out, the KEPT htmx [the page\'s own transport — #notif-body\'s hx-get over the M14-owned fragment arm] + the kept restored chrome chain + the body-tail controller [notifications-page.js] + the desktop-owned chain before htmx + the login gate after <body> [the page\'s own real-elements shape — no comment-swallow bug] + the Kanban back link + the cascade shape + the asset drift gate + the chips/deep-link/afterSwap tripwires), node --check\n')
+  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + calendar.html (M7) + dashboard.html (M11) + projects.html (M11) + clients.html (M14) + reports.html (M16) + canvas.html (M17b) + whiteboard.html (M17b) + gallery.html (M18) + project.html (M22b) + settings.html (M25c) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + css/desktop-board.css (M32) + js/desktop-tour.js (M11) + icon.svg + web-ref.json\n')
+  process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), THE M32 BOARD-CHROME AMENDMENTS (the popover-offset sheet css/desktop-board.css + its <link> — the rail-edge switch popover clears the revealed icon rail),, the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), THE S24 SPARKS EMBED (the strip ops + the KEPT htmx — the shelf\'s own transport, the ONE bundled page that keeps it — + the desktop-owned chain before it + the Kanban back link + the cascade shape + the asset drift gate + the fetch tripwires), THE S24 SPARK DETAIL EMBED (the same discipline on the lean page — no htmx, the wand anchor, the not-found trio), THE M7 CALENDAR EMBED (the strip ops + the KEPT own-controller family [jalaali + jalali-holidays + the i18n trio + calendar-page.js] + the desktop-owned chain before jalaali + the Kanban back link + the cascade shape + the asset drift gate + the ICS route exemption), THE M17b CANVAS + WHITEBOARD EMBEDS (the strip ops with BOTH vendors banned — the first zero-kept-vendor pages — + the KEPT fabric/history/sticky/controller trio + the desktop-owned chain before fabric + the login gates + the Kanban back links + the cascade shapes incl. the bebas sheet + the asset drift gates + the queue/promote/boot tripwires), THE M18 GALLERY EMBED (the strip ops with BOTH vendors banned — the second zero-kept-vendor family — + the KEPT controller [gallery-page.js] + the restored chrome incl. nav.js + magic-wand + the desktop-owned chain before app.js + the login gate + the Kanban back link + the cascade shape + the asset drift gate + the listing/tile/delete-arms tripwires), THE M22b PROJECT DETAIL EMBED (the strip ops with alpine + idiomorph banned [zero x-data, zero hx-morph] + the KEPT htmx [the page\'s own transport] + the KEPT body-tail controller family [image-resize + chip-render + sync-state + jalaali + devboard + project-page.js] + the restored chrome incl. nav.js + resume + magic-wand + the desktop-owned chain before htmx + the login gate + the Kanban back link + the cascade shape incl. the wand sheet + the asset drift gate + the boot/fragment tripwires), THE M25c SETTINGS EMBED (the strip ops with idiomorph banned [zero hx-morph] + boot.js + the web shell out, the KEPT htmx [the page\'s own transport — #taglist\'s hx-get + the chips\' hx-delete + the create form\'s hx-post] + the KEPT ALPINE [the page\'s own x-data contract, the spec\'s law] + the kept controller pair in the wire\'s own P0 order [settings-page.js before alpine] + mcp.css verbatim at its own position [the S22-class cascade audit: 100% .mcp-* namespaced] + the desktop-owned chain before htmx + the login gate at the main mount [the page-loader anchor is dead — the web\'s own comment-swallowed markup bug, mirrored verbatim] + the Kanban back link + the asset drift gate + the P0 boot-order tripwire), THE M25d NOTIFICATIONS EMBED (the strip ops with BOTH vendors banned [zero x-data — the M17b boards\' class; zero hx-morph] + boot.js + the web shell out, the KEPT htmx [the page\'s own transport — #notif-body\'s hx-get over the M14-owned fragment arm] + the kept restored chrome chain + the body-tail controller [notifications-page.js] + the desktop-owned chain before htmx + the login gate after <body> [the page\'s own real-elements shape — no comment-swallow bug] + the Kanban back link + the cascade shape + the asset drift gate + the chips/deep-link/afterSwap tripwires), node --check\n')
   process.stdout.write('  checksums: ' + Object.keys(hashes).length + ' files -> ' + path.relative(REPO_ROOT, checksPath) + '\n')
   process.stdout.write('[sync-island] DONE. Island pinned at ' + PIN_REF + ' @ v' + PIN_PACKAGE_VERSION + '.\n')
 }

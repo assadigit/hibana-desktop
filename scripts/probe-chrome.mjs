@@ -335,6 +335,49 @@ const main = async () => {
   }, 12000)
   check('THE VIM G-KEYS navigate (g k → the island\'s board document answers)', !!onBoard)
 
+  // ------------------------------------------------ 8b. M32 (item 5d): the switch popover vs the edge-auto rail
+  // ITEM 5d (the same round): the project-switcher popover vs the EDGE-AUTO rail
+  // (the /kanban rail-edge page): the popover opens under the title at the
+  // board's left edge, and the pointer hovering the start edge slides the icon
+  // rail back in as an overlay — the owner reads the two as colliding (the
+  // popover paints above the rail, covering it). The arm opens the popover,
+  // expands the rail through the real edge-zone hover, and requires the
+  // popover's left edge to CLEAR the revealed rail's right edge — the
+  // desktop-owned offset's own law (the F-7 arm that lands with the fix).
+  if (onBoard) {
+    await page.click('#db-project-switch')
+    const popOpen = await until(async () => evalRetry(() => page.evaluate(() => {
+      const p = document.getElementById('db-switch-pop')
+      return !!(p && !p.hidden && p.getBoundingClientRect().height > 0)
+    })), 8000)
+    // hover the start-edge tripwire (the 1rem zone) so nav.js slides the icon
+    // rail back in as the overlay (body.rail-edge-open)
+    await page.mouse.move(8, 320)
+    await settle(450)
+    const geo = await evalRetry(() => page.evaluate(() => {
+      const pop = document.getElementById('db-switch-pop')
+      const rail = document.querySelector('.rail')
+      if (!pop || !rail) return null
+      const pr = pop.getBoundingClientRect()
+      const rr = rail.getBoundingClientRect()
+      return {
+        railEdge: document.body.classList.contains('rail-edge'),
+        railOpen: document.body.classList.contains('rail-edge-open'),
+        rail: { x: Math.round(rr.left), right: Math.round(rr.right), w: Math.round(rr.width) },
+        pop: { x: Math.round(pr.left), y: Math.round(pr.y), w: Math.round(pr.width) },
+        // the collision law: the popover's left edge must sit at or past the
+        // revealed rail's right edge (the rail never under the popover)
+        overlap: pr.left < rr.right - 1,
+      }
+    }))
+    console.log('  [diag] the popover-vs-rail geometry: ' + JSON.stringify(geo))
+    check('ITEM 5d — THE SWITCH POPOVER clears the revealed edge rail (the popover open + the rail expanded through the real zone hover, no overlap — the owner\'s named collision closed)',
+      !!geo && geo.railOpen && !geo.overlap, JSON.stringify(geo || {}))
+    await page.keyboard.press('Escape')
+    await page.mouse.move(620, 320)
+    await settle(350)
+  }
+
   // ------------------------------------------------ 9. micro-interactions (the delegated pop)
   // The pop's OWN surface is the dashboard's to-do preview (decision 134 —
   // the dashboard page is deferred); on the island pages the file rides the
