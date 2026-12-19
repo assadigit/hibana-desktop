@@ -51,13 +51,20 @@ import (
 // inflight (mid-send — set before the request so a crash is visible; boot
 // requeues), dead (dead-lettered, surfaced, retryable via RetryOutbox).
 type DrainResult struct {
-	Done    int   // 2xx'd (incl. the one 401-retry success)
-	Dropped int   // 404/409 — permanently removed from the queue (named in Surfaced)
-	Held    int   // still queued (backoff/ban/transport-unknown)
-	Dead    int   // dead-lettered after 5 5xx attempts — kept as 'dead' rows (named in DeadOps)
-	RateHit bool  // a 429 stopped the round
-	Stopped bool  // the round stopped early (see LastErr)
-	LastErr error // the surfaced reason for the stop, if any
+	Done    int // 2xx'd (incl. the one 401-retry success)
+	Dropped int // 404/409 — permanently removed from the queue (named in Surfaced)
+	// DropErrs counts shipped-verdict ops whose outbox row FAILED to drop
+	// (M36/S4 — the DropOutbox silent-error class closed): the op reached the
+	// server (2xx) or was permanently resolved (404/409) but the row lives on,
+	// so the queue reads waiting>0 while the truth already landed (the
+	// whiteboard-drain flake's recorded symptom). Surfaced through LastErr +
+	// the held row (it replays idempotently on the next round) — never silent.
+	DropErrs int
+	Held     int   // still queued (backoff/ban/transport-unknown)
+	Dead     int   // dead-lettered after 5 5xx attempts — kept as 'dead' rows (named in DeadOps)
+	RateHit  bool  // a 429 stopped the round
+	Stopped  bool  // the round stopped early (see LastErr)
+	LastErr  error // the surfaced reason for the stop, if any
 
 	// HeldOps names the still-queued entries ("entity id", e.g.
 	// "devtask.create t12") in hold order — the manual sync round's pending
@@ -93,6 +100,25 @@ func deadLetter(res *DrainResult, entry *store.OutboxEntry, reason string) {
 func drop(res *DrainResult, entry *store.OutboxEntry, reason string) {
 	res.Dropped++
 	res.Surfaced = append(res.Surfaced, entry.Entity+" "+entry.EntityID+": "+reason)
+}
+
+// shippedDrop drops a row whose verdict is final (2xx shipped / 404 gone /
+// 409 conflict). A FAILED drop surfaces instead of vanishing (M36/S4: the
+// old `_ =` discard counted the op Done while the row lived on — the queue
+// read waiting>0 forever while the server held the truth, and the next
+// round replayed an op nobody knew had already landed). The row is HELD +
+// the round stops (FIFO — nothing behind may jump); it replays idempotently
+// on the next round (creates answer the idempotent 200) and the retry's own
+// drop is the convergence.
+func (e *Engine) shippedDrop(ctx context.Context, res *DrainResult, entry *store.OutboxEntry, verdict string) bool {
+	if err := e.store.DropOutbox(ctx, entry.Seq); err != nil {
+		res.DropErrs++
+		res.LastErr = fmt.Errorf("sync: drop failed after the %s verdict (%s %s %s): %w", verdict, entry.Op, entry.Entity, entry.EntityID, err)
+		hold(res, entry)
+		res.Stopped = true
+		return false
+	}
+	return true
 }
 
 // parentOf peeks a create payload's parent scope (e.g. devtask.create's
@@ -547,9 +573,11 @@ func (e *Engine) Drain(ctx context.Context) (DrainResult, error) {
 
 		resp, err := e.client.Request(ctx, entry.Op, path, outboxBody(entry))
 
-		// 2xx → done.
+		// 2xx → done (the drop failure surfaces — never silent).
 		if err == nil && resp.Status >= 200 && resp.Status < 300 {
-			_ = e.store.DropOutbox(ctx, entry.Seq)
+			if !e.shippedDrop(ctx, &res, entry, "2xx") {
+				return res, nil
+			}
 			e.retargetClientBorn(ctx, entry, resp.Body)
 			e.clearSettingsSeats(ctx, entry)
 			res.Done++
@@ -585,7 +613,9 @@ func (e *Engine) Drain(ctx context.Context) (DrainResult, error) {
 				if rerr := e.relogin(ctx); rerr == nil {
 					resp2, err2 := e.client.Request(ctx, entry.Op, path, outboxBody(entry))
 					if err2 == nil && resp2.Status >= 200 && resp2.Status < 300 {
-						_ = e.store.DropOutbox(ctx, entry.Seq)
+						if !e.shippedDrop(ctx, &res, entry, "401-retry 2xx") {
+							return res, nil
+						}
 						e.retargetClientBorn(ctx, entry, resp2.Body)
 						e.clearSettingsSeats(ctx, entry)
 						res.Done++
@@ -623,14 +653,18 @@ func (e *Engine) Drain(ctx context.Context) (DrainResult, error) {
 			// (the next pull re-syncs the mirror; S14's engine owns the
 			// pull half of this rule).
 			_ = e.store.MarkOutboxAttempt(ctx, entry.Seq, "dropped: gone server-side")
-			_ = e.store.DropOutbox(ctx, entry.Seq)
+			if !e.shippedDrop(ctx, &res, entry, "404 gone") {
+				return res, nil
+			}
 			drop(&res, entry, "gone server-side (404)")
 
 		case http.StatusConflict:
 			// draft_exists / tag_in_use / id_conflict — retrying is futile.
 			// Drop + SURFACE (named, with the server's code).
 			_ = e.store.MarkOutboxAttempt(ctx, entry.Seq, "dropped: conflict "+se.Code)
-			_ = e.store.DropOutbox(ctx, entry.Seq)
+			if !e.shippedDrop(ctx, &res, entry, "409 conflict "+se.Code) {
+				return res, nil
+			}
 			drop(&res, entry, "conflict "+se.Code)
 
 		case http.StatusTooManyRequests:

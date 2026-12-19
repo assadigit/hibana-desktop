@@ -514,14 +514,24 @@ const main = async () => {
     const r = await fetch('/__probe/go/SyncNow', { method: 'POST' })
     return await r.json()
   }))
+  // M36/S4 (the flake pair's real dig): the check's own evidence — the last
+  // OutboxStatus snapshot + the poll count print on failure (the M31/M32/M35
+  // marginal class was re-recorded blind: the poll's last value was dropped,
+  // so a hit could never name WHICH state it kept reading). The next
+  // occurrence now carries its state in the failure detail.
+  let lastOb = null
+  let polls = 0
   const drained = await untilVal(async () => {
     const ob = await evalRetry(() => page.evaluate(async () => {
       const r = await fetch('/__probe/go/OutboxStatus', { method: 'POST' })
       return await r.json()
     }))
+    polls++
+    lastOb = ob
     return ob && ob.waiting === 0 ? ob : null
   }, 30000)
-  check('the reconnect drain ships the notebook ops (SyncNow — the outbox empties)', !!drained, JSON.stringify(drained || {}))
+  check('the reconnect drain ships the notebook ops (SyncNow — the outbox empties)', !!drained,
+    JSON.stringify(lastOb || {}) + ' polls=' + polls)
   const serverBoard = await untilVal(async () => {
     const r = await fetch(CONTROL + '/server-board?board=notebook').catch(() => null)
     if (!r || !r.ok) return null

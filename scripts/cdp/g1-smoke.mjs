@@ -142,10 +142,20 @@ const DRIVER_JS = `
 try { (new Image()).src = '/_smoke/beacon?b=driver-ran&t=' + Date.now(); } catch (e) {}
 (async () => {
   try { (new Image()).src = '/_smoke/beacon?b=iife-started&t=' + Date.now(); } catch (e) {}
+  // M36/S4 (the flake pair's real dig): the report POST gains a one-retry
+  // belt. The M35 attempt-2 failure (41/42 — the query-hop check) never
+  // named its mechanism because a lost report was SILENTLY swallowed here
+  // (the driver's page report for the id=g1 visit never arrived; the 302
+  // preserves RawQuery deterministically, so the surviving suspect was the
+  // swallowed fetch itself). One retry after a short delay de-margins the
+  // class; the catch stays silent (the beacon arms carry the diagnostics).
   const post = (obj) => fetch('/_smoke/report', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(obj),
-  }).catch(() => {});
+  }).catch(() => new Promise((resolve) => setTimeout(resolve, 250)).then(() => fetch('/_smoke/report', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(obj),
+  }))).catch(() => {});
 
   // Remember the loopback token from the FIRST F1 document (the 302
   // target carries it; the following root-relative navigations do not).
@@ -868,7 +878,8 @@ try {
   // M22b move's teeth, carried by the M25c host: the query-preservation
   // hop — the chain's one query hop).
   const proj = pageReports.find((r) => r.path === '/signup.html' && (r.url || '').includes('id=g1'));
-  check('the query hop carried its query (signup?id=g1)', !!proj && proj.url.includes('id=g1'), proj?.url || '');
+  check('the query hop carried its query (signup?id=g1)', !!proj && proj.url.includes('id=g1'),
+    proj ? proj.url : 'no id=g1 page report — the chain\'s page reports: ' + JSON.stringify(pageReports.map((r) => r.path + ' ' + (r.url || ''))));
 
   // ---- scenario 2: the login round-trip -----------------------------------
   const login = phase('login')[0];

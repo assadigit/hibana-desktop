@@ -58,6 +58,13 @@ env:
   # request-parse bridge the desktop mirrors in quicknotes_write.go, not a
   # contract change).
   SYNC_REF: 6741cc05
+  # M36/S4 (the flake pair's real dig — the dig's own find): every evidence
+  # artifact name carries -a${{ github.run_attempt }} — a FAILED attempt's
+  # evidence NEVER survived the re-run before (the same-named artifact upload
+  # did not persist across attempts; the M35 attempt-2 failure evidence was
+  # GONE when the dig pulled it — only the passing attempts' artifacts were
+  # listed). Each attempt now keeps its own evidence, so the next recorded
+  # flake names its mechanism instead of being re-recorded blind.
 
 jobs:
   build:
@@ -263,7 +270,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: hibana-windows
+          name: hibana-windows-a${{ github.run_attempt }}
           path: |
             build/bin/hibana.exe
             build/bin/*installer*.exe
@@ -278,7 +285,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: g1-smoke-evidence
+          name: g1-smoke-evidence-a${{ github.run_attempt }}
           path: g1-artifacts/
           retention-days: 7
           if-no-files-found: ignore
@@ -289,7 +296,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: s28-capture-smoke-evidence
+          name: s28-capture-smoke-evidence-a${{ github.run_attempt }}
           path: capture-smoke-artifacts/
           retention-days: 7
           if-no-files-found: ignore
@@ -341,7 +348,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: update-path-evidence
+          name: update-path-evidence-a${{ github.run_attempt }}
           path: update-path-artifacts/
           retention-days: 7
           if-no-files-found: ignore
@@ -462,7 +469,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: s18-airplane-evidence
+          name: s18-airplane-evidence-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-airplane-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -486,7 +493,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: s19-todo-evidence
+          name: s19-todo-evidence-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-todo-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -509,7 +516,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: s21-todoair-evidence
+          name: s21-todoair-evidence-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-todoair-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -541,7 +548,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: s22-notes-evidence
+          name: s22-notes-evidence-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-notes-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -570,7 +577,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: s24-sparks-evidence
+          name: s24-sparks-evidence-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-sparks-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -598,7 +605,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: s25-media-evidence
+          name: s25-media-evidence-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-media-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -630,7 +637,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: s27-capture-evidence
+          name: s27-capture-evidence-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-capture-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -678,7 +685,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: m6-tier1-evidence
+          name: m6-tier1-evidence-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-tier1-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -748,7 +755,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: probe-chrome
+          name: probe-chrome-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-chrome-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -780,7 +787,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: probe-m11
+          name: probe-m11-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-m11-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -808,7 +815,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: probe-clients
+          name: probe-clients-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-clients-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -834,7 +841,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: probe-reports
+          name: probe-reports-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-reports-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -864,7 +871,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: probe-canvas
+          name: probe-canvas-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-canvas-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -888,7 +895,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: probe-whiteboard
+          name: probe-whiteboard-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-whiteboard-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -917,7 +924,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: probe-gallery
+          name: probe-gallery-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-gallery-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -950,7 +957,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: probe-projectdetail
+          name: probe-projectdetail-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-projectdetail-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -1016,7 +1023,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: probe-notificationspage
+          name: probe-notificationspage-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-notificationspage-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -1025,7 +1032,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: s28-settings-evidence
+          name: s28-settings-evidence-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-settings-out/
           retention-days: 7
           if-no-files-found: ignore
@@ -1034,7 +1041,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: s10-probe-evidence
+          name: s10-probe-evidence-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-online-out/
           retention-days: 7
           if-no-files-found: ignore
