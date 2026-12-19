@@ -3091,3 +3091,66 @@ parse-check · the secrets scan zero hits). Next: the owner's order part D —
 decision 133's notifications page.
 
 Credentials used, not stored.
+
+## Session M34 — S1, the web quick-notes round (the records tail + the zero-desktop-bytes law) (2026-12-19)
+
+The M33 ritual's first build slice ran in the WEB repo (hibana-source main →
+47706ad, version 0.4.1.81 riding the feature commit, the release lane green,
+published 2026-12-19T16:25:54Z). This repo's session was the records half:
+the RECON §66 addendum (the S1 head + the release named), the PROGRESS M34
+row/header, this worklog entry, and the M35 NEXT-SESSION-PROMPT. ZERO
+desktop product bytes, ZERO Go bytes, ZERO pin movement — the island gate
+--check re-verified OK (126 files @ 49e8a366/v0.4.1.80) at the close.
+
+THE CI RECORD (honestly told): the feature push 47706ad cut the release +
+the CD lane green, but CI attempt 1's e2e shard caught a REAL pin —
+s115-sticky-headbar's S179 geometry arm asserts the Move-to/delete pair sits
+together ≤4px, and the round's pencil+dots insertion widened the gap to
+108.7px (the audit's no-absence-pins list missed the geometry pin; the CI
+lane caught it exactly as designed). The re-point amendment 60d5bd4 (the
+pin's intent preserved: the four members together at the end corner, the
+consecutive pairs ≤8px, the cluster inside the paper, the four dots counted);
+at 60d5bd4 attempt 1's ci job hit the obsidian-export flake (the CI-runner's
+GitHub rate-limit window — green locally ×2) and the re-run gave attempts
+2+3 ALL GREEN = CI ×2 CONSECUTIVE. The live verification at the close: both
+workers {ok, schema 78} + every new carrier byte verified live on both + the
+old ?v= still 200; NOT VERIFIED honestly: the live UI login (the rotation
+class).
+
+The web round's own honest finds the M35 session should know (the full
+record: the web repo's Changelogs row 294 + worklog M34/S1):
+- THE DETACH NULL-STRING 400: htmx hx-vals='{"project_id":null}'
+  form-encodes null as the literal string 'null' — patchNoteSchema
+  rejected it, so the detach button has 400'd on the web since the attach
+  feature shipped (the audit named the missing flag on that button, not the
+  body class). Fixed with a schema-level preprocess ('null'/'' → null; the
+  JSON + uuid paths untouched) + battery-pinned. The DESKTOP's offline
+  serveQnPatch (quicknotes_write.go) parses its own body — the M35 arms
+  should verify the desktop's own null-detach parse once (the Go parser may
+  not share the web bridge's shape).
+- THE ONE-LINE ACTS CLUSTER: the 7-target cluster (move + pencil + four
+  dots + delete) on the fixed 180px paper measured 235px under the coarse
+  2.5rem law — the shipped design is the ONE-LINE cluster (3×1.6rem icons
+  + 4×1rem dots = 164px) with the S180 coarse 2.5rem bump retired for this
+  cluster (the ≥24px WCAG floor stands at every pointer, recorded in the
+  sheet's comment). The Go twin's compact markup mirrors these bytes.
+- THE LIST SAVE'S WIRE SHAPE: the modal's list save ships content as the
+  REBUILT ITEMS JSON STRING (the exact shape patchStickyCore stores
+  verbatim) — the desktop's offline serveQnPatch stores content verbatim
+  too, so the same client bytes serve both surfaces; the drain applies the
+  same JSON (zero engine changes owed).
+
+The M35 package (the spec §S2, unchanged): the re-pin FIRST to the 47706ad
+release ref ATOMIC with the Go twin per D-170 (quicknotes_widget_render.go's
+qnDashNoteCard + notebookDashHTML adopt the new markup VERBATIM — the pencil
++ the dots + the data-raw carrier + the face-aware URLs;
+TestM11DifferentialDashboardFragment re-points against the new compact
+markup); probe-dashboard's 3b arms re-pointed + grown per F-7 (the dots
+paint + the delegated PATCH recolor + the modal filled + the save
+re-render + the copy + the 0040 arms answering OFFLINE — the Lane C→B
+flip); the PARITY rows 5/13 amendments in the same commit as the flips; the
+standing teeth at every commit; the v0.1.103-desktop release through the
+merge law; the records tail (RECON §67 + the PROGRESS rows + the worklog +
+the next prompt).
+
+Credentials used, not stored.

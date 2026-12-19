@@ -6280,3 +6280,56 @@ the 34 legacy files exactly · vet linux + windows PASS · the island gate
 hits.
 
 credentials used, not stored
+
+### §66 addendum — the S1/M34 build record (the web round BUILT; the pin stays unmoved)
+
+S1/M34 — THE WEB QUICK-NOTES ROUND — is DONE AND RELEASED: the web commit
+47706ad (hibana-source main, version 0.4.1.81 riding it, the M17/M23 shape)
+carries the spec §S1 package in full: the four recolor dots in the compact
+card's acts cluster (the delegated fetch shape — data-note-color +
+data-note-id, one app.js handler: fetch PATCH {color} → the notesWidgetUrl()
+re-GET; the two-faces law honored on every new request) · the modal edit twin
+(the data-raw carrier — notes the raw markdown, lists the optional-H1 title +
+the `- [x] item` lines; the pencil + the reader's Edit open openNoteEditor
+FILLED; the list grammar rebuild with the done state preserved; THE DATA-LOSS
+GUARD — the save never patches content without a real source) · the 0040
+close (the detach + the attach-picker + the picker cancel + the move-pop
+trigger all render face-aware URLs; the unflagged renders byte-identical) ·
+the battery +8 arms · the live probe artifact
+(scripts/probe-quicknotes-m34.mjs — 24 checks ×2 green). THE WEB ROUND'S OWN
+HONEST FINDS: the detach arm 400'd through the htmx form bridge
+(hx-vals'{"project_id":null}' form-encodes null as the literal string 'null'
+— patchNoteSchema rejected it since the attach feature shipped; fixed with a
+schema-level preprocess, battery-pinned), and the 7-target acts cluster on
+the fixed 180px paper forced a layout call (the ONE-LINE cluster: 3×1.6rem
+icons + 4×1rem dots = 164px; the S180 coarse 2.5rem bump retired for this
+cluster with the ≥24px floor standing — recorded in the sheet's comment).
+The release v0.4.1.81 cut (published 2026-12-19T16:25:54Z); the carriers:
+app.js v224 (25 pages) + quicknotes.css v52 (22 pages) + sw.js hibana-v479.
+THE CI RECORD (honestly told): attempt 1 at 47706ad's e2e shard caught a real
+pin (s115-sticky-headbar's S179 geometry arm — the Move-to/delete pair ≤4px;
+the round's pencil+dots insertion widened it to 108.7px; the audit's
+no-absence-pins list missed the geometry pin, the CI lane caught it as
+designed) → the re-point amendment 60d5bd4 (the pin's intent preserved: the
+four members together at the end corner, consecutive pairs ≤8px, the cluster
+inside the paper) → at 60d5bd4 attempt 1's ci job hit the obsidian-export
+flake (the CI-runner's GitHub rate-limit window; green locally ×2) → the
+re-run: attempts 2+3 ALL GREEN = CI ×2 CONSECUTIVE at the pushed head
+60d5bd4. The live verification at the close: both workers {ok, schema 78}
+re-probed + every new carrier byte verified live on BOTH + the old ?v= still
+200; NOT VERIFIED honestly: the live UI login (the rotation class).
+The pin stays 49e8a366/v0.4.1.80 — ZERO desktop bytes this session (the
+island gate --check re-verified OK, 126 files, at the close). S2/M35's own
+package is unchanged (the spec §S2): the re-pin FIRST to the 47706ad release
+ref, ATOMIC with the Go twin per D-170 (quicknotes_widget_render.go's
+qnDashNoteCard + notebookDashHTML adopt the new markup VERBATIM — the pencil +
+the dots + the data-raw carrier + the face-aware URLs), the probe-dashboard
+3b arms re-pointed + grown per F-7 (the dots paint + the delegated PATCH
+offline round + the modal filled + the copy + the 0040 arms answering
+OFFLINE), the PARITY rows 5/13 amendments, the v0.1.103-desktop release
+through the merge law, and this records tail's full close. NOTE for the M35
+Go twin: the web's dashNoteCard now renders the dots + pencil + carrier
+inside the acts cluster — the twin's byte-exact contract
+(TestM11DifferentialDashboardFragment) re-points against the NEW compact
+markup, and the desktop's Lane C→B flip for the 0040 arms rides the
+re-pinned app.js bytes carrying the flagged URLs.
