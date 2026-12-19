@@ -566,14 +566,38 @@ func overlaySadhanaCreate(createPayload string, body SdTaskPatchBody) (merged st
 	if body.Note.Present {
 		m["note"] = body.Note.Value
 	}
+	// M36/S3 (the overlay-vs-create audit): createTaskSchema's superRefine rejects
+	// fuzzy+due_date together ("fuzzy and exact are mutually exclusive") and
+	// due_time without due_date ("exact time requires an exact date") — a patch
+	// folded onto a queued create could produce BOTH shapes (a fuzzy create +
+	// a due_date patch; a dated create + a due_date:null patch) and wedge the
+	// queue on the 400 at drain (the M35 null-on-create class, cross-field).
+	// The overlay resolves the create-legality the way the schema demands,
+	// mirroring the web's own patch-core grammar (tasks.ts:176-190): a fuzzy
+	// label clears the exact deadline; an exact date clears the fuzzy label;
+	// a null due_date clears due_time with it.
 	if body.Fuzzy.Present {
 		m["fuzzy"] = sdJSONNullish(body.Fuzzy)
+		if !body.Fuzzy.IsNull {
+			delete(m, "due_date") // the mutual exclusion, resolved at the overlay
+			delete(m, "due_time")
+		}
 	}
 	if body.DueDate.Present {
 		m["due_date"] = sdJSONNullish(body.DueDate)
+		if !body.DueDate.IsNull {
+			delete(m, "fuzzy") // the mirror twin of the fuzzy arm
+		} else {
+			delete(m, "due_time") // the web's own null-date clears the time (tasks.ts:186-188)
+		}
 	}
 	if body.DueTime.Present {
 		m["due_time"] = sdJSONNullish(body.DueTime)
+		// a time without a date is superRefine-rejected: keep it only when the
+		// overlaid create carries (or just gained) a due_date.
+		if v, ok := m["due_date"]; !ok || v == nil {
+			delete(m, "due_time")
+		}
 	}
 	if body.Recurring.Present {
 		m["recurring"] = body.Recurring.Value
