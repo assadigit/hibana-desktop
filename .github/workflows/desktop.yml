@@ -730,7 +730,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: probe-tier2
+          # M37 (the tier2 rider, RECON §68's find #2): the per-attempt
+          # suffix — the S4 evidence law (a failed attempt's evidence must
+          # survive the re-run; this one upload missed the S4 sweep's 23).
+          # No consumer downloads it (the release job's name-stable
+          # hibana-windows is the workflow's only artifact consumer — the
+          # S4-ter law), so the suffix is lawful for evidence.
+          name: probe-tier2-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/probe-tier2-out/
           retention-days: 7
           if-no-files-found: ignore

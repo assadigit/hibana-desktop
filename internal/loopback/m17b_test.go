@@ -308,6 +308,42 @@ func m17bBootWorld(t *testing.T, board string) *m17bProbeWorld {
 				return
 			}
 			_ = enc.Encode(ob)
+		case "OutboxRows":
+			// M37 (the outbox-read dig, D-185): the standing rows through the
+			// store's own ListOutbox over the SAME states OutboxStatus counts —
+			// the evidence channel probe-whiteboard's drain check prints at its
+			// half-window nudge + on failure, so the recorded marginal class's
+			// next hit names its mechanism (created_at discriminates a row born
+			// after the round from one the round shipped but the queue still
+			// holds). The projection deliberately carries NO payload — evidence
+			// logs never hold request bodies (the data-spill law). TEST CODE
+			// ONLY: the dispatcher is the harness's own — zero product bytes.
+			rctx, rcancel := context.WithTimeout(context.Background(), 5*time.Second)
+			rrows, rerr := mirror.ListOutbox(rctx, store.OutboxStatePending, store.OutboxStateInflight, store.OutboxStateDead)
+			rcancel()
+			if rerr != nil {
+				fail(rerr)
+				return
+			}
+			type probeOutboxRow struct {
+				Seq       int64  `json:"seq"`
+				Entity    string `json:"entity"`
+				EntityID  string `json:"entity_id"`
+				State     string `json:"state"`
+				Attempts  int64  `json:"attempts"`
+				CreatedAt string `json:"created_at"`
+				LastError string `json:"last_error"`
+			}
+			rOut := make([]probeOutboxRow, 0, len(rrows))
+			for _, rr := range rrows {
+				le := ""
+				if rr.LastError != nil {
+					le = *rr.LastError
+				}
+				rOut = append(rOut, probeOutboxRow{Seq: rr.Seq, Entity: rr.Entity, EntityID: rr.EntityID,
+					State: rr.State, Attempts: rr.Attempts, CreatedAt: rr.CreatedAt, LastError: le})
+			}
+			_ = enc.Encode(rOut)
 		default:
 			http.Error(w, "unknown bridge method "+method, http.StatusNotFound)
 		}

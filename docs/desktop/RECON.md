@@ -6513,3 +6513,591 @@ prompt is the owner's own call (the candidates above or anything they
 order).
 
 credentials used, not stored
+
+## §68. The M36 round facts (THE OWNER'S ALL-CANDIDATES ORDER — the five recorded candidates built in one four-slice program + THE RELEASE v0.1.104-desktop — THE ROUND CLOSED)
+
+**THE SESSION'S OWN SHAPE** (spec docs/specs/all-candidates-m36.md): the M25
+ritual opened it (89de872 — the audit docs/audits/2026-12-20-all-candidates-audit.md
++ the spec + D-180…D-183), then the four slices — S1 the WEB ROUND
+(hibana-source 6741cc05 + the worklog 12c76377, released v0.4.1.82), S2 THE
+DESKTOP CONSUMPTION (a61df14), S3 THE OVERLAY-VS-CREATE BELT (c473daf), S4
+THE FLAKE PAIR'S REAL DIG + THE DROPOUTBOX SURFACE (16aca72) — then TWO
+in-round repair slices the release's own laws caught and demanded (S4-bis
+f82be81 the M7 calendar's date-window month-walk + S4-ter 21b08f9 the
+release-asset artifact's name-stable law), then THE RELEASE v0.1.104-desktop
+through the merge law (the merges 2dc2782 + 69916b9; the first broken cut
+honestly recorded below), then this records tail.
+
+**THE OPEN-OF-SESSION VERIFICATION** (89de872's own record): both repos
+re-cloned token-less · Go 1.27.5 at $HOME/.local/go · the web worktree at the
+pin 47706ad + bun install + Playwright 1.64.0/chromium-1248 · the localnode
+smoke 15/15 · the desktop.yml DT-1 twins all at 47706ad/0.4.1.81 · the island
+gate --check OK (126 files) · /releases/latest = v0.1.103-desktop · both
+workers {ok, schema 78} · the classic ghp_ token DEAD (the fine-grained PAT
+carries the API reads). **THE RESUME VERIFICATION** (the session's sandbox
+recycled between S4 and the close — the state re-verified, never assumed):
+both repos re-cloned again token-less · Go 1.27.5 reinstalled at
+$HOME/.local/go · the web worktree re-created AT THE NEW PIN 6741cc05 (v0.4.1.82)
++ bun install + Playwright 1.64.0/chromium-1248 · the localnode smoke 15/15 ·
+the island gate --check ×2 OK (126 files @ 6741cc05/v0.4.1.82 — the S2 re-pin
+already landed) · the DT-1 twins verified at 6741cc05/0.4.1.82 · the full-port
+head 16aca72's CI green attempt 1 · the web v0.4.1.82 release + CD lanes
+green + both workers {ok, schema 78} · /releases/latest = v0.1.103-desktop.
+
+**S1 — THE WEB ROUND (6741cc05, released v0.4.1.82 at 2026-12-19T22:00:29Z —
+the web repo's own records carry it)**: the composer's TWO-FACES LAW CLOSED —
+ONE client-side notesComposeUrl() builder (notesWidgetUrl()'s exact POST
+twin: the mode echo + the dashboard flag) carried by ALL THREE composer arms
+(the audit's live find: the note-mode Enter + the list fresh-create + the
+list append were ALL unflagged at the pin — the compact face broke on the
+most common action); ZERO server bytes (widget() already reads both flags)
+· THE DORMANT FULL-CARD FAMILY REVIVED (D-180=A) — whiteboard.html's own
+notes pane below the fabric sheet (hx-get=/api/notes unflagged + load +
+outerHTML — the full face's own grammar; the inline textarea, the title
+input, the ⋯ menu, the four-dot picker, the item toggles/add, the view/size
+controls all alive) · the battery (all-candidates-m36.test.ts, the six M36
+arms + the standing carrier pins re-pointed: sw.js v480 + app.js v225 +
+quicknotes.css v53 + the i18n trio) + the e2e family (qn-archive's three M36
+arms + the 39-test family) + the verify ladder green + i18n parity 1913/1913
+· the release lane green + the CD lane green + both workers re-probed + the
+new carrier bytes verified live on both + the old ?v= still 200 · NOT
+VERIFIED honestly: the live UI login (the credential-rotation class, the
+M34 precedent — the pane's live auth'd render rides the desktop probes).
+
+**S2 — THE DESKTOP CONSUMPTION (a61df14, D-170/F-7 atomic)**: the re-pin
+47706ad -> 6741cc05 / 0.4.1.81 -> 0.4.1.82 + the DT-1 twins TOGETHER (the
+island byte-delta = app.js v224->v225 + quicknotes.css v52->v53 + the i18n
+trio + the WHITEBOARD PAGE's pane + HTMX RETURNS to the whiteboard island
+page — the M17b both-vendors-banned law AMENDS: the pane's hx- arms are the
+family's own transport; idiomorph stays stripped; the file count stays 126;
+the sync ran GREEN on the FIRST pass — every seam op's find-string held) ·
+serveNotebookWidgetItemAdd — THE APPEND'S LANE B ARM (the flagged POST
+/api/notes/list/:id?dashboard=1&mode=list + HX-Request answers OFFLINE with
+the S16 core write + the compact re-render with the mode echo) ·
+TestM11DifferentialDashboardFragment GREEN ×2 at the NEW SYNC_REF (the
+fragments unchanged — the round is URL-only for the markup) +
+TestS22DifferentialNotesQuick GREEN ×2 with the m36_item_add_lane_b arm ·
+probe-dashboard 49->53 checks ALL GREEN ×2 (the note-mode Enter keeps the
+COMPACT face + the new note paints; the list-mode append keeps the face +
+the item lands on the server; the OFFLINE append at Lane B + the appended
+item SURVIVES the drain) + probe-whiteboard's doc-shape re-pointed (htmx
+KEPT) + the PANE arms ×2 (the full family renders ONLINE through Lane C
+below the fabric sheet) + the PARITY rows 5/13 amended in the same commit.
+
+**S3 — THE OVERLAY-VS-CREATE BELT (c473daf)**: the sadhana wedge CLOSED
+before it ever wedged (overlaySadhanaCreate resolves createTaskSchema's
+superRefine legality — a fuzzy label clears the exact deadline pair, an
+exact date clears the fuzzy label, a NULL due_date clears due_time; the web
+patch-core grammar mirrored) + the SIX-ROW belt family
+(difftest_overlay_belt_test.go: quick_note.project_id · sadhana
+fuzzy-vs-date · sadhana null-clears-time · vault_note folderId · note_folder
+parentId · tag name) GREEN ×2 against the real localnode at the pin — every
+row asserts the overlaid create's payload shape + the drain verdict (the
+queue reaching zero — the wedge symptom pinned) + the live truth.
+
+**S4 — THE FLAKE PAIR'S REAL DIG + THE DROPOUTBOX SURFACE (16aca72)**: (1)
+the per-attempt artifact names (23 evidence artifacts gain
+-a${{ github.run_attempt }} — the dig's own find: a FAILED attempt's
+evidence NEVER survived the re-run; the M35 attempt-2 evidence was GONE when
+the dig pulled it); (2) the drain check's own evidence (the LAST
+OutboxStatus snapshot + the poll count in the failure detail — the class was
+re-recorded blind before); (3) the g1 post() one-retry belt + the
+query-hop's pageReports print; (4) THE DROPOUTBOX SILENT-ERROR CLASS CLOSED
+(the drain's four shipped-verdict arms no longer DISCARD the drop error — a
+failed drop surfaces [DrainResult.DropErrs + LastErr + the row HELD + the
+round stops, FIFO]; the idempotent replay is the convergence;
+drop_surface_test.go pins the class through a real held SQLite write lock,
+25s, both green) · the real-WebView2 class stays honestly NOT VERIFIED from
+Linux (D-183) · the standing teeth at the commit all green (race 16
+packages, 0 SKIP; outbox.go realigned by gofmt — not a legacy file).
+
+**S4-bis — THE M7 CALENDAR'S DATE-WINDOW MONTH-WALK (f82be81, the release's
+own CI find)**: the m7 harness seeds its days at TODAY+10/+11/+12
+(m7_test.go:149-151) — on 2026-12-19 the whole horizon sat inside December
+(attempt 1 green, no month flip ever fired), but on 2026-12-20 the +12 day
+crossed into JANUARY: ensureDayVisible(DAY_C) walked the view onto January,
+and the later ensureDayVisible(DAY_B) — the target back in December — walks
+#cal-next ONE-WAY (Jan -> Feb -> Mar): the walk can never come back, and the
+day-panel click after the helper timed out on a cell the grid no longer
+showed. DETERMINISTIC inside the window (every run 2026-12-20…31 fails the
+same arm — NOT the marginal pair) + REPRODUCED LOCALLY byte-identical the
+same day (the same days 2026-12-30/31/2027-01-01, the same probe-tier2.mjs:212
+timeout, through the real localnode at the pin). THE FIX: the walk-home belt
+(#cal-prev, up to 3 flips, has() checked after each — the failed forward
+walk lands the view at most +2 past entry, entry at most +1 past the target's
+month) healing BOTH trapped call sites (the online day-panel click + the
+offline write's own walk — the same trap sat latent behind it) with ZERO
+check weakening. TestM7CalendarProbe GREEN ×2 CONSECUTIVE inside today's trap
+window (the whole 27-check story).
+
+**S4-ter — THE RELEASE-ASSET ARTIFACT'S NAME-STABLE LAW (21b08f9, the tag
+lane's own find)**: the first v0.1.104-desktop cut (the autorelease at the
+M36 merge 2dc2782 -> the bump a0b74c7 + the tag 59e8eab) ran its tag lane
+(run 50588320973): the five build/probe jobs ALL GREEN but the release job
+died "Artifact not found for name: hibana-windows" — the S4 suffix sweep had
+renamed the BUILD job's asset upload to hibana-windows-a${{ github.run_attempt
+}} while the release job (the workflow's ONLY artifact consumer) downloads
+the NAME-STABLE 'hibana-windows': the names never met, the release job RED
+with the GitHub release never published. THE FIX: the asset upload reverts to
+the name-stable hibana-windows with the law recorded at the site (the
+suffix law covers EVIDENCE artifacts only; the release lane's own idempotent
+re-run design rides the stable name). THE REPAIR, recorded end to end: the
+15-minute-old never-published tag v0.1.104-desktop (59e8eab -> the bump
+a0b74c7) was deleted to free the 0.1.104 rung — ZERO consumers existed (the
+release never published; the original sha recorded in 21b08f9's message for
+rollback) — then the fix merged to main (69916b9) and the autorelease re-cut
+v0.1.104-desktop at the FIXED tree (the new bump f3dd7e1 + the tag 208f340)
+-> the tag lane ran the FIXED workflow.
+
+**THE RELEASE v0.1.104-desktop THROUGH THE MERGE LAW (the whole record,
+honestly told)**: CI ×2 CONSECUTIVE at 16aca72 FAILED to form (attempt 1
+green; the re-run's attempts 2+3 caught the M7 date-window class — the
+×2 law doing its job: the class was root-caused + fixed) -> f82be81: CI
+attempt 1 + attempt 2 ALL GREEN = the pair -> the --no-ff merge 2dc2782 to
+main carrying BOTH versions (island @ 6741cc05 / web v0.4.1.82) -> the
+autorelease cut the bump a0b74c7 + the tag 59e8eab -> THE TAG LANE's release
+job caught the S4-ter name mismatch (the five other jobs green) -> the fix
+21b08f9 (its own CI: attempt 1 failed the RECORDED whiteboard-drain
+marginal class — WITH THE S4 EVIDENCE ARM LIVE FOR THE FIRST TIME: the
+manual round code=ok uploaded=3 + THE CONVERGENCE PASS (the server's
+notebook equals the local truth, count=3) + the outbox poll's LAST snapshot
+waiting:1 at polls=148 — a failed drop excluded by the S4 surface [the
+round would have red with DropErrs/Held]; the outbox-read race class
+verbatim, now with its state captured exactly as the dig armed it); attempts
+2+3 ALL GREEN = the pair) -> the repair merge 69916b9 + the re-cut
+(v0.1.104-desktop at the fixed tree) -> THE TAG LANE (run 50593638407) ALL
+SIX GREEN (build · probe · security · localnode · sync-scenarios · release)
+-> every asset digest re-checked MATCH (the installer
+c0858ccc0ba059c4c3b4… + the portable zip cbe7297cfedad38ac96… + the zip's
+inner hibana.exe e2bf3695e16d745b546… — all three against checksums.txt) ->
+/releases/latest = v0.1.104-desktop (published 2026-12-20T07:01:32Z) -> both
+workers re-probed {ok, schema 78} at the close (prod + dev,
+2026-12-20T07:09Z — the web half untouched this half-session, as designed).
+
+**THE ROUND'S OWN HONEST FINDS recorded for the future**: (1) the
+whiteboard-drain outbox-read race hit ONE more time (21b08f9's attempt 1) —
+the S4 evidence arm captured its state for the first time (waiting:1 +
+polls=148 + the round code=ok uploaded=3 + the convergence PASS); the next
+dig now carries its mechanism evidence — the remaining suspect is the outbox
+READ's own consistency (a future round could print the outbox's actual row
+list at failure); (2) the tier2 evidence artifact name (probe-tier2) missed
+the S4 suffix sweep (23 gained it; the tier2 upload at desktop.yml's probe
+lane kept the plain name — the M7 attempt-2 evidence zip had to be pulled
+locally before the re-run to survive; a one-line future CI amend); (3) the
+g1-smoke query-hop class: NO new hit this round (the one-retry belt + the
+pageReports print standing); (4) the real-WebView2 class stays honestly NOT
+VERIFIED from Linux (D-183 — needs a Windows host); (5) the desktop.yml
+`branches:` line carries the historical `ain, full-port]` mangling (the
+PROGRESS S04 note's web twin — empirically the lanes fire correctly; the
+recorded cleanup rides an S04-risk-noted future session).
+
+**THE ROUND IS CLOSED** (the owner's "do all the candidates" order fulfilled
+end to end — the M35 close's five candidates ALL consumed): the spec's
+done-criteria checked one by one — S1 (the three composer URLs flagged · the
+pane mounting the full family · the ladder + e2e + the release + the workers
++ the web records) · S2 (the re-pin atomic + the gate ×2 at 126 files · the
+Lane B append OFFLINE · the difftests ×2 · the PARITY rows · the pane ONLINE
+through the real chain) · S3 (the belt family ×2 · the sadhana arms · 0
+SKIP) · S4 (the per-attempt artifacts — with the S4-ter over-inclusion
+honestly caught + fixed · the checks' evidence · the g1 retry · the
+DropOutbox surface + its belt · the real-WebView2 honest record) · THE
+RELEASE + THE RECORDS (the merge law closed end to end through two in-round
+repairs honestly recorded · the records tail complete · both workers
+re-probed at the close). The next prompt is the owner's own call (the
+candidates above or anything they order).
+
+credentials used, not stored
+
+## §69. The M37 round facts (THE WHITEBOARD-DRAIN OUTBOX-READ DIG — the recorded candidate 1 + the tier2 rider; the ritual + the build in one session, the push honestly PENDING credentials)
+
+**THE SESSION'S OWN SHAPE** (spec docs/specs/outbox-read-dig-m37.md): the
+owner's call at the M36 close — **candidate 1 (the outbox-read dig) + the
+tier2 rider + build in this session** (the M36 precedent). The M25 ritual
+opened it (the audit docs/audits/2026-12-20-outbox-read-dig-audit.md + the
+spec + D-184/D-185), then the build (6b7959c) + the rider (c4143c3), then
+this records tail.
+
+**THE OWNER-PROXY HONESTY** (recorded in the audit + the spec + here): the
+two post-audit clarification answers (the de-margin shape; the print scope)
+were lost to the session's CONTEXT COMPRESSION; the continuation directive
+said proceed without re-asking, so the RECOMMENDED options were adopted —
+**D-184 the bounded re-nudge** (ONE extra SyncNow at the half-window,
+fired only while waiting>0; models the product's own reconnect wake — the
+m17b harness runs NO loop, the write hook only emits the event; a WEDGED
+queue still reds) and **D-185 the whiteboard-only print scope** (the m17b
+dispatcher + probe-whiteboard.mjs; other harnesses adopt the route when
+their own classes record). Both are explicitly reversible — probe-script +
+harness-test changes confined to the same files.
+
+**THE OPEN-OF-SESSION VERIFICATION + THE MID-SESSION RESUME** (the state
+re-verified, never assumed): both repos token-less and clean at the
+recorded heads (full-port 5181a61 / main f3dd7e1 / the web main 12c76377 /
+the pin tree 6741cc05, v0.4.1.82) · Go 1.27.5 at $HOME/.local/go · the web
+worktree at the pin + bun install + Playwright 1.64.0/chromium-1248 · the
+island gate --check OK (126 files @ 6741cc05/v0.4.1.82) · the DT-1 twins
+at 6741cc05/0.4.1.82 · the desktop.yml yaml parse (6 jobs). THE SANDBOX
+RECYCLED BETWEEN MESSAGES mid-session: everything outside
+/home/z/my-project was wiped — Go reinstalled from the go.dev tarball, the
+pin worktree re-created at 6741cc05 + bun install + chromium-1248
+reinstalled, per the §68 recovery ritual. The recycle also landed a
+whole-tree FILE-MODE drift (every file 100644→100755 — content
+zero-changed, `git diff` 0 insertions 0 deletions across both repos):
+repaired with `core.fileMode false` (a local, uncommitted config), the
+working trees verified clean against the recorded heads.
+
+**THE BUILD (6b7959c — test + probe code only, ZERO product bytes)**:
+(1) THE EVIDENCE CHANNEL (A1) — the m17b dispatcher's new `OutboxRows`
+case: the store's own `ListOutbox` over the SAME states OutboxStatus
+counts, projected to {seq, entity, entity_id, state, attempts, created_at,
+last_error}, the payload DELIBERATELY EXCLUDED (the data-spill law);
+probe-whiteboard's step 6 gains the route's own EVERY-RUN health arm (the
+standing rows visible + all canvas_element.sync + all pending) so a broken
+channel can never turn the next hit blind; step 7's failure detail carries
+the ACTUAL standing rows — the recorded plan (§68's find #1) closed:
+created_at discriminates a row BORN AFTER the round from one the round
+shipped but the queue still holds.
+(2) THE BOUNDED RE-NUDGE (A2, D-184) — ONE extra SyncNow at the half-window
+(~15s into the 30s poll), fired only while waiting>0, WITH its own diag
+(the pre-nudge snapshot + the standing rows through the new channel — a
+manifested class stays visible in the log even when the nudge saves the
+check).
+(3) THE TIER2 RIDER (c4143c3) — `name: probe-tier2-a${{ github.run_attempt }}`
+with the law recorded at the site (pure evidence, no consumer; the release
+job's name-stable hibana-windows untouched per S4-ter).
+
+**THE LOCAL PROOF ×2 + THE SHADOW FIND (the round's own new evidence)**:
+TestM17bWhiteboardProbe GREEN ×2 CONSECUTIVE at the built tree through the
+real localnode at the pin — and BOTH runs carry the class's own shadow,
+freshly visible through the new channel: the story's standing rows print
+EXACTLY THREE (all canvas_element.sync, all pending, seq 1/3/4 — the seed
+edit/recolor M17-coalescing byte-visible in the seq gap), while the manual
+round answers `code=ok uploaded=4` — **the late 4th row exists in BOTH
+local runs and this time landed INSIDE the round's FIFO window** (shipped
+as the 4th upload; the check drained at polls=1, nudged=false). The M36 CI
+failures (uploaded=3 + waiting:1 standing) are the SAME late writer
+landing AFTER the round's final NextOutbox read — the audit §2/§3
+mechanism (queue.js's 15s periodic scheduleFlush + whiteboard.js's
+per-element save path) now has a live, locally-visible shadow. The next CI
+hit that lands after the round will print its own row (entity_id +
+created_at) through the channel — the class's mechanism naming is armed.
+
+**THE HONEST STATE OF THE PUSH-DEPENDENT ARMS**: this continuation session
+carries NO credentials (the M36 prompt's tokens were session-scoped and
+the context compression took them; `git push --dry-run` fails `could not
+read Username`) — so the push, the CI ×2 at the pushed heads, and the
+both-workers re-probe are **DONE IN CODE, NOT PUSHED (the credential gap
+recorded here)**. The three commits sit on full-port ahead of origin
+(57e4585 → 6b7959c → c4143c3 + this records tail); every local gate ran
+×2. The next session's first act (with credentials): push full-port →
+watch CI ×2 → re-probe both workers → close the round. → **CLOSED in §70
+(the M37b push-close session): pushed, CI green at the pushed head with the
+stamp-window flake honestly told, both workers re-probed — the round done.**
+
+**THE STANDING TEETH ×2 (all green, verified in-session)**: gofmt = the 34
+legacy files exactly (the Edit tool's known space-drift hit m17b_test.go —
+caught by the gate, restored by gofmt -w, verified against the 34-file
+law) · go vet linux + GOOS=windows EXIT=0 · `go test -race ./...` 16
+packages EXIT=0, 0 `--- SKIP:` lines, ×2 consecutive (decision 108) ·
+TestM17bWhiteboardProbe GREEN ×2 · node --check on the touched .mjs · the
+D-165 yaml parse-check (parsed, 6 jobs) · the island gate --check OK (the
+pin UNMOVED at 6741cc05/v0.4.1.82, 126 files) · the staged-diff secrets
+scan zero hits before every commit.
+
+**THE ROUND'S OWN HONEST FINDS recorded for the future**: (1) the late
+writer is REAL and locally visible (uploaded=4 ×2 — a 4th row the story
+never explicitly enqueues; the identity of the row is the next CI hit's
+print away); (2) the marginal class is armed end to end (the channel + the
+nudge + the print); (3) the g1-smoke query-hop class: no new hit; (4) the
+real-WebView2 class stays honestly NOT VERIFIED (D-183); (5) the
+desktop.yml branches-mangling cleanup stays recorded (the S04 risk note).
+
+**THE ROUND IS BUILT, LOCALLY VERIFIED ×2, AND AWAITING THE PUSH** — the
+next session closes it (push + CI ×2 + workers) and the next round is the
+owner's own call. → **CLOSED in §70.**
+
+credentials used, not stored
+
+## §70. The M37 push-close facts (THE M37 ROUND'S PUSH-DEPENDENT ARMS CLOSED — the four commits pushed; CI at the pushed head: two ALL-GREEN full attempts with the recorded stamp-window flake honestly told between; both workers re-probed; THE ROUND CLOSED)
+
+**THE SESSION'S OWN SHAPE**: the M37 build session's own next act, exactly
+as §69 and the M37 next-prompt recorded it — the push-close checklist one
+by one (push full-port → CI green ×2 at the pushed head → re-probe both
+workers → amend the M37 record in one records commit), with the fresh
+prompt's credentials. ZERO product bytes, ZERO Go bytes, ZERO dist bytes,
+ZERO workflow bytes this session — a records-only close.
+
+**THE PUSH-MECHANICS FIND (recorded for every future session)**: the
+prompt's CLASSIC token (ghp_*) answers 401 Bad credentials against
+api.github.com (dead or rotated — the M25d class; the owner should mint a
+fresh one if they want the classic form at all). The FINE-GRAINED PAT
+authenticates (GET /user → login assadigit) AND carries the write scope —
+but ONLY through the **login-username form**
+`https://assadigit:<PAT>@github.com/…`: the recorded one-shot
+`x-access-token:<PAT>@` form AND the `oauth2:<PAT>@` form both answer
+"Invalid username or token. Password authentication is not supported for
+Git operations" (those username forms were the CLASSIC-PAT era's luxury).
+The §57 sharpened law held again — identity (GET /user 200) proves nothing
+about write scope; the dry-run push answering without a 403/401 is the
+proof, and it did.
+
+**THE PUSH**: `git push` full-port 5181a61..7c6d630 → origin (the four M37
+commits: the ritual 57e4585 + the build 6b7959c + the rider c4143c3 + the
+records tail 7c6d630), after the dry-run proof. Branch in sync; the tag
+lane untouched (no tag, no release, per the spec's own OUT-OF-SCOPE law).
+
+**THE CI AT THE PUSHED HEAD** (run 50617191172, the desktop.yml lanes on
+full-port): **attempt 1 ALL GREEN** (probe · build · security · localnode ·
+sync-scenarios; release skipped by design) → **attempt 2** the
+sync-scenarios lane failed ONCE on TestM15DifferentialClientWrites's
+delete-vs-edit seam ("the delete-vs-edit seam must render ONE conflict …
+got 0", difftest_clients_write_test.go:744) — the RECORDED
+**timestamp-resolution race class** (§64's own close: the live DELETE and
+the seam pull land within the same stamp window; nondeterministic at the
+margins; root cause pre-existing) — this is the class's **SECOND-EVER
+hit** (first: the 5523122 head, 2026-12-18, the M32/S4 session) → the
+**failed-job re-run GREEN** (the M32 precedent's own close shape — the
+job's verdict flips the run to success) → **the FULL re-run (attempt 4)
+ALL GREEN** — the ×2 all-green full attempts at the pushed head with the
+flake honestly told between (the M35 close's own recorded shape: attempt 1
+green, a flake told, then all-green).
+
+**THE WATCH (the round's own purpose — the whiteboard-drain marginal
+class): IT DID NOT RED** — the probe lane is green in every CI execution
+(attempts 1/2/4; three consecutive whiteboard-probe greens). The M37
+evidence channel + the half-window re-nudge stand armed for the next hit.
+**THE SHADOW CENSUS (the channel live in every run)**: the step-6 health
+arm printed the story's EXACTLY THREE standing rows every run (all
+canvas_element.sync, all pending, seq 1/3/4 — the M17 coalescing gap
+byte-visible) — and the late 4th row is now **CI-confirmed
+timing-marginal**: attempt 1's round answered `code=ok uploaded=4` (the
+late row landed INSIDE the round's FIFO window — the second-ever live
+sighting, the first in CI), while attempts 2+4 answered `uploaded=3` (the
+story's exact three — the late writer landed outside the window or not at
+all). All three runs drained at `polls=1 nudged=false`. The M36 CI
+failures' mechanism (the late writer landing AFTER the round's final
+read) is now armed for its print: the next hit names its row's entity_id +
+created_at verbatim.
+
+**THE WORKERS re-probed at the close**: both {ok:true, schema_version:"78"}
+(prod hibana.ir + dev hibana.aliassadi.workers.dev, 2026-12-20T11:05Z and
+re-probed at the close) — the web repo untouched this session (zero web
+bytes per the round's slicing; nothing to deploy, the workers already ride
+the v0.4.1.82 generation).
+
+**THE ENVIRONMENT (the honest state)**: the sandbox recycled between the
+sessions again — Go and the pin worktree (/home/z/hibana-web-pin, prunable)
+were wiped; Go 1.27.5 reinstalled from the go.dev tarball per the §68
+recovery ritual; the worktree NOT re-created (this session runs no local
+probes — CI is the battery, and the diff is records-only). The
+open-verification ritual held: the island gate --check OK (126 files @
+6741cc05/v0.4.1.82 — the pin UNMOVED) · the DT-1 twins at 6741cc05/0.4.1.82
+· /releases/latest = v0.1.104-desktop (published 2026-12-20T07:01:32Z).
+
+**THE RELEASE QUESTION answered by the round's own recorded law**: this
+session's prompt carried the owner's standing "push deploy release"
+order — the round ships ZERO product bytes, so per the spec's own
+OUT-OF-SCOPE law there is NO v0.1.105 tag and no release lane: the bytes
+land on full-port and ride the next release merge (the next web round's
+pin move). /releases/latest stays v0.1.104-desktop.
+
+**THE STANDING TEETH on the records-only diff**: gofmt = the 34 legacy
+files exactly · go vet linux + GOOS=windows EXIT=0 · the island gate
+--check OK (126 files @ 6741cc05/v0.4.1.82) · the S29 secrets scan zero
+hits (both scopes).
+
+**THE ROUND'S HONEST FINDS recorded for the future**: (1) the
+**timestamp-resolution race class has now hit TWICE** (5523122 + 7c6d630)
+— a third hit earns its own dig (the candidate list carries it); (2) the
+prompt's classic token is dead (401) — the fine-grained PAT works through
+the login-username form only; (3) the whiteboard-drain class did not red —
+the channel + the re-nudge + the print stay armed for the next CI hit,
+which is the round's whole purpose fulfilled.
+
+**THE M37 ROUND IS CLOSED** — built, locally verified ×2, pushed, CI green
+at the pushed head (the flake honestly told), both workers re-probed, the
+records amended. The next round is the owner's own call.
+
+credentials used, not stored
+
+## §71. The M38 round facts (THE DELETE-VS-EDIT STAMP-RACE DIG — the same-clock fix, all patch families; built + locally verified, the push honestly PENDING credentials)
+
+**THE SESSION'S OWN SHAPE** (spec docs/specs/stamp-race-dig-m38.md): the
+owner's call at the M37 close — the §70-promoted candidate 1 (the
+timestamp-resolution race class, hit twice) + build in this session (the
+M36/M37 precedent), with the clarification answers landing IN-SESSION:
+**D-186 = A the same-clock fix · D-187 = A all patch families** (the owner's
+own picks) + **D-188** the agent's no-merge/no-release call (the owner's
+session shape lists push + CI ×2 + records; the M37-recorded law has the
+bytes ride the next release merge — no v0.1.105 tag this round).
+
+**THE RITUAL (65df5de)**: the audit
+(docs/audits/2026-12-20-stamp-race-dig-audit.md) pinned the colliding pair —
+the §64 phrasing SHARPENED: the seam pull is only where the comparison runs;
+the stamps themselves are the LOCAL EDIT's NowISO (PatchClientTask's
+store.NowISO() bumping the mirror row's updated_at) vs the LIVE DELETE's
+tombstone moment (writeTombstone's new Date().toISOString()), compared by
+applyTombstonesTx's freshness skip `stamp >= t.DeletedAt`
+(delta_tombstones.go:194) — the same-millisecond collision suppressed the
+delete-vs-edit verdict, and in the REAL product the comparison crosses the
+user's PC clock vs the server clock (any positive skew suppresses the §8.4
+"Needs your attention" surface permanently: the row a kept local zombie, the
+op a named 404 drop, never reconciled — the audit's §2 product severity).
+The rest of the seam audited same-clock (the newer-upsert-wins echo, the
+rebase base pair, the watermark 5s overlap, the trash retention, the
+queued-delete verb): the one cross-clock verdict was the class's whole home.
+
+**THE BUILD (7b71526 — product Go bytes, the one seam + the battery)**:
+localRowStampTx → localRowPartsTx (the trash moment and the update moment
+read APART) · the trash guard FIRST (a locally soft-deleted row's deleted_at
+>= DeletedAt keeps the row — the echo law unchanged, patch or not) · a queued
+PATCH's verdict decided by the TOMBSTONE vs THE EDIT'S BASE — both SERVER
+moments, the same pair the rebase arm compares: `base == nil ||
+DeletedAt >= base` → the conflict renders + the moot ops swept;
+`base > DeletedAt` → the stale tombstone keeps the row + its queued patch
+(the patch drains onto the restored row) · every NON-patch row keeps the
+pre-M38 local-stamp skip (the update half — the canvas sync-verb family
+byte-equivalent, patchDirty=false).
+
+**THE DETERMINISTIC REPRO — the mechanism's local proof**: the new battery
+`internal/store/delta_stamp_seam_test.go` manufactures the collision with
+LITERAL stamps (seed at T0 → the queued task.patch with base T0 → the row's
+updated_at bumped to T1 → the tombstone DeletedAt = T1): **on the PRE-FIX
+tree the collision arm FAILED with `Conflicts:[]`** — the CI flake's exact
+shape, reproduced deterministically, no clocks, no timing — and GREEN at the
+fix. The belt: the stale-tombstone restore pin (base > DeletedAt → the row +
+the op stand) + the trash-echo-with-patch pin (a locally trashed quick_note
+with a queued patch: the echo keeps the row, no conflict, the op's fate the
+drain's own) + the re-serve dedupe.
+
+**THE PROOFS**: the store package GREEN ×3 under race ·
+`TestM15DifferentialClientWrites` GREEN ×3 through the real localnode at the
+pin 6741cc05 (the (D) seam now deterministic — any same-ms collision still
+renders the conflict) · the S13-gated suite under race (two full runs, -p 1)
+all-green except the scale scenario's WALL-CLOCK budget: the cold pull of
+12,542 rows answers 43.8s/52.6s under the RACE DETECTOR vs the 30s budget —
+a sandbox-speed fact, honestly told (the CI's own scale step runs NON-race
+and owns that budget; locally NON-race ×2 GREEN at 1.34s cold pull = 22×
+under; the fix touches nothing in the pull's hot path — the cold pull
+carries zero tombstones, the walk's loop body never runs) · **the
+local-shape lesson**: the all-probe-gates-open full-suite shape — a shape NO
+CI lane runs, every lane a separate runner — hit sandbox-contention flakes
+across two attempts (M14/M18/S21-airplane in the parallel run;
+M17b-9d/S18-airplane in the serialized run; EACH victim GREEN alone — the
+contention signature; the M17b drain check + the M37 evidence arms held
+every time they ran) · the decision-108 pair: `go test -p 1 -race ./...`
+EXIT=0, 16 packages, 0 `--- SKIP:` lines, ×2 CONSECUTIVE.
+
+**THE STANDING TEETH ×2** (all green): gofmt = the 34 legacy files exactly
+(the Edit tool's space-drift hit both touched files — caught by the gate,
+restored by gofmt -w, the M37-recorded hazard) · `go vet` linux +
+`GOOS=windows` EXIT=0 · the island gate `--check` OK (126 files @
+6741cc05/v0.4.1.82 — the pin UNMOVED, D-170 respected) · the staged-diff
+secrets scan zero hits (both scopes, both commits).
+
+**THE HONEST PUSH STATE — the M37 shape again**: BOTH GitHub tokens in this
+session's prompt answer 401 against api.github.com (GET /user — classic AND
+fine-grained, all username forms; the §70 login-username form cannot rescue
+a dead token — the dry-run law held, the push answered 401 before it). The
+push, the CI ×2 at the pushed head, and the both-workers re-probe are
+**DONE IN CODE, NOT PUSHED (the credential gap recorded here)**. The two
+commits sit on full-port ahead of origin (65df5de → 7b71526 + this records
+tail). The next session's first act (with fresh credentials): push full-port
+→ watch CI ×2 → re-probe both workers → flip this record's status — exactly
+the M37b push-close shape.
+
+**THE ROUND'S HONEST FINDS recorded for the future**: (1) the §64 phrasing
+sharpened — the colliding pair is the LOCAL EDIT's stamp vs the LIVE
+DELETE's tombstone stamp, compared at the seam pull; (2) the class was never
+only a test flake — the real-user clock-skew seam is closed with it; (3) the
+sandbox cannot run the all-lanes-at-once shape — the lanes own their
+batteries, the ×2 laws ride each lane's own shape; (4) the scale scenario's
+30s budget is a NON-race budget — under the race detector even a solo run
+breaches it in this sandbox (the record for every future session); (5) the
+whiteboard-drain class's arms (the M37 channel + re-nudge + print) rode
+every S13-gated run green — armed for the next CI hit as designed.
+
+**THE ROUND IS BUILT, LOCALLY VERIFIED ×2, AND AWAITING THE PUSH** — the
+next session closes it (push + CI ×2 + workers) and the next round is the
+owner's own call. → CLOSED by §72 below.
+
+credentials used, not stored
+
+## §72. The M38 push-close facts (THE M38 ROUND'S PUSH-DEPENDENT ARMS CLOSED — the three commits pushed; CI at the pushed head: TWO ALL-GREEN full attempts, ZERO flakes, the fixed seam green in CI both times; both workers re-probed; the whiteboard census: the M37 re-nudge's FIRST CI FIRING; THE ROUND CLOSED)
+
+**THE SESSION'S OWN SHAPE**: the M38 build session's own next act, exactly
+as §71 and the M38 next-prompt recorded it — the push-close checklist one
+by one (the dry-run proof → push full-port → CI ×2 at the pushed head →
+re-probe both workers → the records flip in one records commit), with the
+fresh prompt's credentials. ZERO product bytes, ZERO Go bytes, ZERO dist
+bytes, ZERO workflow bytes this session — a records-only close.
+
+**THE PUSH-MECHANICS FIND (the §70 law held again)**: the prompt's CLASSIC
+token (ghp_*) answers 401 against api.github.com (dead or rotated — the
+M25d class, the third session running; the owner should mint a fresh one
+only if they want the classic form at all). The fresh prompt's
+FINE-GRAINED PAT authenticates (GET /user → 200) AND carries the write
+scope through the **login-username form**
+`https://assadigit:<PAT>@github.com/…` — the dry-run push answered
+`d40579c..db424f7`, the write-scope proof (the §57 sharpened law: identity
+proves nothing; the dry-run answering is the proof).
+
+**THE PUSH**: full-port d40579c..db424f7 → origin (the three M38 commits:
+the ritual 65df5de + the build 7b71526 + the records tail db424f7), after
+the dry-run proof and a no-drift check (origin/full-port still d40579c
+before the push). Branch in sync; the tag lane untouched (no tag, no
+release, per D-188).
+
+**THE CI AT THE PUSHED HEAD** (run 50653301880, the desktop.yml lanes on
+full-port): **attempt 1 ALL GREEN** (probe · build · security · localnode
+· sync-scenarios; release skipped by design) → **the FULL re-run (attempt
+2) ALL GREEN** — the ×2 all-green full attempts, **ZERO flakes this close**
+(cleaner than the M37b close's own shape): the very seam the M37b close
+flaked on — `TestM15DifferentialClientWrites`'s delete-vs-edit conflict,
+the recorded timestamp-resolution race class's second-ever hit — ran GREEN
+in the sync-scenarios lane in BOTH attempts (attempt 2: PASS, 4.04s),
+exactly the M38 fix's own claim: the same-ms collision now renders the
+conflict deterministically — in CI, not just in the local battery.
+
+**THE WHITEBOARD-DRAIN CENSUS (attempt 2's probe lane, the channel live
+again)**: the story's EXACTLY 3 standing rows printed (seq 1/3/4, all
+canvas_element.sync, all pending, attempts 0 — the M17 coalescing gap
+byte-visible, unchanged) · the round answered `code=ok uploaded=3` · and
+**THE M37 HALF-WINDOW RE-NUDGE FIRED IN CI FOR THE FIRST TIME**: the late
+4th row (seq 5, canvas_element.sync, created 17:16:41Z — inside the
+round's window, after the round's final read) was caught by the 15s
+health arm → ONE extra SyncNow fired → the outbox EMPTIED (waiting=0,
+polls=76, nudged=true). The arm's own design fulfilled in CI: the late
+writer shipped by the nudge, not left standing. The class stays armed
+exactly as recorded (§70): a future RED still names its row's entity_id +
+created_at.
+
+**THE WORKERS re-probed at the close**: both {ok:true, db:"up",
+schema_version:"78"} (prod hibana.ir + dev hibana.aliassadi.workers.dev,
+2026-12-20T17:18Z) — the web repo untouched this session (zero web bytes;
+the workers already ride the v0.4.1.82 generation).
+
+**THE OPEN-VERIFICATION RITUAL held at the close**: the island gate
+--check OK (126 files @ 6741cc05/v0.4.1.82 — the pin UNMOVED) · the
+desktop.yml DT-1 twins (WEB_REF + WEB_VERSION + SYNC_REF) all at
+6741cc05/0.4.1.82 · /releases/latest = v0.1.104-desktop (3 assets).
+
+**THE RELEASE QUESTION answered by the round's own recorded law (D-188)**:
+the round ships product Go bytes but the owner's session shape + the
+M37-recorded law have the bytes ride the NEXT RELEASE MERGE — no
+v0.1.105 tag, no release lane this close; /releases/latest stays
+v0.1.104-desktop. The next release merge (the promoted candidate 1)
+carries the M38 fix + the M37 arms together.
+
+**THE STANDING TEETH on the records-only diff**: gofmt = the 34 legacy
+files exactly · `go vet` linux + `GOOS=windows` EXIT=0 · the island gate
+`--check` OK (126 files @ 6741cc05/v0.4.1.82) · the S29 secrets scan zero
+hits (both scopes).
+
+**THE M38 ROUND IS CLOSED** — built, locally verified ×2, pushed, CI ×2
+ALL-GREEN at the pushed head (zero flakes — the fix's own seam proven in
+CI), both workers re-probed, the census told, the records amended. The
+next round is the owner's own call: the recorded candidates stand (§71's
+list), the next release merge promoted at candidate 1 — the M38 fix + the
+M37 arms ride the v0.1.105-desktop rung.
+
+credentials used, not stored

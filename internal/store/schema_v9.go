@@ -27,7 +27,7 @@ package store
 //     "columns, types, defaults and CHECK constraints" doctrine).
 //   - updated_at is NULLABLE (0007's honest window: rows created between the
 //     migration and the code deploy keep NULL until their first post-deploy
-//     mutation re-stamps them — the localRowStampTx COALESCE reads "" and a
+//     mutation re-stamps them — the localRowPartsTx COALESCE reads "" and a
 //     tombstone wins, exactly the 0061-era semantics the sequencer already
 //     handles for dev_tasks).
 //
