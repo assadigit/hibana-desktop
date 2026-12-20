@@ -505,6 +505,21 @@ const main = async () => {
     return ob && typeof ob.waiting === 'number' && ob.waiting >= 1 ? ob : null
   }, 15000)
   check('the offline edits land in the DESKTOP\'S OWN OUTBOX (OutboxStatus.waiting >= 1 — the drain owns the server round-trip)', !!outboxBefore, JSON.stringify(outboxBefore || {}))
+  // M37 (the outbox-read dig): the rows the standing queue actually holds —
+  // the evidence channel's own health arm, proven on EVERY run (the step-7
+  // failure print rides this channel; a broken route would turn the next
+  // marginal hit blind again). The story's standing rows are all
+  // canvas_element.sync ops in the pending birth state (the seed edit +
+  // the online sticky + the offline sticky — write_canvas.go's one op per
+  // element, the M17 coalescing collapsing same-element edits).
+  const rowsBefore = await evalRetry(() => page.evaluate(async () => {
+    const r = await fetch('/__probe/go/OutboxRows', { method: 'POST' })
+    return await r.json()
+  }))
+  check('M37 — the outbox rows are visible through the probe channel (ListOutbox projected: seq/entity/entity_id/state/attempts/created_at/last_error, NO payload — the evidence arm the drain check\'s failure print rides)',
+    Array.isArray(rowsBefore) && rowsBefore.length >= 1 &&
+      rowsBefore.every((r2) => r2.entity === 'canvas_element.sync' && r2.state === 'pending' && typeof r2.created_at === 'string' && typeof r2.seq === 'number'),
+    JSON.stringify(rowsBefore))
   await page.screenshot({ path: path.join(OUT, '03-offline-write-whiteboard.png'), fullPage: true })
 
   // ---------------------------------------------- 7. THE RECONNECT CONVERGENCE
@@ -519,8 +534,23 @@ const main = async () => {
   // marginal class was re-recorded blind: the poll's last value was dropped,
   // so a hit could never name WHICH state it kept reading). The next
   // occurrence now carries its state in the failure detail.
+  //
+  // M37 (the outbox-read dig, D-184): the half-window RE-NUDGE + the row-list
+  // evidence. The m17b harness runs NO sync loop (the write hook only emits
+  // the event) — a row born after the manual round stands for the whole 30s
+  // window while the PRODUCT would ship it ~2s later via the loop's
+  // WakeWrite debounce (G9). ONE extra SyncNow at the half-window models the
+  // product's own reconnect wake (WakeOnline): a WEDGED queue still reds
+  // (the extra round makes no progress on a held row), while a legitimate
+  // late row drains and the check greens WITH its own diag — the pre-nudge
+  // snapshot + the standing rows through the OutboxRows channel — so a
+  // manifested class stays visible in the log even when the nudge saves
+  // the check.
   let lastOb = null
   let polls = 0
+  const nudgeT0 = Date.now()
+  let nudged = false
+  let nudgeRows = null
   const drained = await untilVal(async () => {
     const ob = await evalRetry(() => page.evaluate(async () => {
       const r = await fetch('/__probe/go/OutboxStatus', { method: 'POST' })
@@ -528,10 +558,39 @@ const main = async () => {
     }))
     polls++
     lastOb = ob
+    if (!nudged && ob && ob.waiting > 0 && Date.now() - nudgeT0 >= 15000) {
+      nudged = true
+      nudgeRows = await evalRetry(() => page.evaluate(async () => {
+        const r = await fetch('/__probe/go/OutboxRows', { method: 'POST' })
+        return await r.json()
+      }))
+      console.log('  [diag] M37 half-window re-nudge: the outbox still holds work at 15s — ' +
+        JSON.stringify(ob) + ' rows=' + JSON.stringify(nudgeRows) +
+        ' — firing ONE extra SyncNow (the product\'s own reconnect wake; the harness runs no loop)')
+      await evalRetry(() => page.evaluate(async () => {
+        const r = await fetch('/__probe/go/SyncNow', { method: 'POST' })
+        return await r.json()
+      }))
+    }
     return ob && ob.waiting === 0 ? ob : null
   }, 30000)
-  check('the reconnect drain ships the notebook ops (SyncNow — the outbox empties)', !!drained,
-    JSON.stringify(lastOb || {}) + ' polls=' + polls)
+  // M37: the failure detail carries the ACTUAL standing rows (RECON §68's
+  // recorded plan): created_at discriminates a row born AFTER the round
+  // (the harness no-loop gap — the re-nudge's own class) from a row the
+  // round shipped but the queue still holds (the read's own lie — the
+  // print IS the repro).
+  let failRows = null
+  if (!drained) {
+    failRows = await evalRetry(() => page.evaluate(async () => {
+      const r = await fetch('/__probe/go/OutboxRows', { method: 'POST' })
+      return await r.json()
+    }))
+  }
+  check('the reconnect drain ships the notebook ops (SyncNow — the outbox empties; the M37 half-window re-nudge models the product\'s reconnect wake, D-184)',
+    !!drained,
+    JSON.stringify(lastOb || {}) + ' polls=' + polls + ' nudged=' + nudged +
+      (nudged ? ' nudgeRows=' + JSON.stringify(nudgeRows) : '') +
+      (failRows ? ' rows=' + JSON.stringify(failRows) : ''))
   const serverBoard = await untilVal(async () => {
     const r = await fetch(CONTROL + '/server-board?board=notebook').catch(() => null)
     if (!r || !r.ok) return null
