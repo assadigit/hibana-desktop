@@ -270,7 +270,18 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: hibana-windows-a${{ github.run_attempt }}
+          # NAME-STABLE BY LAW (the 2026-12-20 tag-lane find): this is the
+          # release-ASSET bundle, not evidence — the tag-driven release job
+          # downloads it BY THIS EXACT NAME ("hibana-windows"). The S4
+          # per-attempt suffix sweep over-included it (v0.1.104-desktop's
+          # first cut: the build uploaded hibana-windows-a1, the release job
+          # downloaded the unsuffixed name → "Artifact not found" → the
+          # release job RED with the release never published). The suffix
+          # law covers EVIDENCE artifacts only (a failed attempt's evidence
+          # must survive the re-run); the asset lane's own idempotent
+          # re-run design (gh release view → fill missing only) rides the
+          # stable name.
+          name: hibana-windows
           path: |
             build/bin/hibana.exe
             build/bin/*installer*.exe
