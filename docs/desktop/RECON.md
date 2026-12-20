@@ -6789,7 +6789,9 @@ both-workers re-probe are **DONE IN CODE, NOT PUSHED (the credential gap
 recorded here)**. The three commits sit on full-port ahead of origin
 (57e4585 → 6b7959c → c4143c3 + this records tail); every local gate ran
 ×2. The next session's first act (with credentials): push full-port →
-watch CI ×2 → re-probe both workers → close the round.
+watch CI ×2 → re-probe both workers → close the round. → **CLOSED in §70
+(the M37b push-close session): pushed, CI green at the pushed head with the
+stamp-window flake honestly told, both workers re-probed — the round done.**
 
 **THE STANDING TEETH ×2 (all green, verified in-session)**: gofmt = the 34
 legacy files exactly (the Edit tool's known space-drift hit m17b_test.go —
@@ -6811,6 +6813,108 @@ desktop.yml branches-mangling cleanup stays recorded (the S04 risk note).
 
 **THE ROUND IS BUILT, LOCALLY VERIFIED ×2, AND AWAITING THE PUSH** — the
 next session closes it (push + CI ×2 + workers) and the next round is the
-owner's own call.
+owner's own call. → **CLOSED in §70.**
+
+credentials used, not stored
+
+## §70. The M37 push-close facts (THE M37 ROUND'S PUSH-DEPENDENT ARMS CLOSED — the four commits pushed; CI at the pushed head: two ALL-GREEN full attempts with the recorded stamp-window flake honestly told between; both workers re-probed; THE ROUND CLOSED)
+
+**THE SESSION'S OWN SHAPE**: the M37 build session's own next act, exactly
+as §69 and the M37 next-prompt recorded it — the push-close checklist one
+by one (push full-port → CI green ×2 at the pushed head → re-probe both
+workers → amend the M37 record in one records commit), with the fresh
+prompt's credentials. ZERO product bytes, ZERO Go bytes, ZERO dist bytes,
+ZERO workflow bytes this session — a records-only close.
+
+**THE PUSH-MECHANICS FIND (recorded for every future session)**: the
+prompt's CLASSIC token (ghp_*) answers 401 Bad credentials against
+api.github.com (dead or rotated — the M25d class; the owner should mint a
+fresh one if they want the classic form at all). The FINE-GRAINED PAT
+authenticates (GET /user → login assadigit) AND carries the write scope —
+but ONLY through the **login-username form**
+`https://assadigit:<PAT>@github.com/…`: the recorded one-shot
+`x-access-token:<PAT>@` form AND the `oauth2:<PAT>@` form both answer
+"Invalid username or token. Password authentication is not supported for
+Git operations" (those username forms were the CLASSIC-PAT era's luxury).
+The §57 sharpened law held again — identity (GET /user 200) proves nothing
+about write scope; the dry-run push answering without a 403/401 is the
+proof, and it did.
+
+**THE PUSH**: `git push` full-port 5181a61..7c6d630 → origin (the four M37
+commits: the ritual 57e4585 + the build 6b7959c + the rider c4143c3 + the
+records tail 7c6d630), after the dry-run proof. Branch in sync; the tag
+lane untouched (no tag, no release, per the spec's own OUT-OF-SCOPE law).
+
+**THE CI AT THE PUSHED HEAD** (run 50617191172, the desktop.yml lanes on
+full-port): **attempt 1 ALL GREEN** (probe · build · security · localnode ·
+sync-scenarios; release skipped by design) → **attempt 2** the
+sync-scenarios lane failed ONCE on TestM15DifferentialClientWrites's
+delete-vs-edit seam ("the delete-vs-edit seam must render ONE conflict …
+got 0", difftest_clients_write_test.go:744) — the RECORDED
+**timestamp-resolution race class** (§64's own close: the live DELETE and
+the seam pull land within the same stamp window; nondeterministic at the
+margins; root cause pre-existing) — this is the class's **SECOND-EVER
+hit** (first: the 5523122 head, 2026-12-18, the M32/S4 session) → the
+**failed-job re-run GREEN** (the M32 precedent's own close shape — the
+job's verdict flips the run to success) → **the FULL re-run (attempt 4)
+ALL GREEN** — the ×2 all-green full attempts at the pushed head with the
+flake honestly told between (the M35 close's own recorded shape: attempt 1
+green, a flake told, then all-green).
+
+**THE WATCH (the round's own purpose — the whiteboard-drain marginal
+class): IT DID NOT RED** — the probe lane is green in every CI execution
+(attempts 1/2/4; three consecutive whiteboard-probe greens). The M37
+evidence channel + the half-window re-nudge stand armed for the next hit.
+**THE SHADOW CENSUS (the channel live in every run)**: the step-6 health
+arm printed the story's EXACTLY THREE standing rows every run (all
+canvas_element.sync, all pending, seq 1/3/4 — the M17 coalescing gap
+byte-visible) — and the late 4th row is now **CI-confirmed
+timing-marginal**: attempt 1's round answered `code=ok uploaded=4` (the
+late row landed INSIDE the round's FIFO window — the second-ever live
+sighting, the first in CI), while attempts 2+4 answered `uploaded=3` (the
+story's exact three — the late writer landed outside the window or not at
+all). All three runs drained at `polls=1 nudged=false`. The M36 CI
+failures' mechanism (the late writer landing AFTER the round's final
+read) is now armed for its print: the next hit names its row's entity_id +
+created_at verbatim.
+
+**THE WORKERS re-probed at the close**: both {ok:true, schema_version:"78"}
+(prod hibana.ir + dev hibana.aliassadi.workers.dev, 2026-12-20T11:05Z and
+re-probed at the close) — the web repo untouched this session (zero web
+bytes per the round's slicing; nothing to deploy, the workers already ride
+the v0.4.1.82 generation).
+
+**THE ENVIRONMENT (the honest state)**: the sandbox recycled between the
+sessions again — Go and the pin worktree (/home/z/hibana-web-pin, prunable)
+were wiped; Go 1.27.5 reinstalled from the go.dev tarball per the §68
+recovery ritual; the worktree NOT re-created (this session runs no local
+probes — CI is the battery, and the diff is records-only). The
+open-verification ritual held: the island gate --check OK (126 files @
+6741cc05/v0.4.1.82 — the pin UNMOVED) · the DT-1 twins at 6741cc05/0.4.1.82
+· /releases/latest = v0.1.104-desktop (published 2026-12-20T07:01:32Z).
+
+**THE RELEASE QUESTION answered by the round's own recorded law**: this
+session's prompt carried the owner's standing "push deploy release"
+order — the round ships ZERO product bytes, so per the spec's own
+OUT-OF-SCOPE law there is NO v0.1.105 tag and no release lane: the bytes
+land on full-port and ride the next release merge (the next web round's
+pin move). /releases/latest stays v0.1.104-desktop.
+
+**THE STANDING TEETH on the records-only diff**: gofmt = the 34 legacy
+files exactly · go vet linux + GOOS=windows EXIT=0 · the island gate
+--check OK (126 files @ 6741cc05/v0.4.1.82) · the S29 secrets scan zero
+hits (both scopes).
+
+**THE ROUND'S HONEST FINDS recorded for the future**: (1) the
+**timestamp-resolution race class has now hit TWICE** (5523122 + 7c6d630)
+— a third hit earns its own dig (the candidate list carries it); (2) the
+prompt's classic token is dead (401) — the fine-grained PAT works through
+the login-username form only; (3) the whiteboard-drain class did not red —
+the channel + the re-nudge + the print stay armed for the next CI hit,
+which is the round's whole purpose fulfilled.
+
+**THE M37 ROUND IS CLOSED** — built, locally verified ×2, pushed, CI green
+at the pushed head (the flake honestly told), both workers re-probed, the
+records amended. The next round is the owner's own call.
 
 credentials used, not stored

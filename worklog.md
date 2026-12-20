@@ -3424,3 +3424,62 @@ files @ 6741cc05/0.4.1.82, the pin UNMOVED) · the staged-diff secrets
 scan zero hits before every commit.
 
 Credentials used, not stored.
+
+## Session M37b — the M37 push-close: the push + CI ×2 at the pushed head + both workers re-probed + the records tail (2026-12-20)
+
+The M37 build session's own next act, exactly as RECON §69 + the M37
+next-prompt recorded it: the push-close checklist one by one, with the
+fresh prompt's credentials. ZERO product bytes — a records-only close
+(the round's record is RECON §70).
+
+The push-mechanics find (recorded for every future session): the prompt's
+classic token answers 401 Bad credentials (dead/rotated — the M25d
+class); the fine-grained PAT authenticates AND carries the write scope,
+but ONLY through the login-username form
+`https://assadigit:<PAT>@github.com/…` — the recorded one-shot
+x-access-token form and the oauth2 form both answer "Invalid username or
+token" for fine-grained PATs (those username forms were the classic-PAT
+era's). The §57 sharpened law held: the dry-run push is the proof, and it
+answered.
+
+The push: full-port 5181a61..7c6d630 → origin (the four M37 commits),
+after the dry-run proof.
+
+The CI at the pushed head (run 50617191172): attempt 1 ALL GREEN →
+attempt 2 the sync-scenarios lane flaked ONCE on
+TestM15DifferentialClientWrites's delete-vs-edit seam ("must render ONE
+conflict — got 0") — the RECORDED timestamp-resolution race class
+(§64's own close; the live DELETE and the seam pull in the same stamp
+window; nondeterministic at the margins; root cause pre-existing) — the
+class's SECOND-EVER hit (first: the 5523122 head, 2026-12-18) → the
+failed-job re-run GREEN (the M32 close shape) → the FULL re-run ALL
+GREEN — the ×2 all-green full attempts at the pushed head with the flake
+honestly told between (the M35 close's own shape).
+
+The watch (the round's whole purpose): the whiteboard-drain marginal
+class DID NOT RED — three consecutive probe-lane greens (attempts 1/2/4);
+the evidence channel live in every run (the story's EXACTLY 3 standing
+rows printed every time). The shadow census: attempt 1's round answered
+uploaded=4 (the late 4th row landed INSIDE the round's window — the
+first CI sighting), attempts 2+4 answered uploaded=3; all drained at
+polls=1 nudged=false. The late writer is CI-confirmed timing-marginal;
+the channel + the re-nudge + the print stay armed for the next hit,
+which names its row's entity_id + created_at verbatim.
+
+Both workers re-probed at the close: {ok:true, schema_version:"78"}
+(hibana.ir prod + hibana.aliassadi.workers.dev dev). The web repo
+untouched (zero web bytes — nothing to deploy). No release per the
+round's own law: zero product bytes, no v0.1.105 tag; the bytes ride the
+next release merge; /releases/latest stays v0.1.104-desktop.
+
+The environment honestly: the sandbox recycled again (Go + the pin
+worktree wiped); Go 1.27.5 reinstalled per the §68 ritual; the worktree
+not re-created (no local probes this session — CI is the battery). The
+standing teeth on the records-only diff: gofmt = the 34 legacy files
+exactly · vet linux + GOOS=windows EXIT=0 · the island gate --check OK
+(126 files @ 6741cc05/v0.4.1.82, the pin UNMOVED) · the S29 secrets scan
+zero hits.
+
+The M37 round is closed. The next round is the owner's own call.
+
+Credentials used, not stored.
