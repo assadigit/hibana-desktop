@@ -6333,3 +6333,183 @@ inside the acts cluster — the twin's byte-exact contract
 (TestM11DifferentialDashboardFragment) re-points against the NEW compact
 markup, and the desktop's Lane C→B flip for the 0040 arms rides the
 re-pinned app.js bytes carrying the flagged URLs.
+
+## §67. The M35 round facts (the quick-notes' edit + recolor round's SECOND BUILD SLICE — THE DESKTOP CONSUMPTION ROUND + THE RELEASE v0.1.103-desktop — THE ROUND CLOSED)
+
+**THE SESSION'S OWN SHAPE** (spec §S2): ONE working commit on full-port —
+c266f8d (the re-pin + the Go twin + the difftest arms + the probe arms + the
+PARITY rows 5/13 + the overlay fix, ATOMIC per the D-170 lane law and F-7) —
+then THE RELEASE through the merge law, then this records tail. ZERO web
+bytes (the standing law's consumption half — the web round S1/M34 is DONE
+and live at 47706ad/v0.4.1.81).
+
+**THE OPEN-OF-SESSION VERIFICATION** (the fresh-sandbox ritual, §61's own
+law): both repos re-cloned token-less · Go 1.27.5 at $HOME/.local/go · the
+web worktree at the NEW pin target 47706ad + bun install + Playwright
+1.64.0/chromium-1248 launch-verified · the localnode smoke ALL PASS · the
+pin-vs-main diff EMPTY (60d5bd4+72685e19 are e2e/docs only) · the full-port
+head eb9b320 CI green (localnode · build · sync-scenarios · security ·
+probe, attempt 1; release skipped) · /releases/latest = v0.1.102-desktop
+(published 2026-12-19T02:21:12Z) · both workers {ok, schema 78} (prod
+hibana.ir + dev hibana.aliassadi.workers.dev) · the island gate --check OK
+(126 files @ 49e8a366/v0.4.1.80 — the pin at the open) · the new carrier
+bytes verified live on prod (app.js?v=224 + quicknotes.css?v=52 + the old
+?v= still 200).
+
+**ARM 1 — THE RE-PIN (c266f8d, the M25b consumption shape)**: PIN_REF
+49e8a366 -> 47706ad + PIN_PACKAGE_VERSION 0.4.1.80 -> 0.4.1.81 + the
+desktop.yml DT-1 twins (WEB_REF/WEB_VERSION + SYNC_REF) moved TOGETHER. The
+island byte-delta: app.js v223->v224 (25 pages) + quicknotes.css v51->v52
+(22 pages) + the regenerated board-bundle.css/projects-bundle.css (the v52
+quicknotes part inside; their own ?v=6 tags UNMOVED — the web round's own
+cache-bust state, content-addressed here) + every island page's re-bumped
+app.js/quicknotes.css tags + web-ref.json. THE FILE COUNT STAYS 126 (the web
+round adds no file). THE SYNC RAN GREEN ON THE FIRST PASS — every seam op's
+find-string held: the M34 regions (dashNoteCard's acts cluster, app.js's
+delegated block + the modal save, the quicknotes.ts picker) moved NO strip/
+insert anchor (the M31 missed-carrier class did not recur); the app.js seam
+patches (theme/me/401/merge-tail) all anchored on unchanged bytes. The
+island gate --check OK ×2 at the NEW pin.
+
+**ARM 2 — THE GO TWIN (the same commit, D-170's lane law)**:
+quicknotes_widget_render.go's qnDashNoteCard adopts the new compact markup
+VERBATIM — the PENCIL (dash-note-edit) + qnDashNoteDots (NOTE_COLORS' DOM
+order yellow/green/pink/blue, data-note-color + data-note-id, the active
+dot per the web's n.color === c grammar — a NULL color paints yellow but
+shows NO active dot) + the data-raw carrier (notes: the decoded raw
+markdown; lists: the optional H1 title + the `- [x]`/`- [ ]` item lines,
+esc'd as ONE attribute — the archive rows' own law; the LIST card's carrier
+was the difftest's first catch [the note card's carrier matched, the list's
+missing — fixed in-session before the commit]) + the face-aware URLs (the
+move-pop picker trigger's &dashboard=1 + the attach widget's dashboard
+echo) + the acts cluster's DOM order (move, pencil, dots, delete).
+quicknotes_render.go: qnAttachWidgetHTML gains the dashboard param (the
+detach's ?dashboard=1 + the paperclip's &dashboard=1; the unflagged bytes
+UNCHANGED — the dormant face's law) + qnAttachPickerHTML gains the echo
+arms. quicknotes.go: both attach fragments read the face flags off their
+own query (dashboard=1 + the mode echo — exactly the web's
+quicknotes.ts:245-250 reads). quicknotes_widget.go: the header's
+declined-arm note amends to the closed 0040 shape. THE PROOF:
+TestM11DifferentialDashboardFragment GREEN ×2 against the real localnode
+at the NEW SYNC_REF + THE BITE PROVEN (the twin's pencil+dots+carrier
+stashed -> the battery FAILS on exactly the new bytes in EN+FA [the local
+short by the carriers' bytes] -> restored -> green) + the new M35 arms (the
+seeded ATTACHED note's flagged detach chip rides the widget + dashboard
+compares; the FA widget round pins the dots' FA labels
+زرد/سبز/صورتی/آبی byte-exact). TestS22DifferentialNotesQuick GREEN ×2 +
+the new arms (the flagged picker/attach fragments + the mode echo + the
+null-string bridge lifecycle).
+
+**ARM 3 — THE NULL-STRING BRIDGE + THE OVERLAY-WEDGE FIND (the round's own
+honest finds, both fixed in the same commit)**: (a) the detach's REAL WIRE —
+the WebView's htmx form-encodes hx-vals'{"project_id":null}' as the literal
+string 'null' (Content-Type application/x-www-form-urlencoded), which
+qnReadBody's form arm marshals as the JSON string "null" — parseQnPatch
+rejected it (the same bridge class the web's M34 round recorded + fixed at
+the schema level). The desktop's parseQnPatch now bridges 'null'/''
+-> the null arm (the web's z.preprocess twin; the JSON path's real null +
+the uuid path untouched) — battery-pinned by the notes difftest's bridge
+arm (re-attach then detach through the STRING — the drained truth lands)
++ probe-pinned by 3f's real-button detach OFFLINE. (b) THE OVERLAY WEDGE
+(the probe's catch): a detach folded onto a still-queued create wrote
+project_id:null into the create payload (overlayQuickNoteCreate's nil
+set), but createNoteSchema's project_id is uuid-optional (NOT nullable) —
+the create 400'd at drain and the queue WEDGED (the S16 law: a 400 holds +
+stops every round; the symptom: SyncNow answers code "pending" with the
+create "still uploading" forever). The overlay now DELETES the key (the
+attach never shipped server-side; the create ships without it) — the
+probe's 3f offline round (create -> attach -> detach -> drain-to-zero) is
+the standing regression. NOTE the same class was checked for note_date
+(ISO|null — nullable on create, no wedge).
+
+**ARM 4 — THE PROBE ARMS (F-7, the same commit)**: probe-dashboard
+28->49 checks, ALL GREEN ×2 — 3b re-pointed (the card paints + the carrier
++ the FOUR dots + the active dot + the pencil + THE ONE-LINE ACTS CLUSTER
+law [the four members on one row — the v52 sheet's own comment]; the
+reader-modal hop kept); 3c THE DELEGATED RECOLOR ONLINE (the blue-dot
+click PATCHes, the widget re-renders BLUE #BFDBFE, the active dot flips,
+the COMPACT FACE kept, the composer's LIST MODE preserved — the mode echo
+rides the re-GET); 3d THE MODAL EDIT TWIN (the pencil opens FILLED from
+the carrier [the title row hidden on a NOTE] + the save re-renders with
+the edited tail + THE READER'S EDIT opens the same modal FILLED [the
+audit's silent-no-op find, closed] + COPY-AS-MARKDOWN reads the REAL RAW
+through the granted clipboard + THE LIST TWIN on the fixture LN checklist
+[the H1 fills the title field, the checkbox lines fill the content, the
+save round-trips the rebuilt items JSON — 2 open tasks + the H1 carrier];
+the probe's list-compose arm honestly re-pointed onto the fixture: the
+composer's + in list mode APPENDS to the last existing list [the web's own
+v224 design — a fresh create only fires when NO list exists], and the
+append's unflagged /api/notes/list/:id?mode=list URL re-renders the FULL
+notebook into the compact #notebook — the web's own remaining 0040-class
+gap, recorded below as a candidate); 3e THE 0040 ARMS (the move-pop's
+FLAGGED picker GET renders face-aware options + the FLAGGED attach PATCH
+lands the chip + the detach button carries the ?dashboard=1 echo + the
+compact face kept); 3f THE OFFLINE ROUND (the server DEAD: the delegated
+recolor answers GREEN at Lane B + the offline modal opens FILLED + saves
+(the content wire rides serveQnPatch's verbatim store) + THE OFFLINE
+DETACH through the REAL htmx form wire — all three at Lane B; the
+reconnect: the real SyncNow ships the queue, the outbox reaches ZERO, the
+truths survive [the green recolor + the edited tail + the detached state]);
++ the FA pass's dots-presence arm (the FA labels' bytes are the difftest's
+FA pin — the offline fragment follows the me cache per the M5 override
+law).
+
+**THE PARITY REGISTER (the same commit — the register's own law)**: row
+5's widget cell grows the edit/recolor arms (the affordances FUNCTIONAL
+online + offline, the 49-check probe + the byte-exact difftest); row 13's
+declined-arms cell amends to the closed shape (the 0040 fix consumed at
+the re-pin; the Lane C->B flip; the null-string bridge + the overlay-wedge
+find recorded).
+
+**THE STANDING TEETH at the commit** (all green, verified in-session):
+gofmt -l = the 34 legacy files EXACTLY (the twin's five files + the two
+battery files gofmt-clean — the battery files patched through byte-exact
+scripts, never the Edit tool's space drift) · go vet linux + GOOS=windows
+EXIT=0 · go test -race ./... -count=1 EXIT=0 (16 packages; 0 '--- SKIP:'
+lines in the plain run — decision 108) · the island gate --check ×2 at the
+NEW pin (126 files @ 47706ad/v0.4.1.81) · node --check on the touched
+probe-dashboard.mjs · the D-165 yaml parse-check on the touched
+desktop.yml · the staged-diff secrets scan zero hits (the one-shot
+x-access-token PAT form + the dry-run proof before both pushes).
+
+**THE RELEASE v0.1.103-desktop THROUGH THE MERGE LAW**: CI ×2 CONSECUTIVE
+at the pushed head c266f8d (attempt 1 ALL GREEN; the attempt-2 re-run
+failed the two RECORDED marginal-flake classes — the whiteboard drain arm
+[the manual round uploaded=3 + the convergence check GREEN; the outbox
+READ raced — the M32-recorded 3-op margin class] + the g1-smoke's
+query-hop report [41/42 checks; the M15 stamp-window class] — honestly
+recorded, not silenced; attempts 3+4 ALL GREEN = the ×2 pair) → the
+--no-ff merge 4990ddb to main carrying BOTH versions (the island pin
+47706ad + the web v0.4.1.81) → the autorelease cut the bump 0023007 +
+the annotated tag v0.1.103-desktop → the tag lane (run 50532626444) ALL
+SIX GREEN (build · probe · security · localnode · sync-scenarios ·
+release) → every asset digest re-checked MATCH (the installer
+e5cc34cbc2039598… + the portable zip cabab60e727cb47e… + the zip's inner
+hibana.exe 8d9eed407606a6fa… — all three against checksums.txt) →
+/releases/latest = v0.1.103-desktop (published 2026-12-19T20:02:24Z; the
+public page redirects to the tag) → both workers re-probed {ok, schema
+78} (prod + dev, 2026-12-19T20:08Z — the web half untouched this session,
+as designed).
+
+**THE ROUND'S OWN HONEST FINDS recorded for the future**: (1) the
+list-composer append's UNFLAGGED URL (the web's own remaining 0040-class
+gap: /api/notes/list/:id?mode=list re-renders the FULL notebook into the
+compact #notebook when a list exists — the desktop's Lane C online
+replicates the web's live behavior exactly; a future web round's close);
+(2) the overlay-wedge class (fixed for quick_note.project_id this round —
+a create-schema-vs-overlay audit for the OTHER families is a recorded
+candidate); (3) the whiteboard-drain + g1-smoke query-hop flake pair
+(hit again at attempt 2 — both the M32-recorded marginal classes; a
+real-dig round on the drain arm's outbox-read race is a candidate).
+
+**THE ROUND IS CLOSED** (the M33 ritual's own slicing: S1/M34 BUILT +
+RELEASED the web half; S2/M35 consumed it + released v0.1.103-desktop):
+the spec's done-criteria S2 checked one by one — the re-pin consumed S1
+(the dots + the pencil + the modal + the copy fix visible on the desktop,
+online AND offline) · the Go twin byte-exact (the difftest green ×2 + the
+bite proven) · the probe arms green ×2 · the register rows amended · the
+release published + verified live · the records tail complete. The next
+prompt is the owner's own call (the candidates above or anything they
+order).
+
+credentials used, not stored

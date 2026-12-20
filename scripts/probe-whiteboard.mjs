@@ -195,16 +195,20 @@ const main = async () => {
     rail: !!document.querySelector('[data-nav]'),
     toolbar: !!document.getElementById('nb-toolbar'),
     board: !!document.getElementById('nb-board'),
-    noHtmx: !document.querySelector('script[src="/vendor/htmx.min.js"]'),
+    // M36/S2: htmx RETURNS to the page — the quick-notes pane below the sheet
+    // carries the family's own hx- arms (the pane's hx-get mount + the
+    // full-card family's attrs); idiomorph + alpine stay stripped (the morph
+    // swaps degrade to the honest innerHTML fallback; the page is Alpine-free).
+    htmx: !!document.querySelector('script[src="/vendor/htmx.min.js"]'),
     noIdiomorph: !document.querySelector('script[src="/vendor/idiomorph-ext.min.js"]'),
     noAlpine: !document.querySelector('script[src="/vendor/alpine.min.js"]'),
     noHibInit: !document.querySelector('script[src^="/js/hib-init.js"]'),
     noMobileNav: !document.querySelector('script[src^="/js/mobile-nav.js"]'),
     noInstall: !document.querySelector('script[src^="/js/install-prompt.js"]'),
   }))
-  check('the served document is the island\'s whiteboard page (Lane A — the gate + the back link + the fabric engine + the page\'s own trio [history + sticky + whiteboard.js] + queue.js + the rail + the toolbar + the sheet; BOTH vendors + the web shell stripped)',
+  check('the served document is the island\'s whiteboard page (Lane A — the gate + the back link + the fabric engine + the page\'s own trio [history + sticky + whiteboard.js] + queue.js + the rail + the toolbar + the sheet; htmx KEPT (M36/S2 — the notes pane\'s own transport) + idiomorph/alpine + the web shell stripped)',
     docShape.gate && docShape.backLink && docShape.fabric && docShape.queue && docShape.history && docShape.sticky && docShape.controller && docShape.rail && docShape.toolbar && docShape.board &&
-    docShape.noHtmx && docShape.noIdiomorph && docShape.noAlpine && docShape.noHibInit && docShape.noMobileNav && docShape.noInstall,
+    docShape.htmx && docShape.noIdiomorph && docShape.noAlpine && docShape.noHibInit && docShape.noMobileNav && docShape.noInstall,
     JSON.stringify(docShape))
 
   // ---------------------------------------------- 2. the login round-trip
@@ -215,6 +219,47 @@ const main = async () => {
   await page.goto(BASE + '/whiteboard.html', { waitUntil: 'load' })
   await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })
   check('the real login round-trip boots the whiteboard page (the gate never shows)', true)
+
+  // ---------------------------------------------- 2-bis. M36 (D-180=A): THE QUICK-NOTES PANE
+  // The dormant full-card family revived on its own page: the pane below the
+  // fabric sheet mounts the family through the UNFLAGGED widget GET (the full
+  // face's own grammar — Lane C ONLINE: the real server answers; offline the
+  // pane honestly keeps its placeholder, the recorded class). Seed a list note,
+  // reload, then read the family: the view radios + the full composer + the
+  // list card's own grammar (the title input + the item toggles + the inline
+  // add form) — none of which the compact face ever carries.
+  await page.goto(BASE + '/whiteboard.html', { waitUntil: 'load' })
+  await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })
+  const pane = await untilVal(async () => {
+    const st = await evalRetry(() => page.evaluate(() => {
+      const pane = document.getElementById('wb-notes-pane')
+      const nb = document.getElementById('notebook')
+      const card = nb ? nb.querySelector('.note-card[data-kind="list"]') : null
+      return {
+        pane: !!pane,
+        sheet: !!document.getElementById('nb-board'),
+        fullFace: !!(nb && !nb.classList.contains('notebook-dash-wrap') && nb.querySelectorAll('.note-view-radio').length === 3),
+        composer: !!(nb && nb.querySelector('form[data-note-compose]')),
+        title: !!(card && card.querySelector('.note-title')),
+        toggle: !!(card && card.querySelector('.hurdle .toggle')),
+        addForm: !!(card && card.querySelector('form.note-add')),
+        item: !!(card && card.textContent.includes('Localnode fixture list item')),
+        radios: nb ? nb.querySelectorAll('.note-view-radio').length : 0,
+      }
+    }))
+    return st && st.pane && st.fullFace && st.composer && st.title && st.toggle && st.addForm && st.item ? st : null
+  }, 15000)
+  check('M36 — THE QUICK-NOTES PANE mounts the dormant full-card family below the fabric sheet (the view radios + the full composer + the list card\'s title input + the item toggle + the inline add form — the compact face\'s grammar never shows here)',
+    !!pane, JSON.stringify(pane || {}))
+  // the pane rides BELOW the sheet (the DOM order: #nb-page before #wb-notes-pane)
+  const paneOrder = await evalRetry(() => page.evaluate(() => {
+    const sheet = document.getElementById('nb-page')
+    const pane = document.getElementById('wb-notes-pane')
+    if (!sheet || !pane) return null
+    return { below: sheet.getBoundingClientRect().bottom <= pane.getBoundingClientRect().top + 1 }
+  }))
+  check('M36 — the pane sits BELOW the fabric sheet (the page\'s own scroll; the sheet\'s height law untouched)',
+    !!paneOrder && paneOrder.below, JSON.stringify(paneOrder || {}))
 
   // ---------------------------------------------- 3. THE ONLINE RENDER (the seeded sticky)
   await page.waitForFunction(() => !document.querySelector('[data-board-loading]'), undefined, { timeout: 15000 })
@@ -469,14 +514,24 @@ const main = async () => {
     const r = await fetch('/__probe/go/SyncNow', { method: 'POST' })
     return await r.json()
   }))
+  // M36/S4 (the flake pair's real dig): the check's own evidence — the last
+  // OutboxStatus snapshot + the poll count print on failure (the M31/M32/M35
+  // marginal class was re-recorded blind: the poll's last value was dropped,
+  // so a hit could never name WHICH state it kept reading). The next
+  // occurrence now carries its state in the failure detail.
+  let lastOb = null
+  let polls = 0
   const drained = await untilVal(async () => {
     const ob = await evalRetry(() => page.evaluate(async () => {
       const r = await fetch('/__probe/go/OutboxStatus', { method: 'POST' })
       return await r.json()
     }))
+    polls++
+    lastOb = ob
     return ob && ob.waiting === 0 ? ob : null
   }, 30000)
-  check('the reconnect drain ships the notebook ops (SyncNow — the outbox empties)', !!drained, JSON.stringify(drained || {}))
+  check('the reconnect drain ships the notebook ops (SyncNow — the outbox empties)', !!drained,
+    JSON.stringify(lastOb || {}) + ' polls=' + polls)
   const serverBoard = await untilVal(async () => {
     const r = await fetch(CONTROL + '/server-board?board=notebook').catch(() => null)
     if (!r || !r.ok) return null

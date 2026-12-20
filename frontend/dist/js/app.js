@@ -1351,6 +1351,23 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
     const qs = params.toString()
     return `/api/notes${qs ? '?' + qs : ''}`
   }
+  // M36 (the composer's own two-faces law): every client-side composer POST must
+  // ask for the face it is inside too — notesWidgetUrl()'s exact twin for the
+  // three JS arms that bypass the form's own flagged hx-post (the note-mode
+  // Enter; the list-mode fresh create; the list-mode append to the last list).
+  // The audit's live find: all three posted UNFLAGGED at the pin, so the htmx
+  // answer re-rendered the FULL notebook into the dashboard's compact
+  // #notebook on every one of them (the note-mode Enter — the most common
+  // action — included). The full face (no .notebook-dash-wrap) keeps the
+  // unflagged defaults: its rendered URL bytes are unchanged.
+  const notesComposeUrl = (base) => {
+    const mode = document.querySelector('form[data-note-compose] input[name="kind"]')?.value
+    const params = new URLSearchParams()
+    if (mode === 'list' || mode === 'note') params.set('mode', mode)
+    if (document.querySelector('#notebook.notebook-dash-wrap')) params.set('dashboard', '1')
+    const qs = params.toString()
+    return `${base}${qs ? '?' + qs : ''}`
+  }
   document.addEventListener('click', (e) => {
     // S179 (advisor block 9 — "Move to…"): the compact sticky's move menu. Idea/To-do
     // POST to the move endpoint (the server creates the destination + soft-deletes
@@ -2096,7 +2113,7 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
     // Shift+Enter still breaks lines so multi-line notes stay possible.
     if (mode === 'note' && text && window.htmx) {
       e.preventDefault()
-      window.htmx.ajax('POST', '/api/notes?mode=note', {
+      window.htmx.ajax('POST', notesComposeUrl('/api/notes'), {
         target: '#notebook',
         swap: 'outerHTML',
         values: { kind: 'note', title: '', content: text },
@@ -2136,8 +2153,10 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
     const id = latest ? latest.id.replace(/^note-/, '') : null
     // htmx.ajax sets the HX-Request header, so the server returns the re-rendered widget;
     // the server splits the newline-joined text into one item per line. ?mode=list keeps the
-    // composer in list mode.
-    const url = id ? `/api/notes/list/${id}?mode=list` : '/api/notes?mode=list'
+    // composer in list mode. M36: notesComposeUrl() carries the face flag + the mode echo
+    // (the append's unflagged URL was the M35 probe's recorded find — the compact face
+    // re-rendered the FULL notebook into #notebook on every + in list mode).
+    const url = notesComposeUrl(id ? `/api/notes/list/${id}` : '/api/notes')
     const values = id ? { text } : { kind: 'list', title: '', content: text }
     window.htmx.ajax('POST', url, {
       target: '#notebook',
