@@ -3365,3 +3365,62 @@ real-WebView2 class (needs a Windows host) · the desktop.yml
 branches-mangling cleanup (the S04 risk note) · anything the owner orders.
 
 Credentials used, not stored.
+
+## Session M37 — the whiteboard-drain outbox-read dig: the ritual + the build in one session, the push awaiting credentials (2026-12-20)
+
+The owner's pick from the M36 close's recorded candidates: the outbox-read
+dig (candidate 1) + the tier2 rider, built in this session (the M36
+precedent). The continuation session carried no fresh clarification
+answers (the two post-audit questions' replies were lost to the context
+compression) and the continuation directive said proceed without
+re-asking — so the RECOMMENDED options were adopted as owner-proxy and
+recorded as explicitly reversible: D-184 the bounded re-nudge, D-185 the
+whiteboard-only print scope (docs/specs/outbox-read-dig-m37.md carries
+both with the alternatives).
+
+The ritual (57e4585): the audit (§0-§8) pinned the read path (one fresh
+SELECT per poll — WAL, the same pool; "waiting:1 with an empty row list" is
+impossible by construction, so the recorded READ-consistency suspect
+closes only by printing the rows), the harness's no-loop gap (SetOnWrite
+only emits — a row born after the manual round stands the whole 30s window
+while the product ships it ~2s later via the WakeWrite debounce), the
+late-writer landscape (queue.js's 15s periodic scheduleFlush + the
+never-blocking navigator.onLine gate + whiteboard.js's per-element save
+path), and the count arithmetic (the story enqueues EXACTLY three rows, so
+the round's uploaded=3 means the queue WAS empty — a later waiting:1 is a
+row born after the round, or the read lies; the print closes it).
+
+The build (6b7959c, zero product bytes): the OutboxRows evidence channel
+(the m17b dispatcher's new case — ListOutbox over the same states
+OutboxStatus counts, projected WITHOUT payloads; probe-whiteboard step 6's
+every-run health arm; step 7's failure print of the actual standing rows) +
+the bounded re-nudge (one extra SyncNow at the half-window, only while
+waiting>0 — a wedged queue still reds; its own diag keeps a manifested
+class visible even when it saves the check). The rider (c4143c3):
+probe-tier2-a${{ github.run_attempt }} — the one unsuffixed evidence
+upload, no consumer, S4-ter lawful.
+
+THE SHADOW FIND (the round's own new evidence): TestM17bWhiteboardProbe
+GREEN ×2 — and BOTH runs print the story's exactly three standing rows
+(all canvas_element.sync, seq 1/3/4) while the manual round answers
+code=ok UPLOADED=4. The late 4th row is real and locally visible; this
+time it landed INSIDE the round's FIFO window. The M36 CI failures are
+the same writer landing AFTER the round's final NextOutbox read. The next
+CI hit that lands late prints its own row (entity_id + created_at)
+through the new channel.
+
+The honest state: the push, CI ×2, and the both-workers re-probe are DONE
+IN CODE, NOT PUSHED — this continuation session carries no GitHub
+credentials (the M36 prompt's tokens were session-scoped; the dry-run
+fails "could not read Username"). The four commits sit on full-port ahead
+of origin; the next session's first act closes the round.
+
+The standing teeth ×2 (all green): gofmt = the 34 legacy files exactly
+(the Edit tool's known space-drift hit m17b_test.go — caught by the gate,
+restored by gofmt -w, verified against the law) · vet linux + windows
+EXIT=0 · race 16 packages 0 SKIP ×2 · the whiteboard probe ×2 · node
+--check · the D-165 yaml parse (6 jobs) · the island gate --check OK (126
+files @ 6741cc05/0.4.1.82, the pin UNMOVED) · the staged-diff secrets
+scan zero hits before every commit.
+
+Credentials used, not stored.

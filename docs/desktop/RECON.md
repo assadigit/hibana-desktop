@@ -6707,3 +6707,110 @@ re-probed at the close). The next prompt is the owner's own call (the
 candidates above or anything they order).
 
 credentials used, not stored
+
+## §69. The M37 round facts (THE WHITEBOARD-DRAIN OUTBOX-READ DIG — the recorded candidate 1 + the tier2 rider; the ritual + the build in one session, the push honestly PENDING credentials)
+
+**THE SESSION'S OWN SHAPE** (spec docs/specs/outbox-read-dig-m37.md): the
+owner's call at the M36 close — **candidate 1 (the outbox-read dig) + the
+tier2 rider + build in this session** (the M36 precedent). The M25 ritual
+opened it (the audit docs/audits/2026-12-20-outbox-read-dig-audit.md + the
+spec + D-184/D-185), then the build (6b7959c) + the rider (c4143c3), then
+this records tail.
+
+**THE OWNER-PROXY HONESTY** (recorded in the audit + the spec + here): the
+two post-audit clarification answers (the de-margin shape; the print scope)
+were lost to the session's CONTEXT COMPRESSION; the continuation directive
+said proceed without re-asking, so the RECOMMENDED options were adopted —
+**D-184 the bounded re-nudge** (ONE extra SyncNow at the half-window,
+fired only while waiting>0; models the product's own reconnect wake — the
+m17b harness runs NO loop, the write hook only emits the event; a WEDGED
+queue still reds) and **D-185 the whiteboard-only print scope** (the m17b
+dispatcher + probe-whiteboard.mjs; other harnesses adopt the route when
+their own classes record). Both are explicitly reversible — probe-script +
+harness-test changes confined to the same files.
+
+**THE OPEN-OF-SESSION VERIFICATION + THE MID-SESSION RESUME** (the state
+re-verified, never assumed): both repos token-less and clean at the
+recorded heads (full-port 5181a61 / main f3dd7e1 / the web main 12c76377 /
+the pin tree 6741cc05, v0.4.1.82) · Go 1.27.5 at $HOME/.local/go · the web
+worktree at the pin + bun install + Playwright 1.64.0/chromium-1248 · the
+island gate --check OK (126 files @ 6741cc05/v0.4.1.82) · the DT-1 twins
+at 6741cc05/0.4.1.82 · the desktop.yml yaml parse (6 jobs). THE SANDBOX
+RECYCLED BETWEEN MESSAGES mid-session: everything outside
+/home/z/my-project was wiped — Go reinstalled from the go.dev tarball, the
+pin worktree re-created at 6741cc05 + bun install + chromium-1248
+reinstalled, per the §68 recovery ritual. The recycle also landed a
+whole-tree FILE-MODE drift (every file 100644→100755 — content
+zero-changed, `git diff` 0 insertions 0 deletions across both repos):
+repaired with `core.fileMode false` (a local, uncommitted config), the
+working trees verified clean against the recorded heads.
+
+**THE BUILD (6b7959c — test + probe code only, ZERO product bytes)**:
+(1) THE EVIDENCE CHANNEL (A1) — the m17b dispatcher's new `OutboxRows`
+case: the store's own `ListOutbox` over the SAME states OutboxStatus
+counts, projected to {seq, entity, entity_id, state, attempts, created_at,
+last_error}, the payload DELIBERATELY EXCLUDED (the data-spill law);
+probe-whiteboard's step 6 gains the route's own EVERY-RUN health arm (the
+standing rows visible + all canvas_element.sync + all pending) so a broken
+channel can never turn the next hit blind; step 7's failure detail carries
+the ACTUAL standing rows — the recorded plan (§68's find #1) closed:
+created_at discriminates a row BORN AFTER the round from one the round
+shipped but the queue still holds.
+(2) THE BOUNDED RE-NUDGE (A2, D-184) — ONE extra SyncNow at the half-window
+(~15s into the 30s poll), fired only while waiting>0, WITH its own diag
+(the pre-nudge snapshot + the standing rows through the new channel — a
+manifested class stays visible in the log even when the nudge saves the
+check).
+(3) THE TIER2 RIDER (c4143c3) — `name: probe-tier2-a${{ github.run_attempt }}`
+with the law recorded at the site (pure evidence, no consumer; the release
+job's name-stable hibana-windows untouched per S4-ter).
+
+**THE LOCAL PROOF ×2 + THE SHADOW FIND (the round's own new evidence)**:
+TestM17bWhiteboardProbe GREEN ×2 CONSECUTIVE at the built tree through the
+real localnode at the pin — and BOTH runs carry the class's own shadow,
+freshly visible through the new channel: the story's standing rows print
+EXACTLY THREE (all canvas_element.sync, all pending, seq 1/3/4 — the seed
+edit/recolor M17-coalescing byte-visible in the seq gap), while the manual
+round answers `code=ok uploaded=4` — **the late 4th row exists in BOTH
+local runs and this time landed INSIDE the round's FIFO window** (shipped
+as the 4th upload; the check drained at polls=1, nudged=false). The M36 CI
+failures (uploaded=3 + waiting:1 standing) are the SAME late writer
+landing AFTER the round's final NextOutbox read — the audit §2/§3
+mechanism (queue.js's 15s periodic scheduleFlush + whiteboard.js's
+per-element save path) now has a live, locally-visible shadow. The next CI
+hit that lands after the round will print its own row (entity_id +
+created_at) through the channel — the class's mechanism naming is armed.
+
+**THE HONEST STATE OF THE PUSH-DEPENDENT ARMS**: this continuation session
+carries NO credentials (the M36 prompt's tokens were session-scoped and
+the context compression took them; `git push --dry-run` fails `could not
+read Username`) — so the push, the CI ×2 at the pushed heads, and the
+both-workers re-probe are **DONE IN CODE, NOT PUSHED (the credential gap
+recorded here)**. The three commits sit on full-port ahead of origin
+(57e4585 → 6b7959c → c4143c3 + this records tail); every local gate ran
+×2. The next session's first act (with credentials): push full-port →
+watch CI ×2 → re-probe both workers → close the round.
+
+**THE STANDING TEETH ×2 (all green, verified in-session)**: gofmt = the 34
+legacy files exactly (the Edit tool's known space-drift hit m17b_test.go —
+caught by the gate, restored by gofmt -w, verified against the 34-file
+law) · go vet linux + GOOS=windows EXIT=0 · `go test -race ./...` 16
+packages EXIT=0, 0 `--- SKIP:` lines, ×2 consecutive (decision 108) ·
+TestM17bWhiteboardProbe GREEN ×2 · node --check on the touched .mjs · the
+D-165 yaml parse-check (parsed, 6 jobs) · the island gate --check OK (the
+pin UNMOVED at 6741cc05/v0.4.1.82, 126 files) · the staged-diff secrets
+scan zero hits before every commit.
+
+**THE ROUND'S OWN HONEST FINDS recorded for the future**: (1) the late
+writer is REAL and locally visible (uploaded=4 ×2 — a 4th row the story
+never explicitly enqueues; the identity of the row is the next CI hit's
+print away); (2) the marginal class is armed end to end (the channel + the
+nudge + the print); (3) the g1-smoke query-hop class: no new hit; (4) the
+real-WebView2 class stays honestly NOT VERIFIED (D-183); (5) the
+desktop.yml branches-mangling cleanup stays recorded (the S04 risk note).
+
+**THE ROUND IS BUILT, LOCALLY VERIFIED ×2, AND AWAITING THE PUSH** — the
+next session closes it (push + CI ×2 + workers) and the next round is the
+owner's own call.
+
+credentials used, not stored
