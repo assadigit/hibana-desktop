@@ -143,12 +143,27 @@ const main = async () => {
   // sits late in the month they land in the NEXT month, so the CURRENT
   // month's grid carries no cell for them. Walk #cal-next (up to 2 flips —
   // a +12-day horizon crosses at most one boundary, the second click is the
-  // belt) until the cell exists.
+  // belt) until the cell exists. THE DATE-WINDOW BELT (the 2026-12-20 CI
+  // find, reproduced locally the same day): when the +12-day horizon crosses
+  // the boundary, DAY_C's own ensureDayVisible leaves the view on the NEXT
+  // month, and a later call for a day still sitting in the CURRENT month
+  // walks #cal-next AWAY from it (Dec -> Jan -> Feb) — the one-way walk can
+  // never come back, the click after the helper then times out on a cell
+  // the grid no longer shows. The walk home: #cal-prev, up to 3 flips — the
+  // helper's own failed forward walk lands the view at most +2 months past
+  // entry, and entry is at most +1 past the target's month (the seeded days
+  // are +10/+11/+12 of ONE horizon), so three clicks always return; the
+  // has() check after each flip stops the walk on the exact month the cell
+  // lives in.
   const ensureDayVisible = async (day) => {
     const has = () => evalRetry(() => page.evaluate((d) => !!document.querySelector('.cal-cell[data-date="' + d + '"]'), day))
     if (await has()) return true
     for (let flips = 0; flips < 2; flips++) {
       await page.click('#cal-next')
+      if (await until(has, 8000)) return true
+    }
+    for (let flips = 0; flips < 3; flips++) {
+      await page.click('#cal-prev')
       if (await until(has, 8000)) return true
     }
     return false
