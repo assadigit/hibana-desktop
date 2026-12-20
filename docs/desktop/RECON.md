@@ -7101,3 +7101,144 @@ list), the next release merge promoted at candidate 1 — the M38 fix + the
 M37 arms ride the v0.1.105-desktop rung.
 
 credentials used, not stored
+
+## §73. The M39 round facts (THE NEXT RELEASE MERGE — the v0.1.105-desktop rung through the merge law: the M38 fix + the M37 arms shipped to users; the tag lane ALL SIX; every digest MATCH; THE WHITEBOARD-DRAIN CLASS CLOSED per D-190; THE S04 BRANCHES-MANGLING CLASS CLOSED as a display artifact; THE ROUND CLOSED)
+
+**THE SESSION'S OWN SHAPE** (spec docs/specs/release-merge-m39.md): the
+owner's pick at the M38b close — **D-189: THE NEXT RELEASE MERGE** (the
+§72-promoted candidate 1) + **D-190: the whiteboard-drain class closes on
+green across the release lanes** (the owner's two in-session answers) —
+through the full M25 ritual: the audit + the spec (682f6c1) → the push →
+CI ×2 CONSECUTIVE at the pushed head → the --no-ff merge carrying BOTH
+versions → the autorelease's bump + annotated tag → the tag lane ALL SIX →
+the digests → /releases/latest answers v0.1.105-desktop → both workers
+re-probed ×2 → this records tail.
+
+**THE RITUAL (682f6c1)**: the audit
+(docs/audits/2026-12-21-release-merge-m39-audit.md) pinned the shipping
+set (the 11 commits origin/main..origin/full-port: the M36 records tail
+5181a61 + the M37 round + the M37b/M38/M38b records + this round's own
+ritual; the product bytes = 7b71526 the same-clock fix + 6b7959c the
+evidence arms + c4143c3 the tier2 rider), the CI evidence at each head
+re-verified at the open, the merge-base 21b08f9 + the version-file split
+(main at 0.1.104 through the bump lineage; full-port untouched at the
+0.1.76-era placeholders — the release ladder owns the numbers on main),
+the dry-run `git merge-tree --write-tree` EXIT=0 ZERO conflicts, the
+autorelease ladder (v0.1.104-desktop + 1 = v0.1.105-desktop), and the
+risks. The spec's five arms + the done-criteria checklist
+(docs/specs/release-merge-m39.md).
+
+**THE RITUAL'S OWN FIND — THE S04 BRANCHES-MANGLING CLASS CLOSED AS A
+DISPLAY ARTIFACT, never a repo fact**: the byte-level ground truth
+(ord() character codes — immune to the terminal echo) proves desktop.yml's
+trigger line reads `branches: [main, full-port]` and autorelease.yml's
+reads `branches: [main]` at EVERY historical head checked (9686ee3,
+0023007, 2dc2782, 16aca72, a0b74c7, 21b08f9, f3dd7e1, origin/main,
+259c406 — the whole recorded life of the class). The "mangling" lived
+only in the terminal echo, which eats bracket-escape-shaped byte
+sequences (`[m` out of `[main`, `[ha` out of `[hard`); it bit THIS session
+twice before the codes caught it — first as an apparent "second instance"
+in autorelease.yml, then as the apparent corruption of this round's own
+commit echo (the codes proved the commit byte-intact). The recorded
+candidate 4 (the cleanup) RETIRES: there are no bytes to clean. THE
+LESSON for every future session: a bracket-shaped "mangling" claim is
+re-proven with character codes (python ord / spaced hex), never with the
+echo — the echo is not evidence.
+
+**THE PUSH + CI ×2 AT THE RITUAL HEAD** (run 50678079116, the desktop.yml
+lanes on full-port at 682f6c1): the dry-run push answered
+259c406..682f6c1 (the §70 login-username form; the §57 proof) → the real
+push → **attempt 1 ALL GREEN** (probe · build · security · localnode ·
+sync-scenarios; release skipped by design; ~9 min) → the FULL re-run →
+**attempt 2 ALL GREEN** (~11 min) — the ×2 all-green full attempts, ZERO
+flakes.
+
+**THE CENSUS at the pushed head (both attempts, the channel live)**: the
+story's EXACTLY 3 standing rows printed every run (seq 1/3/4, all
+canvas_element.sync, all pending, attempts 0 — unchanged); the rounds
+answered uploaded=3/3 (attempt 1) and uploaded=3/4 (attempt 2 — the late
+4th row landed INSIDE the round's FIFO window and shipped with the round
+itself, the second-ever CI sighting of the live writer); both drains
+waiting=0 polls=1 nudged=false.
+
+**THE MERGE (ec6c20d)**: the `--no-ff` merge full-port → main carrying
+BOTH versions (desktop 0.1.105 + island @ 6741cc05 / web v0.4.1.82), the
+assadigit identity (the M36 merges' own shape), 16 files (2,193
+insertions) — the desktop.yml tier2 line auto-merged clean; the pre-merge
+dry-run re-checked (EXIT=0, tree a17c311); the dry-run push proof before
+the real push (f3dd7e1..ec6c20d); no drift at either branch.
+
+**THE AUTORELEASE**: the merge push fired the ladder exactly per the law
+— run 50681099984 (success): the guards passed (the merge commit is not a
+bump commit, carries no tag, is the tip) → the lockstep bump **965ec9c**
+("chore(release): bump to 0.1.105 (auto-release)", the bot) + the
+annotated tag **v0.1.105-desktop** (tag object 1583449) → the second
+autorelease run 50681123155 closed the loop (the guard's own exit — one
+bump per update, exactly as designed).
+
+**THE TAG LANE (run 50681124362) ALL SIX GREEN** (~10 min): build ·
+probe · security · localnode · sync-scenarios · **release** — the release
+published with the NAME-STABLE assets (the S4-ter law held: the
+unsuffixed `hibana-windows` bundle consumed by the release job). The
+tag lane's census: the story's 3 standing rows printed, the drain
+emptied (waiting=0). The two main-push runs green as well
+(50681099977 at the merge ec6c20d + 50681123182 at the bump 965ec9c).
+
+**THE DIGESTS — every asset downloaded + re-checked, ALL MATCH** against
+checksums.txt: the installer
+4051ad0da20aca2fc4ba9022cb6e537fe8d07e34d5d6f41848a1b4b252e3070c · the
+portable zip
+b748e93b3fc0c929b34e0856ea81ee93037c2819b9ad5b1ab09009ed159b44dd · the
+zip's inner hibana.exe
+9a98dc989d6965287b28434ffeee1fd58d31ad9d39cc9c0b470cd83c8aea010e.
+
+**/releases/latest = v0.1.105-desktop** (published 2026-12-20T21:23:21Z;
+the release title carries BOTH versions: "Hibana 0.1.105 (island @
+6741cc05)"; 3 assets: checksums.txt + hibana-amd64-installer.exe +
+hibana-portable-0.1.105.zip).
+
+**BOTH WORKERS re-probed ×2 at the close**: {ok:true, db:"up",
+schema_version:"78"} (prod hibana.ir + dev hibana.aliassadi.workers.dev,
+probed twice per the consecutive law) — the web repo untouched this round
+(zero web bytes; the workers ride the v0.4.1.82 generation).
+
+**THE WHITEBOARD-DRAIN CLASS CLOSED per D-190** (the owner's in-session
+answer): every release lane stayed green with the census live — the ×2
+pre-merge attempts, the two main-push runs, the tag lane's probe job —
+and the late writer behaved exactly as the M37 audit predicted: inside
+the window it ships with the round's own FIFO (attempt 2's uploaded=4),
+after the read it ships by the nudge (the M38b first firing at §72) —
+the queue emptied in EVERY execution (waiting=0 across all six lanes
+that printed). The class records CLOSED as the predicted harness
+no-loop artifact. **THE ARMS STAY STANDING**: the every-run health arm
+still prints the rows, the D-184 re-nudge still rides every drain check,
+the failure print still names its row — a future red still reads its
+print first, exactly per the class's recorded rules; only the WATCH
+ends.
+
+**THE OPEN-VERIFICATION RITUAL held at the close**: the island gate
+`--check` OK (126 files @ 6741cc05/v0.4.1.82 — the pin UNMOVED, D-170
+respected; zero web bytes, zero workflow bytes this round) · the DT-1
+twins at the pin.
+
+**THE STANDING TEETH on the docs-only diffs** (the ritual commit + this
+records tail): gofmt = the 34 legacy files exactly · `go vet` linux +
+`GOOS=windows` EXIT=0 · the island gate `--check` OK · the S29 secrets
+scan zero hits (both scopes).
+
+**THE HONEST NOT-VERIFIED** (the standing classes): the real Windows
+desktop UI stays NOT VERIFIED from Linux (D-183 — the tag lane's
+Windows build + smoke arms are the honest check; the owner's machine
+takes the release through the auto-updater within two hours).
+
+**THE M39 ROUND IS CLOSED** — the v0.1.105-desktop rung shipped through
+the merge law end to end: the M38 same-clock fix + the M37 evidence arms
+live to users; every lane green (CI ×2 + two main-push runs + the tag
+lane ALL SIX); every digest MATCH; both workers {ok, schema 78}; the
+whiteboard-drain class CLOSED with its evidence; the S04 class retired
+as the display artifact. The next round is the owner's own call: the
+recorded candidates stand — the real-WebView2 class (needs a real
+Windows host, stays recorded; the CI arms keep pinning the pair) ·
+anything the owner orders (the M25 ritual shapes it).
+
+credentials used, not stored
