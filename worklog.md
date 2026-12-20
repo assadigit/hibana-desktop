@@ -3483,3 +3483,61 @@ zero hits.
 The M37 round is closed. The next round is the owner's own call.
 
 Credentials used, not stored.
+
+## Session M38 — the delete-vs-edit stamp-race dig: the ritual + the build + the local proofs in one session, the push awaiting fresh credentials (2026-12-20)
+
+The owner's pick at the M37 close: the §70-promoted candidate 1 (the
+timestamp-resolution race class, hit twice — 5523122 + run 50617191172
+attempt 2) + build in this session, with the clarification answers landing
+in-session (D-186=A the same-clock fix, D-187=A all patch families) and
+D-188 the agent's no-merge/no-release call (the owner's session shape: push
++ CI ×2 + records; the bytes ride the next release merge).
+
+The ritual (65df5de): the audit pinned the colliding pair — the §64 phrasing
+sharpened (the seam pull is only where the comparison runs): the LOCAL
+EDIT's NowISO (PatchClientTask bumping the mirror row's updated_at) vs the
+LIVE DELETE's tombstone stamp (writeTombstone's Date), compared by
+applyTombstonesTx's freshness skip. Same-millisecond collision = the CI
+flake; any positive user-clock skew = the real-product suppression of the
+§8.4 surface (the row a kept local zombie, the op a named 404 drop). The
+rest of the seam audited same-clock — the one cross-clock verdict was the
+class's whole home.
+
+The build (7b71526, product Go bytes): localRowStampTx → localRowPartsTx
+(the trash + update moments apart) + the trash guard first (the echo law
+unchanged, patch or not) + THE SAME-CLOCK VERDICT for queued patches (the
+tombstone vs the edit's base — both server moments; base==nil or
+DeletedAt>=base → the conflict renders + the moot ops swept; base >
+DeletedAt → the stale tombstone keeps the row + its op) + every non-patch
+row byte-equivalent (the canvas sync-verb family included). The battery
+(delta_stamp_seam_test.go): the same-ms collision with literal stamps —
+FAILED on the pre-fix tree (Conflicts:[] — the mechanism's deterministic
+local proof), GREEN at the fix; the stale-tombstone restore pin; the
+trash-echo-with-patch pin; the re-serve dedupe.
+
+The proofs: the store package race ×3 · TestM15DifferentialClientWrites ×3
+through the real localnode at the pin (the (D) seam deterministic) ·
+TestStampSeam ×2 · the decision-108 pair (go test -p 1 -race ./... EXIT=0,
+16 packages, 0 SKIP, ×2) · the scale scenario non-race ×2 (1.34s cold
+pull). Honest finds: the scale scenario's 30s budget breaches under the
+race detector in this sandbox (43.8s/52.6s solo — a sandbox fact; the CI's
+own step runs non-race and owns the budget); the all-probe-gates-open
+full-suite shape (no CI lane runs it — every lane a separate runner) hits
+sandbox-contention flakes (M14/M18/S21 parallel, M17b-9d/S18 serialized —
+each victim green alone; the lanes own their batteries).
+
+The honest state: the push, CI ×2, and the both-workers re-probe are DONE
+IN CODE, NOT PUSHED — BOTH GitHub tokens in this session's prompt answer
+401 (GET /user + every git username form; the §70 login-username form
+cannot rescue a dead token — the dry-run law held). The three commits sit
+on full-port ahead of origin (65df5de → 7b71526 + this records tail). The
+next session's first act with fresh credentials closes the round — exactly
+the M37b push-close shape.
+
+The standing teeth ×2 (all green): gofmt = the 34 legacy files exactly (the
+Edit tool's space-drift hit both touched files — caught, restored by gofmt
+-w) · vet linux+windows EXIT=0 · the island gate --check OK (126 files @
+6741cc05/v0.4.1.82, the pin UNMOVED) · the staged-diff secrets scan zero
+hits (both commits).
+
+Credentials used, not stored.

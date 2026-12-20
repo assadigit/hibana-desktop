@@ -6918,3 +6918,106 @@ at the pushed head (the flake honestly told), both workers re-probed, the
 records amended. The next round is the owner's own call.
 
 credentials used, not stored
+
+## §71. The M38 round facts (THE DELETE-VS-EDIT STAMP-RACE DIG — the same-clock fix, all patch families; built + locally verified, the push honestly PENDING credentials)
+
+**THE SESSION'S OWN SHAPE** (spec docs/specs/stamp-race-dig-m38.md): the
+owner's call at the M37 close — the §70-promoted candidate 1 (the
+timestamp-resolution race class, hit twice) + build in this session (the
+M36/M37 precedent), with the clarification answers landing IN-SESSION:
+**D-186 = A the same-clock fix · D-187 = A all patch families** (the owner's
+own picks) + **D-188** the agent's no-merge/no-release call (the owner's
+session shape lists push + CI ×2 + records; the M37-recorded law has the
+bytes ride the next release merge — no v0.1.105 tag this round).
+
+**THE RITUAL (65df5de)**: the audit
+(docs/audits/2026-12-20-stamp-race-dig-audit.md) pinned the colliding pair —
+the §64 phrasing SHARPENED: the seam pull is only where the comparison runs;
+the stamps themselves are the LOCAL EDIT's NowISO (PatchClientTask's
+store.NowISO() bumping the mirror row's updated_at) vs the LIVE DELETE's
+tombstone moment (writeTombstone's new Date().toISOString()), compared by
+applyTombstonesTx's freshness skip `stamp >= t.DeletedAt`
+(delta_tombstones.go:194) — the same-millisecond collision suppressed the
+delete-vs-edit verdict, and in the REAL product the comparison crosses the
+user's PC clock vs the server clock (any positive skew suppresses the §8.4
+"Needs your attention" surface permanently: the row a kept local zombie, the
+op a named 404 drop, never reconciled — the audit's §2 product severity).
+The rest of the seam audited same-clock (the newer-upsert-wins echo, the
+rebase base pair, the watermark 5s overlap, the trash retention, the
+queued-delete verb): the one cross-clock verdict was the class's whole home.
+
+**THE BUILD (7b71526 — product Go bytes, the one seam + the battery)**:
+localRowStampTx → localRowPartsTx (the trash moment and the update moment
+read APART) · the trash guard FIRST (a locally soft-deleted row's deleted_at
+>= DeletedAt keeps the row — the echo law unchanged, patch or not) · a queued
+PATCH's verdict decided by the TOMBSTONE vs THE EDIT'S BASE — both SERVER
+moments, the same pair the rebase arm compares: `base == nil ||
+DeletedAt >= base` → the conflict renders + the moot ops swept;
+`base > DeletedAt` → the stale tombstone keeps the row + its queued patch
+(the patch drains onto the restored row) · every NON-patch row keeps the
+pre-M38 local-stamp skip (the update half — the canvas sync-verb family
+byte-equivalent, patchDirty=false).
+
+**THE DETERMINISTIC REPRO — the mechanism's local proof**: the new battery
+`internal/store/delta_stamp_seam_test.go` manufactures the collision with
+LITERAL stamps (seed at T0 → the queued task.patch with base T0 → the row's
+updated_at bumped to T1 → the tombstone DeletedAt = T1): **on the PRE-FIX
+tree the collision arm FAILED with `Conflicts:[]`** — the CI flake's exact
+shape, reproduced deterministically, no clocks, no timing — and GREEN at the
+fix. The belt: the stale-tombstone restore pin (base > DeletedAt → the row +
+the op stand) + the trash-echo-with-patch pin (a locally trashed quick_note
+with a queued patch: the echo keeps the row, no conflict, the op's fate the
+drain's own) + the re-serve dedupe.
+
+**THE PROOFS**: the store package GREEN ×3 under race ·
+`TestM15DifferentialClientWrites` GREEN ×3 through the real localnode at the
+pin 6741cc05 (the (D) seam now deterministic — any same-ms collision still
+renders the conflict) · the S13-gated suite under race (two full runs, -p 1)
+all-green except the scale scenario's WALL-CLOCK budget: the cold pull of
+12,542 rows answers 43.8s/52.6s under the RACE DETECTOR vs the 30s budget —
+a sandbox-speed fact, honestly told (the CI's own scale step runs NON-race
+and owns that budget; locally NON-race ×2 GREEN at 1.34s cold pull = 22×
+under; the fix touches nothing in the pull's hot path — the cold pull
+carries zero tombstones, the walk's loop body never runs) · **the
+local-shape lesson**: the all-probe-gates-open full-suite shape — a shape NO
+CI lane runs, every lane a separate runner — hit sandbox-contention flakes
+across two attempts (M14/M18/S21-airplane in the parallel run;
+M17b-9d/S18-airplane in the serialized run; EACH victim GREEN alone — the
+contention signature; the M17b drain check + the M37 evidence arms held
+every time they ran) · the decision-108 pair: `go test -p 1 -race ./...`
+EXIT=0, 16 packages, 0 `--- SKIP:` lines, ×2 CONSECUTIVE.
+
+**THE STANDING TEETH ×2** (all green): gofmt = the 34 legacy files exactly
+(the Edit tool's space-drift hit both touched files — caught by the gate,
+restored by gofmt -w, the M37-recorded hazard) · `go vet` linux +
+`GOOS=windows` EXIT=0 · the island gate `--check` OK (126 files @
+6741cc05/v0.4.1.82 — the pin UNMOVED, D-170 respected) · the staged-diff
+secrets scan zero hits (both scopes, both commits).
+
+**THE HONEST PUSH STATE — the M37 shape again**: BOTH GitHub tokens in this
+session's prompt answer 401 against api.github.com (GET /user — classic AND
+fine-grained, all username forms; the §70 login-username form cannot rescue
+a dead token — the dry-run law held, the push answered 401 before it). The
+push, the CI ×2 at the pushed head, and the both-workers re-probe are
+**DONE IN CODE, NOT PUSHED (the credential gap recorded here)**. The two
+commits sit on full-port ahead of origin (65df5de → 7b71526 + this records
+tail). The next session's first act (with fresh credentials): push full-port
+→ watch CI ×2 → re-probe both workers → flip this record's status — exactly
+the M37b push-close shape.
+
+**THE ROUND'S HONEST FINDS recorded for the future**: (1) the §64 phrasing
+sharpened — the colliding pair is the LOCAL EDIT's stamp vs the LIVE
+DELETE's tombstone stamp, compared at the seam pull; (2) the class was never
+only a test flake — the real-user clock-skew seam is closed with it; (3) the
+sandbox cannot run the all-lanes-at-once shape — the lanes own their
+batteries, the ×2 laws ride each lane's own shape; (4) the scale scenario's
+30s budget is a NON-race budget — under the race detector even a solo run
+breaches it in this sandbox (the record for every future session); (5) the
+whiteboard-drain class's arms (the M37 channel + re-nudge + print) rode
+every S13-gated run green — armed for the next CI hit as designed.
+
+**THE ROUND IS BUILT, LOCALLY VERIFIED ×2, AND AWAITING THE PUSH** — the
+next session closes it (push + CI ×2 + workers) and the next round is the
+owner's own call.
+
+credentials used, not stored
