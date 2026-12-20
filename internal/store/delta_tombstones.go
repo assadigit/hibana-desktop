@@ -185,14 +185,24 @@ func applyTombstonesTx(ctx context.Context, tx *sql.Tx, tombstones []DeltaTombst
 		if fresh, ok := rowFreshness[table][id]; ok && fresh >= t.DeletedAt {
 			continue
 		}
-		// The local row's own moment: a SOFT-deleted row (its deleted_at)
-		// or a fresher local state survives the tombstone.
-		stamp, exists, serr := localRowStampTx(ctx, tx, table, id)
+		// The local row's own moments, APART (the M38 stamp-race seam): the
+		// TRASH moment (a SERVER stamp — the tombstone's own clock) and the
+		// UPDATE moment (a SERVER stamp for served rows; a LOCAL clock
+		// moment once a queued edit has bumped it — never comparable
+		// against the server's tombstone).
+		trashStamp, updateStamp, exists, serr := localRowPartsTx(ctx, tx, table, id)
 		if serr != nil {
 			return 0, 0, nil, serr
 		}
-		if !exists || stamp >= t.DeletedAt {
-			continue // gone already, or the trash view keeps it
+		if !exists {
+			continue // gone already
+		}
+		// The trash view keeps a locally soft-deleted row whose own trash
+		// moment is at/after the tombstone's (the soft delete's own echo is
+		// the SAME write) — the queued-patch verdict below never reaches it
+		// (the echo law, unchanged).
+		if trashStamp != "" && trashStamp >= t.DeletedAt {
+			continue
 		}
 
 		// A STANDING unresolved conflict already owns this item: the
@@ -209,33 +219,59 @@ func applyTombstonesTx(ctx context.Context, tx *sql.Tx, tombstones []DeltaTombst
 		// changes the verdict.
 		family := tombstoneFamily[t.Entity]
 		entry, entryOK := dirty[family][id]
-		if entryOK && entry.verb == "patch" {
-			// The local edit is unsynced and the server deleted the row —
-			// never lose the edit silently: record the conflict (deduped),
-			// keep the row for Restore-as-new, drop the moot patch ops.
-			{
-				payload, perr := localRowJSONTx(ctx, tx, table, deltaColumns[table], id)
-				if perr != nil {
-					return 0, 0, nil, perr
-				}
-				// The local copy must carry the LOCAL EDIT (the row plus the
-				// queued patch's fields — the same overlay the rebase
-				// applies): Restore-as-new re-creates the edited truth, never
-				// the stale pre-edit row (spec §8.4: never lose the edit).
-				payload = overlayOntoJSON(payload, entry.payload)
-				if _, ierr := tx.ExecContext(ctx,
-					`INSERT INTO conflicts (entity, entity_id, reason, local_payload, base_updated_at, detected_at)
-                                         VALUES (?, ?, ?, ?, ?, ?)`,
-					t.Entity, id, "deleted_on_server", payload, entry.base, nowISO()); ierr != nil {
-					return 0, 0, nil, fmt.Errorf("store: tombstone conflict %s %s: %w", t.Entity, id, ierr)
-				}
-				conflicts = append(conflicts, t.Entity+" "+id)
-			}
-			if _, derr := tx.ExecContext(ctx,
-				`DELETE FROM outbox WHERE entity LIKE ? AND entity_id = ?`, family+".%", id); derr != nil {
-				return 0, 0, nil, fmt.Errorf("store: tombstone drop moot ops %s %s: %w", family, id, derr)
-			}
+		patchDirty := entryOK && entry.verb == "patch"
+		// A fresher SERVED state survives the tombstone — every NON-patch
+		// row (its stamp is a server moment, the same clock as the
+		// tombstone; the pre-M38 skip's update half, the trash half now
+		// guarded above). A patch-dirty row's stamp is its LOCAL edit
+		// moment — that cross-clock comparison is exactly the
+		// suppressed-verdict class (the same-millisecond CI flake + the
+		// user-clock-skew product seam, RECON §71); its verdict is the
+		// base comparison below instead.
+		if !patchDirty && updateStamp >= t.DeletedAt {
 			continue
+		}
+		if patchDirty {
+			// THE M38 SAME-CLOCK VERDICT (D-186/D-187): the tombstone vs
+			// THE EDIT'S BASE — both SERVER moments (the same pair the
+			// rebase arm compares), never the local row's edit stamp. A
+			// tombstone at/after the base postdates the state the edit was
+			// built on: the delete applies — the conflict arm renders it
+			// (never lose the edit silently). A tombstone strictly older
+			// than the base is stale (a restore already re-served the row
+			// past that delete): the row and its queued patch stand, and
+			// the patch drains onto the restored row.
+			if entry.base == nil || *entry.base <= t.DeletedAt {
+				// The local edit is unsynced and the server deleted the row —
+				// never lose the edit silently: record the conflict (deduped),
+				// keep the row for Restore-as-new, drop the moot patch ops.
+				{
+					payload, perr := localRowJSONTx(ctx, tx, table, deltaColumns[table], id)
+					if perr != nil {
+						return 0, 0, nil, perr
+					}
+					// The local copy must carry the LOCAL EDIT (the row plus the
+					// queued patch's fields — the same overlay the rebase
+					// applies): Restore-as-new re-creates the edited truth, never
+					// the stale pre-edit row (spec §8.4: never lose the edit).
+					payload = overlayOntoJSON(payload, entry.payload)
+					if _, ierr := tx.ExecContext(ctx,
+						`INSERT INTO conflicts (entity, entity_id, reason, local_payload, base_updated_at, detected_at)
+                                                 VALUES (?, ?, ?, ?, ?, ?)`,
+						t.Entity, id, "deleted_on_server", payload, entry.base, nowISO()); ierr != nil {
+						return 0, 0, nil, fmt.Errorf("store: tombstone conflict %s %s: %w", t.Entity, id, ierr)
+					}
+					conflicts = append(conflicts, t.Entity+" "+id)
+				}
+				if _, derr := tx.ExecContext(ctx,
+					`DELETE FROM outbox WHERE entity LIKE ? AND entity_id = ?`, family+".%", id); derr != nil {
+					return 0, 0, nil, fmt.Errorf("store: tombstone drop moot ops %s %s: %w", family, id, derr)
+				}
+				continue
+			}
+			continue // the STALE tombstone (older than the edit's base): the
+			// row + its queued patch stand — the patch drains onto the
+			// restored row.
 		}
 		if entryOK && entry.verb == "delete" {
 			// The queued delete never landed, but the server deleted the
@@ -267,10 +303,15 @@ var noStampTables = map[string]bool{
 	"spark_folders": true,
 }
 
-// localRowStampTx reads the row's own moment: COALESCE(deleted_at,
-// updated_at) with a string max when both exist (soft-delete families) or
-// updated_at otherwise (updated_at is nullable on the kanban tables).
-func localRowStampTx(ctx context.Context, tx *sql.Tx, table, id string) (stamp string, exists bool, err error) {
+// localRowPartsTx reads the row's own moments APART (the M38 stamp-race
+// seam): the TRASH moment (COALESCE(deleted_at, ”) — "" when the row is
+// not locally soft-deleted or the family has no trash) and the UPDATE
+// moment (COALESCE(updated_at, ”) — nullable on the kanban tables). A set
+// deleted_at is a SERVER trash moment (the tombstone's own clock — the
+// echo/view law); a queued local edit's updated_at is a LOCAL clock moment
+// (never comparable against the server's tombstone — the delete-vs-edit
+// verdict decides by the edit's BASE instead, the M38 same-clock law).
+func localRowPartsTx(ctx context.Context, tx *sql.Tx, table, id string) (trashStamp, updateStamp string, exists bool, err error) {
 	var q string
 	switch {
 	case noStampTables[table]:
@@ -288,15 +329,12 @@ func localRowStampTx(ctx context.Context, tx *sql.Tx, table, id string) (stamp s
 		rerr = tx.QueryRowContext(ctx, q, id).Scan(&deletedAt, &updatedAt)
 	}
 	if rerr == sql.ErrNoRows {
-		return "", false, nil
+		return "", "", false, nil
 	}
 	if rerr != nil {
-		return "", false, fmt.Errorf("store: tombstone read %s %s: %w", table, id, rerr)
+		return "", "", false, fmt.Errorf("store: tombstone read %s %s: %w", table, id, rerr)
 	}
-	if deletedAt > updatedAt {
-		return deletedAt, true, nil
-	}
-	return updatedAt, true, nil
+	return deletedAt, updatedAt, true, nil
 }
 
 // overlayOntoJSON merges a queued patch payload's fields onto a captured
