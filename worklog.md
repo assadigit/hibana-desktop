@@ -3254,3 +3254,114 @@ silent-error suspect) · the dormant full-card face revival (the recorded
 option) · anything the owner orders.
 
 Credentials used, not stored.
+
+## Session M36 — the owner's all-candidates order: the four-slice program + the two in-round repairs + the release v0.1.104-desktop (the round's close) (2026-12-20)
+
+The M35 close left the next round to the owner's own call; the owner ordered
+ALL the candidates. The audit + the spec (docs/specs/all-candidates-m36.md)
+sliced the program; this session is the desktop half + the release + the
+records tail (the web half S1/M36 is DONE and live — hibana-source 6741cc05,
+v0.4.1.82, its own records carry it).
+
+THE RITUAL (89de872): the audit found THREE unflagged composer arms (the
+note-mode Enter included — PROVEN LIVE through the real localnode +
+Playwright: the compact #notebook was replaced by the full notebook after
+every Enter), pinned the sadhana overlay wedge, re-read the flake pair's
+attempt-2 evidence from the CI API, pinned the DropOutbox class to
+outbox.go's four `_ =` arms, and re-verified the full-card family dormant.
+The owner's standing call "do all" stood as the ask-answer; D-180=A the
+whiteboard pane, D-181=A the one builder, D-182=A the four-slice program,
+D-183 the real-WebView2 class honestly NOT VERIFIED from Linux.
+
+S2 (a61df14): the re-pin 47706ad -> 6741cc05 / v0.4.1.82 + the DT-1 twins
+together (126 files; the sync first-pass green; htmx RETURNS to the
+whiteboard island page — the pane's own transport, the M17b law amends) +
+serveNotebookWidgetItemAdd (the append's Lane B arm — the flagged POST
+answers OFFLINE with the S16 core write + the compact re-render with the
+mode echo) + the difftests ×2 + probe-dashboard 49->53 ×2 (the note-mode
+Enter keeps the compact face; the append keeps the face + the truth lands;
+the OFFLINE append + the drain survival) + the whiteboard pane arms ×2 (the
+full family renders ONLINE through Lane C below the fabric sheet) + the
+PARITY rows 5/13.
+
+S3 (c473daf): the sadhana wedge closed BEFORE it ever wedged (the
+superRefine legality resolved in the overlay — fuzzy clears the exact pair,
+a date clears the fuzzy label, a null date clears the time) + the six-row
+belt family (quick_note · sadhana ×2 · vault_note · note_folder · tag) green
+×2 against the real localnode — every row pins the overlaid create's payload
++ the drain verdict + the live truth.
+
+S4 (16aca72): the dig — the per-attempt evidence artifacts (23), the drain
+check's own evidence (the LAST OutboxStatus snapshot + the poll count), the
+g1 post one-retry belt, the query-hop's pageReports print + THE DROPOUTBOX
+SILENT-ERROR CLASS CLOSED (a failed drop surfaces: DropErrs + LastErr + the
+row HELD + the round stops; the idempotent replay is the convergence; the
+real-DB belt pins it through a held SQLite write lock).
+
+THE TWO IN-ROUND REPAIRS the release's own laws caught (both honestly
+recorded end to end):
+
+1. **S4-bis (f82be81) — THE M7 CALENDAR'S DATE-WINDOW MONTH-WALK.** The
+   release's CI ×2 law re-ran the head's workflow: attempts 2+3 both died
+   at the SAME arm (the `.cal-cell[data-date="2026-12-31"]` click timing
+   out after every prior check passed) while attempt 1 (2026-12-19) had
+   been green. The m7 harness seeds its days at TODAY+10/+11/+12 — on
+   2026-12-20 the +12 day crossed into January, ensureDayVisible(DAY_C)
+   flipped the view onto January, and the later ensureDayVisible(DAY_B)
+   walked #cal-next ONE-WAY — the walk can never come back, the view ended
+   months past the target, and the click timed out on a cell the grid no
+   longer showed. DETERMINISTIC inside the window (every run through
+   2026-12-31 would fail) — not the marginal pair. Reproduced locally
+   byte-identical the same day, then fixed with the walk-home belt
+   (#cal-prev, up to 3 flips, has() checked — the math rides the comment);
+   TestM7CalendarProbe green ×2 inside the trap window (the whole 27-check
+   story), and the CI attempts at the fixed head green ×2.
+
+2. **S4-ter (21b08f9) — THE RELEASE-ASSET ARTIFACT'S NAME-STABLE LAW.**
+   The first v0.1.104-desktop cut's tag lane: the five build/probe jobs
+   green but the release job died "Artifact not found for name:
+   hibana-windows" — the S4 suffix sweep had renamed the BUILD job's asset
+   upload to hibana-windows-a<N> while the release job (the workflow's
+   only artifact consumer) downloads the name-stable hibana-windows. The
+   asset upload reverts to the stable name with the law recorded at the
+   site (the suffix law covers EVIDENCE artifacts only; the release lane's
+   own idempotent re-run design rides the stable name). The 15-minute-old
+   never-published tag was deleted to free the 0.1.104 rung (the original
+   sha 59e8eab recorded for rollback; zero consumers existed — the release
+   never published), the fix merged to main, and the autorelease re-cut
+   v0.1.104-desktop at the FIXED tree.
+
+THE RELEASE v0.1.104-desktop THROUGH THE MERGE LAW (the full honest
+record): CI ×2 at f82be81 (attempt 1 + the re-run ALL GREEN) -> the
+--no-ff merge 2dc2782 carrying BOTH versions (island @ 6741cc05 / web
+v0.4.1.82) -> the autorelease cut the first bump + tag -> the tag lane's
+release job caught the name mismatch -> the fix 21b08f9 (its own CI:
+attempt 1 failed the RECORDED whiteboard-drain marginal class — WITH THE
+S4 EVIDENCE ARM LIVE FOR THE FIRST TIME: the manual round code=ok
+uploaded=3 + the convergence PASS + the outbox poll's last snapshot
+waiting:1 at polls=148; a failed drop excluded by the S4 surface; the
+outbox-read race class verbatim, its state finally captured) -> attempts
+2+3 green = the pair -> the repair merge 69916b9 + the re-cut -> THE TAG
+LANE (run 50593638407) ALL SIX GREEN -> every asset digest re-checked
+MATCH (the installer c0858ccc0ba059c4… + the portable zip
+cbe7297cfedad38a… + the zip's inner hibana.exe e2bf3695e16d745b…) ->
+/releases/latest = v0.1.104-desktop (published 2026-12-20T07:01:32Z) ->
+both workers re-probed {ok, schema 78} at the close.
+
+The standing teeth at every commit (all green, verified in-session): node
+--check on the touched .mjs · the D-165 yaml parse-check on the touched
+desktop.yml · gofmt = the 34 legacy files exactly · go vet linux +
+GOOS=windows EXIT=0 · the island gate --check ×2 at 126 files @
+6741cc05/v0.4.1.82 · the staged-diff secrets scan zero hits (the one-shot
+x-access-token PAT form + the dry-run proof before every push).
+
+THE ROUND IS CLOSED (the owner's order fulfilled end to end — the M35
+close's five candidates ALL consumed). The candidates recorded for the
+owner's next call: the whiteboard-drain outbox-read race (hit once more
+with its evidence captured — the next dig now carries its mechanism; the
+remaining suspect is the outbox READ's own consistency) · the tier2
+evidence artifact name missed the suffix sweep (a one-line CI amend) · the
+real-WebView2 class (needs a Windows host) · the desktop.yml
+branches-mangling cleanup (the S04 risk note) · anything the owner orders.
+
+Credentials used, not stored.
