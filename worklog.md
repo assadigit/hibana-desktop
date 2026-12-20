@@ -3541,3 +3541,62 @@ Edit tool's space-drift hit both touched files — caught, restored by gofmt
 hits (both commits).
 
 Credentials used, not stored.
+
+## Session M38b — the M38 push-close: the push + CI ×2 at the pushed head + both workers re-probed + the records tail (2026-12-21)
+
+The M38 build session's own next act, exactly as RECON §71 + the M38
+next-prompt recorded it: the push-close checklist one by one, with the
+fresh prompt's credentials. ZERO product bytes — a records-only close
+(the round's close record is RECON §72).
+
+The push-mechanics find (the §70 law held again): the prompt's classic
+token answers 401 (dead/rotated — the M25d class, the third session
+running); the fresh fine-grained PAT authenticates (GET /user → 200) AND
+carries the write scope through the login-username form
+`https://assadigit:<PAT>@github.com/…` — the dry-run push answered
+d40579c..db424f7, the write-scope proof (the §57 sharpened law: identity
+proves nothing; the dry-run answering is the proof).
+
+The push: full-port d40579c..db424f7 → origin (the three M38 commits:
+the ritual 65df5de + the build 7b71526 + the records tail db424f7), after
+the dry-run proof and a no-drift check (origin still at d40579c).
+
+The CI at the pushed head (run 50653301880): attempt 1 ALL GREEN → the
+FULL re-run (attempt 2) ALL GREEN — the ×2 all-green full attempts with
+ZERO flakes this close (cleaner than the M37b close): the very seam the
+M37b close flaked on — TestM15DifferentialClientWrites's delete-vs-edit
+conflict, the recorded timestamp-resolution race class's second-ever hit
+— ran GREEN in the sync-scenarios lane in BOTH attempts (attempt 2: PASS,
+4.04s). The M38 fix's own claim proven in CI: the same-ms collision now
+renders the conflict deterministically.
+
+The whiteboard census (attempt 2's probe lane, the M37 channel live
+again): the story's EXACTLY 3 standing rows printed (seq 1/3/4, all
+canvas_element.sync, attempts 0 — unchanged) · the round answered
+uploaded=3 · and the M37 half-window re-nudge FIRED IN CI FOR THE FIRST
+TIME: the late 4th row (seq 5, created 17:16:41Z, inside the round's
+window after the final read) was caught by the 15s health arm → ONE extra
+SyncNow → the outbox EMPTIED (waiting=0, polls=76, nudged=true). The
+arm's own design fulfilled in CI; the class stays armed for a future RED
+(the print still names its row's entity_id + created_at).
+
+Both workers re-probed at the close: {ok:true, db:"up",
+schema_version:"78"} (hibana.ir prod + hibana.aliassadi.workers.dev dev,
+2026-12-20T17:18Z). The web repo untouched (zero web bytes — nothing to
+deploy; the workers ride the v0.4.1.82 generation). No release per
+D-188: the bytes ride the next release merge; no v0.1.105 tag;
+/releases/latest stays v0.1.104-desktop (3 assets, re-checked).
+
+The open-verification ritual held at the close: the island gate --check
+OK (126 files @ 6741cc05/v0.4.1.82, the pin UNMOVED) · the desktop.yml
+DT-1 twins (WEB_REF + WEB_VERSION + SYNC_REF) all at 6741cc05/0.4.1.82 ·
+Go 1.27.5 reinstalled to $HOME/.local/go per the §68 ritual (the sandbox
+recycled it again). The standing teeth on the records-only diff: gofmt =
+the 34 legacy files exactly · vet linux + GOOS=windows EXIT=0 · the S29
+secrets scan zero hits (both scopes).
+
+The M38 round is closed. The next round is the owner's own call — the
+recorded candidates stand, the next release merge (the M38 fix + the M37
+arms ride the v0.1.105-desktop rung) promoted at candidate 1.
+
+Credentials used, not stored.

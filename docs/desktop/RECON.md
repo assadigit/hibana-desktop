@@ -7018,6 +7018,86 @@ every S13-gated run green — armed for the next CI hit as designed.
 
 **THE ROUND IS BUILT, LOCALLY VERIFIED ×2, AND AWAITING THE PUSH** — the
 next session closes it (push + CI ×2 + workers) and the next round is the
-owner's own call.
+owner's own call. → CLOSED by §72 below.
+
+credentials used, not stored
+
+## §72. The M38 push-close facts (THE M38 ROUND'S PUSH-DEPENDENT ARMS CLOSED — the three commits pushed; CI at the pushed head: TWO ALL-GREEN full attempts, ZERO flakes, the fixed seam green in CI both times; both workers re-probed; the whiteboard census: the M37 re-nudge's FIRST CI FIRING; THE ROUND CLOSED)
+
+**THE SESSION'S OWN SHAPE**: the M38 build session's own next act, exactly
+as §71 and the M38 next-prompt recorded it — the push-close checklist one
+by one (the dry-run proof → push full-port → CI ×2 at the pushed head →
+re-probe both workers → the records flip in one records commit), with the
+fresh prompt's credentials. ZERO product bytes, ZERO Go bytes, ZERO dist
+bytes, ZERO workflow bytes this session — a records-only close.
+
+**THE PUSH-MECHANICS FIND (the §70 law held again)**: the prompt's CLASSIC
+token (ghp_*) answers 401 against api.github.com (dead or rotated — the
+M25d class, the third session running; the owner should mint a fresh one
+only if they want the classic form at all). The fresh prompt's
+FINE-GRAINED PAT authenticates (GET /user → 200) AND carries the write
+scope through the **login-username form**
+`https://assadigit:<PAT>@github.com/…` — the dry-run push answered
+`d40579c..db424f7`, the write-scope proof (the §57 sharpened law: identity
+proves nothing; the dry-run answering is the proof).
+
+**THE PUSH**: full-port d40579c..db424f7 → origin (the three M38 commits:
+the ritual 65df5de + the build 7b71526 + the records tail db424f7), after
+the dry-run proof and a no-drift check (origin/full-port still d40579c
+before the push). Branch in sync; the tag lane untouched (no tag, no
+release, per D-188).
+
+**THE CI AT THE PUSHED HEAD** (run 50653301880, the desktop.yml lanes on
+full-port): **attempt 1 ALL GREEN** (probe · build · security · localnode
+· sync-scenarios; release skipped by design) → **the FULL re-run (attempt
+2) ALL GREEN** — the ×2 all-green full attempts, **ZERO flakes this close**
+(cleaner than the M37b close's own shape): the very seam the M37b close
+flaked on — `TestM15DifferentialClientWrites`'s delete-vs-edit conflict,
+the recorded timestamp-resolution race class's second-ever hit — ran GREEN
+in the sync-scenarios lane in BOTH attempts (attempt 2: PASS, 4.04s),
+exactly the M38 fix's own claim: the same-ms collision now renders the
+conflict deterministically — in CI, not just in the local battery.
+
+**THE WHITEBOARD-DRAIN CENSUS (attempt 2's probe lane, the channel live
+again)**: the story's EXACTLY 3 standing rows printed (seq 1/3/4, all
+canvas_element.sync, all pending, attempts 0 — the M17 coalescing gap
+byte-visible, unchanged) · the round answered `code=ok uploaded=3` · and
+**THE M37 HALF-WINDOW RE-NUDGE FIRED IN CI FOR THE FIRST TIME**: the late
+4th row (seq 5, canvas_element.sync, created 17:16:41Z — inside the
+round's window, after the round's final read) was caught by the 15s
+health arm → ONE extra SyncNow fired → the outbox EMPTIED (waiting=0,
+polls=76, nudged=true). The arm's own design fulfilled in CI: the late
+writer shipped by the nudge, not left standing. The class stays armed
+exactly as recorded (§70): a future RED still names its row's entity_id +
+created_at.
+
+**THE WORKERS re-probed at the close**: both {ok:true, db:"up",
+schema_version:"78"} (prod hibana.ir + dev hibana.aliassadi.workers.dev,
+2026-12-20T17:18Z) — the web repo untouched this session (zero web bytes;
+the workers already ride the v0.4.1.82 generation).
+
+**THE OPEN-VERIFICATION RITUAL held at the close**: the island gate
+--check OK (126 files @ 6741cc05/v0.4.1.82 — the pin UNMOVED) · the
+desktop.yml DT-1 twins (WEB_REF + WEB_VERSION + SYNC_REF) all at
+6741cc05/0.4.1.82 · /releases/latest = v0.1.104-desktop (3 assets).
+
+**THE RELEASE QUESTION answered by the round's own recorded law (D-188)**:
+the round ships product Go bytes but the owner's session shape + the
+M37-recorded law have the bytes ride the NEXT RELEASE MERGE — no
+v0.1.105 tag, no release lane this close; /releases/latest stays
+v0.1.104-desktop. The next release merge (the promoted candidate 1)
+carries the M38 fix + the M37 arms together.
+
+**THE STANDING TEETH on the records-only diff**: gofmt = the 34 legacy
+files exactly · `go vet` linux + `GOOS=windows` EXIT=0 · the island gate
+`--check` OK (126 files @ 6741cc05/v0.4.1.82) · the S29 secrets scan zero
+hits (both scopes).
+
+**THE M38 ROUND IS CLOSED** — built, locally verified ×2, pushed, CI ×2
+ALL-GREEN at the pushed head (zero flakes — the fix's own seam proven in
+CI), both workers re-probed, the census told, the records amended. The
+next round is the owner's own call: the recorded candidates stand (§71's
+list), the next release merge promoted at candidate 1 — the M38 fix + the
+M37 arms ride the v0.1.105-desktop rung.
 
 credentials used, not stored
