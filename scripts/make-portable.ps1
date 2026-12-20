@@ -3,7 +3,7 @@
 # The version comes from the git tag (the CI release step); locally it
 # defaults to the Version stamp in the binary's -X (pass -Version explicitly).
 param(
-    [string]$Version = "0.1.104",
+    [string]$Version = "0.1.105",
     [string]$ExePath = ".\build\bin\hibana.exe"
 )
 
