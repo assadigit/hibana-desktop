@@ -202,7 +202,7 @@ const main = async () => {
   check('the unauth /gallery.html boot paints the island\'s login card', true)
   const docShape = await page.evaluate(() => ({
     gate: !!document.getElementById('login-gate'),
-    backLink: !!document.getElementById('gal-back-board'),
+    backLink: !document.getElementById('gal-back-board'),  // M41/F20: the back row is RETIRED
     // The M18 keep-set: the page's own controller + the restored chrome
     // (incl. nav.js — the rail's own file — + magic-wand, the note editor's
     // wand); the ZERO-kept-vendor shape (both htmx and alpine strip).

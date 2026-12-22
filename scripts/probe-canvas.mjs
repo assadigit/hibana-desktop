@@ -193,7 +193,7 @@ const main = async () => {
   check('the unauth /canvas.html boot paints the island\'s login card', true)
   const docShape = await page.evaluate(() => ({
     gate: !!document.getElementById('login-gate'),
-    backLink: !!document.getElementById('cv-back-board'),
+    backLink: !document.getElementById('cv-back-board'),  // M41/F20: the back row is RETIRED
     // The M17b keep-set: the fabric engine + the page's own trio — the
     // ZERO-kept-vendor shape (both htmx and alpine strip).
     fabric: !!document.querySelector('script[src="/vendor/fabric.min.js?v=2"]'),

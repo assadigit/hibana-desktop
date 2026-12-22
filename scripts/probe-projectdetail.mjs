@@ -165,7 +165,7 @@ const main = async () => {
   check('the unauth /project.html boot paints the island\'s login card', true)
   const docShape = await page.evaluate(() => ({
     gate: !!document.getElementById('login-gate'),
-    backLink: !!document.getElementById('prj-detail-back-board'),
+    backLink: !document.getElementById('prj-detail-back-board'),  // M41/F20: the back row is RETIRED
     body: !!document.getElementById('project-body'),
     // The M22b keep-set: the page's OWN transport (htmx — the S24 class) +
     // the body-tail controller family + the restored chrome.

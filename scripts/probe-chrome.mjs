@@ -143,7 +143,7 @@ const main = async () => {
   check('the unauth /sparks.html boot paints the island\'s login card', true)
   const docShape = await page.evaluate(() => ({
     gate: !!document.getElementById('login-gate'),
-    backLink: !!document.getElementById('sp-back-board'),
+    backLink: !document.getElementById('sp-back-board'),  // M41/F20: the back row is RETIRED
     app: !!document.querySelector('script[src^="/js/app.js"]'),
     queue: !!document.querySelector('script[src^="/js/queue.js"]'),
     nav: !!document.querySelector('script[src^="/js/nav.js"]'),
@@ -528,13 +528,14 @@ const main = async () => {
     const ok = await evalRetry(() => page.evaluate(() => ({
       dir: document.documentElement.getAttribute('dir'),
       lang: document.documentElement.getAttribute('lang'),
-      back: (document.getElementById('sp-back-board') || { textContent: '' }).textContent.trim(),
+      // M41/F20: the back row is retired — the FAB's data-i18n-title
+      // (fab.new: EN 'New' / FA «جدید») is the client-i18n witness now.
       fabTitle: (document.querySelector('[data-fab-toggle]') || { title: '' }).title,
     })))
-    return ok.dir === 'rtl' && ok.lang === 'fa' && ok.back && !ok.back.includes('Kanban') ? ok : null
+    return ok.dir === 'rtl' && ok.lang === 'fa' && ok.fabTitle && !ok.fabTitle.includes('New') ? ok : null
   }, 15000)
   check('the FA chrome page: the STAMP flips (dir=rtl + lang=fa) + the client i18n translates the restored chrome surfaces (the M5 override law, offline)',
-    !!faShape, faShape ? JSON.stringify({ dir: faShape.dir, back: faShape.back, fabTitle: faShape.fabTitle }) : 'never settled')
+    !!faShape, faShape ? JSON.stringify({ dir: faShape.dir, fabTitle: faShape.fabTitle }) : 'never settled')
   await page.screenshot({ path: path.join(OUT, '06-chrome-fa.png') })
 
   // ------------------------------------------------ 13. THE DARK PASS

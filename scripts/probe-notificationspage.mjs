@@ -164,7 +164,7 @@ const main = async () => {
   // The page's own visible surface.
   const pageState = () => evalRetry(() => page.evaluate(() => ({
     gate: !!document.getElementById('login-gate'),
-    backLink: !!document.getElementById('notif-back-board'),
+    backLink: !document.getElementById('notif-back-board'),  // M41/F20: the back row is RETIRED
     feed: !!document.getElementById('notif-body'),
     summary: !!document.getElementById('notif-summary'),
     skeleton: !!document.getElementById('notif-loading'),

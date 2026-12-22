@@ -186,7 +186,7 @@ const main = async () => {
   check('the unauth /whiteboard.html boot paints the island\'s login card', true)
   const docShape = await page.evaluate(() => ({
     gate: !!document.getElementById('login-gate'),
-    backLink: !!document.getElementById('wb-back-board'),
+    backLink: !document.getElementById('wb-back-board'),  // M41/F20: the back row is RETIRED
     fabric: !!document.querySelector('script[src="/vendor/fabric.min.js?v=2"]'),
     queue: !!document.querySelector('script[src^="/js/queue.js"]'),
     history: !!document.querySelector('script[src^="/js/history.js"]'),

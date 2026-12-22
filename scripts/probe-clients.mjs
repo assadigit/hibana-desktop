@@ -155,7 +155,7 @@ const main = async () => {
   check('the unauth /clients.html boot paints the island\'s login card', true)
   const docShape = await page.evaluate(() => ({
     gate: !!document.getElementById('login-gate'),
-    backLink: !!document.getElementById('cli-back-board'),
+    backLink: !document.getElementById('cli-back-board'),  // M41/F20: the back row is RETIRED
     htmx: !!document.querySelector('script[src="/vendor/htmx.min.js"]'),
     controller: !!document.querySelector('script[src^="/js/clients-page.js"]'),
     rail: !!document.querySelector('[data-nav]'),

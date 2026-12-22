@@ -141,7 +141,7 @@ const main = async () => {
   // The page's own visible surface.
   const cardState = () => evalRetry(() => page.evaluate(() => ({
     gate: !!document.getElementById('login-gate'),
-    backLink: !!document.getElementById('settings-back-board'),
+    backLink: !document.getElementById('settings-back-board'),  // M41/F20: the back row is RETIRED
     prefs: !!document.getElementById('settings-prefs'),
     views: !!document.getElementById('settings-views'),
     account: !!document.getElementById('settings-account'),
