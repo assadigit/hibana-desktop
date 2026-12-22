@@ -443,29 +443,48 @@ Each item: the index's citation → what the tree actually says at the pin.
 
 ## 4. The gate questions (the owner answers BEFORE any build bytes)
 
+**ANSWERED 2026-12-22 (the owner, in chat, verbatim intent; zero build bytes
+before these landed — they have now landed):**
+
 1. **The timezone label style (F07):** how should the 39 options read? (a)
    `Tehran (GMT+3:30)` — the city + the offset, the current row's own style,
    [recommended]; (b) `Asia/Tehran — GMT+3:30` — the IANA key spelled out;
    (c) `Tehran` only, no offset. Free answer welcome.
+   → **(a)** — `Tehran (GMT+3:30)`, every option the same shape.
 2. **F11's already-clean confirmation:** the desktop's sync labels are
    verified «همگام‌سازی» at the pin (this audit §2-F11) — keep the seed as
    the census + ×2 probe with fix-only-on-found (recommended), or skip it
    entirely this round?
+   → **keep** — the census + double-probe, fix only if found.
 3. **F22's clean-edge scope:** retire the black-rim shadow on the
    note-editor modal only, or on the whole `.modal` family (recommended —
    the round's own consistency mandate)?
+   → **the whole dialog family** (the `.modal` family).
 4. **F13's mock:** the راهنما rework is mocked before bytes — approve the
    mock-first gate (recommended), or skip the rework this round?
+   → **"Do it. I dont want to see the mock, check with vlm yourself."** —
+   the rework builds THIS round, no owner mock; D-199 amended: the
+   acceptance = the agent's own VLM check (fa + en screenshots of the
+   rendered tour on the board + the dashboard) + the owner's live eyeball.
 5. **F20's scope:** all eight کانبان back rows go (recommended), or keep
    any (which)?
+   → **all eight go.**
 6. **F19's mock:** two background candidates (plain paper vs a quieter,
    wider-pitch dot grid) — pick after seeing the mocks (the build session
    renders them into the report), or pre-answer now.
+   → **pre-answered: the quieter, wider-pitch dot grid** (builds directly).
 7. **F21's surface:** which count badge misaligns (the rail's mini-calendar
    rail counts / the kanban lane heads / the sprint list) — a fresh
    screenshot when convenient, or the free answer.
+   → **the free answer: "the count for task item count for each quadrant in
+   to-do-list boxes"** — the per-quadrant TASK-ITEM COUNT badges in the
+   to-do-list (کارها) boxes — the sadhana quadrant counts (the same surface
+   F17 lifts).
    (Plus the round's deltas: F03's surface pointer — which page shows the
    untranslated Labels hint — and F01's desktop half rides F12, recorded.)
+   → **F03's surface pointer: the SETTINGS page** — the build session hunts
+   the untranslated Labels hint there (the fa render) and shapes the bytes
+   from the found string.
 
 ## 5. The push mechanics (the §70 law, this session's live proofs)
 

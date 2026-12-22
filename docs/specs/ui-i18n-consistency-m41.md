@@ -179,24 +179,46 @@ Go render twins, the sync-island.mjs source edits) + the records tail.
 
 ## 5. The gate questions (the owner's answers before any build bytes)
 
+**ANSWERED 2026-12-22 (the owner, in chat, verbatim intent):**
+
 1. **The timezone label style (F07):** (a) `Tehran (GMT+3:30)` [recommended —
    the current row's own style]; (b) `Asia/Tehran — GMT+3:30`; (c) `Tehran`
    only. Free answer welcome.
+   → **ANSWER: (a)** — `Tehran (GMT+3:30)`; the city + the offset, every
+   option the same shape (the UTC row stays "UTC (GMT+0:00)").
 2. **F11's already-clean confirmation:** keep the seed as census + probe ×2
    with fix-only-on-found [recommended], or skip it this round?
+   → **ANSWER: keep** — census + double-probe, fix only if found.
 3. **F22's clean-edge scope:** the note-editor modal only, or the whole
    `.modal` family [recommended — the round's consistency mandate]?
+   → **ANSWER: the whole dialog family** (the `.modal` family) — the
+   recommended option, per the round's own consistency mandate.
 4. **F13's mock:** approve the mock-first gate for the راهنما rework
    [recommended], or skip the rework this round?
+   → **ANSWER: build it directly** — "Do it. I dont want to see the mock,
+   check with vlm yourself." (D-199 AMENDED by the owner: the mock-first
+   gate is WAIVED; the rework ships this round; the acceptance = the agent's
+   own VLM check of the rendered tour in fa + en on the board + the
+   dashboard, plus the owner's eyeball on the live release.)
 5. **F20's scope:** all eight کانبان back rows go [recommended], or keepers?
+   → **ANSWER: all eight go** — remove all eight «کانبان» back rows.
 6. **F19's mock:** pick after the build session's two rendered candidates
    (plain paper vs a quieter wider-pitch dot grid), or pre-answer now.
+   → **ANSWER: pre-answered** — the QUIETER, WIDER dot grid (the
+   wider-pitch dot grid, no mock round; build it directly).
 7. **F21's surface:** which count badge (the rail counts / the kanban lane
    heads / the sprint list) — a fresh screenshot when convenient, or the
    free answer.
+   → **ANSWER (free):** "the count for task item count for each quadrant in
+   to-do-list boxes" — the per-quadrant TASK-ITEM COUNT badges in the
+   to-do-list (کارها) boxes — the sadhana quadrant counts (the same surface
+   F17 lifts).
    Plus the deltas: **F03's surface pointer** (which page shows the
    untranslated Labels hint — a screenshot or URL + string) — zero bytes
    until it lands.
+   → **ANSWER: the SETTINGS page** — the owner names the settings surface;
+   the build session hunts the untranslated Labels hint on the settings page
+   (fa render) and shapes the bytes from the found string.
 
 ## 6. The character-code table (the §73 authority — every Farsi byte this round writes)
 
