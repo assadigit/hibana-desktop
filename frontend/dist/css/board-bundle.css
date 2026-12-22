@@ -1567,6 +1567,16 @@ body.rail-panel-open .rail-panel { visibility: visible; opacity: 1; transition: 
   font-size: 0.625rem;
   line-height: 1;
 }
+/* M41/F21 — the count numerals' optical centering, MEASURED (fontTools glyph
+   metrics at the badge's own weights): inside the 1em line box Vazir-Medium's
+   FA digits ride 0.047em ABOVE the pill's middle (asc 1.074/desc 0.537,
+   digit cY 0.316em), GeneralSans-500's Latin figures 0.047em BELOW (asc
+   1.010/desc 0.240, cY 0.338em) — a ~0.94px fa-vs-en delta at the .625rem
+   rung, ~2px at the owner's DPR-2 screen: the "numbers misaligned in their
+   circles" sighting. The inner numeral span settles BOTH digit systems. */
+.rail-group-count .rgc-n { display: inline-block; }
+html[lang="fa"] .rail-group-count .rgc-n { transform: translateY(0.047em); }
+html[lang="en"] .rail-group-count .rgc-n { transform: translateY(-0.047em); }
 /* S188 (CHANGE 4, rule 7): no badge on an EXPANDED project row — its sections are
    on screen; the number would only repeat them. */
 .rail-project-group:not(.is-collapsed) .rail-project-head .rail-group-count { display: none; }
@@ -1971,10 +1981,12 @@ body.rail-panel-open .rail-panel { visibility: visible; opacity: 1; transition: 
 /* S200 (HLTH-5): .rail-cal-day.is-other deleted — the rail calendar never renders
    other-month cells (nav.js only ever adds .is-today). */
 .rail-cal-day.is-today {
-  background: var(--accent-soft);
-  color: var(--brand);
+  /* M41/F16: the filled brand badge (the owner's at-a-glance ask — the old
+     accent-soft + inset ring read too quiet). Solid --cta + the on-CTA
+     numeral, the S186 primary grammar's own contrast pair. */
+  background: var(--cta);
+  color: var(--btn-text);
   font-weight: 700;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 30%, transparent);
 }
 /* due dots — up to three per day, then a +n overflow marker; the dot speaks the
    same --badge-*-fg roles as the rail status dots (projects + todos mix in one day) */
@@ -5954,12 +5966,11 @@ dialog.dialog-wide .modal textarea { min-block-size: 7.5rem; }
   width: 100%;
   display: grid;
   gap: 1rem;
-  /* Strong elevation (2026-08-26 user request): centered dialogs must read clearly on top
-     of the app — deep layered shadow + a darker backdrop instead of a hairline card. */
-  box-shadow:
-    0 32px 80px rgb(0 0 0 / 0.42),
-    0 12px 28px rgb(0 0 0 / 0.32),
-    0 2px 8px rgb(0 0 0 / 0.24);
+  /* M41/F22 (D-200, the owner's whole-family scope — the round's consistency
+     mandate): the three-layer low-opacity black rim retires. Every centered
+     dialog now carries the house's quiet dropdown elevation — the same
+     --shadow-dropdown token the confirm card + the menus ride. */
+  box-shadow: var(--shadow-dropdown);
 }
 .modal label { display: grid; gap: 0.3rem; font-size: var(--fs-md); color: var(--muted); }
 
@@ -6808,10 +6819,12 @@ body.rtl .hib-confirm-actions { justify-content: flex-start; }
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background-color: var(--nb-paper, #fdfdfb); /* theme-aware paper (dark sheet in dark mode) */
-  background-image:
-    linear-gradient(var(--nb-grid, rgb(28 28 26 / 0.05)) 1px, transparent 1px),
-    linear-gradient(90deg, var(--nb-grid, rgb(28 28 26 / 0.05)) 1px, transparent 1px);
-  background-size: 26px 26px;
+  /* M41/F19 (the owner's pre-answered pick — "quieter, wider dot grid"): the
+     26px square grid retires for a 36px dot pitch at a whisper alpha. The
+     sheet reads as plain paper until you look for the dots — the minimal
+     background the owner asked for. */
+  background-image: radial-gradient(var(--nb-dot, rgb(28 28 26 / 0.10)) 1.2px, transparent 1.2px);
+  background-size: 36px 36px;
   overflow: hidden;
 }
 /* Ink stays legible on the dark sheet: black pen → light, blue keeps its hue
@@ -8718,8 +8731,8 @@ body.pd-detail-lock { overflow: hidden; }
 .pd-cat-qa .pd-cat-swatches { inline-size: 100%; }
 .pd-cat-settings-list { display: grid; gap: 0.3rem; margin-block-start: 0.5rem; }
 .pd-cat-row {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;
-  padding: 0.35rem 0.2rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
+  padding: 0.3rem 0.1rem;
   border-block-end: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
   /* S172: wrap, don't h-scroll — at 360px the chip + usage + actions used to
      overflow into a horizontal scroll slab; the actions now fold to a second
@@ -8727,8 +8740,20 @@ body.pd-detail-lock { overflow: hidden; }
   row-gap: 0.35rem;
 }
 .pd-cat-row:last-child { border-block-end: 0; }
-.pd-cat-usage { margin-inline-start: auto; }
-.pd-cat-row-actions { display: flex; gap: 0.3rem; }
+.pd-cat-usage { margin-inline-start: auto; white-space: nowrap; }
+.pd-cat-row-actions { display: flex; gap: 0.25rem; flex: none; }
+/* M41/F02 (D-195 — the compact one-line grammar): the FA action labels
+   («ویرایش»/«بایگانی»/«حذف») + the usage noun + the base button padding
+   (0.55rem 1rem) folded the row to two lines at the owner's ≥1024px widths.
+   The row's action cluster now reads ONE line: icon-leading labels + tighter
+   paddings + the 0.75rem size rung. The sub-1024 wrap fallback stays (S172). */
+.pd-cat-row-actions .ghost.small,
+.pd-cat-row-actions .small {
+  padding: 0.3rem 0.55rem;
+  font-size: 0.75rem;
+  gap: 0.3rem;
+}
+.pd-cat-row-actions .small .icon { inline-size: 0.9rem; block-size: 0.9rem; }
 .pd-cat-edit {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
   padding: 0.4rem 0.2rem;
@@ -11534,7 +11559,11 @@ body.has-mobile-nav { padding-block-end: calc(3.9rem + env(safe-area-inset-botto
   transition: border-color 0.12s ease, background 0.12s ease;
 }
 .cal-cell.empty { border-color: transparent; background: transparent; cursor: default; }
-.cal-cell:hover:not(.empty) { border-color: var(--line-strong); background: var(--bg-soft); }
+.cal-cell:hover:not(.empty):not(.other-month) { border-color: var(--line-strong); background: var(--bg-soft); }
+/* M41/F14: the neighbor-month edge days — real day numbers, muted + covered,
+   never interactive (no data-date = no click binding by construction). */
+.cal-cell.other-month { border-color: transparent; background: transparent; cursor: default; }
+.cal-cell.other-month .cal-day-num { color: var(--muted); font-weight: 400; }
 .cal-cell.today { border-color: var(--brand); border-width: 2px; }
 .cal-cell.has-items { background: var(--bg-soft); border-color: var(--line-strong); }
 .cal-day-num { font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
@@ -19552,7 +19581,7 @@ html[data-theme='claude-dark'] {
   --dot-building: #d97757;
   --dot-grid: rgb(232 230 220 / 0.06);
   --nb-paper: #262524;
-  --nb-grid: rgb(232 230 220 / 0.05);
+  --nb-dot: rgb(232 230 220 / 0.12); /* M41/F19: the dark sheet's dot grid (a hair more alpha to stay visible on dark paper) */
   --nb-ink: invert(1) hue-rotate(180deg) brightness(0.92);
 
   /* ---------- Brand ---------- */

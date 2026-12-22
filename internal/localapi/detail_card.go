@@ -38,7 +38,7 @@ type detailRenderCtx struct {
 
 // agentChip is detail-helpers.ts:33 — the MCP actor chip on history rows.
 func (c *detailRenderCtx) agentChip(actor string) string {
-	return `<span dir="auto" class="pd-tag pd-agent-tag" title="` + esc(t(c.lang, "Written by an AI agent through Hibana AI access", "نوشتهٔ یک عامل هوش مصنوعی از طریق دسترسی هوش مصنوعی هبانا")) + `"><i class="pd-tag-dot" style="background:#8b7bd8"></i>` + esc(t(c.lang, "Agent", "عامل")) + `: ` + esc(actor) + `</span>`
+	return `<span dir="auto" class="pd-tag pd-agent-tag" title="` + esc(t(c.lang, "Written by an AI agent through Hibana AI access", "نوشتهٔ یک عامل هوش مصنوعی از طریق دسترسی هوش مصنوعی هیبانا")) + `"><i class="pd-tag-dot" style="background:#8b7bd8"></i>` + esc(t(c.lang, "Agent", "عامل")) + `: ` + esc(actor) + `</span>`
 }
 
 // taskMetaLabel is detail-helpers.ts:227 — date + CLOCK (Jalali + FA digits

@@ -1772,7 +1772,7 @@
             const cat = B().findCategory(del.dataset.catDel)
             if (!cat) return
             // S152 (block 8): archive, not hard delete — rows stay, tasks keep the category.
-            if (!await window.hibana.confirm(_t('db.archiveCatConfirm', 'Archive this category? Its tasks keep it — it just leaves the pickers and toggles.'), { title: 'Archive category', confirmLabel: 'Archive' })) return
+            if (!await window.hibana.confirm(_t('db.archiveCatConfirm', 'Archive this category? Its tasks keep it — it just leaves the pickers and toggles.'), { title: _t('confirm.archiveCategory', 'Archive category'), confirmLabel: _t('confirm.archive', 'Archive') })) return
             B().deleteCategory(cat.id).then(reload).catch(() => window.hibana && window.hibana.toast(_t('sparks.saveFailed', "Couldn't save"), 'err'))
             return
           }
@@ -2034,7 +2034,7 @@
           }
           if (act.hasAttribute('data-stg-del')) {
             // The S210 design-system confirm (the desktop shim implements it too — v0.1.29).
-            window.hibana.confirm(_t('st.delConfirm', 'Delete this strategy? Its sprints stay — they become unassigned.'), { title: _t('st.delete', 'Delete strategy'), danger: true, confirmLabel: _t('common.delete', 'Delete') })
+            window.hibana.confirm(_t('st.delConfirm', 'Delete this strategy? Its sprints stay — they become unassigned.'), { title: _t('st.delete', 'Delete strategy'), danger: true, confirmLabel: _t('confirm.delete', 'Delete') })
               .then(async (ok) => {
                 if (!ok) return
                 try {
@@ -2332,7 +2332,7 @@
           const injectAll = () => {
             if (injected || window.HibanaBoard) return
             injected = true
-            inject('/js/devboard.js?v=42') // keep in sync with the <head> tag + sw SHELL
+            inject('/js/devboard.js?v=43') // keep in sync with the <head> tag + sw SHELL
             if (!window.jalaali) inject('/vendor/jalaali.min.js') // Jalali timeline for FA
           }
           const onResErr = (e) => {

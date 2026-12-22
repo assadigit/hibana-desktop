@@ -156,7 +156,7 @@ const main = async () => {
   check('the unauth /projects.html boot paints the island\'s login card', true)
   const docShape = await page.evaluate(() => ({
     gate: !!document.getElementById('login-gate'),
-    backLink: !!document.getElementById('prj-back-board'),
+    backLink: !document.getElementById('prj-back-board'),  // M41/F20: the back row is RETIRED
     htmx: !!document.querySelector('script[src="/vendor/htmx.min.js"]'),
     alpine: !!document.querySelector('script[src="/vendor/alpine.min.js"]'),
     controller: !!document.querySelector('script[src^="/js/projects-page.js"]'),
@@ -367,12 +367,14 @@ const main = async () => {
     const ok = await evalRetry(() => page.evaluate(() => ({
       dir: document.documentElement.getAttribute('dir'),
       lang: document.documentElement.getAttribute('lang'),
-      back: (document.getElementById('prj-back-board') || { textContent: '' }).textContent.trim(),
+      // M41/F20: the back row is retired — the FAB's data-i18n-title
+      // (fab.new: EN 'New' / FA «جدید») is the client-i18n witness now.
+      fabTitle: (document.querySelector('[data-fab-toggle]') || { title: '' }).title,
     })))
-    return ok.dir === 'rtl' && ok.lang === 'fa' && ok.back && !ok.back.includes('Kanban') ? ok : null
+    return ok.dir === 'rtl' && ok.lang === 'fa' && ok.fabTitle && !ok.fabTitle.includes('New') ? ok : null
   }, 15000)
   check('the FA projects page: the STAMP flips (dir=rtl + lang=fa) + the client i18n translates the back link (the M5 override law, offline)',
-    !!faShape, faShape ? JSON.stringify({ dir: faShape.dir, lang: faShape.lang, back: faShape.back }) : 'never settled')
+    !!faShape, faShape ? JSON.stringify({ dir: faShape.dir, lang: faShape.lang, fabTitle: faShape.fabTitle }) : 'never settled')
   await page.screenshot({ path: path.join(OUT, '05-projects-offline-fa.png') })
 
   // ---------------------------------------------- 11. THE DARK PASS

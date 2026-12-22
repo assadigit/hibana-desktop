@@ -79,6 +79,11 @@
           readToggle() { try { return localStorage.getItem(FC().TOGGLE_KEY) } catch { return null } },
           readLast() { try { return localStorage.getItem(FC().LAST_KEY) } catch { return null } },
           writeLast(st) { try { localStorage.setItem(FC().LAST_KEY, st) } catch { /* private mode */ } },
+          // D-194 (M41/F09): a manual OFF PERSISTS — the OFF writes the toggle key
+          // + clears the last-lane key (the settings surfaces already write the
+          // toggle; the lane-head's own OFF now persists the same way).
+          writeToggle(v) { try { localStorage.setItem(FC().TOGGLE_KEY, v) } catch { /* private mode */ } },
+          clearLast() { try { localStorage.removeItem(FC().LAST_KEY) } catch { /* private mode */ } },
         }
         focus.enabled = FC() ? FC().parseToggle(focusStorage.readToggle()) : false
         let hoverLane = null
@@ -118,9 +123,21 @@
           focusStorage.writeLast(st) // hibana-focus-last remembers the lane (spec §1.5)
           applyFocus()
         }
+        // D-194 (M41/F09): a manual OFF PERSISTS. The retired grammar — "the LAST
+        // key stays — it remembers the lane" — let a standing 'hibana-focus-mode=
+        // on' + 'hibana-focus-last=<lane>' pair resurrect the focus the owner had
+        // just dismissed (the next boot's autoRestore + every resolveFKey fallback
+        // re-armed it). The lane-head OFF (the user's own gesture: the lane-head
+        // button's natural toggle, the F natural toggle, the Esc peel) now writes
+        // the toggle OFF + clears the last-lane key — focus mode stays off across
+        // reloads until deliberately re-armed (a new lane pick or the settings
+        // surface; the settings-off path clears the last key unconditionally).
         const clearFocus = () => {
           if (!focus.focusedStatus) return
-          focus.focusedStatus = null // the LAST key stays — it remembers the lane
+          focus.focusedStatus = null
+          focus.enabled = false
+          focusStorage.writeToggle('off')
+          focusStorage.clearLast()
           applyFocus()
         }
 
@@ -465,7 +482,7 @@
           const next = FC() ? FC().parseToggle(focusStorage.readToggle()) : false
           if (next === focus.enabled) return
           focus.enabled = next
-          if (!next) { clearFocus(); closeSheet() }
+          if (!next) { clearFocus(); focusStorage.clearLast(); closeSheet() }
           render()
         })
 
@@ -1041,17 +1058,19 @@
           const r = switchBtn.getBoundingClientRect()
           const rtl = (document.documentElement.dir || 'ltr') === 'rtl'
           switchPop.style.top = (r.bottom + 6) + 'px'
-          if (rtl) switchPop.style.right = Math.max(8, window.innerWidth - r.right) + 'px'
-          else switchPop.style.left = Math.max(8, r.left) + 'px'
+          // M41/F10: ONE anchor geometry for both directions — the popover's
+          // INLINE-START edge hugs the button's inline-start edge through the
+          // logical inset-inline-start (RTL mirrors by construction; the clamp
+          // arm is the SAME shape in both languages). The old per-direction
+          // physical grammar (RTL right = innerWidth − r.right / LTR left =
+          // r.left, each with its own clamp arm) landed the FA popover in a
+          // different visual spot than the EN one; the probe screenshots both
+          // languages at the same viewport to pin the mirrored hug.
+          switchPop.style.insetInlineStart = (rtl ? Math.max(8, window.innerWidth - r.right) : Math.max(8, r.left)) + 'px'
           // clamp inside the viewport after measuring (long titles + narrow screens)
           const pw = switchPop.offsetWidth
-          if (rtl) {
-            const right = parseInt(switchPop.style.right, 10) || 0
-            if (right + pw > window.innerWidth - 8) switchPop.style.right = Math.max(8, window.innerWidth - 8 - pw) + 'px'
-          } else {
-            const left = parseInt(switchPop.style.left, 10) || 0
-            if (left + pw > window.innerWidth - 8) switchPop.style.left = Math.max(8, window.innerWidth - 8 - pw) + 'px'
-          }
+          const start = parseFloat(switchPop.style.insetInlineStart) || 0
+          if (start + pw > window.innerWidth - 8) switchPop.style.insetInlineStart = Math.max(8, window.innerWidth - 8 - pw) + 'px'
         }
         const closeSwitch = () => {
           if (!switchPop) return
@@ -1676,7 +1695,7 @@
             const count = col ? col.querySelectorAll('.pd-task-wrap').length : 0
             if (count === 0) return
             const msg = _t('pd.archiveDoneConfirm', 'Archive all {n} done tasks? They move to the project archives (restorable).').replace('{n}', B().faDig(count))
-            if (!await window.hibana.confirm(msg, { title: _t('pd.archiveDone', 'Archive done tasks'), confirmLabel: _t('pd.archiveDone', 'Archive') })) return
+            if (!await window.hibana.confirm(msg, { title: _t('pd.archiveDone', 'Archive done tasks'), confirmLabel: _t('confirm.archive', 'Archive') })) return
             window.hibanaFetch('/api/projects/' + projectId + '/devtasks/archive-done', { method: 'POST' })
               .then((r) => r.ok ? r.json() : null)
               .then((body) => {
@@ -1695,7 +1714,7 @@
             const count = col ? col.querySelectorAll('.pd-task-wrap').length : 0
             if (count === 0) return
             const msg = _t('pd.clearDoneConfirm', 'PERMANENTLY delete all {n} done tasks? This cannot be undone. Use "Archive" to keep them.').replace('{n}', B().faDig(count))
-            if (!await window.hibana.confirm(msg, { title: _t('pd.clearDone', 'Clear done (delete)'), danger: true, confirmLabel: _t('pd.clearDone', 'Delete all') })) return
+            if (!await window.hibana.confirm(msg, { title: _t('pd.clearDone', 'Clear done (delete)'), danger: true, confirmLabel: _t('confirm.delAll', 'Delete all') })) return
             // S258 (FE-11 scoped): ONE bulk request — POST …/devtasks/clear-done —
             // replaces the old per-task DELETE fan-out (N requests, half-cleared
             // lanes on a mid-fan-out failure). Rides the ONE api() choke point
@@ -2010,7 +2029,7 @@
           const injectAll = () => {
             if (injected || window.HibanaBoard) return
             injected = true
-            inject('/js/devboard.js?v=42') // keep in sync with the <head> tag + sw SHELL
+            inject('/js/devboard.js?v=43') // keep in sync with the <head> tag + sw SHELL
             if (!window.HibanaFocusCore) inject('/js/focus-core.js?v=2') // S237/S238: the focus + view decision core — keep in sync with the <head> tag
             if (!window.HibanaChips) inject('/js/chip-render.js?v=15') // S36: was ?v=1 while the HTML tags say v=2 — two cache entries for one file (the cache-bust gate caught it under the sandbox's mode-bit noise). Aligned; local-dev + SW caches now share ONE url per version. S86: v8 — kept in sync with the <head> tag (previewHtml moved in). S176: v11.
             if (!window.jalaali) inject('/vendor/jalaali.min.js') // Jalali dates for FA

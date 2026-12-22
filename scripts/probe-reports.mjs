@@ -139,7 +139,7 @@ const main = async () => {
   check('the unauth /reports.html boot paints the island\'s login card', true)
   const docShape = await page.evaluate(() => ({
     gate: !!document.getElementById('login-gate'),
-    backLink: !!document.getElementById('rep-back-board'),
+    backLink: !document.getElementById('rep-back-board'),  // M41/F20: the back row is RETIRED
     // The M16 keep-set: htmx (the feed's transport) AND alpine (the `report`
     // x-data component) — the projects.html shape, NOT the clients strip.
     htmx: !!document.querySelector('script[src="/vendor/htmx.min.js"]'),

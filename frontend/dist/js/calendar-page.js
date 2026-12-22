@@ -309,7 +309,13 @@
             const wk = isJalali ? i === 6 : i === 0 || i === 6
             return `<div class="cal-dow${wk ? ' cal-dow-weekend' : ''}">${d}</div>`
           }).join('')
-          for (let i = 0; i < lead; i++) html += '<div class="cal-cell empty"></div>'
+          // M41/F14: the LEADING edge renders the PREVIOUS month's real day
+          // numbers (muted/covered, non-interactive — no data-date, no click).
+          const prevY = curMonth === 1 ? curYear - 1 : curYear
+          const prevM = curMonth === 1 ? 12 : curMonth - 1
+          const prevLen = monthMeta(prevY, prevM).days
+          const otherCell = (num) => `<div class="cal-cell other-month"><span class="cal-day-num">${isJalali ? faDig(num) : String(num)}</span></div>`
+          for (let i = 0; i < lead; i++) html += otherCell(prevLen - lead + 1 + i)
           for (let day = 1; day <= meta.days; day++) {
             const dateStr = dayToDate(curYear, curMonth, day)
             const items = byDay[dateStr] || []
@@ -359,6 +365,13 @@
               ${holBadge}
               ${hasItems ? `<div class="cal-dots${sizeCls}">${dots}</div>` : ''}
             </div>`
+          }
+          // M41/F14: the TRAILING edge — the next month's first days fill the
+          // grid's last row (the same muted/covered grammar).
+          {
+            const rows = Math.ceil((lead + meta.days) / 7)
+            const trail = rows * 7 - lead - meta.days
+            for (let i = 1; i <= trail; i++) html += otherCell(i)
           }
           grid.innerHTML = html
           grid.querySelectorAll('[data-date]').forEach((cell) => {

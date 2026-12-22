@@ -8,7 +8,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-400.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-500.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-600.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/board-bundle.css?v=6">
+  <link rel="stylesheet" href="/css/board-bundle.css?v=7">
   <link rel="stylesheet" href="/vendor/manrope/font-face.css">
   <link rel="stylesheet" href="/css/desktop-login.css?v=3">
 <script src="/js/desktop-theme.js"></script>
@@ -18,13 +18,13 @@
 <script src="/js/desktop-login.js"></script>
 <script src="/js/desktop-nav.js"></script>
   <script src="/js/queue.js?v=3" defer></script>
-  <script src="/js/app.js?v=225" defer></script>
+  <script src="/js/app.js?v=226" defer></script>
   <script src="/js/touch-drag.js?v=2" defer></script>
   <script src="/vendor/jalaali.min.js" defer></script>
   <script src="/js/jalali-holidays.js?v=1" defer></script>
-  <script src="/js/i18n-en.js?v=121" defer></script>
-  <script src="/js/i18n.js?v=174" defer></script>
-  <script src="/js/nav.js?v=45" defer></script>
+  <script src="/js/i18n-en.js?v=122" defer></script>
+  <script src="/js/i18n.js?v=175" defer></script>
+  <script src="/js/nav.js?v=46" defer></script>
   <script src="/js/command-palette.js?v=20" defer></script>
   <script src="/js/zen-mode.js?v=1" defer></script>
   <script src="/js/micro-interactions.js?v=1" defer></script>
@@ -110,9 +110,6 @@
   <div id="hibana-page-loader" aria-hidden="true"><div class="hibana-page-loader-inner"><div class="hibana-loader-mark" aria-hidden="true"><span class="hibana-loader-glyph">H</span><span class="hibana-loader-orbit"><span class="hibana-loader-spark"></span></span></div><span class="hibana-page-loader-brand">Hibana</span><div class="hibana-loader-track" aria-hidden="true"><span class="hibana-loader-fill"></span></div></div></div>
   <div data-nav></div>
   <main class="shell" id="main" tabindex="-1">
-    <!-- M7: the desktop-owned back affordance — the page's own rail is
-         stripped (the web chrome); the board is the app's home surface. -->
-    <a class="btn ghost small" id="cal-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>
     <!-- Task 24 #3: the heading IS the displayed month (e.g. «مهر ۱۴۰۵» / “October 2026”) —
          the redundant month label between the arrows is gone. -->
     <div class="row spread cal-head">
@@ -135,9 +132,9 @@
              highlighted and its detail panel opens, so the jump is always visible. -->
         <button class="ghost" id="cal-next-week" data-i18n="calendar.nextWeek">Next week</button>
         <button class="ghost" id="cal-next-month" data-i18n="calendar.nextMonth">Next month</button>
-        <!-- Session 19 (cron round 1): one-way ICS export of everything dated in the next
-             6 months. Plain <a download> — same pattern as the Settings export buttons. -->
-        <a class="ghost" href="/api/export/calendar.ics" download data-i18n="calendar.exportIcs">Export .ics</a>
+        <!-- M41/F15: the toolbar's .ics chip RETIRED (the owner's order). The
+             /api/export/calendar.ics ROUTE + the Settings export family stay —
+             the export now lives where the other exports live (Settings). -->
       </div>
     </div>
 
@@ -212,6 +209,6 @@
     </div>
   </main>
 
-  <script src="/js/calendar-page.js?v=6" defer></script>
+  <script src="/js/calendar-page.js?v=7" defer></script>
 </body>
 </html>

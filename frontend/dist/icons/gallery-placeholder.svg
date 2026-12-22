@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-hidden="true">
+  <!-- M41/F08 (D-203): the gallery's failed-image placeholder — the quiet tile
+       that replaces the browser's broken-image glyph when a shot can't load
+       (offline / SW miss). Language-neutral by design (the localized words
+       ride the img's alt: gallery.imageUnavailable); mid tones read on both
+       the light sheet and the dark sheet. The island's file #127. -->
+  <rect x="1.5" y="1.5" width="237" height="177" rx="14" fill="#f2f1ec" stroke="#d9d6cd"/>
+  <g fill="none" stroke="#a6a397" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="66" y="50" width="108" height="80" rx="10"/>
+    <circle cx="94" cy="76" r="9"/>
+    <path d="M76 122l24-26 16 16 20-20 36 36"/>
+  </g>
+</svg>

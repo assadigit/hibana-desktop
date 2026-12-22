@@ -173,8 +173,10 @@ const main = async () => {
   check('the real login round-trip boots the sparks page (the gate never shows)', true)
   const hasHtmx = await page.evaluate(() => !!window.htmx)
   check('the page keeps the web\'s own htmx (the shelf\'s transport — the S24 keep)', hasHtmx)
+  // M41/F20: the «کانبان» back rows are RETIRED on every island page
+  // (the owner's all-rows order) — the probe asserts the ABSENCE now.
   const backLink = await page.$('#sp-back-board')
-  check('the desktop-owned Kanban back link rides the sparks-head row', !!backLink)
+  check('the Kanban back row is retired (M41/F20 — the owner\'s all-rows order)', !backLink)
 
   // ------------------------------------------------ 2. THE SHELF RENDERS ONLINE
   const gridShown = await until(async () => {

@@ -187,13 +187,13 @@ const main = async () => {
   check('the unauth /calendar.html boot paints the island\'s login card', true)
   const docShape = await page.evaluate(() => ({
     gate: !!document.getElementById('login-gate'),
-    backLink: !!document.getElementById('cal-back-board'),
+    backLink: !document.getElementById('cal-back-board'),  // M41/F20: the back row is RETIRED
     controller: !!document.querySelector('script[src^="/js/calendar-page.js"]'),
     holidays: !!document.querySelector('script[src^="/js/jalali-holidays.js"]'),
     noHtmx: !document.querySelector('script[src="/vendor/htmx.min.js"]'),
     grid: !!document.getElementById('cal-grid'),
   }))
-  check('the served document is the island\'s calendar page (Lane A — the shell + the back link + the OWN controller + NO htmx in ONE doc)',
+  check('the served document is the island\'s calendar page (Lane A — the shell + the OWN controller + NO htmx in ONE doc; the back row retired per M41/F20)',
     docShape.gate && docShape.backLink && docShape.controller && docShape.holidays && docShape.noHtmx && docShape.grid, JSON.stringify(docShape))
   await page.fill('#login-gate-login', USER)
   await page.fill('#login-gate-password', PASSWORD)
@@ -351,13 +351,15 @@ const main = async () => {
     const ok = await page.evaluate(() => ({
       dir: document.documentElement.getAttribute('dir'),
       lang: document.documentElement.getAttribute('lang'),
-      back: (document.getElementById('cal-back-board') || { textContent: '' }).textContent.trim(),
+      // M41/F20: the back row is retired — the TODAY button's own
+      // data-i18n surface (calendar.today: EN 'Today' / FA «امروز») is the
+      // client-i18n witness now.
       today: (document.getElementById('cal-today') || { textContent: '' }).textContent.trim(),
     }))
-    return ok.dir === 'rtl' && ok.lang === 'fa' && ok.back && !ok.back.includes('Kanban') ? ok : null
+    return ok.dir === 'rtl' && ok.lang === 'fa' && ok.today && !ok.today.includes('Today') ? ok : null
   }, 15000)
-  check('the FA calendar page: the STAMP flips (dir=rtl + lang=fa) + the client i18n translates the back link (the M5 override law, offline)',
-    !!faShape, faShape ? JSON.stringify({ dir: faShape.dir, back: faShape.back, today: faShape.today }) : 'never settled')
+  check('the FA calendar page: the STAMP flips (dir=rtl + lang=fa) + the client i18n translates the TODAY button (the M5 override law, offline)',
+    !!faShape, faShape ? JSON.stringify({ dir: faShape.dir, today: faShape.today }) : 'never settled')
   await page.screenshot({ path: path.join(OUT, '05-calendar-offline-fa.png') })
 
   // ------------------------------------------------ 9. THE DARK PASS

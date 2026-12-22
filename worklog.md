@@ -3676,3 +3676,18 @@ class (needs a real Windows host) and anything the owner orders (the M25
 ritual shapes it).
 
 Credentials used, not stored.
+
+## Session M40/S2+S2b — the identity caching + page-width round, the desktop consumption half: the wire arms + the four-way law + the re-pin re-target + the v0.1.106-desktop release (2026-12-22)
+
+The owner's Release it order. The full story: the build 4d7cf72 (ONE
+D-170-atomic commit — the re-pin + the Go twins + the serveLogoFile wire
+arm + the four-way serve law + the battery), the security lane's
+audit-drift find (GHSA-wp8c-jm64-5g84 — the advisory DB flipped four
+hours after the web CI passed the SAME bytes), the S1b web hotfix (the
+parse5 ^8.1.1 override, v0.4.1.84), the S2b re-pin re-target (32e7bf3 —
+the pin to 14ebf03b/v0.4.1.84), and the v0.1.106-desktop rung through
+the merge law (CI ×2 at 32e7bf3 · the merge e91fcf9 · the bump 7b3784a +
+the tag · the tag lane ALL SIX · every digest MATCH · /releases/latest ·
+both workers ×2). THE RECORD: RECON §74 + the PROGRESS M40 header/row.
+
+Credentials used, not stored.

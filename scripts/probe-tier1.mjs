@@ -155,7 +155,7 @@ const main = async () => {
   const docShape = await page.evaluate(() => ({
     gate: !!document.getElementById('login-gate'),
     tasksBody: !!document.getElementById('tasks-body'),
-    backLink: !!document.getElementById('tsk-back-board'),
+    backLink: !document.getElementById('tsk-back-board'),  // M41/F20: the back row is RETIRED
     htmxTag: !!document.querySelector('script[src="/vendor/htmx.min.js"]'),
   }))
   check('the served document is the island\'s tasks page (Lane A — the shell + the back link + the htmx tag in ONE doc)',
@@ -220,7 +220,7 @@ const main = async () => {
       badge: !!document.querySelector('#archive-list .badge'),
       chip: !!document.querySelector('#archive-list .pd-tag-chip'),
       restore: !!document.querySelector('#archive-list button[hx-post$="/unarchive?shelf=1"]'),
-      backLink: !!document.getElementById('arc-back-board'),
+      backLink: !document.getElementById('arc-back-board'),  // M41/F20: the back row is RETIRED
       total: !!document.querySelector('#archive-list ~ .arc-total, #archive-list .arc-total') || (document.querySelector('#archive-list') || { parentElement: { querySelector: () => null } }).parentElement.querySelector('.arc-total'),
     }))
     return ok.row && ok.restore && ok.badge ? ok : null
@@ -312,11 +312,16 @@ const main = async () => {
     const ok = await page.evaluate(() => ({
       dir: document.documentElement.getAttribute('dir'),
       lang: document.documentElement.getAttribute('lang'),
-      back: (document.getElementById('tsk-back-board') || { textContent: '' }).textContent.trim(),
+      // M41/F20: the back row is retired — the page's OWN skip-link surface
+      // (a11y.skipToMain: EN 'Skip to content' / FA «پرش به محتوا») is the
+      // client-i18n witness now: it rides EVERY page's chrome, is never
+      // removed by a load (the loading row vanishes once data lands), and
+      // the page carries no FAB.
+      skipText: (document.querySelector('.skip-link[data-i18n="a11y.skipToMain"]') || { textContent: '' }).textContent.trim(),
     }))
-    return ok.dir === 'rtl' && ok.lang === 'fa' && ok.back && !ok.back.includes('Kanban') ? ok : null
+    return ok.dir === 'rtl' && ok.lang === 'fa' && ok.skipText && !ok.skipText.includes('Skip') ? ok : null
   }, 15000)
-  check('the FA tasks page: the STAMP flips (dir=rtl + lang=fa) + the client i18n translates the back link (the M5 override law, offline)', !!faShape, faShape ? JSON.stringify(faShape) : 'never settled')
+  check('the FA tasks page: the STAMP flips (dir=rtl + lang=fa) + the client i18n translates the page\'s own skip-link surface (the M5 override law, offline)', !!faShape, faShape ? JSON.stringify(faShape) : 'never settled')
   await page.screenshot({ path: path.join(OUT, '06-tasks-offline-fa.png') })
   await page.goto(BASE + '/archive', { waitUntil: 'load' })
   const faShelf = await until(async () => {

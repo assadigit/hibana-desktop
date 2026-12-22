@@ -392,7 +392,7 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
     const o = opts || {}
     // escape the message + labels — they're inserted as text, never HTML
     const title = o.title ? esc(o.title) : ''
-    const confirmLabel = o.confirmLabel ? esc(o.confirmLabel) : (o.danger ? _t('common.delete', 'Delete') : _t('common.ok', 'OK'))
+    const confirmLabel = o.confirmLabel ? esc(o.confirmLabel) : (o.danger ? _t('confirm.delete', 'Delete') : _t('common.ok', 'OK'))
     const cancelLabel = o.cancelLabel ? esc(o.cancelLabel) : _t('common.cancel', 'Cancel')
     // supersede any open confirm (a second confirm resolves the first as false)
     if (_confirmOverlay) {
@@ -4099,7 +4099,10 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
     if (noteEditorDlg) return noteEditorDlg
     const dlg = document.createElement('dialog')
     dlg.id = 'note-editor'
-    dlg.className = 'dialog'
+    // M41/F22 (D-200): the standard editor proportions — the dialog-wide family
+    // the quicknote-create sibling rides (46rem editor register, not the compact
+    // 26rem confirm register).
+    dlg.className = 'dialog dialog-wide'
     dlg.innerHTML =
       '<form class="modal" id="ne-form" novalidate>' +
         '<h3>' + _t('notes.editInModal', 'Edit in modal') + '</h3>' +

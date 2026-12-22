@@ -8,7 +8,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-400.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-500.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-600.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/board-bundle.css?v=6">
+  <link rel="stylesheet" href="/css/board-bundle.css?v=7">
   <link rel="stylesheet" href="/vendor/manrope/font-face.css">
   <link rel="stylesheet" href="/css/desktop-login.css?v=3">
   <link rel="stylesheet" href="/css/magic-wand.css?v=7">
@@ -20,15 +20,15 @@
 <script src="/js/desktop-nav.js"></script>
   <script src="/vendor/htmx.min.js" defer></script>
   <script src="/js/queue.js?v=3" defer></script>
-  <script src="/js/app.js?v=225" defer></script>
+  <script src="/js/app.js?v=226" defer></script>
   <script src="/js/touch-drag.js?v=2" defer></script>
-  <script src="/js/nav.js?v=45" defer></script>
+  <script src="/js/nav.js?v=46" defer></script>
   <script src="/js/command-palette.js?v=20" defer></script>
   <script src="/js/zen-mode.js?v=1" defer></script>
   <script src="/js/micro-interactions.js?v=1" defer></script>
   <script src="/js/go-to.js?v=4" defer></script>
-  <script src="/js/i18n-en.js?v=121" defer></script>
-  <script src="/js/i18n.js?v=174" defer></script>
+  <script src="/js/i18n-en.js?v=122" defer></script>
+  <script src="/js/i18n.js?v=175" defer></script>
   <!-- S41: the folder dialog's emoji icon picker (shared /js/emoji-picker.js —
        emoji-data.js lazy-loads on first open; docks as a bottom sheet under 640px). -->
   <script src="/js/emoji-picker.js?v=4" defer></script>
@@ -118,9 +118,6 @@
          capture (flex-1, the primary action) + the compact view select side by side,
          the «نمایش:» label goes screen-reader-only to reclaim the width. -->
     <div class="row spread sparks-head">
-      <!-- S24: the desktop-owned back affordance — the page's own rail is
-           stripped (the web chrome); the board is the app's home surface. -->
-      <a class="btn ghost small" id="sp-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>
       <h1 data-i18n="sparks.heading">Ideas</h1>
       <!-- Phase 6 item 3: the ideas get the projects page's «نمایش:» dropdown (same
            component, remembered preference). KANBAN here files ideas into folders:
@@ -245,7 +242,7 @@
     </button>
   </div>
 
-  <script src="/js/sparks-page.js?v=13" defer></script>
+  <script src="/js/sparks-page.js?v=14" defer></script>
   <script src="/js/image-crop.js?v=3" defer></script>
 </body>
 </html>

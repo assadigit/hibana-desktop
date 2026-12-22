@@ -241,8 +241,10 @@ const main = async () => {
   check('the offline card list serves the fixture (the excerpt + the word count)', !!fixCard && fixCard.excerpt === 'Localnode fixture vault note body.' && fixCard.word_count === 5, JSON.stringify(fixCard && fixCard.excerpt))
   const htmlLang = await page.evaluate(() => document.documentElement.getAttribute('lang'))
   check('the offline document carries the serve-time language stamp (en)', htmlLang === 'en', 'lang=' + htmlLang)
+  // M41/F20: the «کانبان» back rows are RETIRED on every island page
+  // (the owner's all-rows order) — the probe asserts the ABSENCE now.
   const backLink = await page.locator('#nt-back-board').count()
-  check('the desktop-owned Kanban back link renders (the stripped rail\'s replacement)', backLink === 1)
+  check('the Kanban back row is retired (M41/F20 — the owner\'s all-rows order)', backLink === 0)
   await page.screenshot({ path: path.join(OUT, '02-vault-offline-retry.png') })
 
   // ------------------------------------------------ 4. THE QUICK-NOTES ARMS OFFLINE

@@ -421,14 +421,15 @@ func TestSadhanaLaneCarriesTheRuntime(t *testing.T) {
                         // (sadhana-page.js v16 — the S287/M3 warts-round
                         // re-pin; the v15→v16 bump is the web's cache-bust
                         // carrier for the undoTimer fix).
-                        `<script src="/js/sadhana-page.js?v=16" defer></script>`,
+                        `<script src="/js/sadhana-page.js?v=17" defer></script>`,
                         `<script src="/js/sadhana-data.js?v=1" defer></script>`,
                         // The desktop chain + the gate markup both live in sadhana.html.
                         `<script src="/js/desktop-shim.js"></script>`,
                         `<script src="/js/desktop-login.js"></script>`,
                         `class="login-gate auth-page auth-split-page"`,
-                        // The S19 desktop-owned back affordance.
-                        `id="sd-back-board"`,
+                        // M41/F20: the «کانبان» back rows are RETIRED on every
+                        // island page (the owner's all-rows order) — the
+                        // id="sd-back-board" assertion went with them.
                         // The fresh-session stamp.
                         `data-desktop-authed="false"`,
                         // The runtime tags the raw lane never carried.

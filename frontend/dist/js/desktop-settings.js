@@ -27,7 +27,7 @@
   // The sealed pin's package version (the sync script interpolates it at emit
   // time — the AppInfo binding carries version + webRef, and the island's own
   // package version rides the web-ref.json the script already knows).
-  var PIN_PACKAGE_VERSION = '0.4.1.84'
+  var PIN_PACKAGE_VERSION = '0.4.1.85'
 
   // The desktop-owned strings. The title rides the pin's own nav.settings key
   // and Sign out rides nav.signout (both in the markup via data-i18n); every
@@ -1283,7 +1283,9 @@
     function openSheet() {
       var steps = [localize, paintUpdateStatus, paintLangSeg, paintLangPendingState, paintThemeSeg, paintFocusSeg, paintHotkeys, resolveLive]
       for (var i = 0; i < steps.length; i++) {
-        try { steps[i]() } catch (e) { /* a stumbling paint never blocks the sheet */ }
+        // M41/F12: the failure is LOGGED (never fatal — the sheet still opens;
+        // a silent catch hid the real-WebView2 clue the dig needs).
+        try { steps[i]() } catch (e) { try { console.warn('[hibana-settings] paint step failed (sheet still opens):', e && e.message) } catch (e2) {} }
       }
       dlg.showModal()
     }
