@@ -7242,3 +7242,171 @@ Windows host, stays recorded; the CI arms keep pinning the pair) ·
 anything the owner orders (the M25 ritual shapes it).
 
 credentials used, not stored
+
+## §74. The M40 round facts (THE IDENTITY CACHING + PAGE-WIDTH ROUND — the desktop consumption half + the S1b audit-drift hotfix: the v0.1.106-desktop rung through the merge law, the desktop broken-logo root cause FIXED, the tag lane ALL SIX, every digest MATCH; THE ROUND CLOSED)
+
+**THE SESSION'S OWN SHAPE** (the spec §B1-B5 + the audit; the owner's
+build-S1 order opened the web half [closed by the S1 session at
+v0.4.1.83] and the owner's **Release it** order opened THIS session: the
+desktop consumption half + the release). The web-first law held: the web
+head existed before any desktop byte.
+
+**THE OPEN RITUAL**: both repos' AGENTS.md + RECON §73 + PROGRESS M39 +
+the S2 next prompt + the audit + the spec read at the open · the live
+state VERIFIED (the web v0.4.1.83 claims re-proven: CI runs 50890533281
+[CI ×2] + 50890533174 [release] + 50892748108 + 50894980173 [CD ×2] all
+success at 1290937b, the release v0.4.1.83 published 2026-12-21T20:21:44Z,
+both workers {ok, schema 78} ×2 + every carrier byte 200 live) · the §70
+live proofs: the classic token 401 AGAIN (the SEVENTH dead classic — the
+fine-grained PAT alive through the login-username form, the dry-run push
+the only write-scope proof) · Go 1.27.5 reinstalled from the go.dev tarball
+(the sandbox recycled it) · the gofmt baseline captured (the 34 legacy
+files).
+
+**THE BUILD (4d7cf72)** — ONE atomic commit per D-170, B1-B4:
+- **B1 the re-pin** 6741cc05/v0.4.1.82 -> 1290937b/v0.4.1.83: the
+  strip/kept/banned anchors re-recorded in the same edit (hib-init
+  v13->v14 [the 14 island strip lines] · misc v24->v25 [the 11 strip
+  lines + the 2 banned arrays] · settings-page v21->v22 [the kept mark +
+  the order assert] · the project main anchor -> the shell-flush pd-shell
+  bytes) + desktop-nav.js's own avatar site (the Date.now() cache-buster
+  RETIRED — the version-stamped grammar) + the desktop.yml DT-1 twins.
+  The island gate --check OK 126 files (the count UNMOVED). The island
+  byte-delta: settings-page.js v22 + the regenerated board-bundle +
+  project.html (the flush main) + settings.html (the kept v22 tag) +
+  desktop-settings.js (the pin interpolation).
+- **B2 the Go render twins**: internal/localapi/identity_cache.go — the
+  A0 grammar's ONE Go home (identityVersion [the basename + the
+  [A-Za-z0-9._-]+ guard] + identityFileURL + identityVersionMatch — the
+  lib/http.ts twins, pure string ops, NO crypto import) +
+  detail_fragment.go:333 the logo <img> version-stamped (the
+  detail-helpers.ts:707 twin) + sparks_render.go:768 the banner <img>
+  (the projects/helpers.ts:718 twin, D-192).
+- **B3 the wire arms + the four-way serve law**: serveLogoFile — THE
+  PROVEN ROOT CAUSE'S FIX (the audit §2.2: a logo set on the web was a
+  PERMANENT 404 on every desktop — the route had NO wire-fill while the
+  avatar + the screenshots already had theirs). The avatar's exact
+  pattern + the A0 law on every serve: match -> private,
+  max-age=31536000, immutable · mismatch+online -> wire refetch (the
+  wire URL carries NO ?v) + cache overwrite + the new generation under
+  its own immutable header · mismatch+offline -> the cached bytes under
+  the 1h law WITHOUT the immutable claim (never stale-pinned — the old
+  logo beats the broken glyph) · miss+offline -> the honest 404.
+  serveAvatarFile: the same law (the wire arm already stood).
+  serveBannerFile: the wire arm + the same law (D-192). serveMediaBytes
+  split into the CC core + the 1h/immutable wrappers — every other
+  media route keeps the 1h law; the P1-a-2/S69 never-public law kept.
+- **B4 the battery**: identity_cache_test.go (the four-way contract per
+  route + the miss-online wire fill's one-touch proof + the grammar
+  table + the charset-guard arms + the no-?v-wire-URL assert). The
+  difftest seams verified UNMOVED (no difftest pinned the logo/banner
+  img bytes — the fixtures carry none; the queued/seat arms green
+  untouched). probe-projectdetail needs NO re-point (its assertions are
+  structural; the CI probe lane owns the ×2 at the pushed head).
+
+**THE STANDING TEETH on the build diff**: gofmt = the 34 legacy files
+EXACTLY (the baseline list unchanged) · vet linux + GOOS=windows EXIT=0 ·
+go test -race ./... EXIT=0 ×2 CONSECUTIVE (16 packages, zero FAIL, the
+--- SKIP: grep empty both passes) · the island gate --check · node
+--check on the touched sync-island.mjs · the S29 secrets scan zero hits
+(both scopes) · the D-165 yaml parse.
+
+**THE AUDIT-DRIFT FIND — THE ROUND'S OWN SURPRISE** (the release
+ladder's first red, read BEFORE any re-run per the whiteboard class's
+law): the desktop security lane at 4d7cf72 (run 50937892174) FAILED on
+the npm audit step — the SAME audit (--omit=dev --audit-level=high) that
+answered GREEN on the web repo's own CI at 1290937b (runs 50890533281 ×2,
+2026-12-21T20:21Z) answered RED four hours later at the SAME package.json
+bytes. The finding: GHSA-wp8c-jm64-5g84 (parse5 7.0.0-8.1.0, denial of
+service through incorrect low-surrogate pairing, HIGH) through the
+fabric@7.4.0 [the latest — nothing to bump] -> jsdom ^26 -> 26.1.0 ->
+parse5 ^7.2.1 -> 7.3.0 chain; the advisory published 2026-11-19 and the
+DB verdict flipped overnight — the world moved, the tree did not. The
+local reproduction: deterministic (3 high on a fresh lock).
+
+**THE S1b WEB HOTFIX** (hibana-source, the house's own round shape):
+package.json's EXISTING overrides block (tar / cross-spawn / ws — the
+advisory-chase precedents) gains its fourth entry: parse5 ^8.1.1 (the
+fixed line — jsdom@31's own pin). THE RISK ASSESSED AND RECORDED: the
+vulnerable path executes NOWHERE in the shipped artifacts (vitest runs
+environment node — zero jsdom; the worker never loads jsdom; the browser
+canvas pages ride the VENDORED public/vendor/fabric.min.js bundle, whose
+bytes this does not touch — the override moves ONE lock resolution,
+zero src/ + zero public/ bytes). THE LADDER: bun install (the lock ->
+parse5@8.1.1) + the audit re-run at the patched tree — found 0
+vulnerabilities EXIT=0 + bun run verify GREEN ×2 CONSECUTIVE (tsc ·
+eslint · vitest 148 files / 1564 tests · the prod build · portability ·
+fn-shape · import-boundaries) + the version 0.4.1.83 -> 0.4.1.84 + the
+web records (the worklog M40/S1b entry + the Changelogs row 297). The
+push (after the §70 dry-run proof): **CI ×2 CONSECUTIVE** (run 50943485248
+attempt 1 + the FULL re-run attempt 2, both success) + the release lane
+(50943485161 success) + **THE RELEASE v0.4.1.84** (published
+2026-12-22T01:19:38Z) + **the CD lane ×2** (50945363713 + 50948636537
+both success — the workers deployed twice at the hotfix generation).
+
+**THE S2b RE-PIN RE-TARGET** (32e7bf3, ATOMIC per D-170): the pin moved
+1290937b/v0.4.1.83 -> 14ebf03b/v0.4.1.84 (the hotfix head — the desktop
+security lane audits the web package.json AT WEB_REF, so the pin MUST
+reference the override's ref). The web delta vs 1290937b verified
+package.json + bun.lock + docs ONLY (the public/+src/ delta EMPTY) —
+the island byte-delta is the pin's interpolations alone (web-ref.json +
+desktop-settings.js's PIN_PACKAGE_VERSION + island.checksums.json); the
+gate --check OK 126 files. THE TEETH re-run on the island-only diff:
+the full set, race ×2 green again.
+
+**THE RELEASE v0.1.106-desktop through the merge law, end to end**: the
+pre-merge checks (no drift at either branch · the merge-tree dry-run
+EXIT=0 zero conflicts [tree 32f9d9f] · the shipping set pinned: 4
+commits [c1796a2 the ritual + 461083b the S1 handoff + 4d7cf72 the build
++ 32e7bf3 the re-target]) -> **CI ×2 CONSECUTIVE at the pushed full-port
+head 32e7bf3** (run 50943642875: attempt 1 ALL GREEN [probe · build ·
+security — green through the override — · localnode · sync-scenarios]
++ the FULL re-run attempt 2 ALL GREEN, ZERO flakes) -> **the --no-ff
+merge e91fcf9** to main carrying BOTH versions (desktop 0.1.106 + island
+@ 14ebf03b / web v0.4.1.84; the assadigit identity; 23 files / 1,440
+insertions) -> the push (965ec9c..e91fcf9 after the dry-run proof) ->
+**THE AUTORELEASE** (run 50947239906 success: the guards passed -> the
+lockstep bump **7b3784a** [chore(release): bump to 0.1.106] + the
+annotated tag **v0.1.106-desktop** + the loop-closing second run
+50947270606 success — one bump per update, exactly as designed) ->
+**THE TAG LANE (run 50947271457) ALL SIX GREEN** (build · probe ·
+security · localnode · sync-scenarios · release) + the two main-push
+runs green (50947239947 at the merge + 50947270294 at the bump) ->
+**EVERY DIGEST RE-CHECKED MATCH** (the installer 2b1af7a41c22d1ede79025dabc
+8576fe11630e2dd422bebd876fa577e82fd1ec · the portable zip d57ccb86d8d44c47
+b96376150923059ba42b915710012f7f41b685c83c7a2857 · the zip's inner
+hibana.exe f126df113f72a47056151cff882a8b256ee57861e00567ba321415da584179a6
+— all against checksums.txt) -> **/releases/latest = v0.1.106-desktop**
+(published 2026-12-22T01:50:54Z, the release title carrying BOTH
+versions: Hibana 0.1.106 (island @ 14ebf03b); 3 assets: checksums.txt +
+hibana-amd64-installer.exe 12,229,804 B + hibana-portable-0.1.106.zip
+10,630,260 B) -> **BOTH WORKERS re-probed ×2** ({ok:true, db:up,
+schema_version:78} — prod hibana.ir + dev hibana.aliassadi.workers.dev,
+the v0.4.1.84 generation; every carrier byte 200 on prod: hib-init?v=14 ·
+settings-page?v=22 · misc?v=25 · sw hibana-v481).
+
+**THE HONEST NOT-VERIFIED** (the standing classes + the round's own):
+- The real Windows desktop UI (D-183 — the tag lane's Windows build +
+  smoke arms are the honest check; the owner's machine takes v0.1.106
+  through the auto-updater within ~2 h; the broken logo the owner
+  reported self-heals on the first online load of a project page — the
+  wire arm fills the cache on the first miss).
+- THE LOGO LIVE PROBE through the web session: still blocked (the test
+  account 401s on both workers — the credential-rotation class; the
+  owner's one open input: the current password or the eyeball answer).
+  The DESKTOP root cause is fixed regardless — it needed no login.
+- The 27-inch acceptance: the e2e geometry pins prove the ≥1024 flush
+  on the bots (the S1 record); the owner's monitor is the final witness
+  after the update.
+
+**THE M40 ROUND IS CLOSED** — both halves live: the identity caching law
+(the three byte routes' two-way Cache-Control + every img site
+version-stamped, web + desktop byte-twins) + the project-page flush (the
+27-inch order) + THE desktop wire arms (the owner's broken logo fixed at
+the root) + the S1b supply-chain hotfix, all shipped to users on both
+artifacts: the web v0.4.1.84 + the desktop v0.1.106-desktop (island @
+14ebf03b). The next round is the owner's own call: the real-WebView2
+class (needs a real Windows host, stays recorded) · anything the owner
+orders (the M25 ritual shapes it).
+
+credentials used, not stored
