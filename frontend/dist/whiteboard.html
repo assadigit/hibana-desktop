@@ -8,7 +8,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-400.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-500.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-600.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/board-bundle.css?v=6">
+  <link rel="stylesheet" href="/css/board-bundle.css?v=7">
   <link rel="stylesheet" href="/vendor/manrope/font-face.css">
   <link rel="stylesheet" href="/css/desktop-login.css?v=3">
   <link rel="stylesheet" href="/vendor/bebas-note/font-face.css">
@@ -21,14 +21,14 @@
   <script src="/vendor/fabric.min.js?v=2" defer></script>
   <script src="/vendor/htmx.min.js" defer></script>
   <script src="/js/queue.js?v=3" defer></script>
-  <script src="/js/app.js?v=225" defer></script>
+  <script src="/js/app.js?v=226" defer></script>
   <script src="/js/touch-drag.js?v=2" defer></script>
   <script src="/js/command-palette.js?v=20" defer></script>
   <script src="/js/zen-mode.js?v=1" defer></script>
   <script src="/js/micro-interactions.js?v=1" defer></script>
   <script src="/js/go-to.js?v=4" defer></script>
-  <script src="/js/i18n-en.js?v=121" defer></script>
-  <script src="/js/i18n.js?v=174" defer></script>
+  <script src="/js/i18n-en.js?v=122" defer></script>
+  <script src="/js/i18n.js?v=175" defer></script>
   <script src="/js/history.js?v=1" defer></script>
   <script src="/js/sticky.js?v=1" defer></script>
   <script src="/js/whiteboard.js?v=25" defer></script>
@@ -119,9 +119,6 @@
        byte-identical while providing the one <main> (axe landmark-one-main). -->
   <main class="landmark-ghost" id="main">
   <!-- A notebook sheet, not a boundless board: pale grid, black/blue pens, eraser, text. -->
-    <!-- M17b: the desktop-owned back affordance — the S19 sd-back-board
-         precedent, the canvas page's own twin. -->
-    <a class="btn ghost small" id="wb-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>
   <div class="canvas-toolbar" id="nb-toolbar">
     <button data-tool="move" class="active" title="Move / select" data-i18n-title="wb.move" aria-label="Move / select" data-i18n-aria-label="wb.move"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3l3 3M12 21l-3-3m3 3l3-3M3 12l3-3m-3 3l3 3M21 12l-3-3m3 3l-3 3"/></svg></button>
     <button data-tool="black" title="Black pen" data-i18n-title="wb.black" aria-label="Black pen" data-i18n-aria-label="wb.black"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20l7-7 2.5 2.5-7 7-2.5-.5-.5-2.5zM14 14l-9 9-2.5-.5-.5-2.5 9-9 3 3z"/></svg></button>

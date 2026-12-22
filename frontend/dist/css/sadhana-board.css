@@ -220,7 +220,7 @@ body.sadhana-body{overflow:hidden;display:flex;flex-direction:column}
 body.rtl .mat-grid{direction:rtl}
 .sadhana-wrap .q-hero-txt{flex:1;min-width:0}
 .sadhana-wrap .q-title-row{display:flex;align-items:center;gap:5px;min-width:0}
-.sadhana-wrap .q-title{font-size:12.5px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sadhana-wrap .q-title{font-size:15.5px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 /* Rename pen (2026-09-02): hidden until the header is hovered, then a soft pencil
    appears next to the quadrant name — click to rename + change the symbol. */
 .sadhana-wrap .q-pen{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;border:1px solid transparent;background:transparent;cursor:pointer;color:var(--text-dim);opacity:0;transition:opacity .15s,background .15s,color .15s,border-color .15s;flex-shrink:0;padding:0;position:relative}
@@ -849,7 +849,7 @@ body.rtl .fuz-opt{text-align:right}
   /* ── Quadrant header ──────────────────────────── */
   .sadhana-wrap .q-big{font-size:19px}
   .sadhana-wrap .q-hero{padding:10px 14px}
-  .sadhana-wrap .q-title{font-size:12px}
+  .sadhana-wrap .q-title{font-size:15px}
   .sadhana-wrap .q-sub{font-size:9.5px}
 
   /* ── Task cards — bigger touch targets ────────── */
@@ -923,7 +923,7 @@ body.rtl .fuz-opt{text-align:right}
 
 /* Tablets 741-1024px */
 @media(min-width:741px) and (max-width:1024px){
-  .sadhana-wrap .q-title{font-size:11.5px}
+  .sadhana-wrap .q-title{font-size:14px}
   .sadhana-wrap .task-txt{font-size:12px}
 }
 

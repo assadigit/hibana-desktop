@@ -333,6 +333,15 @@
         // required on soft navigation — nav.js calls these before Alpine.initTree().
         // invites: same factory as the alpine:init registration above (soft-nav path).
         window.Alpine?.data('invites', invitesComponent)
+        // M41 F07 (D-197): the system-default timezone option carries the device's
+        // own IANA zone as its VALUE at pick time — the stored setting stays a real
+        // zone key (the server + the Go twins never see a pseudo-value; a stored
+        // zone equal to the system zone re-shows "System default" — first match).
+        try {
+          const sysOpt = document.querySelector('#tz-system')
+          if (sysOpt) sysOpt.value = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+        } catch { /* resolution failure keeps the UTC default */ }
+
         window.Alpine?.data('prefs', () => ({
           language_pref: 'en', timezone: 'UTC', calendar_pref: 'gregorian',
           async load() {
@@ -932,6 +941,12 @@
           if (!list) return
           const tC = (k, fb) => (window.hibanaI18n ? window.hibanaI18n.t(k, fb) : fb)
           const escH = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+          // M41/F02 (D-195 — the compact grammar): the row's action buttons lead
+          // with the app's own icon shapes (the board's I_EDIT/I_TRASH paths +
+          // the archive box in the same stroke grammar) — icon-leading labels.
+          const I_ROW_EDIT = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'
+          const I_ROW_ARCHIVE = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v4H2z"/><path d="M4 8v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg>'
+          const I_ROW_TRASH = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'
           // The 16 curated tiles from the --cat-sw-* tokens (the token law's home).
           const swatches = () => {
             const cs = getComputedStyle(document.documentElement)
@@ -967,9 +982,9 @@
                 '<span class="cat-chip" style="background:' + escH(cRow.color_fill) + ';color:' + escH(cRow.color_text) + '" dir="auto">' + escH(cRow.name) + '</span>' +
                 '<span class="muted small pd-cat-usage">' + escH(tC('cat.usedBy', '{n} project(s)').replace('{n}', String(cRow.projects ?? 0))) + '</span>' +
                 '<span class="pd-cat-row-actions">' +
-                  '<button type="button" class="ghost small" data-cat-rename="' + escH(cRow.id) + '">' + escH(tC('common.edit', 'Edit')) + '</button>' +
-                  '<button type="button" class="ghost small danger" data-cat-archive="' + escH(cRow.id) + '">' + escH(tC('cat.archive', 'Archive')) + '</button>' +
-                  '<button type="button" class="ghost small danger" data-cat-delete="' + escH(cRow.id) + '" title="' + escH(tC('cat.deleteHint', 'Deletes for good — tasks lose their chip')) + '">' + escH(tC('common.delete', 'Delete')) + '</button>' +
+                  '<button type="button" class="ghost small" data-cat-rename="' + escH(cRow.id) + '">' + I_ROW_EDIT + ' ' + escH(tC('common.edit', 'Edit')) + '</button>' +
+                  '<button type="button" class="ghost small danger" data-cat-archive="' + escH(cRow.id) + '">' + I_ROW_ARCHIVE + ' ' + escH(tC('cat.archive', 'Archive')) + '</button>' +
+                  '<button type="button" class="ghost small danger" data-cat-delete="' + escH(cRow.id) + '" title="' + escH(tC('cat.deleteHint', 'Deletes for good — tasks lose their chip')) + '">' + I_ROW_TRASH + ' ' + escH(tC('common.delete', 'Delete')) + '</button>' +
                 '</span>' +
               '</div>').join('')
           }
@@ -1040,7 +1055,7 @@
             }
             const archiveBtn = ev.target.closest('[data-cat-archive]')
             if (archiveBtn) {
-              if (!await window.hibana.confirm(tC('db.archiveCatConfirm', 'Archive this category? Its tasks keep it — it just leaves the pickers and toggles.'), { title: 'Archive category', confirmLabel: 'Archive' })) return
+              if (!await window.hibana.confirm(tC('db.archiveCatConfirm', 'Archive this category? Its tasks keep it — it just leaves the pickers and toggles.'), { title: tC('confirm.archiveCategory', 'Archive category'), confirmLabel: tC('confirm.archive', 'Archive') })) return
               try {
                 const r = await fetch('/api/categories/' + archiveBtn.dataset.catArchive + '/archive', { method: 'POST' })
                 if (!r.ok) throw new Error('archive failed')
@@ -1054,7 +1069,7 @@
             // every task; delete takes the row away AND the chips with it.
             const deleteBtn = ev.target.closest('[data-cat-delete]')
             if (deleteBtn) {
-              if (!await window.hibana.confirm(tC('cat.deleteConfirm', 'Delete this category for good? Its tasks stay but lose their category chip — archive instead to keep it.'), { title: 'Delete category', danger: true, confirmLabel: 'Delete' })) return
+              if (!await window.hibana.confirm(tC('cat.deleteConfirm', 'Delete this category for good? Its tasks stay but lose their category chip — archive instead to keep it.'), { title: tC('confirm.delCategory', 'Delete category'), danger: true, confirmLabel: tC('confirm.delete', 'Delete') })) return
               try {
                 const r = await fetch('/api/categories/' + deleteBtn.dataset.catDelete, { method: 'DELETE' })
                 if (!r.ok) throw new Error('delete failed')

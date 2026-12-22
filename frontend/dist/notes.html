@@ -165,7 +165,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-500.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-600.woff2" crossorigin>
   <!-- S53: the Notes Vault — Obsidian-style 3-pane (tree | cards | editor) -->
-  <link rel="stylesheet" href="/css/board-bundle.css?v=6">
+  <link rel="stylesheet" href="/css/board-bundle.css?v=7">
   <link rel="stylesheet" href="/vendor/manrope/font-face.css">
   <link rel="stylesheet" href="/css/desktop-login.css?v=3">
   <link rel="stylesheet" href="/css/notes.css?v=22">
@@ -177,16 +177,16 @@
 <script src="/js/desktop-login.js"></script>
 <script src="/js/desktop-nav.js"></script>
   <script src="/js/queue.js?v=3" defer></script>
-  <script src="/js/app.js?v=225" defer></script>
+  <script src="/js/app.js?v=226" defer></script>
   <script src="/js/magic-wand.js?v=17" defer></script>
   <script src="/js/touch-drag.js?v=2" defer></script>
-  <script src="/js/nav.js?v=45" defer></script>
+  <script src="/js/nav.js?v=46" defer></script>
   <script src="/js/command-palette.js?v=20" defer></script>
   <script src="/js/zen-mode.js?v=1" defer></script>
   <script src="/js/micro-interactions.js?v=1" defer></script>
   <script src="/js/go-to.js?v=4" defer></script>
-  <script src="/js/i18n-en.js?v=121" defer></script>
-  <script src="/js/i18n.js?v=174" defer></script>
+  <script src="/js/i18n-en.js?v=122" defer></script>
+  <script src="/js/i18n.js?v=175" defer></script>
 </head>
 <body>
   <!-- The desktop login gate (guide §5.5 — the M2 pick LANDED; v0.1.2: the WEB LOGIN
@@ -290,9 +290,6 @@
       <section class="vault-list" aria-label="Notes list">
         <div class="vault-list-head">
           <div class="vault-list-title-row">
-      <!-- S22: the desktop-owned back affordance — the page's own rail is
-           stripped (the web chrome); the board is the app's home surface. -->
-      <a class="btn ghost small" id="nt-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>
             <button type="button" class="vault-burger" data-vault-burger aria-label="Browse folders" data-i18n-title="notes.browseFolders" title="Browse folders">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
             </button>

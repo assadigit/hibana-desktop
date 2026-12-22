@@ -741,7 +741,7 @@
     // a neutral circle (pill at 2+ digits) with an accessible name; zero hides it
     // (a 0 adds no information — the row already says "empty" by being bare).
     const badge = count > 0
-      ? '<span class="rail-group-count" aria-label="' + escHtml(railCountLabel(opts.countKind, count)) + '">' + railFaDig(count) + '</span>'
+      ? '<span class="rail-group-count" aria-label="' + escHtml(railCountLabel(opts.countKind, count)) + '"><span class="rgc-n">' + railFaDig(count) + '</span></span>'
       : ''
     // S188 (CHANGE 2): every group carries its STABLE fold key so the tree's
     // open/closed state survives reloads (railFoldsApply/Persist below).
@@ -924,7 +924,7 @@
       // already on screen, the number would only repeat them).
       const sectionCount = SUB_GROUPS.filter((g) => mine.some((t) => t.status === g.key)).length
       const branchBadge = sectionCount > 0
-        ? '<span class="rail-group-count" aria-label="' + escHtml(railCountLabel('sections', sectionCount)) + '">' + railFaDig(sectionCount) + '</span>'
+        ? '<span class="rail-group-count" aria-label="' + escHtml(railCountLabel('sections', sectionCount)) + '"><span class="rgc-n">' + railFaDig(sectionCount) + '</span></span>'
         : ''
       const head =
         '<button type="button" class="rail-group-head rail-project-head" data-rail-group aria-expanded="false">' +
@@ -945,7 +945,7 @@
         // positioned by layout.css, so the label edge never moves); (CHANGE 4):
         // the section's own badge counts its ITEMS.
         const elbow = '<span class="rail-elbow" aria-hidden="true"></span>'
-        const subBadge = '<span class="rail-group-count" aria-label="' + escHtml(railCountLabel('items', items.length)) + '">' + railFaDig(items.length) + '</span>'
+        const subBadge = '<span class="rail-group-count" aria-label="' + escHtml(railCountLabel('items', items.length)) + '"><span class="rgc-n">' + railFaDig(items.length) + '</span></span>'
         return '<div class="rail-group rail-sub-group is-collapsed" data-fold-key="pj:' + escHtml(p.id) + '/sg:' + escHtml(g.key) + '">' +
           '<button type="button" class="rail-group-head" data-rail-group aria-expanded="false">' +
           elbow +
@@ -1112,7 +1112,14 @@
     }
     // The DISPLAYED month. Gregorian anchor {y,m} → the month of that system
     // containing the anchor's 15th (mid-month keeps conversion off month edges).
-    const mid = new Date(railCalMonth.y, railCalMonth.m, 15)
+    // M41/F16: when the anchor month IS the current one, the fa display anchors on
+    // TODAY's own Jalali month — the old fixed 15th-of-month anchor showed the
+    // PREVIOUS Jalali month for the last ~week+ of each Gregorian month (Dec 22
+    // = Dey 1 anchored on Dec 15 = Azar 24 → the rail displayed Azar), leaving
+    // today outside its own mini calendar. Navigated months keep the 15th.
+    const now0 = new Date()
+    const anchorDay = (railCalMonth.y === now0.getFullYear() && railCalMonth.m === now0.getMonth()) ? now0.getDate() : 15
+    const mid = new Date(railCalMonth.y, railCalMonth.m, anchorDay)
     let title, gridStart, days, dayNum
     if (fa) {
       const j = jcToJ(mid.getFullYear(), mid.getMonth() + 1, mid.getDate())
@@ -1128,14 +1135,26 @@
       dayNum = (i) => String(i)
     }
     const due = railCalDueMap(d)
-    const todayISO = new Date().toISOString().slice(0, 10)
+    // M41/F16: the today key derives from the LOCAL calendar components (the
+    // UTC slice marks the wrong day outside 00:00–24:00 UTC — Iran's +3:30
+    // evenings missed the highlight entirely; the same local-day grammar the
+    // app's todayIn family uses server-side).
+    const nowLocal = new Date()
+    const todayISO = nowLocal.getFullYear() + '-' + String(nowLocal.getMonth() + 1).padStart(2, '0') + '-' + String(nowLocal.getDate()).padStart(2, '0')
     // Weekday offset: fa weeks start Saturday ((getDay()+1)%7), en Sunday.
     const firstDow = fa ? (gridStart.getDay() + 1) % 7 : gridStart.getDay()
     const dows = (fa ? DOW_FA : DOW_EN).map((w) => '<span class="rail-cal-dow" aria-hidden="true">' + w + '</span>').join('')
     const cells = []
     for (let i = 0; i < firstDow; i++) cells.push('<span class="rail-cal-day" aria-hidden="true"></span>')
     for (let i = 1; i <= days; i++) {
-      const iso = isoOf(gridStart.getFullYear(), gridStart.getMonth(), i)
+      // M41/F16: the cell's iso derives from the month's own day-walk (gridStart
+      // + i−1) — the old keying (isoOf(gridStart.y, gridStart.m, i)) mapped the
+      // FA calendar's JALALI days onto the first `days` of gridStart's GREGORIAN
+      // month (Azar 1 = Nov 22 keyed the month as Nov 1..30) — today could never
+      // mark in fa outside a coincident month boundary, and the due dots keyed
+      // off-date. The walk fixes BOTH languages by construction.
+      const dayDate = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i - 1)
+      const iso = isoOf(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate())
       const list = due.get(iso) || []
       const dots = list.slice(0, 3).map((x) => '<i data-kind="' + escHtml(x.kind) + '" aria-hidden="true"></i>').join('')
       const dotsEl = list.length ? '<span class="rail-cal-dots" aria-hidden="true">' + dots + '</span>' : ''

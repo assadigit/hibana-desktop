@@ -95,6 +95,7 @@ const T={
       recurLbl:'Recurring',
       addUpdate:'Add update',updatePlaceholder:'Log a note or update…',noUpdates:'No updates yet',
       delFromArchive:'Delete forever',delFromArchiveConfirm:'This task is deleted permanently — no undo. Sure?',
+      confirmTitleDel:'Delete',confirmBtnDelete:'Delete',confirmTitleDelHistory:'Delete history',confirmTitleDelAll:'Delete all',
   },
   fa:{addTask:'＋ افزودن وظیفه',signOut:'خروج',allTasks:'همه وظایف',
       fuzzyTab:'انتخاب سریع',stepTab:'📅 انتخاب تاریخ',
@@ -117,6 +118,7 @@ const T={
       recurLbl:'تکرار',
       addUpdate:'افزودن یادداشت',updatePlaceholder:'ثبت یادداشت یا پیشرفت…',noUpdates:'هنوز یادداشتی نیست',
       delFromArchive:'حذف برای همیشه',delFromArchiveConfirm:'این وظیفه برای همیشه حذف می‌شود — بازگشتی ندارد. مطمئنید؟',
+      confirmTitleDel:'حذف',confirmBtnDelete:'پاک کردن',confirmTitleDelHistory:'حذف تاریخچه',confirmTitleDelAll:'حذف همه',
   }
 };
 const tr=(k)=>T[lang][k]||k;
@@ -1624,7 +1626,7 @@ async function archRestore(id){
    on success the board + the whole archive view (stats + groups + total)
    refetch — same refresh pattern as archRestore. */
 async function archDelete(id){
-  if(!await window.hibana.confirm(tr('delFromArchiveConfirm'),{title:'Delete',danger:true,confirmLabel:'Delete'}))return;
+  if(!await window.hibana.confirm(tr('delFromArchiveConfirm'),{title:tr('confirmTitleDel'),danger:true,confirmLabel:tr('confirmBtnDelete')}))return;
   const btn=document.querySelector('.arch-delete[data-arch-del="'+id+'"]');
   if(btn)btn.disabled=true;
   try{
@@ -1645,7 +1647,7 @@ async function archDelete(id){
    recurring task itself stays on the board, only its archived history vanishes. */
 async function archRecurDelete(taskId){
   if(!taskId)return;
-  if(!await window.hibana.confirm(lang==='fa'?'تاریخچهٔ انجام این کار تکرارشونده برای همیشه حذف شود؟ خود کار روی تابلو می‌ماند.':'Permanently delete this recurring task\'s completion history? The task itself stays on the board.',{title:lang==='fa'?'حذف تاریخچه':'Delete history',danger:true,confirmLabel:lang==='fa'?'حذف':'Delete'}))return;
+  if(!await window.hibana.confirm(lang==='fa'?'تاریخچهٔ انجام این کار تکرارشونده برای همیشه حذف شود؟ خود کار روی تابلو می‌ماند.':'Permanently delete this recurring task\'s completion history? The task itself stays on the board.',{title:tr('confirmTitleDelHistory'),danger:true,confirmLabel:tr('confirmBtnDelete')}))return;
   const btn=document.querySelector('.arch-delete[data-arch-recur-del="'+taskId+'"]');
   if(btn)btn.disabled=true;
   try{
@@ -1668,7 +1670,7 @@ async function archPurgeAll(){
   if(!archTotal)return;
   if(!await window.hibana.confirm(lang==='fa'
     ?'همهٔ '+toFa(archTotal)+' کار بایگانی‌شده برای همیشه حذف شود؟ بازگشتی ندارد.'
-    :'Permanently delete ALL '+archTotal+' archived tasks? This cannot be undone.',{title:lang==='fa'?'حذف همه':'Delete all',danger:true,confirmLabel:lang==='fa'?'حذف':'Delete'}))return;
+    :'Permanently delete ALL '+archTotal+' archived tasks? This cannot be undone.',{title:tr('confirmTitleDelAll'),danger:true,confirmLabel:tr('confirmBtnDelete')}))return;
   const btn=document.getElementById('archPurgeAll');
   if(btn)btn.disabled=true;
   try{

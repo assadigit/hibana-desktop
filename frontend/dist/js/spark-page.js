@@ -498,7 +498,7 @@ window.__hibanaPage({
       } catch { window.hibana?.toast(_t('sparks.saveFailed', "Couldn't save — try again"), 'err') }
     })
     $('spark-delete').addEventListener('click', async () => {
-      if (!await window.hibana.confirm(_t('spark.deleteConfirm', 'Delete this idea?'), { title: 'Delete idea', danger: true, confirmLabel: 'Delete' })) return
+      if (!await window.hibana.confirm(_t('spark.deleteConfirm', 'Delete this idea?'), { title: _t('confirm.delIdea', 'Delete idea'), danger: true, confirmLabel: _t('confirm.delete', 'Delete') })) return
       dirty = false // S171: the guard must not fire on the deliberate, confirmed delete hop
       draftClear()
       fetch('/api/projects/' + id, { method: 'DELETE' })
