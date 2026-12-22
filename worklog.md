@@ -3600,3 +3600,79 @@ recorded candidates stand, the next release merge (the M38 fix + the M37
 arms ride the v0.1.105-desktop rung) promoted at candidate 1.
 
 Credentials used, not stored.
+
+## Session M39 — the next release merge: the v0.1.105-desktop rung through the merge law + the records tail (2026-12-21)
+
+The owner's own pick at the M38b close (D-189: the §72-promoted
+candidate 1 — the next release merge) + the in-session answer (D-190: the
+whiteboard-drain class closes on green). The full M25 ritual, then the
+ladder end to end. The round's close record is RECON §73.
+
+The ritual (682f6c1): the audit pinned the shipping set (the 11 commits
+origin/main..origin/full-port — the M36 records tail + the M37 round + the
+M37b/M38/M38b records + the ritual itself; the product bytes = 7b71526
+the same-clock fix + 6b7959c the evidence arms + c4143c3 the tier2
+rider), the merge-base 21b08f9, the version-file split (main at 0.1.104,
+full-port untouched — the ladder owns the numbers on main), the
+merge-tree dry-run EXIT=0 zero conflicts, and the autorelease ladder
+(v0.1.105-desktop).
+
+The ritual's own find — THE S04 BRANCHES-MANGLING CLASS CLOSED AS A
+DISPLAY ARTIFACT: the ord() character codes (immune to the terminal echo)
+prove desktop.yml's `branches: [main, full-port]` and autorelease.yml's
+`branches: [main]` byte-clean at every historical head checked (9686ee3
+through today). The "mangling" lived only in the terminal echo, which
+eats bracket-escape-shaped sequences (`[m` out of `[main`, `[ha` out of
+`[hard`); it bit this session twice before the codes caught it (the
+phantom "second instance" + this round's own commit echo — the codes
+proved the commit byte-intact). The recorded cleanup candidate retires;
+the lesson: bracket-shaped mangling claims are re-proven with character
+codes, never the echo.
+
+The ladder: the dry-run proof (259c406..682f6c1) → the push → CI ×2
+CONSECUTIVE at the pushed head (run 50678079116: attempt 1 ALL GREEN +
+the FULL re-run attempt 2 ALL GREEN, ZERO flakes; the census both
+attempts: the story's EXACTLY 3 standing rows [seq 1/3/4,
+canvas_element.sync, attempts 0] · the rounds uploaded=3/3 then
+uploaded=3/4 [the late 4th row landed INSIDE the round's FIFO window,
+the second-ever CI sighting] · both drains waiting=0 polls=1
+nudged=false) → the --no-ff merge ec6c20d to main carrying BOTH versions
+(desktop 0.1.105 + island @ 6741cc05 / web v0.4.1.82; the assadigit
+identity; 16 files / 2,193 insertions; the dry-run proof before the
+push) → the autorelease exactly per the law (the guards passed on the
+merge commit → the lockstep bump 965ec9c "chore(release): bump to
+0.1.105 (auto-release)" the bot + the annotated tag v0.1.105-desktop →
+the loop-closing second run) → THE TAG LANE (run 50681124362) ALL SIX
+GREEN (build · probe · security · localnode · sync-scenarios · release,
+~10 min; the two main-push runs green too) → every asset downloaded +
+every digest re-checked MATCH (the installer 4051ad0d… · the portable
+zip b748e93b… · the zip's inner hibana.exe 9a98dc98… — all against
+checksums.txt) → /releases/latest = v0.1.105-desktop (published
+2026-12-20T21:23:21Z; "Hibana 0.1.105 (island @ 6741cc05)"; 3 assets)
+→ both workers re-probed ×2 {ok:true, db:"up", schema_version:"78"}
+(prod hibana.ir + dev hibana.aliassadi.workers.dev).
+
+THE WHITEBOARD-DRAIN CLASS CLOSED per D-190: every release lane stayed
+green with the census live, and the late writer behaved exactly as the
+M37 audit predicted — inside the window it ships with the round's own
+FIFO (attempt 2's uploaded=4), after the read it ships by the nudge
+(§72's first firing) — the queue emptied in every execution. The class
+records closed as the predicted harness no-loop artifact; the arms stay
+standing (the health print + the re-nudge + the failure print), only the
+watch ends.
+
+The honest not-verified (the standing classes): the real Windows desktop
+UI stays NOT VERIFIED from Linux (D-183 — the tag lane's Windows build +
+smoke arms are the honest check; the owner's machine takes the release
+through the auto-updater within two hours). The pin rode UNMOVED at
+6741cc05/v0.4.1.82 (the island gate --check OK 126 files at the close);
+zero web bytes, zero workflow bytes this round.
+
+The M39 round is closed — the M38 fix + the M37 arms are live to users
+on the v0.1.105-desktop rung. The next round is the owner's own call:
+the recorded candidates stand with the S04 cleanup retired (the display
+artifact) and the whiteboard class closed — remaining: the real-WebView2
+class (needs a real Windows host) and anything the owner orders (the M25
+ritual shapes it).
+
+Credentials used, not stored.

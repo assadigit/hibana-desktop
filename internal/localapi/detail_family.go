@@ -785,16 +785,63 @@ func (reg *Registry) serveLogoFile(w http.ResponseWriter, r *http.Request, proje
 			return
 		}
 	}
+	// M40/S2 (the identity caching law, B3): the WIRE ARM — a logo set on
+	// the web (or another device) is no longer a permanent 404 on this
+	// desktop (the owner's broken-glyph root cause: this route had NO
+	// wire-fill while the avatar + the screenshots already had theirs).
+	// The row's CURRENT stored-path basename is the freshness truth — the
+	// four-way serve law: a request whose ?v matches serves immutable (the
+	// bytes at that path are immutable by construction); a MISMATCH online
+	// refetches the current generation (the wire URL carries NO ?v — a
+	// fill wants the fresh bytes) and serves it under the NEW version's
+	// immutable law; a mismatch OFFLINE serves the cached bytes under the
+	// 1h law WITHOUT the immutable claim (never stale-pinned — the old
+	// logo beats the broken glyph); a cache miss OFFLINE answers the
+	// honest 404.
+	currentPath := ""
+	if logoPath != nil {
+		currentPath = *logoPath
+	}
+	requested := r.URL.Query().Get("v")
 	bytes, mime, ok, err := reg.store.GetMediaFile(r.Context(), "logo:"+projectID)
 	if err != nil {
 		http.Error(w, "localapi: logo file", http.StatusInternalServerError)
 		return
 	}
-	if !ok {
+	if ok {
+		if identityVersionMatch(requested, currentPath) {
+			serveMediaBytesImmutable(w, r, bytes, mime)
+			return
+		}
+		// mismatch + online: wire refetch + cache overwrite + the new
+		// generation under its own immutable law.
+		if reg.mediaFetch != nil {
+			if res, ferr := reg.mediaFetch(r.Context(), "/api/projects/"+projectID+"/logo/file"); ferr == nil && res.Status == http.StatusOK {
+				_ = reg.store.PutMediaFile(r.Context(), "logo:"+projectID, res.ContentType, res.Body)
+				serveMediaBytesImmutable(w, r, res.Body, res.ContentType)
+				return
+			}
+		}
+		// mismatch + offline (or the wire's own failure): the cached
+		// bytes under today's 1h law.
+		serveMediaBytes(w, r, bytes, mime)
+		return
+	}
+	if reg.mediaFetch == nil {
+		notFound(w) // miss + offline: the honest 404
+		return
+	}
+	res, ferr := reg.mediaFetch(r.Context(), "/api/projects/"+projectID+"/logo/file")
+	if ferr != nil || res.Status != http.StatusOK {
 		notFound(w)
 		return
 	}
-	serveMediaBytes(w, r, bytes, mime)
+	_ = reg.store.PutMediaFile(r.Context(), "logo:"+projectID, res.ContentType, res.Body)
+	if identityVersionMatch(requested, currentPath) {
+		serveMediaBytesImmutable(w, r, res.Body, res.ContentType)
+		return
+	}
+	serveMediaBytes(w, r, res.Body, res.ContentType)
 }
 
 // ---- the small serve helpers ---------------------------------------------------

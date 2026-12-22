@@ -330,7 +330,12 @@ func detailHTML(p *detailProject, lang string, now time.Time) string {
 	// The header.
 	logoBlock := `<div class="pd-logo-placeholder" data-pd-logo-upload data-hint="` + t(lang, "Add logo", "افزودن لوگو") + `" title="` + t(lang, "Add logo", "افزودن لوگو") + `">` + icon("image") + `</div>`
 	if p.LogoPath != nil && *p.LogoPath != "" {
-		logoBlock = `<div class="pd-logo-wrap"><img class="pd-logo" src="/api/projects/` + p.ID + `/logo/file" alt="` + esc(p.Title) + ` logo" loading="lazy" decoding="async" /><button type="button" class="ghost small danger pd-logo-remove" data-pd-logo-remove="` + p.ID + `" title="` + t(lang, "Remove logo", "حذف لوگو") + `" aria-label="` + t(lang, "Remove logo", "حذف لوگو") + `">` + icon("trash") + `</button></div>`
+		// M40/S2 (the identity caching law, B2): the version-stamped src —
+		// the detail-helpers.ts:707 byte-twin (identityFileURL = the
+		// lib/http.ts identityFileUrl twin: ?v=<basename> iff the charset
+		// guard passes, else the plain URL; a swap writes a new path, so
+		// the src changes exactly when the bytes change).
+		logoBlock = `<div class="pd-logo-wrap"><img class="pd-logo" src="` + identityFileURL("/api/projects/"+p.ID+"/logo/file", *p.LogoPath) + `" alt="` + esc(p.Title) + ` logo" loading="lazy" decoding="async" /><button type="button" class="ghost small danger pd-logo-remove" data-pd-logo-remove="` + p.ID + `" title="` + t(lang, "Remove logo", "حذف لوگو") + `" aria-label="` + t(lang, "Remove logo", "حذف لوگو") + `">` + icon("trash") + `</button></div>`
 	}
 	archiveBtn := `<button type="button" class="btn ghost small" data-pd-archive data-project-id="` + p.ID + `" title="` + t(lang, "Park this idea/project for later — kept safe, restorable any time, not deleted", "این ایده/پروژه را برای بعد کنار بگذار — سالم می‌ماند، هر وقت خواستی بازگردانی می‌شود، حذف نمی‌شود") + `">` + icon("archive") + ` ` + t(lang, "Archive", "بایگانی") + `</button>`
 	archivedBanner := ""

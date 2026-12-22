@@ -593,6 +593,17 @@
           const { dataBase64, mimeType } = await window.hibanaImageResize.resizeSquare(file, 256, { mimeType: 'image/webp', quality: 0.85 })
           return { dataBase64, mimeType }
         }
+        // M40/S1 (the identity caching law): the avatar URL is version-stamped by the
+        // stored path's basename — every upload writes a NEW path, so a new ?v lands
+        // with the fresh render while the browser holds each generation in its immutable
+        // cache. The Date.now() stamp retired (it defeated caching: a fresh URL on every
+        // render meant a fresh worker→GitHub fetch on every page load). The guard keeps
+        // an odd-path URL plain (the byte route then answers the 1h law — never stale).
+        const avatarFileUrl = (path) => {
+          if (!path) return ''
+          const v = path.split('/').pop() || ''
+          return /^[A-Za-z0-9._-]+$/.test(v) ? '/api/settings/avatar/file?v=' + v : '/api/settings/avatar/file'
+        }
         window.Alpine?.data('avatar', () => ({
           pic: false,
           url: '',
@@ -611,20 +622,21 @@
             const name = user.username || user.email || '?'
             this.initial = (name[0] || '?').toUpperCase()
             this.pic = !!user.avatar_path
-            this.url = user.avatar_path ? '/api/settings/avatar/file?v=' + Date.now() : ''
+            this.url = avatarFileUrl(user.avatar_path)
           },
           onErr() { this.pic = false },
-          // S171 (avatar stale-cache): the NAV avatar (hib-init.js) renders with a
-          // Date.now() URL stamped at page-load time — after an upload/delete here,
-          // the browser's 1h private cache keeps serving the OLD bytes for that exact
-          // URL until a reload. Re-stamp every OTHER avatar img on the page (the
-          // settings preview is Alpine-owned and skipped) so the change lands live.
+          // S171 (avatar stale-cache → M40/S1): the NAV avatar (hib-init.js) renders
+          // version-stamped from the SAME user slice — after an upload/delete here,
+          // this.load() has already re-stamped this.url with the new generation, so the
+          // sync just propagates THAT version to every OTHER avatar img on the page
+          // (the settings preview is Alpine-owned and skipped) and the change lands
+          // live.
           syncAvatarChrome(present) {
             try {
               document.querySelectorAll('.avatar img').forEach((img) => {
                 if (img.classList.contains('avatar-lg')) return
                 if (present) {
-                  img.src = '/api/settings/avatar/file?v=' + Date.now()
+                  img.src = this.url || '/api/settings/avatar/file'
                 } else {
                   const host = img.closest('.avatar')
                   if (host) {

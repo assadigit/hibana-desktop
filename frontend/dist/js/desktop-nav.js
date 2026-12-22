@@ -154,8 +154,14 @@
       var avatar = document.createElement('span')
       avatar.className = 'avatar'
       if (u.avatar_path) {
+        // M40/S2 (the identity caching law): version-stamped by the stored
+        // path's basename — every upload writes a NEW path, so a fresh upload
+        // still shows on the next render while the WebView2 cache holds each
+        // generation (the Date.now() stamp retired: it forced a fresh
+        // localnode→wire fetch on EVERY page load).
+        var v = u.avatar_path.split('/').pop() || ''
         var img = document.createElement('img')
-        img.src = '/api/settings/avatar/file?v=' + Date.now()
+        img.src = /^[A-Za-z0-9._-]+$/.test(v) ? '/api/settings/avatar/file?v=' + v : '/api/settings/avatar/file'
         img.alt = ''
         img.decoding = 'async'
         img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img) }

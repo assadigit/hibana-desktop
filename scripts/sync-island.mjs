@@ -499,8 +499,53 @@ import { fileURLToPath } from 'node:url'
 // quicknotes.go). The desktop.yml DT-1 twins (WEB_REF + WEB_VERSION + SYNC_REF)
 // move together with the pin (the S19 law: the island pin rides SYNC_REF's
 // generation).
-const PIN_REF = '6741cc05'
-const PIN_PACKAGE_VERSION = '0.4.1.82'
+// M40/S2 (the identity caching + page-width round's desktop consumption — the
+// owner's "Release it" order, ATOMIC with the Go twins per D-170): the pin
+// moved to 1290937b (web v0.4.1.83 — the S1/M40 feature release ref, published
+// 2026-12-21T20:21:44Z; main's acc60be5 on top is the worklog records tail —
+// docs-only, zero src/+public/ bytes vs the pin). The round's web half
+// (D-191/D-192/D-193): THE IDENTITY CACHING LAW — the version = the stored
+// path's BASENAME (guard [A-Za-z0-9._-]+ else no param; the upload grammar
+// logo-/avatar-/banner-<ms>-<uuid8><ext> writes a unique path per generation,
+// so the version changes exactly when the bytes change) in ONE home
+// lib/http.ts (identityVersion / identityFileUrl / identityCacheControl) +
+// the three byte routes' two-way Cache-Control (?v matching the row's current
+// basename → private, max-age=31536000, immutable; absent/mismatch → the 1h
+// law — never public-cacheable, the P1-a-2/S69 law) + every identity img site
+// version-stamped (the logo detail-helpers.ts:707 + the banner
+// projects/helpers.ts:718 + the avatar hib-init.js:471 + settings-page.js
+// 614/627 — the Date.now() cache-busters RETIRED) + THE PROJECT-PAGE
+// RESPONSIVE WIDTH (D-191, the owner's 27-inch order): project.html's main
+// goes shell-flush + the pd-shell marker (misc.css v25's M40/S1 exemption
+// lifts the html[data-page-width="standard"] 1366px cap — the build's own e2e
+// find; the page KEEPS its clamp gutters). The island byte-delta across
+// 6741cc05->1290937b: js/settings-page.js v21->v22 (the versioned avatar
+// grammar) + css/board-bundle.css (the regenerated bundle carries misc.css
+// v25's pd-shell exemption inside) + project.html (the flush main + the M40
+// comment block) + settings.html (the kept settings-page.js ?v=22 tag) +
+// desktop-nav.js's own avatar site (the Date.now() retire — the desktop-owned
+// grammar, the hib-init twin's semantics). The strip/kept/banned anchors
+// re-recorded in the same edit: hib-init.js v13->v14 (the 14 island strip
+// lines) + misc.css v24->v25 (the 11 strip lines + the 2 banned arrays) +
+// settings-page.js v21->v22 (the kept mark + the order assert) + the project
+// main anchor (the shell-flush pd-shell bytes). sw.js's hibana-v481 ladder is
+// NOT island-carried. The file count stays 126 (the web round adds no island
+// file). The desktop's Go twins + the wire arms ride the SAME commit (the
+// D-170 lane law). The desktop.yml DT-1 twins (WEB_REF + WEB_VERSION +
+// SYNC_REF) move together with the pin (the S19 law).
+// M40/S2b (the re-pin re-target, riding the S1b audit-drift hotfix): the pin
+// moved 1290937b -> 14ebf03b (web v0.4.1.83 -> v0.4.1.84) — the advisory-DB
+// flip answer (GHSA-wp8c-jm64-5g84: the desktop security lane's npm audit
+// found the SAME package.json red four hours after the web CI passed it;
+// the house's own overrides pattern: parse5 ^8.1.1 — the fixed line; the
+// vulnerable path executes nowhere in the shipped artifacts). The web
+// delta vs 1290937b is package.json + bun.lock + docs ONLY — the
+// public/+src/ delta verified EMPTY — so the island byte-delta is the
+// pin's own interpolations alone (web-ref.json + desktop-settings.js's
+// PIN_PACKAGE_VERSION); every other island file byte-identical; the file
+// count stays 126.
+const PIN_REF = '14ebf03b'
+const PIN_PACKAGE_VERSION = '0.4.1.84'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -713,7 +758,7 @@ const JS_FILES = [
   // morph-free (zero hx-morph): both vendors strip; htmx KEPT (the S24
   // sparks class — the page's own transport).
   'js/project-page.js',   // v90 (the M30/S2 re-pin @ 49e8a366 — comment-only bytes: the chip-render v15 + devboard v42 references inside) — the /project.html page controller (the deepest gateway surface's own brain: the ?id= boot substitution over #project-body's hx-get, the title/desc/tag/logo/stage flows, the problems tab's bug-task lifecycle, the Plans tab's doc editor + the item composer, the links tab's htmx forms, the shots grid's upload/pin/note/resolve/delete, the five-column board's inline composers + drag + the priority cycle + the filter bar, the sprint create/enter flows, the archives section, the fullscreen editors). NATIVE fetch + htmx through the router — ZERO seam patches, the S17b law.
-  'js/settings-page.js',   // v21 — the /settings.html page controller (M25c, the D-06 settings family's page embed): the eight Settings Alpine components (prefs, views, account, avatar, theme, telegram, invites + the account/telegram wiring) register via __hibanaPage; the prefs GET/PATCH + the trash panel's listing/purge/empty + the avatar trio + the account saves all ride the M25b-owned localapi arms through native fetch — ZERO seam patches, the S17b law. The file's own P0 contract holds verbatim: it loads BEFORE alpine.min.js (the page's own head order, kept).
+  'js/settings-page.js',   // v22 — the /settings.html page controller (M25c, the D-06 settings family's page embed): the eight Settings Alpine components (prefs, views, account, avatar, theme, telegram, invites + the account/telegram wiring) register via __hibanaPage; the prefs GET/PATCH + the trash panel's listing/purge/empty + the avatar trio + the account saves all ride the M25b-owned localapi arms through native fetch — ZERO seam patches, the S17b law. The file's own P0 contract holds verbatim: it loads BEFORE alpine.min.js (the page's own head order, kept).
   'js/mcp-settings.js',    // v10 — the MCP section's own controller (x-data mcpSettings): the verb-matrix editor + the Activity timeline + the undo sheet over the /api/mcp-settings family — the 22 server-only rows keep their recorded rule-outs (D-168), so its fetches ride Lane C online and answer the honest dead-wire states offline; the controller stays VERBATIM (the page's own x-data contract).
   'js/notifications-page.js',  // v2 — the /notifications.html page controller (M25d, decision 133's page embed — the LAST section-A gateway page): the S191 severity-group FILTER CHIPS (counts read from the landed fragment's own DOM — one source of truth, no second fetch) + the hash deep-links (#urgent|#warning|#info, hashchange included) + the htmx:afterSwap rebuild + the no-htmx fallback poll + the hibana:i18n re-localize. Registers via __hibanaPage; the feed itself rides #notif-body's hx-get → the M14-OWNED fragment arm over the mirror — ZERO seam patches, the S17b law.
 ]
@@ -889,7 +934,7 @@ const HTML_STRIP_LINES = [
   { name: 'strip vendor/idiomorph-ext.min.js', cite: 'guide §3.2 (board.html:31); M9: the fragments swap innerHTML, never morph', line: '<script src="/vendor/idiomorph-ext.min.js" defer></script>' },
   { name: 'strip js/boot.js (SW registration + the web pre-paint — desktop-theme.js + the shim own it here)', cite: 'guide §3.2 (board.html:32; UI-UX §7.3); M9', line: '<script src="/js/boot.js?v=7"></script>' },
   { name: 'strip vendor/alpine.min.js (the board page carries no x-data attribute)', cite: 'guide §3.2 (board.html:33); M9', line: '<script src="/vendor/alpine.min.js" defer></script>' },
-  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role through the Go bindings)', cite: 'guide §3.2 (board.html:35); M9: the generated mounter owns the /api/nav partial + the theme/logout/lang/user wiring', line: '<script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role through the Go bindings)', cite: 'guide §3.2 (board.html:35); M9: the generated mounter owns the /api/nav partial + the theme/logout/lang/user wiring', line: '<script src="/js/hib-init.js?v=14" defer></script>' },
   { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'guide §3.2 (board.html:39; UI-UX §7.2); M9', line: '<script src="/js/mobile-nav.js?v=17" defer></script>' },
 ]
 
@@ -2365,7 +2410,7 @@ const SADHANA_STRIP_LINES = [
   { name: 'strip css/polish-batch.css', cite: 'sadhana.html:30 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
   { name: 'strip css/project-header.css', cite: 'sadhana.html:31 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
   { name: 'strip css/devboard.css', cite: 'sadhana.html:32 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=50">' },
-  { name: 'strip css/misc.css', cite: 'sadhana.html:33 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/misc.css', cite: 'sadhana.html:33 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=25">' },
   { name: 'strip css/themes.css', cite: 'sadhana.html:34 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'sadhana.html:35 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
   { name: 'strip css/rtl.css', cite: 'sadhana.html:36 (sheet 19 of 19 — rtl LAST in the web cascade too)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -2377,7 +2422,7 @@ const SADHANA_STRIP_LINES = [
   // platform), install-prompt.js (PWA chrome — the desktop is not a PWA).
   // The desktop-owned chain's anchor moves to queue.js — the head's first KEPT
   // script after the strips (the desktop chain stays BEFORE the chrome chain).
-  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'sadhana.html:51; M9', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'sadhana.html:51; M9', line: '  <script src="/js/hib-init.js?v=14" defer></script>' },
   { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'sadhana.html:57; M9', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
   { name: 'strip js/install-prompt.js (the PWA install banner — the desktop is not a PWA)', cite: 'sadhana.html:59; the S19 strip stays', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
   // The nav rail mount point (sadhana.html:69) — KEPT post-M9: nav.js is restored
@@ -2612,7 +2657,7 @@ const NOTES_STRIP_LINES = [
   { name: 'strip css/polish-batch.css', cite: 'notes.html:174 (sheet 14 of 21)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
   { name: 'strip css/project-header.css', cite: 'notes.html:175 (sheet 15 of 21)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
   { name: 'strip css/devboard.css', cite: 'notes.html:176 (sheet 16 of 21)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=50">' },
-  { name: 'strip css/misc.css', cite: 'notes.html:177 (sheet 17 of 21)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/misc.css', cite: 'notes.html:177 (sheet 17 of 21)', line: '  <link rel="stylesheet" href="/css/misc.css?v=25">' },
   { name: 'strip css/themes.css', cite: 'notes.html:178 (sheet 18 of 21)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'notes.html:179 (sheet 19 of 21)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
   { name: 'strip css/rtl.css', cite: 'notes.html:180 (sheet 20 of 21 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -2631,7 +2676,7 @@ const NOTES_STRIP_LINES = [
   // mobile-nav.js (N/A by platform), install-prompt.js (PWA chrome), resume.js
   // (the dashboard surface). The desktop chain's anchor moves from magic-wand.js
   // to queue.js — the head's first KEPT script after the strips.
-  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'notes.html:190; M9', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'notes.html:190; M9', line: '  <script src="/js/hib-init.js?v=14" defer></script>' },
   { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'notes.html:194; M9', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
   { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'notes.html:198; M9', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
   { name: 'strip js/resume.js (the dashboard "continue where you left off" strip — a dashboard surface)', cite: 'notes.html:201', line: '  <script src="/js/resume.js?v=15" defer></script>' },
@@ -2808,7 +2853,7 @@ const SPARKS_STRIP_LINES = [
   { name: 'strip css/polish-batch.css', cite: 'sparks.html:26 (sheet 13 of 20)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
   { name: 'strip css/project-header.css', cite: 'sparks.html:27 (sheet 14 of 20)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
   { name: 'strip css/devboard.css', cite: 'sparks.html:28 (sheet 15 of 20)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=50">' },
-  { name: 'strip css/misc.css', cite: 'sparks.html:29 (sheet 16 of 20)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/misc.css', cite: 'sparks.html:29 (sheet 16 of 20)', line: '  <link rel="stylesheet" href="/css/misc.css?v=25">' },
   { name: 'strip css/themes.css', cite: 'sparks.html:30 (sheet 17 of 20)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'sparks.html:31 (sheet 18 of 20)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
   { name: 'strip css/rtl.css', cite: 'sparks.html:32 (sheet 19 of 20 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -2827,7 +2872,7 @@ const SPARKS_STRIP_LINES = [
   { name: 'strip vendor/idiomorph-ext.min.js (htmx morph swap — the widget arms ride Lane C; sparks.html carries zero hx-morph attributes)', cite: 'sparks.html:36', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
   { name: 'strip js/boot.js (the web pre-paint boot — desktop-theme.js + the shim own it here)', cite: 'sparks.html:37', line: '  <script src="/js/boot.js?v=7"></script>' },
   { name: 'strip vendor/alpine.min.js (the sparks page has zero x-data attributes)', cite: 'sparks.html:38', line: '  <script src="/vendor/alpine.min.js" defer></script>' },
-  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'sparks.html:41; M9', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'sparks.html:41; M9', line: '  <script src="/js/hib-init.js?v=14" defer></script>' },
   { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'sparks.html:45; M9', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
   { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'sparks.html:51', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
   { name: 'strip js/resume.js (the dashboard "continue where you left off" strip — a dashboard surface)', cite: 'sparks.html:190', line: '  <script src="/js/resume.js?v=15" defer></script>' },
@@ -2981,7 +3026,7 @@ const SPARK_STRIP_LINES = [
   { name: 'strip css/polish-batch.css', cite: 'spark.html:26 (sheet 13 of 20)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
   { name: 'strip css/project-header.css', cite: 'spark.html:27 (sheet 14 of 20)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
   { name: 'strip css/devboard.css', cite: 'spark.html:28 (sheet 15 of 20)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=50">' },
-  { name: 'strip css/misc.css', cite: 'spark.html:29 (sheet 16 of 20)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/misc.css', cite: 'spark.html:29 (sheet 16 of 20)', line: '  <link rel="stylesheet" href="/css/misc.css?v=25">' },
   { name: 'strip css/themes.css', cite: 'spark.html:30 (sheet 17 of 20)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'spark.html:31 (sheet 18 of 20)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
   { name: 'strip css/rtl.css', cite: 'spark.html:32 (sheet 19 of 20 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -3001,7 +3046,7 @@ const SPARK_STRIP_LINES = [
   // install-prompt.js (PWA chrome), resume.js (the dashboard surface). The
   // desktop chain's anchor moves from magic-wand.js to queue.js (the head's
   // first KEPT script after the strips).
-  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'spark.html:41; M9', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'spark.html:41; M9', line: '  <script src="/js/hib-init.js?v=14" defer></script>' },
   { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'spark.html:45; M9', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
   { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'spark.html:51', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
   { name: 'strip js/resume.js (the dashboard "continue where you left off" strip — a dashboard surface)', cite: 'spark.html:149', line: '  <script src="/js/resume.js?v=15" defer></script>' },
@@ -3155,7 +3200,7 @@ const M6_SHARED_CSS_STRIP = [
   { name: 'css/polish-batch.css', cite: 'sheet 13 of 19', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
   { name: 'css/project-header.css', cite: 'sheet 14 of 19', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
   { name: 'css/devboard.css', cite: 'sheet 15 of 19', line: '  <link rel="stylesheet" href="/css/devboard.css?v=50">' },
-  { name: 'css/misc.css', cite: 'sheet 16 of 19', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'css/misc.css', cite: 'sheet 16 of 19', line: '  <link rel="stylesheet" href="/css/misc.css?v=25">' },
   { name: 'css/themes.css', cite: 'sheet 17 of 19', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
   { name: 'css/claude-dark-theme.css', cite: 'sheet 18 of 19', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
   { name: 'css/rtl.css', cite: 'sheet 19 of 19 — rtl LAST inside the bundle', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -3173,7 +3218,7 @@ const M6_SHARED_SCRIPT_STRIP = [
   { name: 'vendor/idiomorph-ext.min.js', cite: 'htmx morph swap — the fragments swap innerHTML, never morph', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
   { name: 'js/boot.js', cite: 'the web pre-paint boot — desktop-theme.js + the shim own it here', line: '  <script src="/js/boot.js?v=7"></script>' },
   { name: 'vendor/alpine.min.js', cite: 'neither page carries an x-data attribute', line: '  <script src="/vendor/alpine.min.js" defer></script>' },
-  { name: 'js/hib-init.js', cite: 'the web chrome wiring — desktop-nav.js re-owns its rail role (M9)', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'js/hib-init.js', cite: 'the web chrome wiring — desktop-nav.js re-owns its rail role (M9)', line: '  <script src="/js/hib-init.js?v=14" defer></script>' },
   { name: 'js/mobile-nav.js', cite: 'shell chrome (N/A by platform)', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
   { name: 'js/install-prompt.js', cite: 'the PWA install banner', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
 ]
@@ -3496,7 +3541,7 @@ const DASHBOARD_STRIP_LINES = [
   { name: 'strip css/polish-batch.css', cite: 'dashboard.html:19 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
   { name: 'strip css/project-header.css', cite: 'dashboard.html:20 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
   { name: 'strip css/devboard.css', cite: 'dashboard.html:21 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=50">' },
-  { name: 'strip css/misc.css', cite: 'dashboard.html:22 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/misc.css', cite: 'dashboard.html:22 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=25">' },
   { name: 'strip css/themes.css', cite: 'dashboard.html:23 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'dashboard.html:24 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
   { name: 'strip css/rtl.css (rtl LAST inside the bundle)', cite: 'dashboard.html:25 (sheet 19 of 19 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -3516,7 +3561,7 @@ const DASHBOARD_STRIP_LINES = [
   { name: 'strip vendor/idiomorph-ext.min.js (the dashboard page carries zero hx-morph attributes)', cite: 'dashboard.html:33', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
   { name: 'strip js/boot.js (the web pre-paint boot — desktop-theme.js + the shim own it here)', cite: 'dashboard.html:34', line: '  <script src="/js/boot.js?v=7"></script>' },
   { name: 'strip vendor/alpine.min.js (the dashboard page has zero x-data attributes)', cite: 'dashboard.html:35', line: '  <script src="/vendor/alpine.min.js" defer></script>' },
-  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'dashboard.html:41', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'dashboard.html:41', line: '  <script src="/js/hib-init.js?v=14" defer></script>' },
   { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'dashboard.html:50', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
   { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'dashboard.html:54', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
   { name: 'strip js/tour.js (the web tour RETIRES on the island — the DESKTOP VARIANT rides its slot: js/desktop-tour.js, decision 140)', cite: 'dashboard.html:55', line: '  <script src="/js/tour.js?v=8" defer></script>' },
@@ -3641,7 +3686,7 @@ const PROJECTS_STRIP_LINES = [
   // install-prompt.js (PWA chrome).
   { name: 'strip vendor/idiomorph-ext.min.js (the projects page carries zero hx-morph attributes)', cite: 'projects.html:13', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
   { name: 'strip js/boot.js (the web pre-paint boot — desktop-theme.js + the shim own it here)', cite: 'projects.html:14', line: '  <script src="/js/boot.js?v=7"></script>' },
-  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'projects.html:19', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'projects.html:19', line: '  <script src="/js/hib-init.js?v=14" defer></script>' },
   { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'projects.html:25', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
   { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'projects.html:29', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
 ]
@@ -3763,7 +3808,7 @@ const REPORTS_STRIP_LINES = [
   { name: 'strip css/polish-batch.css', cite: 'reports.html:22 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
   { name: 'strip css/project-header.css', cite: 'reports.html:23 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
   { name: 'strip css/devboard.css', cite: 'reports.html:24 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=50">' },
-  { name: 'strip css/misc.css', cite: 'reports.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/misc.css', cite: 'reports.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=25">' },
   { name: 'strip css/themes.css', cite: 'reports.html:26 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'reports.html:27 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
   { name: 'strip css/rtl.css', cite: 'reports.html:28 (sheet 19 of 19 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -3780,7 +3825,7 @@ const REPORTS_STRIP_LINES = [
   // (N/A by platform), install-prompt.js (PWA chrome).
   { name: 'strip vendor/idiomorph-ext.min.js (the reports page carries zero hx-morph attributes)', cite: 'reports.html:31', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
   { name: 'strip js/boot.js (the web pre-paint boot — desktop-theme.js + the shim own it here)', cite: 'reports.html:32', line: '  <script src="/js/boot.js?v=7"></script>' },
-  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'reports.html:47', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'reports.html:47', line: '  <script src="/js/hib-init.js?v=14" defer></script>' },
   { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'reports.html:51', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
   { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'reports.html:55', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
 ]
@@ -3992,7 +4037,7 @@ const CANVAS_STRIP_LINES = [
   { name: 'strip css/polish-batch.css', cite: 'canvas.html:22 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
   { name: 'strip css/project-header.css', cite: 'canvas.html:23 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
   { name: 'strip css/devboard.css', cite: 'canvas.html:24 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=50">' },
-  { name: 'strip css/misc.css', cite: 'canvas.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/misc.css', cite: 'canvas.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=25">' },
   { name: 'strip css/themes.css', cite: 'canvas.html:26 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'canvas.html:27 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
   { name: 'strip css/rtl.css', cite: 'canvas.html:28 (sheet 19 of 19 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -4012,7 +4057,7 @@ const CANVAS_STRIP_LINES = [
   { name: 'strip vendor/htmx.min.js (the Canvas board carries ZERO hx- attributes — its own transport is queue.js + canvas.js native fetch)', cite: 'canvas.html:31', line: '  <script src="/vendor/htmx.min.js" defer></script>' },
   { name: 'strip vendor/idiomorph-ext.min.js (zero hx-morph on the board)', cite: 'canvas.html:32', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
   { name: 'strip vendor/alpine.min.js (the page is Alpine-free — decision 153a; it boots on its own hibana-canvas-init window event)', cite: 'canvas.html:33', line: '  <script src="/vendor/alpine.min.js" defer></script>' },
-  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'canvas.html:37', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'canvas.html:37', line: '  <script src="/js/hib-init.js?v=14" defer></script>' },
   { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'canvas.html:40', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
   { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'canvas.html:44', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
 ]
@@ -4130,7 +4175,7 @@ const WHITEBOARD_STRIP_LINES = [
   { name: 'strip css/polish-batch.css', cite: 'whiteboard.html:22 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
   { name: 'strip css/project-header.css', cite: 'whiteboard.html:23 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
   { name: 'strip css/devboard.css', cite: 'whiteboard.html:24 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=50">' },
-  { name: 'strip css/misc.css', cite: 'whiteboard.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/misc.css', cite: 'whiteboard.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=25">' },
   { name: 'strip css/themes.css', cite: 'whiteboard.html:26 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'whiteboard.html:27 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
   { name: 'strip css/rtl.css', cite: 'whiteboard.html:28 (sheet 19 of 19 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -4149,7 +4194,7 @@ const WHITEBOARD_STRIP_LINES = [
   // twin the page never carried boot.js.
   { name: 'strip vendor/idiomorph-ext.min.js (zero hx-morph on the sheet)', cite: 'whiteboard.html:33', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
   { name: 'strip vendor/alpine.min.js (the page is Alpine-free — decision 153a; it boots on its own hibana-nb-init window event)', cite: 'whiteboard.html:34', line: '  <script src="/vendor/alpine.min.js" defer></script>' },
-  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'whiteboard.html:37', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'whiteboard.html:37', line: '  <script src="/js/hib-init.js?v=14" defer></script>' },
   { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'whiteboard.html:40', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
   { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'whiteboard.html:44', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
 ]
@@ -4264,7 +4309,7 @@ const GALLERY_STRIP_LINES = [
   { name: 'strip css/polish-batch.css', cite: 'gallery.html:22 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
   { name: 'strip css/project-header.css', cite: 'gallery.html:23 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
   { name: 'strip css/devboard.css', cite: 'gallery.html:24 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=50">' },
-  { name: 'strip css/misc.css', cite: 'gallery.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/misc.css', cite: 'gallery.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=25">' },
   { name: 'strip css/themes.css', cite: 'gallery.html:26 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'gallery.html:27 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
   { name: 'strip css/rtl.css', cite: 'gallery.html:28 (sheet 19 of 19 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -4281,7 +4326,7 @@ const GALLERY_STRIP_LINES = [
   { name: 'strip vendor/idiomorph-ext.min.js (zero hx-morph on the page)', cite: 'gallery.html:32', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
   { name: 'strip js/boot.js (the web pre-paint boot — desktop-theme.js + the shim own it here)', cite: 'gallery.html:33', line: '  <script src="/js/boot.js?v=7"></script>' },
   { name: 'strip vendor/alpine.min.js (the page is Alpine-free — zero x-data)', cite: 'gallery.html:34', line: '  <script src="/vendor/alpine.min.js" defer></script>' },
-  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'gallery.html:36', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'gallery.html:36', line: '  <script src="/js/hib-init.js?v=14" defer></script>' },
   { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'gallery.html:42', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
   { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'gallery.html:46', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
 ]
@@ -4403,7 +4448,7 @@ const PROJECT_STRIP_LINES = [
   { name: 'strip vendor/idiomorph-ext.min.js (the page carries zero hx-morph attributes)', cite: 'project.html:12', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
   { name: 'strip vendor/alpine.min.js (the page + the rendered fragment carry zero x-data attributes)', cite: 'project.html:15', line: '  <script src="/vendor/alpine.min.js" defer></script>' },
   { name: 'strip js/boot.js (the web pre-paint boot — desktop-theme.js + the shim own it here)', cite: 'project.html:13', line: '  <script src="/js/boot.js?v=7"></script>' },
-  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'project.html:17', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'project.html:17', line: '  <script src="/js/hib-init.js?v=14" defer></script>' },
   { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'project.html:21', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
   { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'project.html:25', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
 ]
@@ -4449,7 +4494,7 @@ const PROJECT_INSERTS = [
   },
   {
     name: "insert the Kanban back link at the main's head (project page)",
-    anchor: '<main class="shell" id="main" tabindex="-1">',
+    anchor: '<main class="shell shell-flush pd-shell" id="main" tabindex="-1">',
     insert: `    <!-- M22b: the desktop-owned back affordance — the page's own rail
          is the web chrome's; the board is the app's home surface. -->
     <a class="btn ghost small" id="prj-detail-back-board" href="/kanban" aria-label="Kanban" data-i18n-aria-label="nav.kanban" title="Kanban" data-i18n-title="nav.kanban">← <span data-i18n="nav.kanban">Kanban</span></a>`,
@@ -4544,7 +4589,7 @@ const SETTINGS_STRIP_LINES = [
   { name: 'strip css/polish-batch.css', cite: 'settings.html:22 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=30">' },
   { name: 'strip css/project-header.css', cite: 'settings.html:23 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=51">' },
   { name: 'strip css/devboard.css', cite: 'settings.html:24 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=50">' },
-  { name: 'strip css/misc.css', cite: 'settings.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=24">' },
+  { name: 'strip css/misc.css', cite: 'settings.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=25">' },
   { name: 'strip css/themes.css', cite: 'settings.html:26 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=9">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'settings.html:27 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=32">' },
   { name: 'strip css/rtl.css', cite: 'settings.html:29 (sheet 19 of 19 — rtl LAST in the web cascade; it rides inside the island bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -4562,7 +4607,7 @@ const SETTINGS_STRIP_LINES = [
   // install-prompt (the desktop is not a PWA).
   { name: 'strip vendor/idiomorph-ext.min.js (the page carries zero hx-morph attributes — verified at the pin)', cite: 'settings.html:32', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
   { name: 'strip js/boot.js (the web pre-paint boot — desktop-theme.js + the shim own it here)', cite: 'settings.html:33', line: '  <script src="/js/boot.js?v=7"></script>' },
-  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'settings.html:50', line: '  <script src="/js/hib-init.js?v=13" defer></script>' },
+  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'settings.html:50', line: '  <script src="/js/hib-init.js?v=14" defer></script>' },
   { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'settings.html:54', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
   { name: 'strip js/install-prompt.js (the PWA install banner — the desktop is not a PWA)', cite: 'settings.html:58', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
 ]
@@ -10841,8 +10886,14 @@ const DESKTOP_NAV_JS = `// desktop-nav.js — the rail mounter (M9, offline-1to1
       var avatar = document.createElement('span')
       avatar.className = 'avatar'
       if (u.avatar_path) {
+        // M40/S2 (the identity caching law): version-stamped by the stored
+        // path's basename — every upload writes a NEW path, so a fresh upload
+        // still shows on the next render while the WebView2 cache holds each
+        // generation (the Date.now() stamp retired: it forced a fresh
+        // localnode→wire fetch on EVERY page load).
+        var v = u.avatar_path.split('/').pop() || ''
         var img = document.createElement('img')
-        img.src = '/api/settings/avatar/file?v=' + Date.now()
+        img.src = /^[A-Za-z0-9._-]+$/.test(v) ? '/api/settings/avatar/file?v=' + v : '/api/settings/avatar/file'
         img.alt = ''
         img.decoding = 'async'
         img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img) }
@@ -13394,7 +13445,7 @@ function verifyDist(outDir, fileMap, src) {
         'href="/css/canvas.css?v=11"', 'href="/css/quicknotes.css?v=53"', 'href="/css/to-do-list.css?v=13"',
         'href="/css/polish-ui.css?v=39"', 'href="/css/calendar.css?v=10"', 'href="/css/notifications.css?v=12"',
         'href="/css/polish-batch.css?v=30"', 'href="/css/project-header.css?v=51"', 'href="/css/devboard.css?v=50"',
-        'href="/css/misc.css?v=24"', 'href="/css/themes.css?v=9"', 'href="/css/claude-dark-theme.css?v=32"',
+        'href="/css/misc.css?v=25"', 'href="/css/themes.css?v=9"', 'href="/css/claude-dark-theme.css?v=32"',
         'href="/css/rtl.css?v=5"',
       ]
       for (const b of stBanned) {
@@ -13409,7 +13460,7 @@ function verifyDist(outDir, fileMap, src) {
       const stKept = [
         '<html lang="en">',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/settings-page.js?v=21" defer></script>',
+        '<script src="/js/settings-page.js?v=22" defer></script>',
         '<script src="/js/mcp-settings.js?v=10" defer></script>',
         '<script src="/vendor/alpine.min.js" defer></script>',
         '<script src="/vendor/jalaali.min.js" defer></script>',
@@ -13452,7 +13503,7 @@ function verifyDist(outDir, fileMap, src) {
       const sLoginIdx = stHtml.indexOf('/js/desktop-login.js')
       const sNavIdx = stHtml.indexOf('/js/desktop-nav.js')
       const sHtmxIdx = stHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const sControllerIdx = stHtml.indexOf('/js/settings-page.js?v=21')
+      const sControllerIdx = stHtml.indexOf('/js/settings-page.js?v=22')
       const sMcpIdx = stHtml.indexOf('/js/mcp-settings.js?v=10')
       const sAlpineIdx = stHtml.indexOf('<script src="/vendor/alpine.min.js" defer></script>')
       if (!(sThemeIdx !== -1 && sShimIdx !== -1 && sAudioIdx !== -1 && sWakeIdx !== -1 && sLoginIdx !== -1 && sNavIdx !== -1 && sHtmxIdx !== -1 && sControllerIdx !== -1 && sMcpIdx !== -1 && sAlpineIdx !== -1 &&
@@ -13547,7 +13598,7 @@ function verifyDist(outDir, fileMap, src) {
         'href="/css/canvas.css?v=11"', 'href="/css/quicknotes.css?v=53"', 'href="/css/to-do-list.css?v=13"',
         'href="/css/polish-ui.css?v=39"', 'href="/css/calendar.css?v=10"', 'href="/css/notifications.css?v=12"',
         'href="/css/polish-batch.css?v=30"', 'href="/css/project-header.css?v=51"', 'href="/css/devboard.css?v=50"',
-        'href="/css/misc.css?v=24"', 'href="/css/themes.css?v=9"', 'href="/css/claude-dark-theme.css?v=32"',
+        'href="/css/misc.css?v=25"', 'href="/css/themes.css?v=9"', 'href="/css/claude-dark-theme.css?v=32"',
         'href="/css/rtl.css?v=5"',
       ]
       for (const b of ntBanned) {

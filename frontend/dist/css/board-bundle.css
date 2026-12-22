@@ -18909,6 +18909,16 @@ html[data-page-width="full"] main.shell.shell-flush { max-inline-size: none; }
    standard rule above, later in the sheet: the board wins. */
 html[data-page-width="standard"] main.shell.board-shell { max-inline-size: none; }
 
+/* M40/S1 (D-191, the owner's 27-inch order): the PROJECT PAGE joins the board
+   exemption. The page-level width order makes the whole #project-body (head card,
+   board, archives, detail tabs) a flowing surface, not a reading page — under the
+   'standard' preference the 1366px cap must not re-cage it or the 27-inch
+   acceptance (NO grey dead band) dies. project.html's main carries the pd-shell
+   marker (board-shell's padding:0 shape does NOT fit — this page KEEPS its clamp
+   gutters, the owner's "standard margin and padding"). Same specificity as the
+   standard rule above, later in the sheet: the project page wins. */
+html[data-page-width="standard"] main.shell.pd-shell { max-inline-size: none; }
+
 /* ══════════════════════════════════════════════════════════════════════════════
    Phase 7 (2026-09-09) — item 13: the dedicated dashboard skeleton state.
    The markup reuses the REAL component classes (.dash-todo-quadrant, .stat-box,
