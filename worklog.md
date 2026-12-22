@@ -3691,3 +3691,34 @@ the tag · the tag lane ALL SIX · every digest MATCH · /releases/latest ·
 both workers ×2). THE RECORD: RECON §74 + the PROGRESS M40 header/row.
 
 Credentials used, not stored.
+
+## Session M41 — THE UI / I18N CONSISTENCY ROUND: the gate answers + the web half + the desktop consumption half + the atomic re-pin 126→127 + the v0.1.107-desktop release (2026-12-22)
+
+The owner's 22-seed order under the DT-1 twin mandate + the SEVEN gate
+answers (067cda0: the timezone label style (a) · F11 census+probe ·
+F22 the whole family · F13 the mock WAIVED — "check with vlm yourself"
+· F20 all rows go · F19 the dot grid pre-answered · F21 the quadrant
+count circles + the F03 surface = the settings page). The full story:
+THE S1 WEB HALF (hibana-source 92ed59a5 = v0.4.1.85 — the 22 seeds,
+the carrier ladder [sw v482], verify ×2 148/1565, the M41 acceptance
+spec 14/14, the full e2e family 108 specs/550 tests, the M30 pin moved
+to «پاک کردن», THE PRECACHE FIND [the 2404 KB budget tripped at 2409 →
+the re-pin 9ed6a71c with the written reason] → CI ×2 + the release
+v0.4.1.85 + the CD ×2 → both workers live on v482). THE S2 DESKTOP
+HALF (94e7697 — the D-170-atomic re-pin 14ebf03b/v0.4.1.84 →
+9ed6a71c/v0.4.1.85 + 238 anchors re-recorded + THE ISLAND COUNT
+126→127 [the gallery placeholder, D-203] + the Go brand twin
+detail_card.go:41 «هیبانا» + F20's ALL-SIXTEEN back-row retirement +
+F12's openSheet failure log + F11's census-clean). THE PROBE SWEEP
+(1694d7b + 2617a54 + f0c4697 — the 14 probe scripts' backLink
+assertions flipped to the retired form + the FA-witnesses re-pointed:
+the FAB title on the FAB pages · the skip-link on tasks · the TODAY
+button on calendar). THE RELEASE v0.1.107-desktop through the merge
+law (CI: attempt 1 ALL GREEN + attempt 2 the RECORDED drain-flake [the
+M11 probe's offline-truths arm, the §71/§72 family] + attempts 3+4 ALL
+GREEN CONSECUTIVE · the merge cfd77b0 carrying BOTH versions · the
+bump 61f00fb + the annotated tag · THE TAG LANE 51114584145 ALL SIX ·
+every digest MATCH · /releases/latest = v0.1.107-desktop · both
+workers ×2). THE RECORD: RECON §75 + the PROGRESS M41 header/row.
+
+Credentials used, not stored.
