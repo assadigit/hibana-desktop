@@ -533,8 +533,19 @@ import { fileURLToPath } from 'node:url'
 // file). The desktop's Go twins + the wire arms ride the SAME commit (the
 // D-170 lane law). The desktop.yml DT-1 twins (WEB_REF + WEB_VERSION +
 // SYNC_REF) move together with the pin (the S19 law).
-const PIN_REF = '1290937b'
-const PIN_PACKAGE_VERSION = '0.4.1.83'
+// M40/S2b (the re-pin re-target, riding the S1b audit-drift hotfix): the pin
+// moved 1290937b -> 14ebf03b (web v0.4.1.83 -> v0.4.1.84) — the advisory-DB
+// flip answer (GHSA-wp8c-jm64-5g84: the desktop security lane's npm audit
+// found the SAME package.json red four hours after the web CI passed it;
+// the house's own overrides pattern: parse5 ^8.1.1 — the fixed line; the
+// vulnerable path executes nowhere in the shipped artifacts). The web
+// delta vs 1290937b is package.json + bun.lock + docs ONLY — the
+// public/+src/ delta verified EMPTY — so the island byte-delta is the
+// pin's own interpolations alone (web-ref.json + desktop-settings.js's
+// PIN_PACKAGE_VERSION); every other island file byte-identical; the file
+// count stays 126.
+const PIN_REF = '14ebf03b'
+const PIN_PACKAGE_VERSION = '0.4.1.84'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
