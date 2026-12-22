@@ -312,13 +312,16 @@ const main = async () => {
     const ok = await page.evaluate(() => ({
       dir: document.documentElement.getAttribute('dir'),
       lang: document.documentElement.getAttribute('lang'),
-      // M41/F20: the back row is retired — the FAB's data-i18n-title
-      // (fab.new: EN 'New' / FA «جدید») is the client-i18n witness now.
-      fabTitle: (document.querySelector('[data-fab-toggle]') || { title: '' }).title,
+      // M41/F20: the back row is retired — the page's OWN skip-link surface
+      // (a11y.skipToMain: EN 'Skip to content' / FA «پرش به محتوا») is the
+      // client-i18n witness now: it rides EVERY page's chrome, is never
+      // removed by a load (the loading row vanishes once data lands), and
+      // the page carries no FAB.
+      skipText: (document.querySelector('.skip-link[data-i18n="a11y.skipToMain"]') || { textContent: '' }).textContent.trim(),
     }))
-    return ok.dir === 'rtl' && ok.lang === 'fa' && ok.fabTitle && !ok.fabTitle.includes('New') ? ok : null
+    return ok.dir === 'rtl' && ok.lang === 'fa' && ok.skipText && !ok.skipText.includes('Skip') ? ok : null
   }, 15000)
-  check('the FA tasks page: the STAMP flips (dir=rtl + lang=fa) + the client i18n translates the FAB title (the M5 override law, offline)', !!faShape, faShape ? JSON.stringify(faShape) : 'never settled')
+  check('the FA tasks page: the STAMP flips (dir=rtl + lang=fa) + the client i18n translates the page\'s own skip-link surface (the M5 override law, offline)', !!faShape, faShape ? JSON.stringify(faShape) : 'never settled')
   await page.screenshot({ path: path.join(OUT, '06-tasks-offline-fa.png') })
   await page.goto(BASE + '/archive', { waitUntil: 'load' })
   const faShelf = await until(async () => {
