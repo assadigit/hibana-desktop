@@ -276,16 +276,53 @@ func (reg *Registry) serveBannerFile(w http.ResponseWriter, r *http.Request, fol
 			return
 		}
 	}
+	// M40/S2 (the identity caching law, B3 — D-192 the banner joins the
+	// family): the WIRE ARM (the avatar's exact pattern — a banner set on
+	// the web is no longer a permanent 404 here) + the four-way serve law
+	// keyed on the row's CURRENT banner_path basename (match → the
+	// 1-year private immutable law; mismatch online → wire refetch + cache
+	// overwrite + the new generation immutable; mismatch offline → the
+	// cached bytes under the 1h law; miss offline → the honest 404).
+	currentPath := ""
+	if bannerPath != nil {
+		currentPath = *bannerPath
+	}
+	requested := r.URL.Query().Get("v")
 	bytes, mime, ok, err := reg.store.GetMediaFile(r.Context(), "banner:"+folderID)
 	if err != nil {
 		http.Error(w, "localapi: banner file", http.StatusInternalServerError)
 		return
 	}
-	if !ok {
-		notFound(w) // no cached bytes (never fetched online) — the honest miss
+	if ok {
+		if identityVersionMatch(requested, currentPath) {
+			serveMediaBytesImmutable(w, r, bytes, mime)
+			return
+		}
+		if reg.mediaFetch != nil {
+			if res, ferr := reg.mediaFetch(r.Context(), "/api/projects/sparks/folders/"+folderID+"/banner/file"); ferr == nil && res.Status == http.StatusOK {
+				_ = reg.store.PutMediaFile(r.Context(), "banner:"+folderID, res.ContentType, res.Body)
+				serveMediaBytesImmutable(w, r, res.Body, res.ContentType)
+				return
+			}
+		}
+		serveMediaBytes(w, r, bytes, mime)
 		return
 	}
-	serveMediaBytes(w, r, bytes, mime)
+	if reg.mediaFetch == nil {
+		notFound(w) // miss + offline: the honest 404
+		return
+	}
+	res, ferr := reg.mediaFetch(r.Context(), "/api/projects/sparks/folders/"+folderID+"/banner/file")
+	if ferr != nil || res.Status != http.StatusOK {
+		notFound(w)
+		return
+	}
+	_ = reg.store.PutMediaFile(r.Context(), "banner:"+folderID, res.ContentType, res.Body)
+	if identityVersionMatch(requested, currentPath) {
+		serveMediaBytesImmutable(w, r, res.Body, res.ContentType)
+		return
+	}
+	serveMediaBytes(w, r, res.Body, res.ContentType)
 }
 
 // serveMediaList — GET /api/media (media.ts:64, the S39 listing): EVERY
@@ -512,12 +549,29 @@ func serveMediaPlaceholder(w http.ResponseWriter, r *http.Request) {
 // serveMediaBytes writes the file lane's response shape (the server's own
 // headers: the mime, the private hour cache, the doc disposition).
 func serveMediaBytes(w http.ResponseWriter, r *http.Request, bytes []byte, mimeType string) {
+	serveMediaBytesCC(w, r, bytes, mimeType, "private, max-age=3600")
+}
+
+// serveMediaBytesImmutable is the identity family's match arm (the M40/S2
+// caching law): a request whose ?v equals the row's current stored-path
+// basename serves the bytes under the 1-year private immutable law — the
+// bytes at that path are immutable by construction (every upload writes a
+// new path). Every other media serve keeps the 1h wrapper above — the
+// authed bytes are never public-cacheable either way (the P1-a-2/S69 law).
+func serveMediaBytesImmutable(w http.ResponseWriter, r *http.Request, bytes []byte, mimeType string) {
+	serveMediaBytesCC(w, r, bytes, mimeType, "private, max-age=31536000, immutable")
+}
+
+// serveMediaBytesCC is the media serve core — the bytes + the mime + the
+// caller's own Cache-Control verdict. The identity law's two arms live in
+// the wrappers above; every other media route keeps the 1h wrapper.
+func serveMediaBytesCC(w http.ResponseWriter, r *http.Request, bytes []byte, mimeType, cacheControl string) {
 	h := w.Header()
 	if mimeType == "" {
 		mimeType = "application/octet-stream"
 	}
 	h.Set("Content-Type", mimeType)
-	h.Set("Cache-Control", "private, max-age=3600")
+	h.Set("Cache-Control", cacheControl)
 	if !strings.HasPrefix(mimeType, "image/") {
 		h.Set("Content-Disposition", `attachment; filename="file"`)
 	}

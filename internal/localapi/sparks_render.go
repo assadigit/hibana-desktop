@@ -765,7 +765,10 @@ func sparkFolderHeaderHTML(f sparkFolderWire, count int, lastUpdated *string, la
 	hasBanner := f.BannerPath != nil && *f.BannerPath != ""
 	banner := ""
 	if hasBanner {
-		banner = `<img class="sfh-banner-img" src="/api/projects/sparks/folders/` + esc(f.ID) + `/banner/file" alt="" data-sfh-img loading="lazy">`
+		// M40/S2 (the identity caching law, B2 — D-192): the
+		// version-stamped src — the projects/helpers.ts:718 byte-twin
+		// (identityFileURL: ?v=<basename> iff the charset guard passes).
+		banner = `<img class="sfh-banner-img" src="` + identityFileURL("/api/projects/sparks/folders/"+esc(f.ID)+"/banner/file", *f.BannerPath) + `" alt="" data-sfh-img loading="lazy">`
 	}
 	var prompt string
 	if hasBanner {

@@ -830,14 +830,33 @@ func (reg *Registry) serveAvatarFile(w http.ResponseWriter, r *http.Request) {
 		notFound(w)
 		return
 	}
+	// M40/S2 (the identity caching law, B3): the cached me's avatar_path
+	// basename is the freshness truth — the SAME four-way serve law the
+	// logo route answers (match → the 1-year private immutable law; a
+	// MISMATCH online → wire refetch + cache overwrite + serve under the
+	// NEW version's immutable law; a mismatch offline → the cached bytes
+	// under the 1h law, never stale-pinned). The on-demand wire seam
+	// (SetMediaFetcher — the SAME authed GET the proxy arm would make):
+	// ONLINE the fetched bytes serve AND fill the cache (one wire touch
+	// per avatar generation — the on-demand law); OFFLINE the honest 404
+	// (the banner file GET's own miss law).
+	currentPath, _ := cached.(string)
+	requested := r.URL.Query().Get("v")
 	if bytes, mime, ok, gerr := reg.store.GetMediaFile(r.Context(), store.AvatarCacheKey); gerr == nil && ok {
+		if identityVersionMatch(requested, currentPath) {
+			serveMediaBytesImmutable(w, r, bytes, mime)
+			return
+		}
+		if reg.mediaFetch != nil {
+			if res, ferr := reg.mediaFetch(r.Context(), "/api/settings/avatar/file"); ferr == nil && res.Status == http.StatusOK {
+				_ = reg.store.PutMediaFile(r.Context(), store.AvatarCacheKey, res.ContentType, res.Body)
+				serveMediaBytesImmutable(w, r, res.Body, res.ContentType)
+				return
+			}
+		}
 		serveMediaBytes(w, r, bytes, mime)
 		return
 	}
-	// The on-demand wire seam (SetMediaFetcher — the SAME authed GET the
-	// proxy arm would make): ONLINE the fetched bytes serve AND fill the
-	// cache (one wire touch per avatar generation — the on-demand law);
-	// OFFLINE the honest 404 (the banner file GET's own miss law).
 	if reg.mediaFetch == nil {
 		notFound(w)
 		return
@@ -848,6 +867,10 @@ func (reg *Registry) serveAvatarFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = reg.store.PutMediaFile(r.Context(), store.AvatarCacheKey, res.ContentType, res.Body)
+	if identityVersionMatch(requested, currentPath) {
+		serveMediaBytesImmutable(w, r, res.Body, res.ContentType)
+		return
+	}
 	serveMediaBytes(w, r, res.Body, res.ContentType)
 }
 
