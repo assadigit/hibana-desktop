@@ -7713,3 +7713,124 @@ the owner's screenshot-pack.rar sitting at MAIN's repo root (bc50c0e —
 filed into docs/assets/ at the next merge or tidy-up; moving it on
 main now would burn another release number on a file move) + anything
 the owner orders (the M25 ritual shapes it).
+
+## §77. The M43 round facts (THE V0.1.109 REGRESSION ROUND — the owner's five-seed acceptance order: the v0.4.1.87 web half + the H01/H05 Go twins + the atomic re-pin at 128 + the v0.1.110-desktop rung; THE ROUND CLOSED)
+
+**THE SESSION'S OWN SHAPE** (the spec §S1/§S2/§B1-B4 + the audit
+docs/audits/2026-12-24-v109-regressions-m43-audit.md; the owner's
+v0.1.109 acceptance message IS the order — the NEXT-SESSION-PROMPT's own
+law: "if the owner reports regressions from v0.1.109, those are the
+seeds, with the file:line citations re-verified at the new pin — never
+guessed"). The web-first law held: the web head (c50032b0 = v0.4.1.87)
+shipped and RELEASED before any desktop byte consumed it.
+
+**THE OPEN RITUAL**: both repos' AGENTS.md + RECON §76/§73/§70 + the
+PROGRESS M42 row + the worklog + the M42 audit/spec read at the open ·
+the live state VERIFIED (desktop full-port 4283d14 + main b12e872 + the
+tag v0.1.109-desktop; web main 14c64937 = the island pin; the island
+gate --check OK 128) · Go 1.27.5 reinstalled from the go.dev tarball ·
+**THE M11 DASHBOARD DIFFTEST RUN RED AT THE OPEN — the round's first
+measured fact** (offset 93160: live "activity-section is-collapsed" vs
+local "activity-section" — 96,980 vs 96,233 bytes; the battery that
+rides NO CI lane; D-218 closes that gap) · the rail calendar's math
+REPRODUCED IN ISOLATION (nav.js's verbatim jcD2G block extracted and run
+against the vendored jalaali: toG(1405,10,1) answered Dec 2 vs the
+vendor's Dec 22 — a 20-day drift; the render walk mapped today Dec 23
+onto cell #22 = the owner's «22 دی» report exactly) · the fa dashboard
+rendered live + read with the house VLM (the ov boxes measured
+ring-in-container; the Latin project-name meta caught rendering LTR
+under its RTL Persian title — seed 4's class, live).
+
+**THE S1 WEB HALF** (c50032b0 = v0.4.1.87, released): H02 the per-box
+rings (D-213: the M42/G07 ring-retirement retired — each status box
+keeps its OWN boxed ring inside the containing layer; BOTH of the
+owner's orders live together) · H03 the meta register (D-214: the
+project-name line drops to the 72%-muted mix; the identity-hue dot
+keeps its full strength) · H04 THE KANBAN REVERT (D-215: the owner's
+verdict on the M42/G08 minimal board — "borderless and ugly… revert to
+the old kanban look (previous version)"; the M41/v0.4.1.85 boxed
+generation restored VERBATIM: project-header.css reverted whole,
+devboard.css's three G08 hunks reverted while the G02 fa-seat comment
+stays, the .db-frame wrapper background stands, the bundles
+regenerated v9) · H05 the row-direction law (D-216: dir="auto" moves to
+the ROW — the title + the project-name meta follow ONE direction, the
+heading's own language) · H06 the rail calendar's «22 دی» (D-217: the
+TRANSPOSED gd term in nav.js's inlined jcD2G — jcMod(jcDiv(i,153),5)
+instead of jcDiv(jcMod(i,153),5), the shape every other inlined copy
+and the vendor carry; the one-term swap + the clock-pinned probe) ·
+H01's web arm re-pinned (the M42 G06 arm stands as the guard). THE
+LADDER: bun run verify ×2 CONSECUTIVE (148 files / 1565 tests) + every
+gate green (cache-bust · i18n parity 1931/1931 · escape-lint 243 ·
+bundle-size · precache 2410 holds · css-bundles fresh) + THE M43
+ACCEPTANCE SPEC 5/5 ×2 + the M42 spec 9/9 ×2 (the G07/G08 arms
+re-recorded with the revert's intent) + THE FULL e2e FAMILY (shard 1:
+286/286; shard 2: 275 + the 3 G08-look pins moved with the intent
+[s185 light+dark + s230's dark lane arm, re-verified ×2] + the 1 s182
+fade-edge flake re-run GREEN in isolation). THE ONE FAMILY RED
+honestly diagnosed: the s120 recording-tile arm failed twice in the
+first shard run — the baseline check at the CLEAN HEAD answered the
+same red, and the root was THIS SESSION's environment (the manual
+server's HIBANA_SHOTS_DIR ≠ the specs' E2E_SHOTS — the S199
+fixture-path contract); re-aligned, green. THE STANDING WITNESS: the
+logo live probe NOT RUN (no fresh test-account credential supplied
+this session — the M40 rotation class stands as recorded, nothing
+claimed). CARRIERS: misc v25→v26 (21) + dashboard v44→v45 (20) +
+project-header v52→v53 (20) + devboard v51→v52 (20) + nav.js v46→v47
+(18) + the two bundles v8→v9 + sw hibana-v483→v484 + package 0.4.1.87.
+ZERO migration/schema/wire/dictionary bytes.
+
+**THE S2 DESKTOP HALF** (b3be9cd, ONE atomic commit per D-170 + F-7):
+B1 the re-pin 14c64937/v0.4.1.86 → c50032b0/v0.4.1.87 + the
+S1-touched carriers' strip/kept/banned anchors re-recorded + THE ISLAND
+COUNT 128 STAYS (no new island files; the M42 G03 bridge rides
+unchanged) + the desktop.yml DT-1 twins + SYNC_REF moved (no sync-wire
+change) + D-218's LANE ARM (TestM11DifferentialDashboardFragment joined
+the S13 lane's localapi -run list — the dashboard fragment byte-parity
+is now a standing CI law). B2 THE GO TWINS: H01 (D-212 —
+dashActivitySectionHTML gains the web's EXACT grammar: is-collapsed +
+the data-dash-collapse toggle inside the dash-sec-actions span + the
+honest aria-expanded="false"; the M42 audit's "zero Go bytes" assumption
+was WRONG — the desktop renders the /api/dashboard fragment itself; the
+m11 difftest RED at the open → GREEN ×2 after, the smart-quote drift in
+the first fix caught by the same battery and straightened) + H05's
+ov_render/ovtasks_render/dashboard_render_todo pairs (the row-direction
+law). B3 the probes ×2: the m11 difftest GREEN ×2 + TestM6 GREEN (the
+tasks-page byte-parity incl. FA) + the M11 browser probe ALL GREEN ×2
+(53 + 22 checks) + probe-uiredesign ALL PASS ×2 (the G08 arms flipped
+BACK to the boxed look) + the m25c settings probe ALL GREEN ×2 (the G03
+bridge intact) + the S13 lane set ×2 (both EXIT=0). B4 the teeth:
+gofmt = the 34 legacy files EXACTLY (the Edit tool's tab→space drift on
+dashboard_render.go caught by the count [35] and re-applied
+byte-exact through a script) · vet linux + GOOS=windows EXIT=0 · go
+test -race ./... EXIT=0 ×2 CONSECUTIVE (16 packages, zero FAIL, the
+"--- SKIP:" grep empty both) · the island gate --check OK **128** @
+c50032b0/v0.4.1.87 · the regen re-run BYTE-IDENTICAL idempotent · the
+staged-diff secrets scan zero · the D-165 yaml parse-check · the F-7
+atomicity.
+
+**THE RELEASE v0.1.110-desktop THROUGH THE MERGE LAW**: CI ×2
+CONSECUTIVE ALL GREEN at the pushed full-port head b3be9cd (run
+51410997646, attempts 1 + 2) · the --no-ff merge 20fdca6 carrying BOTH
+versions (desktop 0.1.110 + island @ c50032b0 / web v0.4.1.87, 37
+files/+929, the assadigit identity) · the autorelease's lockstep bump
+61f292 + the annotated tag v0.1.110-desktop · THE TAG LANE run
+51415906405 ALL SIX GREEN ON THE FIRST ATTEMPT (no flake this round) ·
+EVERY DIGEST RE-CHECKED MATCH (installer 4fa69a113c3f… · the zip
+95dfdf271ac0… · the zip's inner hibana.exe 62059d2a1437… — all against
+the release's own checksums.txt, downloaded + hashed this session) ·
+/releases/latest = v0.1.110-desktop ['Hibana 0.1.110 (island @
+c50032b0)', published 2026-12-23T19:20:18Z, 3 assets] · BOTH WORKERS
+re-probed ×2 {ok:true, db:up, schema_version:78} (prod hibana.ir + dev,
+the v0.4.1.87 generation — the M43 bytes verified live: dashboard.css
+v45 + project-header.css v53 + misc v26 + nav.js v47 + sw
+hibana-v484).
+
+**THE NEXT PROMPT**: no candidate stands promoted — the owner's
+standing witnesses (the logo live probe's password-or-eyeball [the
+rotation class, no fresh credential this session] + the v0.1.110
+acceptance on the real machine [H01's collapsed activity + H02's boxed
+ov cards + H03's lighter meta + H04's boxed kanban + H05's one
+direction per row + H06's rail calendar answering «۲ دی» for Dec 24])
++ the screenshot-pack.rar still sitting at main's root (bc50c0e — filed
+into docs/assets/ at the next merge or tidy-up) + anything the owner
+orders (the M25 ritual shapes it).
