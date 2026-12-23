@@ -271,10 +271,16 @@ const main = async () => {
     const active = card.querySelector('.dash-note-acts .dash-note-dots .color-dot.active')
     const pencil = card.querySelector('.dash-note-acts .dash-note-edit')
     // the one-line cluster law: the four members (move + pencil + dots + delete)
-    // sit on ONE row inside the paper
+    // sit on ONE row inside the paper. M42/G01 (D-204) re-record: the cluster
+    // became the RESERVED STRIP (a static flex row with align-items: center —
+    // was the retired absolute overlay's default stretch), so the members'
+    // TOPS differ by design (the 1.6rem buttons vs the 1rem dots span center);
+    // the honest one-row measure is the members' vertical CENTERS (a WRAP —
+    // the FAIL shape — moves a member a full row-height away, never <2px).
     const members = Array.from(card.querySelectorAll('.dash-note-acts > details, .dash-note-acts > button, .dash-note-acts > span'))
-    const tops = members.map((m) => m.getBoundingClientRect().top)
-    const oneLine = members.length > 0 && tops.every((y) => Math.abs(y - tops[0]) < 2)
+    const centers = members.map((m) => { const r = m.getBoundingClientRect(); return r.top + r.height / 2 })
+    const stripTop = card.querySelector('.dash-note-acts').getBoundingClientRect().top
+    const oneLine = members.length > 0 && centers.every((y) => Math.abs(y - centers[0]) < 2)
     return {
       kind: card.getAttribute('data-kind'),
       color: card.getAttribute('data-note-color'),
@@ -286,12 +292,13 @@ const main = async () => {
       pencil: pencil ? pencil.getAttribute('data-note-edit') : null,
       members: members.length,
       oneLine,
+      stripTop: Math.round(stripTop),
     }
   }))
   check('M35 3b — THE COMPACT CARD paints its four-family color + carries the FOUR DOTS + the PENCIL + the data-raw carrier (the M34 round consumed through the re-pin)',
     !!qnCard && qnCard.color === 'pink' && qnCard.noteVar && qnCard.hasReaderHop && qnCard.dots === 4 && qnCard.activeDot === 'pink' && !!qnCard.pencil && qnCard.raw.includes('LN M11 probe note'),
     JSON.stringify(qnCard || {}))
-  check('M35 3b — THE ONE-LINE ACTS CLUSTER: the four members (move + pencil + the dots span + delete) sit on ONE row inside the paper (the v52 law — the coarse 2.5rem bump retired for this cluster, the ≥24px floor standing)',
+  check('M35 3b — THE ONE-LINE ACTS CLUSTER: the four members (move + pencil + the dots span + delete) sit on ONE row inside the paper (the v52 law — the coarse 2.5rem bump retired for this cluster, the ≥24px floor standing; M42/G01: the reserved strip centers the members — the one-row measure rides the CENTERS, a WRAP is the FAIL shape)',
     !!qnCard && qnCard.members === 4 && qnCard.oneLine,
     JSON.stringify({ members: qnCard ? qnCard.members : null, oneLine: qnCard ? qnCard.oneLine : null }))
   // The reader-modal hop needs a CLAMPED (long) note — a short note's click
@@ -310,17 +317,25 @@ const main = async () => {
     }
     return false
   }, LONG_TX)), 15000)
-  const longCard = await evalRetry(() => page.evaluate((tx) => {
-    const nb = document.getElementById('notebook')
-    const cards = nb ? nb.querySelectorAll('.note-card[data-kind="note"]') : []
-    for (const c of cards) {
-      const r = c.querySelector('.note-render')
-      if (r && r.textContent.includes(tx.slice(0, 24))) {
-        return { clamped: r.scrollHeight > r.clientHeight + 2 }
+  // M42 flake fix (the same class the FA-pass arm hit): the measure raced the
+  // widget's re-render swap (the card can transiently vanish between the
+  // longThere settle and the measure) — the measure now waits its own until()
+  // belt with the value captured in the closure; the ASSERTION is untouched.
+  let longCard = null
+  await until(async () => {
+    longCard = await evalRetry(() => page.evaluate((tx) => {
+      const nb = document.getElementById('notebook')
+      const cards = nb ? nb.querySelectorAll('.note-card[data-kind="note"]') : []
+      for (const c of cards) {
+        const r = c.querySelector('.note-render')
+        if (r && r.textContent.includes(tx.slice(0, 24))) {
+          return { clamped: r.scrollHeight > r.clientHeight + 2 }
+        }
       }
-    }
-    return null
-  }, LONG_TX))
+      return null
+    }, LONG_TX))
+    return !!longCard
+  }, 15000)
   check('ITEM 9d — the long note\'s card renders CLAMPED (the compact card\'s own three-line law — the reader-modal hop\'s gate)',
     !!longThere && !!longCard && longCard.clamped, JSON.stringify(longCard || {}))
   await page.click('#notebook .note-card:has-text("reader-modal hop") .note-render[data-note-open]')
@@ -863,13 +878,21 @@ const main = async () => {
   // M35: the four dots + the pencil still paint on the FA page (the FA dot
   // labels' bytes are the M11 difftest's FA arm's pin — the offline fragment
   // follows the me cache's own language per the M5 override law, so the
-  // PRESENCE is this arm's scope).
-  const faDots = await evalRetry(() => page.evaluate(() => {
-    const nb = document.getElementById('notebook')
-    const card = nb ? nb.querySelector('.note-card') : null
-    if (!card) return null
-    return { dots: card.querySelectorAll('.dash-note-acts .dash-note-dots .color-dot').length, pencil: !!card.querySelector('.dash-note-edit') }
-  }))
+  // PRESENCE is this arm's scope). M42 flake fix: the notebook fragment lands
+  // ASYNC after the stamp flips (the htmx load races the single-shot measure —
+  // the ~1-in-5 FA-pass flake this round's CI lane caught); the card now waits
+  // its own until() belt with the value captured in the closure — the
+  // ASSERTION is untouched (dots === 4 + pencil).
+  let faDots = null
+  await until(async () => {
+    faDots = await evalRetry(() => page.evaluate(() => {
+      const nb = document.getElementById('notebook')
+      const card = nb ? nb.querySelector('.note-card') : null
+      if (!card) return null
+      return { dots: card.querySelectorAll('.dash-note-acts .dash-note-dots .color-dot').length, pencil: !!card.querySelector('.dash-note-edit') }
+    }))
+    return !!faDots
+  }, 15000)
   check('M35 — THE FA PASS keeps the four dots + the pencil on the compact card (the round\'s affordances paint in FA too)',
     !!faDots && faDots.dots === 4 && faDots.pencil, JSON.stringify(faDots || {}))
   await page.screenshot({ path: path.join(OUT, '05-dashboard-offline-fa.png') })
