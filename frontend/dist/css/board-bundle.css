@@ -3521,21 +3521,19 @@ body.has-mobile-nav:has(.gal-selbar) {
    LAYER — the house card grammar (var(--card) fill + the 1px var(--line) ring +
    var(--radius) corners + the 0.75rem inner padding) — riding the panel's own 1rem
    inset line (margin-inline replaces the child padding-inline, so the layer's ring
-   aligns with the head's text edge and never doubles the panel's own ring), and
-   the four cards below retire their own boxed rings inside it: ONE container,
-   quiet contents. Logical properties only — RTL mirrors free; the dark theme
-   rides the same tokens. */
+   aligns with the head's text edge and never doubles the panel's own ring).
+   M43/H02 (D-213, the owner's v0.1.109 order: "add some border box for each box"):
+   the M42 ring-retirement below RETIRES — each of the four status boxes keeps its
+   OWN boxed ring inside the layer (the base .card grammar: the 1px var(--line)
+   ring + the var(--card) fill + the house radius). BOTH of the owner's orders
+   live together: the bg layer behind them + a border box on each box. Logical
+   properties only — RTL mirrors free; the dark theme rides the same tokens. */
 .dash-ov-panel > .dash-proj-lower {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 0.75rem;
   margin: 0.75rem 1rem 1rem;
-}
-.dash-ov-panel > .dash-proj-lower > .card {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
 }
 /* S184: the ov-head's own 0.55rem margin (misc.css — still load-bearing on the
    projects/sparks pages where the head is NOT inside a panel) retires INSIDE the
@@ -13802,13 +13800,9 @@ input.qe-name,
   gap: 0.35rem;
   align-content: start;
   padding: 0.55rem;
-  /* M42/G08 (D-211, the minimal board — the owner's order: "the kanban background
-     is still too messy and cluttered"): the lane's boxed RING RETIRES — the lanes
-     sit directly on the mother container's own surface (its boundary is THE
-     boundary); each lane head carries the one hairline block-end rule below. */
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent; /* pastel stage coding lives on the edge/header, not a fill */
 }
 /* S175 (owner round): the FOLDED box — collapses to its header chip (chevron + title
    + count). The card list and the Add button hide entirely; the action cluster folds
@@ -13896,11 +13890,13 @@ input.qe-name,
 /* the house touch contract — 44px on coarse pointers (the header strip grows to host it) */
 @media (pointer: coarse) { .pd-col-collapse { inline-size: 44px; min-block-size: 44px; } }
 /* S99 (the column arrival cue): a #pd-col-<status> landing (the rail tree's leaf
-   rows) marks the EXACT column — M42/G08: with the ring retired, the accent rides
-   an INSET hairline + the 1.6s ring flash (the same treatment the S97 board
-   quadrants get). Once per navigation (project-page.js's pdConsumeColHash). */
+   rows) marks the EXACT column — the accent frame + the 3px inline-start lead
+   edge joining the accent + a 1.6s ring flash (the same treatment the S97 board
+   quadrants get); reduced-motion collapses to the frame alone. Once per
+   navigation (project-page.js's pdConsumeColHash). */
 .pd-col.q-arrived {
-  box-shadow: inset 2px 0 0 var(--accent), inset 0 0 0 1px var(--accent);
+  border-color: var(--accent);
+  border-inline-start-color: var(--accent);
   animation: pdArrived 1.6s ease;
 }
 @keyframes pdArrived {
@@ -13958,36 +13954,30 @@ input.qe-name,
 .pd-col[data-status='planned']     { --pd-c: var(--col-planned-edge);  --pd-ink: var(--col-planned-ink);  --pd-h: var(--col-planned-bg);  --pd-dot: var(--col-planned-dot); }
 .pd-col[data-status='in_progress'] { --pd-c: var(--col-progress-edge); --pd-ink: var(--col-progress-ink); --pd-h: var(--col-progress-bg); --pd-dot: var(--col-progress-dot); }
 .pd-col[data-status='done']        { --pd-c: var(--col-done-edge);      --pd-ink: var(--col-done-ink);      --pd-h: var(--col-done-bg);      --pd-dot: var(--col-done-dot); }
-/* 0031 (user approval 2026-09-05): bugs read RED. M42/G08 (D-211): the per-status
-   values STAY (the dot + the title ink carry the coding in every theme) — only the
-   RING grammar below retired. */
+/* 0031 (user approval 2026-09-05): bugs read RED — same pastel treatment as the flow
+   stages, so the defect column pops without shouting. */
 .pd-col[data-status='bug']         { --pd-c: var(--col-bug-edge);       --pd-ink: var(--col-bug-ink);       --pd-h: var(--col-bug-bg);       --pd-dot: var(--col-bug-dot); }
-/* M42/G08 (D-211): the per-status RING (the 0.28-alpha colored border + the 3px
-   inline-start lead edge) RETIRES with the lane's boxed ring — the status coding
-   lives on the head's DOT + the title's INK alone (the quiet minimal board). */
-/* cross-box drop target: the faint stage tint + an inset hairline edge, only while
-   dragging (the ring's transient replacement — no standing chrome) */
-.pd-col.drag-over { background: rgb(var(--pd-c) / 0.08); box-shadow: inset 0 0 0 1px rgb(var(--pd-c) / 0.4); }
-/* M42/G08 (D-211): the lane head's PASTEL TINT RETIRES — the head is transparent
-   + the ONE hairline block-end rule (the lane's only line); the count + actions
-   + the fold chevron keep their quiet grammar. The full-bleed negative margins
-   stay so the RULE spans the lane's full width. */
+.pd-col { border-color: rgb(var(--pd-c) / 0.28); border-inline-start: 3px solid rgb(var(--pd-c) / 0.55); }
+/* cross-box drop target: a faint stage tint + stronger edge, only while dragging */
+.pd-col.drag-over { border-color: rgb(var(--pd-c) / 0.7); background: rgb(var(--pd-c) / 0.08); }
+/* S88: the tinted header STRIP — full-bleed to the column's edges (the bleed cancels
+   the column's own 0.55rem padding), rounded to the column's top corners, and the
+   body below stays neutral. The count + actions ride the strip. */
 .pd-col-head {
   display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;
-  background: transparent;
+  background: var(--pd-h, transparent);
   margin: -0.55rem -0.55rem 0.45rem;
   padding: 0.45rem 0.6rem;
-  border-block-end: 1px solid var(--line);
-  border-radius: 0;
+  border-radius: calc(var(--radius-sm) - 1px) calc(var(--radius-sm) - 1px) 0 0;
   min-block-size: 0; /* the strip hugs its content; tall columns grow below it */
 }
 .pd-col-title { /* S155: the kanban stage title joins the EYEBROW rung (12px/500/0.03em, sentence case already, secondary ink via --pd-ink/--muted) */ font-size: var(--text-eyebrow-size); font-weight: var(--text-eyebrow-weight); letter-spacing: var(--text-eyebrow-tracking); color: var(--pd-ink, var(--muted)); display: inline-flex; align-items: center; gap: 0.15rem; /* S88: the dot hugs its label (was 0.35rem — the owner's "bullet sits too far from its title") */ }
 .pd-col-title::before {
   content: '';
-  inline-size: 6px; /* M42/G08 (D-211): the quiet 6px status dot — with the tints + rings retired, the dot + the title ink are the coding */
-  block-size: 6px;
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
   border-radius: 999px;
-  background: var(--pd-dot, rgb(var(--pd-c) / 0.72));
+  background: var(--pd-dot, rgb(var(--pd-c) / 0.72)); /* S88: the deepened dot matches the header tint */
   flex: none;
 }
 .pd-task {
@@ -17023,25 +17013,31 @@ main.board-shell .db-frame { overflow-x: auto; overflow-y: visible; }
    own responsive rules in project-header.css. */
 main.board-shell .db-cols { grid-template-columns: repeat(5, minmax(11rem, 1fr)); }
 
-/* The lane surface — M42/G08 (D-211, the minimal board — the owner's order: "the
-   kanban background is still too messy and cluttered"): the kanban lane's own BOXED
-   RING + var(--card) FILL RETIRE. The lanes sit directly on the mother container's
-   ONE surface (.db-frame — its boundary is THE boundary); each lane's only line is
-   the head's hairline block-end rule (project-header.css's .pd-col-head). The flex
-   column + the stretch geometry stay (the S210 drop-zone contract is untouched). */
+/* The lane surface — subtle border tinted toward the accent, no heavy shadow. The
+   existing .pd-col border (project-header.css) already tints via --pd-c; this adds
+   the rounded corner + neutral body so the lane reads as one anchored surface.
+   M43/H04 (D-215, the owner's revert order: "each box needs a border box + a
+   wrapp background that contain all of them, revert to the old kanban look
+   (previous version) currently it's borderless and ugly"): the M42/G08 minimal
+   grammar (border 0 + transparent) RETIRES — the M41/v0.4.1.85 boxed lane
+   (the var(--card) fill + the 1px ring + the rounded corners) is restored
+   verbatim, on top of the mother container's own var(--card) wrapper surface
+   (.db-frame above — never removed, standing as the wrapper background the
+   owner asks for). */
 .db-cols > .pd-col {
-  border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-sm);   /* 14px — within the 12–16px target */
+  border-width: 1px;
+  border-style: solid;
   box-shadow: none;
-  background: transparent;
+  background: var(--card);
   display: flex;
   flex-direction: column;
   min-block-size: 0;                 /* allow the body to scroll within a tall lane */
 }
-/* M42/G08: the head-corner rounding override retires with the tinted strip — the
-   transparent head carries the hairline rule only (project-header.css owns it). */
+/* The header strip already uses --pd-h tint (project-header.css); keep it light and
+   rounded to match the lane corner. (M43/H04: restored with the boxed lane.) */
 .db-cols > .pd-col > .pd-col-head {
-  border-radius: 0;
+  border-radius: calc(var(--radius-sm) - 1px) calc(var(--radius-sm) - 1px) 0 0;
 }
 /* The task list grows to fill the lane; a tall lane's overflow scrolls inside it
    (no nested scroll trap: the lane itself is the scroll context for its cards). */
@@ -17478,7 +17474,7 @@ main.board-shell .db-filter .chip .prio-dot { inline-size: 8px; block-size: 8px;
   letter-spacing: 0.01em;
   gap: 0.3rem;
 }
-.db-cols .pd-col-title::before { inline-size: 6px; block-size: 6px; } /* M42/G08 (D-211): the quiet 6px status dot — the dot + the title ink are the board's only coding */
+.db-cols .pd-col-title::before { inline-size: 0.65rem; block-size: 0.65rem; } /* M43/H04 (D-215): the M41 0.65rem status dot restored with the boxed lane (the M42/G08 6px quiet dot retired by the owner's revert order) */
 .db-cols .detail-tab-count {
   padding: 0.08rem 0.5rem;
   font-weight: 600;
@@ -19357,13 +19353,19 @@ html[data-theme='claude-dark'] .ov-ring { stroke: var(--line-strong, #4a463f); }
    the eye separates "what it is" from "which project it's from") and carries the
    owning project's identity hue dot (S179 block 13: --proj-hue — the project's
    stable hash accent, set inline by the builders; stage dots speak status
-   elsewhere, this one says WHICH project). */
+   elsewhere, this one says WHICH project).
+   M43/H03 (D-214, the owner's v0.1.109 order: "the meta data (for example
+   project name) should have lighter and brighter text compare to main title —
+   less opacity and brighter"): the meta register drops to the 72%-muted mix —
+   a visibly lighter line under the title in every theme (light AND the claude
+   dark, where the old full-strength muted sat one family with the link ink).
+   The dot's identity hue is a BACKGROUND — it keeps its full strength. */
 .ov-item-proj {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   font-size: 0.72rem;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--muted) 72%, transparent); /* M43/H03: the lighter, brighter meta register */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

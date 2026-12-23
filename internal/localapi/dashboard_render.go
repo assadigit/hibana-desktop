@@ -410,20 +410,39 @@ func (reg *Registry) dashNotebookSectionHTML(ctx context.Context, user, lang str
 	return notebookDashHTML(notes, lang, "note", titles, total)
 }
 
-// dashActivitySectionHTML is the activity section (dashboard.ts:641-651).
+// dashActivitySectionHTML is the activity section (dashboard.ts:641-668, byte-parity
+// with the web fragment — the m11 difftest's own law).
+// M43/H01 (D-212, the owner's v0.1.109 order: the activity section must be collapsed
+// by default and only shown by its button): the M42 web arm shipped is-collapsed but
+// the DESKTOP twin was never landed — the Go render emitted the bare section with NO
+// toggle (the m11 dashboard-fragment difftest run RED at the open: live
+// “activity-section is-collapsed” vs local “activity-section”). The twin joins the
+// web's exact grammar: the section ships COLLAPSED BY DEFAULT (is-collapsed + the
+// data-dash-collapse toggle inside the dash-sec-actions span + the honest
+// aria-expanded=“false”); the island's app.js (initCollapseButtons) +
+// dashboard-todo.css's section#dashboard-activity.is-collapsed rule already ride the
+// desktop through board-bundle — these Go bytes complete the parity.
 func dashActivitySectionHTML(d *dashFragData, lang string, now time.Time) string {
-	return `<section class="activity-section">
+	return `<section class="activity-section is-collapsed" id="dashboard-activity">
           <!-- S183 (depth audit — L2/L3): the activity head joins every other section —
-           inside its own panel card (header strip + hairline, the list as the body). -->
+           inside its own panel card (header strip + hairline, the list as the body).
+           M42/G06 (D-209, the owner's order): the section ships COLLAPSED BY DEFAULT —
+           the feed stays server-rendered but HIDDEN (zero API bytes); it shows only on
+           the explicit click of its own toggle (the house data-dash-collapse grammar),
+           and the expanded state is SESSION-ONLY — never persisted, so every fresh
+           load answers the owner's default. -->
           <div class="dash-activity-panel card">
           <div class="activity-head dash-sec-head">
             <h2 class="dash-sec-title">` + t(lang, "Recent activity", "فعالیت‌های اخیر") + `</h2>
+            <span class="dash-sec-actions">
             <!-- S184 (the layout audit, item 4): the activity head's card-level link
                  joins the one "Go to [page]" grammar — the feed is the recently-updated
                  projects list, so its honest destination is the projects page (same
                  wording as the Projects card because it IS the same page; "View all"
                  retires to column-level vocabulary). -->
             <a class="dash-sec-link" href="/projects.html">` + t(lang, "Go to projects", "رفتن به بخش پروژه‌ها") + ` ` + iconCls("arrow-right", "icon arrow") + `</a>
+            <button type="button" class="dash-collapse-btn" data-dash-collapse="dashboard-activity" aria-expanded="false" aria-label="` + t(lang, "Collapse section", "جمع کردن بخش") + `"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            </span>
           </div>
           <ul class="activity">` + dashActivity(d.recent, lang, now) + `</ul>
           </div>

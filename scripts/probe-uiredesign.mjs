@@ -206,11 +206,11 @@ async function main() {
     check('every empty lane carries its supplied illustration + heading + lane Add', LANES.every((l) => { const e = t.empties.find((x) => x.status === l.status); return e && e.src === l.art && e.heading === l.heading && e.add === l.status }))
     check('the bottom add strip is hidden while a lane is empty', t.empties.every((e) => e.strip === 0))
     check('the helper hint carries the exact copy', /Start by adding a task to move your work forward\./.test(t.hint || ''), JSON.stringify(t.hint))
-    // M42/G08 (D-211) re-record: the lanes' own boxed surfaces RETIRED — the
-    // lane bodies ride TRANSPARENT over the quiet canvas (the mother
-    // container's surface is the ONE boundary; the S230-era white-lane
-    // assertion moved with the round's intent, the loud-fail law).
-    check('the quiet canvas under TRANSPARENT lane bodies (M42/G08)', t.canvas === 'rgb(245, 246, 247)' && t.lane === 'rgba(0, 0, 0, 0)', t.canvas + ' vs ' + t.lane)
+    // M43/H04 (D-215) re-record: the owner's revert order ("revert to the old
+    // kanban look (previous version) currently it's borderless and ugly") — the
+    // M42/G08 minimal grammar RETIRED; the lanes ride their OWN var(--card) boxed
+    // fills again (the S230-era white-lane assertion RESTORED, the loud-fail law).
+    check('the boxed lanes over the quiet canvas (M43/H04 revert)', t.canvas === 'rgb(245, 246, 247)' && t.lane === 'rgb(255, 255, 255)', t.canvas + ' vs ' + t.lane)
     // M42/G02 (D-205) — the EN seat twin (both directions asserted, never just
     // fa): the switcher hugs the toolbar's inline-start padding band in LTR too.
     const seatEn = await pg.evaluate(() => {
@@ -318,9 +318,10 @@ async function main() {
       lane: getComputedStyle(document.querySelector('.db-cols .pd-col')).backgroundColor,
       imgOpacity: getComputedStyle(document.querySelector('.pd-empty-icon')).opacity,
     }))
-    // M42/G08 (D-211) re-record: the dark lane bodies stay TRANSPARENT over the
-    // dark canvas (the tint family retired — the dot + the ink carry the coding).
-    check('dark mode: the canvas flips + the lane bodies stay transparent (M42/G08)', t.theme === 'claude-dark' && t.canvas === 'rgb(25, 24, 23)' && t.lane === 'rgba(0, 0, 0, 0)', t.canvas + ' vs ' + t.lane)
+    // M43/H04 (D-215) re-record: the dark lane bodies ride their OWN var(--card)
+    // boxed fill (the dark card token) again — the M42/G08 transparent retirement
+    // retired by the owner's revert order.
+    check('dark mode: the canvas flips + the boxed lane fill rides the dark card (M43/H04 revert)', t.theme === 'claude-dark' && t.canvas === 'rgb(25, 24, 23)' && t.lane === 'rgb(31, 30, 28)', t.canvas + ' vs ' + t.lane)
     check('dark mode: the illustrations stay visible (tuned opacity)', parseFloat(t.imgOpacity) > 0.6, t.imgOpacity)
     await pg.screenshot({ path: path.join(args.out, 'island-empty-dark-1600.png') })
     await pg.context().close()

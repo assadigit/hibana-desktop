@@ -1056,7 +1056,15 @@
     let j = 4 * jdn + 139361631
     j = j + jcDiv(jcDiv(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908
     const i = jcDiv(jcMod(j, 1461), 4) * 5 + 308
-    return { gy: jcDiv(j, 1461) - 100100 + jcDiv(7 - jcMod(jcDiv(i, 153), 12), 6), gm: jcMod(jcDiv(i, 153), 12) + 1, gd: jcMod(jcDiv(i, 153), 5) + 1 }
+    // M43/H06 (D-217, the «22 دی» fix — the owner's v0.1.109 report: "the calender
+    // in sidebar, looks wrong it shows 22 دی while it is 23 december and 2 دی"):
+    // the gd term's two calls were TRANSPOSED (jcMod(jcDiv(i, 153), 5) — div-then-
+    // mod instead of the canonical mod-then-div that the vendored jalaali,
+    // calendar-page.js's inline, jalali-holidays.js, and src/lib/jalali.ts all
+    // carry). The drift only bites Jalali→Gregorian: toG(1405,10,1) answered
+    // Dec 2 instead of Dec 22, so the fa rail grid started 20 days early and
+    // today landed on cell #22 under the «دی» title — the owner's exact report.
+    return { gy: jcDiv(j, 1461) - 100100 + jcDiv(7 - jcMod(jcDiv(i, 153), 12), 6), gm: jcMod(jcDiv(i, 153), 12) + 1, gd: jcDiv(jcMod(i, 153), 5) + 1 }
   }
   function jcD2J(jdn) {
     let gy = jcD2G(jdn).gy, jy = gy - 621
