@@ -536,6 +536,44 @@ const main = async () => {
     return txt.includes('LN Vault Folder') && txt.includes('Ideas') && txt.includes('Notebook')
   }, 12000)
   check('the offline vault\'s FA tree renders the REAL data (the folders + the imported set)', faOffline)
+  // M42/G05 (D-208) — the «خواندن» reading-direction MIRROR (the island's own
+  // noteDir, re-pinned this round): a FA note leading with markdown syntax (the
+  // direction-neutral `#`/list bytes that defeated the old dir=auto — pictures
+  // 5/5.1) must read RTL in the read pane; a Latin-leading note rides its OWN
+  // direction (the honest editor twin). Driven through the page's own editor
+  // (the fill → the 140ms preview timer → the 900ms autosave debounce).
+  await page.click('[data-vault-card="' + fixCard.id + '"]')
+  await until(async () => !!(await page.$('[data-vault-src]')), 8000)
+  const faMd = '# یادداشت فارسی\n\n- [ ] کار اول\n\nاین متن فارسی است و باید راست‌به‌چپ خوانده شود.'
+  await page.fill('[data-vault-src]', faMd)
+  await settle(500)
+  const faPane = await page.evaluate(() => {
+    const body = document.querySelector('[data-vault-preview-body]')
+    if (!body) return null
+    const cs = getComputedStyle(body)
+    const block = body.querySelector('h1, p, li')
+    return { dir: body.getAttribute('dir'), eff: cs.direction, align: block ? getComputedStyle(block).textAlign : '' }
+  })
+  check('M42/G05: the FA note with leading markdown reads RTL (noteDir — the rendered dir=auto retired)', !!faPane && faPane.dir === 'rtl' && faPane.eff === 'rtl' && faPane.align === 'start', JSON.stringify(faPane))
+  await page.click('[data-vault-mode="read"]')
+  await settle(300)
+  const faRead = await page.evaluate(() => {
+    const body = document.querySelector('[data-vault-preview-body]')
+    const pane = body ? body.closest('.vault-preview') : null
+    const vis = pane ? getComputedStyle(pane).display !== 'none' && getComputedStyle(body.closest('.vault-body')).display !== 'none' : false
+    return body ? { dir: body.getAttribute('dir'), vis } : null
+  })
+  check('M42/G05: the خواندن mode shows the RTL pane (the read pane, offline)', !!faRead && faRead.dir === 'rtl' && faRead.vis, JSON.stringify(faRead))
+  await page.click('[data-vault-mode="edit"]')
+  const latinLead = ' Hibana sync checklist\n\n- [ ] بررسی همگام‌سازی\n\nاین متن فارسی است.'
+  await page.fill('[data-vault-src]', latinLead)
+  await settle(500)
+  const latinPane = await page.evaluate(() => {
+    const body = document.querySelector('[data-vault-preview-body]')
+    return body ? { dir: body.getAttribute('dir'), eff: getComputedStyle(body).direction } : null
+  })
+  check('M42/G05: the Latin-leading note rides its OWN direction (ltr — the honest editor twin)', !!latinPane && latinPane.dir === 'ltr' && latinPane.eff === 'ltr', JSON.stringify(latinPane))
+  await settle(1200) // let the autosave land (offline → the outbox)
   // The quick-notes fragment in FA (the archive read through the ctx's lang).
   const archFA = await api('GET', '/api/notes/archive')
   check('the offline ARCHIVE fragment renders FA (the ctx render)', archFA.status === 200 && (archFA.text || '').includes('باز کردن یادداشت'), 'len=' + (archFA.text || '').length)

@@ -2297,9 +2297,19 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
   // ---- Collapsible dashboard sections (Phase 3) ----
   // Each section header has a [data-dash-collapse] button. Clicking toggles
   // .is-collapsed on the section + persists to localStorage.
+  // M42/G06 (D-209): sections may ship COLLAPSED BY DEFAULT (the activity section
+  // bakes .is-collapsed server-side). The EXPANDED state of such sections is
+  // SESSION-ONLY: a memory Set (never the store — the store list would flip the
+  // default on the next load) re-applies the user's explicit expansion after every
+  // htmx re-swap, so the fresh server truth (collapsed) never stomps a live
+  // session choice. The button's aria-expanded stays honest everywhere.
   const COLLAPSE_KEY = 'hibana-dash-collapsed'
+  const sessionExpanded = new Set()
   function getCollapsed() { try { return JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '[]') } catch { return [] } }
   function setCollapsed(arr) { try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(arr)) } catch {} }
+  function syncCollapseAria(btn, section) {
+    btn.setAttribute('aria-expanded', section && section.classList.contains('is-collapsed') ? 'false' : 'true')
+  }
   function initCollapseButtons() {
     document.querySelectorAll('[data-dash-collapse]').forEach((btn) => {
       if (btn.getAttribute('data-collapse-wired')) return
@@ -2307,6 +2317,8 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
       const sectionId = btn.getAttribute('data-dash-collapse')
       const section = document.getElementById(sectionId) || btn.closest('section')
       if (section && getCollapsed().includes(sectionId)) section.classList.add('is-collapsed')
+      if (section && sessionExpanded.has(sectionId)) section.classList.remove('is-collapsed')
+      syncCollapseAria(btn, section)
       btn.addEventListener('click', (e) => {
         e.preventDefault(); e.stopPropagation()
         if (!section) return
@@ -2315,7 +2327,13 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
         const idx = collapsed.indexOf(sectionId)
         if (section.classList.contains('is-collapsed') && idx === -1) collapsed.push(sectionId)
         else if (idx >= 0) collapsed.splice(idx, 1)
+        // D-209: an explicit expansion of a default-collapsed section is remembered
+        // for THIS session only (re-applied on every swap); collapsing it again
+        // drops the session memory (the baked default resumes).
+        if (section.classList.contains('is-collapsed')) sessionExpanded.delete(sectionId)
+        else sessionExpanded.add(sectionId)
         setCollapsed(collapsed)
+        syncCollapseAria(btn, section)
       })
     })
   }

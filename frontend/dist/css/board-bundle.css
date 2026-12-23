@@ -3516,7 +3516,27 @@ body.has-mobile-nav:has(.gal-selbar) {
 .dash-activity-panel > *:not(.dash-sec-head) { padding-inline: 1rem; }
 .dash-projects-panel > .dash-stale-row { margin-block-start: 0.6rem; }
 .dash-projects-panel > .stat-carousel { padding-block: 0.75rem 1rem; }
-.dash-ov-panel > .dash-proj-lower { padding-block: 0.75rem 1rem; }
+/* M42/G07 (D-210, the layer law — the owner's order: «کارهای همهٔ پروژه‌ها» needs a
+   layering, a bg layer behind the cards): the overview row paints its CONTAINING
+   LAYER — the house card grammar (var(--card) fill + the 1px var(--line) ring +
+   var(--radius) corners + the 0.75rem inner padding) — riding the panel's own 1rem
+   inset line (margin-inline replaces the child padding-inline, so the layer's ring
+   aligns with the head's text edge and never doubles the panel's own ring), and
+   the four cards below retire their own boxed rings inside it: ONE container,
+   quiet contents. Logical properties only — RTL mirrors free; the dark theme
+   rides the same tokens. */
+.dash-ov-panel > .dash-proj-lower {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  margin: 0.75rem 1rem 1rem;
+}
+.dash-ov-panel > .dash-proj-lower > .card {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
 /* S184: the ov-head's own 0.55rem margin (misc.css — still load-bearing on the
    projects/sparks pages where the head is NOT inside a panel) retires INSIDE the
    dashboard panel: the head strip's own padding owns the hairline→body beat. */
@@ -4856,6 +4876,12 @@ section[id^="dashboard-"].is-collapsed { gap: 0; }
 .dash-projects-section.is-collapsed .dash-projects-panel > *:not(.dash-sec-head),
 .dash-projects-section.is-collapsed .dash-ov { display: none; }
 section[id^="dashboard-"].is-collapsed .dash-quad-wrap { display: none; }
+/* M42/G06 (D-209): the activity section joins the collapse family, COLLAPSED BY
+   DEFAULT (the owner's order) — the section ships .is-collapsed from the server,
+   so the head strip stays and the feed (server-rendered, hidden not re-fetched)
+   shows only after the explicit toggle. The section id rides the
+   section[id^="dashboard-"] family above (the gap: 0 + the chevron rotate). */
+section#dashboard-activity.is-collapsed .dash-activity-panel > *:not(.dash-sec-head) { display: none; }
 .dash-collapse-btn {
   background: none; border: none; padding: 0.2rem; cursor: pointer;
   color: var(--muted); display: inline-flex; align-items: center; transition: transform 0.15s ease, color 0.12s ease;
@@ -7357,17 +7383,23 @@ cite { font-style: normal; }
    the top-left; they should be top-right — [x] is always top-right"): the row now
    packs at the INLINE-END — top-right in LTR, top-left in RTL (the corner the eye
    goes to for dismiss, matching the fabric sticky + every modal in the app).
-   Hidden in list view, which keeps its own delete in the footer/head. */
-#notebook .note-headbar { display: none; }
-#notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list > .note-card .note-headbar {
+   M42/G01 (D-204, the safe-space law): the headbar is now THE RESERVED STRIP in
+   EVERY view (list/sticky/grid) — the whole hover-revealed cluster (the color dots
+   + done + the injected ⋯ + ✕) lives HERE and the content rows (title/text/footer
+   meta) never carry a cluster member. The strip's own min-block + its 0.15rem row
+   gap ARE the standard safe space the owner ordered (picture 1's chip-row-on-the-
+   title collision is impossible by construction). */
+#notebook .note-card .note-headbar {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  min-block-size: 1.9rem; /* Session 28 (user: "make the button whitespace less"): was 2.75rem — a 44px strip holding a 14px icon; now a slim 30px strip, hit area preserved by the ::after ring below. */
+  gap: 0.25rem;
+  min-block-size: 1.9rem; /* Session 28 (user: "make the button whitespace less"): was 2.75rem — a 44px strip holding a 14px icon; now a slim 30px strip, hit area preserved by the ::after ring below. The M42 cluster (1.75rem controls + 1rem dots) fits inside. */
   padding-inline: 0.15rem;
   flex: none;
+  margin-block-end: 0.15rem; /* the reserved strip's own row gap (D-204) */
 }
-#notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list > .note-card .note-headbar [data-note-delete] {
+#notebook .note-card .note-headbar [data-note-delete] {
   /* Session 28: compact visual box (1.75rem ≈ 28px, was 2.75rem/44px) — the icon is
      0.85rem so the old box was ~70% padding. The tap target stays ≥44px via the
      base.css .ghost.danger::after ring (inset -0.55rem ⇒ 2.85rem hit zone). */
@@ -7375,22 +7407,22 @@ cite { font-style: normal; }
   display: grid; place-items: center;
   border-radius: 50%;
 }
-#notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list > .note-card .note-headbar [data-note-delete]:hover { background: rgb(0 0 0 / 0.14); }
-#notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list > .note-card .note-headbar [data-note-delete] .icon { inline-size: 0.85rem; block-size: 0.85rem; }
+#notebook .note-card .note-headbar [data-note-delete]:hover { background: rgb(0 0 0 / 0.14); }
+#notebook .note-card .note-headbar [data-note-delete] .icon { inline-size: 0.85rem; block-size: 0.85rem; }
+#notebook .note-card .note-headbar .note-done-btn { align-self: center; }
 /* S115 (owner, the collision fix): the headbar's two controls shared the inline-END
    corner — [✕][⋯] side by side, one mis-tap from deleting what the owner meant to
    configure. The sketch separates them to opposite corners: ⋯ at the inline-START
    (top-left LTR / top-right RTL), ✕ alone at the inline-END dismiss seat. DOM order
-   is doneBtn → ✕ → menu, so `order: -1` moves the menu first and its auto margin
-   absorbs the run between the corners — flex-end keeps ✕ pinned to the far seat.
-   Logical properties mirror both corners in RTL for free. */
-#notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list > .note-card .note-headbar .spark-menu {
+   is doneBtn → dots → ✕ → menu, so `order: -1` moves the menu first and its auto
+   margin absorbs the run between the corners — flex-end keeps ✕ pinned to the far
+   seat. Logical properties mirror both corners in RTL for free. M42/G01: the rule
+   rides the universal strip (every view carries it). */
+#notebook .note-card .note-headbar .spark-menu {
   order: -1;
   margin-inline-start: 0;
   margin-inline-end: auto;
 }
-#notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list > .note-card .note-footer-right [data-note-delete],
-#notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list > .note-card .note-head-right [data-note-delete] { display: none; }
 #notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list .note-text { background: transparent; border-color: transparent; }
 #notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list .note-text:focus { background: transparent; border-color: transparent; }
 #notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list .note-footer { color: #3f3f46; }
@@ -7404,16 +7436,17 @@ cite { font-style: normal; }
 #notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list .markdown-body pre { background: rgb(63 63 70 / 0.08); border-color: rgb(63 63 70 / 0.2); }
 #notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list .markdown-body blockquote { border-inline-start-color: rgb(63 63 70 / 0.35); color: rgb(63 63 70 / 0.8); }
 #notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list .markdown-body hr { border-block-start-color: rgb(63 63 70 / 0.3); }
-/* Sticky hover palette (2026-08-25): four compact dots IN the footer/head row, revealed on
-   hover (always on touch). No absolute positioning — they live inline with the meta/delete. */
-#notebook .note-color-picker { display: none; gap: 0.25rem; align-items: center; }
-#notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list > .note-card:hover .note-color-picker { display: inline-flex; }
+/* Sticky hover palette (2026-08-25): four compact dots, revealed on hover (always on
+   touch). M42/G01 (D-204): the dots live in THE RESERVED STRIP (the headbar) — never
+   inline with the meta/title/content rows again. The reveal rides every view
+   (list/sticky/grid — the safe-space law is identical across the family). */
+#notebook .note-card .note-headbar .note-color-picker { display: none; gap: 0.25rem; align-items: center; }
+#notebook .note-card:hover .note-headbar .note-color-picker { display: inline-flex; }
 @media (hover: none) {
-  #notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list > .note-card .note-color-picker { display: inline-flex; }
+  #notebook .note-card .note-headbar .note-color-picker { display: inline-flex; }
 }
 .note-color-picker .color-dot { inline-size: 1rem; block-size: 1rem; border-radius: 50%; padding: 0; cursor: pointer; flex: none; }
 .note-color-picker .color-dot.active { outline: 2px solid rgb(0 0 0 / 0.55); outline-offset: 1px; }
-.note-footer-right, .note-head-right { gap: 0.5rem; }
 .note-color-picker .dot-yellow { background: #fff59d; }
 .note-color-picker .dot-green { background: #bbf7d0; }
 .note-color-picker .dot-pink { background: #fbcfe8; }
@@ -7431,8 +7464,9 @@ cite { font-style: normal; }
   /* Session 20 (AA): mirror of the [data-theme='dark'] rules above — meta text gets the
      readable light ink on the dark sticky fills (system-dark users get the same fix). */
 }
-#notebook #nv-list:checked ~ .note-list .note-color-picker { display: none; }
-#notebook #nv-grid:checked ~ .note-list .note-color-picker { display: none; }
+/* M42/G01 (D-204): the old per-view picker-hiding rules (list/grid never-show) are
+   RETIRED — the dots reveal on hover in EVERY view now, always inside the reserved
+   headbar strip. */
 /* Grid view (2026-08-26 user request): a compact 3×3-maximum grid of square sticky
    notes — no carousel arrows, no page-length list. Cards are HALF the original size
    (2026-08-26: ≥50% smaller per user request): 6 columns instead of 3, gap halved to
@@ -7705,7 +7739,8 @@ cite { font-style: normal; }
    documentElement.dir (rtl for fa — i18n.js) governs; the card's dir=auto children never
    bleed into this row. */
 .note-card .note-footer { display: flex; align-items: center; gap: 0.25rem; padding-inline-start: 0.1rem; padding-inline-end: 0.1rem; }
-.note-card .note-footer .note-footer-right { margin-inline-start: auto; display: flex; align-items: center; gap: 0.3rem; }
+/* M42/G01 (D-204): the footer-right cluster row is RETIRED — the cluster lives in the
+   reserved headbar strip now; the footer carries ONLY the meta. */
 
 /* --- quick-note ↔ project attach (user request 2026-08-25) ------------------ */
 .note-attach { margin-block-start: 0.05rem; }
@@ -8882,9 +8917,13 @@ body.pd-detail-lock { overflow: hidden; }
   flex: 0 0 11.25rem;
   max-inline-size: 11.25rem;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  /* M42/G01 (D-204, the safe-space law): the hover-revealed acts cluster owns THE
+     RESERVED FIRST TRACK — the cluster NEVER overlays the render/text again (the
+     picture-1 collision class). Track order: the acts strip (auto) + the content
+     (1fr) + the footer — the same grammar as the notebook card's headbar strip. */
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 0.2rem;
-  padding: 0.55rem 0.6rem 0.5rem;
+  padding: 0.4rem 0.6rem 0.5rem;
   background: var(--note-color, #FFF59D); /* the PAPER — the sticky yellows stay the only tinted surfaces */
   color: #4D440A; /* S180 block 1: the paper's own dark-brown ink (8.76:1 on #FFF59D) */
   border: 1px solid rgb(0 0 0 / 0.10);
@@ -8951,14 +8990,17 @@ body.pd-detail-lock { overflow: hidden; }
      164px — inside the 170px the paper's insets allow — so the reader-hop surface
      below it stays clickable, the S179 design's own read path). */
 .notebook-dashboard .dash-note-acts {
-  position: absolute;
-  inset-block-start: 0.3rem;
-  inset-inline-end: 0.3rem;
-  display: inline-flex;
+  /* M42/G01 (D-204): the RETIRED absolute overlay (inset 0.3rem over the render —
+     the cluster sat ON the content) becomes the RESERVED STRIP: a static flex row
+     at the card's top track, hover-revealed by opacity but ALWAYS occupying its own
+     space — the reveal can never collide with the note text. */
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
   gap: 0.2rem;
+  min-block-size: 1.6rem;
   opacity: 0;
   transition: opacity 0.15s ease;
-  z-index: 2;
 }
 .notebook-dashboard .note-card-dash:hover .dash-note-acts,
 .notebook-dashboard .note-card-dash:focus-within .dash-note-acts,
@@ -10704,6 +10746,22 @@ body.has-mobile-nav { padding-block-end: calc(3.9rem + env(safe-area-inset-botto
   background: var(--card); color: var(--text); inline-size: 100%;
 }
 .settings-section select:hover, .settings-section input:hover { border-color: var(--line-strong); }
+/* M42/G04 (D-207, the twin-button law): the categories' inline composer input is
+   EXEMPT from the section's full-width label-input grammar above. The categories
+   section carries .settings-section while the tags section (a plain .card) does
+   not — so the 100%-wide #cat-add-name squeezed the create button to its
+   min-content and the row wrapped into the two-row stacked square the owner
+   pictured (the plus above «ساخت», sitting apart over the swatch row). With the
+   exemption the create row mirrors the tags row exactly: input + the compact
+   one-row create button, the same ambient base grammar. */
+#cat-add-form input {
+  /* the tags row's own ambient grammar (base.css `input`): auto width + the base
+     padding + the base surface — the settings-section label rule above does not
+     reach the tags row, and it must not reach this twin either. */
+  inline-size: auto;
+  padding: 0.55rem 0.75rem;
+  background: var(--bg);
+}
 /* S89: the offline-sync row in Settings → Preferences — the badge's ONE home now
    (it left the rail + brand bar). Same label/hint rhythm as the section's <label>
    rows, but a flex row so the amber retry chip (hidden while the queue is empty —
@@ -12996,14 +13054,20 @@ a.related-note,
 .history li,
 .pd-archive-title,
 
-/* — board: card titles, header title, category/label/sprint chips, filter
+/* — board: card titles, category/label/sprint chips, filter
      toggles — (S31b's .pd-task-title/.db-card-title/.cmdk-label/.hurdle-text
-     now live inside the law — kept verbatim below) — */
+     now live inside the law — kept verbatim below). M42/G02 (D-205): .db-title
+     LEFT the plaintext family — the board's h2 now wraps the SWITCHER CONTROL,
+     and plaintext resolved the h2's paragraph direction from the PROJECT NAME's
+     first strong character: a Latin-named project («Hibana») on the fa board
+     resolved LTR and seated the whole switcher ~490px off the mirrored
+     inline-start edge (the owner's picture 2, the drawn rectangle). The family's
+     TEXT carriers keep it: #db-title (the name span inside the switcher) +
+     #sp-title (the sprint page's own h2 text) — the rule below. — */
 .pd-task-title,
 .db-card-title,
 .cmdk-label,
 .hurdle-text,
-.db-title,
 .db-cat-chip,
 .db-mini-chip,
 .db-sprint-badge,
@@ -13062,6 +13126,13 @@ a.related-note,
 .pd-sd-preview,
 .pd-sd-preview :is(p, h1, h2, h3, h4, h5, h6, li, blockquote, dd, dt, th, td, .sd-note, .sd-note-pop, .sd-note-txt),
 .toast-msg { unicode-bidi: plaintext; }
+/* M42/G02 (D-205): the plaintext family's own text carriers on the board family
+   — the project-name span inside the switcher button + the sprint page's title
+   h2 (a plain-text h2 sharing the .db-title class). A Latin project name still
+   reads LTR inside the switcher; a Farsi name reads RTL; the SWITCHER'S SEAT
+   itself never moves — the seat is chrome, not content. */
+#db-title,
+#sp-title { unicode-bidi: plaintext; }
 
 /* — the TYPING side of the law (composers + editors + inline edits): the
      GitHub textarea recipe — per-paragraph direction while typing, the
@@ -13731,9 +13802,13 @@ input.qe-name,
   gap: 0.35rem;
   align-content: start;
   padding: 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: transparent; /* pastel stage coding lives on the edge/header, not a fill */
+  /* M42/G08 (D-211, the minimal board — the owner's order: "the kanban background
+     is still too messy and cluttered"): the lane's boxed RING RETIRES — the lanes
+     sit directly on the mother container's own surface (its boundary is THE
+     boundary); each lane head carries the one hairline block-end rule below. */
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 /* S175 (owner round): the FOLDED box — collapses to its header chip (chevron + title
    + count). The card list and the Add button hide entirely; the action cluster folds
@@ -13821,13 +13896,11 @@ input.qe-name,
 /* the house touch contract — 44px on coarse pointers (the header strip grows to host it) */
 @media (pointer: coarse) { .pd-col-collapse { inline-size: 44px; min-block-size: 44px; } }
 /* S99 (the column arrival cue): a #pd-col-<status> landing (the rail tree's leaf
-   rows) marks the EXACT column — the accent frame + the 3px inline-start lead
-   edge joining the accent + a 1.6s ring flash (the same treatment the S97 board
-   quadrants get); reduced-motion collapses to the frame alone. Once per
-   navigation (project-page.js's pdConsumeColHash). */
+   rows) marks the EXACT column — M42/G08: with the ring retired, the accent rides
+   an INSET hairline + the 1.6s ring flash (the same treatment the S97 board
+   quadrants get). Once per navigation (project-page.js's pdConsumeColHash). */
 .pd-col.q-arrived {
-  border-color: var(--accent);
-  border-inline-start-color: var(--accent);
+  box-shadow: inset 2px 0 0 var(--accent), inset 0 0 0 1px var(--accent);
   animation: pdArrived 1.6s ease;
 }
 @keyframes pdArrived {
@@ -13885,30 +13958,36 @@ input.qe-name,
 .pd-col[data-status='planned']     { --pd-c: var(--col-planned-edge);  --pd-ink: var(--col-planned-ink);  --pd-h: var(--col-planned-bg);  --pd-dot: var(--col-planned-dot); }
 .pd-col[data-status='in_progress'] { --pd-c: var(--col-progress-edge); --pd-ink: var(--col-progress-ink); --pd-h: var(--col-progress-bg); --pd-dot: var(--col-progress-dot); }
 .pd-col[data-status='done']        { --pd-c: var(--col-done-edge);      --pd-ink: var(--col-done-ink);      --pd-h: var(--col-done-bg);      --pd-dot: var(--col-done-dot); }
-/* 0031 (user approval 2026-09-05): bugs read RED — same pastel treatment as the flow
-   stages, so the defect column pops without shouting. */
+/* 0031 (user approval 2026-09-05): bugs read RED. M42/G08 (D-211): the per-status
+   values STAY (the dot + the title ink carry the coding in every theme) — only the
+   RING grammar below retired. */
 .pd-col[data-status='bug']         { --pd-c: var(--col-bug-edge);       --pd-ink: var(--col-bug-ink);       --pd-h: var(--col-bug-bg);       --pd-dot: var(--col-bug-dot); }
-.pd-col { border-color: rgb(var(--pd-c) / 0.28); border-inline-start: 3px solid rgb(var(--pd-c) / 0.55); }
-/* cross-box drop target: a faint stage tint + stronger edge, only while dragging */
-.pd-col.drag-over { border-color: rgb(var(--pd-c) / 0.7); background: rgb(var(--pd-c) / 0.08); }
-/* S88: the tinted header STRIP — full-bleed to the column's edges (the bleed cancels
-   the column's own 0.55rem padding), rounded to the column's top corners, and the
-   body below stays neutral. The count + actions ride the strip. */
+/* M42/G08 (D-211): the per-status RING (the 0.28-alpha colored border + the 3px
+   inline-start lead edge) RETIRES with the lane's boxed ring — the status coding
+   lives on the head's DOT + the title's INK alone (the quiet minimal board). */
+/* cross-box drop target: the faint stage tint + an inset hairline edge, only while
+   dragging (the ring's transient replacement — no standing chrome) */
+.pd-col.drag-over { background: rgb(var(--pd-c) / 0.08); box-shadow: inset 0 0 0 1px rgb(var(--pd-c) / 0.4); }
+/* M42/G08 (D-211): the lane head's PASTEL TINT RETIRES — the head is transparent
+   + the ONE hairline block-end rule (the lane's only line); the count + actions
+   + the fold chevron keep their quiet grammar. The full-bleed negative margins
+   stay so the RULE spans the lane's full width. */
 .pd-col-head {
   display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;
-  background: var(--pd-h, transparent);
+  background: transparent;
   margin: -0.55rem -0.55rem 0.45rem;
   padding: 0.45rem 0.6rem;
-  border-radius: calc(var(--radius-sm) - 1px) calc(var(--radius-sm) - 1px) 0 0;
+  border-block-end: 1px solid var(--line);
+  border-radius: 0;
   min-block-size: 0; /* the strip hugs its content; tall columns grow below it */
 }
 .pd-col-title { /* S155: the kanban stage title joins the EYEBROW rung (12px/500/0.03em, sentence case already, secondary ink via --pd-ink/--muted) */ font-size: var(--text-eyebrow-size); font-weight: var(--text-eyebrow-weight); letter-spacing: var(--text-eyebrow-tracking); color: var(--pd-ink, var(--muted)); display: inline-flex; align-items: center; gap: 0.15rem; /* S88: the dot hugs its label (was 0.35rem — the owner's "bullet sits too far from its title") */ }
 .pd-col-title::before {
   content: '';
-  inline-size: 0.55rem;
-  block-size: 0.55rem;
+  inline-size: 6px; /* M42/G08 (D-211): the quiet 6px status dot — with the tints + rings retired, the dot + the title ink are the coding */
+  block-size: 6px;
   border-radius: 999px;
-  background: var(--pd-dot, rgb(var(--pd-c) / 0.72)); /* S88: the deepened dot matches the header tint */
+  background: var(--pd-dot, rgb(var(--pd-c) / 0.72));
   flex: none;
 }
 .pd-task {
@@ -15476,7 +15555,14 @@ body.pd-page #pd-note-textarea:focus-visible {
    squeeze. Now: fs-md + 600 weight (the toolbar's control register), single line,
    ellipsized, flexing to claim the free space; the full name rides the span's title
    attribute. The .db-title class is shared by sprint.html's #sp-title — the same
-   smaller register applies there (consistency, and it was equally cramped). */
+   smaller register applies there (consistency, and it was equally cramped).
+   M42/G02 (D-205, the RTL seat law): the switcher hugs the SAME visual edge as EN,
+   RTL-mirrored — the h2's inline-start seat, right after the back link on
+   /board.html?project= and at the toolbar's own padding on the /kanban entry
+   (where the back link is hidden). The old polish-batch plaintext rule on
+   .db-title made the h2's paragraph follow the PROJECT NAME's language (a Latin
+   name seated the whole button ~490px off the edge in fa) — .db-title left the
+   plaintext family; the text carriers (#db-title + #sp-title) keep it. */
 .db-toolbar { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.9rem; margin-block-end: 1rem; flex-wrap: wrap; }
 .db-title { margin: 0; font-size: var(--fs-md); font-weight: 600; flex: 1 1 auto; min-inline-size: 0; line-height: 1.3; }
 .db-flex-gap { flex: 1; }
@@ -16937,23 +17023,25 @@ main.board-shell .db-frame { overflow-x: auto; overflow-y: visible; }
    own responsive rules in project-header.css. */
 main.board-shell .db-cols { grid-template-columns: repeat(5, minmax(11rem, 1fr)); }
 
-/* The lane surface — subtle border tinted toward the accent, no heavy shadow. The
-   existing .pd-col border (project-header.css) already tints via --pd-c; this adds
-   the rounded corner + neutral body so the lane reads as one anchored surface. */
+/* The lane surface — M42/G08 (D-211, the minimal board — the owner's order: "the
+   kanban background is still too messy and cluttered"): the kanban lane's own BOXED
+   RING + var(--card) FILL RETIRE. The lanes sit directly on the mother container's
+   ONE surface (.db-frame — its boundary is THE boundary); each lane's only line is
+   the head's hairline block-end rule (project-header.css's .pd-col-head). The flex
+   column + the stretch geometry stay (the S210 drop-zone contract is untouched). */
 .db-cols > .pd-col {
-  border-radius: var(--radius-sm);   /* 14px — within the 12–16px target */
-  border-width: 1px;
-  border-style: solid;
+  border: 0;
+  border-radius: 0;
   box-shadow: none;
-  background: var(--card);
+  background: transparent;
   display: flex;
   flex-direction: column;
   min-block-size: 0;                 /* allow the body to scroll within a tall lane */
 }
-/* The header strip already uses --pd-h tint (project-header.css); keep it light and
-   rounded to match the lane corner. */
+/* M42/G08: the head-corner rounding override retires with the tinted strip — the
+   transparent head carries the hairline rule only (project-header.css owns it). */
 .db-cols > .pd-col > .pd-col-head {
-  border-radius: calc(var(--radius-sm) - 1px) calc(var(--radius-sm) - 1px) 0 0;
+  border-radius: 0;
 }
 /* The task list grows to fill the lane; a tall lane's overflow scrolls inside it
    (no nested scroll trap: the lane itself is the scroll context for its cards). */
@@ -17390,7 +17478,7 @@ main.board-shell .db-filter .chip .prio-dot { inline-size: 8px; block-size: 8px;
   letter-spacing: 0.01em;
   gap: 0.3rem;
 }
-.db-cols .pd-col-title::before { inline-size: 0.65rem; block-size: 0.65rem; }
+.db-cols .pd-col-title::before { inline-size: 6px; block-size: 6px; } /* M42/G08 (D-211): the quiet 6px status dot — the dot + the title ink are the board's only coding */
 .db-cols .detail-tab-count {
   padding: 0.08rem 0.5rem;
   font-weight: 600;

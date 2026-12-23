@@ -206,7 +206,19 @@ async function main() {
     check('every empty lane carries its supplied illustration + heading + lane Add', LANES.every((l) => { const e = t.empties.find((x) => x.status === l.status); return e && e.src === l.art && e.heading === l.heading && e.add === l.status }))
     check('the bottom add strip is hidden while a lane is empty', t.empties.every((e) => e.strip === 0))
     check('the helper hint carries the exact copy', /Start by adding a task to move your work forward\./.test(t.hint || ''), JSON.stringify(t.hint))
-    check('the neutral canvas sits behind the white lane surfaces', t.canvas === 'rgb(245, 246, 247)' && t.lane === 'rgb(255, 255, 255)', t.canvas + ' vs ' + t.lane)
+    // M42/G08 (D-211) re-record: the lanes' own boxed surfaces RETIRED — the
+    // lane bodies ride TRANSPARENT over the quiet canvas (the mother
+    // container's surface is the ONE boundary; the S230-era white-lane
+    // assertion moved with the round's intent, the loud-fail law).
+    check('the quiet canvas under TRANSPARENT lane bodies (M42/G08)', t.canvas === 'rgb(245, 246, 247)' && t.lane === 'rgba(0, 0, 0, 0)', t.canvas + ' vs ' + t.lane)
+    // M42/G02 (D-205) — the EN seat twin (both directions asserted, never just
+    // fa): the switcher hugs the toolbar's inline-start padding band in LTR too.
+    const seatEn = await pg.evaluate(() => {
+      const bar = document.getElementById('db-toolbar').getBoundingClientRect()
+      const sw = document.getElementById('db-project-switch').getBoundingClientRect()
+      return { fromStart: Math.round(sw.left - bar.left), swWidth: Math.round(sw.width) }
+    })
+    check('M42/G02: the EN switcher seat unchanged (the inline-start padding band; the -0.45rem optical-margin bleed allowed)', seatEn.fromStart >= -8 && seatEn.fromStart <= 40, JSON.stringify(seatEn))
     await pg.screenshot({ path: path.join(args.out, 'island-empty-light-1600.png') })
     await pg.context().close()
   }
@@ -306,7 +318,9 @@ async function main() {
       lane: getComputedStyle(document.querySelector('.db-cols .pd-col')).backgroundColor,
       imgOpacity: getComputedStyle(document.querySelector('.pd-empty-icon')).opacity,
     }))
-    check('dark mode: the canvas + lane surfaces flip tokens', t.theme === 'claude-dark' && t.canvas === 'rgb(25, 24, 23)' && t.lane === 'rgb(31, 30, 28)', t.canvas + ' vs ' + t.lane)
+    // M42/G08 (D-211) re-record: the dark lane bodies stay TRANSPARENT over the
+    // dark canvas (the tint family retired — the dot + the ink carry the coding).
+    check('dark mode: the canvas flips + the lane bodies stay transparent (M42/G08)', t.theme === 'claude-dark' && t.canvas === 'rgb(25, 24, 23)' && t.lane === 'rgba(0, 0, 0, 0)', t.canvas + ' vs ' + t.lane)
     check('dark mode: the illustrations stay visible (tuned opacity)', parseFloat(t.imgOpacity) > 0.6, t.imgOpacity)
     await pg.screenshot({ path: path.join(args.out, 'island-empty-dark-1600.png') })
     await pg.context().close()
@@ -331,6 +345,23 @@ async function main() {
     check('FA boot: the empty-state heading localizes', t.heading === 'هنوز ایده\u200cای نیست', t.heading)
     check('FA boot: the helper hint localizes', /برای جلو بردن کارت/.test(t.hint), t.hint)
     check('FA boot: the FIRST lane lands on the RIGHT (RTL)', t.firstOnRight)
+    // M42/G02 (D-205) — the switcher's fa seat, mirrored on the island: the
+    // probe's project is LATIN-named («Currena») — the exact regression
+    // trigger — and the switcher must hug the MIRRORED inline-start edge
+    // (the toolbar's own padding band), never the ~490px plaintext drift of
+    // the owner's picture 2 (the h2's paragraph once resolved LTR off the
+    // Latin name and seated the button at the h2's LEFT/inline-END edge).
+    const seatFa = await pg.evaluate(() => {
+      const bar = document.getElementById('db-toolbar').getBoundingClientRect()
+      const sw = document.getElementById('db-project-switch').getBoundingClientRect()
+      return {
+        name: document.getElementById('db-title').textContent.trim(),
+        fromMirroredStart: Math.round(bar.right - sw.right),
+        fromInlineEnd: Math.round(sw.left - bar.left),
+        swWidth: Math.round(sw.width),
+      }
+    })
+    check('M42/G02: the FA switcher hugs the mirrored inline-start edge (the Latin-name trigger, measured; the optical-margin bleed allowed — the ~490px plaintext drift is the FAIL shape)', seatFa.fromMirroredStart >= -8 && seatFa.fromMirroredStart <= 40, JSON.stringify(seatFa))
     await pg.screenshot({ path: path.join(args.out, 'island-empty-fa-rtl-1600.png') })
     await pg.context().close()
   }

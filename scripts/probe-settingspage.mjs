@@ -58,7 +58,7 @@ function parseArgs() {
 }
 
 const args = parseArgs()
-for (const f of ['settings.html', 'js/settings-page.js', 'js/mcp-settings.js', 'css/mcp.css', 'vendor/htmx.min.js', 'vendor/alpine.min.js', 'js/app.js', 'js/nav.js', 'js/i18n-en.js', 'js/i18n.js', 'js/image-resize.js', 'css/board-bundle.css', 'css/desktop-login.css', 'js/desktop-theme.js', 'js/desktop-login.js']) {
+for (const f of ['settings.html', 'js/settings-page.js', 'js/desktop-theme-settings.js', 'js/mcp-settings.js', 'css/mcp.css', 'vendor/htmx.min.js', 'vendor/alpine.min.js', 'js/app.js', 'js/nav.js', 'js/i18n-en.js', 'js/i18n.js', 'js/image-resize.js', 'css/board-bundle.css', 'css/desktop-login.css', 'js/desktop-theme.js', 'js/desktop-login.js']) {
   if (!fs.existsSync(path.join(args.dist, f))) {
     console.error('[probe] missing ' + f + ' under ' + args.dist + ' — run scripts/sync-island.mjs first.')
     process.exit(1)
@@ -203,6 +203,58 @@ const main = async () => {
   await page.goto(BASE + '/settings.html', { waitUntil: 'load' })
   await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })
   check('the real login round-trip boots the settings page (the gate never shows)', true)
+
+  // ------------------------------ 2b. THE G03 THEME BRIDGE (M42, D-206) — the row WORKS on the desktop
+  // The island's settings theme row bridges to the Go SetTheme binding: the click
+  // flips the live document AND persists through the meta row — the reload serves
+  // the SAME pref (the dead-control class closed: the row once wrote the web-only
+  // localStorage key the desktop ignores by design). The active state reads the
+  // LIVE pref (never localStorage), so the row + the document + the served boot
+  // all agree.
+  const themeBefore = await page.evaluate(() => document.documentElement.getAttribute('data-desktop-theme'))
+  const bridgeTag = await page.evaluate(() => !!document.querySelector('script[src^="/js/desktop-theme-settings.js"]'))
+  check('the G03 bridge tag rides the settings page (after the controller, before alpine)', bridgeTag)
+  const darkClick = await evalRetry(() => page.evaluate(() => {
+    const btns = Array.from(document.querySelectorAll('#settings-appearance button.ghost'))
+    const dark = btns.find((b) => /dark|تیره/i.test(b.textContent))
+    if (!dark) return { ok: false, labels: btns.map((b) => b.textContent.trim()) }
+    dark.click()
+    return { ok: true }
+  }))
+  await settle(600)
+  const themeAfterDark = await page.evaluate(() => ({
+    pref: document.documentElement.getAttribute('data-desktop-theme'),
+    live: document.documentElement.dataset.theme,
+    active: (Array.from(document.querySelectorAll('#settings-appearance button.ghost')).find((b) => b.classList.contains('active')) || {}).textContent?.trim(),
+  }))
+  check('the theme bridge: the dark click flips the live document + the pref + the row\'s active state',
+    !!(darkClick.ok && themeAfterDark.pref === 'claude-dark' && themeAfterDark.live === 'claude-dark' && /dark|تیره/i.test(themeAfterDark.active || '')),
+    'before=' + themeBefore + ' after=' + JSON.stringify(themeAfterDark))
+  // THE PERSIST PROOF: reload → the Go meta row serves the SAME pref
+  await page.reload({ waitUntil: 'load' })
+  await settle(900)
+  const themeReload = await page.evaluate(() => ({
+    pref: document.documentElement.getAttribute('data-desktop-theme'),
+    live: document.documentElement.dataset.theme,
+    active: (Array.from(document.querySelectorAll('#settings-appearance button.ghost')).find((b) => b.classList.contains('active')) || {}).textContent?.trim(),
+  }))
+  check('the theme bridge: the pref PERSISTS through the Go meta row (the reload serves it — the tray/Go-sheet/island-row agreement)',
+    themeReload.pref === 'claude-dark' && themeReload.live === 'claude-dark' && /dark|تیره/i.test(themeReload.active || ''),
+    JSON.stringify(themeReload))
+  // flip back to light (leave the world in the light default)
+  await evalRetry(() => page.evaluate(() => {
+    const btns = Array.from(document.querySelectorAll('#settings-appearance button.ghost'))
+    const light = btns.find((b) => /light|روشن/i.test(b.textContent))
+    if (light) light.click()
+    return true
+  }))
+  await settle(600)
+  const themeBack = await page.evaluate(() => ({
+    pref: document.documentElement.getAttribute('data-desktop-theme'),
+    live: document.documentElement.dataset.theme,
+  }))
+  check('the theme bridge: the light flip returns the document + the pref (the row answers every button)',
+    themeBack.pref === 'light' && themeBack.live === 'light', JSON.stringify(themeBack))
 
   // ---------------------------------------------- 3. THE SEEDED WORLD (through the page's own surfaces)
   const seeded = await evalRetry(() => page.evaluate(async ([tagOne, tagTwo, trashTitle]) => {

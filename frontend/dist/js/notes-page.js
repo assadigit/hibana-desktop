@@ -105,6 +105,23 @@ document.documentElement.setAttribute('data-hibana-booted', '1')
           '<pre><code>' + body + '</code></pre>' +
           '</div>'
       }
+      /* M42/G05 (D-208, the reading-direction law): the vault's reading pane follows
+         the NOTE'S OWN detected direction — the same first-strong-character rule the
+         editor textarea's dir="auto" applies to the RAW SOURCE — never a fresh
+         dir="auto" on the RENDERED markdown (markdown's block syntax is
+         direction-neutral, so the rendered body's first strong character can be a
+         Latin word or a fence and lay a whole Farsi note out LTR — pictures 5/5.1).
+         No strong character at all → the locale's grammar (the page's own dir). */
+      const STRONG_LTR_RE = /[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF]/
+      const STRONG_RTL_RE = /[\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u07C0-\u07FF\uFB50-\uFDFF\uFE70-\uFEFF]/
+      function noteDir(src) {
+        const s = String(src ?? '')
+        for (const ch of s) {
+          if (STRONG_RTL_RE.test(ch)) return 'rtl'
+          if (STRONG_LTR_RE.test(ch)) return 'ltr'
+        }
+        return document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
+      }
       function renderMarkdown(src) {
         let s = String(src ?? '')
         const fences = []
@@ -650,7 +667,7 @@ document.documentElement.setAttribute('data-hibana-booted', '1')
               aria-label="${esc(_t('notes.contentLabel', 'Note content'))}"
               ${trash ? 'readonly' : ''}>${esc(state.draft.content)}</textarea>
             <div class="vault-preview" data-vault-preview aria-label="${esc(_t('notes.preview', 'Preview'))}">
-              <div class="markdown-body" data-vault-preview-body dir="auto">${renderMarkdown(state.draft.content)}</div>
+              <div class="markdown-body" data-vault-preview-body dir="${esc(noteDir(state.draft.content))}">${renderMarkdown(state.draft.content)}</div>
             </div>
             <div class="md-live" data-vault-md-live hidden><div class="md-live-in" data-vault-md-live-in></div></div>
           </div>
@@ -689,7 +706,10 @@ document.documentElement.setAttribute('data-hibana-booted', '1')
 
       const renderPreview = () => {
         const body = $('[data-vault-preview-body]')
-        if (body) body.innerHTML = renderMarkdown(state.draft.content)
+        if (body) {
+          body.setAttribute('dir', noteDir(state.draft.content)) // M42/G05: the pane rides the note's own direction, re-synced every render
+          body.innerHTML = renderMarkdown(state.draft.content)
+        }
         syncLiveChecks()
         wirePreview()
       }
