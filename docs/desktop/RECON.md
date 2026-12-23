@@ -7410,3 +7410,151 @@ class (needs a real Windows host, stays recorded) · anything the owner
 orders (the M25 ritual shapes it).
 
 credentials used, not stored
+
+## §75. The M41 round facts (THE UI / I18N CONSISTENCY ROUND — the owner's 22-seed order under the DT-1 twin law: the v0.4.1.85 web half + the v0.1.107-desktop consumption half + the atomic re-pin 126→127; THE ROUND CLOSED)
+
+**THE SESSION'S OWN SHAPE** (the spec §S1/§S2/§B1-B5 + the audit + the
+owner's SEVEN gate answers recorded at 067cda0; the mandate verbatim:
+"make sure these fixes are applied for both hibana web and desktop. so
+they become consistent."). The web-first law held: the web head
+(92ed59a5 + the budget re-pin 9ed6a71c = v0.4.1.85) shipped BEFORE any
+desktop byte.
+
+**THE OPEN RITUAL**: both repos' AGENTS.md + RECON §74/§73/§70 +
+PROGRESS M40 + the worklog + the M40 audit/spec + the M41 audit + spec
+read at the open · the live state VERIFIED (main 7b3784a + the tag
+v0.1.106-desktop; the island gate 126 @ 14ebf03b/v0.4.1.84; both
+workers {ok, schema 78}; Go 1.27.5 at $HOME/.local/go) · the §70
+dry-run proof before every push.
+
+**THE GATE** (067cda0, pushed): the owner's SEVEN answers — the
+timezone label style (a) "Tehran (GMT+3:30)" · F11 census+probe
+fix-only-on-found · F22 the WHOLE dialog family · F13 the mock WAIVED
+("Do it. I dont want to see the mock, check with vlm yourself." — D-199
+amended) · F20 ALL rows go · F19 the quieter wider dot grid
+(pre-answered) · F21 the to-do-list quadrant count circles + the F03
+surface pointer = the settings page.
+
+**THE S1 WEB HALF** (hibana-source 92ed59a5, v0.4.1.84 → v0.4.1.85,
+~72 files): F01 the labels (en "Dark" / fa «تیره» — the toggle
+probe-verified ALIVE ×2, the deadness rides F12's desktop class) ·
+F02 the دسته‌ها one-row compact grammar (icon-leading buttons +
+0.75rem rung) · F04 the confirm.* namespace × both dictionaries (31
+census sites localized; fa confirm-delete = «پاک کردن», D-198) · F05
+the brand «هیبانا» on the 7 web sites (D-202's grep-pin ZERO over
+public/+src/) · F06 «شمسی»/«میلادی» exactly · F07 the 40-option
+timezone select (system-default + the 38 zoneinfo-verified zones,
+IANA values, zero backend bytes) · F08 the gallery placeholder asset
+(the language-neutral SVG + the onerror swap) · F09 THE FOCUS-MODE
+PERSISTENCE FIX (D-194: clearFocus writes the toggle OFF + clears the
+last-lane key — the manual OFF persists across reloads; the s237
+wiring pin added) · F10 the popover's one logical-anchor geometry ·
+F13 the collision-aware four-quadrant tour placer (the card never
+covers the toolbar family; D-199 amended) · F14 the calendar's
+neighbor-month edge days (both edges, Jalali + Gregorian) · F15 the
+.ics toolbar chip retired (the route + the Settings export stay) ·
+F16 the rail calendar's local-day today + THE DEEPER FINDS the probe
+earned (the fa display month now anchors on TODAY's own Jalali month
++ the cells' iso keys derive from the day-walk — the old keying
+mapped Jalali days onto the first N Gregorian days; the due dots
+keyed off-date) + the filled brand badge · F17 the sadhana headings
+(15.5/15/14px) · F18 CLOSED NOT-REPRODUCED at DPR-2 (the dedicated
+probe spec: dx=1.0px dy=0.6px ratio 0.993, ×2 green — D-201's law,
+zero fix bytes) · F19 the 36px dot grid (the owner's pre-answer) ·
+F21 the count numerals' MEASURED optical centering (fontTools glyph
+metrics: Vazir-Medium fa digits ride 0.047em high, GeneralSans-500
+latin 0.047em low — the .rgc-n span settles both) · F22 the
+note-editor's dialog-wide + the whole .modal family's black rim
+retired to --shadow-dropdown. THE F03 VERDICT: probe-verified CLEAN
+on the web (a live fa user's /api/tags fragment renders the full fa
+hint sentence — the direct-DB seed probe ×2); the desktop class =
+the stale me-cache lane, recorded. THE LADDER: bun run verify ×2
+(148 files / 1565 tests) + the M41 acceptance spec 14/14 (fa+en,
+light+dark, desktop+390px) + the FULL e2e family green (108 specs /
+550 tests in 5 sequential chunks; the one red was the M30 item-8 pin,
+moved WITH D-198's intent to «پاک کردن») + the carrier ladder (23
+movers + i18n.js's lazy injector + the regenerated bundles + sw
+hibana-v481→v482). THE PRECACHE FIND: the ci job's first run at
+92ed59a5 FAILED the 2404 KB budget (measured 2409 — the round's
+deliberate growth) → the budget re-pin commit 9ed6a71c (2404→2410
+with the written reason, the gate's own instruction) → CI ×2
+CONSECUTIVE green at 9ed6a71c + THE RELEASE v0.4.1.85 (published
+2026-12-22T14:32:40Z) + the CD lane ×2 green → both workers live on
+the v482 generation (the timezone select + «پاک کردن» + the tour
+placer verified live on prod).
+
+**THE S2 DESKTOP HALF** (94e7697, ONE atomic commit per D-170 + F-7):
+B1 the re-pin 14ebf03b/v0.4.1.84 → 9ed6a71c/v0.4.1.85 + the 238
+version-tag anchors re-recorded + the F15 assertion retired + THE
+ISLAND COUNT 126 → 127 (D-203: icons/gallery-placeholder.svg — the
+file #127). B2 the Go twin: detail_card.go:41 «هیبانا» (§73
+code-proven; D-202's grep-pin ZERO over the product trees). B3 the
+sync-island.mjs SOURCE edits: F20 ALL SIXTEEN back-row insert ops +
+their 16 assertions RETIRED (the owner's all-rows order — the audit
+named eight pages, the build's census found sixteen) + F12 the
+openSheet failure LOG (the wrap already shipped; the round's byte is
+the visibility) + F11's census CLEAN («همگام‌سازی» at the pin,
+code-verified — zero fix bytes). B4 the test pins moved with the
+ladder. THE ISLAND GATE --check OK 127 files.
+
+**THE PROBE SWEEP — the S2 build's own loud-fail ladder** (the
+three-commit catch): the CI probe lane failed probe-notes's
+back-link assertion → 1694d7b: THIRTEEN probe scripts flipped their
+backLink assertions to the retired form + the three FA-witness arms
+re-pointed to the FAB's data-i18n-title → 2617a54: the tasks page
+carries NO FAB — the tier1 witness re-pointed to the skip-link
+surface (a11y.skipToMain, never removed by a load) → f0c4697: the
+M7 calendar probe (the ONE script the first sweep's grep missed) —
+the tier2 twin: the doc-shape negated + the FA-witness re-pointed to
+the TODAY button (calendar.today). The full census after: 14 probes,
+every backLink negated, every count arm flipped, every FA-witness on
+a real surface.
+
+**THE RELEASE v0.1.107-desktop through the merge law, end to end**:
+CI at the pushed full-port head f0c4697 — attempt 1 ALL GREEN +
+attempt 2 hit the RECORDED drain-flake class (the M11 probe's
+offline-truths arm — the RECON §71/§72 whiteboard-drain family, the
+arms standing in the code) + attempts 3 + 4 ALL GREEN CONSECUTIVE →
+the merge-tree dry-run EXIT=0 (tree 36faab8, zero conflicts) → the
+--no-ff merge cfd77b0 to main carrying BOTH versions (desktop
+0.1.107 + island @ 9ed6a71c / web v0.4.1.85; 64 files / 1,836
+insertions; the assadigit identity) → the autorelease's lockstep bump
+61f00fb (wails.json + versioninfo.json + the desktop.yml dev
+placeholder + make-portable + main.go's stamp + TAG-NOTES) + the
+annotated tag v0.1.107-desktop (objecttype=tag, hibana-release-bot)
+→ **THE TAG LANE run 51114584145 ALL SIX GREEN** (probe · localnode
+· sync-scenarios · build · security · release) + the two main-push
+runs green (51114528355 + 51114583414) → **EVERY DIGEST RE-CHECKED
+MATCH** (the installer 6f3226385091… + the portable zip
+fd0de77b2145… + the zip's inner hibana.exe 0e2d08f5535f… — all
+against checksums.txt) → **/releases/latest = v0.1.107-desktop**
+("Hibana 0.1.107 (island @ 9ed6a71c)", published
+2026-12-22T16:56:45Z, 3 assets: checksums.txt + the installer
+12,233,661 B + the portable zip 10,635,663 B) → **BOTH WORKERS
+re-probed ×2** ({ok:true, db:up, schema_version:78} — prod hibana.ir
++ dev hibana.aliassadi.workers.dev, the v0.4.1.85 generation).
+
+**THE HONEST NOT-VERIFIED** (the standing classes + the round's own):
+- The real Windows desktop UI (F12's gear + F18's coordinates + F20's
+  rows on the owner's real screen) — the owner's machine takes
+  v0.1.107 through the auto-updater within ~2 h; the CI probe lane's
+  offline-chain arms are the honest check until then.
+- THE LOGO LIVE PROBE through the web session: still blocked (the
+  test account 401s — the credential-rotation class; the owner's
+  ONE input: the current password or the eyeball answer).
+- The 27-inch acceptance: the owner's monitor after v0.1.107.
+- F18's DPR-2: not reproduced from Linux (the probe spec stands as
+  the geometry pin; the owner's real display stays the witness).
+- F13's tour rework: the collision-aware placer is probe-pinned by
+  the unit + e2e arms; the owner's eyeball on the live release is
+  the D-199-amended acceptance's second half.
+
+**THE M41 ROUND IS CLOSED** — both halves live: the web v0.4.1.85
+(92ed59a5 + 9ed6a71c) + the desktop v0.1.107-desktop (the island @
+9ed6a71c, 127 files). The next round is the owner's own call: the
+real-WebView2 class · the F12 gear + the F18 coordinates on the real
+machine · the F03 desktop surface hunt (the settings page's Labels
+hint — the stale me-cache lane) · anything the owner orders (the M25
+ritual shapes it).
+
+credentials used, not stored
