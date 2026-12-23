@@ -3722,3 +3722,58 @@ every digest MATCH · /releases/latest = v0.1.107-desktop · both
 workers ×2). THE RECORD: RECON §75 + the PROGRESS M41 header/row.
 
 Credentials used, not stored.
+
+## Session M42 — THE EIGHT-SEED UI HONESTY ROUND: the web half (carried) + the desktop consumption half + THE G03 THEME BRIDGE + the atomic re-pin 127→128 + the v0.1.109-desktop release (2026-12-23)
+
+The owner's eight-fix order under the honesty mandate ("make sure they
+are all done completely and honestly") + the pre-approved build (no
+gate round). THE S1 WEB HALF (the previous session's commit, carried
+and verified live this session: hibana-source 14c64937 = v0.4.1.86 —
+the eight seeds' web arms, verify ×2 148/1565, the M42 acceptance spec
+9/9 ×2, the full e2e family 109 specs/561 tests, sw hibana-v483, the
+release v0.4.1.86 [CI 51198163087 + the release lane 51198163211 + the
+CD ×2 51200323424/51203609531], the logo live probe 401 on BOTH
+workers — the rotation class persists, honestly recorded). THE S2
+DESKTOP HALF (this session — picking up the previous session's
+uncommitted island work where the context ran out, per AGENTS §2.2):
+09be4f6 the D-170-atomic re-pin 9ed6a71c/v0.4.1.85 → 14c64937/
+v0.4.1.86 + the strip/kept/banned anchors re-recorded + THE ISLAND
+COUNT 127→128 WITH THE G03 BRIDGE FILE (the spec's "127 stays"
+superseded by D-206's own design — the generated
+js/desktop-theme-settings.js; the deviation recorded, never silent) +
+THE G03 THEME BRIDGE (the desktop's dead control closed: the island's
+settings theme row now bridges to the Go SetTheme binding — the click
+flips + PERSISTS through the meta row + the tray/toolbar/Go-sheet/
+island-row agreement; the m25c probe ALL GREEN ×2) + the desktop.yml
+DT-1 twins + SYNC_REF moved + the regen re-run BYTE-IDENTICAL (the
+generated-file law proven). THE PROBE MIRRORS (6f6816a + the arms in
+09be4f6): the G02 fa-seat mirror (the Latin-named project = the exact
+regression trigger: -4px at the mirrored inline-start edge — the
+optical-margin bleed, the ~490px plaintext drift retired; the EN twin
+unchanged) + the G08 lane-body transparency re-records + the G05
+read-direction mirror (the fa markdown-leading note reads RTL in
+«خواندن», the Latin-leading note rides its OWN ltr) ×2 + the S13 sync
+scenarios ×2 at the new pin. THE G01 TWIN SWEEP (6f6816a — the CI
+probe lane's loud-fail catch): the M11 dashboard probe's one-line
+cluster assertion re-recorded to the reserved-strip CENTERS measure +
+two measurement races belted (the m11 probe ×5 green locally). THE
+RELEASE v0.1.109-desktop through the merge law (THE HONEST DEVIATION:
+the v0.1.108-desktop number was burned by the owner's own manual
+upload release — bc50c0e screenshot-pack.rar + the bot's bump 4ddf49d,
+zero M42 bytes — so the round rides 0.1.109: CI ×2 CONSECUTIVE ALL
+GREEN at 6f6816a [run 51362738141 attempts 1+2] · the --no-ff merge
+bc00f56 carrying BOTH versions [38 files, +1,661, the assadigit
+identity] · the autorelease's lockstep bump b12e872 + the annotated
+tag · THE TAG LANE run 51367509056: attempt 1 build-lane RED — the
+recorded M36/S4 lost-report class [the g1-smoke 41/42: the extLink
+phase record lost while the extopen sink + the later phases proved
+the page stayed] + attempt 2 ALL SIX GREEN · every digest MATCH
+[installer 66eac498b8f4… · zip 04ebdd0077de… · inner exe
+fcbdd3344f54…] · /releases/latest = v0.1.109-desktop [published
+2026-12-23T15:41:38Z, 3 assets] · both workers ×2 {ok, db:up,
+schema 78} [the v0.4.1.86 generation]). THE RECORD: RECON §76 + the
+PROGRESS M42 header/row. The classic token answered 401 again (the
+rotation class; the fine-grained PAT carried every push — the §70
+law held).
+
+Credentials used, not stored.

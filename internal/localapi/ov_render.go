@@ -198,9 +198,13 @@ func ovBoxHTML(st string, counts ovCounts, recent [4][]ovTask, lang string) stri
 	}
 	itemHTML := ""
 	for _, it := range items {
-		itemHTML += `<li><a class="ov-item" href="/project.html?id=` + it.ProjectID + `" data-full="` + esc(it.Title) + `">
-          <span class="ov-item-title" dir="auto" title="` + esc(it.Title) + `">` + esc(it.Title) + `</span>
-          <span class="ov-item-proj muted small" dir="auto"><span class="ov-proj-dot" style="--proj-hue: ` + projectHueVar(it.ProjectID) + `" aria-hidden="true"></span>` + esc(it.ProjectTitle) + `</span>
+		// M43/H05 (D-216, the row-direction law): dir="auto" moves to the ROW — the title
+		// + the project-name meta follow ONE direction, the heading’s own language (the
+		// per-span dir="auto" split rendered a Latin project name LTR under its RTL Persian
+		// task title — the owner’s v0.1.109 report, measured live with the house VLM).
+		itemHTML += `<li><a class="ov-item" dir="auto" href="/project.html?id=` + it.ProjectID + `" data-full="` + esc(it.Title) + `">
+          <span class="ov-item-title" title="` + esc(it.Title) + `">` + esc(it.Title) + `</span>
+          <span class="ov-item-proj muted small"><span class="ov-proj-dot" style="--proj-hue: ` + projectHueVar(it.ProjectID) + `" aria-hidden="true"></span>` + esc(it.ProjectTitle) + `</span>
         </a></li>`
 	}
 	body := ""

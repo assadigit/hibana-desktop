@@ -207,8 +207,8 @@ func dashTodoCard(q quadrant, tasks []*dashTodoTask, names map[int]dashTodoQuadr
           <header class="dash-todo-qhead board-col-head">
             <div class="dash-todo-qtitle board-col-title">
               <button type="button" class="dash-todo-style" data-dash-style="` + fmt.Sprintf("%d", q.ID) + `" aria-label="` + t(lang, "Customize quadrant", "شخصی‌سازی بخش") + `" title="` + t(lang, "Customize quadrant", "شخصی‌سازی بخش") + `">` + quadrantGlyph(nilOrString(iconID), q.Icon) + `</button>
-              <span class="dash-todo-qcol">
-                <strong data-dash-quadrant-name="` + fmt.Sprintf("%d", q.ID) + `" dir="auto">` + esc(name) + `</strong>
+              <span class="dash-todo-qcol" dir="auto"><!-- M43/H05 (D-216): the quadrant head's name + subtitle follow ONE direction (the name's own language — dir=auto moved from the strong to the wrapper) -->
+                <strong data-dash-quadrant-name="` + fmt.Sprintf("%d", q.ID) + `">` + esc(name) + `</strong>
                 ` + dashQSub(q, hasCustom, custom, lang) + `
               </span>
               <!-- Pen (user request 2026-09-02): appears on hover over the quadrant name,
