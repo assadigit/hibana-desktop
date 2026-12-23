@@ -26,8 +26,8 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: c50032b0        # the island pin (must match scripts/sync-island.mjs) — the M43/S2 re-pin (THE V0.1.109 REGRESSION ROUND's web half, v0.4.1.87 — the owner's five-seed acceptance order under the DT-1 twin law: H02 the ov boxes' per-box rings [both of the owner's orders live together — the container layer + a border box on each box] + H03 the meta register [the 72%-muted mix] + H04 THE KANBAN REVERT [the owner's verdict on the minimal board — the M41/v0.4.1.85 boxed generation restored verbatim: the lanes' rings + fills + the pastel heads] + H05 the row-direction law [dir=auto moves to the ROW] + H06 the rail calendar's transposed gd term [the «22 دی» fixed] + H01's DESKTOP Go twin [the activity collapse byte-parity]; the island byte-delta = every S1-touched carrier [misc v26 + dashboard v45 + project-header v53 + devboard v52 + nav.js v47 + the two bundles v9 + sw hibana-v484] + the strip/kept/banned anchors re-recorded; the file count 128 STAYS [no new island files])
-  WEB_VERSION: "0.4.1.87"  # the pin's package version (Release notes carry BOTH)
+  WEB_REF: 15faa4a2        # the island pin (must match scripts/sync-island.mjs) — the M44/S2 re-pin (THE FIVE-SEED ACCEPTANCE ROUND's web half, v0.4.1.88 — the owner's five-seed order under the DT-1 twin law: I01 the note item menu [right-click rename/remove + the card's own ⋯] + I02 the token delete register [the per-token trash icon] + I03 the calendar board layer [the container bg + equal boxes + wrapped text + muted passed days] + I04 the language register [the sadhana static family repaint + the aria sweep + the fa-dict retry + the language memo] + I05 the account column [the label grid restored]; the island byte-delta = every S1-touched carrier calendar v12 + polish-batch v32 + polish-ui v41 + canvas v13 + notes v23 + mcp v3 + the two bundles v10 + i18n trio + notes/sadhana/calendar/mcp/settings/reports pages + sw hibana-v485] + the strip/kept/banned anchors re-recorded; the file count 128 STAYS [no new island files])
+  WEB_VERSION: "0.4.1.88"  # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
   # first time; the two pins have coincided since. M12 was the first move since
@@ -57,7 +57,7 @@ env:
   # scope/stamp/tombstone bytes; the round's PATCH-acceptance preprocess is a
   # request-parse bridge the desktop mirrors in quicknotes_write.go, not a
   # contract change).
-  SYNC_REF: c50032b0  # M43/S2: moved with the island re-pin — NO sync-wire change this generation either (the spec's out-of-scope record: zero backend bytes, zero migrations; the round is pure front-end + the island regeneration; the S13 scenarios GREEN ×2 at the new pin locally)
+  SYNC_REF: 15faa4a2  # M44/S2: moved with the island re-pin — NO sync-wire change this generation either (the spec's out-of-scope record: zero backend bytes, zero migrations; the round is pure front-end + the island regeneration + the one dashboard-fragment label twin; the S13 scenarios GREEN at the new pin)
   # M36/S4 (the flake pair's real dig — the dig's own find): every evidence
   # artifact name carries -a${{ github.run_attempt }} — a FAILED attempt's
   # evidence NEVER survived the re-run before (the same-named artifact upload

@@ -498,6 +498,18 @@ button.vault-sec-head:hover { color: var(--text); }
   font-variant-numeric: tabular-nums;
 }
 .vault-card-star { margin-inline-start: auto; color: #d4a72c; display: inline-flex; }
+/* M44/I01 (D-219): the card's OWN ⋯ — the note item menu's always-reachable entry
+   (rename / move / duplicate / move-to-trash). Quiet by default, full ink on
+   hover/focus; rides the date row's end edge (the star keeps its auto seat when
+   present — the kebab follows it). */
+.vault-card-kebab {
+  margin-inline-start: auto;
+  padding: 0.15rem;
+  color: var(--muted);
+  opacity: 0.55;
+}
+.vault-card-kebab:hover, .vault-card-kebab:focus-visible { color: var(--text); opacity: 1; }
+.vault-card-star + .vault-card-kebab { margin-inline-start: 0; }
 .vault-card-title {
   margin: 0.1875rem 0 0.125rem;
   font-size: 0.9375rem;

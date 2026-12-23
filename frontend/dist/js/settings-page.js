@@ -180,9 +180,11 @@
           if (!iso || isNaN(d.getTime())) return ''
           try { return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) } catch { return iso.slice(0, 10) }
         }
+        let __aiNoteModel = null
         function paintAiModelNote(model) {
           const note = document.getElementById('ai-model-note')
           if (!note || !model) return
+          __aiNoteModel = model // M44/I04: kept for the hibana:i18n re-paint below
           const t = (k, fallback) => window.hibanaI18n?.t(k) || fallback
           const fa = model.fa === 'weak'
             ? t('settings.aiFaWeak', 'Persian: weak (EN recommended)')
@@ -197,6 +199,13 @@
           } else {
             note.textContent = `${model.label} — ${fa} · ${model.inPerM}/${model.outPerM} neurons/M tok`
           }
+        }
+        // M44/I04 (D-222): the note paints from whichever language was resolved when the
+        // model list landed (the fetch can beat the lazy FA dict) — re-paint once the
+        // dict resolves. Idempotent; the guard makes it a one-time wire.
+        if (!window.__hibanaAiNoteWired) {
+          window.__hibanaAiNoteWired = true
+          document.addEventListener('hibana:i18n', () => { if (__aiNoteModel) paintAiModelNote(__aiNoteModel) })
         }
         async function loadAiModels() {
           const sel = document.getElementById('ai-model-sel')
@@ -374,6 +383,12 @@
           ALL: ['header', 'todo', 'projects', 'notebook', 'activity'],
           dragFrom: null,
           i18nTick: 0, // bumped once the user's language resolves — see toggleLabel
+          // M44/I04: the reorder buttons' labels — reactive on i18nTick (the same law:
+          // a plain t() :title binding evaluates once at init, before the FA dict lands).
+          moveDirLabel(dir) {
+            void this.i18nTick
+            return this.t(dir < 0 ? 'settings.moveUp' : 'settings.moveDown', dir < 0 ? 'Move up' : 'Move down')
+          },
           t: (k, f) => window.hibanaI18n?.t(k) || f,
           // Reactive on i18nTick (same pattern as toggleLabel below) — Alpine only
           // re-renders this binding when load() bumps i18nTick after the async

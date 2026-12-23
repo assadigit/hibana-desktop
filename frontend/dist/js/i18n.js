@@ -12,7 +12,7 @@
 
 window.hibanaI18n = (() => {
   // P2 (Focus 2): dict.fa is loaded lazily — EN users never download i18n-fa.js (17KB gz).
-  // When apply() resolves to fa, ensureFaDict() injects /js/i18n-fa.js?v=116 dynamically and
+  // When apply() resolves to fa, ensureFaDict() injects /js/i18n-fa.js?v=117 dynamically and
   // awaits it. The build pipeline's fixpoint loop rewrites the path to /dist/i18n-fa.<hash>.js.
   const dict = {
     en: window.__hibanaDictEN,
@@ -43,18 +43,28 @@ window.hibanaI18n = (() => {
   }
 
   // P2 (Focus 2): lazy-load the FA dictionary. Returns immediately if already loaded.
-  // Follows the queue.js injection pattern (app.js:13) — /js/i18n-fa.js?v=116 is rewritten
+  // Follows the queue.js injection pattern (app.js:13) — /js/i18n-fa.js?v=117 is rewritten
   // to /dist/i18n-fa.<hash>.js by the build pipeline's fixpoint loop.
   let faDictPromise = null // guards against double-injection if apply() fires twice
   function ensureFaDict() {
     if (dict.fa) return Promise.resolve()
     if (faDictPromise) return faDictPromise
     faDictPromise = new Promise((resolve) => {
-      const s = document.createElement('script')
-      s.src = '/js/i18n-fa.js?v=116'
-      s.onload = () => { dict.fa = window.__hibanaDictFA || {}; resolve() }
-      s.onerror = () => { dict.fa = {}; resolve() } // graceful: t() falls back to EN
-      document.head.appendChild(s)
+      // M44/I04 (D-222): ONE retry before the EN fallback — a transient blip or a
+      // worker cold-start window used to leave an FA user's whole page in English
+      // (the JS-rendered parts spoke Farsi, every data-i18n chrome string didn't —
+      // the owner's "everything must be farsi" order). The load is idempotent.
+      const inject = (attempt) => {
+        const s = document.createElement('script')
+        s.src = '/js/i18n-fa.js?v=117'
+        s.onload = () => { dict.fa = window.__hibanaDictFA || {}; resolve() }
+        s.onerror = () => {
+          if (attempt === 0) { inject(1); return }
+          dict.fa = {}; resolve() // graceful: t() falls back to EN (the accepted contract)
+        }
+        document.head.appendChild(s)
+      }
+      inject(0)
     })
     return faDictPromise
   }
@@ -79,7 +89,13 @@ window.hibanaI18n = (() => {
     if (me?.user?.language_pref) {
       lang = me.user.language_pref
     } else if (!me) {
-      lang = /^fa/i.test(navigator.language) ? 'fa' : 'en'
+      // M44/I04 (D-222): the LAST-SUCCESSFUL-LANGUAGE MEMO outranks navigator.language —
+      // a transient /api/auth/me failure no longer flips an authenticated FA user's
+      // whole page to English (the page rendered half-English exactly like a missing
+      // dictionary: JS-built parts Farsi, every data-i18n string English).
+      let memo = null
+      try { memo = localStorage.getItem('hibana-lang') } catch { /* storage unavailable */ }
+      lang = memo === 'fa' || memo === 'en' ? memo : (/^fa/i.test(navigator.language) ? 'fa' : 'en')
     } else {
       lang = 'en'
     }

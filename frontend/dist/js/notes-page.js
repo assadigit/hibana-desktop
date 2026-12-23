@@ -296,7 +296,9 @@ document.documentElement.setAttribute('data-hibana-booted', '1')
       /* ── floating menu (folder kebabs + editor kebab) ── */
       let pop = null
       const closeMenu = () => { if (pop) { pop.remove(); pop = null } }
-      const openMenu = (anchor, items) => {
+      // M44/I01: the optional `rect` overrides the anchor's box (the right-click
+      // cursor seat — the menu opens AT the pointer, not under the card's corner).
+      const openMenu = (anchor, items, rect) => {
         closeMenu()
         pop = document.createElement('div')
         pop.className = 'vault-pop'
@@ -329,7 +331,7 @@ document.documentElement.setAttribute('data-hibana-booted', '1')
           else next = btns.length - 1
           btns[next].focus()
         })
-        const r = anchor.getBoundingClientRect()
+        const r = rect || anchor.getBoundingClientRect()
         const pw = pop.offsetWidth, ph = pop.offsetHeight
         let x = isFa() ? r.left : r.right - pw
         x = Math.max(8, Math.min(x, window.innerWidth - pw - 8))
@@ -508,6 +510,7 @@ document.documentElement.setAttribute('data-hibana-booted', '1')
           <div class="vault-card-date">
             <time datetime="${n.updated_at}">${fmtDay(n.updated_at)}</time>
             ${n.starred ? `<span class="vault-card-star" aria-label="${esc(_t('notes.starred', 'Starred'))}">${ICONS.star}</span>` : ''}
+            <button type="button" class="vault-iconbtn vault-card-kebab" data-vault-card-kebab="${n.id}" aria-label="${esc(_t('notes.noteMenu', 'Note options'))}" aria-haspopup="menu" title="${esc(_t('notes.noteMenu', 'Note options'))}">${ICONS.kebab}</button>
           </div>
           <h2 class="vault-card-title${n.title.trim() ? '' : ' is-untitled'}" dir="auto">${emoji}${esc(n.title.trim() || title)}</h2>
           ${n.excerpt ? `<p class="vault-card-excerpt" dir="auto">${esc(n.excerpt)}</p>` : ''}
@@ -1658,6 +1661,111 @@ document.documentElement.setAttribute('data-hibana-booted', '1')
         openMenu(anchor, items)
       }
 
+      /* ── M44/I01 (D-219): THE NOTE ITEM MENU — the owner's order: right-click on a
+         note item in the sidebar (a list card or a tree row) must offer remove +
+         rename IN PLACE; every card also carries a visible ⋯ so the delete path never
+         depends on the mouse button. One menu, one grammar, both entries. ── */
+      const noteLocal = (id) => {
+        let n = state.notes.find((x) => x.id === id)
+        if (!n && state.active && state.active.id === id) n = state.active
+        if (n) return { id: n.id, title: n.title || '', folder_id: n.folder_id ?? null, deleted_at: n.deleted_at ?? null }
+        const idx = state.noteIndex.find((x) => x.id === id)
+        return idx ? { id: idx.id, title: idx.title || '', folder_id: idx.folder_id ?? null, deleted_at: null } : null
+      }
+
+      const moveNoteTo = async (n, folderId) => {
+        try {
+          const res = await api('/api/vault/notes/' + n.id, { method: 'PATCH', body: JSON.stringify({ folderId }) })
+          if (state.active && state.active.id === n.id) state.active = res.note
+          renderEditor()
+          loadNotes()
+          loadBootstrap()
+          window.hibanaResume?.record?.('note', res.note.id, res.note.title) // moving IS interacting
+          toast(_t('notes.moved', 'Note moved'), 'ok', 2200)
+        } catch { toast(_t('notes.moveFailed', 'Could not move the note.'), 'err') }
+      }
+
+      const moveNoteMenuFor = (n, anchor) => {
+        const items = [{ icon: ICONS.layers, label: _t('notes.moveToUnfiled', 'Unfiled'), onClick: () => moveNoteTo(n, null) }, '-']
+        const walk = (depth) => (f) => {
+          items.push({
+            icon: ICONS.folder,
+            label: ' '.repeat(depth * 2) + f.name,
+            onClick: () => moveNoteTo(n, f.id),
+          })
+          childrenOf(f.id).forEach(walk(depth + 1))
+        }
+        childrenOf(null).forEach(walk(0))
+        if (anchor) openMenu(anchor, items)
+      }
+
+      const renameNoteInline = (n) => {
+        // reuses the tree's inline composer box with a NOTE-rename intent
+        const box = $('[data-vault-newfolder]')
+        const input = $('[data-vault-newfolder-input]')
+        if (!box || !input) return
+        box.hidden = false
+        box.dataset.noteRename = n.id
+        input.value = n.title || ''
+        input.placeholder = _t('notes.titlePlaceholder', 'Untitled')
+        input.setAttribute('aria-label', _t('notes.titleLabel', 'Note title'))
+        input.focus()
+        input.select && input.select()
+      }
+
+      const commitNoteRename = async () => {
+        const box = $('[data-vault-newfolder]')
+        const input = $('[data-vault-newfolder-input]')
+        if (!box || !input) return
+        const id = box.dataset.noteRename
+        const title = input.value.trim()
+        box.hidden = true
+        delete box.dataset.noteRename
+        if (!id) return
+        const n = noteLocal(id)
+        if (!title || (n && title === (n.title || ''))) return
+        try {
+          await api('/api/vault/notes/' + id, { method: 'PATCH', body: JSON.stringify({ title }) })
+          if (state.active && state.active.id === id) {
+            state.active.title = title
+            state.draft.title = title
+            renderEditor()
+          }
+          upsertNoteIndex({ id, title, folder_id: n ? n.folder_id : null })
+          loadNotes()
+          toast(_t('notes.renamed', 'Note renamed'), 'ok', 2200)
+        } catch { toast(_t('notes.renameFailed', 'Could not rename the note.'), 'err') }
+      }
+
+      const noteItemMenu = (id, anchor, rect) => {
+        const n = noteLocal(id)
+        if (!n) return
+        if (n.deleted_at || state.view.type === 'trash') {
+          // trashed rows offer exactly the two arms that work on them
+          openMenu(anchor, [
+            { icon: ICONS.restore, label: _t('notes.restore', 'Restore'), onClick: () => restoreNote(n.id) },
+            { icon: ICONS.trash, label: _t('notes.deleteForever', 'Delete forever'), danger: true, onClick: () => purgeNote(n.id) },
+          ], rect)
+          return
+        }
+        openMenu(anchor, [
+          { icon: ICONS.note, label: _t('notes.open', 'Open'), onClick: () => openNote(n.id, { focusBody: false }) },
+          { icon: ICONS.pencil, label: _t('notes.renameNote', 'Rename…'), onClick: () => renameNoteInline(n) },
+          { icon: ICONS.move, label: _t('notes.moveTo', 'Move to folder…'), onClick: (a) => moveNoteMenuFor(n, a) },
+          { icon: ICONS.copy, label: _t('notes.duplicate', 'Duplicate'), onClick: async () => {
+            try {
+              const res = await api('/api/vault/notes/' + n.id + '/duplicate', { method: 'POST' })
+              loadBootstrap()
+              await loadNotes()
+              openNote(res.note.id)
+              toast(_t('notes.duplicated', 'Note duplicated'), 'ok', 2500)
+            } catch { toast(_t('notes.duplicateFailed', 'Could not duplicate.'), 'err') }
+          } },
+          '-',
+          { icon: ICONS.trash, label: _t('notes.moveToTrash', 'Move to Trash'), danger: true, onClick: () => deleteNote(n.id) },
+        ], rect)
+      }
+
       /* ── S54: sparks → vault import (one-way copy; the sparks stay put) ── */
       const importIdeas = async () => {
         try {
@@ -2035,7 +2143,9 @@ document.documentElement.setAttribute('data-hibana-booted', '1')
         if (t.closest('[data-vault-newfolder-root]')) { newFolderInline(null); return }
         if (t.closest('[data-vault-newfolder-ok]')) {
           const box = $('[data-vault-newfolder]')
-          if (box && box.dataset.rename) commitRename(); else commitFolder()
+          if (box && box.dataset.noteRename) commitNoteRename()
+          else if (box && box.dataset.rename) commitRename()
+          else commitFolder()
           return
         }
 
@@ -2044,6 +2154,11 @@ document.documentElement.setAttribute('data-hibana-booted', '1')
         if (restore) { e.stopPropagation(); restoreNote(restore.getAttribute('data-vault-restore')); return }
         const purge = t.closest('[data-vault-purge]')
         if (purge) { e.stopPropagation(); purgeNote(purge.getAttribute('data-vault-purge')); return }
+
+        // M44/I01: the card's OWN ⋯ — the note item menu (rename/remove/…) opens
+        // from the card itself; must run BEFORE the card-open branch below.
+        const ckb = t.closest('[data-vault-card-kebab]')
+        if (ckb) { e.stopPropagation(); noteItemMenu(ckb.getAttribute('data-vault-card-kebab'), ckb); return }
 
         const card = t.closest('[data-vault-card]')
         if (card) { openNote(card.getAttribute('data-vault-card'), { focusBody: false }); return }
@@ -2165,7 +2280,9 @@ document.documentElement.setAttribute('data-hibana-booted', '1')
         if (t.matches('[data-vault-newfolder-input]') && e.key === 'Enter') {
           e.preventDefault()
           const box = $('[data-vault-newfolder]')
-          if (box && box.dataset.rename) commitRename(); else commitFolder()
+          if (box && box.dataset.noteRename) commitNoteRename()
+          else if (box && box.dataset.rename) commitRename()
+          else commitFolder()
           return
         }
         if (t.matches('[data-vault-taginput]') && e.key === 'Escape') { renderEditor(); return }
@@ -2250,6 +2367,20 @@ document.documentElement.setAttribute('data-hibana-booted', '1')
       document.addEventListener('input', onSearch)
       document.addEventListener('change', onSort)
       document.addEventListener('hibana:i18n', onI18n)
+      // M44/I01: THE RIGHT-CLICK — a note item (list card or tree row) opens the
+      // note item menu AT the cursor (rename / move / duplicate / remove).
+      const onNoteContext = (e) => {
+        if (!(e.target instanceof Element)) return
+        const card = e.target.closest('[data-vault-card]')
+        const row = e.target.closest('.vault-note-row')
+        const target = card || row
+        if (!target) return
+        const id = card ? card.getAttribute('data-vault-card') : row.getAttribute('data-note-row')
+        if (!id) return
+        e.preventDefault()
+        noteItemMenu(id, target, { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY })
+      }
+      document.addEventListener('contextmenu', onNoteContext)
       // S86: the card drag-reorder (HTML5 DnD — touch-drag.js synthesizes these on phones)
       document.addEventListener('dragstart', onCardDragStart)
       document.addEventListener('dragover', onCardDragOver)
@@ -2357,6 +2488,7 @@ document.documentElement.setAttribute('data-hibana-booted', '1')
         document.removeEventListener('input', onSearch)
         document.removeEventListener('change', onSort)
         document.removeEventListener('hibana:i18n', onI18n)
+        document.removeEventListener('contextmenu', onNoteContext)
         document.removeEventListener('click', onPersistView)
         document.removeEventListener('dragstart', onCardDragStart)
         document.removeEventListener('dragover', onCardDragOver)

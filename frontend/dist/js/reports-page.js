@@ -110,6 +110,9 @@
           // bindings evaluate once at component init (EN) and never re-render when
           // the FA dictionary resolves, landing English pills on an FA page.
           streakLabel(k, f) { void this.i18nTick; return window.hibanaI18n?.t(k) || f },
+          // M44/I04: the export buttons' :title bindings — same i18nTick law (a plain
+          // t() binding evaluated once at init stays EN when the FA dict resolves after).
+          exportLabel(k, f) { void this.i18nTick; return window.hibanaI18n?.t(k) || f },
           // S55: milestone chip label (i18nTick-pattern like the other streak labels).
           milestoneLabel() {
             void this.i18nTick

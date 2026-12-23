@@ -311,11 +311,19 @@
           }).join('')
           // M41/F14: the LEADING edge renders the PREVIOUS month's real day
           // numbers (muted/covered, non-interactive — no data-date, no click).
+          // M44/I03 (D-221): the edge cells carry the is-past class DATE-WISE
+          // (leading 28/29/30 of the previous month are before today whenever the
+          // displayed month is today's or later; a trailing edge can be past too
+          // when browsing back — the class answers the DATE, never the position).
           const prevY = curMonth === 1 ? curYear - 1 : curYear
           const prevM = curMonth === 1 ? 12 : curMonth - 1
           const prevLen = monthMeta(prevY, prevM).days
-          const otherCell = (num) => `<div class="cal-cell other-month"><span class="cal-day-num">${isJalali ? faDig(num) : String(num)}</span></div>`
-          for (let i = 0; i < lead; i++) html += otherCell(prevLen - lead + 1 + i)
+          const tISO = todayISO()
+          const isoOf = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+          const otherCellAt = (y, m, num) => `<div class="cal-cell other-month${isoOf(y, m, num) < tISO ? ' is-past' : ''}"><span class="cal-day-num">${isJalali ? faDig(num) : String(num)}</span></div>`
+          const leadingCell = (num) => otherCellAt(prevY, prevM, num)
+          const trailingCell = (num) => otherCellAt(curMonth === 12 ? curYear + 1 : curYear, curMonth === 12 ? 1 : curMonth + 1, num)
+          for (let i = 0; i < lead; i++) html += leadingCell(prevLen - lead + 1 + i)
           for (let day = 1; day <= meta.days; day++) {
             const dateStr = dayToDate(curYear, curMonth, day)
             const items = byDay[dateStr] || []
@@ -349,10 +357,14 @@
               return `<span class="cal-dot ${cls}${done}"${dotTitle(it)}></span>`
             }).join('')
             const dayLabel = isJalali ? faDig(day) : String(day)
-            // R9.1: weekend + holiday cell classes + holiday name badge
+            // M44/I03 (D-221): is-past rides every current-month day before today
+            // (the muted box+border register — the owner's "signaling that those
+            // days are passed"); today + selected + has-items keep their own looks.
+            const isPast = dateStr < tISO
             const cellClasses = [
               'cal-cell',
               today ? 'today' : '',
+              isPast ? 'is-past' : '',
               dateStr === selISO ? 'selected' : '',
               hasItems ? 'has-items' : '',
               isWeekend ? 'cal-weekend' : '',
@@ -371,7 +383,7 @@
           {
             const rows = Math.ceil((lead + meta.days) / 7)
             const trail = rows * 7 - lead - meta.days
-            for (let i = 1; i <= trail; i++) html += otherCell(i)
+            for (let i = 1; i <= trail; i++) html += trailingCell(i)
           }
           grid.innerHTML = html
           grid.querySelectorAll('[data-date]').forEach((cell) => {

@@ -1510,6 +1510,58 @@ function updateThemeLabel(){
 function toggleTheme(){const dark=document.documentElement.getAttribute('data-theme')==='claude-dark';PREFS.theme=dark?'light':'claude-dark';applyTheme(!dark);}
 
 /* ══ LANG ══════════════════════════════════════ */
+/* M44/I04 (D-222): THE STATIC-CHROME PAINT — the one-pass FA sweep's finding: the
+   page's own markup carried a whole family of hardcoded EN strings (the Quick Add
+   modal's labels + buttons, the deadline picker's tabs/foot, the quadrant editor,
+   the archive shell, the undo toast's resting fallback, the carousel hint) that
+   only ever repainted on THEIR OWN events — an FA account booted the page half
+   English. One paint answers the language for ALL of them, at boot + on every
+   change (setLang + the global hibana:i18n event). The page's T dict already
+   speaks every word; the few without keys ride the page's inline ternary idiom. */
+function paintStaticLang(){
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  const setA=(id,v)=>{const el=document.getElementById(id);if(el)el.setAttribute('aria-label',v);};
+  const fa=lang==='fa';
+  set('mTitle',tr('quickAdd'));
+  set('mLblTask',tr('task'));
+  set('mLblQ',tr('quadrant'));
+  set('mLblTags',tr('tags'));
+  set('mLblDL',tr('deadline'));
+  set('mLblRecur',tr('recurring'));
+  set('mCancel',tr('cancel'));
+  set('mSubmit',tr('addTaskBtn'));
+  const mNote=document.getElementById('mNote');
+  if(mNote)mNote.placeholder=fa?'یادداشت (اختیاری)…':'Note (optional)…';
+  setA('qaModal',tr('quickAdd'));
+  set('archTitle',fa?'🗄️ آرشیو':'🗄️ Archive');
+  set('archPurgeAll',fa?'🗑 حذف همه':'🗑 Purge all');
+  set('archClose',fa?'✕ بستن':'✕ Close');
+  const archEmpty=document.querySelector('#archBody .arch-empty');
+  if(archEmpty)archEmpty.textContent=fa?'در حال بارگذاری…':'Loading…';
+  setA('archOv',fa?'آرشیو':'Archive');
+  setA('dlPopup',fa?'انتخاب مهلت':'Deadline picker');
+  set('dlTabFuz',tr('fuzzyTab'));
+  set('dlTabStep',tr('stepTab'));
+  set('dlClearBtn',tr('clearDL'));
+  const dlDone=document.querySelector('.dl-popup-foot .btn-primary');
+  if(dlDone)dlDone.textContent=tr('done');
+  setA('qePop',fa?'تغییر نام بخش':'Rename quadrant');
+  set('qeSwatchLbl',fa?'رنگ پاستلی':'Pastel color');
+  setA('qeSwatches',fa?'رنگ پاستلی':'Pastel color');
+  set('qeSave',tr('saveEdit'));
+  set('qeCancel',tr('cancelEdit'));
+  set('undoMsg',tr('undoMsg'));
+  const undoBtn=document.getElementById('undoBtn');
+  if(undoBtn)undoBtn.textContent=tr('undo');
+  set('archiveLbl',fa?'آرشیو':'Archive');
+  set('addTaskBtn',tr('addTask'));
+  setA('quadDots',fa?'بخش‌ها':'Quadrants');
+  setA('zenCard',fa?'تمرکز':'Focus');
+  set('swipeHintTxt',fa?'بکشید':'Swipe');
+  const fsum=document.querySelector('.filter-tags-summary');
+  if(fsum)fsum.setAttribute('aria-label',fa?'فیلتر با برچسب':'Filter by tag');
+  buildHeaderDate();
+}
 function setLang(l){
   lang=l;PREFS.lang=l;
   /* Calendar follows the language (server model: calendar_pref is derived from
@@ -1531,9 +1583,19 @@ function setLang(l){
   const signOutLbl=document.getElementById('signOutLbl');
   if(signOutLbl)signOutLbl.textContent=tr('signOut');
   updateThemeLabel();
+  paintStaticLang(); // M44/I04: every static label follows (modal, pickers, archive, undo)
   buildGrid();buildFilterBar();buildHeaderDate();buildModalQuads();buildQuadDots();
   document.title=lang==='fa'?'لیست کارها — هیبانا':'To-do list — Hibana';
 }
+
+/* M44/I04 (D-222): the GLOBAL language flip (the user menu's toggle) re-renders
+   this page too — the hibana:i18n event fires on every apply(); the handler is
+   idempotent and only re-paints when the language actually moved. */
+document.addEventListener('hibana:i18n',()=>{
+  const nl=(window.hibanaI18n&&window.hibanaI18n.lang&&window.hibanaI18n.lang())||lang;
+  if(nl!==lang){lang=nl;cal=nl==='fa'?'j':'g';document.body.classList.toggle('rtl',nl==='fa');document.documentElement.lang=nl;}
+  paintStaticLang();
+});
 
 /* ══ HIBANA: modal quadrant options (server names) ═══════════ */
 function buildModalQuads(){
@@ -1774,7 +1836,7 @@ const Q_ACCENTS=['accent-1','accent-2','accent-3','accent-4','accent-green','acc
 function buildQeSwatches(){
   const row=document.getElementById('qeSwatches');if(!row)return;
   row.innerHTML=Q_ACCENTS.map(tok=>
-    `<button type="button" class="qe-swatch${qeAccent===tok?' is-on':''}" style="--sw:var(--${esc(tok)})" onclick="pickQAccent('${esc(tok)}')" title="${esc(tok)}" aria-label="${esc(tok)}" aria-pressed="${qeAccent===tok}"></button>`).join('')+
+    `<button type="button" class="qe-swatch${qeAccent===tok?' is-on':''}" style="--sw:var(--${esc(tok)})" onclick="pickQAccent('${esc(tok)}')" title="${lang==='fa'?'رنگ پاستلی':'Pastel color'}" aria-label="${lang==='fa'?'رنگ پاستلی':'Pastel color'}" aria-pressed="${qeAccent===tok}"></button>`).join('')+
     `<button type="button" class="qe-swatch qe-swatch-none${!qeAccent?' is-on':''}" onclick="pickQAccent('none')" title="${lang==='fa'?'بدون رنگ — خنثی':'No color — neutral'}" aria-label="${lang==='fa'?'بدون رنگ — خنثی':'No color — neutral'}" aria-pressed="${!qeAccent}">∅</button>`;
   const lbl=document.getElementById('qeSwatchLbl');
   if(lbl)lbl.textContent=lang==='fa'?'رنگ پاستلی':'Pastel color';
@@ -1943,6 +2005,7 @@ async function init(){
   const _umLang=document.getElementById('umLblLang');
   if(_umLang)_umLang.textContent=lang==='fa'?'زبان':'Language';
   updateThemeLabel();
+  paintStaticLang(); // M44/I04: the whole static family answers the language at boot
   buildGrid();
   buildFilterBar();
   buildHeaderDate();
