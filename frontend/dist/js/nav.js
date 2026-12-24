@@ -1083,6 +1083,20 @@
   const DOW_EN = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] // Sunday-first
   let railCalMonth = null // Gregorian { y, m } anchor of the displayed month
 
+  // M46/J1+J2 (D-232/D-233): the rail calendar joins the SHARED calendar-system
+  // state — localStorage 'hibana.calSys' (null = follow language), the same key
+  // the main grid's switcher owns. The rail's own compact switcher writes it
+  // + dispatches hibana:calsys (the main grid re-renders in the same beat when
+  // the calendar page is open); the rail re-renders on the event too (a flip on
+  // the calendar page moves the rail the same way — the owner's sync law).
+  const railCalSys = () => {
+    try {
+      const s = localStorage.getItem('hibana.calSys')
+      if (s === 'jalali' || s === 'gregorian') return s
+    } catch { /* private mode */ }
+    return (window.hibanaI18n?.lang?.() || 'en') === 'fa' ? 'jalali' : 'gregorian'
+  }
+
   const railCalDueMap = (d) => {
     const map = new Map() // ISO → [{ kind }]
     for (const p of d.projects || []) {
@@ -1110,7 +1124,12 @@
 
   const renderRailCalendar = (d) => {
     const lang = window.hibanaI18n?.lang?.() || 'en'
-    const fa = lang === 'fa'
+    // M46 (D-232): the displayed system follows the SHARED pinned state (the
+    // main grid's switcher + this rail's own switcher + the Settings row all
+    // write it), not the UI language — a Persian user pinned to Gregorian, or
+    // an EN user pinned to Jalali, sees the rail follow their CHOICE.
+    const sys = railCalSys()
+    const fa = sys === 'jalali'
     const faDig = (s) => (fa ? String(s).replace(/\d/g, (x) => '۰۱۲۳۴۵۶۷۸۹'[+x]) : String(s))
     const pad = (n) => String(n).padStart(2, '0')
     const isoOf = (y, m, dd) => y + '-' + pad(m + 1) + '-' + pad(dd)
@@ -1172,6 +1191,15 @@
         dayNum(i) + dotsEl + '</button>')
     }
     const grid = '<div class="rail-cal-grid" dir="' + (fa ? 'rtl' : 'ltr') + '">' + dows + cells.join('') + '</div>'
+    // M46/J1 (D-232): the rail's own Jalali/Gregorian switcher — the compact
+    // twin of the main grid's .cal-sys (the same quiet segmented register,
+    // the rail's own sizing; aria-pressed honest on both chips). Labels follow
+    // the UI language; the SYSTEM follows the shared pinned state.
+    const sysRow =
+      '<div class="rail-cal-sys" role="group" aria-label="' + escHtml(railT('calendar.sysLabel', 'Calendar system')) + '">' +
+      '<button type="button" class="rail-cal-sys-btn' + (sys === 'jalali' ? ' on' : '') + '" data-rail-cal-sys="jalali" aria-pressed="' + (sys === 'jalali') + '">' + escHtml(railT('calendar.jalali', 'Jalali')) + '</button>' +
+      '<button type="button" class="rail-cal-sys-btn' + (sys === 'gregorian' ? ' on' : '') + '" data-rail-cal-sys="gregorian" aria-pressed="' + (sys === 'gregorian') + '">' + escHtml(railT('calendar.gregorian', 'Gregorian')) + '</button>' +
+      '</div>'
     const head =
       '<div class="rail-cal-head">' +
       '<button type="button" class="rail-cal-nav" data-rail-cal-nav="-1" aria-label="' + escHtml(railT('rail.calPrev', 'Previous month')) + '"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>' +
@@ -1213,17 +1241,18 @@
       return EN_MONTHS[parts[1] - 1].slice(0, 3) + ' ' + parts[2]
     }
     const dueRows = dueItems.slice(0, 18).map((x) => railItem(x.href, x.label + ' · ' + dateLabel(x.date), x.dot))
-    return '<div class="rail-cal">' + head + grid + '</div>' +
+    return '<div class="rail-cal">' + head + sysRow + grid + '</div>' +
       railGroup(railT('rail.g.upcoming', 'Coming up'), dueRows, { foldKey: 'cal:upcoming', countKind: 'items' }) +
       '<div class="rail-panel-empty">' + escHtml(railT('rail.calendarHint', 'Deadlines from your projects, tasks and to-dos land here as they approach.')) + '</div>'
   }
 
-  // Month stepping: ± one month of the DISPLAYED system (Jalali when fa) — the
-  // anchor moves by that system's month so the title never desyncs from the grid.
+  // Month stepping: ± one month of the DISPLAYED system — the anchor moves by
+  // that system's month so the title never desyncs from the grid. M46 (D-232):
+  // the system is the SHARED pinned state (a Gregorian rail under an fa UI
+  // steps by Gregorian months now), never the language guess.
   const railCalStep = (dir) => {
-    const lang = window.hibanaI18n?.lang?.() || 'en'
     if (!railCalMonth) return null
-    if (lang !== 'fa') {
+    if (railCalSys() !== 'jalali') {
       const d = new Date(railCalMonth.y, railCalMonth.m + dir, 1)
       return { y: d.getFullYear(), m: d.getMonth() }
     }
@@ -1542,6 +1571,28 @@
       }
       return
     }
+    // M46/J1+J2 (D-232/D-233): the rail's system switcher — a WRITER of the
+    // shared state. Writes hibana.calSys, dispatches hibana:calsys (the main
+    // grid follows in the same beat), then re-renders the rail body from the
+    // cached payload (the same re-render path the month stepping owns).
+    const calSysBtn = e.target.closest ? e.target.closest('[data-rail-cal-sys]') : null
+    if (calSysBtn) {
+      const sys = calSysBtn.getAttribute('data-rail-cal-sys')
+      if (sys === 'jalali' || sys === 'gregorian') {
+        try { localStorage.setItem('hibana.calSys', sys) } catch { /* private mode */ }
+        document.dispatchEvent(new CustomEvent('hibana:calsys', { detail: { sys } }))
+        if (railData) {
+          const box = railBox()
+          if (box && railSection) {
+            const body = box.querySelector('.rail-panel-body')
+            if (body) body.innerHTML = railBodyFor(railSection, railData)
+            railFoldsApply()
+          }
+          syncRailTreeBtn()
+        }
+      }
+      return
+    }
     const calDay = e.target.closest ? e.target.closest('[data-rail-cal-day]') : null
     if (calDay) {
       e.preventDefault()
@@ -1572,6 +1623,20 @@
   // Escape closes the panel (dialogs own their Escape first — the open-dialog guard).
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && railSection && !document.querySelector('dialog[open]')) closeRailPanel()
+  })
+
+  // M46/J2 (D-233): the sync law's READ side — a flip on the MAIN grid's
+  // switcher (or the Settings row) re-renders the open rail panel from the
+  // cached payload; the rail's own flips ride its click handler above.
+  // Registered once at nav boot; only acts when the calendar section is open.
+  document.addEventListener('hibana:calsys', () => {
+    if (!railSection || railSection !== 'calendar' || !railData) return
+    const box = railBox()
+    if (!box) return
+    const body = box.querySelector('.rail-panel-body')
+    if (body) body.innerHTML = railBodyFor(railSection, railData)
+    railFoldsApply()
+    syncRailTreeBtn()
   })
 
   // Restore the persisted panel on boot (desktop only — the panel is hidden ≤1024

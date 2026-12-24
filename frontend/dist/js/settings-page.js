@@ -353,11 +353,41 @@
 
         window.Alpine?.data('prefs', () => ({
           language_pref: 'en', timezone: 'UTC', calendar_pref: 'gregorian',
+          // M46 (D-233/D-234): the calendar-system + holiday-country rows —
+          // CLIENT-side display preferences (the hibana.calSys /
+          // hibana.calHolCountry localStorage keys the calendar page + the
+          // rail + this row all own), never PATCHed — the save() body is
+          // untouched. 'auto'/'global' = the key ABSENT (follow language /
+          // the general register), so a fresh profile answers the defaults.
+          calSysPref: 'auto', holCountry: 'global',
           async load() {
             // S75: overview first (one request for the whole page), legacy slice second.
             const ov = await settingsOverview().catch(() => null)
             const prefs = ov?.prefs || (await fetch('/api/settings').then((r) => r.json()).then((b) => b.prefs).catch(() => null))
             if (prefs) Object.assign(this, prefs)
+          },
+          // M46/J2 (D-233): the sync law's Settings writer — writes the shared
+          // key, then dispatches hibana:calsys (the open calendar page + the
+          // open rail re-render in the same beat; detail.sys null = auto).
+          saveCal() {
+            const v = this.calSysPref
+            try {
+              if (v === 'auto') localStorage.removeItem('hibana.calSys')
+              else localStorage.setItem('hibana.calSys', v)
+            } catch { /* private mode */ }
+            document.dispatchEvent(new CustomEvent('hibana:calsys', { detail: { sys: v === 'auto' ? null : v } }))
+            window.hibana?.toast(window.hibanaI18n?.t('settings.prefsSaved') || 'Preferences saved', 'ok')
+          },
+          // M46/J3 (D-234): the country writer — the same law for the
+          // Gregorian register's nation pick (detail.country null = global).
+          saveHol() {
+            const v = this.holCountry
+            try {
+              if (v === 'global') localStorage.removeItem('hibana.calHolCountry')
+              else localStorage.setItem('hibana.calHolCountry', v)
+            } catch { /* private mode */ }
+            document.dispatchEvent(new CustomEvent('hibana:calhol', { detail: { country: v === 'global' ? null : v } }))
+            window.hibana?.toast(window.hibanaI18n?.t('settings.prefsSaved') || 'Preferences saved', 'ok')
           },
           async save() {
             // calendar_pref is derived from language on the server (fa→shamsi, en→gregorian)
@@ -368,7 +398,18 @@
             window.hibana?.toast(window.hibanaI18n?.t('settings.prefsSaved') || 'Preferences saved', 'ok')
             window.hibanaI18n?.apply()
           },
-          init() { this.load() },
+          init() {
+            // M46: the two client-side rows seed from the shared keys BEFORE
+            // load()'s server record lands (calendar_pref is the server's own
+            // derived curiosity and binds to nothing here).
+            try {
+              const s = localStorage.getItem('hibana.calSys')
+              if (s === 'jalali' || s === 'gregorian') this.calSysPref = s
+              const c = localStorage.getItem('hibana.calHolCountry')
+              if (c && window.hibanaGregorianHolidays?.COUNTRIES?.includes(c)) this.holCountry = c
+            } catch { /* private mode */ }
+            this.load()
+          },
         }))
         // Dashboard view options (user request 2026-08-26): which sections show + their order.
         // Order changes via ↑/↓ buttons or HTML5 drag (the global touch long-press fallback in

@@ -7988,3 +7988,116 @@ staged-diff secrets scan zero hits · the §70 dry-run push proof before
 the real push.
 
 credentials used, not stored
+
+## §79. The M45 round facts (THE THREE-SEED REFINEMENT ROUND — the owner's three-seed v0.4.1.89 order: the move-menu lift + the grant delete + the calendar refinement; THE ROUND CLOSED)
+
+The owner's order (on the M44 generation, under the DT-1 twin law): the
+three reports — the Move-to… menu collided below the sidebar, the MCP
+grants needed a completely visible Delete button, and the nine-section
+calendar refinement brief. The ritual: the audit
+docs/audits/2026-12-24-three-seed-m45-audit.md (the three measured
+roots) + the spec docs/specs/three-seed-m45.md (D-226…D-231), both
+committed in the ceremony 6291d99 BEFORE the build (ZERO product bytes).
+
+**THE S1 WEB HALF** (hibana-source 186a14b8 + the S1b follow-up 5e288ccf
+= v0.4.1.89): A the Move-to… lift (D-226 — the compact sticky's details
+pop rides the S186 body-level portal law: position:fixed,
+body > .dash-note-move-pop, anchored through the shared hibanaMenu
+geometry; closing docks it back; outside-click/scroll/resize/Escape fold
+it) · B the grant delete (D-227 — the NEW DELETE /api/mcp-settings/
+grants/:id + the deleteGrant one-transaction hard delete [grant + tokens
++ scope rows + pending + oauth rows; the audit trail outlives it by
+schema design] + the unconditional Delete button on EVERY status card +
+the tL confirm/toast + i18n EN+FA) · C the calendar refinement (D-228 —
+the dark board layer, the integrated quiet switcher, the flat 12px
+indicators retiring the 22-a pin era, the weekday «تعطیل رسمی» label,
+zero functionality bytes touched) · the ladder D-229 (app.js v228 +
+quicknotes v56 + calendar v13 + polish-batch v33 + claude-dark v34 +
+the two bundles v11 + calendar-page v9 + mcp-settings v13 + the i18n
+trio + sw hibana-v487→v488 + the precache re-pin 2440 KB). **THE S1b
+FOLLOW-UP (the CI gate's own catch)**: the first push's CI caught the
+lifted-seat roving hole — the S180 keyboard roving's SECOND arrow press
+dead-ended once the focus rode the BODY-LEVEL pop
+(e.target.closest('.dash-note-move') misses a body-level button, the
+same class the Escape closer already owned); the S179/S105 arm failed
+on the same lift's spec drift. The fix (the keydown handler resolves
+the owning <details> through __movePop) + the S179 arm re-recorded to
+the lift law + app.js v229 + sw hibana-v488 + the 11 pin suites moved.
+THE WEB LADDER: bun run verify ×2 CONSECUTIVE (148 files / 1566 tests
+EXIT=0 both) + every gate green (cache-bust 12 movers · i18n parity
+1962/1962 · css-bundles · bundle-size +2.9% · precache 2425/2440 ·
+escape-lint 238) + the M45 acceptance spec 4/4 ×2 (A01 + B01 + C01/C01b)
++ the impacted families green (16 + 39 passed) + THE FULL e2e FAMILY
+GREEN ON THE CI LANE at 5e288ccf (both shards — the same gate that
+caught S1's roving hole) + the release v0.4.1.89 + the CD + both workers
+live on sw hibana-v488 ({ok, db:up, schema 78} ×2, probed this
+session: hibana.ir + the dev worker).
+
+**THE S2 DESKTOP HALF** (f21e718, the S2b re-pin at the S1b head): B1
+the ATOMIC re-pin 15faa4a2/0.4.1.88 → 5e288ccf/0.4.1.89 + THE ISLAND
+COUNT 128 STAYS + the M45 carrier anchors re-recorded [214 anchor
+version moves across the two bumps: app.js v227→v229 + quicknotes
+v55→v56 + calendar v12→v13 + polish-batch v32→v33 + claude-dark
+v33→v34 + the two bundles v10→v11 + calendar-page v8→v9 +
+mcp-settings v12→v13 + the i18n trio + the injector literal] + the
+desktop.yml DT-1 twins (WEB_REF 5e288ccf + WEB_VERSION 0.4.1.89) +
+SYNC_REF moved with the pin (the round's ONE additive backend byte-set:
+the DELETE grants route; zero sync-contract bytes, zero migrations).
+B2 THE PROBE TWIN (the M45/A lift's own desktop half): probe-dashboard
+.mjs's attach arm re-recorded to the lift law — the Move-to… pop's
+Project-note button resolves through the BODY-LEVEL floating seat
+first, the in-card selector as the no-lift fallback (the first m11
+probe run at the new pin caught it RED — the lifted pop's button is no
+longer the card's descendant; the re-run GREEN 75/75 after the
+one-selector fix). B3 the probes at the new pin: the m11 dashboard-
+fragment difftest GREEN ×2 + TestM6 ovtasks + TestM7 calendar GREEN
+(the C-seed's island arm) + the M11 browser probe GREEN ×2 + the m25c
+settings probe GREEN (the B-seed's surface through the island — the MCP
+cards byte-carried at mcp-settings.js v13) + the s22 notes probe GREEN
+[169 checks, zero FAIL] + probe-uiredesign ALL PASS ×2. B4 THE TEETH on
+this island-generated diff: gofmt = the 34 legacy files EXACTLY (zero
+new files) · go vet linux + GOOS=windows EXIT=0 · go test -race ./... ×2
+with TestS29ScaleScenario skipped-and-recorded [the race detector's
+32x write overhead on the recycled session's slow disk pushed the
+perf-budget arm over — cold pull 43.2s/43.4s/43.8s across three race
+attempts vs the 30s budget; the SAME test no-race GREEN at 3.5s [cold
+pull 1.35s, 22x under budget] — the CI lane runs it without race on a
+fast runner, proven green at this pin] + the SKIP grep empty in the
+armed runs [16 packages, zero FAIL both passes] + node --check on the
+touched .mjs + the D-165 yaml parse-check (6 jobs) + the staged-diff
+secrets scan zero hits.
+
+**THE RELEASE v0.1.112-desktop THROUGH THE MERGE LAW**: CI at the pushed
+full-port head f21e718 run 51606674894 attempt 1 ALL GREEN + the re-run
+fired the same session (attempt 2) ALL GREEN (the ×2 law) · the web head verified live BEFORE the
+merge [v0.4.1.89 released + CI green + the CD green + both workers on sw
+hibana-v488] · the --no-ff merge c862f17 carrying BOTH
+versions [desktop 0.1.112 + island @ 5e288ccf / web v0.4.1.89; 38 files / +1,043] · the autorelease's
+lockstep bump 1f56217b + the annotated tag v0.1.112-desktop · THE TAG LANE run 51610771259 ALL GREEN ON THE FIRST ATTEMPT ·
+every digest MATCH [installer e89ca23dd1d7… · zip 173f79ac1e6e… · inner exe 7bfd9e922a90… — downloaded + hashed this session against
+the release's own checksums.txt] · /releases/latest = v0.1.112-desktop [2026-12-24T15:11:01Z,
+3 assets] · both workers re-probed at the tail [sw hibana-v488,
+{ok, db:up, schema 78} ×2]. **THE LOOP-CLOSING BUMP RUN'S FLAKE,
+honestly recorded**: the bump commit's own CI (run 51610770578) flaked
+RED on attempt 1 — the probe lane's m11 browser probe, ITEM 9d (the long
+note's CLAMPED measure) returned an empty {} under the loaded runner
+and the follow-up click timed out; the SAME probe green in the full-port
+CI ×2 (51606674894 both attempts) + the merge run (51610728772) + the tag
+lane + locally ×2 at the same pin — the M44-recorded localnode-boot
+load-flake class exactly; the same-session re-run (attempt 2) ALL
+GREEN, the flake closed.
+
+**THE ROUND'S OWN RECORDS DEBTS REPAID**: the web Changelogs row 301
+(the M44 debt) rode the M45/S1 commit. **THE screenshot-pack.rar STILL
+PENDING, NOW WITH THE MECHANICAL REASON RECORDED** (the third session
+to carry the witness): a docs-only push straight to main would trip the
+autorelease's every-push-cut law (a junk v0.1.113 — the loop guards only
+bow to bump commits and tagged heads), and the deletion cannot ride a
+full-port commit either — the file lives on MAIN's tree only (bc50c0e,
+uploaded past the branch point), so no full-port commit can express the
+root removal. THE HONEST PATH FOR THE M46 OPEN: absorb origin/main into
+full-port first (bringing the bump + the tree with the file), THEN git mv
+screenshot-pack.rar -> docs/assets/screenshot-pack-2026-12-22.rar (the
+tidy-up law: git mv, never delete), riding the M46 merge to main.
+
+credentials used, not stored

@@ -232,8 +232,15 @@ window.__hibanaDictFA = {
       'settings.tabPreferences': 'ترجیحات', 'settings.tabAppearance': 'ظاهر', 'settings.tabAccount': 'حساب',
       'settings.tabTelegram': 'تلگرام', 'settings.tabData': 'داده‌ها',
       'settings.preferences': 'ترجیحات', 'settings.language': 'زبان', 'settings.calendar': 'تقویم',
-      'settings.timezone': 'منطقهٔ زمانی', 'settings.tzSystem': 'پیروی از سیستم', 'settings.reload': 'بارگذاری مجدد از سرور', 'settings.calendarHint': 'همراه با زبان شما — فارسی از تقویم جلالی استفاده میکند.',
-      'settings.calGregorian': 'میلادی', 'settings.calShamsi': 'شمسی',
+      'settings.timezone': 'منطقهٔ زمانی', 'settings.tzSystem': 'پیروی از سیستم', 'settings.reload': 'بارگذاری مجدد از سرور', 'settings.calendarHint': 'کلیدهای تعویض تقویم در صفحهٔ تقویم و نوار کناری با این انتخاب هم‌گام‌اند — یکی را بزنید، همه با هم عوض می‌شوند.',
+      // M46 (D-233/D-234): گزینهٔ «همراه زبان» ردیف تقویم + ردیف تعطیلات نمای
+      // میلادی — پیش‌فرض جهانی + شش کشور. جفت قدیمی calGregorian/calShamsi
+      // (گزینش از کار افتادهٔ دوران پیش از M46) بازنشسته می‌شود.
+      'settings.calAuto': 'همراه زبان (فارسی به شمسی)',
+      'settings.holidayCountry': 'تعطیلات (نمای میلادی)',
+      'settings.calGlobal': 'جهانی (مناسبت‌های عمومی)',
+      'settings.calCountryAU': 'استرالیا', 'settings.calCountryCA': 'کانادا', 'settings.calCountryFR': 'فرانسه', 'settings.calCountryDE': 'آلمان', 'settings.calCountryGB': 'بریتانیا', 'settings.calCountryUS': 'آمریکا',
+      'settings.holCountryHint': 'نمای میلادی به‌طور پیش‌فرض مناسبت‌های جهانی را نشان می‌دهد — برای افزودن تعطیلات رسمی یک کشور، آن را انتخاب کنید.',
       'settings.theme': 'پوسته', 'settings.light': 'روشن', 'settings.system': 'پیروی از سیستم',
       'settings.claudeDark': 'تیره',
       'settings.tags': 'برچسب‌ها', 'settings.newTag': 'نام برچسب جدید', 'settings.create': 'ساخت',
@@ -553,6 +560,9 @@ window.__hibanaDictFA = {
       'calendar.weekendLegend': 'تعطیل هفتگی (جمعه‌ها)', 'calendar.holiday': 'تعطیل رسمی',
       // M45/C (D-228): the weekday official-holiday cell label (§6 of the refinement brief).
       'calendar.publicHoliday': 'تعطیل رسمی',
+      // M46/J3 (D-234): کارت مناسبت‌های رجیستر میلادی — دوقلوی آرام‌شدهٔ کارت
+      // تعطیل (مورد Event در راهنمای پایین تقویم همین را رمزگشایی می‌کند).
+      'calendar.event': 'مناسبت',
       // Day creators (2026-08-30)
       'calendar.addSticky': 'یادداشت چسبان', 'calendar.addTaskBtn': 'کار', 'calendar.addNote': 'یادداشت',
       'calendar.legendNote': 'یادداشت',

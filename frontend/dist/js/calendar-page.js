@@ -17,6 +17,19 @@
         const computeJalali = () => (calSys === 'jalali' ? true : calSys === 'gregorian' ? false : lang === 'fa')
         let isJalali = computeJalali()
 
+        // M46/J3 (D-234): the Gregorian register's country setting —
+        // localStorage 'hibana.calHolCountry' (absent/unknown = global, the
+        // general non-country-specific register the owner ordered by default).
+        // Validated against the module's own registry; re-read on hibana:calhol.
+        let holCountry = null
+        const readHolCountry = () => {
+          try {
+            const c = localStorage.getItem('hibana.calHolCountry')
+            holCountry = (c && window.hibanaGregorianHolidays?.COUNTRIES?.includes(c)) ? c : null
+          } catch { holCountry = null }
+        }
+        readHolCountry()
+
         // R9 FIX: Inline the Jalali conversion math (pure math, ~60 lines) instead of
         // relying on the vendor jalaali.min.js loading via `defer`. The old code had a
         // race condition — if jalaali hadn't loaded when the calendar initialized, the
@@ -159,14 +172,27 @@
         // جمعه (Friday); Gregorian week → Saturday + Sunday (international).
         const isWeekendDow = (dow) => (isJalali ? dow === 5 : dow === 0 || dow === 6)
 
-        // Real holidays (نوروز، عاشورا، …) come from jalali-holidays.js and stay visible
-        // in BOTH modes — a Persian user flipped to Gregorian still has those days off.
-        // Built as an ISO-keyed map over the displayed range: walk the range (UTC math —
-        // no DST drift), convert each day to Jalali, look it up in that Jalali month's
-        // table (cached per month). Plain «جمعه تعطیل» entries are dropped — weekend
-        // striping is computed from the weekday per mode instead.
+        // M46/J3 (D-234): the holiday REGISTER follows the ACTIVE SYSTEM now —
+        // Jalali mode keeps the jalali module byte-unchanged (the Iranian
+        // official holidays + the lunar Islamic detection); Gregorian mode
+        // consults the gregorian module (global + the owner's country setting)
+        // and NEVER the jalali one — the owner's order: «in gregorian calender,
+        // dont show jalali events and holidays, show the global events, and
+        // holidays (the general ones so it's not country specific) with a
+        // setting in option to make it catered toward a nation's calender».
+        // Built as an ISO-keyed map over the displayed range (UTC math —
+        // no DST drift); plain «جمعه تعطیل» entries stay dropped (weekend
+        // striping is computed from the weekday per mode instead).
         function flagsMap(startISO, endISO) {
           const out = new Map()
+          if (!isJalali && window.hibanaGregorianHolidays) {
+            for (let t = Date.parse(startISO); t <= Date.parse(endISO); t += 86400000) {
+              const D = new Date(t)
+              const hol = window.hibanaGregorianHolidays.getHolidays(D.getUTCFullYear(), D.getUTCMonth() + 1, holCountry).get(D.getUTCDate())
+              if (hol) out.set(D.toISOString().slice(0, 10), hol)
+            }
+            return out
+          }
           if (!window.hibanaJalaliHolidays) return out
           const byMonth = new Map()
           for (let t = Date.parse(startISO); t <= Date.parse(endISO); t += 86400000) {
@@ -332,7 +358,13 @@
             const hol = flags.get(dateStr)
             const dowNum = new Date(Number(dateStr.slice(0, 4)), Number(dateStr.slice(5, 7)) - 1, Number(dateStr.slice(8, 10))).getDay()
             const isWeekend = isWeekendDow(dowNum)
-            const isHoliday = !!hol
+            // M46/J3 (D-234): the gregorian register's two card types — a
+            // 'holiday' keeps the full holiday grammar (badge + stripes + the
+            // «تعطیل رسمی» label); an 'event' (Valentine's, Halloween, …) is
+            // a MUTED observance badge: no cal-holiday class, no stripes, no
+            // official-holiday label — an observance, never a day off.
+            const isEvent = !!hol && hol.type === 'event'
+            const isHoliday = !!hol && !isEvent
             // 22-a #9: every pin carries a tooltip — the item's own text plus its kind and
             // its date rendered through dateLabel (Jalali in fa). Text is attribute-escaped.
             const dotTitle = (it) => {
@@ -369,8 +401,9 @@
               hasItems ? 'has-items' : '',
               isWeekend ? 'cal-weekend' : '',
               isHoliday ? 'cal-holiday' : '',
+              isEvent ? 'cal-event' : '',
             ].filter(Boolean).join(' ')
-            const holBadge = isHoliday ? `<span class="cal-hol-badge" title="${escAttr(holLabel(hol))}">${escAttr(holLabel(hol))}</span>` : ''
+            const holBadge = hol ? `<span class="cal-hol-badge${isEvent ? ' cal-hol-event' : ''}" title="${escAttr(holLabel(hol))}">${escAttr(holLabel(hol))}</span>` : ''
             // M45/C (D-228, brief §6): the weekday official-holiday label — a small
             // faded «تعطیل رسمی» / «Public Holiday» mark under the name badge, so the
             // day reads as an OFFICIAL holiday even when the name is truncated by the
@@ -422,6 +455,7 @@
           const gy = Number(date.slice(0, 4)), gm = Number(date.slice(5, 7)), gd = Number(date.slice(8, 10))
           const wd = new Date(gy, gm - 1, gd).getDay()
           const hol = flags.get(date)
+          const holIsEvent = !!hol && hol.type === 'event'
           let holName = ''
           if (lang === 'fa') {
             title.textContent = `${WD_FA[wd]} ${dateLabel(date)}`
@@ -434,8 +468,9 @@
             if (hol) holName = holLabel(hol)
             else if (isWeekendDow(wd)) holName = isJalali ? 'Friday (weekend)' : 'Weekend'
           }
-          // Holiday badge at the top of the detail panel
-          const holBadgeHtml = holName ? `<li class="cal-day-holiday"><span class="cal-hol-badge">${escAttr(holName)}</span></li>` : ''
+          // Holiday/event badge at the top of the detail panel — the event
+          // variant rides the muted observance ink (M46/J3, D-234).
+          const holBadgeHtml = holName ? `<li class="cal-day-holiday"><span class="cal-hol-badge${holIsEvent ? ' cal-hol-event' : ''}">${escAttr(holName)}</span></li>` : ''
           const escH = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
           if (!items.length && !holName) {
             list.innerHTML = `<li class="muted">${_t('calendar.nothing', 'Nothing due on this day.')}</li>`
@@ -531,24 +566,59 @@
         document.getElementById('cal-next-week')?.addEventListener('click', () => jumpWeek(7))
         document.getElementById('cal-next-month')?.addEventListener('click', () => jumpMonth(1))
 
-        // ---- Calendar-system switch (Task 24 #4) ------------------------------------
+        // ---- Calendar-system switch (Task 24 #4 + M46/J2, D-233: THE SYNC LAW) --
+        // ONE shared state (hibana.calSys), THREE writers — the main grid's
+        // switcher, the rail mini-calendar's own switcher (nav.js), and the
+        // Settings row. Every writer applies + dispatches the document-level
+        // 'hibana:calsys' event; every listener only READS and repaints (no
+        // re-dispatch — no loops by construction). The rail's flip moves this
+        // grid in the same beat, and this grid's flip moves the rail.
         function syncSysButtons() {
           document.querySelectorAll('[data-cal-sys]').forEach((b) => {
             b.classList.toggle('on', (b.dataset.calSys === 'jalali') === isJalali)
             b.setAttribute('aria-pressed', String((b.dataset.calSys === 'jalali') === isJalali))
           })
         }
+        function applySys(sys, { dispatch = false } = {}) {
+          calSys = sys
+          try { localStorage.setItem('hibana.calSys', sys) } catch { /* private mode */ }
+          isJalali = sys === 'jalali'
+          syncSysButtons()
+          cursorFromDate(selISO) // keep the view anchored on the same real date
+          loadCurrent()
+          if (dispatch) document.dispatchEvent(new CustomEvent('hibana:calsys', { detail: { sys } }))
+        }
         syncSysButtons()
         document.querySelectorAll('[data-cal-sys]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const sys = btn.dataset.calSys
-            calSys = sys
-            try { localStorage.setItem('hibana.calSys', sys) } catch { /* private mode */ }
-            isJalali = sys === 'jalali'
-            syncSysButtons()
-            cursorFromDate(selISO) // keep the view anchored on the same real date
-            loadCurrent()
+            if (sys === calSys) return
+            applySys(sys, { dispatch: true })
           })
+        })
+        // The OTHER writers' flips (the rail switcher + the Settings row) land
+        // here — read-only, never re-dispatched. sys: 'jalali' | 'gregorian'
+        // | null (null = follow language, the Settings row's auto option).
+        ctx.on('hibana:calsys', (e) => {
+          const sys = e && e.detail ? e.detail.sys : undefined
+          if (sys === 'jalali' || sys === 'gregorian') {
+            if (sys === calSys) return
+            calSys = sys
+            isJalali = sys === 'jalali'
+          } else if (sys === null) {
+            if (calSys === null) return
+            calSys = null
+            isJalali = lang === 'fa'
+          } else return
+          syncSysButtons()
+          cursorFromDate(selISO)
+          loadCurrent()
+        })
+        // The country setting flip (Settings → Holidays) re-flags the open
+        // month without leaving the calendar — read-only, the same beat.
+        ctx.on('hibana:calhol', () => {
+          readHolCountry()
+          loadCurrent()
         })
 
         // ---- Legend drag-to-day (Task 24 #5) ----------------------------------------
