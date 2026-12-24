@@ -421,7 +421,7 @@ func TestSadhanaLaneCarriesTheRuntime(t *testing.T) {
                         // (sadhana-page.js v16 — the S287/M3 warts-round
                         // re-pin; the v15→v16 bump is the web's cache-bust
                         // carrier for the undoTimer fix).
-                        `<script src="/js/sadhana-page.js?v=17" defer></script>`,
+                        `<script src="/js/sadhana-page.js?v=18" defer></script>`,
                         `<script src="/js/sadhana-data.js?v=1" defer></script>`,
                         // The desktop chain + the gate markup both live in sadhana.html.
                         `<script src="/js/desktop-shim.js"></script>`,

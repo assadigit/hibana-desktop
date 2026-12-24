@@ -188,7 +188,10 @@ func dashTodoCard(q quadrant, tasks []*dashTodoTask, names map[int]dashTodoQuadr
 		if accent == tok {
 			sel = " is-selected"
 		}
-		swatches += `<button type="button" class="dash-style-swatch` + sel + `" data-dash-accent="` + tok + `" style="--sw: var(--` + tok + `)" aria-label="` + tok + `" title="` + tok + `"></button>`
+		// M44/I04 (D-222/D-224): the swatch button's aria/title carries the localized
+		// "Pastel color" phrase — was the raw token ("accent-1"), the web twin's exact
+		// change (src/routes/dashboard.ts), byte-parity held through the m11 difftest.
+		swatches += `<button type="button" class="dash-style-swatch` + sel + `" data-dash-accent="` + tok + `" style="--sw: var(--` + tok + `)" aria-label="` + t(lang, "Pastel color", "رنگ پاستلی") + `" title="` + t(lang, "Pastel color", "رنگ پاستلی") + `"></button>`
 	}
 	noneSel := ""
 	if accent == "" {

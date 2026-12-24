@@ -7068,7 +7068,13 @@ body.rtl .hib-confirm-actions { justify-content: flex-start; }
 /* Settings screen (the only page using .shell.narrow): extra breathing room between items. */
 .shell.narrow .card { margin-block-end: clamp(2.5rem, 5vw, 3.5rem); }
 .shell.narrow .card > h3 { margin-block-end: 1.1rem; }
-.shell.narrow label { display: block; margin-block-end: 1.25rem; }
+/* M44/I05 (D-223): the display:block half RETIRES — it beat polish-ui.css's
+   .settings-section label { display: grid } on specificity (0,2,1 over 0,1,1) and
+   forced the account card's email/password rows into inline label→input flow: the
+   four inputs started right after their labels at four different offsets (the
+   owner's sawtooth screenshot). The label grammar now stacks (label above, input
+   below — one shared column); only the breathing-room margin stays here. */
+.shell.narrow label { margin-block-end: 1.25rem; }
 .btn {
   display: inline-flex;
   align-items: center;
@@ -10739,7 +10745,12 @@ body.has-mobile-nav { padding-block-end: calc(3.9rem + env(safe-area-inset-botto
 .settings-section label { display: grid; gap: 0.3rem; align-items: start; }
 .settings-section label > span:not(.muted) { font-weight: 500; font-size: var(--fs-sm); }
 .settings-section label > .muted.small { color: var(--muted); font-size: var(--fs-xs); line-height: 1.4; opacity: 0.9; }
-.settings-section select, .settings-section input[type="text"], .settings-section input:not([type]) {
+/* M44/I05 (D-223): the field grammar covers EVERY text-like input — email +
+   password joined text/untyped. Before, the account card's email/password fields
+   kept base.css's auto width (228–254px content-sized) while their siblings
+   stretched: the ragged right edge the owner pictured. One column, one width. */
+.settings-section select, .settings-section input[type="text"], .settings-section input:not([type]),
+.settings-section input[type="email"], .settings-section input[type="password"] {
   font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: var(--radius-sm);
   background: var(--card); color: var(--text); inline-size: 100%;
 }
@@ -11577,10 +11588,28 @@ body.has-mobile-nav { padding-block-end: calc(3.9rem + env(safe-area-inset-botto
 }
 
 /* --- Calendar view (Phase B4.1) ---------------------------------------------- */
+/* M44/I03 (D-221): THE BOARD LAYER — the owner's order "all of the calender must
+   have a container bg, so it has layering": the .db-frame grammar (the kanban
+   wrapper's own recipe) — a soft surface behind the month head + grid + legend so
+   the white day cells LAYER over it (light: bg-soft panel ringed by the hairline;
+   the claude-dark tokens invert on their own). */
+.cal-board {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.9rem;
+}
 .cal-head { margin-block-end: 1rem; }
 .cal-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  /* M44/I03: minmax(0,1fr) — a long holiday badge can no longer blow its column
+     past the equal 1/7 share (the measured pre-state: day 1's nowrap badge made
+     column 1 visibly wider than its neighbors — "some of them are different sizes"). */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  /* M44/I03: 1fr rows — every row answers the tallest row's height, so all day
+     boxes come out the SAME size; content wraps/clamps inside instead of resizing
+     the box (the owner's explicit trade). */
+  grid-auto-rows: 1fr;
   gap: 4px;
   min-block-size: 28rem;
 }
@@ -11616,10 +11645,32 @@ body.has-mobile-nav { padding-block-end: calc(3.9rem + env(safe-area-inset-botto
 }
 .cal-cell.empty { border-color: transparent; background: transparent; cursor: default; }
 .cal-cell:hover:not(.empty):not(.other-month) { border-color: var(--line-strong); background: var(--bg-soft); }
-/* M41/F14: the neighbor-month edge days — real day numbers, muted + covered,
-   never interactive (no data-date = no click binding by construction). */
-.cal-cell.other-month { border-color: transparent; background: transparent; cursor: default; }
+/* M44/I03: the neighbor-month edge days — real day numbers, still
+   non-interactive (no data-date = no click binding), but now they carry the SAME
+   muted box grammar (border + quiet surface) the normal cells do, so the grid's
+   boxes stay one size family (the borderless "28 29 30" the owner pictured read
+   as missing boxes). The is-past tint below marks the truly-passed ones. */
+.cal-cell.other-month {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--card) 55%, transparent);
+  cursor: default;
+}
 .cal-cell.other-month .cal-day-num { color: var(--muted); font-weight: 400; }
+/* M44/I03: THE PASSED-DAY REGISTER — the owner's order: "for the passed days, in
+   this screenshot 28 29 30, show a box and border (which is muted) signaling that
+   those days are passed". Applied date-wise by calendar-page.js (any cell whose
+   ISO date is before today — leading edge-days of the previous month AND current-
+   month days already gone): muted box + muted border + muted number; item pins
+   keep their own colors (content is content), today/selected keep their rings. */
+.cal-cell.is-past:not(.today):not(.selected):not(.has-items) {
+  border-color: color-mix(in srgb, var(--line) 80%, transparent);
+  background: color-mix(in srgb, var(--card) 45%, transparent);
+}
+.cal-cell.is-past:not(.today):not(.selected) .cal-day-num { color: var(--muted); font-weight: 400; }
+.cal-cell.is-past.has-items:not(.today):not(.selected) {
+  border-color: color-mix(in srgb, var(--line) 80%, transparent);
+  background: color-mix(in srgb, var(--bg-soft) 60%, transparent);
+}
 .cal-cell.today { border-color: var(--brand); border-width: 2px; }
 .cal-cell.has-items { background: var(--bg-soft); border-color: var(--line-strong); }
 .cal-day-num { font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
@@ -12814,7 +12865,12 @@ mark.search-hit {
     repeating-linear-gradient(135deg, color-mix(in srgb, var(--danger) 7%, transparent) 0 5px, transparent 5px 11px),
     color-mix(in srgb, var(--danger) 7%, var(--card));
 }
-/* Holiday badge inside the cell — small, truncates long names */
+/* Holiday badge inside the cell — M44/I03 (D-221): the owner's order "instead of
+   resizing the box, make the text on it appear in multiple lines". The nowrap
+   RETIRES (it forced day 1's long name to blow its column past the equal 1/7
+   share); the badge now WRAPS to as many lines as its cell can hold (the equal-
+   height grid feeds every row the tallest row's height) and clamps at 3 lines —
+   the full name rides the cell's title/tooltip as before. */
 .cal-hol-badge {
   display: block;
   font-size: 0.58rem;
@@ -12824,12 +12880,16 @@ mark.search-hit {
   padding: 0.05rem 0.25rem;
   border-radius: 4px;
   margin-block-start: 0.15rem;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   overflow: hidden;
-  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  max-inline-size: 100%;
   font-weight: 600;
 }
-.cal-cell.cal-holiday .cal-hol-badge { display: block; }
+.cal-cell.cal-holiday .cal-hol-badge { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 .cal-cell:not(.cal-holiday) .cal-hol-badge { display: none; }
 /* The Friday column header (جمعه) gets a muted weekend tint */
 .cal-dow-weekend { color: var(--muted); font-weight: 700; }

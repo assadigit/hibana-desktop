@@ -8,7 +8,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-400.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-500.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-600.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/board-bundle.css?v=9">
+  <link rel="stylesheet" href="/css/board-bundle.css?v=10">
   <link rel="stylesheet" href="/vendor/manrope/font-face.css">
   <link rel="stylesheet" href="/css/desktop-login.css?v=3">
 <script src="/js/desktop-theme.js"></script>
@@ -26,8 +26,8 @@
   <script src="/js/zen-mode.js?v=1" defer></script>
   <script src="/js/micro-interactions.js?v=1" defer></script>
   <script src="/js/go-to.js?v=4" defer></script>
-  <script src="/js/i18n-en.js?v=122" defer></script>
-  <script src="/js/i18n.js?v=175" defer></script>
+  <script src="/js/i18n-en.js?v=123" defer></script>
+  <script src="/js/i18n.js?v=177" defer></script>
 </head>
 <body>
   <!-- The desktop login gate (guide §5.5 — the M2 pick LANDED; v0.1.2: the WEB LOGIN
@@ -113,7 +113,7 @@
       <h1 data-i18n="pages.clients">Clients</h1>
       <button class="ghost" data-clientquickadd><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> <span data-i18n="clients.newProject">New client project</span></button>
     </div>
-    <p class="muted" data-i18n="clients.hint">The other world — deadlines, task-time progress, and milestone payments (spec §5.9). Fully separate from your personal work.</p>
+    <p class="muted" data-i18n="clients.hint">The other world — deadlines, task-time progress, and milestone payments. Fully separate from your personal work.</p>
     <div id="client-body" hx-get="/api/clients" hx-trigger="load" hx-swap="innerHTML" hx-indicator="#loading">
       <div id="loading" class="loading htmx-indicator hibana-loading-row"><span class="hibana-spinner" role="status" aria-hidden="true"></span><span data-i18n="common.loading">Loading…</span></div>
     </div>

@@ -3777,3 +3777,64 @@ rotation class; the fine-grained PAT carried every push — the §70
 law held).
 
 Credentials used, not stored.
+
+## M43 — the v0.1.109 regression round, the desktop half: the Go twins + the re-pin + the release (2026-12-24)
+
+The owner's v0.1.109 acceptance feedback opened M43 (five seeds: the
+activity collapse, the ov boxes' rings + the lighter meta, THE KANBAN
+REVERT, the row direction, the rail calendar's «22 دی»). The round's
+record: RECON §77 + the audit docs/audits/2026-12-24-v109-regressions-m43-audit.md
++ the spec docs/specs/v109-regressions-m43.md (the ritual commit 2ad6863).
+
+The honest root of the round: the m11 dashboard-fragment difftest run
+RED AT THE OPEN (live "activity-section is-collapsed" vs the Go render's
+bare "activity-section") — the M42 G06 twin was never landed in the
+desktop's own fragment renderer, and the battery that would have caught
+it rode NO CI lane. Both closed this round: D-212's Go twin
+(byte-parity GREEN ×2) + D-218's lane arm (the m11 fragment battery
+joined the S13 sync-scenarios lane — the parity is a standing CI law
+now).
+
+The S2 build (b3be9cd, ONE atomic commit): the D-170 re-pin
+14c64937/v0.4.1.86 → c50032b0/v0.4.1.87 (the web head — v0.4.1.87
+released + CI ×2 + the CD ×2 + both workers live on sw hibana-v484)
++ THE ISLAND COUNT 128 STAYS + the strip/kept/banned anchors re-recorded
++ the desktop.yml DT-1 twins + SYNC_REF + THE H05 GO TWINS (the
+row-direction law in ov_render + ovtasks_render + dashboard_render_todo)
++ the G08 probe arms flipped back to the boxed look (probe-uiredesign,
+per the owner's revert order) + the regen re-run BYTE-IDENTICAL
+idempotent.
+
+The teeth: gofmt = the 34 legacy files EXACTLY (the Edit tool's
+tab→space drift on dashboard_render.go caught by the count going 35 and
+re-applied byte-exact through a Python script — the standing law's own
+shape, honored this session) · vet linux + GOOS=windows EXIT=0 · go
+test -race ./... EXIT=0 ×2 CONSECUTIVE (16 packages, zero FAIL, the
+SKIP grep empty both) · the island gate --check OK 128 @ c50032b0 · the
+probes ×2 (the m11 difftest + TestM6 + the M11 browser probe 53+22 +
+probe-uiredesign + the m25c G03-bridge witness + the S13 lane set) ·
+the staged-diff secrets scan zero · the D-165 yaml parse · the F-7
+atomicity.
+
+THE RELEASE v0.1.110-desktop through the merge law: CI ×2 CONSECUTIVE
+ALL GREEN at b3be9cd (run 51410997646, attempts 1 + 2) · the --no-ff
+merge 20fdca6 carrying BOTH versions (desktop 0.1.110 + island @
+c50032b0 / web v0.4.1.87) · the autorelease's lockstep bump 61f292 +
+the annotated tag · THE TAG LANE run 51415906405 ALL SIX GREEN ON THE
+FIRST ATTEMPT (no flake this round) · every digest MATCH (installer
+4fa69a113c3f… · the zip 95dfdf271ac0… · the inner exe 62059d2a1437…)
+· /releases/latest = v0.1.110-desktop (published 2026-12-23T19:20:18Z,
+3 assets) · both workers ×2 {ok, db:up, schema 78} on the v0.4.1.87
+generation (the M43 bytes verified live).
+
+The standing witness: THE LOGO LIVE PROBE NOT RUN (no fresh
+test-account credential supplied this session — the M40 rotation class
+stands as recorded; the owner's password-or-eyeball input remains the
+one open door).
+
+The next prompt: no candidate stands promoted — the owner's standing
+witnesses (the v0.1.110 acceptance on the real machine + the logo
+probe's credential) + the screenshot-pack.rar at main's root (bc50c0e —
+filed at the next merge or tidy-up) + anything the owner orders.
+
+Credentials used, not stored.

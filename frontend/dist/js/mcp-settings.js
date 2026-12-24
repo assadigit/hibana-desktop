@@ -173,7 +173,15 @@
       actCal: 'gregorian',   // the dual-calendar date filter's active face
       undoSheet: null,       // { entry, conflict, working }
 
+      i18n: 0, // M44/I04: bumped when the language resolves — the $t bindings
+      // that evaluate at Alpine init (before the lazy FA dict lands) re-render on it.
+      // tL reads the tick (the void-this.i18n idiom — the house pattern): a plain
+      // $t call has NO reactive dep, so its binding never re-evaluates once the
+      // dictionary lands; tL's read of the tick gives every label its re-render.
+      tL(k, f) { void this.i18n; return t(k, f) },
       async init() {
+        document.addEventListener('hibana:i18n', () => { this.i18n++ })
+        try { await window.hibanaI18n?.ready; this.i18n++ } catch { /* keep EN fallback */ }
         await this.refresh()
       },
 
@@ -183,10 +191,33 @@
           this.overview = ov.body
           this.apps = ov.body.apps || []
         }
-        if (gs.ok) this.grants = gs.body.grants || []
+        if (gs.ok) {
+          this.grants = gs.body.grants || []
+          // M44/I02 (D-220): each grant's token rows ride the load — the delete
+          // target (the trash button per ACTIVE token; revoked rows list muted).
+          // The masked list endpoint is cheap (prefix/last4 only, no secrets).
+          await Promise.all(this.grants.map(async (g) => {
+            const toks = await api('/grants/' + g.id + '/tokens')
+            g._tokens = toks.ok ? (toks.body.tokens || []) : []
+          }))
+        }
         if (pd.ok) this.pending = pd.body.pending || []
         this.loaded = true
         this.updateTabBadge()
+      },
+
+      /** M44/I02 (D-220): delete ONE token — the owner's order. The revoke
+       *  endpoint is the delete (the row's hash lookup misses on the very next
+       *  request; the row then lists with its Revoked badge, count drops). */
+      async deleteToken(tk) {
+        if (!window.confirm(t('mcp.tokenDeleteConfirm', 'Delete this token? It stops working immediately.'))) return
+        const res = await api('/tokens/' + tk.id + '/revoke', { method: 'POST' })
+        if (res.ok) {
+          window.hibana?.toast(t('mcp.tokenDeleted', 'Token deleted'), 'ok')
+          await this.refresh()
+        } else {
+          window.hibana?.toast(t('mcp.errGeneric', 'Something went wrong — try again'), 'err')
+        }
       },
 
       /** §13: the reversibleNow badge on the AI Access tab (imperative — the

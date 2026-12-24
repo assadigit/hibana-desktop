@@ -156,6 +156,67 @@
   margin-block-start: .25rem;
 }
 
+/* M44/I02 (D-220): the grant's token rows — one line per token (the masked
+   hib_xxxx…xxxx shape), its created/last-used meta, and the unmistakable
+   TRASH button on every active row (the owner's delete order). Revoked rows
+   dim to 55% + the Revoked badge; they keep their place as the audit trail. */
+.mcp-tokens {
+  display: grid;
+  gap: .35rem;
+  margin-block-start: .4rem;
+}
+.mcp-token {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+  padding: .3rem .5rem;
+  border: 1px solid var(--line, #e5e1db);
+  border-radius: .5rem;
+  background: var(--bg-soft, #f6f4f1);
+  font-size: .8rem;
+}
+.mcp-token.is-revoked { opacity: .55; }
+.mcp-token-secret {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .78rem;
+  color: var(--ink-1, #3d3929);
+  background: transparent;
+  padding: 0;
+}
+.mcp-token-meta {
+  display: inline-flex;
+  gap: .8rem;
+  flex-wrap: wrap;
+  color: var(--ink-2, #9c948a);
+  font-size: .74rem;
+}
+.mcp-token-state {
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--ink-2, #9c948a);
+}
+.mcp-token-delete {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.85rem;
+  block-size: 1.85rem;
+  border: 1px solid transparent;
+  border-radius: .5rem;
+  background: transparent;
+  color: var(--ink-2, #9c948a);
+  cursor: pointer;
+}
+.mcp-token-delete .icon { inline-size: 1.05rem; block-size: 1.05rem; }
+.mcp-token-delete:hover {
+  color: #b3261e;
+  border-color: color-mix(in srgb, #b3261e 35%, transparent);
+  background: color-mix(in srgb, #b3261e 8%, transparent);
+}
+.mcp-token-delete:focus-visible { outline: 2px solid var(--accent, #19b5a2); outline-offset: 1px; }
+
 .mcp-badge {
   display: inline-flex;
   align-items: center;

@@ -165,10 +165,10 @@
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-500.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-600.woff2" crossorigin>
   <!-- S53: the Notes Vault — Obsidian-style 3-pane (tree | cards | editor) -->
-  <link rel="stylesheet" href="/css/board-bundle.css?v=9">
+  <link rel="stylesheet" href="/css/board-bundle.css?v=10">
   <link rel="stylesheet" href="/vendor/manrope/font-face.css">
   <link rel="stylesheet" href="/css/desktop-login.css?v=3">
-  <link rel="stylesheet" href="/css/notes.css?v=22">
+  <link rel="stylesheet" href="/css/notes.css?v=23">
   <link rel="stylesheet" href="/css/magic-wand.css?v=7">
 <script src="/js/desktop-theme.js"></script>
 <script src="/js/desktop-shim.js"></script>
@@ -185,8 +185,8 @@
   <script src="/js/zen-mode.js?v=1" defer></script>
   <script src="/js/micro-interactions.js?v=1" defer></script>
   <script src="/js/go-to.js?v=4" defer></script>
-  <script src="/js/i18n-en.js?v=122" defer></script>
-  <script src="/js/i18n.js?v=175" defer></script>
+  <script src="/js/i18n-en.js?v=123" defer></script>
+  <script src="/js/i18n.js?v=177" defer></script>
 </head>
 <body>
   <!-- The desktop login gate (guide §5.5 — the M2 pick LANDED; v0.1.2: the WEB LOGIN
@@ -274,7 +274,7 @@
     <div class="vault">
       <div class="vault-scrim" data-vault-scrim hidden></div>
 
-      <nav class="vault-tree" aria-label="Notes folders" data-vault-tree>
+      <nav class="vault-tree" aria-label="Notes folders" data-i18n-aria-label="notes.treeAria" data-vault-tree>
         <div class="vault-tree-inner" data-vault-tree-inner>
           <!-- skeleton while bootstrap loads -->
           <div class="vault-sk" aria-hidden="true">
@@ -287,10 +287,10 @@
         </div>
       </nav>
 
-      <section class="vault-list" aria-label="Notes list">
+      <section class="vault-list" aria-label="Notes list" data-i18n-aria-label="notes.listAria">
         <div class="vault-list-head">
           <div class="vault-list-title-row">
-            <button type="button" class="vault-burger" data-vault-burger aria-label="Browse folders" data-i18n-title="notes.browseFolders" title="Browse folders">
+            <button type="button" class="vault-burger" data-vault-burger aria-label="Browse folders" data-i18n-aria-label="notes.browseFolders" data-i18n-title="notes.browseFolders" title="Browse folders">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
             </button>
             <h1 class="vault-list-title" data-vault-view-title data-i18n="notes.allNotes">All notes</h1>
@@ -299,7 +299,7 @@
           <div class="vault-search">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input type="search" data-vault-search data-i18n-placeholder="notes.searchPlaceholder" placeholder="Search notes…" autocomplete="off" aria-label="Search notes" data-i18n-aria-label="notes.searchPlaceholder">
-            <button type="button" class="vault-search-clear" data-vault-search-clear aria-label="Clear search" data-i18n-title="notes.clearSearch" title="Clear search">
+            <button type="button" class="vault-search-clear" data-vault-search-clear aria-label="Clear search" data-i18n-aria-label="notes.clearSearch" data-i18n-title="notes.clearSearch" title="Clear search">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
           </div>
@@ -328,7 +328,7 @@
         </div>
       </section>
 
-      <section class="vault-editor" aria-label="Note editor" data-vault-editor>
+      <section class="vault-editor" aria-label="Note editor" data-i18n-aria-label="notes.editorAria" data-vault-editor>
         <div class="vault-ed-empty">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h9l5 5v9a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6.5A1.5 1.5 0 0 1 5.5 5Z"/><path d="M8 12h8M8 15.5h5"/></svg>
           <b data-i18n="notes.emptyEditorTitle">Nothing open</b>
@@ -341,7 +341,7 @@
   <!-- S86: the shared full-library emoji picker (notes + folders icons). M7: its
        49KB emoji-data.js is lazy-loaded by the picker itself on first open. -->
   <script src="/js/emoji-picker.js?v=4" defer></script>
-  <script src="/js/notes-page.js?v=25" defer></script>
+  <script src="/js/notes-page.js?v=26" defer></script>
   <!-- S186 (the owner's CTA round): the global floating "+" joins the notes
        page — an app-shell element (exempt from the one-primary-per-view count,
        always visible, carrying the shared primary style: the solid teal circle
@@ -354,26 +354,26 @@
            Was "New Task" (data-taskadd-open, a dashboard-specific quadrant composer);
            the quadrant cards still carry their own ＋ add buttons, so the FAB is now
            the canonical cross-surface capture set: idea / project / note. -->
-      <button type="button" class="fab-item" data-quickadd-open role="menuitem" aria-label="New idea" data-i18n-title="fab.idea" title="New idea">
+      <button type="button" class="fab-item" data-quickadd-open role="menuitem" aria-label="New idea" data-i18n-aria-label="fab.idea" data-i18n-title="fab.idea" title="New idea">
         <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4.2 12.6c.9.7 1.2 1.6 1.2 2.4h6c0-.8.3-1.7 1.2-2.4A7 7 0 0 0 12 2Z"/></svg></span>
         <span data-i18n="fab.idea">New idea</span>
       </button>
-      <button type="button" class="fab-item" data-projectquickadd role="menuitem" aria-label="New project" data-i18n-title="fab.project" title="New project">
+      <button type="button" class="fab-item" data-projectquickadd role="menuitem" aria-label="New project" data-i18n-aria-label="fab.project" data-i18n-title="fab.project" title="New project">
         <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M12 11v4M10 13h4"/></svg></span>
         <span data-i18n="fab.project">New project</span>
       </button>
       <!-- S54: the vault joins the canonical capture set — idea / project / long note /
            quick note. Lands on /notes?new=1 (soft-nav), which boots a fresh note. -->
-      <a class="fab-item" href="/notes.html?new=1" role="menuitem" aria-label="New note" data-i18n-title="fab.vault" title="New note">
+      <a class="fab-item" href="/notes.html?new=1" role="menuitem" aria-label="New note" data-i18n-aria-label="fab.vault" data-i18n-title="fab.vault" title="New note">
         <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 5h9l5 5v9a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6.5A1.5 1.5 0 0 1 5.5 5Z"/><path d="M8 12h8M8 15.5h5"/></svg></span>
         <span data-i18n="fab.vault">New note</span>
       </a>
-      <button type="button" class="fab-item" data-notequickadd role="menuitem" aria-label="New quick note" data-i18n-title="fab.note" title="New quick note">
+      <button type="button" class="fab-item" data-notequickadd role="menuitem" aria-label="New quick note" data-i18n-aria-label="fab.note" data-i18n-title="fab.note" title="New quick note">
         <span class="fab-item-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 5h9l5 5v9a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6.5A1.5 1.5 0 0 1 5.5 5Z"/><path d="M8 12h8M8 15.5h5"/></svg></span>
         <span data-i18n="fab.note">Quick note</span>
       </button>
     </div>
-    <button class="fab" data-fab-toggle type="button" aria-expanded="false" aria-label="New" data-i18n-title="fab.new" title="New">
+    <button class="fab" data-fab-toggle type="button" aria-expanded="false" aria-label="New" data-i18n-aria-label="fab.new" data-i18n-title="fab.new" title="New">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     </button>
   </div>

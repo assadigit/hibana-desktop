@@ -8,7 +8,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-400.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-500.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-600.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/board-bundle.css?v=9">
+  <link rel="stylesheet" href="/css/board-bundle.css?v=10">
   <link rel="stylesheet" href="/vendor/manrope/font-face.css">
   <link rel="stylesheet" href="/css/desktop-login.css?v=3">
 <script src="/js/desktop-theme.js"></script>
@@ -28,7 +28,7 @@
        "report is not defined" — Snapshot, heatmap and the activity chart never rendered on
        a hard load (silent since the inline-script extraction, 317724e). -->
   <script src="/js/jalali.js?v=1" defer></script>
-  <script src="/js/reports-page.js?v=11" defer></script>
+  <script src="/js/reports-page.js?v=12" defer></script>
   <script src="/vendor/alpine.min.js" defer></script>
   <script src="/js/app.js?v=227" defer></script>
   <script src="/js/touch-drag.js?v=2" defer></script>
@@ -37,8 +37,8 @@
   <script src="/js/zen-mode.js?v=1" defer></script>
   <script src="/js/micro-interactions.js?v=1" defer></script>
   <script src="/js/go-to.js?v=4" defer></script>
-  <script src="/js/i18n-en.js?v=122" defer></script>
-  <script src="/js/i18n.js?v=175" defer></script>
+  <script src="/js/i18n-en.js?v=123" defer></script>
+  <script src="/js/i18n.js?v=177" defer></script>
 </head>
 <body>
   <!-- The desktop login gate (guide §5.5 — the M2 pick LANDED; v0.1.2: the WEB LOGIN
@@ -124,11 +124,11 @@
            reports-page.js copyDigest()/downloadCsv(). Buttons sit inside the x-data
            scope on purpose so the methods bind directly. -->
       <div class="row export-actions" style="margin-block-end:0.75rem">
-        <button type="button" class="ghost small" @click="copyDigest()" :disabled="!summary" :title="t('reports.copyDigest', 'Copy as Markdown')">
+        <button type="button" class="ghost small" @click="copyDigest()" :disabled="!summary" :title="exportLabel('reports.copyDigest', 'Copy as Markdown')">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
           <span data-i18n="reports.copyDigest">Copy as Markdown</span>
         </button>
-        <button type="button" class="ghost small" @click="downloadCsv()" :disabled="!summary" :title="t('reports.downloadCsv', 'Download CSV')">
+        <button type="button" class="ghost small" @click="downloadCsv()" :disabled="!summary" :title="exportLabel('reports.downloadCsv', 'Download CSV')">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>
           <span data-i18n="reports.downloadCsv">Download CSV</span>
         </button>
