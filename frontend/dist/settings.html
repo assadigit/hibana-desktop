@@ -9,7 +9,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-500.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-600.woff2" crossorigin>
   <link rel="stylesheet" href="/css/mcp.css?v=3">
-  <link rel="stylesheet" href="/css/board-bundle.css?v=11">
+  <link rel="stylesheet" href="/css/board-bundle.css?v=12">
   <link rel="stylesheet" href="/vendor/manrope/font-face.css">
   <link rel="stylesheet" href="/css/desktop-login.css?v=3">
   <style id="hibana-desktop-inject">#owner-tools,#settings-clipper,[data-admin-link]{display:none !important}</style>
@@ -31,20 +31,24 @@
        with "prefs is not defined" etc. (~80 expression errors) and ALL settings interactivity
        was dead on a hard load (silent since the inline-script extraction, 317724e). The
        alpine:init backup inside the file only worked in the old pre-extraction timing too. -->
-  <script src="/js/settings-page.js?v=24" defer></script>
+  <script src="/js/settings-page.js?v=25" defer></script>
   <script src="/js/desktop-theme-settings.js?v=1" defer></script>
   <script src="/js/mcp-settings.js?v=13" defer></script>
   <script src="/vendor/alpine.min.js" defer></script>
   <script src="/vendor/jalaali.min.js" defer></script>
+  <!-- M46/J3 (D-234): the Gregorian register module rides the settings page too —
+       the Holidays country row's init seeds against the module's own COUNTRIES
+       registry (a stored pick is only honored when the registry knows it). -->
+  <script src="/js/gregorian-holidays.js?v=1" defer></script>
   <script src="/js/app.js?v=229" defer></script>
   <script src="/js/touch-drag.js?v=2" defer></script>
-  <script src="/js/nav.js?v=47" defer></script>
+  <script src="/js/nav.js?v=48" defer></script>
   <script src="/js/command-palette.js?v=20" defer></script>
   <script src="/js/zen-mode.js?v=1" defer></script>
   <script src="/js/micro-interactions.js?v=1" defer></script>
   <script src="/js/go-to.js?v=4" defer></script>
-  <script src="/js/i18n-en.js?v=124" defer></script>
-  <script src="/js/i18n.js?v=178" defer></script>
+  <script src="/js/i18n-en.js?v=125" defer></script>
+  <script src="/js/i18n.js?v=179" defer></script>
 </head>
 <body>
   <div data-nav></div>
@@ -146,11 +150,36 @@
         </select>
       </label>
       <label><span data-i18n="settings.calendar">Calendar</span>
-        <select x-model="calendar_pref" disabled aria-describedby="cal-hint">
-          <option value="gregorian" data-i18n="settings.calGregorian">Gregorian (Miladi)</option>
-          <option value="shamsi" data-i18n="settings.calShamsi">Shamsi (Jalali)</option>
+        <!-- M46/J2 (D-233): the Settings Calendar row — a REAL tri-state writer of
+             the SHARED hibana.calSys state (the main grid's switcher + the rail
+             mini-calendar's own switcher + this row all move the same choice;
+             a flip here re-renders the open calendar surfaces in the same beat).
+             The old disabled stub («Follows your language») retires; the
+             server's derived calendar_pref field is never touched. -->
+        <select x-model="calSysPref" @change="saveCal()" aria-describedby="cal-hint">
+          <option value="auto" data-i18n="settings.calAuto">Follow language (Farsi → Jalali)</option>
+          <option value="jalali" data-i18n="calendar.jalali">Jalali</option>
+          <option value="gregorian" data-i18n="calendar.gregorian">Gregorian</option>
         </select>
-        <span class="muted small" id="cal-hint" data-i18n="settings.calendarHint">Follows your language — Farsi uses the Jalali calendar.</span>
+        <span class="muted small" id="cal-hint" data-i18n="settings.calendarHint">The switchers on the calendar page and the sidebar follow this choice — flip one and they all move together.</span>
+      </label>
+      <label><span data-i18n="settings.holidayCountry">Holidays (Gregorian view)</span>
+        <!-- M46/J3 (D-234): the Gregorian register's nation setting — the owner's
+             own order («a setting in option to make it catered toward a nation's
+             calender, for example … Australia»): Global = the general,
+             non-country-specific events + holidays; a nation adds its own
+             register (Australia included). Client-side only (hibana.calHolCountry).
+             -->
+        <select x-model="holCountry" @change="saveHol()" aria-describedby="hol-hint">
+          <option value="global" data-i18n="settings.calGlobal">Global (general events)</option>
+          <option value="AU" data-i18n="settings.calCountryAU">Australia</option>
+          <option value="CA" data-i18n="settings.calCountryCA">Canada</option>
+          <option value="FR" data-i18n="settings.calCountryFR">France</option>
+          <option value="DE" data-i18n="settings.calCountryDE">Germany</option>
+          <option value="GB" data-i18n="settings.calCountryGB">United Kingdom</option>
+          <option value="US" data-i18n="settings.calCountryUS">United States</option>
+        </select>
+        <span class="muted small" id="hol-hint" data-i18n="settings.holCountryHint">The Gregorian calendar shows global events by default — pick a nation to add its public holidays.</span>
       </label>
       <label><span data-i18n="settings.timezone">Timezone</span>
         <select x-model="timezone" @change="save()">

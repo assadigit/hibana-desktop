@@ -335,7 +335,11 @@ const main = async () => {
   // ---------------------------------------------- 5a. THE OFFLINE QUEUED PREFS FLIP (the timezone)
   const tzResponses = []
   page.on('response', (r) => { if ((r.url() || '').includes('/api/settings') && r.request().method() === 'PATCH') tzResponses.push(r.status()) })
-  await page.selectOption('#settings-prefs label:nth-of-type(3) select', 'Asia/Tehran')
+  // M46 (D-236): the prefs card's label order moved — the two new rows (the
+  // Calendar tri-state system select + the Holidays country select) sit between
+  // Calendar and Timezone, so the timezone select is the FOURTH label now
+  // (was the third at M45's pin).
+  await page.selectOption('#settings-prefs label:nth-of-type(4) select', 'Asia/Tehran')
   await settle(800)
   const ob1 = await untilVal(() => outboxWaiting(), 8000)
   check('the OFFLINE timezone flip answers the queued {ok:true} shape + queues in the DESKTOP\'S OWN OUTBOX', tzResponses.length >= 1 && tzResponses.every((s) => s === 200) && !!(ob1 && Number(ob1.waiting || 0) >= 1), JSON.stringify({ tzResponses, outbox: ob1 }))

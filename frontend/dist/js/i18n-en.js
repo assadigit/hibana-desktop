@@ -231,8 +231,15 @@ window.__hibanaDictEN = {
       'settings.tabPreferences': 'Preferences', 'settings.tabAppearance': 'Appearance', 'settings.tabAccount': 'Account',
       'settings.tabTelegram': 'Telegram', 'settings.tabData': 'Data',
       'settings.preferences': 'Preferences', 'settings.language': 'Language', 'settings.calendar': 'Calendar',
-      'settings.timezone': 'Timezone', 'settings.tzSystem': 'System default', 'settings.reload': 'Reload from server', 'settings.calendarHint': 'Follows your language — Farsi uses the Jalali calendar.',
-      'settings.calGregorian': 'Gregorian (Miladi)', 'settings.calShamsi': 'Shamsi (Jalali)',
+      'settings.timezone': 'Timezone', 'settings.tzSystem': 'System default', 'settings.reload': 'Reload from server', 'settings.calendarHint': 'The switchers on the calendar page and the sidebar follow this choice — flip one and they all move together.',
+      // M46 (D-233/D-234): the calendar-system row's auto option + the Holidays
+      // (Gregorian view) country row — Global default + the six national
+      // registers. The old disabled stub's calGregorian/calShamsi pair retires.
+      'settings.calAuto': 'Follow language (Farsi → Jalali)',
+      'settings.holidayCountry': 'Holidays (Gregorian view)',
+      'settings.calGlobal': 'Global (general events)',
+      'settings.calCountryAU': 'Australia', 'settings.calCountryCA': 'Canada', 'settings.calCountryFR': 'France', 'settings.calCountryDE': 'Germany', 'settings.calCountryGB': 'United Kingdom', 'settings.calCountryUS': 'United States',
+      'settings.holCountryHint': 'The Gregorian calendar shows global events by default — pick a nation to add its public holidays.',
       'settings.theme': 'Theme', 'settings.light': 'Light', 'settings.system': 'Follow system',
       'settings.claudeDark': 'Dark',
       'settings.tags': 'Tags', 'settings.newTag': 'New tag name', 'settings.create': 'Create',
@@ -555,6 +562,9 @@ window.__hibanaDictEN = {
       // M45/C (D-228): the weekday official-holiday cell label (§6 of the refinement
       // brief) — a small faded badge distinct from the event-name badge above it.
       'calendar.publicHoliday': 'Public Holiday',
+      // M46/J3 (D-234): the gregorian register's observance card — the muted
+      // twin of the holiday card (the legend's Event item decodes it).
+      'calendar.event': 'Event',
       // Day creators (2026-08-30): sticky note / quadrant task / plain note for the clicked day
       'calendar.addSticky': 'Sticky note', 'calendar.addTaskBtn': 'Task', 'calendar.addNote': 'Note',
       'calendar.legendNote': 'Note',
