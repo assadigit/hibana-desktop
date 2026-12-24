@@ -9,7 +9,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-500.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-600.woff2" crossorigin>
   <link rel="stylesheet" href="/css/mcp.css?v=3">
-  <link rel="stylesheet" href="/css/board-bundle.css?v=10">
+  <link rel="stylesheet" href="/css/board-bundle.css?v=11">
   <link rel="stylesheet" href="/vendor/manrope/font-face.css">
   <link rel="stylesheet" href="/css/desktop-login.css?v=3">
   <style id="hibana-desktop-inject">#owner-tools,#settings-clipper,[data-admin-link]{display:none !important}</style>
@@ -33,18 +33,18 @@
        alpine:init backup inside the file only worked in the old pre-extraction timing too. -->
   <script src="/js/settings-page.js?v=24" defer></script>
   <script src="/js/desktop-theme-settings.js?v=1" defer></script>
-  <script src="/js/mcp-settings.js?v=12" defer></script>
+  <script src="/js/mcp-settings.js?v=13" defer></script>
   <script src="/vendor/alpine.min.js" defer></script>
   <script src="/vendor/jalaali.min.js" defer></script>
-  <script src="/js/app.js?v=227" defer></script>
+  <script src="/js/app.js?v=229" defer></script>
   <script src="/js/touch-drag.js?v=2" defer></script>
   <script src="/js/nav.js?v=47" defer></script>
   <script src="/js/command-palette.js?v=20" defer></script>
   <script src="/js/zen-mode.js?v=1" defer></script>
   <script src="/js/micro-interactions.js?v=1" defer></script>
   <script src="/js/go-to.js?v=4" defer></script>
-  <script src="/js/i18n-en.js?v=123" defer></script>
-  <script src="/js/i18n.js?v=177" defer></script>
+  <script src="/js/i18n-en.js?v=124" defer></script>
+  <script src="/js/i18n.js?v=178" defer></script>
 </head>
 <body>
   <div data-nav></div>
@@ -590,6 +590,13 @@
             <div class="mcp-item-actions">
               <button type="button" class="btn ghost small" @click="editToken(g.id)" data-i18n="mcp.edit">Edit access</button>
               <button type="button" class="btn ghost small" @click="runTest(g.id)" :disabled="testing && testing.running" data-i18n="mcp.test">Test</button>
+              <!-- M45/B (D-227): the owner's order — "it needs a delete button for each
+                   token created completely visible (next to edit access and test)".
+                   Revoke only shows on ACTIVE grants, so an expired/revoked card had NO
+                   way out of the list; Delete is UNCONDITIONAL (every status) and lands
+                   directly after Test. Revoke = stops working, stays listed; Delete =
+                   the grant + its tokens leave the account entirely. -->
+              <button type="button" class="btn ghost small danger" @click="deleteGrant(g.id)" data-i18n="mcp.delete">Delete</button>
               <button type="button" class="btn ghost small" x-show="g.status === 'active'" @click="rotateGrant(g.id)" data-i18n="mcp.rotate">Replace secret</button>
               <button type="button" class="btn ghost small danger" x-show="g.status === 'active'" @click="revokeGrant(g.id)" data-i18n="mcp.revoke">Revoke</button>
             </div>

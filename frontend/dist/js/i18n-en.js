@@ -552,6 +552,9 @@ window.__hibanaDictEN = {
       'calendar.nothing': 'Nothing due on this day.',
       'calendar.project': 'Project', 'calendar.task': 'Task', 'calendar.sadhana': 'To-do',
       'calendar.weekendLegend': 'Weekend (Fridays)', 'calendar.holiday': 'Holiday',
+      // M45/C (D-228): the weekday official-holiday cell label (§6 of the refinement
+      // brief) — a small faded badge distinct from the event-name badge above it.
+      'calendar.publicHoliday': 'Public Holiday',
       // Day creators (2026-08-30): sticky note / quadrant task / plain note for the clicked day
       'calendar.addSticky': 'Sticky note', 'calendar.addTaskBtn': 'Task', 'calendar.addNote': 'Note',
       'calendar.legendNote': 'Note',
@@ -1354,6 +1357,11 @@ window.__hibanaDictEN = {
       'mcp.test': 'Test',
       'mcp.rotate': 'Replace secret',
       'mcp.revoke': 'Revoke',
+      // M45/B (D-227): the grant-level hard delete — visible on EVERY status (an
+      // expired/revoked card finally leaves the list; revoke keeps it for history).
+      'mcp.delete': 'Delete',
+      'mcp.deleteConfirm': 'Delete this access permanently? Its tokens stop working immediately and it leaves the list.',
+      'mcp.deleted': 'Access deleted',
       'mcp.editAccess': 'Edit access',
       'mcp.newAccess': 'New access',
       'mcp.secretTitle': 'This is the only time you will see this token',
