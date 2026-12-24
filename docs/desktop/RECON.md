@@ -7834,3 +7834,157 @@ direction per row + H06's rail calendar answering «۲ دی» for Dec 24])
 + the screenshot-pack.rar still sitting at main's root (bc50c0e — filed
 into docs/assets/ at the next merge or tidy-up) + anything the owner
 orders (the M25 ritual shapes it).
+## §78. The M44 round facts (THE FIVE-SEED ACCEPTANCE ROUND — the owner's five-seed v0.4.1.88 acceptance order: the v0.4.1.88 web half (S1 + the S1b tL follow-up) + the D-224 Go twin + the atomic re-pin at 128 + the v0.1.111-desktop rung; THE ROUND CLOSED)
+
+**THE SESSION'S OWN SHAPE** (the spec §S1/§S2/§B1-B4 + the audit
+docs/audits/2026-12-24-five-seed-m44-audit.md; the owner's five-seed
+message IS the order — I01 the note items' right-click rename/remove +
+the '...' delete path · I02 the access tokens' per-token delete icon ·
+I03 the calendar's container layer + equal boxes + wrapped text + the
+muted passed days · I04 the TOTAL Farsi/English register · I05 the
+account card's aligned column). The web-first law held: the web head
+(15faa4a2 = v0.4.1.88: the S1 build 00f424df + the S1b tL follow-up)
+shipped and RELEASED before the merge consumed it. This session is the
+round's push-close + records tail: the S2 build itself was the previous
+session's atomic commit (05e8313), picked up pushed-but-unverified —
+every byte re-verified at the open, then the merge law walked end to
+end.
+
+**THE OPEN RITUAL** (this session): both repos re-cloned fresh · the
+live state VERIFIED (desktop full-port 05e8313 + main 61f2922 + the tag
+v0.1.110-desktop; web main 15faa4a2 = the island pin, the gate's
+web-ref.json answering 15faa4a2/v0.4.1.88, the count **128**, the
+desktop.yml DT-1 twins [WEB_REF 15faa4a2 + WEB_VERSION 0.4.1.88] — all
+at the S2 commit, byte-read this session) · the web head verified live
+BEFORE the merge (hibana-source 15faa4a2 = v0.4.1.88 RELEASED
+[published 2026-12-23T21:08:03Z] + CI green + the release lane green +
+the CD green + both workers {ok:true, db:up, schema_version:78} — the
+v0.4.1.88 generation, sw hibana-v486 confirmed on both workers) · THE
+PUSH-MECHANICS LAW held again: the owner's CLASSIC token answered 401
+Bad credentials against api.github.com (dead — the M25d class), the
+FINE-GRAINED PAT alive (GET /user → assadigit) and carrying the write
+scope through the login-username URL form (the dry-run push the only
+proof, per §70).
+
+**THE CI AT THE PUSHED FULL-PORT HEAD** (the ×2 consecutive law): run
+51452793891 — attempt 1 ALL GREEN (probe · build · security · localnode
+· sync-scenarios; release skipped by design on the branch) · the re-run
+FIRED THIS SESSION (attempt 2) ALL GREEN CONSECUTIVE (all five lanes
+green again, the jobs read back). The ×2 law satisfied at 05e8313
+before any merge byte moved.
+
+**THE S1 WEB HALF** (00f424df + 15faa4a2 = v0.4.1.88, released):
+I01 the note item menu (D-219: ONE menu grammar for the sidebar's note
+items — right-click on a list card OR a tree row opens the note's own
+floating menu AT the cursor [Open / Rename… / Move to folder… /
+Duplicate / Move to Trash; the trash view answers Restore / Delete
+forever]; every card carries a visible ⋯ [data-vault-card-kebab] so the
+delete path never depends on the mouse button; the rename commits IN
+PLACE through the tree's inline composer) · I02 the token delete
+register (D-220: each grant's REAL token rows render under its card
+through the masked GET /grants/:id/tokens; every ACTIVE row carries the
+localized TRASH button; the confirm → POST /tokens/:id/revoke — the
+EXISTING endpoint is the delete; the row re-renders muted at 55% with
+its Revoked badge; ZERO wire bytes) · I03 the calendar board layer
+(D-221: the .cal-board containing surface [the .db-frame grammar] +
+minmax(0,1fr) columns + grid-auto-rows:1fr — the measured pre-state:
+day 1's nowrap holiday badge blew its column past the equal 1/7 share;
+the badge wraps multi-line clamped at 3; is-past marks DATE-WISE + the
+other-month cells carry the muted box grammar) · I04 the language
+register (D-222: the one-pass FA/EN DOM sweep — the SADHANA page's
+whole static family repaints through paintStaticLang [the page booted
+HALF-ENGLISH for an FA account, the sweep's biggest find] + the aria
+sweep + the Alpine early-eval class riding the i18nTick law + the
+fa-dict retry + the language memo; +27 EN+FA keys, parity 1958/1958) ·
+I05 the account column (D-223: the measured root — canvas.css's
+.shell.narrow label {display:block} beat the settings-section grid on
+specificity [0,2,1 > 0,1,1]; the display:block half retires, the field
+grammar extends to email/password inputs — one column, one width) ·
+THE S1b tL FOLLOW-UP (15faa4a2: the mcp $t bindings' comma-operator
+prefix replaced by the house method idiom tL(k,f) { void this.i18n;
+return t(k,f) } — the 12 touched bindings ride the reactive tick read;
+the cold-boot hole [the token rows rendered EN on a fresh boot and
+never re-evaluated once the lazy FA dict landed] caught live by the
+acceptance spec's I02 and verified fixed on the cold path ×2). THE
+LADDER: bun run verify ×2 CONSECUTIVE + every gate green (cache-bust ·
+i18n parity 1958/1958 · css-bundles · escape-lint 238 · bundle-size ·
+precache 2422/2424 — the budget re-pinned 2410→2424 with the written
+M44 reason) + THE M44 ACCEPTANCE SPEC 6/6 GREEN ×2 (warm + cold) + the
+FULL e2e family in the two shards + the release v0.4.1.88 + the CD ×2
++ both workers live on sw hibana-v486.
+
+**THE S2 DESKTOP HALF** (05e8313, ONE atomic commit per D-170 + F-7 —
+the previous session's build, every byte re-verified at this open):
+B1 the re-pin c50032b0/v0.4.1.87 → 15faa4a2/v0.4.1.88 + the
+S1-touched carriers' strip/kept/banned anchors re-recorded [172 anchor
+version moves] + THE ISLAND COUNT 128 STAYS (no new island files) +
+the desktop.yml DT-1 twins + SYNC_REF moved (no sync-wire change).
+B2 THE GO TWIN (D-224): dashboard_render_todo.go's swatch loop — the
+sixteen pastel buttons' aria/title carries the localized
+"Pastel color"/«رنگ پاستلی» phrase (was the raw token "accent-1"), the
+web twin's exact change (src/routes/dashboard.ts), byte-parity proven
+by the m11 dashboard-fragment difftest GREEN ×2 at the new pin +
+internal/ui's assetserver lane pin moved with the carrier ladder
+(sadhana-page.js v17→v18). B3 the probes: the m11 difftest GREEN ×2 +
+TestM6 GREEN at the new pin + the M11 browser probe GREEN ×2 (the
+first two attempts honestly recorded as load-flakes — the e2e shards'
+CPU starved the probe's localnode boot; the clean idle-machine runs
+green 47s both) + probe-uiredesign ALL PASS ×2 (the M43/H04 boxed
+look + the G02 fa-seat still green) + the m25c settings probe GREEN
+(I02's token rows + I05's account column through the island) + the
+s22 notes probe GREEN (I01's card ⋯ + the right-click menu + the
+rename flow) + THE FULL e2e FAMILY re-run in the two shards on the S1b
+head: 571/571 GREEN, zero flakes. B4 the teeth: gofmt = the 34 legacy
+files EXACTLY (the Edit tool's tab→space drift on
+dashboard_render_todo.go caught by the count [35] and re-applied
+byte-exact through gofmt -w) · vet linux + GOOS=windows EXIT=0 · go
+test -race ./... EXIT=0 ×2 CONSECUTIVE (16 packages, zero FAIL, the
+"--- SKIP:" grep empty both) · node --check on the touched .mjs · the
+island gate --check OK **128** @ 15faa4a2/v0.4.1.88 · the regen re-run
+BYTE-IDENTICAL idempotent · the staged-diff secrets scan zero · the
+D-165 yaml parse-check · the F-7 atomicity.
+
+**THE RELEASE v0.1.111-desktop THROUGH THE MERGE LAW** (this session,
+walked end to end): CI ×2 CONSECUTIVE ALL GREEN at the pushed
+full-port head 05e8313 (run 51452793891, attempt 1 + the re-run fired
+this session) · the --no-ff merge **92eab34** carrying BOTH versions
+(desktop 0.1.111 + island @ 15faa4a2 / web v0.4.1.88; the 3 commits
+origin/main..origin/full-port: the M43 records tail 826d97c + the M44
+ritual af37430 + THE M44/S2 build 05e8313; 44 files / +1,277; the
+assadigit identity; the secrets scan on the diff PASS + the dry-run
+push proof before the push) · the autorelease's lockstep bump
+**aefb1f2** + the annotated tag v0.1.111-desktop (the tag notes carry
+the round's story verbatim) · THE TAG LANE run **51470155522** ALL SIX
+GREEN ON THE FIRST ATTEMPT (probe · build · security · localnode ·
+sync-scenarios · release — no flake this round) · the loop-closing
+bump run 51470157520 green · EVERY DIGEST RE-CHECKED MATCH (installer
+55ff87277d2d7329… · the zip e90254b989af3499… · the zip's inner
+hibana.exe 3d5ea93a7e83feca… — all three downloaded + hashed this
+session against the release's own checksums.txt) · /releases/latest =
+v0.1.111-desktop ['Hibana 0.1.111 (island @ 15faa4a2)', published
+2026-12-24T00:15:30Z, 3 assets] · BOTH WORKERS re-probed ×2
+{ok:true, db:up, schema_version:78} (prod hibana.ir + dev
+hibana.aliassadi.workers.dev — the v0.4.1.88 generation, sw
+hibana-v486 live on both, the M44 bytes verified live).
+
+**THE LOGO LIVE PROBE** (the standing witness, RAN this session with
+the owner-supplied fresh test-account credential): answered 401
+invalid_credentials on BOTH workers (prod + dev) — the M40
+credential-rotation class's NINTH session, honestly recorded; the
+owner's one open input stays (the current password or the eyeball
+answer).
+
+**THE NEXT PROMPT**: no candidate stands promoted — the owner's
+standing witnesses (the v0.1.111 acceptance on the real machine [I01's
+note menu + I02's token trash + I03's calendar board + I04's total
+Farsi register + I05's aligned account column — the auto-updater
+delivers it ~2 h after the release] + the logo live probe's
+password-or-eyeball [401 again this session, the ninth] + the
+screenshot-pack.rar at main's root awaiting the next merge's filing)
++ anything the owner orders (the M25 ritual shapes it).
+
+**THE STANDING TEETH on the docs-only diff** (this records tail): the
+staged-diff secrets scan zero hits · the §70 dry-run push proof before
+the real push.
+
+credentials used, not stored

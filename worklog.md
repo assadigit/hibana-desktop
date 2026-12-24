@@ -3838,3 +3838,47 @@ probe's credential) + the screenshot-pack.rar at main's root (bc50c0e —
 filed at the next merge or tidy-up) + anything the owner orders.
 
 Credentials used, not stored.
+## M44 — the five-seed acceptance round, the desktop half: the Go twin + the re-pin + the v0.1.111 release (2026-12-24)
+
+The owner's five-seed v0.4.1.88 acceptance order closed the round (the
+notes sidebar's right-click rename/remove + the '...' delete path; the
+access tokens' per-token delete icon; the calendar's container layer +
+equal boxes + wrapped text + the muted passed days; the total
+Farsi/English register; the account card's aligned column). The round's
+record: RECON §78 + the audit docs/audits/2026-12-24-five-seed-m44-audit.md
++ the spec docs/specs/five-seed-m44.md (the ritual commit af37430).
+
+This session is the round's push-close + records tail: the S2 build was
+the previous session's atomic commit (05e8313), picked up
+pushed-but-unverified — the open ritual re-read every state byte (the
+island pin 15faa4a2/v0.4.1.88, the count 128, the DT-1 twins, the web
+head released + both workers live on sw hibana-v486), then fired the
+CI re-run (attempt 2, ALL GREEN CONSECUTIVE — the ×2 law satisfied at
+05e8313), then walked the merge law end to end.
+
+THE RELEASE v0.1.111-desktop through the merge law: the --no-ff merge
+92eab34 carrying BOTH versions (desktop 0.1.111 + island @ 15faa4a2 /
+web v0.4.1.88; the 3 commits origin/main..origin/full-port — the M43
+records tail + the M44 ritual + the M44/S2 build; the assadigit
+identity; the secrets scan + the dry-run proof before the push) · the
+autorelease's lockstep bump aefb1f2 + the annotated tag v0.1.111-desktop
+· THE TAG LANE run 51470155522 ALL SIX GREEN ON THE FIRST ATTEMPT ·
+every digest MATCH (installer 55ff87277d2d… · the zip e90254b989af… ·
+the inner exe 3d5ea93a7e83… — downloaded + hashed this session) ·
+/releases/latest = v0.1.111-desktop ('Hibana 0.1.111 (island @
+15faa4a2)', published 2026-12-24T00:15:30Z, 3 assets) · both workers
+×2 {ok:true, db:up, schema_version:78} on the v0.4.1.88 generation.
+
+The standing witness: THE LOGO LIVE PROBE ran with the owner-supplied
+fresh test-account credential this session and answered 401
+invalid_credentials on BOTH workers — the M40 credential-rotation
+class's NINTH session; the owner's password-or-eyeball input remains
+the one open door.
+
+The next prompt: no candidate stands promoted — the owner's standing
+witnesses (the v0.1.111 acceptance on the real machine [I01-I05's five
+surfaces] + the logo probe's credential) + the screenshot-pack.rar at
+main's root (bc50c0e — filed at the next merge or tidy-up) + anything
+the owner orders.
+
+Credentials used, not stored.
