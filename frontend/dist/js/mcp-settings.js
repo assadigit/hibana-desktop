@@ -468,6 +468,22 @@
         }
       },
 
+      /** M45/B (D-227): the hard delete — the owner's order ("a delete button for each
+       *  token created, completely visible"). Distinct from revoke: the grant AND its
+       *  tokens leave the account entirely (the card disappears from the list); the
+       *  button rides EVERY status — an expired/revoked card finally has its way out.
+       *  api() prefixes /api/mcp-settings. */
+      async deleteGrant(id) {
+        if (!window.confirm(t('mcp.deleteConfirm', 'Delete this access permanently? Its tokens stop working immediately and it leaves the list.'))) return
+        this.working = true
+        const res = await api('/grants/' + id, { method: 'DELETE' })
+        this.working = false
+        if (res.ok) {
+          window.hibana?.toast(t('mcp.deleted', 'Access deleted'), 'ok')
+          await this.refresh()
+        }
+      },
+
       closeEditor() {
         this.editing = null
         this.reveal = null

@@ -371,10 +371,20 @@
               isHoliday ? 'cal-holiday' : '',
             ].filter(Boolean).join(' ')
             const holBadge = isHoliday ? `<span class="cal-hol-badge" title="${escAttr(holLabel(hol))}">${escAttr(holLabel(hol))}</span>` : ''
+            // M45/C (D-228, brief §6): the weekday official-holiday label — a small
+            // faded «تعطیل رسمی» / «Public Holiday» mark under the name badge, so the
+            // day reads as an OFFICIAL holiday even when the name is truncated by the
+            // 3-line clamp. Weekday-only by the brief's own exception: a holiday that
+            // falls on an existing weekend day keeps the weekend treatment alone (the
+            // stripes already say it).
+            const holOff = isHoliday && !isWeekend
+              ? `<span class="cal-hol-off">${escAttr(_t('calendar.publicHoliday', 'Public Holiday'))}</span>`
+              : ''
             const holTooltip = hol ? ` data-tooltip="${escAttr(holLabel(hol))}"` : ''
             html += `<div class="${cellClasses}" data-date="${dateStr}" role="button" tabindex="0"${holTooltip}>
               <span class="cal-day-num">${dayLabel}</span>
               ${holBadge}
+              ${holOff}
               ${hasItems ? `<div class="cal-dots${sizeCls}">${dots}</div>` : ''}
             </div>`
           }

@@ -551,6 +551,8 @@ window.__hibanaDictFA = {
       'calendar.nothing': 'در این روز چیزی نیست.',
       'calendar.project': 'پروژه', 'calendar.task': 'کار', 'calendar.sadhana': 'لیست کارها',
       'calendar.weekendLegend': 'تعطیل هفتگی (جمعه‌ها)', 'calendar.holiday': 'تعطیل رسمی',
+      // M45/C (D-228): the weekday official-holiday cell label (§6 of the refinement brief).
+      'calendar.publicHoliday': 'تعطیل رسمی',
       // Day creators (2026-08-30)
       'calendar.addSticky': 'یادداشت چسبان', 'calendar.addTaskBtn': 'کار', 'calendar.addNote': 'یادداشت',
       'calendar.legendNote': 'یادداشت',
@@ -1344,6 +1346,10 @@ window.__hibanaDictFA = {
       'mcp.test': 'آزمایش',
       'mcp.rotate': 'جایگزینی رمز',
       'mcp.revoke': 'لغو',
+      // M45/B (D-227): the grant-level hard delete — visible on EVERY status.
+      'mcp.delete': 'حذف',
+      'mcp.deleteConfirm': 'این دسترسی برای همیشه حذف شود؟ توکن‌هایش همان لحظه از کار می‌افتند و از فهرست خارج می‌شود.',
+      'mcp.deleted': 'دسترسی حذف شد',
       'mcp.editAccess': 'ویرایش دسترسی',
       'mcp.newAccess': 'دسترسی جدید',
       'mcp.secretTitle': 'تنها همین بار این توکن را می‌بینی',

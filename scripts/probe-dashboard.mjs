@@ -611,7 +611,11 @@ const main = async () => {
   // body ('project_id=null' — the null-string bridge) rides OFFLINE in 3f.
   await page.click(longCardSel + ' .dash-note-move summary')
   await settle(300)
-  await page.click(longCardSel + ' .dash-note-move-project')
+  // M45/A (D-226): while open the Move-to… pop LIFTS to <body> (the S186 law —
+  // the floating seat, body > .dash-note-move-pop); the Project-note button
+  // resolves through the FLOATING seat first, the in-details seat as the
+  // no-lift fallback (either way the same button, the same flagged hx-patch).
+  await page.click('body > .dash-note-move-pop .dash-note-move-project, ' + longCardSel + ' .dash-note-move-project')
   await until(async () => evalRetry(() => page.evaluate(() => !!document.querySelector('.attach-picker'))), 8000)
   const pickerOpen = await evalRetry(() => page.evaluate(() => {
     const pop = document.querySelector('.attach-picker')
