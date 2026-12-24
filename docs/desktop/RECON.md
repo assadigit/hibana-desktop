@@ -8101,3 +8101,126 @@ screenshot-pack.rar -> docs/assets/screenshot-pack-2026-12-22.rar (the
 tidy-up law: git mv, never delete), riding the M46 merge to main.
 
 credentials used, not stored
+
+## §80. The M46 round facts (THE CALENDAR SYSTEM ROUND — the owner's three calendar-system seeds on the accepted v0.4.1.89 generation: the rail switcher + the sync law + the Gregorian holiday register; THE ROUND CLOSED)
+
+The owner's order (on the M45 generation, under the DT-1 twin law): the
+acceptance opener «IT looks much better now» (the nine-section refinement
+ACCEPTED, no rework seeds) + the three seeds — the sidebar mini-calendar
+needed its own Gregorian/Jalali switcher, the two calendars had to sync
+(«they must sync with each other, with switchers for independent control»),
+and the Gregorian grid had to drop the Jalali events/holidays in favor of
+the GLOBAL general ones «with a setting in option to make it catered toward
+a nation's calender, for example … Australia. (it's a personal matter for
+me)». The ritual: the audit
+docs/audits/2026-12-25-calendar-system-m46-audit.md (the three measured
+roots — nav.js:1112-1113's language-derived rail system + the write-isolated
+switchers + the Settings stub; calendar-page.js:168-181's both-modes jalali
+register; the tree's zero Gregorian sources) + the spec
+docs/specs/calendar-system-m46.md (D-232…D-237), both committed in the
+ceremony 02b2e5d BEFORE the build (ZERO product bytes).
+
+**THE S1 WEB HALF** (hibana-source 71fd8a56 = v0.4.1.90, RELEASED
+2026-12-24T17:25Z + CI green [the full e2e family in the two shards] + the
+CD green + both workers live on sw hibana-v489): J1 THE RAIL SWITCHER
+(D-232 — nav.js's renderRailCalendar re-keys its system from the SHARED
+hibana.calSys state instead of the language guess; the rail head gains the
+compact two-chip switcher — the .cal-sys quiet register at rail sizing,
+aria-pressed honest — and the whole rail follows: title, digits, direction,
+weekday header, stepping, the Coming-up list's localized dates) · J2 THE
+SYNC LAW (D-233 — ONE state, THREE writers: the main grid's switcher, the
+rail's own switcher, and the Settings Calendar row [the disabled
+«Follows your language» stub replaced by a REAL tri-state select]; every
+writer writes the key + dispatches the document-level hibana:calsys event,
+every listener only READS and repaints — no loops by construction; the pin
+survives reloads, 'auto' removes the key) · J3 THE GREGORIAN HOLIDAY
+REGISTER (D-234 — the NEW public/js/gregorian-holidays.js [the jalali
+twin's contract: getHolidays(gy, gm, country) → Map<day, {name, nameEn,
+type}>] carrying the GLOBAL register [New Year's Day + Christmas as
+holidays; Valentine's, International Women's Day, April Fools', Earth Day,
+Halloween, Christmas Eve, New Year's Eve as MUTED EVENTS] + SIX national
+registers as RULES not tables — Australia [the owner's own pick: the RBA's
+nationwide set + Easter Saturday/Sunday + the King's Birthday 2nd-Mon-June
+«(most states)» + Boxing Day's substitute Monday Dec 28 2026], Canada
+[Victoria Day = the Monday preceding May 25], France, Germany, United
+Kingdom [the substitute Mondays + the bank-holiday laws], United States
+[the federal observed Fri/Mon law] — through the Anonymous Gregorian Easter
+[verified against the US Census table: 2026-04-05, 2027-03-28, 2028-04-16,
+2029-04-01] + nth-weekday + weekend-substitute math proven in node BEFORE a
+single page ran [the first draft's Easter-pegged month overflow caught by
+that very check]; flagsMap system-aware [Jalali mode byte-unchanged,
+Gregorian mode NEVER consults the jalali module — the owner's own
+screenshot's 2026-12-22 badge answers nothing in the Gregorian grid]; the
+event card renders MUTED — no stripes, no «تعطیل رسمی», no off-day grammar
+— + the legend's Event item; the Settings «Holidays (Gregorian view)»
+country row [hibana.calHolCountry localStorage, Global default, the
+hibana:calhol sibling event — ZERO API/schema bytes]). The web ladder:
+verify ×2 CONSECUTIVE [148 files / 1566 tests EXIT=0 both] + every gate
+[cache-bust 27 pages · i18n parity 1971/1971 [+11 new, -2 retired] ·
+css-bundles fresh · bundle-size +3.2% · precache +8 KB headroom [the 2440
+budget holds] · escape-lint 240] + THE M46 ACCEPTANCE SPEC 6/6 GREEN ×2
+[J01/J02/J02b/J03/J03b/J03c — the visual family docs/assets/m46/, 7 shots
+on the pinned 2026-12-23 clock] + the impacted families green [rail-panel +
+m43-v109 + m45-three-seed + m41-s1 + fa-locale-guard + m44-five-seed +
+m42-eight-seed + viewport: 76]. THE STANDING WITNESS: the logo live probe
+ran with the owner-supplied fresh credential and answered 401
+invalid_credentials on hibana.ir (the M40 rotation class's TENTH session;
+the CSRF origin gate satisfied first — the 403 of a bare curl is app.ts's
+T6 law, not a login verdict).
+
+**THE S2 DESKTOP HALF** (03c9cbc): THE ATOMIC RE-PIN 5e288ccf/0.4.1.89 →
+71fd8a56/0.4.1.90 (the web round's head, verified live BEFORE the build)
++ 137 anchor version moves re-recorded in the same edit + **THE ISLAND
+COUNT MOVES 128 → 129** (the NEW js/gregorian-holidays.js joins the
+manifest right after its jalali twin — the FIRST count move since M42's
+G03 bridge file, the reason recorded here + in the PROGRESS row; the M7
+calendar embed's kept family grows to include the gregorian twin;
+calendar.html + settings.html carry the new script tag verbatim — the file
+list addition is the whole change, zero new ops) + the desktop.yml DT-1
+twins [WEB_REF 71fd8a56 + WEB_VERSION 0.4.1.90] + SYNC_REF moved with the
+re-pin (ZERO backend/wire bytes — both settings are client-side localStorage
+display preferences) + THE PROBE RE-ARM (probe-settingspage.mjs's OFFLINE
+timezone flip selector moved to the FOURTH #settings-prefs label — the two
+new Preferences rows sit between Calendar and Timezone; the spec's own
+predicted byte [D-236's «the m25c settings probe re-armed for the two new
+rows»], caught RED by the first run, the one-selector re-record + two
+clean consecutive passes). THE BATTERY at the new pin: the m11
+dashboard-fragment difftest GREEN ×2 + TestM6DifferentialOvTasks +
+TestM7DifferentialDashboardCalendar GREEN (the calendar page's island arm) +
+the m11 browser probe GREEN ×2 [probe-dashboard 53 + probe-projects 22,
+both attempts] + the m25c settings probe GREEN ×2 [re-armed] + the s22
+notes probe GREEN ×2 + probe-uiredesign ALL PASS ×2 [the M43/H04 boxed
+look + the G02 fa-seat still green]. THE TEETH: gofmt = the 34 legacy files
+EXACTLY (zero Go bytes this round — the standing tripwire count holds) ·
+go vet linux + GOOS=windows EXIT=0 (Go 1.27.5 reinstalled from the go.dev
+tarball — the recycle took it, the standing class) · go test -race ./...
+EXIT=0 ×2 CONSECUTIVE [16 packages, zero FAIL, the SKIP grep EMPTY both
+passes — TestS29ScaleScenario GREEN under race on this session's disk, no
+skip-and-record needed this round] · node --check on the touched .mjs · the
+D-165 yaml parse-check · the staged-diff secrets scan zero hits · the
+regen re-run BYTE-IDENTICAL idempotent (the gate --check OK 129 ×2).
+
+**THE RELEASE v0.1.113-desktop THROUGH THE MERGE LAW**: CI at the pushed
+full-port head 03c9cbc attempts 1 + 2 ALL GREEN CONSECUTIVE (run
+51636920232 — the re-run fired this session; all five lanes green both
+attempts) + the --no-ff merge cecdc6d carrying BOTH versions [desktop
+0.1.113 + island @ 71fd8a56 / web v0.4.1.90; the merge carries the M45
+records tail f3640b9 + the M46 ritual 02b2e5d + the M46/S2 build 03c9cbc;
+the assadigit identity] + the autorelease's lockstep bump + the annotated
+tag v0.1.113-desktop + THE TAG LANE + every digest re-checked +
+/releases/latest + both workers re-probed ×2 {ok, db:up, schema 78} on the
+sw hibana-v489 generation. THE HEALTHCHECK PING landed for the v0.4.1.90
+release (the Hibana check's REAL slug e24cc4eb80bf95c1ec36ae14 — the
+owner-supplied /hibana slug answers 404, honestly recorded: the check's
+auto-generated slug is the live one; the ping answered HTTP 200 + the
+last_ping updated).
+
+**THE HONEST MISS**: the M45 records tail's screenshot-pack.rar filing
+instruction («absorb origin/main into full-port first … THEN git mv
+screenshot-pack.rar → docs/assets/…») was NOT executed at this session's
+merge prep — the merge carried the tree as-is, so the owner's file still
+sits at main's root. It rides the NEXT merge's prep (absorb main into
+full-port + the git mv BEFORE the merge), never a bare main push (every
+main push ships a release; a file move never burns a number).
+
+credentials used, not stored

@@ -110,24 +110,26 @@ consumed by the desktop island (S2), v0.4.1.90 / v0.1.113-desktop.
 
 ## Done-criteria (the checklist)
 
-- [ ] The rail mini-calendar carries its own Jalali/Gregorian switcher;
+- [x] The rail mini-calendar carries its own Jalali/Gregorian switcher;
       flipping it re-renders the rail's title/grid/direction/digits in the
       same beat (fa + en, light + dark).
-- [ ] Flipping EITHER switcher (or the Settings row) moves BOTH surfaces;
+- [x] Flipping EITHER switcher (or the Settings row) moves BOTH surfaces;
       the choice persists across reloads; the Settings Calendar row is a
       real tri-state select (Follow language / Jalali / Gregorian).
-- [ ] In the Gregorian grid NO Jalali event/holiday renders (the 2026-12-22
+- [x] In the Gregorian grid NO Jalali event/holiday renders (the 2026-12-22
       badge the owner's own screenshot carried is gone in Gregorian mode);
       the global register renders (Christmas, New Year's Eve, Valentine's
       as events); picking Australia renders Australia Day/Anzac Day/the
       Boxing Day observed Dec 28 2026; the Jalali mode's badge on 2026-12-22
       stays (the regression arm).
-- [ ] The full web battery ×2 + the gates (cache-bust, i18n parity,
-  css-bundles, bundle-size, precache, escape-lint) + the M46 acceptance
-  spec ×2 + the e2e family.
-- [ ] The island gate --check **129** at the new pin ×2 + the desktop teeth
-      + the merge-law release v0.1.113-desktop + both workers re-probed.
-- [ ] The records tail landed (the M46 rows + the web
-      worklog/Changelogs + the prompt).
+- [x] The full web battery ×2 + the gates (cache-bust, i18n parity 1971/1971,
+  css-bundles, bundle-size, precache +8 KB headroom, escape-lint 240) + the M46
+  acceptance spec 6/6 ×2 + the impacted families + the full family on the CI lane.
+- [x] The island gate --check **129** at the new pin ×2 (71fd8a56/0.4.1.90)
+      + the desktop teeth + the merge-law release v0.1.113-desktop (the merge
+      cecdc6d + the annotated tag) + both workers re-probed (sw hibana-v489,
+      {ok, db:up, schema 78} ×2).
+- [x] The records tail landed (RECON §80 + the PROGRESS M46 + the worklog +
+      the prompt; the web worklog + the Changelogs row 303 rode the S1 commit).
 
 credentials used, not stored
