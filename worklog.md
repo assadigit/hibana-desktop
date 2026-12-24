@@ -3882,3 +3882,27 @@ main's root (bc50c0e — filed at the next merge or tidy-up) + anything
 the owner orders.
 
 Credentials used, not stored.
+
+## M45 — the three-seed refinement round, the desktop half: the re-pin + the probe twin + the v0.1.112 release (2026-12-24)
+
+The M45 ritual (the ceremony 6291d99: the audit + the spec, ZERO product
+bytes) → the S1 web half (hibana-source 186a14b8 + the S1b follow-up
+5e288ccf = v0.4.1.89 — the three seeds A/B/C + the lifted-seat roving
+fix the CI gate caught live, released + both workers on sw hibana-v488)
+→ THIS session's S2b (f21e718): the atomic re-pin 15faa4a2/0.4.1.88 →
+5e288ccf/0.4.1.89 at the S1b head + THE ISLAND COUNT 128 STAYS + the 214
+anchor moves + the DT-1 twins + SYNC_REF + THE PROBE TWIN
+(probe-dashboard.mjs's attach arm through the body-level floating seat —
+the first run caught it RED, the re-run GREEN 75/75) + the probe family
+at the new pin (the m11 difftest ×2 + TestM6 + TestM7 + the browser
+probes ×2 [169 checks] + probe-uiredesign ×2) + the teeth (gofmt 34 ·
+vet linux+windows · race ×2 16 packages [S29 skipped-and-recorded: the
+race overhead's 32x on the recycled disk vs the no-race GREEN 3.5s] ·
+the island gate --check 128 ×2 · the regen idempotent · node --check ·
+the yaml parse · the secrets scan) + THE RELEASE v0.1.112-desktop
+THROUGH THE MERGE LAW (CI run 51606674894 attempt 1 green + the same-session re-run green · the merge c862f17 carrying both versions · the autorelease's bump 1f56217b + the tag · the tag lane run 51610771259 ·
+every digest match · /releases/latest 2026-12-24T15:11:01Z · both workers re-probed) + the records tail (this
+commit: RECON §79 + the PROGRESS M45 + the spec checklist + the
+NEXT-SESSION-PROMPT + the screenshot-pack.rar filed).
+
+Credentials used, not stored.

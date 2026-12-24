@@ -7,6 +7,11 @@ grant delete + the nine-section calendar refinement brief), closing with the
 twin-law reminder («both web and desktop versions must be affected»).
 Audit: `docs/audits/2026-12-24-three-seed-m45-audit.md` (the measured roots).
 
+> NOTE (the S1b re-target, this tail): the build landed at 5e288ccf/v0.4.1.89
+> (the S1b lifted-seat roving fix the first push's CI caught — see RECON §79),
+> not 186a14b8; the island pin, the DT-1 twins and SYNC_REF all ride the S1b
+> head. The spec's §-numbers below keep their D-226…D-231 shape.
+
 ## Goal
 
 Close the owner's three reports on BOTH builds: the Move-to… menu never
@@ -105,8 +110,11 @@ the desktop island (S2), v0.4.1.89 / v0.1.112-desktop.
 - [x] The full web battery ×2 + the impacted e2e families + the checks
       (cache-bust, i18n parity 1962/1962, css-bundles, bundle-size, the
       precache re-pin with the written reason, escape-lint).
-- [ ] The island gate --check 128 at the new pin ×2 + the desktop teeth +
-      the merge-law release v0.1.112-desktop + both workers re-probed.
-- [ ] The records tail landed (RECON §78 + PROGRESS + worklog + the prompt).
+- [x] The island gate --check 128 at the new pin ×2 (5e288ccf/v0.4.1.89, the S1b head)
+      + the desktop teeth + the merge-law release v0.1.112-desktop + both workers
+      re-probed (sw hibana-v488, {ok, db:up, schema 78} ×2).
+- [x] The records tail landed (RECON §79 [the §78 in D-231 anticipated M44's tail,
+      the actual next section was §79] + PROGRESS M45 + the worklog entry + the
+      NEXT-SESSION-PROMPT + the honest screenshot-pack pending-with-reason).
 
 credentials used, not stored
