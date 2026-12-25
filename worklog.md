@@ -4067,3 +4067,31 @@ Credentials used, not stored.
   docs/ + the chat).
 
 credentials used, not stored
+
+## P&T corrective round — the desktop half + the push-close (2026-12-25/26)
+
+- The owner's corrective order (composition + check-in presentation +
+  carousel cards + task typography) against the approved concept, twinned
+  on the desktop in the same round per the standing law: the Go twins
+  rebuilt byte-exact for the corrected surface (06e7422 — the merged
+  .dash-pt-panel parent, the reminder panel, the scoped due query, the
+  plain accent-bar rows with check-in-vocabulary dates, the per-stage
+  empty states, the retired stale row, the quiet ov empty copy), the
+  island re-pin D-170-atomic twice (2c4bdd5e/v0.4.1.92 then — after the
+  web session's VLM pass caught the .checkin-item link-color leak —
+  1a8ee39a/v0.4.1.93 with dashboard.css v52 riding board-bundle.css).
+- The battery at both pins: the FULL differential family GREEN against
+  the real localnode; the m11 browser probe ×2 at each pin (the new P&T
+  CORRECTIVE arm — the merged panel, the divider, zero legacy nodes, the
+  accent-bar row anatomy, the borderless tinted boxes, the per-stage
+  empty); m22b; vet linux+windows; go test 16 packages; race ×2 ZERO
+  SKIP; the island gate --check OK; the D-165 yaml parse.
+- The records: RECON §83 + the PROGRESS P&T C row + this entry + the
+  web repo's own corrective records. NO release this round (the
+  M38/D-188 precedent — the bytes ride the next release merge when the
+  owner calls it; the web half rides CD live on the push). The live QA
+  credential still answers invalid_credentials (3 requests, no lockout) —
+  honestly recorded again; the owner owes a working password or a fresh
+  account for the live pass.
+
+credentials used, not stored

@@ -8389,3 +8389,78 @@ Cloudflare tokens now** (the classic ghp_ token in this session's prompt
 already answered 401 at the open; the fine-grained PAT is the live form).
 
 credentials used, not stored
+
+## §83. The P&T corrective round's desktop half (THE OWNER'S CORRECTIVE ORDER — the twin law's rung; BUILT + PUSHED, the release is the owner's call)
+
+The owner reviewed the P&T v0.1.114 result against the approved visual
+concept and ordered the corrective round (hibana-source's
+`docs/PnT-CORRECTIVE-SPEC.md`, filed verbatim; the pre-implementation audit
+`docs/PnT-CORRECTIVE-AUDIT.md` — both byte-identical copies ride this
+repo's docs/). This is §83's record of the DESKTOP half.
+
+**The Go twins (`06e7422`, byte-exact against the web builders at
+`20fa18fd`+`2c4bdd5e`):**
+- `dashboard_render.go` — `dashProjectsSectionHTML` is the MERGED parent
+  panel (spec §2+§6: the `.dash-pt-panel` card, the h2+subtext head strip,
+  the `.dash-pt-projects` body, the hairline `.dash-pt-divider`, the
+  `#ov-tasks` subsection inside it); `dashStatBox` renders the PLAIN ROWS
+  (`.stat-proj-row`: the identity-hue `.spr-bar` + the bold `.spr-title` +
+  the check-in-vocabulary `.spr-when` date) + the per-stage professional
+  empty states; the stale row's render is GONE (spec §3).
+- `checkin_render.go` — the REMINDER PANEL (icon + title + reason line +
+  the "{n} to check" pill + chevron + the TOP-3 inline due list + the
+  "+N more" row + the full popover + "Review projects"); the due query
+  gains THE SCOPE DECISION (status IN the five lifecycle stages — sparks
+  out; the audit's "31" answer resolved: the panel counts exactly the
+  Projects subsection's population).
+- `dashboard_fragment.go` — the stale read leaves the fragment's read set
+  with its render; the projects SELECT list gains `last_checked_at` (the
+  21-column order LAST).
+- `ov_render.go` — the per-category quiet empty copy twin ("No tasks in
+  progress." + the shared helper line).
+
+**The island re-pin (D-170 atomic, twice this round):** first
+`2c4bdd5e`/v0.4.1.92 (the corrective carriers: app.js v232→v233 +
+dashboard.css v50→v51 + misc.css v26→v27 + dashboard-todo.css v26→v27 +
+the regenerated bundles + every HTML page's moved ?v= refs; the count 129
+STAYS), then `1a8ee39a`/v0.4.1.93 (`07753b9` — the web session's own VLM
+re-verification caught the `.checkin-item` anchor link-color leak [teal
+light / clay-orange dark names] BEFORE the push; dashboard.css v51→v52 +
+the 20 pages re-pointed; the D-170 triple moved together both times;
+SYNC_REF stays `69a6fcd0` — no sync bytes moved this round).
+
+**The battery at both pins:** the FULL localapi differential family GREEN
+against the real localnode (118.5s then 85.6s — the m11 dashboard fragment
+byte-exact, quiet + DUE states, EN + FA, the re-pinned pill pins); the m11
+browser probe ×2 at EACH pin (the new P&T CORRECTIVE arm: the merged
+panel + the divider + zero legacy nodes + the accent-bar row anatomy +
+the borderless tinted boxes + the per-stage empty — 59 then 60 checks);
+m22b GREEN; go vet linux + GOOS=windows EXIT=0; go test ./... 16 packages
+GREEN; race ×2 with ZERO SKIP; gofmt = the 33 legacy files EXACTLY (the
+five touched files formatted); the island gate `--check` OK idempotent at
+both pins; node --check on the touched sync-island.mjs; the D-165 yaml
+parse-check (6 jobs + 1).
+
+**The honest records:** (1) NO release this round — the bytes ride the
+next release merge through the merge law when the owner calls it (the
+M38/D-188 precedent; the web half rides CD live immediately); (2) the
+live QA pass stays blocked — the owner's re-supplied test credential
+answered invalid_credentials again at the implementing session's open (3
+requests, the correct `login` field, no lockout) — the visual acceptance
+basis is the local e2e + the VLM record (`docs/assets/pt-corrective/` in
+the web repo); (3) the sandbox recycle wiped Go 1.27.5 + the Playwright
+chromium mid-session (both re-provisioned; the implementing session's
+environment notes in the web repo's IMPLEMENTATION-STATUS.md §5 carry the
+re-download recipe); (4) the pre-existing jalali.js ?v=1/?v=2 latent
+inconsistency surfaced in the sandbox cache-bust gate (the mode-artifact
+class) — CI-invisible, recorded as the maintenance seed in the web
+repo's §5, NOT this round's regression.
+
+**What stands (the owner's):** the live acceptance of the corrected card
+on hibana.ir (CD auto-deploys the pushed web head) · the working live-QA
+credential (or a fresh test account) · the desktop release call
+(v0.1.115-desktop through the merge law) · the token rotation (the round
+is closed — the fine-grained PAT carried the pushes; the classic ghp_
+was already dead).
+
+credentials used, not stored
