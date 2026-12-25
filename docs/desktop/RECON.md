@@ -8427,7 +8427,22 @@ STAYS), then `1a8ee39a`/v0.4.1.93 (`07753b9` — the web session's own VLM
 re-verification caught the `.checkin-item` anchor link-color leak [teal
 light / clay-orange dark names] BEFORE the push; dashboard.css v51→v52 +
 the 20 pages re-pointed; the D-170 triple moved together both times;
-SYNC_REF stays `69a6fcd0` — no sync bytes moved this round).
+the SYNC_REF first stayed `69a6fcd0`, then the CI-red moved it — see the follow-up below).
+
+**The CI-red follow-up (the first push's own catch):** desktop CI run 51853194239's
+sync-scenarios lane went RED on exactly two fragment batteries
+(TestM11DifferentialDashboardFragment + TestM16DifferentialReports): the lane
+checks hibana-source out at SYNC_REF, and at `69a6fcd0` the server still
+rendered the PRE-corrective fragments ('Nothing here') while the Go twins
+rendered the corrective ones ('No problems.' + the helper line) — the
+previous session's 'SYNC_REF stays' decision was right about the sync WIRE
+(unchanged) but wrong about the lane, because the FRAGMENT differential
+batteries ride the same sync-scenarios lane. THE FIX: SYNC_REF moved with
+the island re-pin (`69a6fcd0` → `1a8ee39a`, the M35 precedent — the pin
+moves with the island re-pin even when no sync-wire bytes changed) + the
+whole lane battery re-proven locally against a CLEAN worktree at the pin
+(the 10 sync scenario families + S25 media + S29 scale + the full
+differential family, all GREEN).
 
 **The battery at both pins:** the FULL localapi differential family GREEN
 against the real localnode (118.5s then 85.6s — the m11 dashboard fragment

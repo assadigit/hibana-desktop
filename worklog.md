@@ -4095,3 +4095,27 @@ credentials used, not stored
   account for the live pass.
 
 credentials used, not stored
+
+## The P&T C CI-red follow-up — the SYNC_REF move (2026-12-26)
+
+- The first push's desktop CI (run 51853194239) went RED on exactly two
+  sync-scenarios-lane fragment batteries: TestM11DifferentialDashboardFragment
+  + TestM16DifferentialReports — the lane boots the web at SYNC_REF, and at
+  69a6fcd0 the server still rendered the PRE-corrective fragments
+  ("Nothing here") while the Go twins rendered the corrective quiet empties
+  ("No problems." + the helper line). The read was taken live from the logs
+  (the byte-mismatch offsets + both fragments' text) before any re-run — a
+  real regression class, not a flake.
+- The root cause was a decision, not a byte: the previous session's
+  "SYNC_REF stays 69a6fcd0 — no sync bytes" was right about the sync WIRE
+  but wrong about the LANE (the fragment differential batteries ride the
+  same sync-scenarios lane, and the corrective round changed the fragment
+  bytes). The fix: SYNC_REF moved with the island re-pin (69a6fcd0 →
+  1a8ee39a) — the M35 precedent (the pin moves with the island re-pin even
+  when no sync-wire bytes changed), the honest comment in desktop.yml
+  carries the full rationale.
+- The whole lane battery re-proven locally against a CLEAN git worktree of
+  the web at the pin (not the working tree): the two red tests GREEN + the
+  10 sync scenario families (88.2s) + S25 media (1.4s) + S29 scale (3.6s)
+  + the full localapi differential family. The records amended (the
+  PROGRESS row + RECON §83 + the NEXT-SESSION-PROMPT).
