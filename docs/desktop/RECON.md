@@ -8288,3 +8288,104 @@ full-port head 15d60e9 → the --no-ff merge carrying BOTH versions (desktop
 bump + the annotated tag → the tag lane's digests.
 
 credentials used, not stored
+
+## §82. The P&T D1 release close (THE v0.1.114-desktop RELEASE LANDED — the round's last engineering rung; the owner's on-machine acceptance + the token rotation are what stand)
+
+**THE SESSION'S OWN SHAPE**: the D1 records tail (52b62ec) left the
+release riding the merge law; this session closed it. The pushed head
+52b62ec's first CI exposure (run 51709036262) answered RED on exactly two
+counts — the pair this session's one fix commit (ed73a7b) closed before
+any re-run:
+
+1. **THE SECURITY LANE**: the records tail had written the owner-supplied
+   healthchecks.io ping slug WHOLE into NEXT-SESSION-PROMPT.md's healthcheck
+   witness line — the scanner's own pattern (the slug literal IS one of the
+   thirteen scanned shapes) caught it in both scopes (the diff vs main +
+   the tracked tree). THE REDACTION: the masked fzl…ha form + the
+   never-whole-in-a-tracked-file note (the M46 records' own answers-404
+   wording never carried the literal — the law the tail broke). Root-caused
+   as a records defect, NOT a credential leak: the slug is the owner's own
+   chat-pasted ping URL, but the law is the law — a scanned shape never
+   rides a tracked file whole.
+2. **THE PROBE LANE**: the m9 chrome probe's FAB outbox count arm — the
+   D1 island's project-add landing on /project.html (the M22b island
+   document) now fires the page's own P&T check-in POST (project-page.js
+   v93's once-guard), so the REAL outbox counts FOUR ops where the probe
+   still pinned three. THE RE-ARM: the count literal 3→4 + the honest
+   comment (the fourth queued op is the project.checkin stamp — the
+   offline write the pack's Session 3 prescribes). THE HONEST CATCH: the
+   previous session's half-applied edit had left the OLD check( opener
+   dangling over the new call — a plain syntax error; node --check at
+   this session's open caught it before anything ran. The re-arm proven
+   through the REAL harness ×2 CONSECUTIVE (30 checks ALL GREEN both
+   runs; the outbox reads waiting:4; the real SyncNow round answers
+   uploaded:4; the outbox reaches zero after the drain; the check-in's
+   op ships with the other three and clears).
+
+**THE PUSH (ed73a7b)**: after the teeth (node --check · the secrets scan
+PASS both scopes at the head · go vet linux + GOOS=windows EXIT=0 · the
+D-165 yaml parse-check 6 jobs · the dry-run push proof) — pushed
+full-port 52b62ec..ed73a7b.
+
+**THE CI LADDER AT THE PUSHED HEAD ed73a7b** (run 51789501451): attempt 1
+the probe lane red ONCE on TestS21TodoAirplaneE2E's "two ops queued
+offline" (waiting:1 vs 2 — the outbox read caught ONE op mid-enqueue;
+the recorded probe load-flake class, FIRST-EVER hit on this arm: the same
+check answered waiting:2 green at 52b62ec's identical tree within the
+SAME day, and the ed73a7b delta bytes [the m9 re-arm + the slug redaction]
+touch nothing in the S21 path — read live from the logs before any
+re-run, per the law) → **the failed-job re-run GREEN** (attempt 2, all
+five lanes) → **the FULL re-run ALL GREEN** (attempt 3) — the ×2
+consecutive all-green full attempts at the pushed head with the flake
+honestly told between (the M37 close's own shape). security + localnode
+green in every attempt.
+
+**THE MERGE (0fa74d7, --no-ff, main 7273341..0fa74d7)**: the release
+headline carrying BOTH versions (desktop 0.1.114 + island @ 69a6fcd0 /
+web v0.4.1.91; the assadigit identity) + the round's whole record (the
+re-pin, the Go layer, the battery, the CI-red pair, the carried tails,
+the ladder, the honest Windows limit). The message byte-verified against
+the prepared file by sha256 (the Bash output display eating " [h"
+sequences sent a false alarm — the hash comparison is the truth; §73's
+character-code law applied to the tooling itself).
+
+**THE AUTORELEASE**: fired exactly per the law on the merge push (run
+51794031950 success) — the lockstep bump b41d75f (wails.json + main.go
+0.1.114-dev + versioninfo 0.1.114.0 + the desktop.yml dev placeholder +
+make-portable 0.1.114) + the annotated tag v0.1.114-desktop; the loop
+guard exited on the bump's own run (51794057673). The merge-lane CI on
+the merge itself GREEN (51794031998).
+
+**THE TAG LANE (run 51794058446): ALL SIX JOBS GREEN** (probe · build ·
+sync-scenarios · security · localnode · release — the Windows G1 smoke
+on the RELEASED tree). **THE RELEASE PUBLISHED 2026-12-25T13:48:21Z**
+[Hibana 0.1.114 (island @ 69a6fcd0), 3 assets]:
+- hibana-amd64-installer.exe 12,275,313 B — sha256 7607272e25be902f37af0b9948b58d0fb6c6a2da75a6f1dc22a9cf9ba86148ef
+- hibana-portable-0.1.114.zip 10,681,711 B — sha256 7b306d5badf381d21028da8f6264636ea3da2d3f11bfac25a80d7501dbb324d3
+- checksums.txt 267 B — sha256 9edef72f01bc20be10469fba26f2ff9f6c60ddfea5e551db4a6da667b9a848c1
+- the zip's inner hibana.exe — sha256 5963cc063d63bf67139619c499dff55486ffd4a0fa91ae2d849a341d8a73ba1f
+
+EVERY asset downloaded + every digest re-checked against the release
+API's OWN values AND checksums.txt's own lines: MATCH on all four (the
+checksums.txt line set agrees with itself). **/releases/latest answers
+v0.1.114-desktop.** **Both workers re-probed ×2** (prod hibana.ir + dev,
+before and after the release): {ok:true, db:up, schema_version:79} —
+the v0.4.1.91 generation the island embeds.
+
+**WHAT STANDS (the owner's witnesses, unchanged)**: the on-machine
+acceptance (the auto-updater delivers v0.1.114 within ~2h of publish —
+the pack's §04 checklist against the real app: the parent P&T head +
+the two stacked subsections; the five-stage carousel [3 cards, disabled
+ends, the 1–3 of 5 indicator]; the check-in control + the 14-day due
+popover [«Not checked yet» for never-opened; opening a project resets
+it — task edits do NOT]; the Tasks grid [4 columns, 5 previews per
+category, every row's project name + color dot]; the task deep-link
+[the exact card revealed + flashed]; OFFLINE the section renders + the
+check-in stamps locally + syncs back) · the logo live probe (the M40
+rotation class) · the healthcheck slug (use the REAL auto-generated
+slug until the owner renames it) · **the token rotation — the P&T round
+is a full feature round CLOSED; rotate the chat-pasted GitHub +
+Cloudflare tokens now** (the classic ghp_ token in this session's prompt
+already answered 401 at the open; the fine-grained PAT is the live form).
+
+credentials used, not stored

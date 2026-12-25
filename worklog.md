@@ -3991,3 +3991,62 @@ sandbox cannot launch the app — everything provable was proven through the
 real chain); the owner's on-machine acceptance is the standing next step.
 
 Credentials used, not stored.
+
+---
+
+## P&T D1 release close — the v0.1.114-desktop release landed (2026-12-25)
+
+The D1 records tail left the release riding the merge law; this session
+closed it (the full record: RECON §82).
+
+THE LADDER, one by one:
+
+- **The CI-red pair (ed73a7b)**: the pushed head 52b62ec's first CI
+  exposure answered RED on exactly the two counts — the secrets scan
+  (the records tail had written the owner-supplied healthchecks ping
+  slug WHOLE into NEXT-SESSION-PROMPT.md — the scanner's own pattern
+  caught it in both scopes; redacted to the masked form) + the m9
+  chrome probe's FAB outbox count (the D1 island's project-add landing
+  on /project.html now fires the page's own check-in POST — the fourth
+  queued op; the count literal 3→4 + the honest comment; the previous
+  session's half-applied edit had left the OLD check( opener dangling
+  — a plain syntax error node --check caught at this session's open).
+  The re-arm proven through the REAL harness ×2 CONSECUTIVE: 30 checks
+  ALL GREEN both runs; the SyncNow round answers uploaded:4; the
+  outbox reaches zero.
+- **CI at the pushed head ed73a7b** (run 51789501451): attempt 1 the
+  S21 airplane probe's outbox read caught ONE op mid-enqueue
+  (waiting:1 vs 2 — the recorded probe load-flake class, FIRST-EVER
+  hit on this arm; the same check green at 52b62ec's identical tree;
+  read live from the logs before any re-run) → the failed-job re-run
+  GREEN (attempt 2) → the FULL re-run (attempt 3) ALL GREEN — the ×2
+  consecutive full attempts with the flake honestly told between.
+- **The --no-ff merge 0fa74d7** carrying BOTH versions (desktop
+  0.1.114 + island @ 69a6fcd0 / web v0.4.1.91) — the release-headline
+  message byte-verified by sha256 against the prepared file (the
+  Bash output display eating " [h" sequences sent a false alarm; the
+  hash is the truth).
+- **The autorelease** fired per the law (51794031950): the lockstep
+  bump b41d75f + the annotated tag v0.1.114-desktop; the loop guard
+  exited on the bump's own run.
+- **The tag lane 51794058446: ALL SIX JOBS GREEN. THE RELEASE
+  PUBLISHED 2026-12-25T13:48:21Z** [Hibana 0.1.114 (island @
+  69a6fcd0), 3 assets]: installer 12,275,313 B [7607272e…] + the
+  portable zip 10,681,711 B [7b306d5b…] + checksums.txt 267 B
+  [9edef72f…] + the zip's inner hibana.exe [5963cc06…] — every asset
+  downloaded + every digest re-checked against BOTH the release API's
+  own values AND checksums.txt's own lines: MATCH ×4.
+- **/releases/latest answers v0.1.114-desktop; both workers re-probed
+  ×2** {ok, db:up, schema 79} (hibana.ir + dev, before + after).
+
+WHAT STANDS: the owner's on-machine acceptance (the auto-updater
+delivers v0.1.114 within ~2h — the pack's §04 checklist: the parent
+P&T head + the two stacked subsections; the five-stage carousel; the
+check-in control + the 14-day due popover; the Tasks grid [4
+columns, 5 previews, the per-row project name + color dot]; the task
+deep-link; OFFLINE the section renders + the check-in stamps locally
++ syncs back) + the token rotation (the round is a full feature round
+closed — rotate the chat-pasted GitHub + Cloudflare tokens; the
+classic ghp_ answered 401 at this session's open).
+
+Credentials used, not stored.
