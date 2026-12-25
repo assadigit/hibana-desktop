@@ -544,8 +544,8 @@ import { fileURLToPath } from 'node:url'
 // pin's own interpolations alone (web-ref.json + desktop-settings.js's
 // PIN_PACKAGE_VERSION); every other island file byte-identical; the file
 // count stays 126.
-const PIN_REF = '2c4bdd5e'
-const PIN_PACKAGE_VERSION = '0.4.1.92'
+const PIN_REF = '1a8ee39a'
+const PIN_PACKAGE_VERSION = '0.4.1.93'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -2406,7 +2406,7 @@ const SADHANA_STRIP_LINES = [
   { name: 'strip css/variables.css', cite: 'sadhana.html:18 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
   { name: 'strip css/base.css', cite: 'sadhana.html:19 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'sadhana.html:20 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=70">' },
-  { name: 'strip css/dashboard.css', cite: 'sadhana.html:21 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=51">' },
+  { name: 'strip css/dashboard.css', cite: 'sadhana.html:21 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=52">' },
   { name: 'strip css/dashboard-todo.css', cite: 'sadhana.html:22 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=27">' },
   { name: 'strip css/components.css', cite: 'sadhana.html:23 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'sadhana.html:24 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
@@ -2639,7 +2639,7 @@ const NOTES_STRIP_LINES = [
   { name: 'strip css/variables.css', cite: 'notes.html:160 (sheet 1 of 21)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
   { name: 'strip css/base.css', cite: 'notes.html:161 (sheet 2 of 21)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'notes.html:162 (sheet 3 of 21)', line: '  <link rel="stylesheet" href="/css/layout.css?v=70">' },
-  { name: 'strip css/dashboard.css', cite: 'notes.html:163 (sheet 4 of 21)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=51">' },
+  { name: 'strip css/dashboard.css', cite: 'notes.html:163 (sheet 4 of 21)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=52">' },
   { name: 'strip css/dashboard-todo.css', cite: 'notes.html:164 (sheet 5 of 21)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=27">' },
   { name: 'strip css/components.css', cite: 'notes.html:165 (sheet 6 of 21)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'notes.html:166 (sheet 7 of 21)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
@@ -2823,7 +2823,7 @@ const SPARKS_STRIP_LINES = [
   { name: 'strip css/variables.css', cite: 'sparks.html:14 (sheet 1 of 20)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
   { name: 'strip css/base.css', cite: 'sparks.html:15 (sheet 2 of 20)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'sparks.html:16 (sheet 3 of 20)', line: '  <link rel="stylesheet" href="/css/layout.css?v=70">' },
-  { name: 'strip css/dashboard.css', cite: 'sparks.html:17 (sheet 4 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=51">' },
+  { name: 'strip css/dashboard.css', cite: 'sparks.html:17 (sheet 4 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=52">' },
   { name: 'strip css/dashboard-todo.css', cite: 'sparks.html:18 (sheet 5 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=27">' },
   { name: 'strip css/components.css', cite: 'sparks.html:19 (sheet 6 of 20)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'sparks.html:20 (sheet 7 of 20)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
@@ -2984,7 +2984,7 @@ const SPARK_STRIP_LINES = [
   { name: 'strip css/variables.css', cite: 'spark.html:14 (sheet 1 of 20)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
   { name: 'strip css/base.css', cite: 'spark.html:15 (sheet 2 of 20)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'spark.html:16 (sheet 3 of 20)', line: '  <link rel="stylesheet" href="/css/layout.css?v=70">' },
-  { name: 'strip css/dashboard.css', cite: 'spark.html:17 (sheet 4 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=51">' },
+  { name: 'strip css/dashboard.css', cite: 'spark.html:17 (sheet 4 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=52">' },
   { name: 'strip css/dashboard-todo.css', cite: 'spark.html:18 (sheet 5 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=27">' },
   { name: 'strip css/components.css', cite: 'spark.html:19 (sheet 6 of 20)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'spark.html:20 (sheet 7 of 20)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
@@ -3146,7 +3146,7 @@ const M6_SHARED_CSS_STRIP = [
   { name: 'css/variables.css', cite: 'sheet 1 of 19', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
   { name: 'css/base.css', cite: 'sheet 2 of 19', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'css/layout.css', cite: 'sheet 3 of 19', line: '  <link rel="stylesheet" href="/css/layout.css?v=70">' },
-  { name: 'css/dashboard.css', cite: 'sheet 4 of 19', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=51">' },
+  { name: 'css/dashboard.css', cite: 'sheet 4 of 19', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=52">' },
   { name: 'css/dashboard-todo.css', cite: 'sheet 5 of 19', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=27">' },
   { name: 'css/components.css', cite: 'sheet 6 of 19', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'css/canvas.css', cite: 'sheet 7 of 19', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
@@ -3463,7 +3463,7 @@ const DASHBOARD_STRIP_LINES = [
   { name: 'strip css/variables.css', cite: 'dashboard.html:7 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
   { name: 'strip css/base.css', cite: 'dashboard.html:8 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'dashboard.html:9 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=70">' },
-  { name: 'strip css/dashboard.css', cite: 'dashboard.html:10 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=51">' },
+  { name: 'strip css/dashboard.css', cite: 'dashboard.html:10 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=52">' },
   { name: 'strip css/dashboard-todo.css', cite: 'dashboard.html:11 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=27">' },
   { name: 'strip css/components.css', cite: 'dashboard.html:12 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'dashboard.html:13 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
@@ -3725,7 +3725,7 @@ const REPORTS_STRIP_LINES = [
   { name: 'strip css/variables.css', cite: 'reports.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
   { name: 'strip css/base.css', cite: 'reports.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'reports.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=70">' },
-  { name: 'strip css/dashboard.css', cite: 'reports.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=51">' },
+  { name: 'strip css/dashboard.css', cite: 'reports.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=52">' },
   { name: 'strip css/dashboard-todo.css', cite: 'reports.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=27">' },
   { name: 'strip css/components.css', cite: 'reports.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'reports.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
@@ -3938,7 +3938,7 @@ const CANVAS_STRIP_LINES = [
   { name: 'strip css/variables.css', cite: 'canvas.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
   { name: 'strip css/base.css', cite: 'canvas.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'canvas.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=70">' },
-  { name: 'strip css/dashboard.css', cite: 'canvas.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=51">' },
+  { name: 'strip css/dashboard.css', cite: 'canvas.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=52">' },
   { name: 'strip css/dashboard-todo.css', cite: 'canvas.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=27">' },
   { name: 'strip css/components.css', cite: 'canvas.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'canvas.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
@@ -4063,7 +4063,7 @@ const WHITEBOARD_STRIP_LINES = [
   { name: 'strip css/variables.css', cite: 'whiteboard.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
   { name: 'strip css/base.css', cite: 'whiteboard.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'whiteboard.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=70">' },
-  { name: 'strip css/dashboard.css', cite: 'whiteboard.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=51">' },
+  { name: 'strip css/dashboard.css', cite: 'whiteboard.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=52">' },
   { name: 'strip css/dashboard-todo.css', cite: 'whiteboard.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=27">' },
   { name: 'strip css/components.css', cite: 'whiteboard.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'whiteboard.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
@@ -4189,7 +4189,7 @@ const GALLERY_STRIP_LINES = [
   { name: 'strip css/variables.css', cite: 'gallery.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
   { name: 'strip css/base.css', cite: 'gallery.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'gallery.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=70">' },
-  { name: 'strip css/dashboard.css', cite: 'gallery.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=51">' },
+  { name: 'strip css/dashboard.css', cite: 'gallery.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=52">' },
   { name: 'strip css/dashboard-todo.css', cite: 'gallery.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=27">' },
   { name: 'strip css/components.css', cite: 'gallery.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'gallery.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
@@ -4453,7 +4453,7 @@ const SETTINGS_STRIP_LINES = [
   { name: 'strip css/variables.css', cite: 'settings.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=27">' },
   { name: 'strip css/base.css', cite: 'settings.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'settings.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=70">' },
-  { name: 'strip css/dashboard.css', cite: 'settings.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=51">' },
+  { name: 'strip css/dashboard.css', cite: 'settings.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=52">' },
   { name: 'strip css/dashboard-todo.css', cite: 'settings.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=27">' },
   { name: 'strip css/components.css', cite: 'settings.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'settings.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },

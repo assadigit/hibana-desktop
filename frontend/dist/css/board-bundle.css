@@ -3556,6 +3556,13 @@ body.has-mobile-nav:has(.gal-selbar) {
   border-radius: 8px;
   text-decoration: none;
   text-align: start;
+  /* P&T corrective (spec §3+§7, the round's own visual-QA pass): the due-row
+     is an <a>, and base.css's a{color:var(--link)} was leaking through — the
+     project names rendered TEAL in light / CLAY-ORANGE in dark (the VLM pass
+     flagged the orange names as a warning register). The row reads neutral
+     primary ink like .spr-title / .dash-pt-panel .ov-item-title; the hover
+     background + focus ring carry the affordance, not the link ink. */
+  color: var(--text);
 }
 .checkin-item:hover { background: color-mix(in srgb, var(--line) 34%, transparent); }
 .checkin-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

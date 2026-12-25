@@ -4,7 +4,7 @@
   "calendar.html": "76f3847208a6bd8991f0ec67e9f4585b9edede3336039a7f89cae68c1ca2921d",
   "canvas.html": "f350ccde56c21ad96c2026667fc5f5a55ed87ac1e5ccdf9db1a51c0ffbeeebee",
   "clients.html": "34b283625efa869ea7ee960c118c5bc50fa0715c2819c5e87adfebd4a20bba1a",
-  "css/board-bundle.css": "87693f440b53bb421e1ced867ca4310ba236b28e6bf1f3c78cd05ba6e3f2f345",
+  "css/board-bundle.css": "e7f27750c7b430f878c535e42fcec5bf8cddce7916cdf131e65e8b098e36ede5",
   "css/desktop-board.css": "ab64f78b725031f9141e1556e6af09d4b69d61e3a7f70af2619eff76227be491",
   "css/desktop-login.css": "7af67f42ce7d1b618c7504a184e13d7e9875ce892def5ad59bb4848528dfcd97",
   "css/desktop-logout.css": "da5b3f1188ce08cade0fc2d3054aea77a0f2266face33754ab94948bd441f692",
@@ -42,7 +42,7 @@
   "js/desktop-nav.js": "ea03c47609651137fe8318700ac2663e4c82ec25ee6cb8a732d2dc8edc117686",
   "js/desktop-newproject.js": "49831c1dd86a2f781e6e44353d1d88d0b9f8f2ff30c69c68417e6d5f7ca02df6",
   "js/desktop-refresh.js": "03e15eb258983b811259be83080d1bf58876c082293fa69e0cdaea011b075a45",
-  "js/desktop-settings.js": "1ebc955d1336e5326dc70dc7b42782b102f8f25c4cf471165e2a1971c6456390",
+  "js/desktop-settings.js": "5340f5a49f7979f6d318fb7fd95b67608e5537ec4f512f407258e61c95425072",
   "js/desktop-shim.js": "77f6a4411cdb243624016bfd72e8837fd5be7f6a721e8fadf043bb4569cb1f34",
   "js/desktop-sync.js": "f2d6e818f8246e90340f5dc8baa755e8276efdd5a985c89a2446fc867e61cdc6",
   "js/desktop-theme-settings.js": "26c9f82451d4d5359e4c0d776e51c24788970af104274497c9115cf04d6a356f",
@@ -126,6 +126,6 @@
   "vendor/vazir/Vazir-Regular.woff2": "d783603a0dd07db6896ecd8a3460e2256a48dca62373a0478706a05490c1a2d8",
   "vendor/vazir/Vazir-Thin.woff2": "ad3cd4cbda94aee8578c1b622b9002f9dfe345c05870eb375a02da853d08f072",
   "vendor/vazir/font-face.css": "6cd803f9783c7559ab145e9648ebfd80c1c0f944d3b3d46226a64e8cb10cfe96",
-  "web-ref.json": "eea1a90d82602af69975761be2138b407729e4c78cc3430a152828ff5a781149",
+  "web-ref.json": "36a345699419a2f95e1a518e110f2a45b6a16dd4cf7e5b8b4f46102fd91112b4",
   "whiteboard.html": "b8d7049a88fd062137b35a7bad5eb9b2e4a79cae411534e6a7839bd361976b0d"
 }
