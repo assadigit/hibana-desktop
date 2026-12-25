@@ -478,8 +478,13 @@ const main = async () => {
   await page.goto(BASE + '/sparks.html', { waitUntil: 'load' })
   await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })
   const obFAB = await outboxStatus()
-  check('THE FAB\'s THREE WRITES queue OFFLINE through the REAL outbox (the OutboxStatus binding counts all three: the note + the idea + the project)',
-    obFAB && obFAB.waiting === base + 3, JSON.stringify(obFAB))
+  // P&T D1 re-record: the count moved 3 -> 4. The project-add's success path
+  // navigates to /project.html (the M22b island document), and the page's
+  // own entry now fires the P&T check-in POST (project-page.js v93's
+  // once-guard) — the fourth queued op is the project.checkin stamp, the
+  // offline write the pack's Session 3 prescribes.
+  check('THE FAB\'S THREE WRITES + THE CHECK-IN queue OFFLINE through the REAL outbox (the OutboxStatus binding counts all four: the note + the idea + the project + the project page\'s own check-in stamp — the P&T D1 addition)',
+    obFAB && obFAB.waiting === base + 4, JSON.stringify(obFAB))
   await page.screenshot({ path: path.join(OUT, '05-fab-writes-offline.png') })
 
   // ------------------------------------------------ 11. THE RECONNECT ROUND
