@@ -65,7 +65,7 @@ func ownedSprintFullTx(ctx context.Context, tx *sql.Tx, userID, sprintID string)
 	var s ownedSprintFullRow
 	err := tx.QueryRowContext(ctx,
 		`SELECT s.id, s.project_id, s.name, s.version, s.description, s.started_at, s.ended_at,
-		        s.is_draft, s.status, s.emoji, s.due_at, s.due_origin_at, s.updated_at, s.strategy_id
+                        s.is_draft, s.status, s.emoji, s.due_at, s.due_origin_at, s.updated_at, s.strategy_id
                  FROM sprints s JOIN projects p ON p.id = s.project_id
                  WHERE s.id = ? AND p.user_id = ? AND p.deleted_at IS NULL`,
 		sprintID, userID).Scan(&s.ID, &s.ProjectID, &s.Name, &s.Version, &s.Description, &s.StartedAt,
@@ -553,7 +553,7 @@ func (s *Store) CreateSprint(ctx context.Context, userID, projectID string, body
 		}
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO sprints (id, project_id, name, version, description, started_at, ended_at, is_draft, created_at, status, emoji, due_at, due_origin_at, updated_at, strategy_id)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)`,
+                         VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)`,
 			id, projectID, name, versionVal, description, startedAt, endedAt, now, status, emojiVal, dueVal, dueOriginVal, now, strategyVal); err != nil {
 			return SprintCreateResult{}, fmt.Errorf("store: create sprint insert: %w", err)
 		}
@@ -575,7 +575,7 @@ func (s *Store) CreateSprint(ctx context.Context, userID, projectID string, body
 	// The draft arm (is_draft=1, status 'planned').
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO sprints (id, project_id, name, version, description, started_at, ended_at, is_draft, created_at, status, emoji, due_at, due_origin_at, updated_at, strategy_id)
-		 VALUES (?, ?, ?, ?, ?, ?, NULL, 1, ?, 'planned', ?, ?, ?, ?, ?)`,
+                 VALUES (?, ?, ?, ?, ?, ?, NULL, 1, ?, 'planned', ?, ?, ?, ?, ?)`,
 		id, projectID, name, versionVal, description, now, now, emojiVal, dueVal, dueOriginVal, now, strategyVal); err != nil {
 		return SprintCreateResult{}, fmt.Errorf("store: create sprint draft insert: %w", err)
 	}
@@ -1231,7 +1231,7 @@ func (s *Store) FinishSprint(ctx context.Context, userID, sprintID, now string) 
 		}
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO project_archives (id, project_id, title, status, priority, category_id, sprint_id, done_at, original_created_at, archived_at, tags, sprint_name_snapshot)
-			 VALUES (?, ?, ?, 'done', ?, ?, ?, ?, ?, ?, ?, ?)`,
+                         VALUES (?, ?, ?, 'done', ?, ?, ?, ?, ?, ?, ?, ?)`,
 			t.ID, sp.ProjectID, t.Title, t.Priority, catID, sp.ID, doneAt, t.CreatedAt, now, string(snapJSON), sp.Name); err != nil {
 			return 0, SprintVerbResult{}, fmt.Errorf("store: finish sprint archive insert: %w", err)
 		}
@@ -1384,7 +1384,7 @@ func (s *Store) CreateStrategy(ctx context.Context, userID, projectID string, bo
 	}
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO strategies (id, project_id, name, description, priority, status, emoji, sort_order, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, 'active', ?, 0, ?, ?)`,
+                 VALUES (?, ?, ?, ?, ?, 'active', ?, 0, ?, ?)`,
 		id, projectID, body.Name, body.Description, priority, emojiVal, now, now); err != nil {
 		return "", WriteOK, fmt.Errorf("store: create strategy insert: %w", err)
 	}
@@ -1699,7 +1699,7 @@ func (s *Store) CreateCategory(ctx context.Context, userID string, name, fill, i
 	id := mintID()
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO categories (id, user_id, name, color_fill, color_text, is_archived, created_at)
-		 VALUES (?, ?, ?, ?, ?, 0, ?)`,
+                 VALUES (?, ?, ?, ?, ?, 0, ?)`,
 		id, userID, n, strings.ToUpper(fill), strings.ToUpper(ink), now); err != nil {
 		return CategoryCreateResult{}, fmt.Errorf("store: create category insert: %w", err)
 	}
@@ -2094,7 +2094,7 @@ func (s *Store) CreateProjectCategory(ctx context.Context, userID, projectID, na
 	id := mintID()
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO categories (id, user_id, name, color_fill, color_text, is_archived, created_at)
-		 VALUES (?, ?, ?, ?, ?, 0, ?)`,
+                 VALUES (?, ?, ?, ?, ?, 0, ?)`,
 		id, userID, n, strings.ToUpper(fill), strings.ToUpper(ink), now); err != nil {
 		return CategoryCreateResult{}, fmt.Errorf("store: project category insert: %w", err)
 	}
@@ -2232,7 +2232,7 @@ func (s *Store) RestoreArchive(ctx context.Context, userID, projectID, archiveID
 	}
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO dev_tasks (id, project_id, title, status, priority, category_id, sprint_id, sort_order, created_at, done_at, updated_at)
-		 VALUES (?, ?, ?, 'done', ?, ?, ?, ?, ?, ?, ?)`,
+                 VALUES (?, ?, ?, 'done', ?, ?, ?, ?, ?, ?, ?)`,
 		id, projectID, a.Title, a.Priority, catID, sprintID, nextOrder, a.OriginalCreatedAt, doneAt, now); err != nil {
 		return ArchiveRestoreResult{}, fmt.Errorf("store: archive restore insert: %w", err)
 	}
@@ -2597,7 +2597,7 @@ func (s *Store) CreateProject(ctx context.Context, userID string, body ProjectCr
 	}
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO projects (id, user_id, title, description, type, status, sort_order, latest_note, reminders_enabled, client_name, due_date, folder_id, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, 0, '', ?, ?, ?, ?, ?, ?)`,
+                 VALUES (?, ?, ?, ?, ?, ?, 0, '', ?, ?, ?, ?, ?, ?)`,
 		id, userID, body.Title, body.Description, typ, status, body.RemindersEnabled, clientName, dueDate, folderID, now, now); err != nil {
 		return ProjectCreateResult{}, fmt.Errorf("store: create project insert: %w", err)
 	}
@@ -3111,6 +3111,56 @@ func (s *Store) ProjectNote(ctx context.Context, userID, projectID, note, now st
 		return WriteOK, err
 	}
 	return WriteOK, nil
+}
+
+// ProjectCheckIn is POST /api/projects/:id/check-in (index.ts:1047, the P&T
+// pack's Session 3 twin): the dedicated project page's own successful ENTRY
+// fires this exactly once per page load (the island project-page.js's
+// afterSwap once-guard) — task edits, board moves, notes and background
+// refreshes never do. The write touches ONLY last_checked_at: a check-in is
+// not a content change, so updated_at (the recents/activity ordering + the
+// sync content delta's watermark) must stay untouched. No journal entry for
+// the same reason. The op drains to the server's own route (the server
+// re-stamps with ITS drain-time now — the cloud stays the source of truth,
+// and the project_checkins whole set converges it back on the next pull).
+// The stamp answers as the second return, so the localapi twin can mirror
+// the server's {ok:true, lastCheckedAt} response shape byte-exact.
+func (s *Store) ProjectCheckIn(ctx context.Context, userID, projectID, now string) (WriteCode, string, error) {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return WriteOK, "", err
+	}
+	defer tx.Rollback()
+
+	var one int
+	err = tx.QueryRowContext(ctx,
+		`SELECT 1 FROM projects WHERE id = ? AND user_id = ? AND deleted_at IS NULL`,
+		projectID, userID).Scan(&one)
+	if err == sql.ErrNoRows {
+		return WriteNotFound, "", nil
+	}
+	if err != nil {
+		return WriteOK, "", fmt.Errorf("store: project check-in read: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE projects SET last_checked_at = ? WHERE id = ? AND user_id = ?`,
+		now, projectID, userID); err != nil {
+		return WriteOK, "", fmt.Errorf("store: project check-in: %w", err)
+	}
+	// No payload: the server's route ignores the body and stamps its own now
+	// (the idempotent replay belt — every drain of a queued check-in is a
+	// fresh, harmless re-stamp). The ProjectNote insertOutboxTx recipe.
+	if err := insertOutboxTx(ctx, tx, OutboxOp{
+		Op: "POST", Entity: "project.checkin", EntityID: projectID, Payload: "{}",
+	}); err != nil {
+		return WriteOK, "", err
+	}
+	if err := tx.Commit(); err != nil {
+		return WriteOK, "", err
+	}
+	return WriteOK, now, nil
 }
 
 // msToISO renders a JS epoch-ms instant as the ISO string the server stamps

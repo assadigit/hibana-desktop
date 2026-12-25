@@ -30,6 +30,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"io"
 	"net/http"
 	"strings"
 
@@ -113,6 +114,20 @@ func (reg *Registry) lookupDetailFamily(r *http.Request, path string) (http.Hand
 		pid := strings.TrimSuffix(strings.TrimPrefix(path, "/api/projects/"), "/note")
 		if pid != "" && !strings.Contains(pid, "/") {
 			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { reg.serveProjectNotePost(w, r, pid) }), true
+		}
+	}
+
+	// ---- the check-in POST (index.ts:1047, the P&T pack's Session 3 twin) ----
+	// The dedicated project page's own ENTRY fires this exactly once per page
+	// load (the island project-page.js's afterSwap once-guard) — the fetch is
+	// a NATIVE same-origin POST through the router (the S17b law; project-page.js
+	// carries ZERO seam patches), so on a WARM mirror this arm owns it: the local
+	// stamp + the outbox op; a cold mirror falls through to the live server
+	// exactly like every other write family.
+	if strings.HasPrefix(path, "/api/projects/") && strings.HasSuffix(path, "/check-in") && r.Method == http.MethodPost {
+		pid := strings.TrimSuffix(strings.TrimPrefix(path, "/api/projects/"), "/check-in")
+		if pid != "" && !strings.Contains(pid, "/") {
+			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { reg.serveProjectCheckInPost(w, r, pid) }), true
 		}
 	}
 
@@ -686,6 +701,37 @@ func (reg *Registry) serveProjectNotePost(w http.ResponseWriter, r *http.Request
 		return
 	}
 	serveWriteJSON(w, writeResult{http.StatusOK, `{"ok":true}`})
+}
+
+// ---- the check-in POST (index.ts:1047, the P&T pack's Session 3 twin) --------
+
+// serveProjectCheckInPost is POST /api/projects/:id/check-in: the ProjectCheckIn
+// core (the local stamp + the project.checkin outbox op) + the server's own JSON
+// shape byte-exact ({"ok":true,"lastCheckedAt":"…"}). A check-in is NOT a content
+// change: updated_at stays untouched (the recents/activity ordering + the sync
+// content delta never move), so a project opened offline stays out of the feeds
+// exactly like the web's own law. The outbox op drains to the server's own route
+// (it re-stamps with its drain-time now — the cloud stays the source of truth;
+// the project_checkins whole set converges it back on the next pull).
+func (reg *Registry) serveProjectCheckInPost(w http.ResponseWriter, r *http.Request, projectID string) {
+	user, okU, err := reg.store.MirrorUserID(r.Context())
+	if err != nil || !okU {
+		notFound(w)
+		return
+	}
+	code, stamp, err := reg.store.ProjectCheckIn(r.Context(), user, projectID, store.NowISO())
+	if err != nil {
+		http.Error(w, "localapi: project check-in", http.StatusInternalServerError)
+		return
+	}
+	if code != store.WriteOK {
+		serveWriteJSON(w, errResult(code))
+		return
+	}
+	reg.notifyWrite()
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	_, _ = io.WriteString(w, `{"ok":true,"lastCheckedAt":`+quoteJSON(stamp)+`}`)
 }
 
 // ---- the logo family (index.ts:1043-1120) -------------------------------------

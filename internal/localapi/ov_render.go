@@ -50,9 +50,13 @@ type ovTask struct {
 }
 
 // loadOverviewData — helpers.ts:412-460: the pie counts (open tasks across
-// all the user's active projects) + the four recent feeds (the 3 most
-// recently updated items per status, capped so the box never scrolls).
-func (reg *Registry) loadOverviewData(ctx context.Context, user string) (ovCounts, [4][]ovTask) {
+// all the user's active projects) + the four recent feeds (the most recently
+// updated items per status, capped per surface so the box never scrolls).
+// P&T pack (Session 4): the cap is a PER-SURFACE argument — the dashboard's
+// Tasks subsection asks for 5 (the pack's ceiling); the projects home + the
+// ov-tasks page keep S126's own 3. One loader, one ordering, one scope —
+// only the cap differs, so the surfaces can never drift apart.
+func (reg *Registry) loadOverviewData(ctx context.Context, user string, cap int) (ovCounts, [4][]ovTask) {
 	var counts ovCounts
 	var recent [4][]ovTask
 	const scope = "p.user_id = ? AND p.deleted_at IS NULL AND (p.archived_state IS NULL OR p.archived_state != 'offline')"
@@ -86,13 +90,14 @@ func (reg *Registry) loadOverviewData(ctx context.Context, user string) (ovCount
 	rows.Close()
 
 	// the four recent feeds (the ORDER BY COALESCE(updated_at, created_at)
-	// DESC LIMIT 3 — S126: "recent" = last-updated, NOT last-born).
+	// DESC LIMIT — S126: "recent" = last-updated, NOT last-born; the cap is
+	// the caller's own — the dashboard's 5, the home's 3).
 	for i, st := range ovStatuses {
 		rrows, err := db.QueryContext(ctx,
 			`SELECT t.id, t.title, t.project_id, p.title AS project_title, p.status AS project_status, t.updated_at, t.created_at
              FROM dev_tasks t JOIN projects p ON p.id = t.project_id
              WHERE `+scope+` AND t.status = ?
-             ORDER BY COALESCE(t.updated_at, t.created_at) DESC LIMIT 3`, user, st)
+             ORDER BY COALESCE(t.updated_at, t.created_at) DESC LIMIT ?`, user, st, cap)
 		if err != nil {
 			continue
 		}
@@ -202,7 +207,10 @@ func ovBoxHTML(st string, counts ovCounts, recent [4][]ovTask, lang string) stri
 		// + the project-name meta follow ONE direction, the heading’s own language (the
 		// per-span dir="auto" split rendered a Latin project name LTR under its RTL Persian
 		// task title — the owner’s v0.1.109 report, measured live with the house VLM).
-		itemHTML += `<li><a class="ov-item" dir="auto" href="/project.html?id=` + it.ProjectID + `" data-full="` + esc(it.Title) + `">
+		// P&T pack (Session 5): every preview row deep-links to the parent project's
+		// board AND carries the task's stable ID (?task=) — project-page.js locates the
+		// exact card, reveals its column and flashes it. Never the title as a key.
+		itemHTML += `<li><a class="ov-item" dir="auto" href="/project.html?id=` + it.ProjectID + `&task=` + it.ID + `" data-full="` + esc(it.Title) + `">
           <span class="ov-item-title" title="` + esc(it.Title) + `">` + esc(it.Title) + `</span>
           <span class="ov-item-proj muted small"><span class="ov-proj-dot" style="--proj-hue: ` + projectHueVar(it.ProjectID) + `" aria-hidden="true"></span>` + esc(it.ProjectTitle) + `</span>
         </a></li>`

@@ -171,5 +171,10 @@ func projectListToStore(p api.ProjectListItem) store.Project {
 		DeletedAt:        p.DeletedAt,
 		PinnedAt:         p.PinnedAt,
 		CoverShotID:      p.CoverShotID,
+		// P&T D1: the check-in stamp rides the list payload (the SELECT *
+		// additive key); UpsertProject's own conflict clause keeps the NEWEST
+		// stamp, so a locally stamped (queued) check-in can never be clobbered
+		// by a staler list row here.
+		LastCheckedAt: p.LastCheckedAt,
 	}
 }

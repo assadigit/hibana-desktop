@@ -272,7 +272,8 @@ func (reg *Registry) serveProjectsList(w http.ResponseWriter, r *http.Request) {
 	rows, err := reg.store.DB().QueryContext(ctx,
 		`SELECT id, user_id, title, description, type, status, sort_order, latest_note,
                         progress_percent, archived_state, client_name, due_date, reminders_enabled,
-                        folder_id, logo_path, created_at, updated_at, deleted_at, pinned_at, cover_shot_id
+                        folder_id, logo_path, created_at, updated_at, deleted_at, pinned_at, cover_shot_id,
+                        last_checked_at
                  FROM projects WHERE `+strings.Join(conds, " AND ")+` ORDER BY `+orderBy, args...)
 	if err != nil {
 		http.Error(w, "localapi: list query", http.StatusInternalServerError)
@@ -334,7 +335,7 @@ func scanProjectWire(rows *sql.Rows, pw *projectWire) error {
 	return rows.Scan(&pw.ID, &pw.UserID, &pw.Title, &pw.Description, &pw.Type, &pw.Status,
 		&pw.SortOrder, &pw.LatestNote, &pw.ProgressPercent, &pw.ArchivedState, &pw.ClientName,
 		&pw.DueDate, &pw.RemindersEnabled, &pw.FolderID, &pw.LogoPath, &pw.CreatedAt,
-		&pw.UpdatedAt, &pw.DeletedAt, &pw.PinnedAt, &pw.CoverShotID)
+		&pw.UpdatedAt, &pw.DeletedAt, &pw.PinnedAt, &pw.CoverShotID, &pw.LastCheckedAt)
 }
 
 // ------------------------------------------------- GET /api/projects/:id/devboard

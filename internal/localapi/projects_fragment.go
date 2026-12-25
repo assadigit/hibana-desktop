@@ -125,7 +125,7 @@ func (reg *Registry) serveProjectsFragment(w http.ResponseWriter, r *http.Reques
 			return
 		}
 		// the pure grid home: the rail + the overview (S121/S123).
-		ov, ovRecent := reg.loadOverviewData(ctx, user)
+		ov, ovRecent := reg.loadOverviewData(ctx, user, 3)
 		serveHTML(w, projGlanceStrip(counts, activeStatus, lang, true)+overallTasksHTML(ov, ovRecent, lang))
 		return
 	}
@@ -170,7 +170,7 @@ func (reg *Registry) serveProjectsFragment(w http.ResponseWriter, r *http.Reques
 	// OPENS with it; the kanban home leads with the board instead.
 	pureHome := !staleMode && activeStatus == "" && p.ok && p.q == "" && p.tag == ""
 	if pureHome && len(rows) > 0 {
-		ov, ovRecent := reg.loadOverviewData(ctx, user)
+		ov, ovRecent := reg.loadOverviewData(ctx, user, 3)
 		if view == "kanban" {
 			fragment = fragment + overallTasksHTML(ov, ovRecent, lang)
 		} else {
@@ -241,7 +241,8 @@ func (reg *Registry) projectsFragmentRows(ctx context.Context, user string, p li
 	rows, err := reg.store.DB().QueryContext(ctx,
 		`SELECT id, user_id, title, description, type, status, sort_order, latest_note,
                 progress_percent, archived_state, client_name, due_date, reminders_enabled,
-                folder_id, logo_path, created_at, updated_at, deleted_at, pinned_at, cover_shot_id
+                folder_id, logo_path, created_at, updated_at, deleted_at, pinned_at, cover_shot_id,
+                last_checked_at
          FROM projects WHERE `+strings.Join(conds, " AND ")+` ORDER BY `+orderBy, args...)
 	if err != nil {
 		return nil, nil, false

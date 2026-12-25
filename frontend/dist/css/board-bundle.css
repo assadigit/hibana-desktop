@@ -3469,6 +3469,94 @@ body.has-mobile-nav:has(.gal-selbar) {
   margin-inline-start: auto;          /* the inline-end shore, even when the title wraps */
   white-space: nowrap;
 }
+/* ═══ P&T pack (Session 1): the Projects & Tasks parent head ═══
+   ONE parent section title above the two sibling panels (the pack's §1
+   structure — Projects and Tasks stay distinct, vertically stacked
+   subsections). The parent keeps the section rung (18px / 500); the panels'
+   subsection titles step DOWN one rung (16px / 500) so the hierarchy reads
+   through size alone, per the S157 ladder doctrine (size + ink lead, never
+   weight). The strip itself is plain — no card chrome, flush with the panel
+   rings below it (the panels own the surface + inset grammar). */
+.dash-pt-head { min-inline-size: 0; }
+.dash-sec-head .dash-sec-title.dash-sub-title { font-size: 1rem; }
+/* ═══ P&T pack (Session 3): the project check-in control + due list ═══
+   The compact control beside the Projects subsection heading (pack 01 §4.3):
+   a quiet pill (clock glyph + label + count pill). Non-alarming by design —
+   zero due drops the count and reads fully muted (pack 03 §4: no warning);
+   any due count tints the pill with the house warn register only through the
+   COUNT, never a red/amber flood. The popover is the dash-todo-style-pop recipe
+   (absolute, viewport-clamped width, card surface, soft shadow); the rows are
+   the ov-item anatomy (strong name + muted meta line). Logical properties
+   only — RTL mirrors free; every color rides theme tokens (light + dark). */
+.dash-pt-heading { min-inline-size: 0; flex-wrap: wrap; }
+.checkin-wrap { position: relative; display: inline-flex; min-inline-size: 0; }
+.checkin-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.6rem;
+  /* P&T pack (Session 6, a11y): the 40px tap law — this is a PRIMARY control (it
+     opens the due list), not one of the ringed compact chips; the a11y audit's
+     smallTouch floor caught it at ~30px, so the box grows instead of the baseline. */
+  min-block-size: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.checkin-toggle:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--line) 22%, transparent); }
+.checkin-toggle:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 1px; }
+.checkin-toggle .icon { inline-size: 0.85rem; block-size: 0.85rem; flex: none; color: var(--muted); }
+.checkin-toggle.is-quiet { color: var(--muted); }
+.checkin-count {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text);
+}
+.checkin-pop {
+  position: absolute;
+  z-index: 30;
+  inset-block-start: calc(100% + 0.45rem);
+  inset-inline-start: 0;
+  inline-size: min(19rem, calc(100vw - 2rem));
+  padding: 0.75rem;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 6px 20px rgb(30 20 10 / 0.08), 0 2px 6px rgb(30 20 10 / 0.05);
+}
+.checkin-pop[hidden] { display: none; }
+.checkin-pop-title { margin: 0 0 0.5rem; font-size: var(--fs-md); color: var(--muted); }
+.checkin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.1rem;
+  max-block-size: min(18rem, 40vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.checkin-item {
+  display: grid;
+  gap: 0.05rem;
+  padding: 0.4rem 0.45rem;
+  border-radius: 8px;
+  text-decoration: none;
+  text-align: start;
+}
+.checkin-item:hover { background: color-mix(in srgb, var(--line) 34%, transparent); }
+.checkin-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.checkin-name { font-size: 0.85rem; font-weight: 600; overflow-wrap: anywhere; text-align: start; }
+.checkin-when { font-size: 0.72rem; }
+.checkin-empty { margin: 0; padding: 0.2rem 0; }
 /* S184 (the layout audit, item 4): ONE card-level header link grammar. Every
    section head link wears .dash-sec-link — one color (the app's link ink), one
    size (fs-sm), one weight (500), one trailing arrow, "Go to [page]" wording.
@@ -3601,6 +3689,16 @@ body.has-mobile-nav:has(.gal-selbar) {
    at-start/at-end step-aside, the 40px tap law and the snap rail (x mandatory +
    start — a column is never half-cut) are unchanged. */
 .stat-carousel-nav { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-block-start: 0.7rem; }
+/* P&T pack (Session 2): the position indicator — "1–3 of 5". The quiet caption
+   register (fs-xs, muted, tabular digits); it rides the nav row beside the dots
+   and keeps the same centered rhythm. The JS driver (syncStatCarousel) fills it
+   from the track's real stride geometry, so the server ships it empty. */
+.stat-range {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 /* min-inline-size: 0 breaks the grid-item auto-minimum chain (the track's max-content
    ~591px would otherwise size the stage and overflow the section); display stays block —
    the .stat-strip stretches to the stage width as a block-level flex container. */
@@ -4346,42 +4444,31 @@ main.shell-dash > h1 { margin-block: 0; }
 /* the carousel's own beat inside the (now chromeless) section */
 .dash-projects-section .stat-carousel { margin-block-end: 0; } /* S184: the carousel's own padding-block (0.75rem 1rem) is the panel's foot */
 
-/* The overview row: a HORIZONTAL row of the four cards (Ideas · Problems ·
-   Plans · In Progress — one fixed order). Overflow scrolls sideways (snap + thin
-   scrollbar). S179: the border-block-start DIVIDER is retired — the section's
-   spacing groups the row, never a rule line; the row's own margin carries the
-   separation the divider used to paint. Logical properties only — RTL is the
-   same geometry mirrored. */
+/* The overview row (P&T pack Session 4): the four category cards (Ideas · Problems
+   · Plans · In Progress — one fixed order) ride a responsive GRID — four columns
+   on desktop, two at tablet, stacked on mobile. The old horizontal auto-flow
+   scroller (S126) is retired per the pack: no sideways swipe, no snap rail, no
+   hidden cards — every category is visible at every width. The M42/G07
+   containing-layer paint above is unchanged. Logical properties only — RTL is
+   the same geometry mirrored. */
 .dash-proj-lower {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(15.5rem, 19.5rem);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.75rem;
   align-items: stretch;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
   padding: 0.15rem 0.15rem 0.35rem;
   margin-block-start: 0.35rem;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
 }
-.dash-proj-lower::-webkit-scrollbar { block-size: 6px; }
-.dash-proj-lower::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; }
-.dash-proj-lower > .card { scroll-snap-align: start; margin-block-end: 0; }
+.dash-proj-lower > .card { margin-block-end: 0; }
 .dash-proj-lower .ov-box { min-block-size: 100%; }
-/* S126 (owner: the grid leaves unused space after the last column): at ≥900px the
-   four cards STOP being fixed-width scroller columns and instead share the row
-   evenly — minmax(0, 1fr) tracks consume the container's full width (the old
-   minmax(15.5rem, 19.5rem) capped the row at ~78rem and let the rest sit empty).
-   Below 900px the horizontal swipe stays, and the snap/scrollbar rules stay
-   harmless when nothing overflows. */
-@media (min-width: 900px) {
-  .dash-proj-lower { grid-auto-columns: minmax(0, 1fr); }
+/* tablet (the carousel's own 980px breakpoint — one width law for the section):
+   two category cards per row */
+@media (max-width: 980px) {
+  .dash-proj-lower { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* phone: a comfortable swipe-step — wide enough to read, still snapping */
+/* phone: the categories stack one per row (the pack's mobile layout) */
 @media (max-width: 640px) {
-  .dash-proj-lower { grid-auto-columns: minmax(13.5rem, 85%); }
+  .dash-proj-lower { grid-template-columns: minmax(0, 1fr); }
 }
 /* S179 (advisor block 5): the dashboard's ov block is a CHROMELESS section — the
    shared .dash-ov class keeps the collapse store + the Settings hide working, but
@@ -14063,6 +14150,25 @@ input.qe-name,
   box-shadow: inset 0 0 0 1px var(--accent);
   background: var(--accent-soft);
   animation: pdArrived 1.6s ease;
+}
+/* P&T pack (Session 5): the task-arrival flash — the dashboard's task preview
+   deep-link (?task=…) lands on the board and pins the EXACT card with the same
+   restrained accent grammar the column mark uses (.pd-col.q-arrived above), one
+   level down: an inset accent ring on the task card + the shared radial pulse.
+   Reduced-motion keeps the tint (state, not color alone — the ring) and drops
+   the pulse. Temporary by contract: project-page.js removes the class after the
+   interval; no data changes. */
+.pd-task-wrap.pd-task-flash .pd-task {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: pdTaskFlash 1.8s ease;
+}
+@keyframes pdTaskFlash {
+  0% { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent); }
+  100% { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent), 0 0 0 12px color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-task-wrap.pd-task-flash .pd-task { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .detail-tab.q-arrived { animation: none; }

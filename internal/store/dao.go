@@ -37,6 +37,14 @@ type Project struct {
 	DeletedAt        *string // deleted_at (nullable — project tombstone)
 	PinnedAt         *string // pinned_at (nullable)
 	CoverShotID      *string // cover_shot_id (nullable)
+
+	// LastCheckedAt is the P&T check-in stamp (v16, the server's 0079 column
+	// mirrored verbatim): NULL = never opened since the feature shipped; the
+	// due check falls back to created_at ON READ (the web's one rule). A
+	// check-in is NOT a content change — it never moves updated_at, so it
+	// converges through the project_checkins whole set (dao_delta.go), not
+	// the updated_at-keyed delta walk.
+	LastCheckedAt *string // last_checked_at (nullable)
 }
 
 // Task mirrors one dev_tasks row — a Kanban card (DATA-MODEL.md §2.2, DDL §6).
@@ -286,6 +294,20 @@ ON CONFLICT(id) DO UPDATE SET
   deleted_at = excluded.deleted_at, pinned_at = excluded.pinned_at,
   cover_shot_id = excluded.cover_shot_id`
 
+// sqlStampProjectCheckin is the check-in's own write (the P&T D1 twin of the
+// server's 0079 route): the NEWEST stamp wins, monotonic — a queued local
+// check-in's newer truth stands until its own op drains, and a staler served
+// row can never reset the reminder. Deliberately a SEPARATE statement from
+// sqlUpsertProject: the core row INSERT keeps the historical v4-era shape
+// (the snapshot-upgrade battery drives today's write paths against REAL v4
+// schema files — a column the v4 DDL never had would break every historical
+// write), and the stamp's own column arrives with v16's ALTER; the statement
+// runs only when the caller actually carries a stamp (nil = the board
+// payload's 4-field header era, pre-v16 rows, and every fixture that never
+// opened a project).
+const sqlStampProjectCheckin = `UPDATE projects SET last_checked_at = ?
+  WHERE id = ? AND (last_checked_at IS NULL OR last_checked_at < ?)`
+
 const sqlInsertTask = `
 INSERT INTO dev_tasks (
   id, project_id, title, status, priority, category_id, sprint_id, sort_order,
@@ -473,12 +495,24 @@ func scanTask(sc scanner, t *Task) error {
 }
 
 func upsertProject(ctx context.Context, ex execer, p Project) error {
-	_, err := ex.ExecContext(ctx, sqlUpsertProject,
+	if _, err := ex.ExecContext(ctx, sqlUpsertProject,
 		p.ID, p.UserID, p.Title, p.Description, p.Type, p.Status, p.SortOrder,
 		p.LatestNote, p.ProgressPercent, p.ArchivedState, p.ClientName, p.DueDate,
 		p.RemindersEnabled, p.FolderID, p.LogoPath, p.CreatedAt, p.UpdatedAt,
-		p.DeletedAt, p.PinnedAt, p.CoverShotID)
-	return err
+		p.DeletedAt, p.PinnedAt, p.CoverShotID); err != nil {
+		return err
+	}
+	// The stamp's own guarded write (see sqlStampProjectCheckin): skipped
+	// whole when the row carries none — a nil stamp never writes, so the
+	// historical-shape INSERT above stays the only statement a stampless row
+	// ever runs (the v4/v5 snapshot batteries' law).
+	if p.LastCheckedAt != nil && *p.LastCheckedAt != "" {
+		if _, err := ex.ExecContext(ctx, sqlStampProjectCheckin,
+			*p.LastCheckedAt, p.ID, *p.LastCheckedAt); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // UpsertProject writes one projects row keyed by id (INSERT .. ON CONFLICT(id)

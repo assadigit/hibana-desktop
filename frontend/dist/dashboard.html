@@ -24,10 +24,10 @@
   <!-- Phase 6 item 2: full emoji library + shared picker (quadrant symbol) -->
   <!-- M7: emoji-data.js lazy-loaded by emoji-picker.js on first open (saves 49KB on every page load) -->
   <script src="/js/emoji-picker.js?v=4" defer></script>
-  <script src="/js/app.js?v=229" defer></script>
+  <script src="/js/app.js?v=232" defer></script>
   <script src="/js/touch-drag.js?v=2" defer></script>
-  <script src="/js/i18n-en.js?v=125" defer></script>
-  <script src="/js/i18n.js?v=179" defer></script>
+  <script src="/js/i18n-en.js?v=127" defer></script>
+  <script src="/js/i18n.js?v=181" defer></script>
   <script src="/js/resume.js?v=15" defer></script>
   <script src="/js/magic-wand.js?v=17" defer></script>
   <script src="/js/ai-autopolish.js?v=1" defer></script>
@@ -236,7 +236,13 @@
       </section>
       <section class="dash-projects-section">
         <!-- S183 (depth audit): the skeleton mirrors the head-inside-panel grammar for
-             the projects + overview panels (the pre-S179 unified container leaves). -->
+             the projects + overview panels (the pre-S179 unified container leaves).
+             P&T pack (Session 1): the parent Projects & Tasks head strip rides the
+             section grid ABOVE the two sibling panels — the skeleton mirrors it so
+             the pre-swap shape matches the SSR (zero jump on swap). -->
+        <div class="dash-pt-head dash-sec-head">
+          <span class="sk sk-heading"></span>
+        </div>
         <div class="dash-projects-panel card">
         <div class="row spread dash-projects-head dash-sec-head">
           <span class="sk sk-heading"></span>

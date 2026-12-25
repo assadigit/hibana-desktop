@@ -67,6 +67,7 @@ type dashFragData struct {
 	todoTasks []*dashTodoTask
 	todoNames map[int]dashTodoQuadrant
 	stale     []*dashProjectRow // the S72 nudge (capped 3)
+	checkin   []*dashCheckinRow // the P&T S3 due list (oldest first — the popover's feed)
 	ov        ovCounts
 	ovRecent  [4][]ovTask
 	order     []int // the stored quadrant order (the sync_state marker)
@@ -86,7 +87,8 @@ func (reg *Registry) serveDashboardFragment(w http.ResponseWriter, r *http.Reque
 		notFound(w)
 		return
 	}
-	d := reg.dashFragRead(ctx, user, bctx)
+	now := time.Now()
+	d := reg.dashFragRead(ctx, user, bctx, now)
 	lang := bctx.lang
 
 	// The P-signals (dashboard.ts:167-200): the dev_tasks arms over the
@@ -124,9 +126,9 @@ func (reg *Registry) serveDashboardFragment(w http.ResponseWriter, r *http.Reque
 
 	// The section renderers (dashboard.ts:560-660's sections map).
 	todoSection := reg.dashTodoSectionHTML(ctx, d, bctx, lang)
-	projectsSection := dashProjectsSectionHTML(d, sig, lang, time.Now())
+	projectsSection := dashProjectsSectionHTML(d, sig, lang, now)
 	notebookSection := reg.dashNotebookSectionHTML(ctx, user, lang)
-	activitySection := dashActivitySectionHTML(d, lang, time.Now())
+	activitySection := dashActivitySectionHTML(d, lang, now)
 
 	// The render order (dashboard.ts:662-674): the DEFAULT set — the
 	// users-row dash_order/dash_show_* prefs do not travel (the recorded
@@ -165,8 +167,8 @@ func (reg *Registry) serveDashboardFragment(w http.ResponseWriter, r *http.Reque
 }
 
 // dashFragRead runs the fragment's read set (dashboard.ts:66-150's queries
-// + the S06 quadrant marker).
-func (reg *Registry) dashFragRead(ctx context.Context, user string, bctx sadhanaCtx) *dashFragData {
+// + the S06 quadrant marker + the P&T S3 check-in due list).
+func (reg *Registry) dashFragRead(ctx context.Context, user string, bctx sadhanaCtx, now time.Time) *dashFragData {
 	d := &dashFragData{user: user, byStatus: map[string]int64{}}
 	db := reg.store.DB()
 	live := `(archived_state IS NULL OR archived_state != 'offline')`
@@ -255,8 +257,15 @@ func (reg *Registry) dashFragRead(ctx context.Context, user string, bctx sadhana
 		d.stale = scanDashProjects(rows)
 	}
 
-	// the overview (S124): the donut + boxes feed.
-	d.ov, d.ovRecent = reg.loadOverviewData(ctx, user)
+	// the overview (S124): the donut + boxes feed — P&T pack (Session 4): the
+	// dashboard asks for FIVE previews per category (the pack's ceiling; the
+	// projects home + the ov-tasks page keep S126's own 3 — one loader, one
+	// ordering, one scope, only the cap differs).
+	d.ov, d.ovRecent = reg.loadOverviewData(ctx, user, 5)
+
+	// the check-in due list (P&T S3): oldest first, all five stages, the
+	// 14-day rule — the popover's own feed (checkin_render.go).
+	d.checkin = reg.loadCheckinRows(ctx, user, now)
 
 	// the quadrant order (the S06 marker — the sync_state family).
 	d.order = defaultQuadrantOrder

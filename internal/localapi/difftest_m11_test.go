@@ -28,12 +28,14 @@ package localapi
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -294,6 +296,114 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 	m11Dump("dashboard", live1, local1)
 	m11Diff(t, "GET /api/dashboard", live1, local1)
 
+	// (1b) THE P&T CHECK-IN DUE STATE (the D1 round's own arm): every fixture
+	// project above is FRESH (created now → never due), so the (1) compare
+	// proves only the QUIET control (no pill, the empty popover). This arm
+	// seeds the DUE state at the DB level — the honest fixture of a project
+	// actually created/opened weeks ago (no route can create a past-born
+	// row; the web's own S06 battery seeds the same way): A carries an old
+	// last_checked_at ("Checked 30d ago"), B an old created_at with NO stamp
+	// ("Not checked yet" — migration 0079's NULL policy), and both get
+	// updated_at nudged a hair past the pull's watermark so the delta
+	// actually serves the rows into the mirror (the whole set carries the
+	// stamps either way). The count pill ("2 projects to check"), the
+	// oldest-first order and every popover row then compare byte-exact,
+	// EN + FA.
+	idA, idB := "", ""
+	{
+		seedID := func(title string) string {
+			resp, err := client.RequestFresh(ctx, http.MethodPost, "/api/projects", []byte(`{"title":"`+title+`","status":"planning"}`))
+			if err != nil || resp.Status >= 300 {
+				t.Fatalf("seed %s: %d %v %s", title, resp.Status, err, resp.Body)
+			}
+			var row struct {
+				ID string `json:"id"`
+			}
+			if err := json.Unmarshal(resp.Body, &row); err != nil || row.ID == "" {
+				t.Fatalf("seed %s: id decode %v (%s)", title, err, resp.Body)
+			}
+			return row.ID
+		}
+		idA = seedID("M11 Diff Checkin Opened")
+		idB = seedID("M11 Diff Checkin Never")
+		db, dberr := sql.Open("sqlite", filepath.Join(up.dir, "hibana.db"))
+		if dberr != nil {
+			t.Fatalf("open the localnode DB: %v", dberr)
+		}
+		_, _ = db.Exec(`PRAGMA busy_timeout = 8000`)
+		oldCreated := time.Now().UTC().Add(-35 * 24 * time.Hour).Format("2006-01-02T15:04:05.000Z")
+		oldCheck := time.Now().UTC().Add(-30 * 24 * time.Hour).Format("2006-01-02T15:04:05.000Z")
+		neverCreated := time.Now().UTC().Add(-24 * 24 * time.Hour).Format("2006-01-02T15:04:05.000Z")
+		// The two bumped rows get DISTINCT updated_at values (a hair apart, both
+		// past the pull's watermark): the web's feed orders by updated_at DESC
+		// with no deterministic tiebreak, so an EQUAL stamp would order the two
+		// stage-box cards differently on the two SQLite engines (the first
+		// run's own catch — rowid order is not a contract).
+		bumpedA := time.Now().UTC().Add(3 * time.Second).Format("2006-01-02T15:04:05.000Z")
+		bumpedB := time.Now().UTC().Add(4 * time.Second).Format("2006-01-02T15:04:05.000Z")
+		if _, err := db.Exec(`UPDATE projects SET created_at = ?, last_checked_at = ?, updated_at = ? WHERE id = ?`,
+			oldCreated, oldCheck, bumpedA, idA); err != nil {
+			t.Fatalf("age project A: %v", err)
+		}
+		if _, err := db.Exec(`UPDATE projects SET created_at = ?, last_checked_at = NULL, updated_at = ? WHERE id = ?`,
+			neverCreated, bumpedB, idB); err != nil {
+			t.Fatalf("age project B: %v", err)
+		}
+		db.Close()
+
+		// re-pull the aged rows (the delta serves the bumped updated_at; the
+		// project_checkins whole set rides the page either way), then compare.
+		if _, errs := engine.PullAll(ctx); len(errs) != 0 {
+			t.Fatalf("PullAll after the aging: %v", errs)
+		}
+		stDue, liveDue := m11LiveFragment(t, client, base, "/api/dashboard")
+		stDue2, localDue := m11LocalFragment(t, rt, http.MethodGet, "/api/dashboard")
+		if stDue != stDue2 {
+			t.Errorf("dashboard fragment (check-in due) status: live %d local %d", stDue, stDue2)
+		}
+		m11Dump("dashboard-checkin-due", liveDue, localDue)
+		m11Diff(t, "GET /api/dashboard (check-in due)", liveDue, localDue)
+		for _, want := range []string{
+			`<b class="checkin-count board-count">2</b>`,
+			`aria-label="2 projects to check"`,
+			`class="checkin-item" href="/project.html?id=` + idA,
+			`class="checkin-item" href="/project.html?id=` + idB,
+			`Not checked yet`,
+		} {
+			if !strings.Contains(localDue, want) {
+				t.Errorf("the due popover must carry %q (the count pill, both rows, the NULL policy)", want)
+			}
+		}
+		if pos := strings.Index(localDue, `href="/project.html?id=`+idA); pos >= 0 {
+			if posB := strings.Index(localDue, `href="/project.html?id=`+idB); posB < pos {
+				t.Errorf("the OLDEST check-in must lead the popover list (A opened 30d ago, B created 24d ago)")
+			}
+		}
+
+		// The FA arm (the (5) recipe): the due popover + the parent head in
+		// Persian — the digits, the «بررسی {x}» ago-grammar and «پروژه‌ها و
+		// کارها» all compare byte-exact.
+		if _, err := client.RequestFresh(ctx, http.MethodPatch, "/api/settings", []byte(`{"language_pref":"fa"}`)); err != nil {
+			t.Fatalf("settings patch (fa): %v", err)
+		}
+		if err := engine.RefreshChrome(ctx); err != nil {
+			t.Fatalf("RefreshChrome (fa): %v", err)
+		}
+		stFA, liveFA := m11LiveFragment(t, client, base, "/api/dashboard")
+		stFA2, localFA := m11LocalFragment(t, rt, http.MethodGet, "/api/dashboard")
+		if stFA != stFA2 {
+			t.Errorf("dashboard fragment (check-in due, FA) status: live %d local %d", stFA, stFA2)
+		}
+		m11Dump("dashboard-checkin-due-fa", liveFA, localFA)
+		m11Diff(t, "GET /api/dashboard (check-in due, FA)", liveFA, localFA)
+		if _, err := client.RequestFresh(ctx, http.MethodPatch, "/api/settings", []byte(`{"language_pref":"en"}`)); err != nil {
+			t.Fatalf("settings restore: %v", err)
+		}
+		if err := engine.RefreshChrome(ctx); err != nil {
+			t.Fatalf("RefreshChrome (restore): %v", err)
+		}
+	}
+
 	// (2) the #notebook widget GET (the flagged arm).
 	st3, live2 := m11LiveFragment(t, client, base, "/api/notes?dashboard=1")
 	st4, local2 := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
@@ -359,6 +469,66 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 		}
 		if err := engine.RefreshChrome(ctx); err != nil {
 			t.Fatalf("RefreshChrome (restore): %v", err)
+		}
+	}
+
+	// (6) THE P&T CHECK-IN WRITE PARITY (the D1 round's own write arm): the
+	// POST through the LOCAL router vs the LIVE route — both answer the
+	// server's own JSON shape (the stamps are per-request instants, so the
+	// compare normalizes the VALUE, never the PRESENCE — the §14.2 rule),
+	// and the local side's mirror carries the stamp + the queued op (the
+	// offline write's whole truth). The aged project B (never opened) is the
+	// subject: its check-in moves the NULL to a stamp on BOTH sides.
+	{
+		liveResp, lerr := client.RequestFresh(ctx, http.MethodPost, "/api/projects/"+idB+"/check-in", nil)
+		if lerr != nil || liveResp.Status != http.StatusOK {
+			t.Fatalf("live check-in: %d %v %s", liveResp.Status, lerr, liveResp.Body)
+		}
+		req := httptest.NewRequest(http.MethodPost, "/api/projects/"+idB+"/check-in", nil)
+		rec := httptest.NewRecorder()
+		rt.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("local check-in: %d %s", rec.Code, rec.Body.String())
+		}
+		shape := regexp.MustCompile(`^\{"ok":true,"lastCheckedAt":"20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z"\}$`)
+		if !shape.MatchString(strings.TrimSpace(rec.Body.String())) {
+			t.Errorf("local check-in body: %s (want the server's own JSON shape)", rec.Body.String())
+		}
+		if !shape.MatchString(strings.TrimSpace(string(liveResp.Body))) {
+			t.Errorf("live check-in body: %s (want the same shape)", liveResp.Body)
+		}
+		// the mirror's own truth: the stamp landed + the op queued + updated_at
+		// stayed untouched (the check-in is not a content change).
+		var stamp, updated string
+		if err := mirror.DB().QueryRowContext(ctx,
+			`SELECT last_checked_at, updated_at FROM projects WHERE id = ?`, idB).Scan(&stamp, &updated); err != nil {
+			t.Fatalf("read the stamped row: %v", err)
+		}
+		if stamp == "" {
+			t.Errorf("the local check-in must stamp the mirror's row (updated_at %q)", updated)
+		}
+		var ops int
+		if err := mirror.DB().QueryRowContext(ctx,
+			`SELECT COUNT(*) FROM outbox WHERE entity = 'project.checkin' AND entity_id = ?`, idB).Scan(&ops); err != nil || ops != 1 {
+			t.Errorf("the local check-in must queue exactly one op (got %d err %v)", ops, err)
+		}
+		// the drain ships it to the live server (the route's own 2xx), and the
+		// pull converges the server's re-stamp back through the whole set.
+		if _, derr := engine.Drain(ctx); derr != nil {
+			t.Fatalf("the check-in drain: %v", derr)
+		}
+		if _, errs := engine.PullAll(ctx); len(errs) != 0 {
+			t.Fatalf("the post-drain pull: %v", errs)
+		}
+		var serverStamp string
+		if err := mirror.DB().QueryRowContext(ctx,
+			`SELECT last_checked_at FROM projects WHERE id = ?`, idB).Scan(&serverStamp); err != nil || serverStamp == "" {
+			t.Errorf("the pull must converge the server's stamp (got %q err %v)", serverStamp, err)
+		}
+		var remaining int
+		if err := mirror.DB().QueryRowContext(ctx,
+			`SELECT COUNT(*) FROM outbox WHERE entity = 'project.checkin' AND entity_id = ?`, idB).Scan(&remaining); err != nil || remaining != 0 {
+			t.Errorf("the drained op must be gone (got %d err %v)", remaining, err)
 		}
 	}
 }

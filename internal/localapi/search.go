@@ -79,6 +79,8 @@ type searchProjectWire struct {
 	DeletedAt        *string `json:"deleted_at"`
 	PinnedAt         *string `json:"pinned_at"`
 	CoverShotID      *string `json:"cover_shot_id"`
+	// P&T D1: the 0079 column (the additive key the server's SELECT * serves).
+	LastCheckedAt *string `json:"last_checked_at"`
 }
 
 // searchNoteWire is one notes-group row (NoteHit): the ~12-token snippet
@@ -181,7 +183,8 @@ func (reg *Registry) serveSearch(w http.ResponseWriter, r *http.Request) {
 		rows, qerr := reg.store.DB().QueryContext(ctx,
 			`SELECT p.id, p.user_id, p.title, p.description, p.type, p.status, p.sort_order, p.latest_note,
                                 p.progress_percent, p.archived_state, p.client_name, p.due_date, p.reminders_enabled,
-                                p.folder_id, p.logo_path, p.created_at, p.updated_at, p.deleted_at, p.pinned_at, p.cover_shot_id
+                                p.folder_id, p.logo_path, p.created_at, p.updated_at, p.deleted_at, p.pinned_at, p.cover_shot_id,
+                                p.last_checked_at
                          FROM projects_fts f
                          JOIN projects p ON p.rowid = f.rowid
                          WHERE p.user_id = ? AND p.deleted_at IS NULL
@@ -198,7 +201,7 @@ func (reg *Registry) serveSearch(w http.ResponseWriter, r *http.Request) {
 			if serr := rows.Scan(&p.ID, &p.UserID, &p.Title, &p.Description, &p.Type, &p.Status,
 				&p.SortOrder, &p.LatestNote, &p.ProgressPercent, &p.ArchivedState, &p.ClientName,
 				&p.DueDate, &p.RemindersEnabled, &p.FolderID, &p.LogoPath, &p.CreatedAt,
-				&p.UpdatedAt, &p.DeletedAt, &p.PinnedAt, &p.CoverShotID); serr != nil {
+				&p.UpdatedAt, &p.DeletedAt, &p.PinnedAt, &p.CoverShotID, &p.LastCheckedAt); serr != nil {
 				rows.Close()
 				http.Error(w, "localapi: search projects scan", http.StatusInternalServerError)
 				return

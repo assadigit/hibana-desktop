@@ -3906,3 +3906,88 @@ commit: RECON §79 + the PROGRESS M45 + the spec checklist + the
 NEXT-SESSION-PROMPT + the screenshot-pack.rar filed).
 
 Credentials used, not stored.
+
+## Session M46 — THE CALENDAR SYSTEM ROUND: the ritual + the desktop consumption half + the v0.1.113 release (2026-12-25)
+
+The owner's three calendar-system seeds on the accepted v0.4.1.89 generation
+(the opener «IT looks much better now» closes M45 with no rework seeds), under
+the DT-1 twin law (the record RECON §80; the spec
+docs/specs/calendar-system-m46.md + the audit
+docs/audits/2026-12-25-calendar-system-m46-audit.md):
+
+- **THE RITUAL (02b2e5d)**: the audit with the three measured roots (nav.js's
+  language-derived rail system + the write-isolated switchers + the Settings
+  stub; calendar-page.js's both-modes jalali register; the tree's zero
+  Gregorian sources) + the spec (D-232…D-237), both committed BEFORE the
+  build — the ceremony corrected mid-flight when the first fetch revealed
+  the M45 records tail had LANDED on full-port (f3640b9), killing the
+  session's opening assumption that the M45 debt was still owed.
+- **THE S1 WEB HALF (hibana-source 71fd8a56 = v0.4.1.90)**: J1 the rail
+  switcher + J2 the sync law (ONE state, THREE writers, read-only listeners)
+  + J3 the Gregorian holiday register (the NEW gregorian-holidays.js — the
+  global observances + the six national registers as rules, the Easter math
+  verified against the US Census table + the substitute laws proven in node
+  BEFORE a single page ran; the first draft's Easter-pegged month overflow
+  caught by that very check) + the Settings country row; the full ladder
+  (verify ×2 148/1566 + every gate + the M46 acceptance spec 6/6 ×2 + the
+  impacted families 76 green); released + CI green + the CD green + both
+  workers live on sw hibana-v489.
+- **THE S2 DESKTOP HALF (03c9cbc)**: the atomic re-pin
+  5e288ccf/v0.4.1.89 → 71fd8a56/v0.4.1.90 + **THE ISLAND COUNT 128→129**
+  (the new gregorian-holidays.js — the first move since M42's G03 bridge) +
+  the 137 anchor moves + the DT-1 twins + SYNC_REF + the m25c probe re-arm
+  (the timezone select = the FOURTH label; the spec's own predicted byte,
+  caught RED by the first run, two clean consecutive passes after) + the
+  battery (the difftests ×2 + the browser probes ×2 + race ×2 with the SKIP
+  grep empty — no skip-and-record needed this round).
+- **THE RELEASE v0.1.113-desktop THROUGH THE MERGE LAW (CI run 51636920232
+  attempts 1+2 ALL GREEN at 03c9cbc · the --no-ff merge cecdc6d carrying
+  BOTH versions · the autorelease's bump + the annotated tag · the tag lane
+  · every digest re-checked · /releases/latest · both workers re-probed
+  ×2)** + the records tail (this commit: RECON §80 + the PROGRESS M46 + the
+  spec checklist + the NEXT-SESSION-PROMPT).
+- **THE HONEST RECORD**: the logo live probe answered 401 with the
+  owner-supplied fresh credential (the rotation class's TENTH session) ·
+  the healthcheck ping landed through the check's REAL slug
+  (e24cc4eb80bf95c1ec36ae14; the owner-supplied /hibana slug answers 404) ·
+  the M45 tail's screenshot-pack filing instruction was MISSED at this
+  merge prep — the file rides the NEXT merge's prep (absorb main into
+  full-port + the git mv BEFORE the merge), never a bare main push.
+
+Credentials used, not stored.
+
+---
+
+## P&T D1 — the Projects & Tasks desktop half + the v0.1.114 release (2026-12-25)
+
+The owner-approved implementation pack's twin-law rung, closed in one
+session. The web half was already LIVE (sessions 00–06b + the sync
+contract 69a6fcd0 = v0.4.1.91, schema 79 on both D1s).
+
+THE LADDER: the prep (absorb main into full-port + the M46 tail's
+screenshot-pack filing — docs/assets/2026-12-22-screenshot-pack.rar) →
+THE GO LAYER (3efc9fe: store v16 + the sync contract's applier + the
+fragment twins + the write arm + the whole battery) → THE ATOMIC RE-PIN
+(3ad0beb: 71fd8a56/v0.4.1.90 → 69a6fcd0/v0.4.1.91, 74 anchor literals,
+the count 129 STAYS, the DT-1 twins, the probe family re-armed + the P&T
+arm) → the ladder re-pin (15d60e9: the S14 arm to v16) → the records
+(RECON §81 + the PROGRESS P&T D1 header/row + PARITY's new endpoint row +
+the web repo's IMPLEMENTATION-STATUS §4b) → the release v0.1.114-desktop
+through the merge law.
+
+THE BATTERY (the full evidence trail in hibana-source's
+IMPLEMENTATION-STATUS.md §4b): the FULL differential family green against
+the real localnode at the new pin (the m11 dashboard fragment quiet + DUE
+states EN+FA byte-exact; M6/M7/M14/M16/M22/M22b/M25b/M25c/M26/S15…S25);
+the m11 write-parity arm (the check-in's whole path: shape, stamp, op,
+drain, pull convergence); the m11 browser probe ×2 (59 checks — the P&T
+arm) + the m22b + m25c + s22 probes; go vet linux+windows; go test ./...;
+race ×2 with the SKIP grep empty; the island regen byte-identical +
+--check OK.
+
+THE HONEST RECORDS: the gofmt legacy set 34→32 (two touched files
+formatted); the Windows exe + installer ride the CI tag lane (this Linux
+sandbox cannot launch the app — everything provable was proven through the
+real chain); the owner's on-machine acceptance is the standing next step.
+
+Credentials used, not stored.

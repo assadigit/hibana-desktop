@@ -68,6 +68,9 @@ type clientProjectRow struct {
 	DeletedAt                                    sql.NullString
 	RemindersEnabled                             int64
 	FolderID, LogoPath, PinnedAt, CoverShotID    sql.NullString
+	// P&T D1: the 0079 column (the additive JSON key the server's SELECT *
+	// serves since schema 79).
+	LastCheckedAt sql.NullString
 }
 
 // clientTaskRow is one tasks row (the mirror v9's 8 columns — 0006 + 0007
@@ -112,7 +115,7 @@ func (reg *Registry) clientsRead(ctx context.Context, user string) ([]clientRow,
 		`SELECT id, user_id, title, description, type, status, sort_order, latest_note,
                         progress_percent, archived_state, client_name, due_date,
                         created_at, updated_at, deleted_at, reminders_enabled,
-                        folder_id, logo_path, pinned_at, cover_shot_id
+                        folder_id, logo_path, pinned_at, cover_shot_id, last_checked_at
                  FROM projects
                  WHERE user_id = ? AND deleted_at IS NULL AND type = 'client'
                  ORDER BY due_date, updated_at DESC`, user)
@@ -125,7 +128,7 @@ func (reg *Registry) clientsRead(ctx context.Context, user string) ([]clientRow,
 		if err := rows.Scan(&p.ID, &p.UserID, &p.Title, &p.Description, &p.Type, &p.Status, &p.SortOrder, &p.LatestNote,
 			&p.ProgressPercent, &p.ArchivedState, &p.ClientName, &p.DueDate,
 			&p.CreatedAt, &p.UpdatedAt, &p.DeletedAt, &p.RemindersEnabled,
-			&p.FolderID, &p.LogoPath, &p.PinnedAt, &p.CoverShotID); err != nil {
+			&p.FolderID, &p.LogoPath, &p.PinnedAt, &p.CoverShotID, &p.LastCheckedAt); err != nil {
 			rows.Close()
 			return nil, false
 		}
@@ -313,6 +316,8 @@ func (reg *Registry) serveClientsJSON(w http.ResponseWriter, r *http.Request) {
 		b.WriteString(nullStrJSON(p.PinnedAt))
 		b.WriteString(`,"cover_shot_id":`)
 		b.WriteString(nullStrJSON(p.CoverShotID))
+		b.WriteString(`,"last_checked_at":`)
+		b.WriteString(nullStrJSON(p.LastCheckedAt))
 		b.WriteString(`},"tasks":`)
 		if len(rows[i].tasks) == 0 {
 			b.WriteString(`[]`)

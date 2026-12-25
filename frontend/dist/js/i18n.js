@@ -56,7 +56,7 @@ window.hibanaI18n = (() => {
       // the owner's "everything must be farsi" order). The load is idempotent.
       const inject = (attempt) => {
         const s = document.createElement('script')
-        s.src = '/js/i18n-fa.js?v=119'
+        s.src = '/js/i18n-fa.js?v=121'
         s.onload = () => { dict.fa = window.__hibanaDictFA || {}; resolve() }
         s.onerror = () => {
           if (attempt === 0) { inject(1); return }

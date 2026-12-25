@@ -284,12 +284,14 @@ func (reg *Registry) serveDetailJSON(w http.ResponseWriter, r *http.Request, pro
 	err = db.QueryRowContext(ctx,
 		`SELECT id, user_id, title, description, type, status, sort_order, latest_note,
                         progress_percent, archived_state, client_name, due_date, reminders_enabled,
-                        folder_id, logo_path, created_at, updated_at, deleted_at, pinned_at, cover_shot_id
+                        folder_id, logo_path, created_at, updated_at, deleted_at, pinned_at, cover_shot_id,
+                        last_checked_at
                  FROM projects WHERE id = ? AND user_id = ? AND deleted_at IS NULL`,
 		projectID, user).
 		Scan(&p.ID, &p.UserID, &p.Title, &p.Description, &p.Type, &p.Status, &p.SortOrder, &p.LatestNote,
 			&p.ProgressPercent, &p.ArchivedState, &p.ClientName, &p.DueDate, &p.RemindersEnabled,
-			&p.FolderID, &p.LogoPath, &p.CreatedAt, &p.UpdatedAt, &p.DeletedAt, &p.PinnedAt, &p.CoverShotID)
+			&p.FolderID, &p.LogoPath, &p.CreatedAt, &p.UpdatedAt, &p.DeletedAt, &p.PinnedAt, &p.CoverShotID,
+			&p.LastCheckedAt)
 	if err == sql.ErrNoRows {
 		notFound(w)
 		return
