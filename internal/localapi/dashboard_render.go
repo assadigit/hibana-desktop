@@ -293,8 +293,14 @@ func (reg *Registry) dashTodoSectionHTML(ctx context.Context, d *dashFragData, b
 	return dashTodoSection(byQ, d.todoNames, notes, d.order, lang, bctx.cal, bctx.today, overdue, pinned, int(solvedWeek))
 }
 
-// dashProjectsSectionHTML is the projects section (dashboard.ts:560-620):
-// the stale nudge row + the stage carousel + the unified overview panel.
+// dashProjectsSectionHTML is the projects section (the P&T pack's Sessions
+// 1-4 shape, dashboard.ts:665-710 @ the pin 69a6fcd0): the PARENT Projects &
+// Tasks head above the two stacked sibling panels — the projects panel (the
+// h3 + the check-in control + the stale nudge + the stage carousel with the
+// position indicator) and the Tasks panel (h3 + the responsive 4/2/1 grid of
+// overview cards). The web's html“ tag escapes its interpolations, so the
+// twin esc()s exactly the strings the tag would (the parent head's ampersand
+// renders &amp;; the t() pairs with no specials pass through identity).
 func dashProjectsSectionHTML(d *dashFragData, sig map[string]*dashSignals, lang string, now time.Time) string {
 	// The stale row (S72): the comment rides the template UNCONDITIONALLY
 	// (the TS carries it outside the ${...} conditional); the row itself
@@ -331,11 +337,28 @@ func dashProjectsSectionHTML(d *dashFragData, sig map[string]*dashSignals, lang 
 		boxes += dashStatBox(st, d.byStatus, byStatus, sig, lang, now)
 	}
 
-	// The overview panel's open total (dashboard.ts:622).
+	// The overview panel's open total (dashboard.ts:645).
 	openTotal := d.ov.Idea + d.ov.Planned + d.ov.InProgress + d.ov.Bug
 	openLabel := strings.ReplaceAll(t(lang, "{n} open", "{n} باز"), "{n}", num10(lang, openTotal))
 
+	// The carousel slot: the web's S184 "handles ride the NAV ROW" note and
+	// the P&T Session-2 "position indicator" note (dashboard.ts:611-622) are
+	// // SOURCE comments on the web — never rendered bytes, so the twin keeps
+	// them HERE (this Go comment) and the template stays byte-exact: the stale
+	// row flows straight into the carousel div with only the shared 10-space
+	// indent between them. The .stat-range span ships EMPTY — syncStatCarousel
+	// (the island's app.js) fills it on init + every scroll.
 	return `<section class="dash-projects-section">
+          <!-- P&T pack (Session 1): ONE parent section — Projects & Tasks — with
+               Projects and Tasks as two distinct, vertically stacked subsections
+               (pack 01 §1: separate classification systems, never merged). The
+               parent head rides the section grid above both sibling panels; the
+               panels keep the S183 head-inside-card grammar, their ids/classes and
+               the shared 'ov-tasks' collapse-store id (one store entry still folds
+               this panel + the projects page's own overview). -->
+          <div class="dash-pt-head dash-sec-head">
+            <h2 class="dash-sec-title">` + esc(t(lang, "Projects & Tasks", "پروژه‌ها و کارها")) + `</h2>
+          </div>
           <!-- S183 (depth audit — L2/L3): the section head moves INSIDE its panel card
                (header strip + hairline — the owner's 4-layer model), and the stage-box
                carousel + the stale nudge ride in the SAME panel as the section body —
@@ -344,7 +367,10 @@ func dashProjectsSectionHTML(d *dashFragData, sig map[string]*dashSignals, lang 
                grammar). The overview below becomes its own sibling panel. -->
           <div class="dash-projects-panel card">
           <div class="row spread dash-projects-head dash-sec-head">
-            <h2 class="dash-sec-title">` + t(lang, "Projects", "پروژه‌ها") + `</h2>
+            <span class="row dash-pt-heading">
+              <h3 class="dash-sec-title dash-sub-title">` + t(lang, "Projects", "پروژه‌ها") + `</h3>
+              ` + checkInControlHTML(d.checkin, lang, now) + `
+            </span>
             <a class="dash-sec-link" href="/projects.html">` + t(lang, "Go to projects", "رفتن به بخش پروژه‌ها") + ` ` + iconCls("arrow-right", "icon arrow") + `</a>
           </div>
           <!-- S72: stale-projects nudge ("needs attention"). In-motion projects untouched
@@ -353,14 +379,6 @@ func dashProjectsSectionHTML(d *dashFragData, sig map[string]*dashSignals, lang 
                S183: rides INSIDE the panel, under the head strip (it belongs to the
                Projects surface; the reading order is unchanged). -->
           ` + staleRow + `
-          <!-- S184 (the layout audit, item 5): the handles ride the NAV ROW beside the
-               dots — static siblings BELOW the stage, never an overlay on the columns
-               (the S42 overlay covered the last visible column's rows + badges; the
-               "arrow overlaps the red badge" + "Developing column cut off" reports
-               were that handle). The snap rail (mandatory + start alignment,
-               dashboard.css) already stops every page on column edges; the driver
-               (app.js) + the at-start/at-end step-aside are untouched — it queries
-               the handle buttons wherever they sit inside the carousel root. -->
           <div class="stat-carousel" data-stat-carousel>
             <div class="stat-stage">
               <div class="stat-strip stat-boxes" data-stat-track role="group" aria-label="` + t(lang, "Projects by stage", "پروژه‌ها بر اساس مرحله") + `">
@@ -370,19 +388,15 @@ func dashProjectsSectionHTML(d *dashFragData, sig map[string]*dashSignals, lang 
             <div class="stat-carousel-nav">
               <button type="button" class="stat-arrow" data-stat-prev aria-label="` + t(lang, "Previous stages", "مراحل قبلی") + `">` + icon("chevron-left") + `</button>
               <div class="stat-dots" data-stat-dots aria-hidden="true"></div>
+              <span class="stat-range" data-stat-range></span>
               <button type="button" class="stat-arrow" data-stat-next aria-label="` + t(lang, "Next stages", "مراحل بعدی") + `">` + icon("chevron-right") + `</button>
             </div>
           </div>
           </div>
-          <!-- S179 (advisor blocks 5+12) → S183 (depth audit): the overview is its OWN
-               sibling panel card now (head strip + hairline inside it, the four fixed
-               cards as its body) — same section-card grammar as every other dashboard
-               section. The .dash-ov class + ov-tasks id STAY (the shared collapse store
-               + the Settings hide key off them). -->
           <section class="dash-ov ov" id="ov-tasks" aria-labelledby="ov-tasks-h">
             <div class="dash-ov-panel card">
             <div class="ov-head dash-sec-head">
-              <h2 id="ov-tasks-h" class="dash-sec-title">` + t(lang, "Overall project tasks", "کارهای همهٔ پروژه‌ها") + ` <span class="ov-open-total">` + openLabel + `</span></h2>
+              <h3 id="ov-tasks-h" class="dash-sec-title dash-sub-title">` + t(lang, "Tasks", "کارها") + ` <span class="ov-open-total">` + openLabel + `</span></h3>
               <span class="dash-sec-actions">
                 <!-- S184 (the layout audit, item 4): the card-level link — /tasks.html is
                      the overview's own destination page (S126 built it for exactly this
@@ -393,7 +407,7 @@ func dashProjectsSectionHTML(d *dashFragData, sig map[string]*dashSignals, lang 
                 <button type="button" class="dash-collapse-btn" data-dash-collapse="ov-tasks" aria-label="` + t(lang, "Collapse section", "جمع کردن بخش") + `"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
               </span>
             </div>
-            <div class="dash-proj-lower" role="group" aria-label="` + t(lang, "Overall project tasks", "کارهای همهٔ پروژه‌ها") + `">
+            <div class="dash-proj-lower" role="group" aria-label="` + t(lang, "Tasks across all projects", "کارهای همهٔ پروژه‌ها") + `">
               ` + dashboardOverviewRowHTML(d.ov, d.ovRecent, lang) + `
             </div>
             </div>

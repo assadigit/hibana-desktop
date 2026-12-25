@@ -73,6 +73,9 @@ type dashProjectRow struct {
 	DeletedAt        sql.NullString
 	PinnedAt         sql.NullString
 	CoverShotID      sql.NullString
+	// P&T D1: the 0079 column rides the SELECT * order LAST (the ALTER's own
+	// position — the JSON key order is part of the contract).
+	LastCheckedAt sql.NullString
 }
 
 // dashProjectJSON renders one row exactly as the server's JSON.stringify
@@ -120,6 +123,8 @@ func dashProjectJSON(p *dashProjectRow) string {
 	b.WriteString(nullStrJSON(p.PinnedAt))
 	b.WriteString(`,"cover_shot_id":`)
 	b.WriteString(nullStrJSON(p.CoverShotID))
+	b.WriteString(`,"last_checked_at":`)
+	b.WriteString(nullStrJSON(p.LastCheckedAt))
 	b.WriteString(`}`)
 	return b.String()
 }
@@ -275,7 +280,8 @@ func (reg *Registry) serveDashboardJSON(w http.ResponseWriter, r *http.Request) 
 	// PROJECT_STAGES-capped over-fetch) — the full rows.
 	const projCols = `id, user_id, title, description, type, status, sort_order, latest_note,
                 progress_percent, archived_state, client_name, due_date, reminders_enabled,
-                folder_id, logo_path, created_at, updated_at, deleted_at, pinned_at, cover_shot_id`
+                folder_id, logo_path, created_at, updated_at, deleted_at, pinned_at, cover_shot_id,
+                last_checked_at`
 	scanProject := func(rows *sql.Rows) ([]dashProjectRow, error) {
 		var out []dashProjectRow
 		for rows.Next() {
@@ -283,7 +289,7 @@ func (reg *Registry) serveDashboardJSON(w http.ResponseWriter, r *http.Request) 
 			if err := rows.Scan(&p.ID, &p.UserID, &p.Title, &p.Description, &p.Type, &p.Status,
 				&p.SortOrder, &p.LatestNote, &p.ProgressPercent, &p.ArchivedState, &p.ClientName,
 				&p.DueDate, &p.RemindersEnabled, &p.FolderID, &p.LogoPath, &p.CreatedAt,
-				&p.UpdatedAt, &p.DeletedAt, &p.PinnedAt, &p.CoverShotID); err != nil {
+				&p.UpdatedAt, &p.DeletedAt, &p.PinnedAt, &p.CoverShotID, &p.LastCheckedAt); err != nil {
 				return nil, err
 			}
 			out = append(out, p)

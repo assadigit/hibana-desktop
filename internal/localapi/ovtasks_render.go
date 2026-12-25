@@ -69,7 +69,7 @@ func ovRowHTML(r ovTaskRow, lang string, now time.Time) string {
 	// M43/H05 (D-216, the row-direction law): dir="auto" moves to the ROW — the
 	// title + the project line follow ONE direction, the heading’s own language (the
 	// category chip keeps its own dir="auto" — a self-isolating inline run).
-	return `<li><a class="ov-item ovt-row" dir="auto" href="/project.html?id=` + r.ProjectID + `">
+	return `<li><a class="ov-item ovt-row" dir="auto" href="/project.html?id=` + r.ProjectID + `&task=` + r.ID + `">
           ` + chip + `<span class="ov-item-title ovt-row-title">` + esc(r.Title) + `</span>
           <span class="ov-item-proj"><span class="ov-proj-dot" style="--proj-hue: ` + projectHueVar(r.ProjectID) + `" aria-hidden="true"></span>` + esc(r.ProjectTitle) + `<span class="ovt-when" title="` + t(lang, "Last updated", "آخرین به‌روزرسانی") + `"> · ` + sparkTimeAgoAt(when, now, lang) + `</span></span>
         </a></li>`

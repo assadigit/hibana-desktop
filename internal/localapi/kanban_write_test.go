@@ -58,6 +58,9 @@ func TestWriteLookupOwnership(t *testing.T) {
 		{http.MethodPatch, "/api/tags/g1"},
 		{http.MethodDelete, "/api/tags/g1"},
 		{http.MethodPost, "/api/tags/g1/merge"},
+		// P&T D1: the project page's check-in stamp (index.ts:1047 — the
+		// detail_family note-POST class).
+		{http.MethodPost, "/api/projects/p1/check-in"},
 	}
 	for _, c := range owned {
 		req := httptest.NewRequest(c.method, c.target, nil)

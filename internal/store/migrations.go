@@ -117,6 +117,10 @@ type migration struct {
 //	     seven groups with the web's own search semantics over the
 //	     mirrored rows — the M5/v8 projects_fts recipe, the family's
 //	     completion.
+//	v16 — P&T D1 (the Projects & Tasks pack's desktop half): the projects
+//	     table gains the server's 0079 column, VERBATIM (the check-in
+//	     stamp's local home — schema_v16.go's checkinSchemaV16; additive
+//	     only, one ALTER, a warm v15 mirror upgrades in place).
 var migrations = []migration{
 	{version: 1, sql: mirrorSchemaV1},
 	{version: 2, sql: localSchemaV2},
@@ -133,6 +137,7 @@ var migrations = []migration{
 	{version: 13, sql: mediaQueueSchemaV13},
 	{version: 14, sql: mediaQueueSchemaV14},
 	{version: 15, sql: searchFtsSchemaV15},
+	{version: 16, sql: checkinSchemaV16},
 }
 
 // migrationsTableDDL is the local bookkeeping table (see migrations above).

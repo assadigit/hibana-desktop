@@ -182,6 +182,12 @@ func pathFor(entry *store.OutboxEntry) (string, error) {
 		return "/api/projects/reorder", nil // entity_id = the status group; payload {ids, status}
 	case "project.note":
 		return "/api/projects/" + id + "/note", nil // payload {note}
+	case "project.checkin":
+		// P&T D1: the check-in's own drain (the server's POST /api/projects/:id/check-in
+		// re-stamps with its own now — the payload is empty and the drain is an
+		// idempotent re-stamp; the project_checkins whole set converges the
+		// server's value back into the mirror on the next pull).
+		return "/api/projects/" + id + "/check-in", nil
 
 	// ---- dev tasks ----
 	case "devtask.create":

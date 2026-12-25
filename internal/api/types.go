@@ -42,26 +42,31 @@ type MeUser struct {
 // for mirroring full project rows (the list pull OWNS the projects table;
 // the board payload carries only the 4-field header).
 type ProjectListItem struct {
-	ID               string   `json:"id"`
-	UserID           string   `json:"user_id"`
-	Title            string   `json:"title"`
-	Description      string   `json:"description"`
-	Type             string   `json:"type"`
-	Status           string   `json:"status"`
-	SortOrder        int64    `json:"sort_order"`
-	LatestNote       string   `json:"latest_note"`
-	ProgressPercent  *int64   `json:"progress_percent"`
-	ArchivedState    *string  `json:"archived_state"`
-	ClientName       *string  `json:"client_name"`
-	DueDate          *string  `json:"due_date"`
-	RemindersEnabled int64    `json:"reminders_enabled"`
-	FolderID         *string  `json:"folder_id"`
-	LogoPath         *string  `json:"logo_path"`
-	CreatedAt        string   `json:"created_at"`
-	UpdatedAt        string   `json:"updated_at"`
-	DeletedAt        *string  `json:"deleted_at"`
-	PinnedAt         *string  `json:"pinned_at"`
-	CoverShotID      *string  `json:"cover_shot_id"`
+	ID               string  `json:"id"`
+	UserID           string  `json:"user_id"`
+	Title            string  `json:"title"`
+	Description      string  `json:"description"`
+	Type             string  `json:"type"`
+	Status           string  `json:"status"`
+	SortOrder        int64   `json:"sort_order"`
+	LatestNote       string  `json:"latest_note"`
+	ProgressPercent  *int64  `json:"progress_percent"`
+	ArchivedState    *string `json:"archived_state"`
+	ClientName       *string `json:"client_name"`
+	DueDate          *string `json:"due_date"`
+	RemindersEnabled int64   `json:"reminders_enabled"`
+	FolderID         *string `json:"folder_id"`
+	LogoPath         *string `json:"logo_path"`
+	CreatedAt        string  `json:"created_at"`
+	UpdatedAt        string  `json:"updated_at"`
+	DeletedAt        *string `json:"deleted_at"`
+	PinnedAt         *string `json:"pinned_at"`
+	CoverShotID      *string `json:"cover_shot_id"`
+	// LastCheckedAt is the P&T D1 additive JSON key (the server's 0079
+	// column riding the SELECT * list payload since the web's schema 79;
+	// the M21 additive-class precedent — a pre-D1 desktop simply dropped it,
+	// this twin carries it into the mirror's v16 column).
+	LastCheckedAt *string `json:"last_checked_at"`
 	// Tags is the row's appended label list — FULL TagRow objects (the
 	// route's loadTags map: projects/index.ts:447 `{ ...p, tags: ... }`).
 	// S15: was []string, which failed the whole list decode the moment any

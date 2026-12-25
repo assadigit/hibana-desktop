@@ -16,27 +16,30 @@ package localapi
 // route's appended tags array (loadTags' TagRow list — empty array, never
 // null: `tagsMap.get(p.id) ?? []`).
 type projectWire struct {
-	ID               string    `json:"id"`
-	UserID           string    `json:"user_id"`
-	Title            string    `json:"title"`
-	Description      string    `json:"description"`
-	Type             string    `json:"type"`
-	Status           string    `json:"status"`
-	SortOrder        int64     `json:"sort_order"`
-	LatestNote       string    `json:"latest_note"`
-	ProgressPercent  *int64    `json:"progress_percent"`
-	ArchivedState    *string   `json:"archived_state"`
-	ClientName       *string   `json:"client_name"`
-	DueDate          *string   `json:"due_date"`
-	RemindersEnabled int64     `json:"reminders_enabled"`
-	FolderID         *string   `json:"folder_id"`
-	LogoPath         *string   `json:"logo_path"`
-	CreatedAt        string    `json:"created_at"`
-	UpdatedAt        string    `json:"updated_at"`
-	DeletedAt        *string   `json:"deleted_at"`
-	PinnedAt         *string   `json:"pinned_at"`
-	CoverShotID      *string   `json:"cover_shot_id"`
-	Tags             []tagWire `json:"tags"`
+	ID               string  `json:"id"`
+	UserID           string  `json:"user_id"`
+	Title            string  `json:"title"`
+	Description      string  `json:"description"`
+	Type             string  `json:"type"`
+	Status           string  `json:"status"`
+	SortOrder        int64   `json:"sort_order"`
+	LatestNote       string  `json:"latest_note"`
+	ProgressPercent  *int64  `json:"progress_percent"`
+	ArchivedState    *string `json:"archived_state"`
+	ClientName       *string `json:"client_name"`
+	DueDate          *string `json:"due_date"`
+	RemindersEnabled int64   `json:"reminders_enabled"`
+	FolderID         *string `json:"folder_id"`
+	LogoPath         *string `json:"logo_path"`
+	CreatedAt        string  `json:"created_at"`
+	UpdatedAt        string  `json:"updated_at"`
+	DeletedAt        *string `json:"deleted_at"`
+	PinnedAt         *string `json:"pinned_at"`
+	CoverShotID      *string `json:"cover_shot_id"`
+	// P&T D1: the 0079 column rides the SELECT * order LAST, before the
+	// route's appended tags array (the spread `...p` emits it exactly there).
+	LastCheckedAt *string   `json:"last_checked_at"`
+	Tags          []tagWire `json:"tags"`
 }
 
 // tagWire is one tags row (the user's label library).
