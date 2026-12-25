@@ -1192,6 +1192,37 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
     if (e.key === 'Escape') setFabOpen(false)
   })
 
+  // ---- P&T pack (Session 3): the project check-in popover --------------------------------
+  // The FAB-menu recipe applied to the dashboard's check-in control: toggle +
+  // hidden panel + aria-expanded + Escape (focus returns to the toggle) + outside
+  // click. Delegated on document so it survives every htmx re-render of the
+  // dashboard main. The due list itself is server-rendered inside the popover (no
+  // fetch); opening a project row is plain navigation — the project page's own
+  // entry load performs the timestamp reset.
+  const setCheckInOpen = (toggle, open) => {
+    const pop = toggle.parentElement && toggle.parentElement.querySelector('[data-checkin-pop]')
+    if (pop) pop.hidden = !open
+    toggle.setAttribute('aria-expanded', String(open))
+  }
+  document.addEventListener('click', (e) => {
+    const toggle = e.target.closest('[data-checkin-toggle]')
+    if (toggle) {
+      e.stopPropagation()
+      setCheckInOpen(toggle, toggle.getAttribute('aria-expanded') !== 'true')
+      return
+    }
+    if (!e.target.closest('.checkin-wrap')) {
+      document.querySelectorAll('[data-checkin-toggle][aria-expanded="true"]').forEach((t) => setCheckInOpen(t, false))
+    }
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return
+    const open = document.querySelector('[data-checkin-toggle][aria-expanded="true"]')
+    if (!open) return
+    setCheckInOpen(open, false)
+    open.focus() // pack §4.3: the overlay closes and restores focus correctly
+  })
+
   // Quick-capture shortcut (audit 18/19): Ctrl/Cmd+N opens the New Task dialog (the FAB's
   // primary action, 2026-08-30) from any page. Skipped while typing (inputs,
   // contenteditable) and when a dialog is already open.
@@ -2276,6 +2307,24 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
       }
       ;[...dots.children].forEach((d, i) => d.classList.toggle('is-active', i === active))
     }
+    // P&T pack (Session 2): the position indicator — "1–3 of 5", the visible stage
+    // range of the total five. The per-page count derives from the REAL stride
+    // geometry (box offsets, not the CSS breakpoints — the track owns the truth),
+    // so the indicator stays honest at every width; display:none boxes (the phone's
+    // hidden empty slides) contribute no stride, while the total still counts all
+    // five stages (the pack: all five states remain reachable).
+    const range = root.querySelector('[data-stat-range]')
+    if (range) {
+      const boxes = [...track.children]
+      const vis = boxes.filter((b) => b.offsetWidth > 0)
+      const stride = vis.length > 1 ? Math.abs(vis[1].offsetLeft - vis[0].offsetLeft) : 0
+      const per = Math.max(1, Math.round(track.clientWidth / Math.max(1, stride || track.clientWidth)))
+      const first = Math.min(boxes.length, active * per + 1)
+      const last = Math.min(boxes.length, first + per - 1)
+      const dig = (s) => (window.hibanaI18n?.lang() === 'fa' ? String(s).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d]) : String(s))
+      range.textContent = _t('dashboard.stageRange', '{a}–{b} of {n}')
+        .replace('{a}', dig(first)).replace('{b}', dig(last)).replace('{n}', dig(boxes.length))
+    }
     // At the ends the arrows dim out (native touch/wheel scroll still works everywhere).
     prev.disabled = pos <= 1
     next.disabled = pos >= track.scrollWidth - track.clientWidth - 1
@@ -2307,6 +2356,12 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
     document.addEventListener(name, initStatCarousel)
   }
   if (document.readyState !== 'loading') initStatCarousel()
+  // P&T pack (Session 2): the range indicator + dots re-localize when the FA
+  // dictionary lands — the lazy dict load resolves AFTER the first paint, so the
+  // first computation speaks the EN fallback ("1–3 of 5" instead of "۱–۳ از ۵").
+  // i18n.js dispatches hibana:i18n on every apply; one re-run repaints the
+  // indicator in the resolved language (idempotent for EN).
+  document.addEventListener('hibana:i18n', initStatCarousel)
 
   // ---- Collapsible dashboard sections (Phase 3) ----
   // Each section header has a [data-dash-collapse] button. Clicking toggles

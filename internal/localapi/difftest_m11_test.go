@@ -35,6 +35,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -308,6 +309,7 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 	// stamps either way). The count pill ("2 projects to check"), the
 	// oldest-first order and every popover row then compare byte-exact,
 	// EN + FA.
+	idA, idB := "", ""
 	{
 		seedID := func(title string) string {
 			resp, err := client.RequestFresh(ctx, http.MethodPost, "/api/projects", []byte(`{"title":"`+title+`","status":"planning"}`))
@@ -322,8 +324,8 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 			}
 			return row.ID
 		}
-		idA := seedID("M11 Diff Checkin Opened")
-		idB := seedID("M11 Diff Checkin Never")
+		idA = seedID("M11 Diff Checkin Opened")
+		idB = seedID("M11 Diff Checkin Never")
 		db, dberr := sql.Open("sqlite", filepath.Join(up.dir, "hibana.db"))
 		if dberr != nil {
 			t.Fatalf("open the localnode DB: %v", dberr)
@@ -467,6 +469,66 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 		}
 		if err := engine.RefreshChrome(ctx); err != nil {
 			t.Fatalf("RefreshChrome (restore): %v", err)
+		}
+	}
+
+	// (6) THE P&T CHECK-IN WRITE PARITY (the D1 round's own write arm): the
+	// POST through the LOCAL router vs the LIVE route — both answer the
+	// server's own JSON shape (the stamps are per-request instants, so the
+	// compare normalizes the VALUE, never the PRESENCE — the §14.2 rule),
+	// and the local side's mirror carries the stamp + the queued op (the
+	// offline write's whole truth). The aged project B (never opened) is the
+	// subject: its check-in moves the NULL to a stamp on BOTH sides.
+	{
+		liveResp, lerr := client.RequestFresh(ctx, http.MethodPost, "/api/projects/"+idB+"/check-in", nil)
+		if lerr != nil || liveResp.Status != http.StatusOK {
+			t.Fatalf("live check-in: %d %v %s", liveResp.Status, lerr, liveResp.Body)
+		}
+		req := httptest.NewRequest(http.MethodPost, "/api/projects/"+idB+"/check-in", nil)
+		rec := httptest.NewRecorder()
+		rt.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("local check-in: %d %s", rec.Code, rec.Body.String())
+		}
+		shape := regexp.MustCompile(`^\{"ok":true,"lastCheckedAt":"20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z"\}$`)
+		if !shape.MatchString(strings.TrimSpace(rec.Body.String())) {
+			t.Errorf("local check-in body: %s (want the server's own JSON shape)", rec.Body.String())
+		}
+		if !shape.MatchString(strings.TrimSpace(string(liveResp.Body))) {
+			t.Errorf("live check-in body: %s (want the same shape)", liveResp.Body)
+		}
+		// the mirror's own truth: the stamp landed + the op queued + updated_at
+		// stayed untouched (the check-in is not a content change).
+		var stamp, updated string
+		if err := mirror.DB().QueryRowContext(ctx,
+			`SELECT last_checked_at, updated_at FROM projects WHERE id = ?`, idB).Scan(&stamp, &updated); err != nil {
+			t.Fatalf("read the stamped row: %v", err)
+		}
+		if stamp == "" {
+			t.Errorf("the local check-in must stamp the mirror's row (updated_at %q)", updated)
+		}
+		var ops int
+		if err := mirror.DB().QueryRowContext(ctx,
+			`SELECT COUNT(*) FROM outbox WHERE entity = 'project.checkin' AND entity_id = ?`, idB).Scan(&ops); err != nil || ops != 1 {
+			t.Errorf("the local check-in must queue exactly one op (got %d err %v)", ops, err)
+		}
+		// the drain ships it to the live server (the route's own 2xx), and the
+		// pull converges the server's re-stamp back through the whole set.
+		if _, derr := engine.Drain(ctx); derr != nil {
+			t.Fatalf("the check-in drain: %v", derr)
+		}
+		if _, errs := engine.PullAll(ctx); len(errs) != 0 {
+			t.Fatalf("the post-drain pull: %v", errs)
+		}
+		var serverStamp string
+		if err := mirror.DB().QueryRowContext(ctx,
+			`SELECT last_checked_at FROM projects WHERE id = ?`, idB).Scan(&serverStamp); err != nil || serverStamp == "" {
+			t.Errorf("the pull must converge the server's stamp (got %q err %v)", serverStamp, err)
+		}
+		var remaining int
+		if err := mirror.DB().QueryRowContext(ctx,
+			`SELECT COUNT(*) FROM outbox WHERE entity = 'project.checkin' AND entity_id = ?`, idB).Scan(&remaining); err != nil || remaining != 0 {
+			t.Errorf("the drained op must be gone (got %d err %v)", remaining, err)
 		}
 	}
 }

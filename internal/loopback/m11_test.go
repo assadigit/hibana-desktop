@@ -152,18 +152,29 @@ func TestM11EmbedsProbe(t *testing.T) {
 		t.Fatalf("seed login: %v", err)
 	}
 	{
-		seed := func(path, body string, want int, what string) {
+		seed := func(path, body string, want int, what string) *api.Response {
 			resp, serr := client.RequestFresh(ctx0, http.MethodPost, path, []byte(body))
 			if serr != nil || resp.Status != want {
 				t.Fatalf("%s: %d %v %s", what, resp.Status, serr, resp.Body)
 			}
+			return resp
 		}
-		seed("/api/projects", `{"title":"LN M11 probe alpha","description":"the dashboard + the projects page's seeded alpha","status":"developing"}`, 201, "alpha create")
+		alpha := seed("/api/projects", `{"title":"LN M11 probe alpha","description":"the dashboard + the projects page's seeded alpha","status":"developing"}`, 201, "alpha create")
+		var alphaRow struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal(alpha.Body, &alphaRow); err != nil || alphaRow.ID == "" {
+			t.Fatalf("alpha id decode: %v (%s)", err, alpha.Body)
+		}
 		seed("/api/projects", `{"title":"LN M11 probe beta","description":"the projects page's seeded beta","status":"planning"}`, 201, "beta create")
 		seed("/api/projects", `{"title":"LN M11 probe gamma","description":"the projects page's seeded gamma (the offline soft-delete's subject)","status":"operational"}`, 201, "gamma create")
 		seed("/api/sadhana/tasks", `{"quadrant":2,"title":"LN M11 probe todo"}`, 201, "todo create")
 		seed("/api/notes", `{"kind":"note","content":"LN M11 probe note","color":"pink"}`, 201, "quick note create")
 		seed("/api/tags", `{"name":"m11probe","color":"#7aa2c9"}`, 201, "tag create")
+		// P&T D1: one dev task on the alpha board — the Tasks grid's preview
+		// row (the pack's deep-link arm reads its ?task= href back through
+		// the fragment; the category = Ideas).
+		seed("/api/projects/"+alphaRow.ID+"/devtasks", `{"title":"LN M11 probe task","status":"idea","priority":"medium"}`, 201, "devtask create")
 	}
 	// The mirror, populated the production way (the pull + the chrome capture
 	// land the warm gate + the me cache the Lane B ownership reads).

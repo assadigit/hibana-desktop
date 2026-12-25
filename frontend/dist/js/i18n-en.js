@@ -408,6 +408,10 @@ window.__hibanaDictEN = {
          while still reading honestly on the default board. */
       'dashboard.quadrantEmptyQ1': 'Nothing waiting here.', 'dashboard.quadrantEmptyQ3': 'Nothing scheduled ahead.', 'dashboard.quadrantEmptyQ2': 'Nothing pressing right now.', 'dashboard.quadrantEmptyQ4': 'Nothing urgent right now.',
       'dashboard.moveFailed': "Couldn't move it — try again",
+      /* P&T pack (Session 2): the projects carousel's position indicator — the
+         visible stage range of the total five ("1–3 of 5"). app.js fills it from
+         the track's real stride geometry. */
+      'dashboard.stageRange': '{a}–{b} of {n}',
       /* S182: the S106 see-more keys (seeMore/seeLess/moreCount) RETIRED with the
          frost pill — the fixed 3-row window + the list's own scroll own the reveal. */
       'dashboard.taskUpdateFailed': "Couldn't update the task",
@@ -629,6 +633,9 @@ window.__hibanaDictEN = {
       'project.shotPinNone': 'No tasks yet — add tasks in the progress boxes first.',
       'project.shotPinSearch': 'Search tasks…',
       'project.shotUnpin': 'Unpin — keep the picture, just detach it',
+      /* P&T pack (Session 5): the missing-task toast (the board opened; the task is
+         done/archived/deleted — never a blocking error). */
+      'project.taskGone': "That task is no longer on this board — it may have been done, archived or deleted.",
       'project.shotPinned': 'Pinned', 'project.shotUnpinned': 'Unpinned',
       'project.taskShotsTitle': 'Pinned pictures', 'project.shotsNone': 'No pictures pinned to this item yet.',
       'project.shotFixedLabel': 'fixed', 'project.shotOpenLabel': 'open problem',

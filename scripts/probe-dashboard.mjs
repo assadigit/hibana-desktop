@@ -251,6 +251,69 @@ const main = async () => {
     !!frag, frag ? JSON.stringify({ h1: frag.h1, stats: frag.stats }) : 'never settled')
   await page.screenshot({ path: path.join(OUT, '01-dashboard-online-en.png') })
 
+  // ---------------------------------------------- 2b. P&T D1: the Projects & Tasks section's own markers
+  // The pack's Sessions 1-5 shape, asserted on the LIVE rendered fragment:
+  // the ONE parent head above the two stacked sibling panels, the two
+  // subsection titles one ladder rung down, the check-in control beside the
+  // Projects heading (the fresh fixture's projects are all newly created →
+  // the QUIET register: no count pill, the honest empty popover), the
+  // position indicator the island's app.js fills client-side, and the
+  // Tasks grid's four boxes (the 4/2/1 responsive family — the geometry
+  // itself is the web's own CSS, pinned by the web round's e2e).
+  const pt = await evalRetry(() => page.evaluate(() => {
+    const parent = document.querySelector('.dash-pt-head .dash-sec-title')
+    const subs = Array.from(document.querySelectorAll('.dash-sub-title'))
+    const toggle = document.querySelector('[data-checkin-toggle]')
+    const label = toggle ? toggle.querySelector('.checkin-label') : null
+    const count = toggle ? toggle.querySelector('.checkin-count') : null
+    const range = document.querySelector('[data-stat-range]')
+    const grid = document.querySelector('.dash-proj-lower')
+    const boxes = grid ? Array.from(grid.querySelectorAll('.ov-box')) : []
+    const viewalls = grid ? grid.querySelectorAll('.ov-viewall') : []
+    return {
+      parent: parent ? parent.textContent.trim() : null,
+      subTitles: subs.map((s) => s.textContent.trim().replace(/\s+/g, ' ').slice(0, 32)),
+      toggleQuiet: toggle ? toggle.classList.contains('is-quiet') : null,
+      toggleLabel: label ? label.textContent.trim() : null,
+      countPill: count ? count.textContent.trim() : null,
+      ariaDue: toggle ? toggle.getAttribute('aria-label') : null,
+      range: range ? range.textContent.trim() : null,
+      boxes: boxes.map((b) => b.getAttribute('data-ov-box')),
+      viewall: viewalls.length,
+      deepLinks: grid ? Array.from(grid.querySelectorAll('a.ov-item')).filter((a) => /[?&]task=/.test(a.getAttribute('href') || '')).length : 0,
+    }
+  }))
+  check('P&T S1 — THE PARENT HEAD + THE TWO SUBSECTIONS (one h2 above the stacked panels; the Projects + Tasks h3s one ladder rung down)',
+    !!pt && pt.parent === 'Projects & Tasks' && pt.subTitles.length >= 2 && pt.subTitles[0] === 'Projects' && pt.subTitles[1].startsWith('Tasks'),
+    JSON.stringify(pt || {}))
+  check('P&T S3 — THE CHECK-IN CONTROL beside the Projects heading (the QUIET register on a fresh fixture: no count pill, the honest "Project check-in" aria)',
+    !!pt && pt.toggleQuiet === true && pt.toggleLabel === 'Project check-in' && pt.countPill === null && pt.ariaDue === 'Project check-in',
+    JSON.stringify(pt || {}))
+  check('P&T S3b — THE POPOVER OPENS + the quiet empty line ("All caught up" — zero due, never a warning; the pack\'s zero-state law)',
+    await (async () => {
+      const r = await page.evaluate(() => {
+        const t = document.querySelector('[data-checkin-toggle]')
+        const pop = document.querySelector('[data-checkin-pop]')
+        if (!t || !pop) return null
+        t.click()
+        const expanded = t.getAttribute('aria-expanded') === 'true' && !pop.hidden
+        const empty = pop.querySelector('.checkin-empty')
+        const title = pop.querySelector('.checkin-pop-title')
+        return { expanded, empty: empty ? empty.textContent.trim() : null, title: title ? title.textContent.trim() : null }
+      })
+      return !!r && r.expanded && !!r.empty && r.empty.includes('All caught up') && !!r.title && r.title.includes("haven't checked")
+    })(),
+    'the toggle click opens the due popover with the quiet zero state')
+  check('P&T S2 — THE POSITION INDICATOR fills client-side ("1–3 of 5" — the visible stage range; syncStatCarousel on init)',
+    !!pt && /^1[–-]3 of 5$/.test((pt.range || '').trim()) || !!pt && pt.range === '۱–۳ از ۵',
+    JSON.stringify({ range: pt && pt.range }))
+  check('P&T S4 — THE TASKS GRID renders the four category boxes in the fixed order (Ideas → Problems → Plans → In Progress) + the View-all links',
+    !!pt && pt.boxes.length === 4 && pt.boxes[0] === 'idea' && pt.boxes[1] === 'bug' && pt.boxes[2] === 'planned' && pt.boxes[3] === 'in_progress' && pt.viewall === 4,
+    JSON.stringify(pt || {}))
+  check('P&T S5 — THE TASK DEEP-LINKS ride the preview rows (every seeded row carries ?task= — the stable id, never the title as a key)',
+    !!pt && pt.deepLinks > 0, JSON.stringify(pt || {}))
+  await page.screenshot({ path: path.join(OUT, '01b-dashboard-pt-en.png') })
+
   // ---------------------------------------------- 3b. M35: the quick-notes' affordances (the M34 round CONSUMED)
   // The M28 item-9 friction's THIRD surface — the dashboard quick-notes — now
   // carrying the round's EDIT + RECOLOR affordances through the re-pin (the
