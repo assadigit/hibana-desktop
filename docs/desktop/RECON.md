@@ -8224,3 +8224,67 @@ full-port + the git mv BEFORE the merge), never a bare main push (every
 main push ships a release; a file move never burns a number).
 
 credentials used, not stored
+
+## §81. The P&T D1 round facts (THE PROJECTS & TASKS DASHBOARD REDESIGN — the owner-approved implementation pack's desktop half; the round's own spec = the pack + hibana-source's IMPLEMENTATION-STATUS.md §4/§4b)
+
+THE CONTEXT: the pack (Hibana-Projects-and-Tasks-Implementation-Pack.zip at
+the web repo's root) prescribes one shared dashboard redesign across both
+apps; the web half landed across sessions 00–06b (hibana-source
+62cb7b54..51ebb5de, LIVE at schema 79 on hibana.ir); D1 is the twin-law rung
+— the desktop half in the SAME feature round.
+
+THE SYNC CONTRACT (the round's own wire change — web 69a6fcd0 = v0.4.1.91):
+last_checked_at joins the projects DELTA field list (the additive JSON-key
+class — a pre-D1 desktop's pinned cols simply ignore it) + the NEW
+`project_checkins` WHOLE SET (projects scope, one two-key row per live
+project riding every pull's first page). The design's own reason: a
+check-in deliberately never touches updated_at (a check-in is not a content
+change — it must not reorder activity or ride the content delta), so the
+strict `updated_at > since` walk would NEVER carry a check-in-only move,
+and a desktop that checked in on the web would keep showing the project as
+due forever. The quadrant-marker precedent's answer, scaled to a set —
+correctness over cleverness, tens of rows per user, idempotent to re-apply.
+
+THE APPLIER'S LAW (dao_delta.go's applyProjectCheckinsTx): the NEWEST stamp
+wins, monotonically — a staler served row never resets the reminder, a
+served NULL never clears a local truth (the server never un-checks a
+project), and the guard IS the §8.4 preserve for a queued local check-in
+(a locally stamped row is newer than any not-yet-drained server truth; once
+the op drains, the server's re-stamp is the newest value and lands). The
+v1 list path keeps its own guarded statement
+(sqlStampProjectCheckin) — deliberately SEPARATE from sqlUpsertProject's
+historical-shape INSERT so the v4/v5 snapshot batteries (which drive
+today's write paths against REAL historical schema files) never see a
+column their era's DDL never had; a nil stamp never writes at all.
+
+THE FRAGMENT TWINS' OWN FINDS (the byte-parity battery's own catches):
+(1) the web's html`` tag ESCAPES its interpolations — "Projects & Tasks"
+renders `&amp;` and "You haven't…" renders `&#39;` — the twins esc()
+exactly the strings the tag would (first-diff caught by the due-state arm);
+(2) the S184 "handles" + P&T Session-2 comments are // SOURCE comments in
+the new web template (never rendered bytes) — the twin dropped them from
+the template and keeps them as Go comments (the first draft rendered them:
+a byte-length mismatch the m11 compare caught);
+(3) the m11 due-state arm's equal-updated_at tie — rowid order is not a
+contract (node:sqlite and modernc ordered the two seeded cards
+differently); the two aged rows now carry DISTINCT bumped stamps;
+(4) the additive last_checked_at JSON key reached FIVE surfaces (the list
+wire, the detail payload, the clients' project embed, the search group, the
+dashboard JSON's recent/recents) — each caught by its own differential
+family, one by one.
+
+THE HONEST RECORDS: the gofmt legacy set moves 34→32 (api/types.go +
+store/dao_delta.go were touched and gofmt'd — an improvement, recorded);
+the Windows exe + installer ride the CI tag lane (this Linux sandbox
+proved the byte-parity, the browser chain through the real localnode +
+the real island, and the sync drain/pull convergence end to end, but
+cannot launch the Windows app); the owner's on-machine acceptance is the
+standing next step (the auto-updater delivers the release ~2h after the
+merge).
+
+THE RELEASE: v0.1.114-desktop rides the merge law — CI ×2 at the pushed
+full-port head 15d60e9 → the --no-ff merge carrying BOTH versions (desktop
+0.1.114 + island @ 69a6fcd0 / web v0.4.1.91) → the autorelease's lockstep
+bump + the annotated tag → the tag lane's digests.
+
+credentials used, not stored

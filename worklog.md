@@ -3955,3 +3955,39 @@ docs/audits/2026-12-25-calendar-system-m46-audit.md):
   full-port + the git mv BEFORE the merge), never a bare main push.
 
 Credentials used, not stored.
+
+---
+
+## P&T D1 — the Projects & Tasks desktop half + the v0.1.114 release (2026-12-25)
+
+The owner-approved implementation pack's twin-law rung, closed in one
+session. The web half was already LIVE (sessions 00–06b + the sync
+contract 69a6fcd0 = v0.4.1.91, schema 79 on both D1s).
+
+THE LADDER: the prep (absorb main into full-port + the M46 tail's
+screenshot-pack filing — docs/assets/2026-12-22-screenshot-pack.rar) →
+THE GO LAYER (3efc9fe: store v16 + the sync contract's applier + the
+fragment twins + the write arm + the whole battery) → THE ATOMIC RE-PIN
+(3ad0beb: 71fd8a56/v0.4.1.90 → 69a6fcd0/v0.4.1.91, 74 anchor literals,
+the count 129 STAYS, the DT-1 twins, the probe family re-armed + the P&T
+arm) → the ladder re-pin (15d60e9: the S14 arm to v16) → the records
+(RECON §81 + the PROGRESS P&T D1 header/row + PARITY's new endpoint row +
+the web repo's IMPLEMENTATION-STATUS §4b) → the release v0.1.114-desktop
+through the merge law.
+
+THE BATTERY (the full evidence trail in hibana-source's
+IMPLEMENTATION-STATUS.md §4b): the FULL differential family green against
+the real localnode at the new pin (the m11 dashboard fragment quiet + DUE
+states EN+FA byte-exact; M6/M7/M14/M16/M22/M22b/M25b/M25c/M26/S15…S25);
+the m11 write-parity arm (the check-in's whole path: shape, stamp, op,
+drain, pull convergence); the m11 browser probe ×2 (59 checks — the P&T
+arm) + the m22b + m25c + s22 probes; go vet linux+windows; go test ./...;
+race ×2 with the SKIP grep empty; the island regen byte-identical +
+--check OK.
+
+THE HONEST RECORDS: the gofmt legacy set 34→32 (two touched files
+formatted); the Windows exe + installer ride the CI tag lane (this Linux
+sandbox cannot launch the app — everything provable was proven through the
+real chain); the owner's on-machine acceptance is the standing next step.
+
+Credentials used, not stored.
