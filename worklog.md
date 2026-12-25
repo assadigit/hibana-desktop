@@ -4050,3 +4050,20 @@ closed — rotate the chat-pasted GitHub + Cloudflare tokens; the
 classic ghp_ answered 401 at this session's open).
 
 Credentials used, not stored.
+## P&T corrective round — AUDIT session (2026-12-25, zero product bytes)
+
+- The owner ordered the corrective UI/UX round for the Projects & Tasks
+  dashboard; the spec + the pre-implementation audit are filed in BOTH repos
+  (docs/PnT-CORRECTIVE-SPEC.md + docs/PnT-CORRECTIVE-AUDIT.md — web head
+  09d21647 (the corrected environment facts: the desktop past the v0.1.114 release;
+  the classic ghp_ revoked — the fine-grained PAT pushes)).
+- Desktop impact mapped by the audit: the Go twins (dashboard_fragment.go,
+  checkin_render.go, dashboard_render.go) follow the web builders byte-exact;
+  the island re-pin (D-170 atomic), the m11 P&T probe arm, the due-state arm,
+  and the m22b probe all re-run in the corrective round; store v16 + sync
+  contract UNCHANGED unless the due-scope filter lands (a query change, not a
+  schema change).
+- The implementing session's initiation prompt rides the audit (web repo
+  docs/ + the chat).
+
+credentials used, not stored
