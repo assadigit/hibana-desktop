@@ -24,7 +24,7 @@
   <!-- Phase 6 item 2: full emoji library + shared picker (quadrant symbol) -->
   <!-- M7: emoji-data.js lazy-loaded by emoji-picker.js on first open (saves 49KB on every page load) -->
   <script src="/js/emoji-picker.js?v=4" defer></script>
-  <script src="/js/app.js?v=232" defer></script>
+  <script src="/js/app.js?v=233" defer></script>
   <script src="/js/touch-drag.js?v=2" defer></script>
   <script src="/js/i18n-en.js?v=127" defer></script>
   <script src="/js/i18n.js?v=181" defer></script>
@@ -235,18 +235,25 @@
         </div>
       </section>
       <section class="dash-projects-section">
-        <!-- S183 (depth audit): the skeleton mirrors the head-inside-panel grammar for
-             the projects + overview panels (the pre-S179 unified container leaves).
-             P&T pack (Session 1): the parent Projects & Tasks head strip rides the
-             section grid ABOVE the two sibling panels — the skeleton mirrors it so
-             the pre-swap shape matches the SSR (zero jump on swap). -->
+        <!-- P&T corrective round (spec §2): the skeleton mirrors the MERGED parent
+             panel — one card: the parent head strip (h2 + subtext, hairline under),
+             the Projects body (head row + the check-in panel + the stage carousel),
+             the hairline divider, then the Tasks subsection (head row + the 4/2/1
+             grid). The pre-swap shape matches the SSR (zero jump on swap). -->
+        <div class="dash-pt-panel card">
         <div class="dash-pt-head dash-sec-head">
-          <span class="sk sk-heading"></span>
+          <span class="dash-pt-head-txt">
+            <span class="sk sk-heading"></span>
+            <span class="sk sk-proj" style="max-inline-size: 18rem;"></span>
+          </span>
         </div>
-        <div class="dash-projects-panel card">
-        <div class="row spread dash-projects-head dash-sec-head">
-          <span class="sk sk-heading"></span>
-        </div>
+        <div class="dash-pt-projects">
+          <div class="row spread dash-projects-head dash-sec-head">
+            <span class="sk sk-heading"></span>
+          </div>
+          <div class="checkin-wrap">
+            <div class="sk sk-proj" style="max-inline-size: 26rem; min-block-size: 2.5rem;"></div>
+          </div>
           <div class="stat-carousel">
             <div class="stat-strip stat-boxes">
               <div class="stat stat-box sk-stat" aria-hidden="true">
@@ -254,8 +261,8 @@
                   <span class="row"><span class="sk sk-stat-ico"></span><span class="sk sk-stat-count"></span><span class="sk sk-stat-label"></span></span>
                 </div>
                 <div class="stat-kanban">
-                  <div class="card kanban-card stat-kanban-card"><span class="sk sk-proj"></span></div>
-                  <div class="card kanban-card stat-kanban-card"><span class="sk sk-proj"></span></div>
+                  <div class="stat-proj-row sk-stat"><span class="sk sk-proj"></span></div>
+                  <div class="stat-proj-row sk-stat"><span class="sk sk-proj"></span></div>
                 </div>
               </div>
               <div class="stat stat-box sk-stat" aria-hidden="true">
@@ -263,8 +270,8 @@
                   <span class="row"><span class="sk sk-stat-ico"></span><span class="sk sk-stat-count"></span><span class="sk sk-stat-label"></span></span>
                 </div>
                 <div class="stat-kanban">
-                  <div class="card kanban-card stat-kanban-card"><span class="sk sk-proj"></span></div>
-                  <div class="card kanban-card stat-kanban-card"><span class="sk sk-proj"></span></div>
+                  <div class="stat-proj-row sk-stat"><span class="sk sk-proj"></span></div>
+                  <div class="stat-proj-row sk-stat"><span class="sk sk-proj"></span></div>
                 </div>
               </div>
               <div class="stat stat-box sk-stat" aria-hidden="true">
@@ -272,26 +279,26 @@
                   <span class="row"><span class="sk sk-stat-ico"></span><span class="sk sk-stat-count"></span><span class="sk sk-stat-label"></span></span>
                 </div>
                 <div class="stat-kanban">
-                  <div class="card kanban-card stat-kanban-card"><span class="sk sk-proj"></span></div>
-                  <div class="card kanban-card stat-kanban-card"><span class="sk sk-proj"></span></div>
+                  <div class="stat-proj-row sk-stat"><span class="sk sk-proj"></span></div>
+                  <div class="stat-proj-row sk-stat"><span class="sk sk-proj"></span></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+        <div class="dash-pt-divider" aria-hidden="true"></div>
         <section class="dash-ov ov">
-          <div class="dash-ov-panel card">
-            <div class="ov-head dash-sec-head">
+            <div class="row spread dash-projects-head dash-sec-head">
               <span class="sk sk-heading"></span>
             </div>
             <div class="dash-proj-lower" aria-hidden="true">
-              <div class="card ov-pie-card sk-stat"><span class="sk sk-proj"></span></div>
+              <div class="card ov-box sk-stat"><span class="sk sk-proj"></span></div>
               <div class="card ov-box sk-stat"><span class="sk sk-proj"></span></div>
               <div class="card ov-box sk-stat"><span class="sk sk-proj"></span></div>
               <div class="card ov-box sk-stat"><span class="sk sk-proj"></span></div>
             </div>
-          </div>
         </section>
+        </div>
       </section>
     </div>
   </main>

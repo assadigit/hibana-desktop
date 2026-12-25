@@ -270,6 +270,21 @@ const main = async () => {
     const grid = document.querySelector('.dash-proj-lower')
     const boxes = grid ? Array.from(grid.querySelectorAll('.ov-box')) : []
     const viewalls = grid ? grid.querySelectorAll('.ov-viewall') : []
+    // P&T corrective round: the MERGED parent panel's anatomy — ONE card, the
+    // divider, the plain accent-bar rows, the tinted borderless boxes.
+    const panel = document.querySelector('.dash-pt-panel.card')
+    const divider = panel ? panel.querySelector(':scope > .dash-pt-divider') : null
+    const projectsBody = panel ? panel.querySelector(':scope > .dash-pt-projects') : null
+    const ovTasks = panel ? panel.querySelector(':scope > .dash-ov#ov-tasks') : null
+    const oldPanels = document.querySelectorAll('.dash-projects-panel, .dash-ov-panel, .dash-stale-row')
+    const row = document.querySelector('.stat-proj-row')
+    const rowCS = row ? {
+      bar: !!row.querySelector('.spr-bar'),
+      title: !!row.querySelector('.spr-title'),
+      when: !!row.querySelector('.spr-when'),
+      hue: (row.querySelector('.spr-bar') || {}).style ? (row.querySelector('.spr-bar').getAttribute('style') || '').includes('--proj-hue') : false,
+    } : null
+    const statBoxes = Array.from(document.querySelectorAll('.stat-carousel .stat-box'))
     return {
       parent: parent ? parent.textContent.trim() : null,
       subTitles: subs.map((s) => s.textContent.trim().replace(/\s+/g, ' ').slice(0, 32)),
@@ -281,11 +296,26 @@ const main = async () => {
       boxes: boxes.map((b) => b.getAttribute('data-ov-box')),
       viewall: viewalls.length,
       deepLinks: grid ? Array.from(grid.querySelectorAll('a.ov-item')).filter((a) => /[?&]task=/.test(a.getAttribute('href') || '')).length : 0,
+      merged: {
+        panel: !!panel,
+        divider: !!divider,
+        projectsBody: !!projectsBody,
+        ovTasks: !!ovTasks,
+        oldPanels: oldPanels.length,
+        rows: document.querySelectorAll('.stat-proj-row').length,
+        oldCards: document.querySelectorAll('.stat-kanban-card').length,
+        rowAnatomy: rowCS,
+        tintedBoxes: statBoxes.length === 5 ? statBoxes.every((b) => getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(b).borderBottomWidth === '0px') : false,
+        stageEmpty: !!document.querySelector('.stat-stage-empty'),
+      },
     }
   }))
   check('P&T S1 — THE PARENT HEAD + THE TWO SUBSECTIONS (one h2 above the stacked panels; the Projects + Tasks h3s one ladder rung down)',
     !!pt && pt.parent === 'Projects & Tasks' && pt.subTitles.length >= 2 && pt.subTitles[0] === 'Projects' && pt.subTitles[1].startsWith('Tasks'),
     JSON.stringify(pt || {}))
+  check('P&T CORRECTIVE — THE MERGED ONE-PARENT PANEL (spec §2+§6): one .dash-pt-panel card [head strip → .dash-pt-projects body → the hairline .dash-pt-divider → the #ov-tasks subsection inside it], ZERO legacy sibling-panel/ring/banner nodes, the plain accent-bar rows replace the bordered mini-cards, the five stage boxes are borderless+tinted, the per-stage empty state renders',
+    !!pt && pt.merged.panel && pt.merged.divider && pt.merged.projectsBody && pt.merged.ovTasks && pt.merged.oldPanels === 0 && pt.merged.oldCards === 0 && pt.merged.rows > 0 && !!pt.merged.rowAnatomy && pt.merged.rowAnatomy.bar && pt.merged.rowAnatomy.title && pt.merged.rowAnatomy.when && pt.merged.rowAnatomy.hue && pt.merged.tintedBoxes && pt.merged.stageEmpty,
+    JSON.stringify((pt && pt.merged) || {}))
   check('P&T S3 — THE CHECK-IN CONTROL beside the Projects heading (the QUIET register on a fresh fixture: no count pill, the honest "Project check-in" aria)',
     !!pt && pt.toggleQuiet === true && pt.toggleLabel === 'Project check-in' && pt.countPill === null && pt.ariaDue === 'Project check-in',
     JSON.stringify(pt || {}))

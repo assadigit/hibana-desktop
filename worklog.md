@@ -3991,3 +3991,131 @@ sandbox cannot launch the app — everything provable was proven through the
 real chain); the owner's on-machine acceptance is the standing next step.
 
 Credentials used, not stored.
+
+---
+
+## P&T D1 release close — the v0.1.114-desktop release landed (2026-12-25)
+
+The D1 records tail left the release riding the merge law; this session
+closed it (the full record: RECON §82).
+
+THE LADDER, one by one:
+
+- **The CI-red pair (ed73a7b)**: the pushed head 52b62ec's first CI
+  exposure answered RED on exactly the two counts — the secrets scan
+  (the records tail had written the owner-supplied healthchecks ping
+  slug WHOLE into NEXT-SESSION-PROMPT.md — the scanner's own pattern
+  caught it in both scopes; redacted to the masked form) + the m9
+  chrome probe's FAB outbox count (the D1 island's project-add landing
+  on /project.html now fires the page's own check-in POST — the fourth
+  queued op; the count literal 3→4 + the honest comment; the previous
+  session's half-applied edit had left the OLD check( opener dangling
+  — a plain syntax error node --check caught at this session's open).
+  The re-arm proven through the REAL harness ×2 CONSECUTIVE: 30 checks
+  ALL GREEN both runs; the SyncNow round answers uploaded:4; the
+  outbox reaches zero.
+- **CI at the pushed head ed73a7b** (run 51789501451): attempt 1 the
+  S21 airplane probe's outbox read caught ONE op mid-enqueue
+  (waiting:1 vs 2 — the recorded probe load-flake class, FIRST-EVER
+  hit on this arm; the same check green at 52b62ec's identical tree;
+  read live from the logs before any re-run) → the failed-job re-run
+  GREEN (attempt 2) → the FULL re-run (attempt 3) ALL GREEN — the ×2
+  consecutive full attempts with the flake honestly told between.
+- **The --no-ff merge 0fa74d7** carrying BOTH versions (desktop
+  0.1.114 + island @ 69a6fcd0 / web v0.4.1.91) — the release-headline
+  message byte-verified by sha256 against the prepared file (the
+  Bash output display eating " [h" sequences sent a false alarm; the
+  hash is the truth).
+- **The autorelease** fired per the law (51794031950): the lockstep
+  bump b41d75f + the annotated tag v0.1.114-desktop; the loop guard
+  exited on the bump's own run.
+- **The tag lane 51794058446: ALL SIX JOBS GREEN. THE RELEASE
+  PUBLISHED 2026-12-25T13:48:21Z** [Hibana 0.1.114 (island @
+  69a6fcd0), 3 assets]: installer 12,275,313 B [7607272e…] + the
+  portable zip 10,681,711 B [7b306d5b…] + checksums.txt 267 B
+  [9edef72f…] + the zip's inner hibana.exe [5963cc06…] — every asset
+  downloaded + every digest re-checked against BOTH the release API's
+  own values AND checksums.txt's own lines: MATCH ×4.
+- **/releases/latest answers v0.1.114-desktop; both workers re-probed
+  ×2** {ok, db:up, schema 79} (hibana.ir + dev, before + after).
+
+WHAT STANDS: the owner's on-machine acceptance (the auto-updater
+delivers v0.1.114 within ~2h — the pack's §04 checklist: the parent
+P&T head + the two stacked subsections; the five-stage carousel; the
+check-in control + the 14-day due popover; the Tasks grid [4
+columns, 5 previews, the per-row project name + color dot]; the task
+deep-link; OFFLINE the section renders + the check-in stamps locally
++ syncs back) + the token rotation (the round is a full feature round
+closed — rotate the chat-pasted GitHub + Cloudflare tokens; the
+classic ghp_ answered 401 at this session's open).
+
+Credentials used, not stored.
+## P&T corrective round — AUDIT session (2026-12-25, zero product bytes)
+
+- The owner ordered the corrective UI/UX round for the Projects & Tasks
+  dashboard; the spec + the pre-implementation audit are filed in BOTH repos
+  (docs/PnT-CORRECTIVE-SPEC.md + docs/PnT-CORRECTIVE-AUDIT.md — web head
+  09d21647 (the corrected environment facts: the desktop past the v0.1.114 release;
+  the classic ghp_ revoked — the fine-grained PAT pushes)).
+- Desktop impact mapped by the audit: the Go twins (dashboard_fragment.go,
+  checkin_render.go, dashboard_render.go) follow the web builders byte-exact;
+  the island re-pin (D-170 atomic), the m11 P&T probe arm, the due-state arm,
+  and the m22b probe all re-run in the corrective round; store v16 + sync
+  contract UNCHANGED unless the due-scope filter lands (a query change, not a
+  schema change).
+- The implementing session's initiation prompt rides the audit (web repo
+  docs/ + the chat).
+
+credentials used, not stored
+
+## P&T corrective round — the desktop half + the push-close (2026-12-25/26)
+
+- The owner's corrective order (composition + check-in presentation +
+  carousel cards + task typography) against the approved concept, twinned
+  on the desktop in the same round per the standing law: the Go twins
+  rebuilt byte-exact for the corrected surface (06e7422 — the merged
+  .dash-pt-panel parent, the reminder panel, the scoped due query, the
+  plain accent-bar rows with check-in-vocabulary dates, the per-stage
+  empty states, the retired stale row, the quiet ov empty copy), the
+  island re-pin D-170-atomic twice (2c4bdd5e/v0.4.1.92 then — after the
+  web session's VLM pass caught the .checkin-item link-color leak —
+  1a8ee39a/v0.4.1.93 with dashboard.css v52 riding board-bundle.css).
+- The battery at both pins: the FULL differential family GREEN against
+  the real localnode; the m11 browser probe ×2 at each pin (the new P&T
+  CORRECTIVE arm — the merged panel, the divider, zero legacy nodes, the
+  accent-bar row anatomy, the borderless tinted boxes, the per-stage
+  empty); m22b; vet linux+windows; go test 16 packages; race ×2 ZERO
+  SKIP; the island gate --check OK; the D-165 yaml parse.
+- The records: RECON §83 + the PROGRESS P&T C row + this entry + the
+  web repo's own corrective records. NO release this round (the
+  M38/D-188 precedent — the bytes ride the next release merge when the
+  owner calls it; the web half rides CD live on the push). The live QA
+  credential still answers invalid_credentials (3 requests, no lockout) —
+  honestly recorded again; the owner owes a working password or a fresh
+  account for the live pass.
+
+credentials used, not stored
+
+## The P&T C CI-red follow-up — the SYNC_REF move (2026-12-26)
+
+- The first push's desktop CI (run 51853194239) went RED on exactly two
+  sync-scenarios-lane fragment batteries: TestM11DifferentialDashboardFragment
+  + TestM16DifferentialReports — the lane boots the web at SYNC_REF, and at
+  69a6fcd0 the server still rendered the PRE-corrective fragments
+  ("Nothing here") while the Go twins rendered the corrective quiet empties
+  ("No problems." + the helper line). The read was taken live from the logs
+  (the byte-mismatch offsets + both fragments' text) before any re-run — a
+  real regression class, not a flake.
+- The root cause was a decision, not a byte: the previous session's
+  "SYNC_REF stays 69a6fcd0 — no sync bytes" was right about the sync WIRE
+  but wrong about the LANE (the fragment differential batteries ride the
+  same sync-scenarios lane, and the corrective round changed the fragment
+  bytes). The fix: SYNC_REF moved with the island re-pin (69a6fcd0 →
+  1a8ee39a) — the M35 precedent (the pin moves with the island re-pin even
+  when no sync-wire bytes changed), the honest comment in desktop.yml
+  carries the full rationale.
+- The whole lane battery re-proven locally against a CLEAN git worktree of
+  the web at the pin (not the working tree): the two red tests GREEN + the
+  10 sync scenario families (88.2s) + S25 media (1.4s) + S29 scale (3.6s)
+  + the full localapi differential family. The records amended (the
+  PROGRESS row + RECON §83 + the NEXT-SESSION-PROMPT).

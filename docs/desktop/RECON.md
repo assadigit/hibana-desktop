@@ -8288,3 +8288,194 @@ full-port head 15d60e9 → the --no-ff merge carrying BOTH versions (desktop
 bump + the annotated tag → the tag lane's digests.
 
 credentials used, not stored
+
+## §82. The P&T D1 release close (THE v0.1.114-desktop RELEASE LANDED — the round's last engineering rung; the owner's on-machine acceptance + the token rotation are what stand)
+
+**THE SESSION'S OWN SHAPE**: the D1 records tail (52b62ec) left the
+release riding the merge law; this session closed it. The pushed head
+52b62ec's first CI exposure (run 51709036262) answered RED on exactly two
+counts — the pair this session's one fix commit (ed73a7b) closed before
+any re-run:
+
+1. **THE SECURITY LANE**: the records tail had written the owner-supplied
+   healthchecks.io ping slug WHOLE into NEXT-SESSION-PROMPT.md's healthcheck
+   witness line — the scanner's own pattern (the slug literal IS one of the
+   thirteen scanned shapes) caught it in both scopes (the diff vs main +
+   the tracked tree). THE REDACTION: the masked fzl…ha form + the
+   never-whole-in-a-tracked-file note (the M46 records' own answers-404
+   wording never carried the literal — the law the tail broke). Root-caused
+   as a records defect, NOT a credential leak: the slug is the owner's own
+   chat-pasted ping URL, but the law is the law — a scanned shape never
+   rides a tracked file whole.
+2. **THE PROBE LANE**: the m9 chrome probe's FAB outbox count arm — the
+   D1 island's project-add landing on /project.html (the M22b island
+   document) now fires the page's own P&T check-in POST (project-page.js
+   v93's once-guard), so the REAL outbox counts FOUR ops where the probe
+   still pinned three. THE RE-ARM: the count literal 3→4 + the honest
+   comment (the fourth queued op is the project.checkin stamp — the
+   offline write the pack's Session 3 prescribes). THE HONEST CATCH: the
+   previous session's half-applied edit had left the OLD check( opener
+   dangling over the new call — a plain syntax error; node --check at
+   this session's open caught it before anything ran. The re-arm proven
+   through the REAL harness ×2 CONSECUTIVE (30 checks ALL GREEN both
+   runs; the outbox reads waiting:4; the real SyncNow round answers
+   uploaded:4; the outbox reaches zero after the drain; the check-in's
+   op ships with the other three and clears).
+
+**THE PUSH (ed73a7b)**: after the teeth (node --check · the secrets scan
+PASS both scopes at the head · go vet linux + GOOS=windows EXIT=0 · the
+D-165 yaml parse-check 6 jobs · the dry-run push proof) — pushed
+full-port 52b62ec..ed73a7b.
+
+**THE CI LADDER AT THE PUSHED HEAD ed73a7b** (run 51789501451): attempt 1
+the probe lane red ONCE on TestS21TodoAirplaneE2E's "two ops queued
+offline" (waiting:1 vs 2 — the outbox read caught ONE op mid-enqueue;
+the recorded probe load-flake class, FIRST-EVER hit on this arm: the same
+check answered waiting:2 green at 52b62ec's identical tree within the
+SAME day, and the ed73a7b delta bytes [the m9 re-arm + the slug redaction]
+touch nothing in the S21 path — read live from the logs before any
+re-run, per the law) → **the failed-job re-run GREEN** (attempt 2, all
+five lanes) → **the FULL re-run ALL GREEN** (attempt 3) — the ×2
+consecutive all-green full attempts at the pushed head with the flake
+honestly told between (the M37 close's own shape). security + localnode
+green in every attempt.
+
+**THE MERGE (0fa74d7, --no-ff, main 7273341..0fa74d7)**: the release
+headline carrying BOTH versions (desktop 0.1.114 + island @ 69a6fcd0 /
+web v0.4.1.91; the assadigit identity) + the round's whole record (the
+re-pin, the Go layer, the battery, the CI-red pair, the carried tails,
+the ladder, the honest Windows limit). The message byte-verified against
+the prepared file by sha256 (the Bash output display eating " [h"
+sequences sent a false alarm — the hash comparison is the truth; §73's
+character-code law applied to the tooling itself).
+
+**THE AUTORELEASE**: fired exactly per the law on the merge push (run
+51794031950 success) — the lockstep bump b41d75f (wails.json + main.go
+0.1.114-dev + versioninfo 0.1.114.0 + the desktop.yml dev placeholder +
+make-portable 0.1.114) + the annotated tag v0.1.114-desktop; the loop
+guard exited on the bump's own run (51794057673). The merge-lane CI on
+the merge itself GREEN (51794031998).
+
+**THE TAG LANE (run 51794058446): ALL SIX JOBS GREEN** (probe · build ·
+sync-scenarios · security · localnode · release — the Windows G1 smoke
+on the RELEASED tree). **THE RELEASE PUBLISHED 2026-12-25T13:48:21Z**
+[Hibana 0.1.114 (island @ 69a6fcd0), 3 assets]:
+- hibana-amd64-installer.exe 12,275,313 B — sha256 7607272e25be902f37af0b9948b58d0fb6c6a2da75a6f1dc22a9cf9ba86148ef
+- hibana-portable-0.1.114.zip 10,681,711 B — sha256 7b306d5badf381d21028da8f6264636ea3da2d3f11bfac25a80d7501dbb324d3
+- checksums.txt 267 B — sha256 9edef72f01bc20be10469fba26f2ff9f6c60ddfea5e551db4a6da667b9a848c1
+- the zip's inner hibana.exe — sha256 5963cc063d63bf67139619c499dff55486ffd4a0fa91ae2d849a341d8a73ba1f
+
+EVERY asset downloaded + every digest re-checked against the release
+API's OWN values AND checksums.txt's own lines: MATCH on all four (the
+checksums.txt line set agrees with itself). **/releases/latest answers
+v0.1.114-desktop.** **Both workers re-probed ×2** (prod hibana.ir + dev,
+before and after the release): {ok:true, db:up, schema_version:79} —
+the v0.4.1.91 generation the island embeds.
+
+**WHAT STANDS (the owner's witnesses, unchanged)**: the on-machine
+acceptance (the auto-updater delivers v0.1.114 within ~2h of publish —
+the pack's §04 checklist against the real app: the parent P&T head +
+the two stacked subsections; the five-stage carousel [3 cards, disabled
+ends, the 1–3 of 5 indicator]; the check-in control + the 14-day due
+popover [«Not checked yet» for never-opened; opening a project resets
+it — task edits do NOT]; the Tasks grid [4 columns, 5 previews per
+category, every row's project name + color dot]; the task deep-link
+[the exact card revealed + flashed]; OFFLINE the section renders + the
+check-in stamps locally + syncs back) · the logo live probe (the M40
+rotation class) · the healthcheck slug (use the REAL auto-generated
+slug until the owner renames it) · **the token rotation — the P&T round
+is a full feature round CLOSED; rotate the chat-pasted GitHub +
+Cloudflare tokens now** (the classic ghp_ token in this session's prompt
+already answered 401 at the open; the fine-grained PAT is the live form).
+
+credentials used, not stored
+
+## §83. The P&T corrective round's desktop half (THE OWNER'S CORRECTIVE ORDER — the twin law's rung; BUILT + PUSHED, the release is the owner's call)
+
+The owner reviewed the P&T v0.1.114 result against the approved visual
+concept and ordered the corrective round (hibana-source's
+`docs/PnT-CORRECTIVE-SPEC.md`, filed verbatim; the pre-implementation audit
+`docs/PnT-CORRECTIVE-AUDIT.md` — both byte-identical copies ride this
+repo's docs/). This is §83's record of the DESKTOP half.
+
+**The Go twins (`06e7422`, byte-exact against the web builders at
+`20fa18fd`+`2c4bdd5e`):**
+- `dashboard_render.go` — `dashProjectsSectionHTML` is the MERGED parent
+  panel (spec §2+§6: the `.dash-pt-panel` card, the h2+subtext head strip,
+  the `.dash-pt-projects` body, the hairline `.dash-pt-divider`, the
+  `#ov-tasks` subsection inside it); `dashStatBox` renders the PLAIN ROWS
+  (`.stat-proj-row`: the identity-hue `.spr-bar` + the bold `.spr-title` +
+  the check-in-vocabulary `.spr-when` date) + the per-stage professional
+  empty states; the stale row's render is GONE (spec §3).
+- `checkin_render.go` — the REMINDER PANEL (icon + title + reason line +
+  the "{n} to check" pill + chevron + the TOP-3 inline due list + the
+  "+N more" row + the full popover + "Review projects"); the due query
+  gains THE SCOPE DECISION (status IN the five lifecycle stages — sparks
+  out; the audit's "31" answer resolved: the panel counts exactly the
+  Projects subsection's population).
+- `dashboard_fragment.go` — the stale read leaves the fragment's read set
+  with its render; the projects SELECT list gains `last_checked_at` (the
+  21-column order LAST).
+- `ov_render.go` — the per-category quiet empty copy twin ("No tasks in
+  progress." + the shared helper line).
+
+**The island re-pin (D-170 atomic, twice this round):** first
+`2c4bdd5e`/v0.4.1.92 (the corrective carriers: app.js v232→v233 +
+dashboard.css v50→v51 + misc.css v26→v27 + dashboard-todo.css v26→v27 +
+the regenerated bundles + every HTML page's moved ?v= refs; the count 129
+STAYS), then `1a8ee39a`/v0.4.1.93 (`07753b9` — the web session's own VLM
+re-verification caught the `.checkin-item` anchor link-color leak [teal
+light / clay-orange dark names] BEFORE the push; dashboard.css v51→v52 +
+the 20 pages re-pointed; the D-170 triple moved together both times;
+the SYNC_REF first stayed `69a6fcd0`, then the CI-red moved it — see the follow-up below).
+
+**The CI-red follow-up (the first push's own catch):** desktop CI run 51853194239's
+sync-scenarios lane went RED on exactly two fragment batteries
+(TestM11DifferentialDashboardFragment + TestM16DifferentialReports): the lane
+checks hibana-source out at SYNC_REF, and at `69a6fcd0` the server still
+rendered the PRE-corrective fragments ('Nothing here') while the Go twins
+rendered the corrective ones ('No problems.' + the helper line) — the
+previous session's 'SYNC_REF stays' decision was right about the sync WIRE
+(unchanged) but wrong about the lane, because the FRAGMENT differential
+batteries ride the same sync-scenarios lane. THE FIX: SYNC_REF moved with
+the island re-pin (`69a6fcd0` → `1a8ee39a`, the M35 precedent — the pin
+moves with the island re-pin even when no sync-wire bytes changed) + the
+whole lane battery re-proven locally against a CLEAN worktree at the pin
+(the 10 sync scenario families + S25 media + S29 scale + the full
+differential family, all GREEN).
+
+**The battery at both pins:** the FULL localapi differential family GREEN
+against the real localnode (118.5s then 85.6s — the m11 dashboard fragment
+byte-exact, quiet + DUE states, EN + FA, the re-pinned pill pins); the m11
+browser probe ×2 at EACH pin (the new P&T CORRECTIVE arm: the merged
+panel + the divider + zero legacy nodes + the accent-bar row anatomy +
+the borderless tinted boxes + the per-stage empty — 59 then 60 checks);
+m22b GREEN; go vet linux + GOOS=windows EXIT=0; go test ./... 16 packages
+GREEN; race ×2 with ZERO SKIP; gofmt = the 33 legacy files EXACTLY (the
+five touched files formatted); the island gate `--check` OK idempotent at
+both pins; node --check on the touched sync-island.mjs; the D-165 yaml
+parse-check (6 jobs + 1).
+
+**The honest records:** (1) NO release this round — the bytes ride the
+next release merge through the merge law when the owner calls it (the
+M38/D-188 precedent; the web half rides CD live immediately); (2) the
+live QA pass stays blocked — the owner's re-supplied test credential
+answered invalid_credentials again at the implementing session's open (3
+requests, the correct `login` field, no lockout) — the visual acceptance
+basis is the local e2e + the VLM record (`docs/assets/pt-corrective/` in
+the web repo); (3) the sandbox recycle wiped Go 1.27.5 + the Playwright
+chromium mid-session (both re-provisioned; the implementing session's
+environment notes in the web repo's IMPLEMENTATION-STATUS.md §5 carry the
+re-download recipe); (4) the pre-existing jalali.js ?v=1/?v=2 latent
+inconsistency surfaced in the sandbox cache-bust gate (the mode-artifact
+class) — CI-invisible, recorded as the maintenance seed in the web
+repo's §5, NOT this round's regression.
+
+**What stands (the owner's):** the live acceptance of the corrected card
+on hibana.ir (CD auto-deploys the pushed web head) · the working live-QA
+credential (or a fresh test account) · the desktop release call
+(v0.1.115-desktop through the merge law) · the token rotation (the round
+is closed — the fine-grained PAT carried the pushes; the classic ghp_
+was already dead).
+
+credentials used, not stored
