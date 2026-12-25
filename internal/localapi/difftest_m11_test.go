@@ -364,14 +364,21 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 		m11Dump("dashboard-checkin-due", liveDue, localDue)
 		m11Diff(t, "GET /api/dashboard (check-in due)", liveDue, localDue)
 		for _, want := range []string{
-			`<b class="checkin-count board-count">2</b>`,
+			// P&T corrective round: the pill carries the panel's own "{n} to
+			// check" wording (the old bare-number pill retired with the
+			// pill-toggle presentation).
+			`<b class="checkin-count board-count">2 to check</b>`,
 			`aria-label="2 projects to check"`,
 			`class="checkin-item" href="/project.html?id=` + idA,
 			`class="checkin-item" href="/project.html?id=` + idB,
 			`Not checked yet`,
+			// the corrective panel's anatomy: the reason line + the Review
+			// projects action ride the reminder panel.
+			"You haven&#39;t checked on some projects recently.",
+			`class="checkin-review small" href="/projects.html"`,
 		} {
 			if !strings.Contains(localDue, want) {
-				t.Errorf("the due popover must carry %q (the count pill, both rows, the NULL policy)", want)
+				t.Errorf("the due reminder panel must carry %q (the count pill, both rows, the NULL policy)", want)
 			}
 		}
 		if pos := strings.Index(localDue, `href="/project.html?id=`+idA); pos >= 0 {

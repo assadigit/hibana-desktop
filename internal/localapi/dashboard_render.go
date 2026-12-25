@@ -165,26 +165,57 @@ func dashActivity(recent []*dashProjectRow, lang string, now time.Time) string {
 
 // ---------------------------------------------------------------- stat boxes
 
-// dashStatBox is statBox (dashboard.ts:245-290): one stage box of the
-// projects carousel — the shared board-column head + the draggable cards
-// (the S115 face: the title alone + the bug bubble).
+// STAGE_EMPTY is the corrective round's per-stage empty copy (spec §4): the
+// stage's own quiet fact, keyed by status (the shared helper line joins it
+// in the render below — one vocabulary, professional, never broken-looking).
+func stageEmptyLine(st string, lang string) string {
+	en, fa := "No projects here yet.", "هنوز پروژه‌ای این‌جا نیست."
+	switch st {
+	case "planning":
+		en, fa = "No projects in planning.", "پروژه‌ای در برنامه‌ریزی نیست."
+	case "queued":
+		en, fa = "No projects up next.", "پروژه‌ای در نوبت نیست."
+	case "developing":
+		en, fa = "Nothing in development.", "چیزی در حال توسعه نیست."
+	case "awaiting_dev":
+		en, fa = "No projects on hold.", "پروژه‌ای در توقف نیست."
+	case "operational":
+		en, fa = "No operational projects.", "پروژهٔ عملیاتی‌ای نیست."
+	}
+	return t(lang, en, fa)
+}
+
+// dashStatBox is statBox (the dashboard's own stage box): one stage box of
+// the projects carousel — the shared board-column head + the PLAIN ROWS
+// (the corrective round's spec §4: the bordered mini-card chrome retired;
+// a row = the project's identity-hue accent bar + the bold name + the
+// check-in-vocabulary date — "Checked {x}" for stamped rows, "Updated {x}"
+// for never-checked ones, never a fabricated stamp) + the professional
+// per-stage empty state.
 func dashStatBox(st string, counts map[string]int64, byStatus map[string][]*dashProjectRow, sig map[string]*dashSignals, lang string, now time.Time) string {
-	// recentBox (dashboard.ts:236): the first 8 per stage (P5.1 F-M1's cap).
+	// recentBox (dashboard.ts): the first 8 per stage (P5.1 F-M1's cap).
 	list := byStatus[st]
 	if len(list) > 8 {
 		list = list[:8]
 	}
 	label := statusLabel(st, lang)
-	cards := ""
+	rows := ""
 	for _, p := range list {
-		cards += `<div class="card kanban-card stat-kanban-card" draggable="true" data-project-id="` + p.ID + `" data-status="` + p.Status + `" data-nav-url="/project.html?id=` + p.ID + `" title="` +
-			t(lang, "Drag to another box to change its status", "برای تغییر وضعیت به جعبهٔ دیگر بکش") + ` · ` +
-			t(lang, "Updated", "به‌روزرسانی") + ` ` + sparkTimeAgoAt(p.UpdatedAt, now, lang) + `">
+		when := ""
+		if p.LastCheckedAt.Valid && p.LastCheckedAt.String != "" {
+			when = strings.ReplaceAll(t(lang, "Checked {x}", "بررسی {x}"), "{x}", sparkTimeAgoAt(p.LastCheckedAt.String, now, lang))
+		} else {
+			when = strings.ReplaceAll(t(lang, "Updated {x}", "به‌روزرسانی {x}"), "{x}", sparkTimeAgoAt(p.UpdatedAt, now, lang))
+		}
+		rows += `<div class="stat-proj-row" draggable="true" data-project-id="` + p.ID + `" data-status="` + p.Status + `" data-nav-url="/project.html?id=` + p.ID + `" title="` +
+			t(lang, "Drag to another box to change its status", "برای تغییر وضعیت به جعبهٔ دیگر بکش") + ` · ` + when + `">
             <span class="sr-only">` + statusLabel(p.Status, lang) + `</span>
-            <div class="row skc-row">
-              <strong class="skc-title" dir="auto">` + esc(p.Title) + `</strong>
-              ` + dashBugBubble(p.ID, sig, lang) + `
-            </div>
+            <span class="spr-bar" style="--proj-hue: ` + projectHueVar(p.ID) + `" aria-hidden="true"></span>
+            <span class="spr-main">
+              <strong class="spr-title" dir="auto">` + esc(p.Title) + `</strong>
+              <span class="spr-when muted small">` + when + `</span>
+            </span>
+            ` + dashBugBubble(p.ID, sig, lang) + `
           </div>`
 	}
 	anyStageHasProjects := false
@@ -197,9 +228,9 @@ func dashStatBox(st string, counts map[string]int64, byStatus map[string][]*dash
 	if anyStageHasProjects && counts[st] == 0 {
 		emptyCls = " is-empty"
 	}
-	kanban := cards
-	if cards == "" {
-		kanban = `<div class="kanban-empty muted">` + t(lang, "Nothing here yet", "هنوز چیزی نیست") + `</div>`
+	kanban := rows
+	if rows == "" {
+		kanban = `<div class="stat-stage-empty"><span class="stat-stage-empty-title">` + stageEmptyLine(st, lang) + `</span><span class="stat-stage-empty-sub muted small">` + t(lang, "Projects you move to this stage will appear here.", "پروژه‌هایی که به این مرحله ببری این‌جا ظاهر می‌شوند.") + `</span></div>`
 	}
 	nProjects := strings.ReplaceAll(t(lang, "{n} projects", "{n} پروژه"), "{n}", num10(lang, int(counts[st])))
 	return `<div class="stat stat-box` + emptyCls + `" data-status="` + st + `">
@@ -293,39 +324,18 @@ func (reg *Registry) dashTodoSectionHTML(ctx context.Context, d *dashFragData, b
 	return dashTodoSection(byQ, d.todoNames, notes, d.order, lang, bctx.cal, bctx.today, overdue, pinned, int(solvedWeek))
 }
 
-// dashProjectsSectionHTML is the projects section (the P&T pack's Sessions
-// 1-4 shape, dashboard.ts:665-710 @ the pin 69a6fcd0): the PARENT Projects &
-// Tasks head above the two stacked sibling panels — the projects panel (the
-// h3 + the check-in control + the stale nudge + the stage carousel with the
-// position indicator) and the Tasks panel (h3 + the responsive 4/2/1 grid of
-// overview cards). The web's html“ tag escapes its interpolations, so the
-// twin esc()s exactly the strings the tag would (the parent head's ampersand
-// renders &amp;; the t() pairs with no specials pass through identity).
+// dashProjectsSectionHTML is the projects section (the P&T CORRECTIVE
+// ROUND's merged shape, spec §2+§6): ONE parent workspace card — the
+// "Projects & Tasks" head strip (h2 + subtext, hairline under) opens the
+// panel; the Projects body (the h3 + the check-in reminder panel + the
+// five-stage carousel) meets the Tasks body (the h3 + the "N open" + the
+// responsive 4/2/1 grid) over ONE hairline divider. The stale row is GONE
+// (spec §3 — the check-in panel is the ONE attention surface; the query
+// left dashFragRead in the same round). The web's html“ tag escapes its
+// interpolations, so the twin esc()s exactly the strings the tag would (the
+// parent head's ampersand renders &amp;; the t() pairs with no specials
+// pass through identity).
 func dashProjectsSectionHTML(d *dashFragData, sig map[string]*dashSignals, lang string, now time.Time) string {
-	// The stale row (S72): the comment rides the template UNCONDITIONALLY
-	// (the TS carries it outside the ${...} conditional); the row itself
-	// gates on the stale set.
-	chips := ""
-	for _, p := range d.stale {
-		chips += `<a class="dash-stale-chip" href="/project.html?id=` + p.ID + `" title="` +
-			t(lang, "Open project", "باز کردن پروژه") + ` — ` + esc(p.Title) + `">
-                <strong class="dash-stale-name" dir="auto">` + esc(p.Title) + `</strong>
-                <span class="dash-stale-age">` + sparkTimeAgoAt(p.UpdatedAt, now, lang) + `</span>
-              </a>`
-	}
-	staleRow := ""
-	if len(d.stale) > 0 {
-		staleRow = `<div class="dash-stale-row" role="status">
-            <span class="dash-stale-flag">` + iconCls("clock", "icon") + ` ` + t(lang, "Untouched for 2+ weeks", "دو هفته بدون تغییر") + `</span>
-            <span class="dash-stale-chips">
-              ` + chips + `
-            </span>
-            <!-- S75: the nudge caps at 3 chips — more than three stale projects had no
-                 path to the rest. View all lands on the FULL stale view (S75). -->
-            <a class="dash-stale-more small" href="/projects.html?stale=1">` + t(lang, "View all", "مشاهده همه") + ` ` + iconCls("arrow-right", "icon arrow") + `</a>
-          </div>`
-	}
-
 	// The stage carousel: one box per CAROUSEL stage (the shared 8-card cap
 	// rides the recentBox slice inside the box's own feed).
 	byStatus := map[string][]*dashProjectRow{}
@@ -337,48 +347,38 @@ func dashProjectsSectionHTML(d *dashFragData, sig map[string]*dashSignals, lang 
 		boxes += dashStatBox(st, d.byStatus, byStatus, sig, lang, now)
 	}
 
-	// The overview panel's open total (dashboard.ts:645).
+	// The overview panel's open total (the Tasks head's "{n} open").
 	openTotal := d.ov.Idea + d.ov.Planned + d.ov.InProgress + d.ov.Bug
 	openLabel := strings.ReplaceAll(t(lang, "{n} open", "{n} باز"), "{n}", num10(lang, openTotal))
 
 	// The carousel slot: the web's S184 "handles ride the NAV ROW" note and
-	// the P&T Session-2 "position indicator" note (dashboard.ts:611-622) are
-	// // SOURCE comments on the web — never rendered bytes, so the twin keeps
-	// them HERE (this Go comment) and the template stays byte-exact: the stale
-	// row flows straight into the carousel div with only the shared 10-space
-	// indent between them. The .stat-range span ships EMPTY — syncStatCarousel
-	// (the island's app.js) fills it on init + every scroll.
+	// the P&T Session-2 "position indicator" note are // SOURCE comments on
+	// the web — never rendered bytes, so the twin keeps them HERE and the
+	// template stays byte-exact. The .stat-range span ships EMPTY —
+	// syncStatCarousel (the island's app.js) fills it on init + every scroll.
 	return `<section class="dash-projects-section">
-          <!-- P&T pack (Session 1): ONE parent section — Projects & Tasks — with
-               Projects and Tasks as two distinct, vertically stacked subsections
-               (pack 01 §1: separate classification systems, never merged). The
-               parent head rides the section grid above both sibling panels; the
-               panels keep the S183 head-inside-card grammar, their ids/classes and
-               the shared 'ov-tasks' collapse-store id (one store entry still folds
-               this panel + the projects page's own overview). -->
+          <!-- P&T pack (Session 1) → CORRECTIVE ROUND (spec §2): ONE parent section —
+               Projects & Tasks — with Projects and Tasks as two distinct, vertically
+               stacked subsections of ONE workspace panel (pack 01 §1: separate
+               classification systems, never merged — but two related parts of one
+               workspace, not two unrelated widgets). The parent head strip carries the
+               h2 + its subtext; the Projects body (head row + the check-in reminder
+               panel + the five-stage carousel) meets the Tasks body over ONE hairline
+               divider. The subsections keep the shared 'ov-tasks' collapse-store id +
+               the Settings hide key + the section-order entry. -->
+          <div class="dash-pt-panel card">
           <div class="dash-pt-head dash-sec-head">
-            <h2 class="dash-sec-title">` + esc(t(lang, "Projects & Tasks", "پروژه‌ها و کارها")) + `</h2>
-          </div>
-          <!-- S183 (depth audit — L2/L3): the section head moves INSIDE its panel card
-               (header strip + hairline — the owner's 4-layer model), and the stage-box
-               carousel + the stale nudge ride in the SAME panel as the section body —
-               the S179 "grouped by spacing, not by a border card" call reverses with it
-               (each .stat-box keeps its own box chrome inside the panel, the quadrant
-               grammar). The overview below becomes its own sibling panel. -->
-          <div class="dash-projects-panel card">
-          <div class="row spread dash-projects-head dash-sec-head">
-            <span class="row dash-pt-heading">
-              <h3 class="dash-sec-title dash-sub-title">` + t(lang, "Projects", "پروژه‌ها") + `</h3>
-              ` + checkInControlHTML(d.checkin, lang, now) + `
+            <span class="dash-pt-head-txt">
+              <h2 class="dash-sec-title">` + esc(t(lang, "Projects & Tasks", "پروژه‌ها و کارها")) + `</h2>
+              <span class="dash-pt-sub muted small">` + t(lang, "A clear overview of your projects and the work across them.", "نمای کلی از پروژه‌ها و کارهای میان آن‌ها.") + `</span>
             </span>
+          </div>
+          <div class="dash-pt-projects">
+          <div class="row spread dash-projects-head dash-sec-head">
+            <h3 class="dash-sec-title dash-sub-title">` + t(lang, "Projects", "پروژه‌ها") + `</h3>
             <a class="dash-sec-link" href="/projects.html">` + t(lang, "Go to projects", "رفتن به بخش پروژه‌ها") + ` ` + iconCls("arrow-right", "icon arrow") + `</a>
           </div>
-          <!-- S72: stale-projects nudge ("needs attention"). In-motion projects untouched
-               for 14+ days, oldest first, max 3 — a quiet amber row, hidden when nothing
-               is stale (like the urgent strip). Serves job #2: what you left hanging.
-               S183: rides INSIDE the panel, under the head strip (it belongs to the
-               Projects surface; the reading order is unchanged). -->
-          ` + staleRow + `
+          ` + checkInControlHTML(d.checkin, lang, now) + `
           <div class="stat-carousel" data-stat-carousel>
             <div class="stat-stage">
               <div class="stat-strip stat-boxes" data-stat-track role="group" aria-label="` + t(lang, "Projects by stage", "پروژه‌ها بر اساس مرحله") + `">
@@ -393,9 +393,9 @@ func dashProjectsSectionHTML(d *dashFragData, sig map[string]*dashSignals, lang 
             </div>
           </div>
           </div>
+          <div class="dash-pt-divider" role="presentation"></div>
           <section class="dash-ov ov" id="ov-tasks" aria-labelledby="ov-tasks-h">
-            <div class="dash-ov-panel card">
-            <div class="ov-head dash-sec-head">
+            <div class="row spread dash-projects-head dash-sec-head">
               <h3 id="ov-tasks-h" class="dash-sec-title dash-sub-title">` + t(lang, "Tasks", "کارها") + ` <span class="ov-open-total">` + openLabel + `</span></h3>
               <span class="dash-sec-actions">
                 <!-- S184 (the layout audit, item 4): the card-level link — /tasks.html is
@@ -410,8 +410,8 @@ func dashProjectsSectionHTML(d *dashFragData, sig map[string]*dashSignals, lang 
             <div class="dash-proj-lower" role="group" aria-label="` + t(lang, "Tasks across all projects", "کارهای همهٔ پروژه‌ها") + `">
               ` + dashboardOverviewRowHTML(d.ov, d.ovRecent, lang) + `
             </div>
-            </div>
           </section>
+          </div>
         </section>`
 }
 

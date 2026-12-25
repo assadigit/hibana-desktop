@@ -3479,47 +3479,102 @@ body.has-mobile-nav:has(.gal-selbar) {
    rings below it (the panels own the surface + inset grammar). */
 .dash-pt-head { min-inline-size: 0; }
 .dash-sec-head .dash-sec-title.dash-sub-title { font-size: 1rem; }
-/* ═══ P&T pack (Session 3): the project check-in control + due list ═══
-   The compact control beside the Projects subsection heading (pack 01 §4.3):
-   a quiet pill (clock glyph + label + count pill). Non-alarming by design —
-   zero due drops the count and reads fully muted (pack 03 §4: no warning);
-   any due count tints the pill with the house warn register only through the
-   COUNT, never a red/amber flood. The popover is the dash-todo-style-pop recipe
-   (absolute, viewport-clamped width, card surface, soft shadow); the rows are
-   the ov-item anatomy (strong name + muted meta line). Logical properties
-   only — RTL mirrors free; every color rides theme tokens (light + dark). */
-.dash-pt-heading { min-inline-size: 0; flex-wrap: wrap; }
-.checkin-wrap { position: relative; display: inline-flex; min-inline-size: 0; }
-.checkin-toggle {
-  display: inline-flex;
-  align-items: center;
+/* ═══ P&T CORRECTIVE ROUND (spec §3): the integrated check-in REMINDER PANEL ═══
+   The old pill toggle becomes the concept's compact panel — a neutral, slightly
+   tinted strip under the Projects head row: [clock icon] + "Project check-in" +
+   the reason line + the "{n} to check" pill + a chevron. Not an alarm: neutral
+   surface, one restrained accent (the pill's soft brand tint), never amber. The
+   top due projects render INLINE under the head (oldest first, .checkin-inline);
+   the popover (the SAME dash-todo-style-pop recipe: absolute, viewport-clamped,
+   scrollable at 18rem) carries the full list + the "Review projects" action.
+   Zero due = the QUIET register: no pill, no chevron, no inline list — one muted
+   "All caught up" line inside the toggle. Logical properties only — RTL mirrors
+   free; every color rides theme tokens (light + dark); every control keeps the
+   40px tap law. */
+.checkin-wrap {
+  position: relative;
+  display: grid;
   gap: 0.35rem;
-  padding: 0.22rem 0.6rem;
-  /* P&T pack (Session 6, a11y): the 40px tap law — this is a PRIMARY control (it
-     opens the due list), not one of the ringed compact chips; the a11y audit's
-     smallTouch floor caught it at ~30px, so the box grows instead of the baseline. */
+  min-inline-size: 0;
+  margin-block: 0.45rem 0.2rem;
+}
+.checkin-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.65rem;
+  /* P&T pack (Session 6, a11y) — kept: the 40px tap law on this primary control. */
   min-block-size: 2.5rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--line) 16%, var(--card));
   color: var(--text);
   font-size: var(--fs-sm);
   font-weight: 500;
-  white-space: nowrap;
+  text-align: start;
 }
-.checkin-toggle:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--line) 22%, transparent); }
+.checkin-toggle:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--line) 26%, transparent); }
 .checkin-toggle:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 1px; }
-.checkin-toggle .icon { inline-size: 0.85rem; block-size: 0.85rem; flex: none; color: var(--muted); }
+.checkin-toggle .icon { inline-size: 0.95rem; block-size: 0.95rem; flex: none; color: var(--muted); }
 .checkin-toggle.is-quiet { color: var(--muted); }
+.checkin-txt { display: grid; gap: 0.05rem; min-inline-size: 0; flex: 1 1 auto; }
+.checkin-label { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+.checkin-reason { font-size: var(--fs-xs); }
 .checkin-count {
+  flex: none;
   font-size: var(--fs-xs);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  padding: 0 0.4rem;
+  padding: 0.18rem 0.55rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
   color: var(--text);
+  white-space: nowrap;
 }
+.checkin-chev { inline-size: 0.95rem; block-size: 0.95rem; flex: none; color: var(--muted); transition: transform 0.18s ease; }
+.checkin-toggle[aria-expanded='true'] .checkin-chev { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .checkin-chev { transition: none; } }
+/* The inline due rows — the concept's visible "which projects / when" facts:
+   a compact VERTICAL list (the concept's example anatomy — three quiet lines
+   under the panel head, oldest first), bold name + the checked/never-checked
+   date, ≥40px rows (tap law). */
+.checkin-inline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.1rem;
+  max-inline-size: 34rem;
+}
+.checkin-item {
+  display: grid;
+  gap: 0.05rem;
+  min-block-size: 2.5rem;
+  align-content: center;
+  padding: 0.35rem 0.55rem;
+  border-radius: 8px;
+  text-decoration: none;
+  text-align: start;
+}
+.checkin-item:hover { background: color-mix(in srgb, var(--line) 34%, transparent); }
+.checkin-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.checkin-name { font-size: 0.85rem; font-weight: 600; overflow-wrap: anywhere; text-align: start; }
+.checkin-when { font-size: 0.75rem; }
+.checkin-inline-more-row { list-style: none; }
+.checkin-more {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.5rem;
+  padding: 0.1rem 0.55rem;
+  border: 0;
+  background: none;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.checkin-more:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.checkin-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .checkin-pop {
   position: absolute;
   z-index: 30;
@@ -3531,9 +3586,11 @@ body.has-mobile-nav:has(.gal-selbar) {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   box-shadow: 0 6px 20px rgb(30 20 10 / 0.08), 0 2px 6px rgb(30 20 10 / 0.05);
+  display: grid;
+  gap: 0.4rem;
 }
 .checkin-pop[hidden] { display: none; }
-.checkin-pop-title { margin: 0 0 0.5rem; font-size: var(--fs-md); color: var(--muted); }
+.checkin-pop-title { margin: 0; font-size: var(--fs-md); color: var(--muted); }
 .checkin-list {
   list-style: none;
   margin: 0;
@@ -3544,19 +3601,21 @@ body.has-mobile-nav:has(.gal-selbar) {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.checkin-item {
-  display: grid;
-  gap: 0.05rem;
-  padding: 0.4rem 0.45rem;
-  border-radius: 8px;
-  text-decoration: none;
-  text-align: start;
-}
-.checkin-item:hover { background: color-mix(in srgb, var(--line) 34%, transparent); }
-.checkin-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.checkin-name { font-size: 0.85rem; font-weight: 600; overflow-wrap: anywhere; text-align: start; }
-.checkin-when { font-size: 0.72rem; }
+.checkin-pop .checkin-item { min-block-size: 2.5rem; }
 .checkin-empty { margin: 0; padding: 0.2rem 0; }
+/* The popover's foot action — "Review projects" → the projects home. The S184
+   card-level .dash-sec-link grammar stays reserved for panel heads; this quiet
+   action rides the app's link ink at the small register. */
+.checkin-review {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--link);
+  white-space: nowrap;
+}
+.checkin-review:hover { text-decoration: underline; text-underline-offset: 3px; }
+.checkin-review:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 1px; }
+.checkin-review .icon { inline-size: 0.9rem; block-size: 0.9rem; flex: none; }
 /* S184 (the layout audit, item 4): ONE card-level header link grammar. Every
    section head link wears .dash-sec-link — one color (the app's link ink), one
    size (fs-sm), one weight (500), one trailing arrow, "Go to [page]" wording.
@@ -3595,15 +3654,17 @@ body.has-mobile-nav:has(.gal-selbar) {
    already declared in claude-dark-theme.css) so the stack reads monotonic: page
    canvas < section panel < the in-card boxes/sticky papers (which cast their own
    shadows on the lifted panel). This restores the audit's missing elevation rung
-   — content no longer floats higher than its own container. */
-.dash-todo-panel, .card.notebook-dashboard, .dash-projects-panel, .dash-ov-panel,
+   — content no longer floats higher than its own container.
+   P&T CORRECTIVE ROUND (spec §2): the projects + tasks sibling panels are ONE
+   parent card now (.dash-pt-panel) — one elevation, one surface. */
+.dash-todo-panel, .card.notebook-dashboard, .dash-pt-panel,
 .dash-activity-panel, .resume-strip.card {
   box-shadow: var(--shadow-card);
 }
 /* The panel bodies: the .card padding retires (the strip owns the top), each
    body block pads its own sides + foot. The S182 margin doctrine holds — the
    2.9rem section rhythm owns the spacing, so margin-block-end: 0. */
-.card.dash-projects-panel, .card.dash-ov-panel, .card.dash-activity-panel {
+.card.dash-pt-panel, .card.dash-activity-panel {
   padding: 0;
   margin-block-end: 0;
 }
@@ -3615,51 +3676,57 @@ body.has-mobile-nav:has(.gal-selbar) {
    layout was immune because the scrollers were the section grids' DIRECT
    items — the scroll-container automatic-minimum-zero rule). min-inline-size: 0
    re-arms that guard at the panel level — every section panel (and the .dash-ov
-   section, itself an item of the projects grid) can shrink to its track, and
+   subsection, itself an item of the merged parent) can shrink to its track, and
    the scrollers scroll inside it. The same lesson as .dash-todo-section's
    minmax(0,1fr) (Session-12) + .stat-stage (S93). */
-.dash-todo-panel, .dash-projects-panel, .dash-ov-panel, .dash-activity-panel,
+.dash-todo-panel, .dash-pt-panel, .dash-activity-panel,
 .dash-ov, .card.notebook-dashboard, .resume-strip {
   min-inline-size: 0;
 }
 /* S184 (the layout audit, item 3): ONE panel inset — every head strip and body
    block pads 1rem (16px) inline on every panel, so the title's start edge, the
-   stale row, the carousel, the overview row and the activity list all sit on
-   ONE inset line (the audit measured 12–18px drift between cards). */
-.dash-projects-panel > .dash-sec-head,
-.dash-ov-panel > .dash-sec-head,
+   check-in panel, the carousel, the overview row and the activity list all sit
+   on ONE inset line. The corrective round keeps the law inside the merged
+   parent: the head strip, the Projects body, the divider and the Tasks
+   subsection all sit on the same 16px line. */
+.dash-pt-panel > .dash-sec-head,
 .dash-activity-panel > .dash-sec-head { padding-inline: 1rem; }
-.dash-projects-panel > *:not(.dash-sec-head),
-.dash-ov-panel > *:not(.dash-sec-head),
-.dash-activity-panel > *:not(.dash-sec-head) { padding-inline: 1rem; }
-.dash-projects-panel > .dash-stale-row { margin-block-start: 0.6rem; }
-.dash-projects-panel > .stat-carousel { padding-block: 0.75rem 1rem; }
-/* M42/G07 (D-210, the layer law — the owner's order: «کارهای همهٔ پروژه‌ها» needs a
-   layering, a bg layer behind the cards): the overview row paints its CONTAINING
-   LAYER — the house card grammar (var(--card) fill + the 1px var(--line) ring +
-   var(--radius) corners + the 0.75rem inner padding) — riding the panel's own 1rem
-   inset line (margin-inline replaces the child padding-inline, so the layer's ring
-   aligns with the head's text edge and never doubles the panel's own ring).
-   M43/H02 (D-213, the owner's v0.1.109 order: "add some border box for each box"):
-   the M42 ring-retirement below RETIRES — each of the four status boxes keeps its
-   OWN boxed ring inside the layer (the base .card grammar: the 1px var(--line)
-   ring + the var(--card) fill + the house radius). BOTH of the owner's orders
-   live together: the bg layer behind them + a border box on each box. Logical
-   properties only — RTL mirrors free; the dark theme rides the same tokens. */
-.dash-ov-panel > .dash-proj-lower {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 0.75rem;
-  margin: 0.75rem 1rem 1rem;
+.dash-pt-panel > .dash-pt-projects,
+.dash-pt-panel > .dash-ov { padding-inline: 1rem; }
+.dash-pt-panel > .dash-pt-projects > .stat-carousel { padding-block: 0.85rem 0.95rem; }
+/* P&T CORRECTIVE ROUND (spec §2): the PARENT HEAD STRIP — the h2 + its subtext,
+   the S183 head-strip grammar (a hairline under it) opening the ONE workspace
+   card. The subsection heads below step down one rung (16px titles). */
+.dash-pt-panel > .dash-pt-head {
+  padding-block: 0.75rem;
+  min-block-size: 3rem;
+  border-block-end: 1px solid var(--line);
 }
-/* S184: the ov-head's own 0.55rem margin (misc.css — still load-bearing on the
-   projects/sparks pages where the head is NOT inside a panel) retires INSIDE the
-   dashboard panel: the head strip's own padding owns the hairline→body beat. */
-.dash-ov-panel > .ov-head { margin-block-end: 0; }
-.dash-activity-panel > .activity { margin-block: 0; padding-block: 0.75rem 1rem; }
-/* The projects section's two sibling panels: the S184 1.5rem beat above owns
-   the panel→panel spacing (one gap value everywhere). */
+.dash-pt-head-txt { display: grid; gap: 0.1rem; min-inline-size: 0; }
+.dash-pt-sub { font-size: var(--fs-xs); }
+/* The subsection bodies' own vertical beat inside the parent panel. min-inline-
+   size: 0 keeps the S183 guard armed through this NEW wrapper level too (the
+   scrollers' min-content would otherwise propagate through the sub-grid and
+   blow the page out at 390px — the same automatic-minimum chain S183 closed
+   at the panel level). */
+.dash-pt-panel > .dash-pt-projects { display: grid; gap: 0.1rem; padding-block-start: 0.15rem; min-inline-size: 0; }
+.dash-pt-panel > .dash-pt-projects > .dash-projects-head { margin-block: 0.45rem 0.1rem; }
+.dash-pt-panel > .dash-ov > .dash-projects-head { margin-block: 0.55rem 0.35rem; }
+/* ONE hairline divider between the Projects and Tasks subsections (spec §2:
+   "a subtle divider and deliberate spacing are sufficient" — never a second
+   ring or another boxed layer). */
+.dash-pt-divider {
+  border: 0;
+  border-block-start: 1px solid var(--line);
+  margin: 0.9rem 1rem 0.35rem;
+}
+/* M42/G07 + M43/H02 (the containing layer + per-box rings) are SUPERSEDED on
+   this surface by the corrective spec §6: the Tasks subsection paints NO
+   containing layer and NO boxed rings — the four category cards read as
+   borderless tinted surfaces (the scoped rules at the tail of this file). */
+.dash-activity-panel > .activity { margin-block: 0; padding: 0.75rem 1rem 1rem; }
+/* The projects section's merged parent panel: the S184 1.5rem beat above owns
+   the card-to-card spacing (one gap value everywhere). */
 
 /* --- batch (s) 2026-09-08 — the dashboard projects strip is a CAROUSEL ----------------
    (user request: "only three boxes by default, the rest behind carousel clicks").
@@ -3727,14 +3794,11 @@ body.has-mobile-nav:has(.gal-selbar) {
 }
 @media (max-width: 980px) { .stat-carousel .stat-box { flex-basis: calc((100% - 0.75rem) / 2); } }
 @media (max-width: 640px) { .stat-carousel .stat-box { flex-basis: 100%; } }
-/* Session 14 (user request): on phones each stage box is a full-width carousel slide —
-   an empty one ("Nothing here yet", .is-empty from dashboard.ts) is a wasted swipe.
-   Hidden ≤640px only; the dots/pages recompute because syncStatCarousel keys on
-   scrollWidth (display:none contributes nothing). When every stage is empty the server
-   marks none, so the section never renders hollow. */
-@media (max-width: 640px) {
-  .stat-carousel .stat-box.is-empty { display: none; }
-}
+/* Session 14's empty-slide hide (≤640px) is RETIRED by the P&T corrective spec
+   §4: "keep empty stages accessible and visible when navigating to them" — an
+   empty stage keeps its own slide at every width (the professional empty state
+   carries the explanation; a missing slide broke the 1–n dot math's honesty).
+   The dots/pages still recompute because syncStatCarousel keys on scrollWidth. */
 /* S42 heritage → S184: the handles left the stage overlay for the nav row; they
    keep the S105 quiet recipe — a plain card-surface circle with a hairline
    (still 2.5rem / 40px for the tap law). */
@@ -3800,41 +3864,57 @@ body.has-mobile-nav:has(.gal-selbar) {
 .stat-count { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 /* Dashboard kanban columns (2026-08-25): every project per stage as a compact kanban card —
    same visual language as the projects page, scaled for a 3-column strip. */
+/* P&T CORRECTIVE ROUND (spec §4): the project entries become PLAIN ROWS — the
+   bordered mini-card chrome is gone. Row anatomy (the approved concept): the
+   project's IDENTITY-HUE vertical accent bar (the S179 --ident-* family, the
+   same stable hash the task rows' dots speak) + the bold name + the check-in
+   vocabulary date line ("Checked {x}"; never-checked rows read "Updated {x}"
+   — never a fabricated stamp). Equal row heights + padding + alignment; the
+   drag-to-change-status gesture, the whole-row navigation (data-nav-url) and
+   the bug bubble are unchanged. ≥40px rows (the tap law); reduced motion
+   keeps the row hover honest. */
 .stat-kanban {
   margin-block-start: 0.65rem;
   display: grid;
-  gap: 0.4rem;
+  gap: 0.15rem;
   align-content: start;
 }
-.card.stat-kanban-card {
-  /* Session 19 (user request): colorless surface — transparent bg, only a border.
-     Was var(--statcard-bg) (a grey fill). The .card prefix raises specificity above
-     the .card gradient rule (line 5858) so transparent actually wins. The ::before
-     indicator bar still carries the status color (the only status-colored element). */
-  background: transparent;
-  border: 1px solid var(--line);
-  padding: 0.35rem 0.5rem 0.3rem;
+.stat-proj-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-block-size: 2.75rem;
+  padding: 0.3rem 0.45rem;
+  border-radius: 8px;
   cursor: grab;
-  display: grid;
-  gap: 0.1rem;
-  border-radius: 10px;
+  /* the sr-only status label (position: absolute) anchors to the ROW (the old
+     .card carried position: relative for exactly this reason) — without it the
+     1px label escapes to .stat-stage's box and the document h-scrolls at 360px
+     (the layout-overflow chain the S183/S43 sweeps close at every level). */
+  position: relative;
 }
-/* Hover steps toward the text tone — a visible nudge on the now-borderless surface. */
-.card.stat-kanban-card:hover { background: var(--bg-soft); border-color: var(--line-strong); }
-/* Batch (q) 2026-09-07 — COMPACT dashboard cards. S105 (owner: "too visually
-   noisy"): the skc-open arrow button is GONE — the whole card navigates via
-   data-nav-url (nav.js) and drag still changes status, so a dedicated arrow circle
-   was pure decoration. S115 (owner, "still noisy — clean, professional"): the
-   meta line (timeAgo · backlog · idea/plan/hurdle counts) is RETIRED too — the
-   card face is ONE row: single-line ellipsized heading + bug bubble, nothing
-   else (freshness lives in the hover title). Vertical rhythm retuned for the
-   single-line anatomy: symmetric padding, no inter-row gap to pay for. */
-.card.stat-kanban-card { padding-block: 0.5rem; gap: 0; }
-.skc-row { display: flex; align-items: center; gap: 0.4rem; min-inline-size: 0; }
-.skc-title {
-  flex: 1 1 auto; min-inline-size: 0;
-  font-size: var(--fs-md); line-height: 1.35; font-weight: 600;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+.stat-proj-row:hover { background: color-mix(in srgb, var(--line) 26%, transparent); }
+.stat-proj-row.dragging { opacity: 0.55; }
+.spr-bar {
+  flex: none;
+  inline-size: 3px;
+  block-size: 1.45rem;
+  border-radius: 999px;
+  background: var(--proj-hue, var(--line-strong));
+}
+.spr-main { display: grid; gap: 0.05rem; min-inline-size: 0; flex: 1 1 auto; }
+.spr-title {
+  font-size: var(--fs-md);
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spr-when { font-size: 0.72rem; }
+@media (prefers-reduced-motion: reduce) {
+  .stat-proj-row { transition: none; }
 }
 /* S115: the demoted cards-view hop — a quiet muted affordance, no arrow icon
    competing with the count pill (the eye reads icon → label → count again). */
@@ -4418,46 +4498,65 @@ main.shell-dash > h1 { margin-block: 0; }
 }
 
 /* ==========================================================================
-   S179 (advisor block 5) — the UNIFIED projects container RETIRES
+   P&T CORRECTIVE ROUND (spec §4+§6): the stage cards are BORDERLESS, STAGE-TINTED
    ==========================================================================
-   The S124 wrapper (one card around the stage carousel + the overview row) is
-   gone: boxes-in-a-box read as a container around a board. Each .stat-box paints
-   its OWN card chrome now (the exact surface/border/radius/shadow recipe the
-   wrapper carried — the eye sees the same cards, one nesting level shallower),
-   and the overview cards below were already their own .cards. Sections group by
-   SPACING (the section's grid gap), not by borders — the wrapper's divider and
-   padding left with it. S129's note stands: the global capture FAB owns creation. */
-
-/* S184: the two sibling panels (projects + overview) ride the SAME 1.5rem beat
-   as every other card pair on the page — one gap value everywhere. */
+   The 1px card ring + shadow retire (spec §6: "avoid giving every nested
+   component its own border"). Each stage box paints a SOFT TINT of its ONE
+   canonical --st-<status> token over the panel card (the same token the head's
+   icon chip, the badges and the donut speak — the tint can never drift from
+   the token), at a restrained strength: enough to read as a distinct surface
+   on the white parent panel, never saturated. The stage icon chip keeps the
+   stronger color identity. Equal heights ride the track's own stretch. */
+/* S184: the section grid keeps the ONE 1.5rem beat — the merged parent panel is
+   its single item now (the s184 rhythm pin reads the same 24px). */
 .dash-projects-section { display: grid; gap: 1.5rem; }
 /* the S93 head-row margin (misc.css) retires — the section's grid gap is the beat now */
 .dash-projects-section .dash-projects-head { margin-block-end: 0; }
-/* the stage boxes' own card chrome — the S124 wrapper's exact recipe, one level down */
 .stat-carousel .stat-box {
-  background: var(--surface-card);
-  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--st-planning) 8%, var(--card));
+  border: none;
   border-radius: var(--radius);
-  padding: 0.85rem 0.85rem 0.95rem;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  padding: 0.8rem 0.85rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
 }
-/* the carousel's own beat inside the (now chromeless) section */
-.dash-projects-section .stat-carousel { margin-block-end: 0; } /* S184: the carousel's own padding-block (0.75rem 1rem) is the panel's foot */
+.stat-carousel .stat-box[data-status='queued'] { background: color-mix(in srgb, var(--st-queued) 8%, var(--card)); }
+.stat-carousel .stat-box[data-status='developing'] { background: color-mix(in srgb, var(--st-developing) 8%, var(--card)); }
+.stat-carousel .stat-box[data-status='awaiting_dev'] { background: color-mix(in srgb, var(--st-awaiting_dev) 8%, var(--card)); }
+.stat-carousel .stat-box[data-status='operational'] { background: color-mix(in srgb, var(--st-operational) 8%, var(--card)); }
+/* the professional empty state (spec §4): the stage's own quiet fact + the
+   shared helper line, centered, filling the box so every card keeps equal
+   height — never broken-looking, never dominant. */
+.stat-stage-empty {
+  flex: 1 1 auto;
+  display: grid;
+  place-content: center;
+  gap: 0.2rem;
+  min-block-size: 5.5rem;
+  text-align: center;
+  padding: 0.6rem 0.4rem;
+}
+.stat-stage-empty-title { font-size: var(--fs-sm); color: var(--text); font-weight: 500; }
+.stat-stage-empty-sub { font-size: var(--fs-xs); }
+/* the carousel's own beat inside the merged parent panel */
+.dash-projects-section .stat-carousel { margin-block-end: 0; }
 
 /* The overview row (P&T pack Session 4): the four category cards (Ideas · Problems
    · Plans · In Progress — one fixed order) ride a responsive GRID — four columns
    on desktop, two at tablet, stacked on mobile. The old horizontal auto-flow
    scroller (S126) is retired per the pack: no sideways swipe, no snap rail, no
    hidden cards — every category is visible at every width. The M42/G07
-   containing-layer paint above is unchanged. Logical properties only — RTL is
-   the same geometry mirrored. */
+   containing layer is RETIRED by the corrective spec §6 (the merged parent
+   panel IS the layer); the boxes' own scoped surface rules ride at the tail of
+   this file. Logical properties only — RTL is the same geometry mirrored. */
 .dash-proj-lower {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.75rem;
   align-items: stretch;
-  padding: 0.15rem 0.15rem 0.35rem;
-  margin-block-start: 0.35rem;
+  padding: 0.05rem 0.05rem 0.3rem;
+  margin-block-start: 0.1rem;
 }
 .dash-proj-lower > .card { margin-block-end: 0; }
 .dash-proj-lower .ov-box { min-block-size: 100%; }
@@ -4470,12 +4569,14 @@ main.shell-dash > h1 { margin-block: 0; }
 @media (max-width: 640px) {
   .dash-proj-lower { grid-template-columns: minmax(0, 1fr); }
 }
-/* S179 (advisor block 5): the dashboard's ov block is a CHROMELESS section — the
-   shared .dash-ov class keeps the collapse store + the Settings hide working, but
-   the nested-card look (own background/border) is gone; only the head row + the
-   cards' own surfaces remain. Spacing groups; nothing boxes. */
+/* S179 (advisor block 5) → CORRECTIVE ROUND (spec §2): the Tasks SUBSECTION
+   inside the merged parent — the shared .dash-ov class keeps the collapse
+   store + the Settings hide working; chromeless (the head row + the grid). */
 .dash-ov { display: grid; gap: 0.55rem; }
 .dash-ov .ov-head { margin-block-end: 0; }
+/* The ov-tasks collapse INSIDE the merged parent: the toggle hides the body
+   grid (the subsection's own head row stays — the toggle lives there).
+   misc.css owns the projects.html sibling rule (.ov-tasks.is-collapsed). */
 
 /* S129 (owner request): the container's floating "New project" FAB is RETIRED
    (was S126's caramel folder-plus anchored bottom-inline-end; it also carried
@@ -4485,64 +4586,12 @@ main.shell-dash > h1 { margin-block: 0; }
    path, so no behavior is lost — the container's corner is simply quiet now. */
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   S72 — Stale-projects nudge ("Untouched for 2+ weeks", job #2: what you left
-   hanging). Server-rendered inside the projects section (dashboard.ts); shows
-   only when an in-motion project (unreviewed/investigating/awaiting/doing —
-   NOT halted, NOT operational) went 14+ days without an update. Design: the
-   the S124 unified-container card chrome with an AMBER edge (waiting / attention-
-   needed per variables.css §color law) — quiet, not an alarm.
+   P&T CORRECTIVE ROUND (spec §3): the S72 "Untouched for 2+ weeks" amber banner
+   is RETIRED — the check-in reminder panel is the ONE attention surface in the
+   Projects subsection (the render left dashboard.ts in the same round; the
+   projects.html?stale=1 filter page keeps its own code path). This block is
+   deliberately empty: the CSS laws with it are gone.
    ═══════════════════════════════════════════════════════════════════════════ */
-.dash-stale-row {
-  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
-  margin-block: 0.35rem 0.55rem;
-  padding: 0.45rem 0.65rem;
-  /* S137: the stale strip's amber is the SEMANTIC warning token (--warn) — it rode the
-     queued badge pair when that WAS the app's amber; the Up Next status is slate-teal
-     now, and "waiting" amber must not follow it. */
-  border: 1px solid color-mix(in srgb, var(--warn, #b45309) 26%, var(--line));
-  border-inline-start: 4px solid var(--warn, #b45309);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--warn, #b45309) 10%, var(--card));
-}
-.dash-stale-flag {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  font-size: var(--fs-xs, 0.78rem); font-weight: 700;
-  color: var(--warn, #b45309);
-  white-space: nowrap;
-}
-.dash-stale-flag svg { inline-size: 0.95rem; block-size: 0.95rem; flex: none; }
-.dash-stale-chips { display: flex; gap: 0.45rem; flex-wrap: wrap; min-inline-size: 0; }
-.dash-stale-chip {
-  display: inline-flex; align-items: baseline; gap: 0.45rem;
-  max-inline-size: 17rem;
-  padding: 0.3rem 0.6rem;
-  background: var(--card);
-  border: 1px solid color-mix(in srgb, var(--warn, #b45309) 18%, var(--line));
-  border-radius: 999px;
-  text-decoration: none; color: inherit;
-  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
-}
-.dash-stale-chip:hover, .dash-stale-chip:focus-visible {
-  border-color: color-mix(in srgb, var(--warn, #b45309) 55%, var(--line));
-  box-shadow: 0 2px 8px -3px rgb(0 0 0 / 0.12);
-  transform: translateY(-1px);
-  outline: none;
-}
-.dash-stale-chip:active { transform: translateY(0); }
-.dash-stale-name {
-  font-size: var(--fs-xs, 0.78rem); font-weight: 600; line-height: 1.3;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.dash-stale-age { font-size: 0.72rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-@media (max-width: 640px) {
-  .dash-stale-row { align-items: flex-start; flex-direction: column; gap: 0.4rem; }
-  .dash-stale-chips { inline-size: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; }
-  .dash-stale-chip { flex: 0 0 auto; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dash-stale-chip { transition: none; }
-  .dash-stale-chip:hover, .dash-stale-chip:focus-visible { transform: none; }
-}
 
 /* =====================================================================
    S161 (0063) — the Ideas redesign. The shelf's own surfaces: search chrome,
@@ -4944,6 +4993,43 @@ main.shell-dash > h1 { margin-block: 0; }
   .sfh-prompt:hover, .sf-swatch:hover { transform: none; }
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   P&T CORRECTIVE ROUND (spec §5) — the Tasks subsection's typography + surface
+   ═══════════════════════════════════════════════════════════════════════════
+   All rules are SCOPED to the dashboard's merged parent panel (.dash-pt-panel):
+   .ov-box/.ov-item are the SHARED builders' classes (the projects home + the
+   tasks page wear them too) — the shared surfaces keep their own look, per the
+   audit's guard. The corrective contract on the dashboard surface:
+   - Task titles: NEUTRAL PRIMARY INK (var(--text) — the inherited teal link
+     color was the root defect, base.css's a{color:var(--link)}), weight 600,
+     0.9rem — immediately scannable in both themes.
+   - Project attribution: per-task, directly beneath its own title, FULL-opacity
+     muted ink at 0.75rem (the M43/H03 72%-opacity mix retires on this surface —
+     readability over lightness), hue dot unchanged.
+   - Row rhythm: consistent vertical spacing + subtle hairline separators
+     between rows (the last row keeps an open edge). */
+.dash-pt-panel .ov-box {
+  border: none;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--line) 46%, var(--card));
+}
+.dash-pt-panel .ov-item-title {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.dash-pt-panel .ov-item-proj {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.dash-pt-panel .ov-items { gap: 0.05rem; }
+.dash-pt-panel .ov-item { padding: 0.38rem 0.4rem; }
+.dash-pt-panel .ov-items li:not(:last-child) .ov-item {
+  border-block-end: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
 /* Session-12: grid-template-columns: minmax(0,1fr) pins the single implicit track to the
    section's width — with a bare `auto` track, the phone carousel's flex-row min-content
    (the SUM of all four slides' min-content) stretched the track to ~532px on a 390px
@@ -4988,8 +5074,8 @@ main.shell-dash > h1 { margin-block: 0; }
 section[id^="dashboard-"].is-collapsed { gap: 0; }
 .dash-todo-section.is-collapsed > .dash-quad-dots,
 .dash-todo-section.is-collapsed .dash-quad-wrap { display: none; }
-.dash-projects-section.is-collapsed .dash-projects-panel > *:not(.dash-sec-head),
-.dash-projects-section.is-collapsed .dash-ov { display: none; }
+.dash-projects-section.is-collapsed .dash-pt-panel > *:not(.dash-pt-head),
+.dash-projects-section.is-collapsed .dash-pt-panel .dash-ov > *:not(.dash-projects-head) { display: none; } /* P&T corrective round: the merged parent panel — the head strip stays, both subsection bodies hide */
 section[id^="dashboard-"].is-collapsed .dash-quad-wrap { display: none; }
 /* M42/G06 (D-209): the activity section joins the collapse family, COLLAPSED BY
    DEFAULT (the owner's order) — the section ships .is-collapsed from the server,
@@ -19472,7 +19558,7 @@ body:has(.dash-skeleton) .fab-stack .fab:hover { background: color-mix(in srgb, 
 .ov-tasks .dash-collapse-btn::after,
 .dash-ov .dash-collapse-btn::after { content: ""; position: absolute; inset: -0.65rem; }
 .ov-tasks.is-collapsed > *:not(.ov-head),
-.dash-ov.is-collapsed .dash-ov-panel > *:not(.ov-head) { display: none; } /* S183: the head rides inside the .dash-ov-panel card — the panel stays, its body hides */
+.dash-ov.is-collapsed > *:not(.dash-projects-head) { display: none; } /* P&T corrective round: the Tasks SUBSECTION inside the merged parent panel — the head row (with the toggle) stays, the body grid hides; the projects.html sibling rule above is unchanged */
 .ov-tasks.is-collapsed .dash-collapse-btn .icon,
 .dash-ov.is-collapsed .dash-collapse-btn .icon { transform: rotate(-90deg); }
 /* S140: the Settings → Views HIDE — boot.js paints html[data-ov-tasks-mode='hidden']
@@ -19636,7 +19722,10 @@ html[data-theme='claude-dark'] .ov-ring { stroke: var(--line-strong, #4a463f); }
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.ov-empty { margin: 0; }
+.ov-empty { margin: 0; display: grid; gap: 0.15rem; padding: 0.55rem 0.4rem; align-content: center; min-block-size: 3rem; }
+/* P&T corrective round (spec §5): the per-category empty state — the category's own quiet fact + the shared helper line (structure shared by all three surfaces: the dashboard, the projects home, the tasks page). */
+.ov-empty-title { font-size: var(--fs-sm); color: var(--muted); font-weight: 500; }
+.ov-empty-sub { font-size: var(--fs-xs); }
 .ov-box-n { font-variant-numeric: tabular-nums; }
 
 /* ═══ S126: the ov-tasks page (tasks.html) — the overview cards' "View all"

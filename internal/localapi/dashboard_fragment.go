@@ -53,7 +53,7 @@ func (reg *Registry) lookupDashboardFragment(r *http.Request) (http.Handler, boo
 	return http.HandlerFunc(reg.serveDashboardFragment), true
 }
 
-// dashFragData is the fragment's whole read set (dashboard.ts:66-150's
+// dashFragData is the fragment's whole read set (the dashboard's
 // queries — the arms the fragment renders; the JSON-only urgent queries
 // stay the JSON arm's).
 type dashFragData struct {
@@ -66,8 +66,7 @@ type dashFragData struct {
 	noteTotal int
 	todoTasks []*dashTodoTask
 	todoNames map[int]dashTodoQuadrant
-	stale     []*dashProjectRow // the S72 nudge (capped 3)
-	checkin   []*dashCheckinRow // the P&T S3 due list (oldest first — the popover's feed)
+	checkin   []*dashCheckinRow // the P&T S3 due list (oldest first — the reminder panel's feed)
 	ov        ovCounts
 	ovRecent  [4][]ovTask
 	order     []int // the stored quadrant order (the sync_state marker)
@@ -189,9 +188,12 @@ func (reg *Registry) dashFragRead(ctx context.Context, user string, bctx sadhana
 
 	// recent (dashboard.ts:73-76): the activity feed (10).
 	// active (dashboard.ts:80-83): the stage-box feed (48 cap, stages only).
+	// The column list mirrors SELECT *'s own order INCLUDING the 0079 column
+	// (last_checked_at LAST — the P&T corrective round's stage rows read it:
+	// "Checked {x}" for stamped projects, "Updated {x}" for never-checked ones).
 	const projCols = `id, user_id, title, description, type, status, sort_order, latest_note,
                 progress_percent, archived_state, client_name, due_date, reminders_enabled,
-                folder_id, logo_path, created_at, updated_at, deleted_at, pinned_at, cover_shot_id`
+                folder_id, logo_path, created_at, updated_at, deleted_at, pinned_at, cover_shot_id, last_checked_at`
 	if rows, err := db.QueryContext(ctx,
 		`SELECT `+projCols+` FROM projects WHERE user_id = ? AND deleted_at IS NULL AND `+live+` ORDER BY updated_at DESC LIMIT 10`, user); err == nil {
 		d.recent = scanDashProjects(rows)
@@ -246,25 +248,16 @@ func (reg *Registry) dashFragRead(ctx context.Context, user string, bctx sadhana
 		nrows.Close()
 	}
 
-	// stale (dashboard.ts:149-158): the S72 nudge, oldest 3.
-	if rows, err := db.QueryContext(ctx,
-		`SELECT id, user_id, title, description, type, status, sort_order, latest_note,
-                progress_percent, archived_state, client_name, due_date, reminders_enabled,
-                folder_id, logo_path, created_at, updated_at, deleted_at, pinned_at, cover_shot_id
-         FROM projects WHERE user_id = ? AND deleted_at IS NULL AND `+live+`
-           AND status IN ('planning','queued','developing')
-           AND updated_at < ? ORDER BY updated_at ASC LIMIT 3`, user, staleCutoffIso()); err == nil {
-		d.stale = scanDashProjects(rows)
-	}
-
 	// the overview (S124): the donut + boxes feed — P&T pack (Session 4): the
 	// dashboard asks for FIVE previews per category (the pack's ceiling; the
 	// projects home + the ov-tasks page keep S126's own 3 — one loader, one
 	// ordering, one scope, only the cap differs).
 	d.ov, d.ovRecent = reg.loadOverviewData(ctx, user, 5)
 
-	// the check-in due list (P&T S3): oldest first, all five stages, the
-	// 14-day rule — the popover's own feed (checkin_render.go).
+	// the check-in due list (P&T S3): oldest first, the five lifecycle
+	// stages only (the corrective round's recorded scope — sparks stay
+	// out), the 14-day rule — the reminder panel's own feed
+	// (checkin_render.go).
 	d.checkin = reg.loadCheckinRows(ctx, user, now)
 
 	// the quadrant order (the S06 marker — the sync_state family).
@@ -275,8 +268,8 @@ func (reg *Registry) dashFragRead(ctx context.Context, user string, bctx sadhana
 	return d
 }
 
-// scanDashProjects drains a full projects SELECT (the 20-column SELECT *
-// order) into rows.
+// scanDashProjects drains a full projects SELECT (the 21-column SELECT *
+// order, last_checked_at LAST — the 0079 ALTER's own position) into rows.
 func scanDashProjects(rows *sql.Rows) []*dashProjectRow {
 	if rows == nil {
 		return nil
@@ -286,10 +279,10 @@ func scanDashProjects(rows *sql.Rows) []*dashProjectRow {
 	for rows.Next() {
 		var p dashProjectRow
 		var progress sql.NullInt64
-		var archivedState, clientName, dueDate, folderID, logoPath, deletedAt, pinnedAt, coverShot sql.NullString
+		var archivedState, clientName, dueDate, folderID, logoPath, deletedAt, pinnedAt, coverShot, lastChecked sql.NullString
 		if err := rows.Scan(&p.ID, &p.UserID, &p.Title, &p.Description, &p.Type, &p.Status, &p.SortOrder, &p.LatestNote,
 			&progress, &archivedState, &clientName, &dueDate, &p.RemindersEnabled, &folderID, &logoPath,
-			&p.CreatedAt, &p.UpdatedAt, &deletedAt, &pinnedAt, &coverShot); err != nil {
+			&p.CreatedAt, &p.UpdatedAt, &deletedAt, &pinnedAt, &coverShot, &lastChecked); err != nil {
 			return out
 		}
 		p.ProgressPercent = progress
@@ -301,6 +294,7 @@ func scanDashProjects(rows *sql.Rows) []*dashProjectRow {
 		p.DeletedAt = deletedAt
 		p.PinnedAt = pinnedAt
 		p.CoverShotID = coverShot
+		p.LastCheckedAt = lastChecked
 		out = append(out, &p)
 	}
 	return out

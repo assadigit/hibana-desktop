@@ -180,6 +180,22 @@ func ovPieHTML(counts ovCounts, lang string) string {
     </div>`
 }
 
+// ovEmptyLine is the corrective round's per-category empty copy (spec §5): each
+// category speaks its OWN quiet fact — the shared builder's one vocabulary on
+// all three surfaces (the dashboard, the projects home, the tasks page).
+func ovEmptyLine(st string, lang string) string {
+	en, fa := "No ideas yet.", "هنوز ایده‌ای نیست."
+	switch st {
+	case "bug":
+		en, fa = "No problems.", "مشکلی نیست."
+	case "planned":
+		en, fa = "No plans yet.", "هنوز برنامه‌ای نیست."
+	case "in_progress":
+		en, fa = "No tasks in progress.", "کاری در حال انجام نیست."
+	}
+	return t(lang, en, fa)
+}
+
 // ovBoxHTML — helpers.ts:518: one recent box (the S126 metadata line carries
 // the OWNING PROJECT'S IDENTITY HUE — projectHueVar, the stable id hash).
 func ovBoxHTML(st string, counts ovCounts, recent [4][]ovTask, lang string) string {
@@ -219,7 +235,9 @@ func ovBoxHTML(st string, counts ovCounts, recent [4][]ovTask, lang string) stri
 	if itemHTML != "" {
 		body = `<ul class="ov-items">` + itemHTML + `</ul>`
 	} else {
-		body = `<p class="muted small ov-empty">` + t(lang, "Nothing here", "چیزی نیست") + `</p>`
+		// P&T corrective round (spec §5): the generic "Nothing here" retires — the
+		// category's own quiet fact + the shared helper line.
+		body = `<p class="ov-empty muted"><span class="ov-empty-title">` + ovEmptyLine(st, lang) + `</span><span class="ov-empty-sub small">` + t(lang, "Capture and organize work from your projects — it will gather here.", "کارهایی که در پروژه‌هایت ثبت می‌کنی این‌جا جمع می‌شوند.") + `</span></p>`
 	}
 	return `<div class="card ov-box" data-ov-box="` + st + `">
       <div class="row spread ov-box-head">
