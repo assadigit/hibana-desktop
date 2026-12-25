@@ -4119,3 +4119,37 @@ credentials used, not stored
   10 sync scenario families (88.2s) + S25 media (1.4s) + S29 scale (3.6s)
   + the full localapi differential family. The records amended (the
   PROGRESS row + RECON §83 + the NEXT-SESSION-PROMPT).
+
+## The P&T C release close — v0.1.115-desktop is OUT (2026-12-26)
+
+- The owner called the release ("push commit deploy release until now").
+  Nothing was rebuilt — every product byte was already pushed and green;
+  this session verified the live web half, then ran the ritual: the CI ×2
+  at the pushed full-port head ba846fc (attempt 1 run 526 + the FULL
+  re-run, both ALL FIVE LANES GREEN, zero flakes between) → the --no-ff
+  merge 110c3cb in a CLEAN detached worktree at origin/main (auto-resolved,
+  38 files; the message prepared in a FILE + byte-verified by sha256:
+  MATCH) carrying BOTH versions (desktop 0.1.115 + island @ 1a8ee39a /
+  web v0.4.1.93) → the autorelease 51859735870 cut the lockstep bump
+  2ce7237 + the annotated tag v0.1.115-desktop (the loop guard exited on
+  the bump's own run) → the merge-lane CI 51859735858 GREEN + the
+  bump-lane CI 51859760181 GREEN → THE TAG LANE 51859760678 ALL SIX JOBS
+  GREEN → the release published 2026-12-25T23:00:06Z [Hibana 0.1.115
+  (island @ 1a8ee39a), 3 assets].
+- Every asset downloaded + every digest re-checked against BOTH the
+  release API's own values AND checksums.txt's own lines: MATCH ×4
+  (installer 9f2b7c79…dc5 · the portable zip 3db02dfa…c74 · checksums.txt
+  c395c1d3…e33 · the zip's inner hibana.exe fc497890…b6b). /releases/latest
+  answers v0.1.115-desktop. Both workers re-probed ×2 {ok, db:up, schema
+  79} (prod hibana.ir + dev hibana.aliassadi.workers.dev). The live web
+  half re-verified at the open: hibana.ir serves the corrective carriers
+  byte-count-identical to the pushed tree (dashboard.css?v=52 = 80,779 B;
+  app.js?v=233 = 250,406 B) — the v0.4.1.93 generation the island embeds.
+- The records: RECON §84 + the PROGRESS row's released status + this
+  entry + the NEXT-SESSION-PROMPT rewrite. The round's honest tails,
+  unchanged: the live-QA credential still owes the owner's working
+  password (invalid_credentials, thirteen honest records); the on-machine
+  acceptance rides the auto-updater (~2h after publish); the token
+  rotation is due now the round is fully closed.
+
+credentials used, not stored

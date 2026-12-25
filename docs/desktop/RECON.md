@@ -8479,3 +8479,79 @@ is closed — the fine-grained PAT carried the pushes; the classic ghp_
 was already dead).
 
 credentials used, not stored
+
+## §84. The P&T C release close (THE v0.1.115-desktop RELEASE LANDED — the corrective round closed end to end; the on-machine acceptance + the live-QA credential + the token rotation are what stand)
+
+**THE SESSION'S OWN SHAPE**: the corrective records tail (45b8b7a + the
+SYNC_REF fix ba846fc) left the release riding the merge law, the owner's
+call; the owner called it ("push commit deploy release until now") and this
+session ran the ritual end to end. Nothing was rebuilt — every product byte
+was already pushed and green; this session verified the live web half, then
+carried the ladder.
+
+**THE LIVE WEB HALF RE-VERIFIED AT THE OPEN (the CD-deployed v0.4.1.93)**:
+hibana.ir's health answers {ok:true, db:up, schema_version:79}; the
+corrective carriers serve live byte-count-identical to the pushed tree
+(dashboard.css?v=52 = 80,779 B; app.js?v=233 = 250,406 B); the corrective
+markers are in the served CSS (.dash-pt-panel + .dash-pt-divider + the
+reminder-panel family). CI 742 + release 156 + CD 609 all success at the web
+head 7b148035.
+
+**THE CI LADDER AT THE PUSHED HEAD ba846fc (the ×2 law)**: attempt 1 (run
+526, id 51855690523) ALL FIVE LANES GREEN — the SYNC_REF fix's own first
+exposure; attempt 2 (the FULL re-run, same id) ALL FIVE LANES GREEN — the
+×2 consecutive all-green full attempts at the pushed head, zero flakes told
+between (the first push's red at 45b8b7a was the recorded real regression
+the fix ba846fc closed; see §83).
+
+**THE MERGE (110c3cb, --no-ff, main b41d75f..110c3cb)**: performed in a
+CLEAN detached worktree at origin/main (the mode-artifact noise never rides
+a release artifact); the merge auto-resolved cleanly (38 files, no
+conflicts — full-port touched no version files since the base ed73a7b, and
+the desktop.yml hunks [the DT-1 pins vs main's dev-placeholder bump] sit in
+distinct regions). The message prepared in a FILE and passed with -F (the
+§82 law: never the inline echo), then byte-verified against the committed
+message: MATCH (the sha256 comparison; the 2-byte tail is git's own
+trailing newlines). The message carries the round's whole record + BOTH
+versions (desktop 0.1.115 + island @ 1a8ee39a / web v0.4.1.93).
+
+**THE AUTORELEASE**: fired exactly per the law on the merge push (run
+51859735870 success) — the lockstep bump 2ce7237 (wails.json + main.go
+0.1.115-dev + versioninfo 0.1.115.0 + the desktop.yml dev placeholder +
+make-portable 0.1.115) + the annotated tag v0.1.115-desktop; the loop guard
+exited on the bump's own run (51859760219 success, zero output). The
+merge-lane CI on the merge itself GREEN (51859735858); the bump-lane CI
+GREEN (51859760181).
+
+**THE TAG LANE (run 51859760678): ALL SIX JOBS GREEN** (probe · build ·
+sync-scenarios · security · localnode · release — the Windows G1 smoke on
+the RELEASED tree). **THE RELEASE PUBLISHED 2026-12-25T23:00:06Z**
+[Hibana 0.1.115 (island @ 1a8ee39a), 3 assets]:
+- hibana-amd64-installer.exe 12,279,855 B — sha256 9f2b7c7986ca6a8330921b9fbcd66ad281d90e0d0af676c87b27e34775dc9dc5
+- hibana-portable-0.1.115.zip 10,684,622 B — sha256 3db02dfa1fac7a63bc7538fd12575ce7a9141b749e7f5fe2a94f075762d48c74
+- checksums.txt 267 B — sha256 c395c1d304ead559f96c85ed4c3e85781212b3c06f0b76f4436de73d14c65e33
+- the zip's inner hibana.exe 26,582,528 B — sha256 fc49789005542533cc4e303be3699b59c82773a1e04d7e79d26b982dfb563b6b
+
+EVERY asset downloaded + every digest re-checked against the release API's
+OWN values AND checksums.txt's own lines: MATCH on all four (the API
+asset-download path answers a JSON stub — the browser download URLs carry
+the real bytes; the §82 class told again). **/releases/latest answers
+v0.1.115-desktop.** **Both workers re-probed ×2** (prod hibana.ir + dev
+hibana.aliassadi.workers.dev, after the release): {ok:true, db:up,
+schema_version:79} — the v0.4.1.93 generation the island embeds.
+
+**WHAT STANDS (the owner's witnesses, unchanged in kind)**: the on-machine
+acceptance (the auto-updater delivers v0.1.115 within ~2h of publish — the
+corrective card against the approved concept: the ONE parent workspace
+panel with the hairline divider, the neutral check-in reminder panel with
+the inline due list, the stage-tinted borderless cards with the accent-bar
+rows, the neutral task typography, the amber "Untouched for 2+ weeks"
+banner GONE) · the live QA credential (the owner owes a working password or
+a fresh test account — invalid_credentials thirteen honest records running)
+· the token rotation (the round is now FULLY closed, released included —
+rotate the chat-pasted GitHub + Cloudflare tokens; the fine-grained PAT
+carried every push this round; the classic ghp_ answered 401 at the audit
+session's open and again on paste) · the maintenance seed (the jalali.js
+?v=1/?v=2 latent inconsistency — hibana-source §5's record).
+
+credentials used, not stored
