@@ -4204,3 +4204,44 @@ credentials used, not stored
   fully closed, released included).
 
 credentials used, not stored
+
+## S08 — the owner's five orders: the spec session, the desktop half's brief (2026-12-26; zero product bytes)
+
+- The round was clarified + spec'd in the web repo this session (the
+  owner's five orders from 44.png + 69.png; seven questions answered;
+  the record: hibana-source's S08 worklog entry + the S08 status row).
+  The locked decisions: **Archived** as a TRUE 6th stage value
+  (`status='archived'`) with BOTH surfaces (the 6th dashboard carousel
+  box + the projects-page Archived group); the `.spr-bar` removed from
+  the carousel rows; bold to-do titles on BOTH surfaces; the check-in
+  toggle `dash_show_checkin` default On; mobile and web NEVER in the
+  same session (Session A web → A′ this repo's twin half → B the
+  mobile pass).
+- This repo received: byte-identical copies of `docs/S08-SPEC.md` +
+  `docs/S08-SESSION-A-PROMPT.md` (sha256-verified against the web
+  originals) + the NEXT-SESSION-PROMPT rewrite to the A′ pointer.
+- THE A′ HALF (gated: run ONLY after the web Session A lands + pushes
+  its S08 half — the A′ prompt is
+  hibana-source/docs/S08-SESSION-A2-PROMPT.md, written by Session A
+  from its actual state): the byte-exact Go twins for every SSR/markup
+  change (dashboard_render.go [the .spr-bar removal],
+  dashboard_fragment.go [the six-box carousel + the archived fetch +
+  the indicator], checkin_render.go [the due query's active-five
+  filter + the dash_show_checkin condition], the to-do twins
+  [CSS rides the island — markup parity verify only],
+  projects_fragment.go [the Archived group], settings.go
+  [DashShowCheckin + the seats switch + the local PATCH]) + the store
+  v16→v17 (the projects CHECK twin gains 'archived' +
+  users.dash_show_checkin + the warm-upgrade arm + the S14 ladder rung)
+  + the D-170 island re-pin at Session A's head (the count stays 129
+  — no new island files expected) + the full battery (go vet ×2 OS ·
+  go test · race ×2 · gofmt 33 · the island gate --check · the D-165
+  parse-check · the m11 family re-pinned [six boxes + the due filter +
+  the toggle arms + one seeded archived project] · m22b + m25c + s22).
+  The known desktop facts the A′ session needs, verified this
+  session: schema.go:32-34 (the CHECK twin), settings.go:123-127 (the
+  prefs struct) + the seats switch (~:207-215), checkin_render.go:91-94
+  (the due twin), dashboard_render.go:209 + dashboard_render_todo.go:77
+  (the twins F2/F3 touch).
+
+credentials used, not stored
