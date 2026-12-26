@@ -4153,3 +4153,54 @@ credentials used, not stored
   rotation is due now the round is fully closed.
 
 credentials used, not stored
+
+## The P&T SESSION-07 release close — v0.1.116-desktop is OUT (2026-12-26)
+
+- The owner called it after seeing the old look in 0.1.115 ("Please test
+  yourself. Maybe you didn't release the new version because I still see
+  the old look in 0.1.115"). The diagnosis held exactly: the WEB half was
+  already CD-live at v0.4.1.94 — this session re-verified the carriers
+  byte-identical on hibana.ir (dashboard.css 81,572 B sha256-match +
+  app.js?v=234 250,410 B sha256-match) — but the DESKTOP release ladder
+  had never run; 0.1.115 embeds the v0.4.1.93 island, so the owner's
+  machine served the pre-refinement card. The missing piece was the
+  release, and this session ran it.
+- Release-eve re-verification, fresh at the pushed head f872e12: the
+  island gate --check OK (129 files @ 0d9a98d2/v0.4.1.94) · go vet linux +
+  GOOS=windows EXIT=0 · go test ./... 16 packages · race ×2 (16 ok,
+  0 SKIP both) · gofmt = the 33 legacy files EXACTLY ·
+  TestM11DifferentialDashboardFragment GREEN against the real localnode
+  at the pin · npm run verify EXIT=0 (149 files / 1587 tests) · the NEW
+  s270-pt-session07.spec.ts 4/4 · both workers {ok, db:up, schema 79}.
+  The live QA credential answered invalid_credentials again (the 14th
+  honest record); the healthcheck.io ping URL answered 404 (an
+  observation, not a gate).
+- The ladder: CI ×2 at the pushed head f872e12 (attempt 1 run 51874310241
+  + the FULL re-run, both ALL FIVE LANES GREEN) → the --no-ff merge
+  a383075 on a clean local main (core.fileMode false cleared the
+  sandbox-recycle mode noise first; the message prepared in a FILE +
+  passed with -F, byte-verified: MATCH) carrying BOTH versions (desktop
+  0.1.116 + island @ 0d9a98d2 / web v0.4.1.94) → the autorelease
+  51934931533 cut the lockstep bump ab0c41a + the annotated tag
+  v0.1.116-desktop (the loop guard exited on the bump's own run
+  51934957312) → the merge-lane CI 51934931438 GREEN + the bump-lane CI
+  51934957305 GREEN → THE TAG LANE 51934957442 ALL SIX JOBS GREEN → THE
+  RELEASE PUBLISHED 2026-12-26T10:38:16Z [Hibana 0.1.116 (island @
+  0d9a98d2), 3 assets] with every asset downloaded + every digest
+  re-checked against BOTH the release API's own values AND
+  checksums.txt's own lines: MATCH ×4 (installer d4fc0bfe…a6a · the
+  portable zip 47ee148f…181 · checksums.txt f06eec69…18b · the zip's
+  inner hibana.exe 8b382981…340) → /releases/latest answers → both
+  workers re-probed (prod + dev).
+- The push mechanics: the remote's embedded classic ghp_ answered the
+  §70 class again (the dry-run demanded a password) — the fine-grained
+  PAT carried every push.
+- The records: RECON §86 + the PROGRESS row's released status + this
+  entry + the NEXT-SESSION-PROMPT rewrite. What stands is the owner's:
+  the VISUAL acceptance (the refined card live on hibana.ir at
+  v0.4.1.94 now; the on-machine acceptance rides v0.1.116-desktop's ~2h
+  auto-updater), the live-QA credential (invalid_credentials, fourteen
+  honest records), the token rotation (now genuinely due — the round is
+  fully closed, released included).
+
+credentials used, not stored

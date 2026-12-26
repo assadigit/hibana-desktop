@@ -8634,3 +8634,98 @@ scope protection — this round did NOT touch those surfaces).
 the owner inspects the deployed screenshot and decides.
 
 credentials used, not stored
+
+## §86. The P&T SESSION-07 release close (THE v0.1.116-desktop RELEASE LANDED — the refinement round closed end to end; the owner's visual acceptance is what stands)
+
+**THE SESSION'S OWN SHAPE**: the S07 records tail (f872e12) left the
+release riding the merge law, the owner's call; the owner called it after
+seeing the old look in 0.1.115 ("Please test yourself. Maybe you didn't
+release the new version because I still see the old look in 0.1.115") — and
+the diagnosis held EXACTLY: the web half was already CD-live at v0.4.1.94
+(the carriers re-verified byte-identical this session: dashboard.css
+81,572 B sha256-match + app.js?v=234 250,410 B sha256-match on hibana.ir)
+but the DESKTOP release ladder had never run — 0.1.115 embeds the
+v0.4.1.93 island, so the owner's machine served the pre-refinement card.
+Nothing was rebuilt; every product byte was already pushed and green; this
+session re-verified the battery fresh, then carried the ladder.
+
+**THE RELEASE-EVE RE-VERIFICATION (fresh, this session, at the pushed head
+f872e12)**: the island gate `--check` OK idempotent (129 files
+byte-identical to island.checksums.json @ 0d9a98d2) · go vet linux EXIT=0
++ GOOS=windows EXIT=0 · `go test ./...` 16 packages GREEN · `go test -race
+./...` ×2 consecutive (16 ok, 0 SKIP both) · gofmt = the 33 legacy files
+EXACTLY · TestM11DifferentialDashboardFragment GREEN against the real
+localnode at the pin (2.5s — the checkout's product bytes verified equal to
+the pin: the two post-pin commits are records-only). THE WEB HALF TOO,
+fresh: `npm run verify` EXIT=0 (149 files / 1587 tests) + the NEW
+s270-pt-session07.spec.ts 4/4 (40.4s; the headless-shell v1260 install was
+the sandbox's own recycle debt) + both workers {ok:true, db:up,
+schema_version:79} (prod + dev). The live QA credential answered
+invalid_credentials again (the 14th honest record — the correct login
+field, no lockout); the healthcheck.io ping URL answered 404 (recorded as
+an observation, not a gate).
+
+**THE CI LADDER AT THE PUSHED HEAD f872e12 (the ×2 law)**: attempt 1 (run
+51874310241, the push's own run) ALL FIVE LANES GREEN; attempt 2 (the FULL
+re-run, triggered this session) ALL FIVE LANES GREEN — the ×2 consecutive
+all-green full attempts at the pushed head, zero flakes told between.
+
+**THE MERGE (a383075, --no-ff, main 2ce7237..a383075)**: performed on a
+clean local main after `git config core.fileMode false` cleared the
+sandbox-recycle mode noise (the §69 law — the status was 0-dirty before
+the merge; the artifact bytes ride the tag lane's own windows-latest
+checkout regardless); the merge auto-resolved cleanly (35 files, no
+conflicts — full-port touched no version files). The message prepared in
+a FILE and passed with -F (the §82 law: never the inline echo), then
+byte-verified against the committed message: MATCH (the 1-byte tail is
+git's own trailing newline). The message carries the round's whole record
++ BOTH versions (desktop 0.1.116 + island @ 0d9a98d2 / web v0.4.1.94).
+THE PUSH MECHANICS: the remote's embedded classic ghp_ answered the §70
+class (the dry-run demanded a password) — the fine-grained PAT carried
+the push.
+
+**THE AUTORELEASE**: fired exactly per the law on the merge push (run
+51934931533 success) — the lockstep bump ab0c41a (wails.json + main.go
+0.1.116-dev + versioninfo 0.1.116.0 + the desktop.yml dev placeholder +
+make-portable 0.1.116) + the annotated tag v0.1.116-desktop; the loop
+guard exited on the bump's own run (51934957312 success). The merge-lane
+CI on the merge itself GREEN (51934931438); the bump-lane CI GREEN
+(51934957305).
+
+**THE TAG LANE (run 51934957442): ALL SIX JOBS GREEN** (probe · build ·
+sync-scenarios · security · localnode · release — the Windows build on
+the RELEASED tree). **THE RELEASE PUBLISHED 2026-12-26T10:38:16Z**
+[Hibana 0.1.116 (island @ 0d9a98d2), 3 assets]:
+- hibana-amd64-installer.exe 12,279,743 B — sha256 d4fc0bfe0109053b419cb79956dc5d35c33c6b1fc81db3740c9ff7dcdd21a6a1
+- hibana-portable-0.1.116.zip 10,684,326 B — sha256 47ee148fa6629311a3c04f2581e3e3a03858de6a94180031ca46a23f5f764181
+- checksums.txt 267 B — sha256 f06eec6977d0eecb671e66569f73f781a3b13da1f246c8505fd2921da7d3118b
+- the zip's inner hibana.exe 26,581,504 B — sha256 8b382981f2fa5623994183cb992e25261430aa43ee3e75bc02bfad5dc3a24340
+
+EVERY asset downloaded + every digest re-checked against the release API's
+OWN values AND checksums.txt's own lines: MATCH on all four (the API
+asset-download path rode the octet-stream header directly this round —
+all three assets fetched through it). **/releases/latest answers
+v0.1.116-desktop.** **Both workers re-probed** (prod hibana.ir + dev
+hibana.aliassadi.workers.dev): {ok:true, db:up, schema_version:79}.
+
+**WHAT STANDS (the owner's witnesses)**: the owner's VISUAL acceptance of
+the refined card — the web half live on hibana.ir at v0.4.1.94 for the
+eyeball now (the evidence family hibana-source/docs/assets/pt-session07/,
+14 shots, VLM-verified) + the on-machine acceptance through the
+auto-updater (~2h after publish: the collapsed check-in strip with the
+Review disclosure, the complete due panel with never-checked-first order,
+the neutral stage cards without date lines, the ~10%-tint task cards with
+the two-line titles) · the live QA credential (invalid_credentials, now
+FOURTEEN honest records — the owner owes a working password or a fresh
+test account) · the token rotation (the classic ghp_ answered the §70
+class again at this session's push; the fine-grained PAT carried every
+push — rotate the chat-pasted GitHub + Cloudflare tokens) · the
+maintenance seed (the jalali.js ?v=1/?v=2 latent pair, untouched per the
+scope law) · the pre-existing observations (the To-Do mid-word wrap at
+980px; the mobile nav overlap at the tablet breakpoint).
+
+**OWNER ACCEPTANCE: PENDING** — deployment + green tests + the release
+itself are NOT acceptance; the owner inspects the refined card (web now,
+machine ~2h) and decides.
+
+credentials used, not stored
