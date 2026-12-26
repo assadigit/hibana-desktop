@@ -138,8 +138,8 @@ func TestMirrorV5SchemaFromEmptyDB(t *testing.T) {
 		versions = append(versions, v)
 	}
 	rows.Close()
-	if fmt.Sprint(versions) != fmt.Sprint([]int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}) {
-		t.Fatalf("applied versions = %v, want [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16] (v7 = the S25 media_queue table; v8 = the M5 projects_fts mirror; v9 = the M13 clients-mirror tables; v10 = the M16 reports-mirror tables; v11 = the M17 canvas-mirror table; v12 = the M22 detail-mirror tables; v13 = the M22b media-queue logo kind; v14 = the M25b media-queue avatar kind; v15 = the M26/M27 search FTS family; v16 = the P&T D1 projects.last_checked_at — the recorded ladder-growth class)", versions)
+	if fmt.Sprint(versions) != fmt.Sprint([]int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17}) {
+		t.Fatalf("applied versions = %v, want [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17] (v7 = the S25 media_queue table; v8 = the M5 projects_fts mirror; v9 = the M13 clients-mirror tables; v10 = the M16 reports-mirror tables; v11 = the M17 canvas-mirror table; v12 = the M22 detail-mirror tables; v13 = the M22b media-queue logo kind; v14 = the M25b media-queue avatar kind; v15 = the M26/M27 search FTS family; v16 = the P&T D1 projects.last_checked_at; v17 = the S08 A' archived-stage CHECK — the recorded ladder-growth class)", versions)
 	}
 }
 
@@ -230,8 +230,8 @@ func TestUpgradeV4SnapshotKeepsAllKanbanData(t *testing.T) {
 
 	// (a) The bookkeeping: exactly [1 2 3 4 5 6].
 	var n int
-	if err := s5.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 16 {
-		t.Fatalf("versions after upgrade = %d (err %v), want 16 (v6 + the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 + the M17 canvas-mirror v11 + the M22 detail-mirror v12 + the M22b media-queue logo kind v13 + the M25b media-queue avatar kind v14 + the M26/M27 search FTS family v15 + the P&T D1 projects.last_checked_at v16)", n, err)
+	if err := s5.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 17 {
+		t.Fatalf("versions after upgrade = %d (err %v), want 17 (v6 + the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 + the M17 canvas-mirror v11 + the M22 detail-mirror v12 + the M22b media-queue logo kind v13 + the M25b media-queue avatar kind v14 + the M26/M27 search FTS family v15 + the P&T D1 projects.last_checked_at v16 + the S08 A' archived-stage CHECK v17)", n, err)
 	}
 
 	// (b) ALL Kanban data survived, row by row.
@@ -469,8 +469,8 @@ func TestUpgradeV5SnapshotKeepsAllData(t *testing.T) {
 
 	// (a) The bookkeeping: exactly [1 2 3 4 5 6].
 	var n int
-	if err := s6.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 16 {
-		t.Fatalf("versions after upgrade = %d (err %v), want 16 (the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 + the M17 canvas-mirror v11 + the M22 detail-mirror v12 + the M22b media-queue logo kind v13 + the M25b media-queue avatar kind v14 + the M26/M27 search FTS family v15 + the P&T D1 projects.last_checked_at v16 ride the reopen)", n, err)
+	if err := s6.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 17 {
+		t.Fatalf("versions after upgrade = %d (err %v), want 17 (the S25 media_queue v7 + the M5 projects_fts v8 + the M13 clients-mirror v9 + the M16 reports-mirror v10 + the M17 canvas-mirror v11 + the M22 detail-mirror v12 + the M22b media-queue logo kind v13 + the M25b media-queue avatar kind v14 + the M26/M27 search FTS family v15 + the P&T D1 projects.last_checked_at v16 + the S08 A' archived-stage CHECK v17 ride the reopen)", n, err)
 	}
 
 	// (b) Every v5 row survived.
@@ -918,8 +918,8 @@ func TestUpgradeV14SnapshotBackfillsSearchFts(t *testing.T) {
 
 	// (a) The bookkeeping: 16.
 	var n int
-	if err := s15.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 16 {
-		t.Fatalf("versions after upgrade = %d (err %v), want 16 (the M26/M27 search FTS family v15 + the P&T D1 projects.last_checked_at v16 ride the reopen)", n, err)
+	if err := s15.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desktop_meta_migrations`).Scan(&n); err != nil || n != 17 {
+		t.Fatalf("versions after upgrade = %d (err %v), want 17 (the M26/M27 search FTS family v15 + the P&T D1 projects.last_checked_at v16 + the S08 A' archived-stage CHECK v17 ride the reopen)", n, err)
 	}
 
 	// (b) THE BACKFILL — the migration-final 'rebuild' indexed every warm row:

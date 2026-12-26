@@ -430,6 +430,153 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 		}
 	}
 
+	// (1c) THE S08 ARCHIVED-STAGE ARM (Session A' — the owner's order F4): a
+	// seeded archived project rides the SIXTH carousel box (its own fetch,
+	// its count, its row), the six boxes render in the carousel order with
+	// Archived LAST, the .spr-bar is GONE from every row (F2), and — the
+	// load-bearing assertion — the DUE LIST EXCLUDES it even though it is
+	// 30-days-old never-checked (a due query missing the active-five filter
+	// would count it: the pill would read 3, not 2 — the archived-never-nags
+	// BY CONSTRUCTION proof). Byte-exact against the live web fragment
+	// through the whole arm.
+	idArch := ""
+	{
+		resp, err := client.RequestFresh(ctx, http.MethodPost, "/api/projects", []byte(`{"title":"M11 Diff Archived Keeper","status":"archived"}`))
+		if err != nil || resp.Status >= 300 {
+			t.Fatalf("seed archived project: %d %v %s", resp.Status, err, resp.Body)
+		}
+		var row struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal(resp.Body, &row); err != nil || row.ID == "" {
+			t.Fatalf("seed archived project parse: %v %s", err, resp.Body)
+		}
+		idArch = row.ID
+		db, dberr := sql.Open("sqlite", filepath.Join(up.dir, "hibana.db"))
+		if dberr != nil {
+			t.Fatalf("open the localnode DB (archived): %v", dberr)
+		}
+		_, _ = db.Exec(`PRAGMA busy_timeout = 8000`)
+		archCreated := time.Now().UTC().Add(-30 * 24 * time.Hour).Format("2006-01-02T15:04:05.000Z")
+		archBumped := time.Now().UTC().Add(6 * time.Second).Format("2006-01-02T15:04:05.000Z")
+		if _, err := db.Exec(`UPDATE projects SET created_at = ?, last_checked_at = NULL, updated_at = ? WHERE id = ?`,
+			archCreated, archBumped, idArch); err != nil {
+			t.Fatalf("age archived project: %v", err)
+		}
+		db.Close()
+		if _, errs := engine.PullAll(ctx); len(errs) != 0 {
+			t.Fatalf("PullAll after the archived seed: %v", errs)
+		}
+		stA, liveA := m11LiveFragment(t, client, base, "/api/dashboard")
+		stA2, localA := m11LocalFragment(t, rt, http.MethodGet, "/api/dashboard")
+		if stA != stA2 {
+			t.Errorf("dashboard fragment (archived) status: live %d local %d", stA, stA2)
+		}
+		m11Dump("dashboard-archived", liveA, localA)
+		m11Diff(t, "GET /api/dashboard (archived stage)", liveA, localA)
+		for _, want := range []string{
+			// the SIXTH box: the archived stage rides the carousel, LAST (after
+			// Operational — the owner's terminal-drawer answer).
+			`data-status="archived"`,
+			// the box's own row: the seeded project (its own fetch, LIMIT 8).
+			`M11 Diff Archived Keeper`,
+			// the count pill stays at TWO — the 30-day never-checked archived
+			// project is NOT due (the active-five scope; a missing filter would
+			// answer 3).
+			`<b class="checkin-count board-count">2 to check</b>`,
+		} {
+			if !strings.Contains(localA, want) {
+				t.Errorf("the S08 archived-stage fragment must carry %q", want)
+			}
+		}
+		// the box ORDER: Archived last (after operational's box).
+		if posOp := strings.Index(localA, `data-status="operational"`); posOp >= 0 {
+			if posArch := strings.Index(localA, `data-status="archived"`); posArch < posOp {
+				t.Errorf("the archived box must render LAST (pos operational=%d archived=%d)", posOp, posArch)
+			}
+		}
+		// F2: the identity-hue bar is GONE from every carousel row.
+		if strings.Contains(localA, "spr-bar") {
+			t.Error("the .spr-bar must be GONE from the S08 fragment (the owner's order F2)")
+		}
+		// the archived project never rides the due panel's rows.
+		if strings.Contains(localA, `href="/project.html?id=`+idArch+`"`) {
+			if strings.Contains(localA[:strings.Index(localA, "checkin-panel")], idArch) {
+				t.Error("the archived project must NEVER ride the check-in due panel")
+			}
+		}
+		// the FA arm (the echo law): the six-box FA render compares byte-exact
+		// (the «بایگانی» stage word rides both sides through the same bytes).
+		if _, err := client.RequestFresh(ctx, http.MethodPatch, "/api/settings", []byte(`{"language_pref":"fa"}`)); err != nil {
+			t.Fatalf("settings patch (fa, archived): %v", err)
+		}
+		if err := engine.RefreshChrome(ctx); err != nil {
+			t.Fatalf("RefreshChrome (fa, archived): %v", err)
+		}
+		stFA, liveFA := m11LiveFragment(t, client, base, "/api/dashboard")
+		stFA2, localFA := m11LocalFragment(t, rt, http.MethodGet, "/api/dashboard")
+		if stFA != stFA2 {
+			t.Errorf("dashboard fragment (archived, FA) status: live %d local %d", stFA, stFA2)
+		}
+		m11Dump("dashboard-archived-fa", liveFA, localFA)
+		m11Diff(t, "GET /api/dashboard (archived stage, FA)", liveFA, localFA)
+		if !strings.Contains(localFA, "بایگانی") {
+			t.Error("the FA six-box fragment must carry the archived stage word (بایگانی)")
+		}
+		if _, err := client.RequestFresh(ctx, http.MethodPatch, "/api/settings", []byte(`{"language_pref":"en"}`)); err != nil {
+			t.Fatalf("settings restore (archived): %v", err)
+		}
+		if err := engine.RefreshChrome(ctx); err != nil {
+			t.Fatalf("RefreshChrome (restore, archived): %v", err)
+		}
+	}
+
+	// (1d) THE S08 CHECK-IN TOGGLE ARM (the owner's order F5): the live
+	// dash_show_checkin=0 PATCH + a chrome refresh → BOTH sides' fragments
+	// drop the strip (not even the quiet caught-up line) — the desktop reads
+	// the same composed truth (the refreshed overview cache) the web's
+	// users-row read serves. Restore to 1 → the strip (and the full due
+	// panel) returns on both sides.
+	{
+		if _, err := client.RequestFresh(ctx, http.MethodPatch, "/api/settings", []byte(`{"dash_show_checkin":0}`)); err != nil {
+			t.Fatalf("settings patch (check-in off): %v", err)
+		}
+		if err := engine.RefreshChrome(ctx); err != nil {
+			t.Fatalf("RefreshChrome (check-in off): %v", err)
+		}
+		stOff, liveOff := m11LiveFragment(t, client, base, "/api/dashboard")
+		stOff2, localOff := m11LocalFragment(t, rt, http.MethodGet, "/api/dashboard")
+		if stOff != stOff2 {
+			t.Errorf("dashboard fragment (check-in off) status: live %d local %d", stOff, stOff2)
+		}
+		m11Dump("dashboard-checkin-off", liveOff, localOff)
+		m11Diff(t, "GET /api/dashboard (check-in off)", liveOff, localOff)
+		if strings.Contains(localOff, "checkin-wrap") {
+			t.Error("dash_show_checkin=0 must render NO strip (not even the quiet caught-up line)")
+		}
+		if strings.Contains(liveOff, "checkin-wrap") {
+			t.Error("the live web fragment must agree: no strip at dash_show_checkin=0")
+		}
+		// restore ON: the strip + the due panel return (the true accumulated
+		// list — nothing was lost while the feature was dark).
+		if _, err := client.RequestFresh(ctx, http.MethodPatch, "/api/settings", []byte(`{"dash_show_checkin":1}`)); err != nil {
+			t.Fatalf("settings patch (check-in on): %v", err)
+		}
+		if err := engine.RefreshChrome(ctx); err != nil {
+			t.Fatalf("RefreshChrome (check-in on): %v", err)
+		}
+		stOn, liveOn := m11LiveFragment(t, client, base, "/api/dashboard")
+		stOn2, localOn := m11LocalFragment(t, rt, http.MethodGet, "/api/dashboard")
+		if stOn != stOn2 {
+			t.Errorf("dashboard fragment (check-in on) status: live %d local %d", stOn, stOn2)
+		}
+		m11Dump("dashboard-checkin-on", liveOn, localOn)
+		m11Diff(t, "GET /api/dashboard (check-in on)", liveOn, localOn)
+		if !strings.Contains(localOn, `<b class="checkin-count board-count">2 to check</b>`) {
+			t.Error("dash_show_checkin=1 must restore the strip + the due pill")
+		}
+	}
+
 	// (2) the #notebook widget GET (the flagged arm).
 	st3, live2 := m11LiveFragment(t, client, base, "/api/notes?dashboard=1")
 	st4, local2 := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
@@ -447,6 +594,10 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 		"/api/projects?view=sticky",
 		"/api/projects?status=planning&view=grid",
 		"/api/projects?status=planning&view=cards",
+		// S08/A': the archived filter's own fragment (the sixth box's "View
+		// all" hop + the projects page's Archived group source) — byte-exact
+		// through the generic status filter the page already serves.
+		"/api/projects?status=archived&view=cards",
 	} {
 		sLive, vLive := m11LiveFragment(t, client, base, arm)
 		sLoc, vLoc := m11LocalFragment(t, rt, http.MethodGet, arm)

@@ -57,19 +57,21 @@ func (reg *Registry) lookupDashboardFragment(r *http.Request) (http.Handler, boo
 // queries — the arms the fragment renders; the JSON-only urgent queries
 // stay the JSON arm's).
 type dashFragData struct {
-	user      string
-	byStatus  map[string]int64 // the counts per stage (CAROUSEL keys)
-	recent    []*dashProjectRow
-	active    []*dashProjectRow // the stage-box feed (P5.1: capped 48)
-	vaultZero bool              // zero active vault notes → the banner
-	notes     []qnRow           // the notebook widget's feed (capped 20)
-	noteTotal int
-	todoTasks []*dashTodoTask
-	todoNames map[int]dashTodoQuadrant
-	checkin   []*dashCheckinRow // the P&T S3 due list (oldest first — the reminder panel's feed)
-	ov        ovCounts
-	ovRecent  [4][]ovTask
-	order     []int // the stored quadrant order (the sync_state marker)
+	user        string
+	byStatus    map[string]int64 // the counts per stage (CAROUSEL keys — archived included, the S08 sixth)
+	recent      []*dashProjectRow
+	active      []*dashProjectRow // the stage-box feed (P5.1: capped 48; the ACTIVE stages — archived rides its own fetch)
+	archived    []*dashProjectRow // S08/F4: the Archived box's OWN fetch (status='archived', updated_at DESC LIMIT 8)
+	showCheckin bool              // S08/F5: users.dash_show_checkin (default ON; the overview cache + seats' composed truth — 0 = strip + due query both dark)
+	vaultZero   bool              // zero active vault notes → the banner
+	notes       []qnRow           // the notebook widget's feed (capped 20)
+	noteTotal   int
+	todoTasks   []*dashTodoTask
+	todoNames   map[int]dashTodoQuadrant
+	checkin     []*dashCheckinRow // the P&T S3 due list (oldest first — the reminder panel's feed)
+	ov          ovCounts
+	ovRecent    [4][]ovTask
+	order       []int // the stored quadrant order (the sync_state marker)
 }
 
 // serveDashboardFragment answers GET /api/dashboard's htmx arm: the h1 +
@@ -203,6 +205,15 @@ func (reg *Registry) dashFragRead(ctx context.Context, user string, bctx sadhana
                  AND status IN ('spark','planning','queued','developing','awaiting_dev','operational') ORDER BY updated_at DESC LIMIT 48`, user); err == nil {
 		d.active = scanDashProjects(rows)
 	}
+	// S08 (the owner's order F4): the Archived box's OWN fetch — status='archived'
+	// rows, latest first, capped at the stage-box window (8) exactly like the
+	// active stages' recentBox slice; the archived_state guard stays
+	// (cold-storage-offline rows never surface anywhere — the two-tier
+	// model). No row data changes at ship: the stage is born empty.
+	if rows, err := db.QueryContext(ctx,
+		`SELECT `+projCols+` FROM projects WHERE user_id = ? AND deleted_at IS NULL AND status = 'archived' AND `+live+` ORDER BY updated_at DESC LIMIT 8`, user); err == nil {
+		d.archived = scanDashProjects(rows)
+	}
 
 	// vaultNoteRows (dashboard.ts:95-98): zero active notes → the banner.
 	var vaultN int
@@ -255,10 +266,20 @@ func (reg *Registry) dashFragRead(ctx context.Context, user string, bctx sadhana
 	d.ov, d.ovRecent = reg.loadOverviewData(ctx, user, 5)
 
 	// the check-in due list (P&T S3): oldest first, the five lifecycle
-	// stages only (the corrective round's recorded scope — sparks stay
-	// out), the 14-day rule — the reminder panel's own feed
+	// stages only (the corrective round's recorded scope — sparks AND
+	// the S08 archived stage stay out BY CONSTRUCTION: archived projects
+	// never nag), the 14-day rule — the reminder panel's own feed
 	// (checkin_render.go).
-	d.checkin = reg.loadCheckinRows(ctx, user, now)
+	// S08 (the owner's order F5 — dash_show_checkin, default ON): when the
+	// pref is 0 the whole feature is DARK on the dashboard — no strip (not
+	// even the quiet caught-up line) and NO due query. The TIMER model is
+	// untouched: project-page visits still stamp last_checked_at and the
+	// 14-day rule keeps running silently, so re-enabling shows the TRUE
+	// accumulated due list.
+	d.showCheckin = reg.dashShowCheckin(ctx)
+	if d.showCheckin {
+		d.checkin = reg.loadCheckinRows(ctx, user, now)
+	}
 
 	// the quadrant order (the S06 marker — the sync_state family).
 	d.order = defaultQuadrantOrder

@@ -210,6 +210,19 @@ const main = async () => {
   await page.waitForSelector('#login-gate', { state: 'hidden', timeout: 10000 })
   check('the real login round-trip boots the project page (the gate never shows)', true)
 
+  // ---------------------------------------------- 2b. THE S08/A' STAGE DROPDOWN (F4's own
+  // browser-side read): the project editor's stage select carries the SEVEN
+  // stages with Archived LAST — the island's detail fragment and the Go twin's
+  // own select speak the same bytes (the m22b difftest proves the fragment;
+  // this reads the rendered DOM).
+  const stageOpts = await page.evaluate(() => {
+    const sel = document.querySelector('#pd-stage')
+    return sel ? Array.from(sel.options).map((o) => o.value) : null
+  })
+  check('the project editor\'s stage dropdown carries the SEVEN stages with Archived LAST (S08/F4)',
+    Array.isArray(stageOpts) && stageOpts.length === 7 && stageOpts[6] === 'archived',
+    JSON.stringify(stageOpts))
+
   // ---------------------------------------------- 3. THE ONLINE FRAGMENT (Lane B)
   const online = await untilVal(async () => {
     const st = await bodyState()

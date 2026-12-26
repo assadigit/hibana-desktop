@@ -12,7 +12,7 @@
 
 window.hibanaI18n = (() => {
   // P2 (Focus 2): dict.fa is loaded lazily — EN users never download i18n-fa.js (17KB gz).
-  // When apply() resolves to fa, ensureFaDict() injects /js/i18n-fa.js?v=117 dynamically and
+  // When apply() resolves to fa, ensureFaDict() injects /js/i18n-fa.js?v=122 dynamically and
   // awaits it. The build pipeline's fixpoint loop rewrites the path to /dist/i18n-fa.<hash>.js.
   const dict = {
     en: window.__hibanaDictEN,
@@ -43,7 +43,7 @@ window.hibanaI18n = (() => {
   }
 
   // P2 (Focus 2): lazy-load the FA dictionary. Returns immediately if already loaded.
-  // Follows the queue.js injection pattern (app.js:13) — /js/i18n-fa.js?v=117 is rewritten
+  // Follows the queue.js injection pattern (app.js:13) — /js/i18n-fa.js?v=122 is rewritten
   // to /dist/i18n-fa.<hash>.js by the build pipeline's fixpoint loop.
   let faDictPromise = null // guards against double-injection if apply() fires twice
   function ensureFaDict() {
@@ -56,7 +56,7 @@ window.hibanaI18n = (() => {
       // the owner's "everything must be farsi" order). The load is idempotent.
       const inject = (attempt) => {
         const s = document.createElement('script')
-        s.src = '/js/i18n-fa.js?v=121'
+        s.src = '/js/i18n-fa.js?v=122'
         s.onload = () => { dict.fa = window.__hibanaDictFA || {}; resolve() }
         s.onerror = () => {
           if (attempt === 0) { inject(1); return }

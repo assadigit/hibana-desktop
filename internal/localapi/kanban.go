@@ -54,10 +54,13 @@ var legacyStatus = map[string]string{
 	"doing":         "developing",
 }
 
-// projectStatuses is PROJECT_STATUS (STATUS_ORDER): the 0060 taxonomy.
+// projectStatuses is PROJECT_STATUS (STATUS_ORDER): the 0060 taxonomy +
+// the S08 6th stage (STATUS_ORDER = ['spark', ...PROJECT_STAGES,
+// 'archived'] — a stage move to Archived is a normal set).
 var projectStatuses = map[string]bool{
 	"spark": true, "planning": true, "queued": true,
 	"developing": true, "awaiting_dev": true, "operational": true,
+	"archived": true,
 }
 
 // uuidOK enforces zod's z.string().uuid() shape — INCLUDING the RFC 4122

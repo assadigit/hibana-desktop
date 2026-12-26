@@ -181,6 +181,11 @@ func stageEmptyLine(st string, lang string) string {
 		en, fa = "No projects on hold.", "پروژه‌ای در توقف نیست."
 	case "operational":
 		en, fa = "No operational projects.", "پروژهٔ عملیاتی‌ای نیست."
+	case "archived":
+		// S08/F4: the Archived box's own quiet fact — the 6th stage's empty
+		// register (kept projects, not nagged ones; same shape as every
+		// sibling's line).
+		en, fa = "No archived projects yet.", "هنوز پروژه‌ای بایگانی نشده."
 	}
 	return t(lang, en, fa)
 }
@@ -188,12 +193,17 @@ func stageEmptyLine(st string, lang string) string {
 // dashStatBox is statBox (the dashboard's own stage box): one stage box of
 // the projects carousel — the shared board-column head + the PLAIN ROWS
 // (the corrective round's spec §4: the bordered mini-card chrome retired;
-// a row = the project's identity-hue accent bar + the bold name) + the
-// professional per-stage empty state. SESSION 07 (§3): the per-row DATE
-// line ("Checked {x}"/"Updated {x}") RETIRES — the two vocabularies never
-// share a surface, the check-in panel owns all freshness language, and
-// eligibility never reads updated_at; the drag tooltip carries the
-// instruction alone.
+// a row = the bold name) + the professional per-stage empty state.
+// SESSION 07 (§3): the per-row DATE line ("Checked {x}"/"Updated {x}")
+// RETIRES — the two vocabularies never share a surface, the check-in
+// panel owns all freshness language, and eligibility never reads
+// updated_at; the drag tooltip carries the instruction alone.
+// S08 (§F2, the owner's order): the project's identity-hue accent bar
+// (.spr-bar) RETIRES with it — the row is the name alone, the minimalist
+// view the owner asked for. The archived box reads its OWN feed (the
+// byStatus map's "archived" key is seeded from d.archived in the section
+// builder below — the S08/F4 law: the sixth box never rides the ACTIVE
+// feed).
 func dashStatBox(st string, counts map[string]int64, byStatus map[string][]*dashProjectRow, sig map[string]*dashSignals, lang string, now time.Time) string {
 	// recentBox (dashboard.ts): the first 8 per stage (P5.1 F-M1's cap).
 	list := byStatus[st]
@@ -206,7 +216,6 @@ func dashStatBox(st string, counts map[string]int64, byStatus map[string][]*dash
 		rows += `<div class="stat-proj-row" draggable="true" data-project-id="` + p.ID + `" data-status="` + p.Status + `" data-nav-url="/project.html?id=` + p.ID + `" title="` +
 			t(lang, "Drag to another box to change its status", "برای تغییر وضعیت به جعبهٔ دیگر بکش") + `">
             <span class="sr-only">` + statusLabel(p.Status, lang) + `</span>
-            <span class="spr-bar" style="--proj-hue: ` + projectHueVar(p.ID) + `" aria-hidden="true"></span>
             <span class="spr-main">
               <strong class="spr-title" dir="auto">` + esc(p.Title) + `</strong>
             </span>
@@ -251,8 +260,13 @@ func dashStatBox(st string, counts map[string]int64, byStatus map[string][]*dash
         </div>`
 }
 
-// dashCarousel is the five stages in the CAROUSEL order (dashboard.ts:38).
-var dashCarousel = []string{"planning", "queued", "developing", "awaiting_dev", "operational"}
+// dashCarousel is the SIX stages in the CAROUSEL order (dashboard.ts:39 —
+// [...PROJECT_STAGES_ALL]): the five working stages then the S08/F4
+// Archived drawer LAST (the terminal category after Operational — the
+// visible home for projects out of the production line or obsolete, "a
+// clue, kept"). The ACTIVE five stay the due-query/active-feed scope
+// (checkin_render.go's projectStagesLive): archived projects never nag.
+var dashCarousel = []string{"planning", "queued", "developing", "awaiting_dev", "operational", "archived"}
 
 // ---------------------------------------------------------------- sections
 
@@ -333,10 +347,15 @@ func (reg *Registry) dashTodoSectionHTML(ctx context.Context, d *dashFragData, b
 func dashProjectsSectionHTML(d *dashFragData, sig map[string]*dashSignals, lang string, now time.Time) string {
 	// The stage carousel: one box per CAROUSEL stage (the shared 8-card cap
 	// rides the recentBox slice inside the box's own feed).
+	// S08/F4: the archived box reads its OWN feed — the byStatus map's
+	// "archived" key is seeded from d.archived (the box's own fetch, never
+	// the ACTIVE over-fetch) so dashStatBox's shared path serves all six
+	// boxes (the web's recentBox: s === 'archived' ? archivedProjects).
 	byStatus := map[string][]*dashProjectRow{}
 	for _, p := range d.active {
 		byStatus[p.Status] = append(byStatus[p.Status], p)
 	}
+	byStatus["archived"] = d.archived
 	boxes := ""
 	for _, st := range dashCarousel {
 		boxes += dashStatBox(st, d.byStatus, byStatus, sig, lang, now)
@@ -345,6 +364,15 @@ func dashProjectsSectionHTML(d *dashFragData, sig map[string]*dashSignals, lang 
 	// The overview panel's open total (the Tasks head's "{n} open").
 	openTotal := d.ov.Idea + d.ov.Planned + d.ov.InProgress + d.ov.Bug
 	openLabel := strings.ReplaceAll(t(lang, "{n} open", "{n} باز"), "{n}", num10(lang, openTotal))
+
+	// S08 (§F5, the owner's order): dash_show_checkin = 0 → the strip
+	// NEVER renders (not even the quiet caught-up line) — the whole feature
+	// is dark on the dashboard; the OFF branch emits exactly the bytes the
+	// web's empty html`` interpolation emits (nothing).
+	checkinStrip := ""
+	if d.showCheckin {
+		checkinStrip = checkInControlHTML(d.checkin, lang, now)
+	}
 
 	// The carousel slot: the web's S184 "handles ride the NAV ROW" note and
 	// the P&T Session-2 "position indicator" note are // SOURCE comments on
@@ -373,7 +401,7 @@ func dashProjectsSectionHTML(d *dashFragData, sig map[string]*dashSignals, lang 
             <h3 class="dash-sec-title dash-sub-title">` + t(lang, "Projects", "پروژه‌ها") + `</h3>
             <a class="dash-sec-link" href="/projects.html">` + t(lang, "Go to projects", "رفتن به بخش پروژه‌ها") + ` ` + iconCls("arrow-right", "icon arrow") + `</a>
           </div>
-          ` + checkInControlHTML(d.checkin, lang, now) + `
+          ` + checkinStrip + `
           <div class="stat-carousel" data-stat-carousel>
             <div class="stat-stage">
               <div class="stat-strip stat-boxes" data-stat-track role="group" aria-label="` + t(lang, "Projects by stage", "پروژه‌ها بر اساس مرحله") + `">

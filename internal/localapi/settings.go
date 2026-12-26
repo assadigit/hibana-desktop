@@ -125,6 +125,7 @@ type settingsPrefs struct {
 	DashShowTodo    int64  `json:"dash_show_todo"`
 	DashShowNotebk  int64  `json:"dash_show_notebook"`
 	DashShowActivty int64  `json:"dash_show_activity"`
+	DashShowCheckin int64  `json:"dash_show_checkin"` // S08/F5: the check-in strip's toggle (migration 0080's users column, default 1 = ON)
 	DashOrder       string `json:"dash_order"`
 }
 
@@ -221,6 +222,11 @@ func (s seatsSnapshot) applyPrefsSeats(p *settingsPrefs) {
 			_ = json.Unmarshal(raw, &p.DashShowNotebk)
 		case "dash_show_activity":
 			_ = json.Unmarshal(raw, &p.DashShowActivty)
+		case "dash_show_checkin":
+			// S08/F5: the check-in toggle joins the seat family — the pending
+			// row's local truth wins until the queued settings.patch drains +
+			// the round's RefreshChrome re-caches the confirmed value.
+			_ = json.Unmarshal(raw, &p.DashShowCheckin)
 		case "dash_order":
 			_ = json.Unmarshal(raw, &p.DashOrder)
 		}
@@ -407,6 +413,43 @@ func (reg *Registry) serveSettingsGet(w http.ResponseWriter, r *http.Request) {
 	serveJSONNoETag(w, body)
 }
 
+// ---- the F5 composed-truth readers (the dashboard render's own gate) --------------------
+
+// cachedPrefs reads the settings_overview chrome cache's prefs slice and
+// applies the seats (the SAME composed truth serveSettingsGet serves —
+// the cache's server truth overlaid by any pending local PATCH). Cold
+// cache or an unparseable body → false: the caller answers the column's
+// own default, never a fabricated zero.
+func (reg *Registry) cachedPrefs(ctx context.Context) (settingsPrefs, bool) {
+	e, ok, err := reg.store.GetChrome(ctx, "settings_overview")
+	if err != nil || !ok {
+		return settingsPrefs{}, false
+	}
+	var top struct {
+		Prefs settingsPrefs `json:"prefs"`
+	}
+	if err := json.Unmarshal([]byte(e.Body), &top); err != nil {
+		return settingsPrefs{}, false
+	}
+	seats := reg.readSeats(ctx)
+	seats.applyPrefsSeats(&top.Prefs)
+	return top.Prefs, true
+}
+
+// dashShowCheckin answers users.dash_show_checkin's composed truth (the
+// F5 toggle, S08): ON by default — the migration's own DEFAULT 1 answers
+// whenever the cache is cold or predates the field (a stale pre-S08
+// capture's absent key decodes to the zero value the same way; the
+// explicit default-ON keeps the strip present, matching the web's
+// users-row default).
+func (reg *Registry) dashShowCheckin(ctx context.Context) bool {
+	prefs, ok := reg.cachedPrefs(ctx)
+	if !ok {
+		return true
+	}
+	return prefs.DashShowCheckin != 0
+}
+
 // ---- PATCH /api/settings (the queued arm) ----------------------------------------------------
 
 // serveSettingsPatch validates prefsSchema verbatim, applies the seats
@@ -467,7 +510,7 @@ func (reg *Registry) serveSettingsPatch(w http.ResponseWriter, r *http.Request) 
 			}
 			fields[k] = v
 			known++
-		case "dash_show_header", "dash_show_projects", "dash_show_todo", "dash_show_notebook", "dash_show_activity":
+		case "dash_show_header", "dash_show_projects", "dash_show_todo", "dash_show_notebook", "dash_show_activity", "dash_show_checkin":
 			var n int64
 			if err := json.Unmarshal(v, &n); err != nil || (n != 0 && n != 1) {
 				errJSON(w, http.StatusBadRequest, "invalid_input")

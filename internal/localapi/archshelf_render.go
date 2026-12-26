@@ -36,6 +36,9 @@ func statusLabel(s, lang string) string {
 			return "در حال توسعه"
 		case "awaiting_dev":
 			return "متوقف"
+		case "archived":
+			// S08/F4: the 6th stage's words (lib/html.ts STATUS_LABEL_FA).
+			return "بایگانی"
 		default: // "operational"
 			return "عملیاتی"
 		}
@@ -51,6 +54,8 @@ func statusLabel(s, lang string) string {
 		return "Developing"
 	case "awaiting_dev":
 		return "On Hold"
+	case "archived":
+		return "Archived"
 	default: // "operational"
 		return "Operational"
 	}
@@ -70,6 +75,11 @@ func statusIcon(s string) string {
 		return "play"
 	case "awaiting_dev":
 		return "pause"
+	case "archived":
+		// S08/F4: the 6th stage rides the ONE icon vocabulary's existing
+		// 'archive' box — never a hand-drawn SVG (the S07 law; the m11
+		// byte-compare is this twin's teeth).
+		return "archive"
 	default: // "operational"
 		return "rocket"
 	}

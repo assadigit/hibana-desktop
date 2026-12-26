@@ -472,6 +472,7 @@
               projects: !!prefs.dash_show_projects,
               notebook: !!prefs.dash_show_notebook,
               activity: !!prefs.dash_show_activity,
+              checkin: prefs.dash_show_checkin !== 0, // S08/F5: the check-in strip's toggle (default ON)
             }
             this.order = String(prefs.dash_order || this.ALL.join(','))
               .split(',')
@@ -508,6 +509,14 @@
             this.dragFrom = null
             this.save()
           },
+          // S08/F5: the check-in strip's own visibility toggle — same PATCH, same
+          // saved-toast grammar as the section rows (it is a sub-feature of the
+          // projects section, NOT an orderable section, so it rides below the list
+          // as its own row and never joins this.order).
+          async toggleCheckin() {
+            this.shownMap.checkin = !this.shownMap.checkin
+            await this.save()
+          },
           async save() {
             await fetch('/api/settings', {
               method: 'PATCH',
@@ -518,6 +527,7 @@
                 dash_show_todo: this.shownMap.todo ? 1 : 0,
                 dash_show_notebook: this.shownMap.notebook ? 1 : 0,
                 dash_show_activity: this.shownMap.activity ? 1 : 0,
+                dash_show_checkin: this.shownMap.checkin ? 1 : 0,
                 dash_order: this.order.join(','),
               }),
             })

@@ -344,6 +344,51 @@ const main = async () => {
   const ob1 = await untilVal(() => outboxWaiting(), 8000)
   check('the OFFLINE timezone flip answers the queued {ok:true} shape + queues in the DESKTOP\'S OWN OUTBOX', tzResponses.length >= 1 && tzResponses.every((s) => s === 200) && !!(ob1 && Number(ob1.waiting || 0) >= 1), JSON.stringify({ tzResponses, outbox: ob1 }))
 
+  // ---------------------------------------------- 5b. THE S08/A' CHECK-IN TOGGLE (F5's own
+  // arm): the dashboard section carries the check-in row (default ON), the click
+  // queues a settings.patch carrying dash_show_checkin (the 0022 family's newest
+  // member — the seat answers the composed GET until the drain confirms), and
+  // the flip-back restores the default ON truth.
+  const checkinRow = await untilVal(async () => {
+    const row = await page.$('[data-view-feature="checkin"]')
+    return row ? await page.evaluate(() => {
+      const row = document.querySelector('[data-view-feature="checkin"]')
+      const btn = row && row.querySelector('.view-sort-toggle button')
+      return row && btn ? { pressed: btn.getAttribute('aria-pressed') } : null
+    }) : null
+  }, 10000)
+  check('the settings page carries the S08 check-in row, default ON (the aria-pressed verdict)',
+    !!checkinRow && checkinRow.pressed === 'true', JSON.stringify(checkinRow))
+  if (checkinRow) {
+    const checkinPatch = []
+    const onPatch = (r) => { if ((r.url() || '').includes('/api/settings') && r.request().method() === 'PATCH') checkinPatch.push(r.status()) }
+    page.on('response', onPatch)
+    await page.click('[data-view-feature="checkin"] .view-sort-toggle button')
+    await settle(900)
+    const composedOff = await evalRetry(() => page.evaluate(async () => {
+      const r = await fetch('/api/settings', { headers: { Accept: 'application/json' } })
+      const body = await r.json().catch(() => null)
+      return body && body.prefs ? { checkin: body.prefs.dash_show_checkin } : { status: r.status }
+    }))
+    const pressedOff = await page.evaluate(() => {
+      const btn = document.querySelector('[data-view-feature="checkin"] .view-sort-toggle button')
+      return btn ? btn.getAttribute('aria-pressed') : null
+    })
+    check('the check-in flip: the OFF click queues dash_show_checkin=0 + the composed GET answers 0 + the row reads off',
+      checkinPatch.every((s) => s === 200) && !!(composedOff && composedOff.checkin === 0) && pressedOff === 'false',
+      JSON.stringify({ checkinPatch, composedOff, pressedOff }))
+    await page.click('[data-view-feature="checkin"] .view-sort-toggle button')
+    await settle(900)
+    const composedOn = await evalRetry(() => page.evaluate(async () => {
+      const r = await fetch('/api/settings', { headers: { Accept: 'application/json' } })
+      const body = await r.json().catch(() => null)
+      return body && body.prefs ? { checkin: body.prefs.dash_show_checkin } : { status: r.status }
+    }))
+    check('the check-in flip-back restores the default ON truth (the true accumulated list returns)',
+      !!(composedOn && composedOn.checkin === 1), JSON.stringify(composedOn))
+    page.off('response', onPatch)
+  }
+
   // ---------------------------------------------- 5b. THE OFFLINE TRASH PURGE (the local truth)
   const purgeRow = await untilVal(() => evalRetry(() => page.evaluate((title) => {
     const rows = Array.from(document.querySelectorAll('#trash-list .trash-item'))

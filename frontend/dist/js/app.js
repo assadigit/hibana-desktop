@@ -2314,12 +2314,13 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
       }
       ;[...dots.children].forEach((d, i) => d.classList.toggle('is-active', i === active))
     }
-    // P&T pack (Session 2): the position indicator — "1–3 of 5", the visible stage
-    // range of the total five. The per-page count derives from the REAL stride
+    // P&T pack (Session 2): the position indicator — "1–3 of 6", the visible stage
+    // range of the total six (S08/F4: the Archived box joins the carousel). The
+    // per-page count derives from the REAL stride
     // geometry (box offsets, not the CSS breakpoints — the track owns the truth),
     // so the indicator stays honest at every width; display:none boxes (the phone's
     // hidden empty slides) contribute no stride, while the total still counts all
-    // five stages (the pack: all five states remain reachable).
+    // six stages (the pack: all five states remain reachable; S08: archived too).
     const range = root.querySelector('[data-stat-range]')
     if (range) {
       const boxes = [...track.children]

@@ -124,8 +124,10 @@ func mathFloor(f float64) float64 {
 }
 
 // statusOrderValues is types.ts:167 STATUS_ORDER (the stage select's own
-// order, spark first).
-var statusOrderValues = []string{"spark", "planning", "queued", "developing", "awaiting_dev", "operational"}
+// order, spark first) — S08/F4: the Archived stage joins LAST (the web's
+// STATUS_ORDER = ['spark', ...PROJECT_STAGES, 'archived']; the detail page's
+// stage dropdown gains the 6th option the m22b difftest byte-compares).
+var statusOrderValues = []string{"spark", "planning", "queued", "developing", "awaiting_dev", "operational", "archived"}
 
 // ------------------------------------------------------------------ the shots grid
 

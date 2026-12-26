@@ -281,11 +281,13 @@ const main = async () => {
     const ovTasks = panelCard ? panelCard.querySelector(':scope > .dash-ov#ov-tasks') : null
     const oldPanels = document.querySelectorAll('.dash-projects-panel, .dash-ov-panel, .dash-stale-row')
     const row = document.querySelector('.stat-proj-row')
+    // S08/F2: the identity-hue accent bar is RETIRED from the carousel rows —
+    // the row anatomy now pins its ABSENCE (the minimalist view the owner
+    // ordered; the m11 difftest byte-compares the same law).
     const rowCS = row ? {
       bar: !!row.querySelector('.spr-bar'),
       title: !!row.querySelector('.spr-title'),
       whenRetired: !row.querySelector('.spr-when'),
-      hue: (row.querySelector('.spr-bar') || {}).style ? (row.querySelector('.spr-bar').getAttribute('style') || '').includes('--proj-hue') : false,
     } : null
     const statBoxes = Array.from(document.querySelectorAll('.stat-carousel .stat-box'))
     const firstBoxBg = statBoxes.length ? getComputedStyle(statBoxes[0]).backgroundColor : ''
@@ -311,8 +313,12 @@ const main = async () => {
         rows: document.querySelectorAll('.stat-proj-row').length,
         oldCards: document.querySelectorAll('.stat-kanban-card').length,
         rowAnatomy: rowCS,
-        tintedBoxes: statBoxes.length === 5 ? statBoxes.every((b) => getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(b).borderBottomWidth === '0px') : false,
-        neutralBoxes: statBoxes.length === 5 ? statBoxes.every((b) => getComputedStyle(b).backgroundColor === firstBoxBg) : false,
+        // S08/F1: the stage boxes carry the exact .ov-box surface — a 1px
+        // var(--line) border (the "1px-no-ring law" retired by the owner's
+        // order) — and S08/F4: SIX boxes (the Archived drawer rides last).
+        tintedBoxes: statBoxes.length === 6 ? statBoxes.every((b) => getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(b).borderBottomWidth !== '0px') : false,
+        neutralBoxes: statBoxes.length === 6 ? statBoxes.every((b) => getComputedStyle(b).backgroundColor === firstBoxBg) : false,
+        sixBoxes: statBoxes.map((b) => b.getAttribute('data-status')),
         stageEmpty: !!document.querySelector('.stat-stage-empty'),
       },
     }
@@ -320,8 +326,8 @@ const main = async () => {
   check('P&T S1 — THE PARENT HEAD + THE TWO SUBSECTIONS (one h2 above the stacked panels; the Projects + Tasks h3s one ladder rung down)',
     !!pt && pt.parent === 'Projects & Tasks' && pt.subTitles.length >= 2 && pt.subTitles[0] === 'Projects' && pt.subTitles[1].startsWith('Tasks'),
     JSON.stringify(pt || {}))
-  check('P&T SESSION-07 — THE MERGED ONE-PARENT PANEL: one .dash-pt-panel card [head strip → .dash-pt-projects body → the hairline .dash-pt-divider → the #ov-tasks subsection inside it], ZERO legacy sibling-panel/ring/banner nodes, the plain accent-bar rows (NO date line) replace the bordered mini-cards, the five stage boxes are borderless NEUTRAL surfaces (ONE recipe for all five), the per-stage empty state renders',
-    !!pt && pt.merged.panel && pt.merged.divider && pt.merged.projectsBody && pt.merged.ovTasks && pt.merged.oldPanels === 0 && pt.merged.oldCards === 0 && pt.merged.rows > 0 && !!pt.merged.rowAnatomy && pt.merged.rowAnatomy.bar && pt.merged.rowAnatomy.title && pt.merged.rowAnatomy.whenRetired && pt.merged.rowAnatomy.hue && pt.merged.tintedBoxes && pt.merged.neutralBoxes && pt.merged.stageEmpty,
+  check('P&T SESSION-07 + S08 — THE MERGED ONE-PARENT PANEL: one .dash-pt-panel card [head strip → .dash-pt-projects body → the hairline .dash-pt-divider → the #ov-tasks subsection inside it], ZERO legacy sibling-panel/ring/banner nodes, the plain rows (NO date line, NO identity-hue .spr-bar — S08/F2 minimalist order) replace the bordered mini-cards, the SIX stage boxes carry the exact .ov-box surface (S08/F1: the 1px var(--line) border — the "1px-no-ring law" retired; ONE recipe for all six) with the Archived drawer LAST (S08/F4), the per-stage empty state renders',
+    !!pt && pt.merged.panel && pt.merged.divider && pt.merged.projectsBody && pt.merged.ovTasks && pt.merged.oldPanels === 0 && pt.merged.oldCards === 0 && pt.merged.rows > 0 && !!pt.merged.rowAnatomy && !pt.merged.rowAnatomy.bar && pt.merged.rowAnatomy.title && pt.merged.rowAnatomy.whenRetired && pt.merged.tintedBoxes && pt.merged.neutralBoxes && pt.merged.stageEmpty && pt.merged.sixBoxes && pt.merged.sixBoxes.length === 6 && pt.merged.sixBoxes[5] === 'archived',
     JSON.stringify((pt && pt.merged) || {}))
   check('P&T SESSION-07 S3 — THE CHECK-IN AREA (the QUIET register on a fresh fixture: the plain caught-up line, NO toggle, NO count pill, NO panel — the compact strip only ever renders when something is due)',
     !!pt && pt.wrapQuiet === true && pt.togglePresent === false && pt.panelPresent === false && pt.countPill === null && !!pt.caughtUp && pt.caughtUp.includes('All caught up') && pt.toggleLabel === 'Project check-in',
@@ -329,8 +335,8 @@ const main = async () => {
   check('P&T SESSION-07 S3b — THE QUIET AREA renders NO disclosure chrome (no pill, no chevron, no panel — the compact strip + the complete-list disclosure are the DUE register, pinned by the m11 due-arm bytes + the web\'s s270 e2e)',
     !!pt && pt.countPill === null && pt.panelPresent === false && pt.togglePresent === false,
     'the quiet register stays chrome-free; the due register\'s live interaction rides the m11 due arm + the island\'s shared app.js (the web e2e family pins it)')
-  check('P&T S2 — THE POSITION INDICATOR fills client-side ("1–3 of 5" — the visible stage range; syncStatCarousel on init)',
-    !!pt && /^1[–-]3 of 5$/.test((pt.range || '').trim()) || !!pt && pt.range === '۱–۳ از ۵',
+  check('P&T S2 + S08/F4 — THE POSITION INDICATOR fills client-side ("1–3 of 6" — the visible stage range of the SIX; syncStatCarousel reads boxes.length, honest by construction)',
+    !!pt && /^1[–-]3 of 6$/.test((pt.range || '').trim()) || !!pt && pt.range === '۱–۳ از ۶',
     JSON.stringify({ range: pt && pt.range }))
   check('P&T S4 — THE TASKS GRID renders the four category boxes in the fixed order (Ideas → Problems → Plans → In Progress) + the View-all links',
     !!pt && pt.boxes.length === 4 && pt.boxes[0] === 'idea' && pt.boxes[1] === 'bug' && pt.boxes[2] === 'planned' && pt.boxes[3] === 'in_progress' && pt.viewall === 4,

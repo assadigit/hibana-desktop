@@ -217,6 +217,7 @@
   --st-developing: #E08A54;      /* Developing — orange */
   --st-awaiting_dev: #75689E;    /* On Hold — muted violet-slate (S141: the gray read too close to Up Next) */
   --st-operational: #279E49;     /* Operational — green (S141 chroma raise) */
+  --st-archived: #8A8A8A;        /* Archived (S08/F4) — quiet neutral gray: the kept clue, out of the production line — deliberately the ONLY achromatic stage hue */
   --st-bug: #E54D4D;             /* Problems — red (the ov donut's bug red) */
 
   /* S138 (owner correction on the S137 redesign): the tinted kanban CARD is back —
@@ -318,6 +319,7 @@
   --badge-developing-bg: #FBE9DA;         --badge-developing-fg: #96511A;
   --badge-awaiting_dev-bg: #E9E5F2;        --badge-awaiting_dev-fg: #4C4370;  /* S141: violet family, AA 7.2 */
   --badge-operational-bg: #DFF2E4;  --badge-operational-fg: #277334; /* S141: AA 5.0 */
+  --badge-archived-bg: #E9E9E9;   --badge-archived-fg: #4A4A4A;   /* S08/F4: neutral gray, AA 7.3 — the quiet clue register */
   /* S191: the missing amber pair, defined at last — --badge-pending-bg/-fg was
      REFERENCED (notifications.css R2.1 chips/icons/accents + --status-warning-soft
      → task-controls status dots) but never defined, so every "Soon"/warning surface
@@ -2177,6 +2179,13 @@ body.rail-icons-only .rail-collapse .icon { transform: rotate(180deg); }
 .view-sort-actions { gap: 0.3rem; }
 .view-sort-actions .icon-btn { min-inline-size: 2rem; min-block-size: 2rem; inline-size: 2rem; block-size: 2rem; }
 .view-sort-toggle { display: inline-flex; }
+/* S08/F5: the check-in strip's visibility row — the views family's FIRST sub-feature
+   toggle (not an orderable section): the copy column carries the name + the one-line
+   honest hint; the handle glyph is the strip's own clock, read-only (no drag). */
+.view-sort-copy { flex: 1; min-inline-size: 0; display: grid; gap: 0.1rem; }
+.view-sort-copy .view-sort-name { flex: none; }
+.view-feature-hint { overflow-wrap: anywhere; }
+.view-sort-row--feature .view-sort-handle { cursor: default; }
 
 .card {
   background: var(--card);
@@ -2220,6 +2229,7 @@ body.rail-icons-only .rail-collapse .icon { transform: rotate(180deg); }
 .badge-developing         { --badge-bg: var(--badge-developing-bg, #FBE9DA);         --badge-fg: var(--badge-developing-fg, #96511A); }
 .badge-awaiting_dev        { --badge-bg: var(--badge-awaiting_dev-bg, #E9E5F2);        --badge-fg: var(--badge-awaiting_dev-fg, #4C4370); }
 .badge-operational   { --badge-bg: var(--badge-operational-bg, #E2F1E6);   --badge-fg: var(--badge-operational-fg, #277334); }
+.badge-archived      { --badge-bg: var(--badge-archived-bg, #E9E9E9);      --badge-fg: var(--badge-archived-fg, #4A4A4A); } /* S08/F4: the 6th stage's quiet gray pair */
 
 /* --- S93 (owner round, item 1): the to-do panel's TICKABLE rows -------------------
    A quadrant item is a <label> wrapping a real checkbox + the title — the owner can
@@ -3876,13 +3886,16 @@ body.has-mobile-nav:has(.gal-selbar) {
    same visual language as the projects page, scaled for a 3-column strip. */
 /* P&T CORRECTIVE ROUND (spec §4): the project entries become PLAIN ROWS — the
    bordered mini-card chrome is gone. Row anatomy (the approved concept): the
-   project's IDENTITY-HUE vertical accent bar (the S179 --ident-* family, the
-   same stable hash the task rows' dots speak) + the bold name + the check-in
-   vocabulary date line ("Checked {x}"; never-checked rows read "Updated {x}"
-   — never a fabricated stamp). Equal row heights + padding + alignment; the
+   bold name (+ the bug bubble). Equal row heights + padding + alignment; the
    drag-to-change-status gesture, the whole-row navigation (data-nav-url) and
    the bug bubble are unchanged. ≥40px rows (the tap law); reduced motion
-   keeps the row hover honest. */
+   keeps the row hover honest.
+   S08 (the owner's order F2 — the minimalist view): the project's IDENTITY-HUE
+   vertical accent bar (.spr-bar) is RETIRED from the carousel rows — it
+   carried no meaning and read as clutter ("the colored line next to project
+   names"). The row is the name alone (+ the bug bubble); the identity hue
+   lives on only where it still speaks — the task rows' dots and the
+   overview's project dots (ov-proj-dot), which are out of this round's scope. */
 .stat-kanban {
   margin-block-start: 0.65rem;
   display: grid;
@@ -3905,13 +3918,8 @@ body.has-mobile-nav:has(.gal-selbar) {
 }
 .stat-proj-row:hover { background: color-mix(in srgb, var(--line) 26%, transparent); }
 .stat-proj-row.dragging { opacity: 0.55; }
-.spr-bar {
-  flex: none;
-  inline-size: 3px;
-  block-size: 1.45rem;
-  border-radius: 999px;
-  background: var(--proj-hue, var(--line-strong));
-}
+/* S08/F2: the .spr-bar identity-hue accent is RETIRED from the carousel rows —
+   no replacement block (the row is the name alone; .spr-main keeps the layout). */
 .spr-main { display: grid; gap: 0.05rem; min-inline-size: 0; flex: 1 1 auto; }
 .spr-title {
   font-size: var(--fs-md);
@@ -4026,6 +4034,7 @@ body.has-mobile-nav:has(.gal-selbar) {
 .pglance-box[data-pglance='developing']    { --pg-c: 224 138 84; }
 .pglance-box[data-pglance='awaiting_dev']  { --pg-c: 133 144 152; }
 .pglance-box[data-pglance='operational']   { --pg-c: 61 154 85; }
+.pglance-box[data-pglance='archived']      { --pg-c: 138 138 138; } /* S08/F4: the Archived group's box — the --st-archived gray (#8A8A8A) triplet */
 
 /* S45: the home (pglance-grid) rides the SAME compact rail — its old big-card era
    (3×2 stacked boxes with 3.8rem icons, the density complaint) is retired. One rule
@@ -4396,6 +4405,7 @@ main.shell-dash > h1 { margin-block: 0; }
 .stat-box[data-status='developing'] .board-count { --badge-fg: var(--badge-developing-fg); }
 .stat-box[data-status='awaiting_dev'] .board-count { --badge-fg: var(--badge-awaiting_dev-fg); }
 .stat-box[data-status='operational'] .board-count { --badge-fg: var(--badge-operational-fg); }
+.stat-box[data-status='archived'] .board-count { --badge-fg: var(--badge-archived-fg); } /* S08/F4: the 6th box's count pill — the quiet gray ink */
 /* The stat header's label + pill sit in one flex row; keep the label from being
    squeezed by long translated words (FA) while the pill stays whole. */
 .board-col-title .stat-label { overflow-wrap: anywhere; }
@@ -4514,12 +4524,16 @@ main.shell-dash > h1 { margin-block: 0; }
    The corrective round painted each card an 8% wash of its --st-<status>
    token — large yellow/blue/pink/orange/green surfaces that dominated the
    dashboard's color budget (the owner's Session-07 order: "the color should
-   help identify a stage, not dominate the dashboard"). All five cards now
-   share ONE quiet neutral lift over the panel card; the STAGE IDENTITY
-   survives through the small, muted accents the row already owns: the neutral
+   help identify a stage, not dominate the dashboard"). All cards share ONE
+   quiet neutral lift over the panel card; the STAGE IDENTITY survives
+   through the small, muted accents the row already owns: the neutral
    icon-chip glyph (S105), the per-stage count pill (--badge-fg wash) and the
-   per-project identity-hue rows. The borderless shape, equal heights (the
-   track's stretch) and the 1px-no-ring law stay. */
+   bold project names. Equal heights stay (the track's stretch).
+   S08 (the owner's order F1 — border parity): the stage cards carry EXACTLY
+   the .ov-box surface now — `border: 1px solid var(--line)` + no ring, the
+   same 1px hairline the task category boxes (Ideas / Problems / Plans /
+   In Progress) wear. The S07 "1px-no-ring law" retires with this order: one
+   surface grammar for every box on the panel. */
 /* S184: the section grid keeps the ONE 1.5rem beat — the merged parent panel is
    its single item now (the s184 rhythm pin reads the same 24px). */
 .dash-projects-section { display: grid; gap: 1.5rem; }
@@ -4527,7 +4541,11 @@ main.shell-dash > h1 { margin-block: 0; }
 .dash-projects-section .dash-projects-head { margin-block-end: 0; }
 .stat-carousel .stat-box {
   background: color-mix(in srgb, var(--line) 10%, var(--card));
-  border: none;
+  /* S08/F1: the exact .ov-box border pair — the stage boxes and the task
+     category boxes read as ONE surface family (the fill + radius already
+     matched; the border was the only delta). */
+  border: 1px solid var(--line);
+  box-shadow: none;
   border-radius: var(--radius);
   padding: 0.8rem 0.85rem 0.9rem;
   display: flex;
@@ -5542,7 +5560,27 @@ section#dashboard-activity.is-collapsed .dash-activity-panel > *:not(.dash-sec-h
 /* S179: 24×24-minimum hit island (WCAG 2.5.5 / 2.2 floor) — ±9.6px around the
    20px visual box, ~39px total: comfortably over the floor, still inside the row. */
 .dash-todo-check input::before { content: ''; position: absolute; inset: -0.6rem; }
-.dash-todo-check span { padding-block: 0.05rem; overflow-wrap: anywhere; line-height: 1.25; color: var(--text); font-size: var(--fs-sm); } /* S183: line-height 1.3 → 1.25 ("slightly, if still needed") — size + contrast untouched */
+/* S08 (the owner's order F3): the to-do item title carries the P&T task-title token
+   set — the SAME surface grammar .dash-pt-panel .ov-item-title wears (44.png): full
+   text ink (not a step down), the 600 weight, 0.9rem, line-height 1.4, and the S07
+   two-line window (wrap long titles; the clamp keeps the 3-row window's rhythm
+   honest past two lines — the full text stays reachable on hover/focus). This is
+   typography ONLY — the row's layout, the checkbox island and the S183 line-height
+   economy retires in favor of the shared token set (line-height 1.25 → 1.4 rides the
+   same order). */
+.dash-todo-check span {
+  padding-block: 0.05rem;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
 /* S179: the touch floor stays a FIRST-CLASS contract on coarse pointers — the
    rows and the checkbox hit island both step back up to the 44px register. */
 @media (pointer: coarse) {
@@ -19832,6 +19870,7 @@ html[data-theme='light'] {
   --st-developing: #E08A54;
   --st-awaiting_dev: #75689E; /* S141: violet-slate (was #859098 gray — read too close to Up Next) */
   --st-operational: #279E49;  /* S141: chroma raise (was #3D9A55) */
+  --st-archived: #8A8A8A;    /* S08/F4: mirrors :root — the quiet neutral clue hue */
   --st-bug: #E54D4D;
   --badge-spark-bg: #E8EFFB;         --badge-spark-fg: #2E5FA3;
   --badge-unreviewed-bg: #E8EEF6;    --badge-unreviewed-fg: #46618C;
@@ -19840,6 +19879,7 @@ html[data-theme='light'] {
   --badge-developing-bg: #FBE9DA;         --badge-developing-fg: #96511A;
   --badge-awaiting_dev-bg: #E9E5F2;        --badge-awaiting_dev-fg: #4C4370;  /* S141: violet family, AA 7.2 */
   --badge-operational-bg: #DFF2E4;  --badge-operational-fg: #277334; /* S141: AA 5.0 */
+  --badge-archived-bg: #E9E9E9;   --badge-archived-fg: #4A4A4A;   /* S08/F4: mirrors :root — neutral gray, AA 7.3 */
   --nb-paper: #fdfdfb;
   --nb-grid: rgb(28 28 26 / 0.05);
   --nb-ink: none;
@@ -20001,6 +20041,7 @@ html[data-theme='claude-dark'] {
   --st-developing: #DE9260;
   --st-awaiting_dev: #9189B8; /* S141: violet-slate (was #8D979E gray) — the on-hold violet, dark register */
   --st-operational: #5ABB78;  /* S141: chroma raise (was #63B377) */
+  --st-archived: #8F8F8F;    /* S08/F4: the quiet neutral clue hue, dark register */
   --st-bug: #E06A6A;
   --badge-spark-bg: #22304A;         --badge-spark-fg: #8FB4E8;      /* blue */
   --badge-unreviewed-bg: #212831;    --badge-unreviewed-fg: #8FB4D9; /* Sky        */
@@ -20009,6 +20050,7 @@ html[data-theme='claude-dark'] {
   --badge-developing-bg: #3A2718;         --badge-developing-fg: #E09A6A;      /* orange */
   --badge-awaiting_dev-bg: #2D2B3D;        --badge-awaiting_dev-fg: #ABA5CC;     /* S141: violet family, AA 5.9 */
   --badge-operational-bg: #1F3222;   --badge-operational-fg: #94C9A2; /* green     */
+  --badge-archived-bg: #2A2A2A;   --badge-archived-fg: #A6A6A6;   /* S08/F4: neutral gray, AA 5.9 — the quiet clue register, dark */
   /* S191: the missing amber pair's DARK twin ("due soon"/pending) — mirrors the
      planning yellow's dark relationship but a hair warmer; fg #DCC078 on bg #332C17
      = 7.8:1, proven in qa/s191-attention-surface.mjs. */

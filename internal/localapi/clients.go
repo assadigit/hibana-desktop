@@ -456,6 +456,9 @@ func statusLabelFA(s string) (string, bool) {
 		return "متوقف", true
 	case "operational":
 		return "عملیاتی", true
+	case "archived":
+		// S08/F4: the 6th stage joins the FA badge words.
+		return "بایگانی", true
 	}
 	return "", false
 }

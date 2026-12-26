@@ -1035,6 +1035,7 @@
           developing: ['cmdk.statusDeveloping', 'Developing'],
           awaiting_dev: ['cmdk.statusAwaitingDev', 'On Hold'],
           operational: ['cmdk.statusOperational', 'Operational'],
+          archived: ['cmdk.statusArchived', 'Archived'], // S08/F4: the 6th stage joins the switcher's vocabulary
         }
         const renderSwitchRows = (list, query) => {
           const q = String(query || '').trim().toLowerCase()

@@ -117,6 +117,15 @@ type migration struct {
 //	     seven groups with the web's own search semantics over the
 //	     mirrored rows — the M5/v8 projects_fts recipe, the family's
 //	     completion.
+//	v17 — S08 Session A' (the owner's five orders, the desktop half): the
+//	     projects status CHECK gains the ARCHIVED stage — the web's migration
+//	     0080 (e6ca8eed, v0.4.1.95) rebuilt recipe executed on the mirror's
+//	     own table (schema_v17.go's archivedStageSchemaV17: new table + copy
+//	     back with ZERO row mapping + drop + rename + the folder index + the
+//	     three projects_fts triggers + the FTS 'rebuild'). The stage is born
+//	     EMPTY (0 archived rows exist anywhere); stage moves are normal sets.
+//	     users.dash_show_checkin has NO mirror twin (the users table is never
+//	     served — the F5 gate reads the overview cache + the prefs seat).
 //	v16 — P&T D1 (the Projects & Tasks pack's desktop half): the projects
 //	     table gains the server's 0079 column, VERBATIM (the check-in
 //	     stamp's local home — schema_v16.go's checkinSchemaV16; additive
@@ -138,6 +147,7 @@ var migrations = []migration{
 	{version: 14, sql: mediaQueueSchemaV14},
 	{version: 15, sql: searchFtsSchemaV15},
 	{version: 16, sql: checkinSchemaV16},
+	{version: 17, sql: archivedStageSchemaV17},
 }
 
 // migrationsTableDDL is the local bookkeeping table (see migrations above).

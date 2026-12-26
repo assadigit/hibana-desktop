@@ -379,6 +379,7 @@
 
   // Status badge labels — translated at render time so the palette matches the
   // server-rendered badges (same wording as STATUS_LABEL/STATUS_LABEL_FA in lib/html.ts).
+  // S08/F4: archived joins the vocabulary (the palette's filter set speaks the 6th stage).
   const STATUS_LABELS = {
     spark: ['cmdk.statusSpark', 'Idea'],
     planning: ['cmdk.statusPlanning', 'Planning'],
@@ -386,6 +387,7 @@
     developing: ['cmdk.statusDeveloping', 'Developing'],
     awaiting_dev: ['cmdk.statusAwaitingDev', 'On Hold'],
     operational: ['cmdk.statusOperational', 'Operational'],
+    archived: ['cmdk.statusArchived', 'Archived'],
   }
   const statusLabel = (s) => {
     const entry = STATUS_LABELS[s]
