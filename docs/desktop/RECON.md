@@ -8867,3 +8867,121 @@ the desktop build (after the eventual v0.1.117-desktop release) + the live
 web at v0.4.1.95 on hibana.ir.
 
 credentials used, not stored
+
+## §88. The S08 release close (THE v0.1.117-desktop RELEASE LANDED — the round's web half verified complete + the desktop twin half released; the owner's acceptance is what stands)
+
+**THE SESSION'S OWN SHAPE**: the owner called it in one line — "Release new
+desktop version and wrap up this session — also make sure the WEB version is
+also implemented and nothing is remaining." Two orders, both executed this
+session: (1) the WEB completeness sweep, (2) the release ladder v0.1.117-desktop.
+Nothing was rebuilt; every product byte was already pushed and green — this
+session verified both halves fresh, then carried the ladder.
+
+**THE WEB VERIFICATION (fresh, this session, hibana-source @ the pushed head
+c8da5279 — the Session-A docs tail; the feature commit e6ca8eed = v0.4.1.95)**:
+the five orders' markers all present in the source (F1 the border pair in
+dashboard.css:1104-1105 [`border: 1px solid var(--line)` + `box-shadow: none`
+— the "1px-no-ring law" comment rewritten] + F2 the .spr-bar ABSENT from the
+SSR row [only the retiring comment remains] + F4 the archived box's OWN fetch
+at dashboard.ts:212-218 + migration 0080 + F5 dash_show_checkin in
+settings.ts [the prefsSchema + both GET blocks] + i18n status.archived =
+'Archived'/'بایگانی' + --st-archived: #8A8A8A in variables.css + the
+e2e/s271-s08-five-orders.spec.ts + the IMPLEMENTATION-STATUS S08 row
+"Session A IMPLEMENTED + PUSHED" + the A2 brief filed) + the pushed state
+verified (origin/main = c8da5279 = the local head, the tree clean) + LIVE:
+both workers {ok:true, db:up, schema_version:80} (prod hibana.ir + dev
+hibana.aliassadi.workers.dev — migration 0080 applied by Session A) + the
+carriers byte-MATCH on hibana.ir (dashboard.css?v=54 82,641 B +
+dashboard-todo.css?v=28 60,966 B + app.js?v=235 250,480 B + i18n-en.js?v=128
+110,318 B + settings-page.js?v=26 68,395 B + projects-page.js?v=9 32,329 B —
+every sha256 re-checked MATCH this session) + the old ?v= URLs answer 200
+(the immutable law). NOTHING REMAINING on the web side.
+
+**THE RELEASE-EVE BATTERY (fresh at the pushed full-port head c1ceb6a)**: the
+island gate `--check` OK idempotent (129 files @ e6ca8eed/v0.4.1.95) · go vet
+linux EXIT=0 + GOOS=windows EXIT=0 · `go test ./...` 16 packages GREEN + a
+fresh `-count=1` on the touched trio (store 3.5s + localapi 1.3s + sync 28.5s)
+· `go test -race ./...` ×2 CONSECUTIVE (16 ok both passes, zero FAIL, the
+SKIP-grep EMPTY both) · gofmt = the 33 legacy files EXACTLY ·
+TestM11DifferentialDashboardFragment GREEN against the real localnode at the
+pin (2.06s — the S08 arms byte-exact incl. FA) · TestM22DifferentialDetail
+GREEN (2.6s — the seventh dropdown option among its arms).
+
+**THE CI ×2 AT THE PUSHED HEAD c1ceb6a (the ×2 law)**: attempt 1 (run
+51977060589, the push's own run) ALL FIVE LANES GREEN; attempt 2 (the FULL
+re-run, triggered this session via the API) ALL FIVE LANES GREEN — zero
+flakes between.
+
+**THE MERGE (5365538, --no-ff, main ab0c41a..5365538)**: performed on a
+clean local main after `git config core.fileMode false` cleared the
+sandbox-recycle mode noise (the §69 law; zero mode changes in the result).
+The merge auto-resolved CLEANLY (64 files, no conflicts): the version files
+stayed main's 0.1.116 side (wails.json 0.1.116 + versioninfo 0.1.116.0 +
+the desktop.yml dev placeholder 0.1.116-dev — the autorelease's lockstep
+bump owns the 0.1.117 move) while the DT-1 twins + the island + the Go
+twins + the store v17 + the records rode full-port's side. The merged tree
+re-verified before the push: desktop.yml's WEB_REF/WEB_VERSION/SYNC_REF =
+e6ca8eed/"0.4.1.95"/e6ca8eed + the island gate `--check` OK on the MERGED
+tree (129 @ e6ca8eed) + the secrets scan on the outgoing diff PASS. The
+message prepared in a FILE (scripts/merge-msg-v0.1.117.txt, outside the
+tree) and passed with -F, then byte-verified against the committed message:
+MATCH (git's own 1-byte trailing newline accounted) — the §82 law held. The
+message carries the round's whole record + BOTH versions (desktop 0.1.117 +
+island @ e6ca8eed / web v0.4.1.95). THE PUSH MECHANICS: the push rode the
+origin remote's embedded credential (the §70 law class — the fine-grained
+PAT form; the chat-pasted classic token remains dead for pushes).
+
+**THE AUTORELEASE**: fired exactly per the law on the merge push (run
+51981420830 success) — the lockstep bump 523262d2 (wails.json + main.go
+0.1.117-dev + versioninfo 0.1.117.0 + the desktop.yml dev placeholder +
+make-portable 0.1.117) + the annotated tag v0.1.117-desktop; the loop guard
+exited on the bump's own run (51981445969 success). The bump-lane CI GREEN
+(51981445954).
+
+**THE MERGE-LANE FLAKE (told honestly, the flake law)**: the merge-lane CI
+attempt 1 (run 51981420772) came back RED on ONE lane — the probe lane's
+S18 airplane-mode E2E (a Playwright locator timeout on the offline delete
+step: `.pd-task-wrap[data-task-card=…]`'s `[data-db-del-card]` never became
+visible; 9 checks PASS before the timeout). Read LIVE: the SAME tree's SAME
+probe lane was GREEN in the c1ceb6a attempt-1 run + the c1ceb6a attempt-2
+re-run + the bump-lane run 51981445954 + the tag-lane run 51981446048 — four
+greens at the same tree, one red, zero product bytes differing — the recorded
+probe-load flake class (the S21 sibling recorded at c1ceb6a; NO code change
+owed). The same-session FULL re-run (attempt 2) ALL FIVE LANES GREEN — the
+flake closed, ×2-green at the merge head too.
+
+**THE TAG LANE (run 51981446048): ALL SIX JOBS GREEN** (probe · build ·
+sync-scenarios · security · localnode · release — the Windows build on the
+RELEASED tree). **THE RELEASE PUBLISHED 2026-12-26T17:24:44Z**
+[Hibana 0.1.117 (island @ e6ca8eed), 3 assets, the notes carrying BOTH
+versions (island @ e6ca8eed / web v0.4.1.95)]:
+- hibana-amd64-installer.exe 12,283,239 B — sha256 04c1178e9153ef48b63647b8b0721d470a4f7e9f212ff0bcab7d7370c4fbb4ef
+- hibana-portable-0.1.117.zip 10,685,112 B — sha256 13ac9d23988576c478b80b97aa187b8cad4fc14e5ccbbc9d7cfadc0b404160f8
+- checksums.txt 267 B — sha256 592158b226232d2752d7c41a796530f9449cdf05963365e82c80ad830a5eea79
+- the zip's inner hibana.exe 26,597,376 B — sha256 f11d3dd1369b7805e4d4006e2c0842bbaddb65f00230cd99a8832c05989ed61f
+
+EVERY asset downloaded + every digest re-checked against the release API's
+OWN values AND checksums.txt's own lines: MATCH on all four. **/releases/latest
+answers v0.1.117-desktop.** **Both workers re-probed** (prod hibana.ir + dev
+hibana.aliassadi.workers.dev): {ok:true, db:up, schema_version:80}.
+
+**WHAT STANDS (the owner's witnesses)**: the owner's acceptance of the five
+orders — the web half live on hibana.ir at v0.4.1.95 for the eyeball now +
+the desktop half after the ~2h auto-updater (the six-box carousel with the
+Archived drawer LAST, the bordered stage boxes on the exact .ov-box surface,
+the barless carousel rows, the bold to-do titles on BOTH surfaces, the
+Settings check-in toggle default ON) · the live QA credential
+(invalid_credentials, fourteen honest records — no attempt burned this
+session) · the token rotation (genuinely due — the chat-pasted classic ghp_
+token answers the §70 401 class on pushes; the embedded fine-grained PAT
+form carried every push + every API call this session) · Session B — the
+MOBILE pass — is the NEXT session to run (a SEPARATE session per the
+owner's order) · the maintenance seeds stay recorded, untouched (the
+jalali.js ?v=1/v=2 latent pair, the To-Do mid-word wrap at 980px, the
+mobile-nav overlap at the tablet breakpoint).
+
+**OWNER ACCEPTANCE: PENDING** — the release itself is not acceptance; the
+owner inspects the five orders (web live at v0.4.1.95 now; desktop through
+the ~2h auto-updater) and decides.
+
+credentials used, not stored
