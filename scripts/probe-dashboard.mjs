@@ -263,41 +263,47 @@ const main = async () => {
   const pt = await evalRetry(() => page.evaluate(() => {
     const parent = document.querySelector('.dash-pt-head .dash-sec-title')
     const subs = Array.from(document.querySelectorAll('.dash-sub-title'))
+    const wrap = document.querySelector('.checkin-wrap')
     const toggle = document.querySelector('[data-checkin-toggle]')
-    const label = toggle ? toggle.querySelector('.checkin-label') : null
-    const count = toggle ? toggle.querySelector('.checkin-count') : null
+    const label = wrap ? wrap.querySelector('.checkin-label') : null
+    const caughtUp = wrap ? wrap.querySelector('.checkin-caughtup') : null
+    const count = wrap ? wrap.querySelector('.checkin-count') : null
+    const panel = document.querySelector('[data-checkin-panel]')
     const range = document.querySelector('[data-stat-range]')
     const grid = document.querySelector('.dash-proj-lower')
     const boxes = grid ? Array.from(grid.querySelectorAll('.ov-box')) : []
     const viewalls = grid ? grid.querySelectorAll('.ov-viewall') : []
-    // P&T corrective round: the MERGED parent panel's anatomy — ONE card, the
-    // divider, the plain accent-bar rows, the tinted borderless boxes.
-    const panel = document.querySelector('.dash-pt-panel.card')
-    const divider = panel ? panel.querySelector(':scope > .dash-pt-divider') : null
-    const projectsBody = panel ? panel.querySelector(':scope > .dash-pt-projects') : null
-    const ovTasks = panel ? panel.querySelector(':scope > .dash-ov#ov-tasks') : null
+    // P&T SESSION 07: the MERGED parent panel's anatomy — ONE card, the divider,
+    // the plain accent-bar rows (no date line), the NEUTRAL borderless boxes.
+    const panelCard = document.querySelector('.dash-pt-panel.card')
+    const divider = panelCard ? panelCard.querySelector(':scope > .dash-pt-divider') : null
+    const projectsBody = panelCard ? panelCard.querySelector(':scope > .dash-pt-projects') : null
+    const ovTasks = panelCard ? panelCard.querySelector(':scope > .dash-ov#ov-tasks') : null
     const oldPanels = document.querySelectorAll('.dash-projects-panel, .dash-ov-panel, .dash-stale-row')
     const row = document.querySelector('.stat-proj-row')
     const rowCS = row ? {
       bar: !!row.querySelector('.spr-bar'),
       title: !!row.querySelector('.spr-title'),
-      when: !!row.querySelector('.spr-when'),
+      whenRetired: !row.querySelector('.spr-when'),
       hue: (row.querySelector('.spr-bar') || {}).style ? (row.querySelector('.spr-bar').getAttribute('style') || '').includes('--proj-hue') : false,
     } : null
     const statBoxes = Array.from(document.querySelectorAll('.stat-carousel .stat-box'))
+    const firstBoxBg = statBoxes.length ? getComputedStyle(statBoxes[0]).backgroundColor : ''
     return {
       parent: parent ? parent.textContent.trim() : null,
       subTitles: subs.map((s) => s.textContent.trim().replace(/\s+/g, ' ').slice(0, 32)),
-      toggleQuiet: toggle ? toggle.classList.contains('is-quiet') : null,
+      wrapQuiet: wrap ? wrap.classList.contains('is-quiet') : null,
+      togglePresent: !!toggle,
       toggleLabel: label ? label.textContent.trim() : null,
+      caughtUp: caughtUp ? caughtUp.textContent.trim() : null,
       countPill: count ? count.textContent.trim() : null,
-      ariaDue: toggle ? toggle.getAttribute('aria-label') : null,
+      panelPresent: !!panel,
       range: range ? range.textContent.trim() : null,
       boxes: boxes.map((b) => b.getAttribute('data-ov-box')),
       viewall: viewalls.length,
       deepLinks: grid ? Array.from(grid.querySelectorAll('a.ov-item')).filter((a) => /[?&]task=/.test(a.getAttribute('href') || '')).length : 0,
       merged: {
-        panel: !!panel,
+        panel: !!panelCard,
         divider: !!divider,
         projectsBody: !!projectsBody,
         ovTasks: !!ovTasks,
@@ -306,6 +312,7 @@ const main = async () => {
         oldCards: document.querySelectorAll('.stat-kanban-card').length,
         rowAnatomy: rowCS,
         tintedBoxes: statBoxes.length === 5 ? statBoxes.every((b) => getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(b).borderBottomWidth === '0px') : false,
+        neutralBoxes: statBoxes.length === 5 ? statBoxes.every((b) => getComputedStyle(b).backgroundColor === firstBoxBg) : false,
         stageEmpty: !!document.querySelector('.stat-stage-empty'),
       },
     }
@@ -313,27 +320,15 @@ const main = async () => {
   check('P&T S1 — THE PARENT HEAD + THE TWO SUBSECTIONS (one h2 above the stacked panels; the Projects + Tasks h3s one ladder rung down)',
     !!pt && pt.parent === 'Projects & Tasks' && pt.subTitles.length >= 2 && pt.subTitles[0] === 'Projects' && pt.subTitles[1].startsWith('Tasks'),
     JSON.stringify(pt || {}))
-  check('P&T CORRECTIVE — THE MERGED ONE-PARENT PANEL (spec §2+§6): one .dash-pt-panel card [head strip → .dash-pt-projects body → the hairline .dash-pt-divider → the #ov-tasks subsection inside it], ZERO legacy sibling-panel/ring/banner nodes, the plain accent-bar rows replace the bordered mini-cards, the five stage boxes are borderless+tinted, the per-stage empty state renders',
-    !!pt && pt.merged.panel && pt.merged.divider && pt.merged.projectsBody && pt.merged.ovTasks && pt.merged.oldPanels === 0 && pt.merged.oldCards === 0 && pt.merged.rows > 0 && !!pt.merged.rowAnatomy && pt.merged.rowAnatomy.bar && pt.merged.rowAnatomy.title && pt.merged.rowAnatomy.when && pt.merged.rowAnatomy.hue && pt.merged.tintedBoxes && pt.merged.stageEmpty,
+  check('P&T SESSION-07 — THE MERGED ONE-PARENT PANEL: one .dash-pt-panel card [head strip → .dash-pt-projects body → the hairline .dash-pt-divider → the #ov-tasks subsection inside it], ZERO legacy sibling-panel/ring/banner nodes, the plain accent-bar rows (NO date line) replace the bordered mini-cards, the five stage boxes are borderless NEUTRAL surfaces (ONE recipe for all five), the per-stage empty state renders',
+    !!pt && pt.merged.panel && pt.merged.divider && pt.merged.projectsBody && pt.merged.ovTasks && pt.merged.oldPanels === 0 && pt.merged.oldCards === 0 && pt.merged.rows > 0 && !!pt.merged.rowAnatomy && pt.merged.rowAnatomy.bar && pt.merged.rowAnatomy.title && pt.merged.rowAnatomy.whenRetired && pt.merged.rowAnatomy.hue && pt.merged.tintedBoxes && pt.merged.neutralBoxes && pt.merged.stageEmpty,
     JSON.stringify((pt && pt.merged) || {}))
-  check('P&T S3 — THE CHECK-IN CONTROL beside the Projects heading (the QUIET register on a fresh fixture: no count pill, the honest "Project check-in" aria)',
-    !!pt && pt.toggleQuiet === true && pt.toggleLabel === 'Project check-in' && pt.countPill === null && pt.ariaDue === 'Project check-in',
+  check('P&T SESSION-07 S3 — THE CHECK-IN AREA (the QUIET register on a fresh fixture: the plain caught-up line, NO toggle, NO count pill, NO panel — the compact strip only ever renders when something is due)',
+    !!pt && pt.wrapQuiet === true && pt.togglePresent === false && pt.panelPresent === false && pt.countPill === null && !!pt.caughtUp && pt.caughtUp.includes('All caught up') && pt.toggleLabel === 'Project check-in',
     JSON.stringify(pt || {}))
-  check('P&T S3b — THE POPOVER OPENS + the quiet empty line ("All caught up" — zero due, never a warning; the pack\'s zero-state law)',
-    await (async () => {
-      const r = await page.evaluate(() => {
-        const t = document.querySelector('[data-checkin-toggle]')
-        const pop = document.querySelector('[data-checkin-pop]')
-        if (!t || !pop) return null
-        t.click()
-        const expanded = t.getAttribute('aria-expanded') === 'true' && !pop.hidden
-        const empty = pop.querySelector('.checkin-empty')
-        const title = pop.querySelector('.checkin-pop-title')
-        return { expanded, empty: empty ? empty.textContent.trim() : null, title: title ? title.textContent.trim() : null }
-      })
-      return !!r && r.expanded && !!r.empty && r.empty.includes('All caught up') && !!r.title && r.title.includes("haven't checked")
-    })(),
-    'the toggle click opens the due popover with the quiet zero state')
+  check('P&T SESSION-07 S3b — THE QUIET AREA renders NO disclosure chrome (no pill, no chevron, no panel — the compact strip + the complete-list disclosure are the DUE register, pinned by the m11 due-arm bytes + the web\'s s270 e2e)',
+    !!pt && pt.countPill === null && pt.panelPresent === false && pt.togglePresent === false,
+    'the quiet register stays chrome-free; the due register\'s live interaction rides the m11 due arm + the island\'s shared app.js (the web e2e family pins it)')
   check('P&T S2 — THE POSITION INDICATOR fills client-side ("1–3 of 5" — the visible stage range; syncStatCarousel on init)',
     !!pt && /^1[–-]3 of 5$/.test((pt.range || '').trim()) || !!pt && pt.range === '۱–۳ از ۵',
     JSON.stringify({ range: pt && pt.range }))

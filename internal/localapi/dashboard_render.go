@@ -188,10 +188,12 @@ func stageEmptyLine(st string, lang string) string {
 // dashStatBox is statBox (the dashboard's own stage box): one stage box of
 // the projects carousel — the shared board-column head + the PLAIN ROWS
 // (the corrective round's spec §4: the bordered mini-card chrome retired;
-// a row = the project's identity-hue accent bar + the bold name + the
-// check-in-vocabulary date — "Checked {x}" for stamped rows, "Updated {x}"
-// for never-checked ones, never a fabricated stamp) + the professional
-// per-stage empty state.
+// a row = the project's identity-hue accent bar + the bold name) + the
+// professional per-stage empty state. SESSION 07 (§3): the per-row DATE
+// line ("Checked {x}"/"Updated {x}") RETIRES — the two vocabularies never
+// share a surface, the check-in panel owns all freshness language, and
+// eligibility never reads updated_at; the drag tooltip carries the
+// instruction alone.
 func dashStatBox(st string, counts map[string]int64, byStatus map[string][]*dashProjectRow, sig map[string]*dashSignals, lang string, now time.Time) string {
 	// recentBox (dashboard.ts): the first 8 per stage (P5.1 F-M1's cap).
 	list := byStatus[st]
@@ -201,19 +203,12 @@ func dashStatBox(st string, counts map[string]int64, byStatus map[string][]*dash
 	label := statusLabel(st, lang)
 	rows := ""
 	for _, p := range list {
-		when := ""
-		if p.LastCheckedAt.Valid && p.LastCheckedAt.String != "" {
-			when = strings.ReplaceAll(t(lang, "Checked {x}", "بررسی {x}"), "{x}", sparkTimeAgoAt(p.LastCheckedAt.String, now, lang))
-		} else {
-			when = strings.ReplaceAll(t(lang, "Updated {x}", "به‌روزرسانی {x}"), "{x}", sparkTimeAgoAt(p.UpdatedAt, now, lang))
-		}
 		rows += `<div class="stat-proj-row" draggable="true" data-project-id="` + p.ID + `" data-status="` + p.Status + `" data-nav-url="/project.html?id=` + p.ID + `" title="` +
-			t(lang, "Drag to another box to change its status", "برای تغییر وضعیت به جعبهٔ دیگر بکش") + ` · ` + when + `">
+			t(lang, "Drag to another box to change its status", "برای تغییر وضعیت به جعبهٔ دیگر بکش") + `">
             <span class="sr-only">` + statusLabel(p.Status, lang) + `</span>
             <span class="spr-bar" style="--proj-hue: ` + projectHueVar(p.ID) + `" aria-hidden="true"></span>
             <span class="spr-main">
               <strong class="spr-title" dir="auto">` + esc(p.Title) + `</strong>
-              <span class="spr-when muted small">` + when + `</span>
             </span>
             ` + dashBugBubble(p.ID, sig, lang) + `
           </div>`

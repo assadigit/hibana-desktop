@@ -1192,21 +1192,22 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
     if (e.key === 'Escape') setFabOpen(false)
   })
 
-  // ---- P&T pack (Session 3) → CORRECTIVE ROUND (spec §3): the check-in panel ----
-  // The FAB-menu recipe applied to the dashboard's check-in reminder panel: toggle +
-  // hidden panel + aria-expanded + Escape (focus returns to the toggle) + outside
-  // click. Delegated on document so it survives every htmx re-render of the
-  // dashboard main. The due list itself is server-rendered inside the popover (no
-  // fetch); opening a project row is plain navigation — the project page's own
-  // entry load performs the timestamp reset.
-  // The corrective round gave the panel TWO toggles (the head strip + the inline
-  // "+N more" row when the due list outruns the inline three), so the popover is
-  // resolved through the shared .checkin-wrap ancestor and aria-expanded syncs on
-  // every toggle inside it — one open state, honestly reflected on both controls.
+  // ---- P&T pack (Session 3) → CORRECTIVE ROUND (spec §3) → SESSION 07 (§2): the
+  // check-in panel ----
+  // The compact reminder strip is a DISCLOSURE now (not a popover): the toggle
+  // carries aria-expanded + aria-controls, the inline .checkin-panel (hidden by
+  // default — the dashboard opens COLLAPSED, the owner's Session-07 order) reveals
+  // the COMPLETE due list on the explicit click. Escape closes + restores focus;
+  // the outside-click close keeps the Projects area from staying expanded when
+  // the owner moves on. Delegated on document so it survives every htmx
+  // re-render of the dashboard main. The due list itself is server-rendered
+  // inside the panel (no fetch); opening a project row is plain navigation —
+  // the project page's own entry load performs the timestamp reset (expanding
+  // the panel never resets anything).
   const setCheckInOpen = (toggle, open) => {
     const wrap = toggle.closest('.checkin-wrap')
-    const pop = wrap ? wrap.querySelector('[data-checkin-pop]') : (toggle.parentElement && toggle.parentElement.querySelector('[data-checkin-pop]'))
-    if (pop) pop.hidden = !open
+    const panel = wrap ? wrap.querySelector('[data-checkin-panel]') : (toggle.parentElement && toggle.parentElement.querySelector('[data-checkin-panel]'))
+    if (panel) panel.hidden = !open
     if (wrap) wrap.querySelectorAll('[data-checkin-toggle]').forEach((t) => t.setAttribute('aria-expanded', String(open)))
     else toggle.setAttribute('aria-expanded', String(open))
   }

@@ -198,7 +198,11 @@ func ovEmptyLine(st string, lang string) string {
 
 // ovBoxHTML — helpers.ts:518: one recent box (the S126 metadata line carries
 // the OWNING PROJECT'S IDENTITY HUE — projectHueVar, the stable id hash).
-func ovBoxHTML(st string, counts ovCounts, recent [4][]ovTask, lang string) string {
+// SESSION 07 (§4): quiet=true (the DASHBOARD's four cards) renders the empty
+// register WITHOUT the shared helper sentence — the category's own quiet fact
+// alone, consistent with the other cards, never error-like; the full surfaces
+// (the projects home + the tasks page) keep title + helper.
+func ovBoxHTML(st string, counts ovCounts, recent [4][]ovTask, lang string, quiet bool) string {
 	dig := func(n int) string { return num10(lang, n) }
 	var count int
 	var items []ovTask
@@ -236,8 +240,12 @@ func ovBoxHTML(st string, counts ovCounts, recent [4][]ovTask, lang string) stri
 		body = `<ul class="ov-items">` + itemHTML + `</ul>`
 	} else {
 		// P&T corrective round (spec §5): the generic "Nothing here" retires — the
-		// category's own quiet fact + the shared helper line.
-		body = `<p class="ov-empty muted"><span class="ov-empty-title">` + ovEmptyLine(st, lang) + `</span><span class="ov-empty-sub small">` + t(lang, "Capture and organize work from your projects — it will gather here.", "کارهایی که در پروژه‌هایت ثبت می‌کنی این‌جا جمع می‌شوند.") + `</span></p>`
+		// category's own quiet fact; the helper line rides only the full surfaces.
+		helper := `<span class="ov-empty-sub small">` + t(lang, "Capture and organize work from your projects — it will gather here.", "کارهایی که در پروژه‌هایت ثبت می‌کنی این‌جا جمع می‌شوند.") + `</span>`
+		if quiet {
+			helper = ""
+		}
+		body = `<p class="ov-empty muted"><span class="ov-empty-title">` + ovEmptyLine(st, lang) + `</span>` + helper + `</p>`
 	}
 	return `<div class="card ov-box" data-ov-box="` + st + `">
       <div class="row spread ov-box-head">
@@ -252,7 +260,7 @@ func ovBoxHTML(st string, counts ovCounts, recent [4][]ovTask, lang string) stri
 // collapse-toggle head + the donut + the four boxes; box order =
 // Problems → In Progress → Ideas → Plans).
 func overallTasksHTML(counts ovCounts, recent [4][]ovTask, lang string) string {
-	boxes := `<div class="ov-boxes">` + ovBoxHTML("bug", counts, recent, lang) + ovBoxHTML("in_progress", counts, recent, lang) + ovBoxHTML("idea", counts, recent, lang) + ovBoxHTML("planned", counts, recent, lang) + `</div>`
+	boxes := `<div class="ov-boxes">` + ovBoxHTML("bug", counts, recent, lang, false) + ovBoxHTML("in_progress", counts, recent, lang, false) + ovBoxHTML("idea", counts, recent, lang, false) + ovBoxHTML("planned", counts, recent, lang, false) + `</div>`
 	return `<section class="ov ov-tasks" id="ov-tasks" aria-labelledby="ov-tasks-h">
     <div class="ov-head"><h2 id="ov-tasks-h"><button type="button" class="dash-collapse-btn" data-dash-collapse="ov-tasks" aria-label="` + t(lang, "Collapse section", "جمع کردن بخش") + `"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button> ` + t(lang, "Overall project tasks", "کارهای همهٔ پروژه‌ها") + `</h2></div>
     <div class="ov-grid">` + ovPieHTML(counts, lang) + boxes + `</div>
@@ -263,5 +271,7 @@ func overallTasksHTML(counts ovCounts, recent [4][]ovTask, lang string) string {
 // projects container — the same overview cards, no donut, the IDEAS card
 // joined, ONE fixed order (Ideas → Problems → Plans → In Progress).
 func dashboardOverviewRowHTML(counts ovCounts, recent [4][]ovTask, lang string) string {
-	return ovBoxHTML("idea", counts, recent, lang) + ovBoxHTML("bug", counts, recent, lang) + ovBoxHTML("planned", counts, recent, lang) + ovBoxHTML("in_progress", counts, recent, lang)
+	// SESSION 07 (§4): quiet empties — the dashboard's empty categories read
+	// their own quiet fact alone (no helper sentence).
+	return ovBoxHTML("idea", counts, recent, lang, true) + ovBoxHTML("bug", counts, recent, lang, true) + ovBoxHTML("planned", counts, recent, lang, true) + ovBoxHTML("in_progress", counts, recent, lang, true)
 }

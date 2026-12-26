@@ -364,26 +364,45 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 		m11Dump("dashboard-checkin-due", liveDue, localDue)
 		m11Diff(t, "GET /api/dashboard (check-in due)", liveDue, localDue)
 		for _, want := range []string{
-			// P&T corrective round: the pill carries the panel's own "{n} to
-			// check" wording (the old bare-number pill retired with the
-			// pill-toggle presentation).
+			// P&T SESSION 07 (§2): the pill carries the panel's own "{n} to
+			// check" wording; the strip is COLLAPSED by default and the
+			// COMPLETE due list rides the inline disclosure panel
+			// (data-checkin-panel hidden) — the top-3 inline list, the
+			// "+N more" row and the popover are retired.
 			`<b class="checkin-count board-count">2 to check</b>`,
 			`aria-label="2 projects to check"`,
+			`aria-controls="checkin-panel"`,
+			`<div class="checkin-panel" id="checkin-panel" data-checkin-panel hidden>`,
 			`class="checkin-item" href="/project.html?id=` + idA,
 			`class="checkin-item" href="/project.html?id=` + idB,
 			`Not checked yet`,
-			// the corrective panel's anatomy: the reason line + the Review
-			// projects action ride the reminder panel.
 			"You haven&#39;t checked on some projects recently.",
-			`class="checkin-review small" href="/projects.html"`,
+			// the clearly identifiable Review disclosure control
+			`<span class="checkin-review small">Review <svg class="icon checkin-chev"`,
 		} {
 			if !strings.Contains(localDue, want) {
-				t.Errorf("the due reminder panel must carry %q (the count pill, both rows, the NULL policy)", want)
+				t.Errorf("the due reminder panel must carry %q (the compact strip + the disclosure panel)", want)
 			}
 		}
-		if pos := strings.Index(localDue, `href="/project.html?id=`+idA); pos >= 0 {
-			if posB := strings.Index(localDue, `href="/project.html?id=`+idB); posB < pos {
-				t.Errorf("the OLDEST check-in must lead the popover list (A opened 30d ago, B created 24d ago)")
+		// the RETIRED registers must stay retired (SESSION 07 §2): the
+		// popover, the inline top-3 list, the "+N more" row and the old
+		// "Review projects" popover foot action.
+		for _, gone := range []string{
+			`data-checkin-pop`,
+			`checkin-inline`,
+			`+1 more`,
+			`checkin-review small" href="/projects.html"`,
+			`spr-when`,
+		} {
+			if strings.Contains(localDue, gone) {
+				t.Errorf("the retired register %q must be gone from the Session-07 fragment", gone)
+			}
+		}
+		// SESSION 07 §2 sort: NEVER-CHECKED projects lead (B has NO stamp),
+		// then the oldest check-in (A opened 30d ago) — B must render first.
+		if pos := strings.Index(localDue, `href="/project.html?id=`+idB); pos >= 0 {
+			if posA := strings.Index(localDue, `href="/project.html?id=`+idA); posA < pos {
+				t.Errorf("the NEVER-CHECKED row (B, created 24d ago) must LEAD the stamped one (A opened 30d ago)")
 			}
 		}
 
