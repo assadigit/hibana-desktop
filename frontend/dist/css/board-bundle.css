@@ -3479,44 +3479,51 @@ body.has-mobile-nav:has(.gal-selbar) {
    rings below it (the panels own the surface + inset grammar). */
 .dash-pt-head { min-inline-size: 0; }
 .dash-sec-head .dash-sec-title.dash-sub-title { font-size: 1rem; }
-/* ═══ P&T CORRECTIVE ROUND (spec §3): the integrated check-in REMINDER PANEL ═══
-   The old pill toggle becomes the concept's compact panel — a neutral, slightly
-   tinted strip under the Projects head row: [clock icon] + "Project check-in" +
-   the reason line + the "{n} to check" pill + a chevron. Not an alarm: neutral
-   surface, one restrained accent (the pill's soft brand tint), never amber. The
-   top due projects render INLINE under the head (oldest first, .checkin-inline);
-   the popover (the SAME dash-todo-style-pop recipe: absolute, viewport-clamped,
-   scrollable at 18rem) carries the full list + the "Review projects" action.
-   Zero due = the QUIET register: no pill, no chevron, no inline list — one muted
-   "All caught up" line inside the toggle. Logical properties only — RTL mirrors
-   free; every color rides theme tokens (light + dark); every control keeps the
-   40px tap law. */
+/* ═══ P&T SESSION 07 (§2): the COLLAPSED-BY-DEFAULT check-in reminder ═══
+   The corrective round's always-visible inline top-3 list + "+N more" row +
+   popover RETIRE (they consumed the Projects area's vertical budget and pushed
+   the carousel down). New shape: ONE quiet horizontal strip — [clock icon]
+   "Project check-in" + the reason line + the "{n} to check" pill + a clearly
+   identifiable Review disclosure control (chevron). The COMPLETE due list
+   hangs in the inline disclosure panel below the strip: every due project
+   (name + last-checked line, each row opens the project's own page), TWO
+   COLUMNS on desktop / one on phones, capped + internally scrollable so a
+   large fleet never pushes the carousel off-screen. Zero due = the QUIET
+   register: one muted caught-up line, no chrome at all (never a warning).
+   Not an alarm: neutral surfaces, one restrained accent (the pill), theme
+   tokens both directions, logical properties only (RTL mirrors free), the
+   40px tap law on every control. */
 .checkin-wrap {
   position: relative;
   display: grid;
-  gap: 0.35rem;
   min-inline-size: 0;
-  margin-block: 0.45rem 0.2rem;
+  margin-block: 0.4rem 0.1rem;
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--line) 10%, var(--card));
+}
+.checkin-wrap.is-quiet {
+  border: 0;
+  background: none;
 }
 .checkin-toggle {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.4rem 0.65rem;
-  /* P&T pack (Session 6, a11y) — kept: the 40px tap law on this primary control. */
-  min-block-size: 2.5rem;
-  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--line) 16%, var(--card));
+  padding: 0.4rem 0.7rem;
+  /* the 40px tap law on the primary control — the whole strip toggles. */
+  min-block-size: 2.75rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
   color: var(--text);
   font-size: var(--fs-sm);
   font-weight: 500;
   text-align: start;
 }
-.checkin-toggle:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--line) 26%, transparent); }
-.checkin-toggle:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 1px; }
+.checkin-toggle:hover { background: color-mix(in srgb, var(--line) 22%, transparent); }
+.checkin-toggle:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: -2px; }
 .checkin-toggle .icon { inline-size: 0.95rem; block-size: 0.95rem; flex: none; color: var(--muted); }
-.checkin-toggle.is-quiet { color: var(--muted); }
 .checkin-txt { display: grid; gap: 0.05rem; min-inline-size: 0; flex: 1 1 auto; }
 .checkin-label { font-size: 0.85rem; font-weight: 600; color: var(--text); }
 .checkin-reason { font-size: var(--fs-xs); }
@@ -3531,21 +3538,42 @@ body.has-mobile-nav:has(.gal-selbar) {
   color: var(--text);
   white-space: nowrap;
 }
+/* the Review disclosure control — the strip's clearly identifiable expansion
+   action (the app's link ink, the .dash-sec-link register). */
+.checkin-review {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: none;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--link);
+  white-space: nowrap;
+}
 .checkin-chev { inline-size: 0.95rem; block-size: 0.95rem; flex: none; color: var(--muted); transition: transform 0.18s ease; }
 .checkin-toggle[aria-expanded='true'] .checkin-chev { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .checkin-chev { transition: none; } }
-/* The inline due rows — the concept's visible "which projects / when" facts:
-   a compact VERTICAL list (the concept's example anatomy — three quiet lines
-   under the panel head, oldest first), bold name + the checked/never-checked
-   date, ≥40px rows (tap law). */
-.checkin-inline {
+/* The disclosure panel — the COMPLETE due list, inline under the strip. */
+.checkin-panel {
+  border-block-start: 1px solid var(--line);
+  padding: 0.4rem 0.55rem 0.55rem;
+}
+.checkin-list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 0.25rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.1rem;
-  max-inline-size: 34rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.1rem;
+  /* the cap: a large fleet scrolls inside the panel instead of building a
+     tall block that pushes the carousel away. */
+  max-block-size: min(17.5rem, 42vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 640px) {
+  /* the phone accordion: one column, the same rows. */
+  .checkin-list { grid-template-columns: minmax(0, 1fr); max-block-size: min(20rem, 50vh); }
 }
 .checkin-item {
   display: grid;
@@ -3556,73 +3584,48 @@ body.has-mobile-nav:has(.gal-selbar) {
   border-radius: 8px;
   text-decoration: none;
   text-align: start;
-  /* P&T corrective (spec §3+§7, the round's own visual-QA pass): the due-row
-     is an <a>, and base.css's a{color:var(--link)} was leaking through — the
-     project names rendered TEAL in light / CLAY-ORANGE in dark (the VLM pass
-     flagged the orange names as a warning register). The row reads neutral
-     primary ink like .spr-title / .dash-pt-panel .ov-item-title; the hover
-     background + focus ring carry the affordance, not the link ink. */
+  /* the due-row is an <a>, and base.css's a{color:var(--link)} must not leak:
+     neutral primary ink like .spr-title / .dash-pt-panel .ov-item-title; the
+     hover background + focus ring carry the affordance, not the link ink. */
   color: var(--text);
 }
 .checkin-item:hover { background: color-mix(in srgb, var(--line) 34%, transparent); }
 .checkin-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .checkin-name { font-size: 0.85rem; font-weight: 600; overflow-wrap: anywhere; text-align: start; }
 .checkin-when { font-size: 0.75rem; }
-.checkin-inline-more-row { list-style: none; }
-.checkin-more {
-  display: inline-flex;
+/* the quiet zero-due line — the caught-up register, no chrome. */
+.checkin-caughtup {
+  display: flex;
   align-items: center;
-  min-block-size: 2.5rem;
-  padding: 0.1rem 0.55rem;
-  border: 0;
-  background: none;
-  border-radius: 8px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.checkin-more:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.checkin-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.checkin-pop {
-  position: absolute;
-  z-index: 30;
-  inset-block-start: calc(100% + 0.45rem);
-  inset-inline-start: 0;
-  inline-size: min(19rem, calc(100vw - 2rem));
-  padding: 0.75rem;
-  background: var(--card);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 6px 20px rgb(30 20 10 / 0.08), 0 2px 6px rgb(30 20 10 / 0.05);
-  display: grid;
-  gap: 0.4rem;
-}
-.checkin-pop[hidden] { display: none; }
-.checkin-pop-title { margin: 0; font-size: var(--fs-md); color: var(--muted); }
-.checkin-list {
-  list-style: none;
+  gap: 0.6rem;
   margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.1rem;
-  max-block-size: min(18rem, 40vh);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  padding: 0.3rem 0.1rem;
+  min-block-size: 2.4rem;
+  font-size: var(--fs-sm);
 }
-.checkin-pop .checkin-item { min-block-size: 2.5rem; }
-.checkin-empty { margin: 0; padding: 0.2rem 0; }
-/* The popover's foot action — "Review projects" → the projects home. The S184
-   card-level .dash-sec-link grammar stays reserved for panel heads; this quiet
-   action rides the app's link ink at the small register. */
-.checkin-review {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  color: var(--link);
-  white-space: nowrap;
+.checkin-caughtup .icon { inline-size: 0.95rem; block-size: 0.95rem; flex: none; color: var(--muted); }
+/* The PHONE register (§2: "on mobile, an accessible accordion is acceptable"):
+   the strip reflows into two tidy rows instead of wrapping mid-sentence —
+   [icon] label … [pill] over [icon] reason … [Review ▾]. .checkin-txt turns
+   display:contents so its label/reason children become real grid rows; the
+   grid mirrors free under RTL (template-areas flip with the writing mode). */
+@media (max-width: 640px) {
+  .checkin-toggle {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icon label pill'
+      'icon reason review';
+    row-gap: 0.2rem;
+    align-items: center;
+  }
+  .checkin-toggle > .icon { grid-area: icon; }
+  .checkin-txt { display: contents; }
+  .checkin-label { grid-area: label; justify-self: start; }
+  .checkin-reason { grid-area: reason; justify-self: start; }
+  .checkin-count { grid-area: pill; justify-self: end; }
+  .checkin-review { grid-area: review; justify-self: end; }
 }
-.checkin-review:hover { text-decoration: underline; text-underline-offset: 3px; }
-.checkin-review:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 1px; }
-.checkin-review .icon { inline-size: 0.9rem; block-size: 0.9rem; flex: none; }
 /* S184 (the layout audit, item 4): ONE card-level header link grammar. Every
    section head link wears .dash-sec-link — one color (the app's link ink), one
    size (fs-sm), one weight (500), one trailing arrow, "Go to [page]" wording.
@@ -3919,7 +3922,8 @@ body.has-mobile-nav:has(.gal-selbar) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.spr-when { font-size: 0.72rem; }
+/* P&T SESSION 07 (§3): the row's date line (.spr-when) is RETIRED with the
+   render — the check-in panel owns all freshness language. */
 @media (prefers-reduced-motion: reduce) {
   .stat-proj-row { transition: none; }
 }
@@ -4505,22 +4509,24 @@ main.shell-dash > h1 { margin-block: 0; }
 }
 
 /* ==========================================================================
-   P&T CORRECTIVE ROUND (spec §4+§6): the stage cards are BORDERLESS, STAGE-TINTED
+   P&T SESSION 07 (§3): the stage cards — PREDOMINANTLY NEUTRAL SURFACES
    ==========================================================================
-   The 1px card ring + shadow retire (spec §6: "avoid giving every nested
-   component its own border"). Each stage box paints a SOFT TINT of its ONE
-   canonical --st-<status> token over the panel card (the same token the head's
-   icon chip, the badges and the donut speak — the tint can never drift from
-   the token), at a restrained strength: enough to read as a distinct surface
-   on the white parent panel, never saturated. The stage icon chip keeps the
-   stronger color identity. Equal heights ride the track's own stretch. */
+   The corrective round painted each card an 8% wash of its --st-<status>
+   token — large yellow/blue/pink/orange/green surfaces that dominated the
+   dashboard's color budget (the owner's Session-07 order: "the color should
+   help identify a stage, not dominate the dashboard"). All five cards now
+   share ONE quiet neutral lift over the panel card; the STAGE IDENTITY
+   survives through the small, muted accents the row already owns: the neutral
+   icon-chip glyph (S105), the per-stage count pill (--badge-fg wash) and the
+   per-project identity-hue rows. The borderless shape, equal heights (the
+   track's stretch) and the 1px-no-ring law stay. */
 /* S184: the section grid keeps the ONE 1.5rem beat — the merged parent panel is
    its single item now (the s184 rhythm pin reads the same 24px). */
 .dash-projects-section { display: grid; gap: 1.5rem; }
 /* the S93 head-row margin (misc.css) retires — the section's grid gap is the beat now */
 .dash-projects-section .dash-projects-head { margin-block-end: 0; }
 .stat-carousel .stat-box {
-  background: color-mix(in srgb, var(--st-planning) 8%, var(--card));
+  background: color-mix(in srgb, var(--line) 10%, var(--card));
   border: none;
   border-radius: var(--radius);
   padding: 0.8rem 0.85rem 0.9rem;
@@ -4528,10 +4534,6 @@ main.shell-dash > h1 { margin-block: 0; }
   flex-direction: column;
   align-items: stretch;
 }
-.stat-carousel .stat-box[data-status='queued'] { background: color-mix(in srgb, var(--st-queued) 8%, var(--card)); }
-.stat-carousel .stat-box[data-status='developing'] { background: color-mix(in srgb, var(--st-developing) 8%, var(--card)); }
-.stat-carousel .stat-box[data-status='awaiting_dev'] { background: color-mix(in srgb, var(--st-awaiting_dev) 8%, var(--card)); }
-.stat-carousel .stat-box[data-status='operational'] { background: color-mix(in srgb, var(--st-operational) 8%, var(--card)); }
 /* the professional empty state (spec §4): the stage's own quiet fact + the
    shared helper line, centered, filling the box so every card keeps equal
    height — never broken-looking, never dominant. */
@@ -5001,29 +5003,44 @@ main.shell-dash > h1 { margin-block: 0; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   P&T CORRECTIVE ROUND (spec §5) — the Tasks subsection's typography + surface
+   P&T CORRECTIVE ROUND (spec §5) → SESSION 07 (§4) — the Tasks subsection's
    ═══════════════════════════════════════════════════════════════════════════
    All rules are SCOPED to the dashboard's merged parent panel (.dash-pt-panel):
    .ov-box/.ov-item are the SHARED builders' classes (the projects home + the
    tasks page wear them too) — the shared surfaces keep their own look, per the
-   audit's guard. The corrective contract on the dashboard surface:
+   audit's guard. The contract on the dashboard surface:
    - Task titles: NEUTRAL PRIMARY INK (var(--text) — the inherited teal link
      color was the root defect, base.css's a{color:var(--link)}), weight 600,
-     0.9rem — immediately scannable in both themes.
+     0.9rem — immediately scannable in both themes. SESSION 07: up to TWO
+     LINES where space allows (the single-line ellipsis truncated long titles
+     to short fragments); the native title attr + the data-full focus tooltip
+     keep the full text reachable.
    - Project attribution: per-task, directly beneath its own title, FULL-opacity
-     muted ink at 0.75rem (the M43/H03 72%-opacity mix retires on this surface —
-     readability over lightness), hue dot unchanged.
+     muted ink at 0.75rem, hue dot unchanged — visible even when the title
+     wraps or clamps.
+   - Surfaces: the corrective round's flat 46% grey block retires (the owner:
+     "fairly prominent grey backgrounds") — a SUBTLE neutral tint + a
+     thoughtful hairline ring instead, the spec §4 recipe.
    - Row rhythm: consistent vertical spacing + subtle hairline separators
      between rows (the last row keeps an open edge). */
 .dash-pt-panel .ov-box {
-  border: none;
+  border: 1px solid var(--line);
   box-shadow: none;
-  background: color-mix(in srgb, var(--line) 46%, var(--card));
+  background: color-mix(in srgb, var(--line) 10%, var(--card));
 }
 .dash-pt-panel .ov-item-title {
   color: var(--text);
   font-weight: 600;
   font-size: 0.9rem;
+  /* SESSION 07 (§4): the two-line window — wrap long titles instead of
+     truncating them to a fragment; the clamp keeps the card's rhythm honest
+     past two lines (the full text stays reachable on hover/focus). */
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.4;
 }
 .dash-pt-panel .ov-item-proj {
   font-size: 0.75rem;
@@ -5035,6 +5052,16 @@ main.shell-dash > h1 { margin-block: 0; }
   border-block-end: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
   border-end-start-radius: 0;
   border-end-end-radius: 0;
+}
+/* SESSION 07 (§4): the dashboard's quiet empty register — the category's own
+   fact alone, centered like the rows, never error-like (the shared helper
+   sentence stays on the projects home + the tasks page). */
+.dash-pt-panel .ov-empty {
+  flex: 1 1 auto;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 0.55rem 0.4rem 0.7rem;
 }
 
 /* Session-12: grid-template-columns: minmax(0,1fr) pins the single implicit track to the
