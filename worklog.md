@@ -4290,3 +4290,100 @@ probe lane's S21 todo-airplane red (read live per the flake law + re-proven
 locally 18/18 — the recorded load-flake class, no code change owed). The
 head 9db1501: run 51974462167 ALL FIVE LANES GREEN + the full re-run at the
 same head GREEN AGAIN — the ×2-green law held. credentials used, not stored
+
+## 2026-12-26 — the S08 release close (v0.1.117-desktop OUT; the web half verified complete; the records tail)
+
+The owner called it in one line: "Release new desktop version and wrap up
+this session — also make sure the WEB version is also implemented and
+nothing is remaining." Both orders executed this session, ZERO product
+bytes rebuilt — verification + the ladder only.
+
+The web completeness sweep (hibana-source @ the pushed head c8da5279): all
+five orders' markers verified in the source (F1's border pair in
+dashboard.css + F2's spr-bar absence from the SSR + F4's archived fetch +
+migration 0080 + F5's dash_show_checkin prefs + the EN/FA i18n pair + the
+s271 e2e spec + the IMPLEMENTATION-STATUS S08 row + the A2 brief) + the
+pushed state (origin/main = the local head, clean) + LIVE: both workers
+{ok, db:up, schema 80} + the carriers byte-MATCH on hibana.ir (six sampled,
+every sha256 MATCH) + the old ?v= URLs 200. NOTHING REMAINING on web.
+
+The release-eve battery (fresh, at the pushed full-port head c1ceb6a): the
+island gate --check OK (129 @ e6ca8eed/v0.4.1.95) + go vet linux+windows
+EXIT=0 + go test 16 packages + fresh -count=1 on the touched trio + race ×2
+(16 ok, zero FAIL/SKIP) + gofmt 33 exactly + the m11 differential GREEN
+(2.06s, the S08 arms incl. FA) + the m22b differential GREEN (2.6s, the
+seventh option). CI ×2 at the pushed head: attempt 1 (run 51977060589, the
+push's own) + attempt 2 (the full re-run triggered via the API) ALL FIVE
+LANES GREEN both.
+
+The ladder: the --no-ff merge 5365538 (main ab0c41a..5365538; the message
+prepared in a FILE + byte-verified MATCH against the committed message;
+auto-resolved cleanly — 64 files, no conflicts; the merged tree re-verified
+[the DT-1 twins + the island gate on the merged tree + the version files on
+main's 0.1.116 side for the autorelease to move] + the secrets scan on the
+outgoing diff PASS) → the autorelease 51981420830 cut the lockstep bump
+523262d2 + the annotated tag v0.1.117-desktop (the loop guard exited on the
+bump's own run) → the merge-lane attempt 1 caught the S18 airplane-mode E2E
+probe red (the recorded load-flake class — the SAME probe green in the c1ceb6a
+×2 + the bump-lane + the tag-lane runs at the SAME tree; zero code change
+owed; the same-session FULL re-run ALL FIVE GREEN, the flake closed) → the
+bump-lane 51981445954 GREEN → THE TAG LANE 51981446048 ALL SIX JOBS GREEN →
+THE RELEASE PUBLISHED 2026-12-26T17:24:44Z [Hibana 0.1.117 (island @
+e6ca8eed / web v0.4.1.95), 3 assets] with every asset downloaded + every
+digest re-checked against the release API's own values AND checksums.txt's
+own lines: MATCH ×4 (installer 04c1178e…4ef 12,283,239 B · the portable zip
+13ac9d23…0f8 10,685,112 B · checksums.txt 592158b2…79 267 B · the zip's
+inner hibana.exe f11d3dd1…61f 26,597,376 B) → /releases/latest answers →
+both workers re-probed {ok, db:up, schema 80} (prod + dev).
+
+The records tail: RECON §88 + the PROGRESS header/S08 A′ row's released
+status + this worklog entry + the NEXT-SESSION-PROMPT rewrite (the Session B
+pointer). OWNER ACCEPTANCE: PENDING — the owner inspects the five orders
+(web live at v0.4.1.95 on hibana.ir now; the desktop through the ~2h
+auto-updater) and decides. credentials used, not stored
+
+---
+
+Task ID: s08b
+Agent: Z.ai (the S08b round — the owner's first test pass)
+Task: the owner's three reports on the shipped v0.4.1.95/v0.1.117 — the
+carousel rows' spacing/borders + the badge "1" alignment — fixed on the web,
+twinned to the desktop, and released.
+
+Work Log:
+- Pixel-forensics on the owner's own screenshot (ggg.png): the bug bubble's
+  lone "1" ink sits 6px right of the pill's center — the pill's left half is
+  EMPTY because the desktop Go twin's iconBody switch has NO 'bug' case (the
+  empty svg still eats 0.9em of flex space). The sweep found TWELVE missing
+  web icon cases (4 called live: bug/folder/search/star).
+- WEB (hibana-source): the row chips — every .stat-proj-row gains the
+  very-low-opacity hairline border (the .ov-item separators' own ink) + the
+  tap-law-floor rhythm (2.75rem→2.5rem = 40px) + the 0.25rem beat; measured
+  post-fix: border 1px, pitch 4px, the badge/ink centers aligned. CSS-only.
+  Ladder: dashboard.css v54→v55 + the two regenerated bundles v12→v13 +
+  package 0.4.1.96 + the 3 ladder-pin suites. Battery: verify 150/1597 +
+  i18n 1977/1977 + cache-bust PASS + the NEW e2e s272 2/2 + s270 4/4 +
+  s271 6/6 + s184 8/8 + a11y 51/51 + screenshots 4/4 (baseline
+  byte-identical) + the VLM family docs/assets/s08b-row-chips/ (5 shots).
+  Pushed: 8f31cb88 (feature) + 1f48c275 (records) → v0.4.1.96 CD-live.
+- DESKTOP (hibana-desktop): iconBody gains the TWELVE cases (byte-verbatim
+  from html.ts) + the web's own circle default (return "" RETIRED); pinned
+  by the NEW iconbody_s08b_test.go (the byte-exact 'bug' body + the
+  every-called-name-renders sweep + the default law). The D-171 island
+  re-pin e6ca8eed/0.4.1.95 → 8f31cb88/0.4.1.96 (PIN_REF + the 68 drifted
+  anchors + the desktop.yml DT-1 twins WEB_REF/WEB_VERSION/SYNC_REF; the
+  count 129 STAYS). Battery: vet linux + GOOS=windows EXIT=0 + go test 16
+  ok + race ×2 + gofmt 33 exactly + the island gate --check OK + the m11
+  differential GREEN at the pin (2.11s — CSS-only round, zero Go SSR edits
+  owed) + m22b (5.04s) + m25c (1.86s) + the icon arms 3/3. Committed:
+  d44cffb (the feature) + the records tail (RECON §89 + PROGRESS + this
+  worklog).
+- The v0.1.118-desktop release ladder: CI ×2 at the pushed head → the --no-ff
+  merge carrying both versions → the autorelease's lockstep bump + the
+  annotated tag v0.1.118-desktop → the tag lane ALL SIX GREEN → the release
+  published + every digest re-checked MATCH ×4 → /releases/latest answers.
+  (The release-close record RECON §90 follows.)
+
+OWNER ACCEPTANCE: PENDING — the owner re-inspects the live carousel on
+hibana.ir (v0.4.1.96) and the desktop build (v0.1.118 through the ~2h
+auto-updater). credentials used, not stored

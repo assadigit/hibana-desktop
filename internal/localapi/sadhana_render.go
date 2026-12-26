@@ -271,8 +271,48 @@ func iconBody(name string) string {
 		return `<path d="M4 6a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 6v7a2.5 2.5 0 0 1-2.5 2.5H9.2L5 19v-3.5h1.5A2.5 2.5 0 0 1 4 13V6Z"/>`
 	case "eye":
 		return `<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>`
+	// S08b (the owner's first test pass, 2026-12-27): the icon-set sweep — the
+	// web's own case list vs this switch had TWELVE missing names, four of them
+	// called by live Go renderers and silently rendering as EMPTY <svg> boxes
+	// (the file's contract is lib/html.ts's icon verbatim — the missing cases
+	// broke it). The owner's screenshot caught the worst one: 'bug' — the
+	// dashboard carousel's bug bubble rendered a lone "1" hanging right of the
+	// pill's center because the EMPTY svg still ate its 0.9em of flex space
+	// ("the gitcurator and number 1 near it, the 1 is not in middle aligned").
+	// 'folder'/'search'/'star' rode the same class (the sparks shelf's glyphs).
+	// The other eight (cloud/cloud-alert/cloud-up/flame/heart/settings/sun/
+	// sync-cw) are uncalled today but join the mirror so the NEXT Go twin that
+	// calls one can never ship blank. Bodies: html.ts's own, byte-verbatim.
+	case "bug":
+		return `<path d="M8 7a4 4 0 1 1 8 0v6a4 4 0 0 1-8 0V7Z"/><path d="M8 10H4.5M8 14H4.5M8 18H4.5M16 10h3.5M16 14h3.5M16 18h3.5M12 7v12"/>`
+	case "folder":
+		return `<path d="M3.5 18.5V6.2a1.2 1.2 0 0 1 1.2-1.2h4.4l2 2.4h8.2a1.2 1.2 0 0 1 1.2 1.2v9.9a1.2 1.2 0 0 1-1.2 1.2H4.7a1.2 1.2 0 0 1-1.2-1.2Z"/>`
+	case "search":
+		return `<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>`
+	case "star":
+		return `<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>`
+	case "sun":
+		return `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`
+	case "cloud":
+		return `<path d="M17.5 18.5a4 4 0 0 0-.3-7.99A5.5 5.5 0 0 0 6.9 9.6 3.5 3.5 0 0 0 7 18.5Z"/>`
+	case "cloud-up":
+		return `<path d="M17.5 13.5a4 4 0 0 0-.3-7.99A5.5 5.5 0 0 0 6.9 4.6 3.5 3.5 0 0 0 7 13.5Z"/><path d="M12 21v-5"/><path d="M9.5 18.5 12 16l2.5 2.5"/>`
+	case "cloud-alert":
+		return `<path d="M17.5 18.5a4 4 0 0 0-.3-7.99A5.5 5.5 0 0 0 6.9 9.6 3.5 3.5 0 0 0 7 18.5Z"/><path d="M12 9.5v4.5"/><path d="M12 17.4v.3"/>`
+	case "flame":
+		return `<path d="M12 2.5s5.5 4.2 5.5 9.5a5.5 5.5 0 0 1-11 0c0-2 1-3.8 2.2-5.4.4 1.5 1.3 2.4 2.3 2.9-.4-2.5.2-5 1-7Z"/>`
+	case "heart":
+		return `<path d="M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 8.5 2.8Z"/>`
+	case "settings":
+		return `<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>`
+	case "sync-cw":
+		return `<path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10"/><path d="M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/>`
 	}
-	return ""
+	// S08b: the DEFAULT mirrors the web's own default too (html.ts's
+	// `default: return '<circle cx="12" cy="12" r="8.2"/>'`) — the old `return ""`
+	// was the divergence that let unknown names ship as invisible boxes. One
+	// vocabulary, one fallback.
+	return `<circle cx="12" cy="12" r="8.2"/>`
 }
 
 // quadrantGlyph is lib/html.ts's quadrantGlyph: the glyph id renders the

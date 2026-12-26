@@ -3895,19 +3895,42 @@ body.has-mobile-nav:has(.gal-selbar) {
    carried no meaning and read as clutter ("the colored line next to project
    names"). The row is the name alone (+ the bug bubble); the identity hue
    lives on only where it still speaks — the task rows' dots and the
-   overview's project dots (ov-proj-dot), which are out of this round's scope. */
+   overview's project dots (ov-proj-dot), which are out of this round's scope.
+   S08b (the owner's first test pass, 2026-12-27): the PLAIN-ROW minimalism
+   over-corrected — with no boundary at all, the names read as floating text
+   in a wide box ("they're looking floating, and not have a proper place…
+   the space between project names is too much"). Every row gets its own
+   PLACE: a very-low-opacity hairline border around it — the task family's
+   own separator recipe (color-mix(in srgb, var(--line) 45%, transparent),
+   the exact ink the .ov-item separators speak) — and the rhythm tightens to
+   the tap-law floor exactly (min-block-size 2.75rem → 2.5rem = 40px, the
+   "≥40px rows" law's own floor; the boxed padding reads as placed, not
+   empty air). Markup unchanged — the badge alignment fix lives in the
+   DESKTOP twin (the Go iconBody's missing 'bug' glyph), not here: the web
+   already renders the bubble's glyph + count centered on the row's centerline. */
 .stat-kanban {
   margin-block-start: 0.65rem;
   display: grid;
-  gap: 0.15rem;
+  /* S08b: the boxed rows carry their own boundary now, so the between-row beat
+     grows from 0.15rem to 0.25rem — chip-to-chip separation the eye can read. */
+  gap: 0.25rem;
   align-content: start;
 }
 .stat-proj-row {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  min-block-size: 2.75rem;
+  /* S08b: the tap-law floor exactly — 2.75rem → 2.5rem (40px). The rows are
+     boxed now (the border below), so the tighter height reads as placed chip
+     padding instead of the floating whitespace the owner measured between
+     "Hibana" and "Elixir". */
+  min-block-size: 2.5rem;
   padding: 0.3rem 0.45rem;
+  /* S08b (the owner's ask): the row's own boundary — the task family's
+     separator recipe at 45% ("a border around them, very low opacity"), one
+     hairline ink with the .ov-item separators. border-box sizing keeps the
+     40px floor honest (the border rides inside it). */
+  border: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
   border-radius: 8px;
   cursor: grab;
   /* the sr-only status label (position: absolute) anchors to the ROW (the old
