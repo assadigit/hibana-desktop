@@ -8555,3 +8555,82 @@ session's open and again on paste) · the maintenance seed (the jalali.js
 ?v=1/?v=2 latent inconsistency — hibana-source §5's record).
 
 credentials used, not stored
+
+## §85. The P&T SESSION-07 refinement — the desktop half (the owner's refinement order against the deployed corrective round; the Go twins + the atomic re-pin @ 0d9a98d2; the owner's visual acceptance is what stands)
+
+**THE ROUND'S SHAPE**: the owner reviewed the deployed corrective round
+(v0.4.1.93 / v0.1.115-desktop) and did NOT accept the visual result — the
+SESSION-07 order: refine, do NOT rebuild. The web half (hibana-source
+`795ef8a5` + `0d9a98d2`, v0.4.1.94, CD-live — the carriers re-verified
+byte-identical on hibana.ir: dashboard.css 81,572 B md5-match + app.js
+250,410 B + both workers {ok, db:up, schema 79}) closed the four named
+weaknesses; THIS session carried the twin law's rung.
+
+**THE GO TWINS** (byte-exact vs the web fragment — the differential battery
+proves it against the real localnode at the pin):
+- `checkin_render.go`: the COLLAPSED-BY-DEFAULT compact strip (clock icon +
+  "Project check-in" + the reason line + the "{n} to check" pill + the Review
+  disclosure control) + the inline `.checkin-panel` carrying the COMPLETE due
+  list (two-column desktop / one-column phone — the island's dashboard.css
+  v53 owns the geometry), REPLACING the corrective round's top-3 inline list
+  + "+N more" row + popover; the QUIET register = one muted caught-up line
+  with NO toggle; the due query sorts NEVER-CHECKED FIRST, then the oldest
+  check-in.
+- `dashboard_render.go`: the stage rows DROP the "Checked {x}"/"Updated {x}"
+  date line; the drag tooltip carries the instruction alone.
+- `ov_render.go`: the DASHBOARD's four category cards render the QUIET empty
+  register (the category's own fact, no helper sentence); the full surfaces
+  keep title + helper.
+
+**THE ISLAND RE-PIN (D-170)**: `1a8ee39a`/v0.4.1.93 → `0d9a98d2`/v0.4.1.94 +
+the drifted strip/kept anchors re-recorded (dashboard.css v52→v53 + app.js
+v233→v234 — the sync's first refusal was the anchor gate doing its job) + the
+regenerated dist (129 files, the count STAYS) + island.checksums.json; the
+DT-1 twins ATOMIC in desktop.yml (WEB_REF/WEB_VERSION/SYNC_REF =
+`0d9a98d2`/"0.4.1.94"/`0d9a98d2`, the D-165 parse-check green — 6 jobs).
+The first sync at `795ef8a5` refused on the sadhana.html dashboard.css
+anchor (v52→v53) — re-recorded; the second refusal class was the m11
+difftest itself (below).
+
+**THE ROUND'S OWN CATCH** (the differential battery's whole point): the m11
+byte-compare at the not-yet-pinned tree flagged the QUIET line's clock SVG
+drifting — and the LIVE (web) side was the drifter (a hand-drawn r=9 circle
+vs the shared `icon('clock')` glyph r=8.5); the web fix `0d9a98d2` (the
+one-icon-vocabulary law) + the re-pin at THAT head. The twins never drifted.
+
+**THE PINNED EVIDENCE MOVED WITH THE SHAPE**: `difftest_m11_test.go`'s due
+arm pins the Session-07 contract (the hidden disclosure panel + aria-controls
++ the Review control; the RETIRED registers must stay retired — popover,
+inline list, "+N more", the "Review projects" foot link, spr-when; the
+never-checked row LEADS the stamped one); `probe-dashboard.mjs`'s P&T arms
+re-recorded (the fresh fixture's QUIET register = NO toggle/panel/pill + the
+NEUTRAL one-recipe stage surfaces `neutralBoxes` + the dateless rows).
+
+**THE BATTERY at the pushed generation**: go vet linux + GOOS=windows EXIT=0
+· `go test ./...` 16 packages OK · `go test -race ./...` ×2 consecutive (16
+ok, 0 SKIP both) · gofmt clean on every touched file (the legacy unformatted
+set untouched) · node --check (probe-dashboard + sync-island) · the FULL
+localapi differential battery with the S13 gate against the real localnode
+at the pin — TestM11DifferentialDashboardFragment BYTE-EXACT (quiet + due,
+EN + FA) + M6/M7/M16/M22b + the whole family, one run zero failures ·
+TestM11EmbedsProbe GREEN ×2 (every P&T arm PASS) · TestM22bDifferentialDetailPage
+green (the write parity: the stamp + the one project.checkin op) · the island
+regen idempotent + `--check` OK.
+
+**WHAT STANDS (the owner's witnesses)**: the owner's VISUAL ACCEPTANCE of
+the refined card — the web half is live on hibana.ir for the owner's
+eyeball (the web-side evidence family `hibana-source/docs/assets/pt-session07/`,
+14 shots, VLM-verified on the §11 checklist) + the on-machine acceptance
+rides the NEXT desktop release's auto-updater; the desktop release ladder
+(v0.1.116-desktop through the merge law) is the owner's call — the bytes are
+pushed on full-port @ `8af95c4` (CI running at this record's close); the live
+QA credential (the invalid_credentials record stands; the owner's personal
+login is never used for automation); the token rotation (the classic ghp_
+answered 401 again at the clone; the fine-grained PAT carried every push);
+the maintenance seed (the jalali.js v1/v2 latent pair, untouched by §9's
+scope protection — this round did NOT touch those surfaces).
+
+**OWNER ACCEPTANCE: PENDING** — deployment + green tests are NOT acceptance;
+the owner inspects the deployed screenshot and decides.
+
+credentials used, not stored
