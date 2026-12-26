@@ -4245,3 +4245,40 @@ credentials used, not stored
   (the twins F2/F3 touch).
 
 credentials used, not stored
+
+## S08 Session A′ — the owner's five orders, the desktop twin half (2026-12-26)
+
+The A2 brief (hibana-source/docs/S08-SESSION-A2-PROMPT.md) executed end to
+end. The Go twins for all five orders: F2 the spr-bar line deleted
+(dashboard_render.go; projectHueVar kept — the ov surfaces still use it),
+F4 the Archived stage (dashCarousel sixth + its own fetch in
+dashboard_fragment.go + the archived empty state + the glance strip's six
+boxes [projStagesAll — the kanban columns keep five] + rail/reports/
+dashboard JSON counts + the LEGACY_STATUS fold retired in kanban_rest.go +
+statusLabel/FA/icon gains + detail_render.go's seventh dropdown option —
+THE M22b DIFFTEST'S OWN CATCH at the open, exactly where the brief said it
+would be), F5 the check-in toggle (settingsPrefs.DashShowCheckin + the
+seats + the PATCH + cachedPrefs/dashShowCheckin composed-truth readers +
+the strip AND due-query gating, default ON). The store v17
+(schema_v17.go): the projects CHECK gains 'archived' via the rebuild recipe
+WITH THE CASCADE GUARD — the mirror's own necessity (the web's
+PRAGMA foreign_keys=OFF is a no-op inside the runner's tx, and strategies'
+real CASCADE FK + sprints' SET-NULL would eat the child rows: strategies +
+sprints stashed aside around the DROP — the first red proved it, the guard
+closed it). The D-170 atomic re-pin → e6ca8eed/v0.4.1.95 (PIN_REF +
+PIN_PACKAGE_VERSION + desktop.yml WEB_REF/WEB_VERSION/SYNC_REF; the drifted
+anchors re-recorded; 129 STAYS; --check OK).
+
+The battery: the full localapi differential family GREEN against the real
+localnode at the pin (86s; m11 with the NEW arms — the seeded archived
+fixture + the count-pill-stays-TWO proof + the spr-bar absence + the toggle
+off/on + the FA echo; m22b green after the seventh option); the four probes
+GREEN with the S08 arms (m11 embeds [the six bordered boxes + NO bar +
+«1–3 of 6»], m22b 14/14 [the dropdown], m25c 25/25 [the check-in flip +
+the composed GET], s22 72/72); go vet ×2 OS; go test 16; race ×2
+SKIP-empty; gofmt 33 exactly; the island gate --check 129; the localnode
+smoke 15/15; the D-165 parse; the web half re-verified fresh (npm run
+verify EXIT=0 150/1597 + i18n 1977/1977 + cache-bust PASS).
+
+The release ladder (v0.1.117-desktop) WAITS for the owner's call — the
+brief's own law. OWNER ACCEPTANCE: PENDING. credentials used, not stored

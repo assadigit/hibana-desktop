@@ -8729,3 +8729,125 @@ itself are NOT acceptance; the owner inspects the refined card (web now,
 machine ~2h) and decides.
 
 credentials used, not stored
+
+## §87. The S08 Session A′ record (THE OWNER'S FIVE ORDERS — the desktop twin half: the Go twins + the store v17 + the D-170 re-pin @ e6ca8eed/v0.4.1.95; implemented + verified + recorded — THE RELEASE LADDER WAITS FOR THE OWNER'S CALL)
+
+The round's brief was `hibana-source/docs/S08-SESSION-A2-PROMPT.md` (written
+by Session A from its actual state; the web half landed + pushed + CD-live at
+v0.4.1.95 before this session opened — feature commit `e6ca8eed`, the
+records/amendment docs commits on top touch ZERO island bytes). The five
+orders' desktop halves, built + proven this session:
+
+**THE GO TWINS (byte-exact — the m11/m22b differential batteries prove them
+against the real localnode at the pin)**:
+- F1/F3 — CSS-only, ZERO Go bytes (the border parity + the bold to-do titles
+  ride the island re-pin; the markup is unchanged on both surfaces — the m11
+  todo arm + the fresh full-family run stay green with zero twin edits).
+- F2 — `dashboard_render.go`: the `<span class="spr-bar" …>` line DELETED
+  from the carousel row (the web's e6ca8eed shape); `projectHueVar` RETAINED
+  (ov_render.go + ovtasks_render.go still carry it — the web's own "shared
+  helper still used elsewhere" law).
+- F4 — `dashboard_render.go`: dashCarousel gains "archived" LAST +
+  stageEmptyLine's archived pair («No archived projects yet.» / «هنوز
+  پروژه‌ای بایگانی نشده.») + the section builder seeds byStatus["archived"]
+  from the box's OWN fetch; `dashboard_fragment.go`: the archived fetch
+  (status='archived' + the archived_state guard, updated_at DESC LIMIT 8) +
+  dashFragData.archived; `archshelf_render.go`: statusLabel/statusIcon gain
+  Archived/«بایگانی»/'archive' (the ONE icon vocabulary — the S07 law);
+  `clients.go` statusLabelFA; `projects_render.go`: projStagesAll (the
+  glance strip's SIX boxes) with projStages kept for the kanban view's five
+  columns (the web's own PROJECT_STAGES vs PROJECT_STAGES_ALL split —
+  helpers.ts:317's cols stay the five); `rail.go`: both queries gain
+  status NOT IN ('spark','archived'); `reports.go`: the status counts loop +
+  the JSON key list gain archived; `dashboard.go`: the JSON counts map + the
+  writer gain "archived" (the m7 JSON deep-compare's own arm);
+  `kanban.go`: projectStatuses gains archived (STATUS_ORDER's seventh);
+  `kanban_rest.go`: the LEGACY_STATUS twin RETIRES the archived→awaiting_dev
+  fold ('archived' passes through as itself — the web's schemas.ts line);
+  `detail_render.go`: statusOrderValues gains archived LAST (THE M22b
+  DIFFTEST'S OWN CATCH at the open: the detail fragment's stage dropdown
+  byte-mismatched until the seventh option joined — the brief's own named
+  arm, found exactly where the brief said it would be).
+- F5 — `settings.go`: settingsPrefs gains DashShowCheckin (the wire's field
+  order) + the seats' applyPrefsSeats case + the PATCH known-fields switch +
+  the NEW composed-truth readers (cachedPrefs + dashShowCheckin — the SAME
+  settings_overview-cache + seats truth serveSettingsGet serves; default ON
+  when the cache is cold or predates the field); `dashboard_fragment.go`:
+  dashFragRead gates BOTH the due query and the strip on that truth (0 =
+  the whole feature dark; the timer model untouched); `dashboard_render.go`:
+  the strip render gate.
+
+**THE STORE v16→v17** (`schema_v17.go` + the migrations rung + the S14
+ladder pins in `store_v5_test.go`): the projects CHECK gains 'archived' via
+the v13 rebuild recipe — with THE CASCADE GUARD as the mirror's own
+necessity: the web's 0080 wraps its DROP in PRAGMA foreign_keys=OFF, but
+that PRAGMA is a NO-OP inside this runner's transaction, and the mirror's
+STRATEGIES table carries a real `project_id REFERENCES projects ON DELETE
+CASCADE` (sprints' strategy_id SET-NULL rides one level down) — the first
+red proved it (strategies=0 after the rebuild): the implicit DELETE FROM
+projects at DROP time CASCADE-deletes the child rows the stash does not
+preserve. The mirror's guard: strategies + sprints are stashed aside BEFORE
+the drop and copied back after (the same stash-and-restore the projects rows
+ride) — the whole affected chain survives verbatim inside the one
+transaction. The FTS guards + the folder index re-land; the external-content
+FTS 'rebuild' re-maps the rowids. users.dash_show_checkin has NO mirror twin
+(the users table is never served — the scope registry's law; the F5 gate
+reads the overview cache + the seat). The v17 battery
+(`archived_v17_test.go`): the seven-stage CHECK accepts 'archived' + rejects
+junk; the warm reopen keeps every row + the folder index + the FTS search
+parity; the archived value writes on the upgraded mirror.
+
+**THE ISLAND RE-PIN (D-170, atomic)**: sync-island.mjs's PIN_REF/PIN_PACKAGE
+_VERSION → e6ca8eed/0.4.1.95 + the desktop.yml WEB_REF/WEB_VERSION/SYNC_REF
+(all three moved together); the drifted strip/kept/banned anchors +
+verification literals re-recorded (the sync's own refusal gate caught each
+one — the M6 shared strip's sheet set, the settings bridge anchor, the
+per-page ?v= ladder: dashboard.css v53→54, dashboard-todo v27→28,
+sadhana-board v29→30, app.js v234→235, i18n-en v127→128, i18n.js v181→182,
+command-palette v20→21, projects-page v8→9, settings-page v25→26,
+project-page v93→94, focus-core v1→2, calendar-page v10→11, board-page
+v41→42 + every HTML page's moved refs). The count 129 STAYS (no new island
+files — every changed asset is an existing file). --check OK idempotent.
+
+**THE PROBE RE-PINS + THE NEW ARMS**: `difftest_m11_test.go` gains (1c) the
+S08 archived-stage arm (a seeded 30-day never-checked archived project: the
+sixth box renders + its row + the count pill stays at TWO — a due query
+missing the active-five filter would answer 3 — + the box ORDER asserted
+last + the spr-bar asserted GONE + the FA echo arm) + (1d) the F5 toggle arm
+(the live dash_show_checkin=0 PATCH + RefreshChrome → BOTH sides' fragments
+drop the strip; the restore returns it) + the (3) loop's archived-filter
+fragment arm; `probe-projectdetail.mjs` gains the editor-dropdown arm
+(SEVEN options, archived last); `probe-settingspage.mjs` gains the check-in
+row arm (default ON → the OFF click queues dash_show_checkin=0 + the
+composed GET answers 0 + the flip-back restores); `probe-dashboard.mjs`
+re-pinned (the merged-panel arm: NO spr-bar + the SIX boxes with the 1px
+border + archived last; the indicator "1–3 of 6" EN + «۱–۳ از ۶» FA).
+
+**THE BATTERY (this session, fresh)**: go vet linux + GOOS=windows EXIT=0 ·
+go test ./... 16 packages · race ×2 (16 ok both passes, the SKIP-grep
+EMPTY) · gofmt = the 33 legacy files EXACTLY (the four touched non-legacy
+files formatted; the store_v5_test.go ladder pins count 17 now) · the island
+gate --check OK (129 @ e6ca8eed/0.4.1.95) + the regen idempotent · the
+localnode smoke 15/15 · THE FULL localapi differential family with the S13
+gate GREEN against the real localnode at the pin (86s — m11 with the new
+arms byte-exact incl. FA, m22b with the seventh dropdown option, M7/M6/M16/
+M22-family, the settings + rail + reports twins) · the m11 embeds probe
+(both pages, the re-pinned S08 arms) · the m22b probe ALL GREEN (14 checks
+— the dropdown arm among them) · the m25c probe ALL GREEN (25 checks — the
+check-in flip arms among them) · the s22 notes probe ALL GREEN (72 checks)
+· the D-165 yaml parse (6 jobs) · node --check on every touched .mjs · the
+web half re-verified fresh in the same session (npm run verify EXIT=0 —
+150 files/1597 tests; i18n parity 1977/1977; check-cache-bust PASS).
+
+**THE HONEST LIMITS**: the Windows exe build rides CI's tag lane (nothing
+released this session); the release ladder (v0.1.117-desktop) runs ONLY when
+the owner calls it — A′ implements + verifies + records; the live QA
+credential stays blocked (invalid_credentials, fourteen honest records —
+no attempt burned this session); the web repo was read (its diff + its
+checkout feed the localnode batteries) but NOT edited.
+
+**OWNER ACCEPTANCE: PENDING** — implemented ≠ accepted. The owner inspects
+the desktop build (after the eventual v0.1.117-desktop release) + the live
+web at v0.4.1.95 on hibana.ir.
+
+credentials used, not stored
