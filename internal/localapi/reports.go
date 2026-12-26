@@ -339,7 +339,9 @@ func (reg *Registry) serveReportsSummary(w http.ResponseWriter, r *http.Request)
 	// ---- the body, in the wire's own key order (reports.ts:124-130) ----
 	b.WriteString(`{"status":{`)
 	first := true
-	for _, k := range []string{"spark", "planning", "queued", "developing", "awaiting_dev", "operational"} {
+	// S08/F4: the summary counts gain the archived stage (reports.ts's own
+	// status map — the page's status loop renders it last).
+	for _, k := range []string{"spark", "planning", "queued", "developing", "awaiting_dev", "operational", "archived"} {
 		if !first {
 			b.WriteString(",")
 		}

@@ -1,26 +1,64 @@
-Continue the Hibana work. P&T SESSION 07 — THE OWNER-REQUESTED REFINEMENT ROUND — is **implemented, verified + pushed on BOTH halves; the owner's VISUAL ACCEPTANCE is what stands** (deployment + green tests are NOT acceptance). The web half is CD-live at v0.4.1.94 (commit `0d9a98d2` + the records `c83dc331`; the carriers re-verified byte-identical on hibana.ir — dashboard.css 81,572 B md5-match + app.js 250,410 B with the disclosure wiring). The desktop half is pushed on full-port @ `8af95c4` (the Go twins + the island re-pin @ `0d9a98d2` = v0.4.1.94, the DT-1 twins atomic; the round's record RECON §85). Remember: every change in hibana web must be applied to hibana desktop for a consistent experience (the DT-1 twins + the island pin law — the pin moves ONLY with the atomic D-170 re-pin; the island count is **129**).
+Continue the Hibana work. **S08 — the owner's five orders — Session A′ (the
+desktop twin half) is LANDED on `full-port`: implemented + verified +
+recorded + pushed; the release ladder (v0.1.117-desktop) WAITS FOR THE
+OWNER'S CALL — A′ implements + verifies + records, the owner decides the
+release.** The round's three-session split stands: Session A (web,
+desktop-viewport) is CD-live at v0.4.1.95; Session A′ (this repo's twin
+half) is this landed state; **the NEXT session to run is Session B — the
+MOBILE pass (a SEPARATE session per the owner's order: mobile and web are
+NEVER in the same session; never in the same session as A′ either).**
 
-**Read AGENTS.md in the repo root first and follow it for the whole session.**
+**Read AGENTS.md in the repo root first and follow it for the whole
+session.**
 
-Repos: assadigit/hibana-desktop (full-port at the S07 half `8af95c4` + this records tail; main still at the v0.1.115-desktop release lane) and assadigit/hibana-source (web main at `c83dc331`, v0.4.1.94 CD-live; the island pin = `0d9a98d2`).
+Repos: assadigit/hibana-desktop (full-port — the S08 A′ head; main stays at
+the v0.1.116-desktop release lane until the next release merge) and
+assadigit/hibana-source (main @ the Session-A docs tail; the feature commit
+`e6ca8eed` = v0.4.1.95 is the round's web half — CD-live on hibana.ir).
 
-FIRST — read AGENTS.md (both repos), then docs/desktop/RECON.md §85 (the S07 desktop half — the twins + the re-pin + the battery + the standing witnesses) + §84 (the v0.1.115 release close) + §70 (the push-mechanics law) + §73 (the echo law), docs/desktop/PROGRESS.md's P&T S07 row, and hibana-source's `docs/PnT-SESSION07-AUDIT.md` + IMPLEMENTATION-STATUS.md's S07 row + §4 + CHANGELOG-IMPLEMENTATION.md's "P&T SESSION 07" entry + the acceptance family `docs/assets/pt-session07/` (14 shots — the owner-shaped fleet: 7 due check-in projects, 18/2/14/0 tasks, long titles).
+FIRST — read AGENTS.md (both repos), then `docs/S08-SPEC.md` (the round's
+brief — the five orders F1–F5 + the locked decisions) +
+`hibana-source/docs/S08-SESSION-A2-PROMPT.md` (the A′ brief this session
+executed) + RECON §87 (the S08 A′ close: the Go twins + the store v17 +
+the D-170 re-pin @ e6ca8eed/v0.4.1.95 + the battery + the honest limits) +
+§70 (the push-mechanics law) + §73 (the echo law). THE STATE AT THE OPEN
+(verify, never assume): full-port = the S08 A′ head (the Go twins + the
+store v17 + the re-pin + the records tail); the island @ e6ca8eed /
+v0.4.1.95 (129 files); both live D1s at schema 80 (migration 0080 applied
+by Session A); 0 archived rows anywhere (the stage is born empty); Go
+1.27.5 at $HOME/.local/go (reinstall from the go.dev tarball if the
+sandbox recycled it; PATH=$PATH:/home/z/.local/go/bin; Playwright's
+browsers ride the WEB repo's npm — `cd hibana-source && npx playwright
+install chromium`; the desktop probes want chromium_headless_shell-1260+).
+THE §69 FILE-MODE LAW: `git config core.fileMode false` on a recycle (THIS
+repo's canonical mode is 755 for its scripts/yaml/json — check
+`git diff --cached --summary` before every commit). THE §70 PUSH-MECHANICS
+LAW: the classic ghp_ tokens answer 401; the fine-grained PAT is the live
+form. THE §73 ECHO LAW: any mojibake claim is re-proven with character
+codes (the S08 FA bytes — status.archived = بایگانی — rode this).
 
-THE STATE AT THE OPEN (verify, never assume): desktop full-port = the S07 half + the records tail (CI observed at the push — read its conclusion live); main = v0.1.115-desktop (the v0.1.116-desktop release through the merge law is the OWNER's call, not automatic); both workers {ok, schema 79} (the S07 round moved NO migrations — a render/CSS round); the web CD-live = v0.4.1.94; Go 1.27.5 at $HOME/.local/go (reinstall from the go.dev tarball if the sandbox recycled it; PATH=$PATH:/home/z/.local/go/bin; Playwright's browsers ride the WEB repo's npm — `cd hibana-source && npx playwright install chromium`; the desktop probes want chromium_headless_shell-1260+). THE §69 FILE-MODE LAW: `git config core.fileMode false` on a recycle, never commit the mode noise (the web repo's canonical mode is 644, THIS repo's is 755 for its scripts/yaml/json — check `git diff --cached --summary` before every commit). THE §70 PUSH-MECHANICS LAW: the classic ghp_ tokens answer 401; the fine-grained PAT is the live form. THE §73 ECHO LAW: any mojibake claim is re-proven with character codes.
+WHAT STANDS (the owner's witnesses): the S08 round's OWN acceptance (the
+web half live on hibana.ir at v0.4.1.95 now + the desktop half after the
+eventual v0.1.117-desktop release's ~2h auto-updater: the six-box carousel
+with the Archived drawer, the bordered stage boxes, the barless rows, the
+bold to-do titles, the Settings check-in toggle) · the live QA credential
+(invalid_credentials, fourteen honest records — do not burn attempts) ·
+the token rotation (genuinely due). The maintenance seeds stay recorded,
+untouched: the jalali.js ?v=1/v=2 pair, the To-Do mid-word wrap at 980px,
+the mobile-nav overlap at the tablet breakpoint.
 
-THE SESSION-07 SHAPE (what the owner ordered, now live — for reading regressions against it): the check-in reminder is COLLAPSED BY DEFAULT (one compact strip: clock + "Project check-in" + the reason + the "{n} to check" pill + the Review disclosure control; the panel reveals the COMPLETE due list — every due project, name + last-checked line, each row → the project's page — in a two-column desktop grid / one-column phone accordion, capped 17.5rem/42vh; never-checked rows lead; zero due = the quiet caught-up line, no toggle); the stage cards are NEUTRAL surfaces (the per-stage --badge-fg pill + the identity-hue rows keep the color); the stage rows carry NO date line; the task category cards are a ~10% tint + a 1px ring; task titles wrap to TWO lines; the dashboard's empty register reads the category's own fact alone. The parent panel, the divider, the 4/2/1 grid, the check-in data rules (14-day threshold, reset only on page entry, NULL = "Not checked yet", five-stage scope) are untouched.
+SESSION B — THE MOBILE PASS (a SEPARATE session, the owner's order): the
+five orders verified + refined where the small viewport needs it (the 6th
+box on the phone carousel at 390px, the check-in strip hidden/off on
+mobile, the bold to-do rows at small widths, the border parity at the
+phone widths) + the mobile screenshot families (EN/FA × light/dark at
+390px/980px, the S07 evidence pattern) + its own island bump + its own
+records tail. NO mobile-view work rode A′ — the scope law held.
 
-THE OWNER'S STANDING WITNESSES (the honest open items, in priority order):
-1. **THE OWNER'S VISUAL ACCEPTANCE OF THE S07 CARD** — the owner inspects the deployed result on hibana.ir (the refined P&T card against the SESSION-07 order); the web-side evidence family is `hibana-source/docs/assets/pt-session07/` (14 shots, VLM-verified on the §11 checklist + the NEW e2e/s270-pt-session07.spec.ts 4/4 + the mobile overflow probes 0px both languages). The round is NOT closed until the owner decides.
-2. **THE DESKTOP RELEASE LADDER (v0.1.116-desktop)** — the bytes are pushed on full-port @ `8af95c4`; if the owner calls the release, the v0.1.115 ladder is the ritual (the --no-ff merge carrying BOTH versions + the autorelease's lockstep bump + the tag lane + every digest re-checked; §84 is the record).
-3. **THE LIVE QA CREDENTIAL** — the test account answered invalid_credentials through every recorded attempt (this session did not retry; §9 forbids using the owner's personal login for automation). A working password or a fresh test account unlocks the recorded live pass.
-4. **THE TOKEN ROTATION** — rotate the chat-pasted GitHub + Cloudflare tokens (the classic ghp_ answered 401 again at this session's clone; the fine-grained PAT carried every push).
-5. **THE MAINTENANCE SEED (non-urgent, untouched per §9's scope protection)** — the pre-existing jalali.js `?v=1`/`?v=2` latent pair; harmonize reports.html to v2 + re-pin the island whenever a round touches those surfaces. Pre-existing non-P&T observations recorded in the S07 worklog, NOT fixed (scope): the To-Do section's mid-word title wrapping at 980px; the mobile nav's overlap at the tablet breakpoint.
-
-THE NEXT ROUND: if the owner accepts the card, ask what they want next (A/B/C form, the recommended option marked); if the owner reports regressions from the refined card (live on hibana.ir or on the real machine after the v0.1.116 release), those are the seeds (with file:line citations re-verified at the pin — never guessed); do not promote any candidate silently.
-
-THE STANDING TEETH at every commit (the standing law): gofmt — **the 33 legacy files exactly** · `go vet` linux + `GOOS=windows` EXIT=0 · `go test -race ./...` EXIT=0 with the `--- SKIP:` grep · the island gate `--check` at the pin (the count is **129**) · `node --check` on touched .mjs · the staged-diff secrets scan · the D-165 yaml parse-check · the F-7 atomicity at every lane flip · the ×2 consecutive law for every battery/probe · the merge law for the release · §73 character-code re-proofs for every Farsi byte · the web battery (`npm run verify`) + check-cache-bust + check-i18n-parity · the generated-file law (desktop-owned files are EMITTED — their source is scripts/sync-island.mjs).
-
-THE KNOWN FLAKE CLASSES (recorded, never silently re-run): the M36/S4 lost-report class · the M11 measurement races (belted in M42) · the probe load-flake class (clean idle-machine runs green) · the whiteboard-drain family (§71/§72) · the s182 fade-edge + the s120 recording-tile e2e arms. A red is read LIVE from the logs before any re-run; a second consecutive red is a real regression, not a flake. THE P&T D1 ROUND'S OWN FIND, RECORDED FOR THE NEXT DUE-STATE SEED: an EQUAL updated_at on two rows is not a deterministic order across SQLite engines — seed distinct stamps. THE S07 ROUND'S OWN FIND: a hand-drawn SVG in a fragment drifts from the icon set — render through the ONE icon vocabulary (the m11 byte-compare catches it before any pin).
+THE RELEASE LADDER (v0.1.117-desktop) when the owner calls it (the
+standing law — the merge + the ×2 CI + the autorelease + the tag lane +
+the digest re-checks; the RECON §86 record is the recipe). Until then the
+desktop battery (the m11/m22b differential family + the probes + the
+island gate) is the honest check.
 
 credentials used, not stored

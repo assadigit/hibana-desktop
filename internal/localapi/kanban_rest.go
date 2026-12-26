@@ -343,14 +343,21 @@ func projectStatusIn(m map[string]json.RawMessage, key string) (string, bool) {
 	legacy := map[string]string{
 		"spark": "spark", "planning": "planning", "queued": "queued",
 		"developing": "developing", "awaiting_dev": "awaiting_dev", "operational": "operational",
+		"archived": "archived",
 		// LEGACY_STATUS (schemas.ts:12-22) — the WHOLE table. The M14 clients
 		// page's quick-add sends status:'pending' (clients-page.js:55) — the
 		// pre-M14 twin carried only archived/halted and rejected the clients
 		// page's own create; the full web vocabulary lands now (the same
 		// z.preprocess the server runs before the enum).
+		// S08 (the owner's order F4): 'archived' is now a LIVE stage value —
+		// the legacy entry that folded it into 'awaiting_dev' is RETIRED so
+		// the 6th stage passes through as itself (leaving it would silently
+		// convert every archived-stage write back to On Hold; the web's
+		// validation/schemas.ts retired the same line). 'halted' keeps its
+		// fold; the other legacy folds are unchanged.
 		"pending": "planning", "unreviewed": "planning", "investigating": "planning",
 		"awaiting": "queued", "building": "developing", "doing": "developing",
-		"working": "operational", "archived": "awaiting_dev", "halted": "awaiting_dev",
+		"working": "operational", "halted": "awaiting_dev",
 	}
 	raw, present := m[key]
 	if !present {

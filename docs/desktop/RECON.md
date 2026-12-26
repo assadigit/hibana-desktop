@@ -8634,3 +8634,236 @@ scope protection — this round did NOT touch those surfaces).
 the owner inspects the deployed screenshot and decides.
 
 credentials used, not stored
+
+## §86. The P&T SESSION-07 release close (THE v0.1.116-desktop RELEASE LANDED — the refinement round closed end to end; the owner's visual acceptance is what stands)
+
+**THE SESSION'S OWN SHAPE**: the S07 records tail (f872e12) left the
+release riding the merge law, the owner's call; the owner called it after
+seeing the old look in 0.1.115 ("Please test yourself. Maybe you didn't
+release the new version because I still see the old look in 0.1.115") — and
+the diagnosis held EXACTLY: the web half was already CD-live at v0.4.1.94
+(the carriers re-verified byte-identical this session: dashboard.css
+81,572 B sha256-match + app.js?v=234 250,410 B sha256-match on hibana.ir)
+but the DESKTOP release ladder had never run — 0.1.115 embeds the
+v0.4.1.93 island, so the owner's machine served the pre-refinement card.
+Nothing was rebuilt; every product byte was already pushed and green; this
+session re-verified the battery fresh, then carried the ladder.
+
+**THE RELEASE-EVE RE-VERIFICATION (fresh, this session, at the pushed head
+f872e12)**: the island gate `--check` OK idempotent (129 files
+byte-identical to island.checksums.json @ 0d9a98d2) · go vet linux EXIT=0
++ GOOS=windows EXIT=0 · `go test ./...` 16 packages GREEN · `go test -race
+./...` ×2 consecutive (16 ok, 0 SKIP both) · gofmt = the 33 legacy files
+EXACTLY · TestM11DifferentialDashboardFragment GREEN against the real
+localnode at the pin (2.5s — the checkout's product bytes verified equal to
+the pin: the two post-pin commits are records-only). THE WEB HALF TOO,
+fresh: `npm run verify` EXIT=0 (149 files / 1587 tests) + the NEW
+s270-pt-session07.spec.ts 4/4 (40.4s; the headless-shell v1260 install was
+the sandbox's own recycle debt) + both workers {ok:true, db:up,
+schema_version:79} (prod + dev). The live QA credential answered
+invalid_credentials again (the 14th honest record — the correct login
+field, no lockout); the healthcheck.io ping URL answered 404 (recorded as
+an observation, not a gate).
+
+**THE CI LADDER AT THE PUSHED HEAD f872e12 (the ×2 law)**: attempt 1 (run
+51874310241, the push's own run) ALL FIVE LANES GREEN; attempt 2 (the FULL
+re-run, triggered this session) ALL FIVE LANES GREEN — the ×2 consecutive
+all-green full attempts at the pushed head, zero flakes told between.
+
+**THE MERGE (a383075, --no-ff, main 2ce7237..a383075)**: performed on a
+clean local main after `git config core.fileMode false` cleared the
+sandbox-recycle mode noise (the §69 law — the status was 0-dirty before
+the merge; the artifact bytes ride the tag lane's own windows-latest
+checkout regardless); the merge auto-resolved cleanly (35 files, no
+conflicts — full-port touched no version files). The message prepared in
+a FILE and passed with -F (the §82 law: never the inline echo), then
+byte-verified against the committed message: MATCH (the 1-byte tail is
+git's own trailing newline). The message carries the round's whole record
++ BOTH versions (desktop 0.1.116 + island @ 0d9a98d2 / web v0.4.1.94).
+THE PUSH MECHANICS: the remote's embedded classic ghp_ answered the §70
+class (the dry-run demanded a password) — the fine-grained PAT carried
+the push.
+
+**THE AUTORELEASE**: fired exactly per the law on the merge push (run
+51934931533 success) — the lockstep bump ab0c41a (wails.json + main.go
+0.1.116-dev + versioninfo 0.1.116.0 + the desktop.yml dev placeholder +
+make-portable 0.1.116) + the annotated tag v0.1.116-desktop; the loop
+guard exited on the bump's own run (51934957312 success). The merge-lane
+CI on the merge itself GREEN (51934931438); the bump-lane CI GREEN
+(51934957305).
+
+**THE TAG LANE (run 51934957442): ALL SIX JOBS GREEN** (probe · build ·
+sync-scenarios · security · localnode · release — the Windows build on
+the RELEASED tree). **THE RELEASE PUBLISHED 2026-12-26T10:38:16Z**
+[Hibana 0.1.116 (island @ 0d9a98d2), 3 assets]:
+- hibana-amd64-installer.exe 12,279,743 B — sha256 d4fc0bfe0109053b419cb79956dc5d35c33c6b1fc81db3740c9ff7dcdd21a6a1
+- hibana-portable-0.1.116.zip 10,684,326 B — sha256 47ee148fa6629311a3c04f2581e3e3a03858de6a94180031ca46a23f5f764181
+- checksums.txt 267 B — sha256 f06eec6977d0eecb671e66569f73f781a3b13da1f246c8505fd2921da7d3118b
+- the zip's inner hibana.exe 26,581,504 B — sha256 8b382981f2fa5623994183cb992e25261430aa43ee3e75bc02bfad5dc3a24340
+
+EVERY asset downloaded + every digest re-checked against the release API's
+OWN values AND checksums.txt's own lines: MATCH on all four (the API
+asset-download path rode the octet-stream header directly this round —
+all three assets fetched through it). **/releases/latest answers
+v0.1.116-desktop.** **Both workers re-probed** (prod hibana.ir + dev
+hibana.aliassadi.workers.dev): {ok:true, db:up, schema_version:79}.
+
+**WHAT STANDS (the owner's witnesses)**: the owner's VISUAL acceptance of
+the refined card — the web half live on hibana.ir at v0.4.1.94 for the
+eyeball now (the evidence family hibana-source/docs/assets/pt-session07/,
+14 shots, VLM-verified) + the on-machine acceptance through the
+auto-updater (~2h after publish: the collapsed check-in strip with the
+Review disclosure, the complete due panel with never-checked-first order,
+the neutral stage cards without date lines, the ~10%-tint task cards with
+the two-line titles) · the live QA credential (invalid_credentials, now
+FOURTEEN honest records — the owner owes a working password or a fresh
+test account) · the token rotation (the classic ghp_ answered the §70
+class again at this session's push; the fine-grained PAT carried every
+push — rotate the chat-pasted GitHub + Cloudflare tokens) · the
+maintenance seed (the jalali.js ?v=1/?v=2 latent pair, untouched per the
+scope law) · the pre-existing observations (the To-Do mid-word wrap at
+980px; the mobile nav overlap at the tablet breakpoint).
+
+**OWNER ACCEPTANCE: PENDING** — deployment + green tests + the release
+itself are NOT acceptance; the owner inspects the refined card (web now,
+machine ~2h) and decides.
+
+credentials used, not stored
+
+## §87. The S08 Session A′ record (THE OWNER'S FIVE ORDERS — the desktop twin half: the Go twins + the store v17 + the D-170 re-pin @ e6ca8eed/v0.4.1.95; implemented + verified + recorded — THE RELEASE LADDER WAITS FOR THE OWNER'S CALL)
+
+The round's brief was `hibana-source/docs/S08-SESSION-A2-PROMPT.md` (written
+by Session A from its actual state; the web half landed + pushed + CD-live at
+v0.4.1.95 before this session opened — feature commit `e6ca8eed`, the
+records/amendment docs commits on top touch ZERO island bytes). The five
+orders' desktop halves, built + proven this session:
+
+**THE GO TWINS (byte-exact — the m11/m22b differential batteries prove them
+against the real localnode at the pin)**:
+- F1/F3 — CSS-only, ZERO Go bytes (the border parity + the bold to-do titles
+  ride the island re-pin; the markup is unchanged on both surfaces — the m11
+  todo arm + the fresh full-family run stay green with zero twin edits).
+- F2 — `dashboard_render.go`: the `<span class="spr-bar" …>` line DELETED
+  from the carousel row (the web's e6ca8eed shape); `projectHueVar` RETAINED
+  (ov_render.go + ovtasks_render.go still carry it — the web's own "shared
+  helper still used elsewhere" law).
+- F4 — `dashboard_render.go`: dashCarousel gains "archived" LAST +
+  stageEmptyLine's archived pair («No archived projects yet.» / «هنوز
+  پروژه‌ای بایگانی نشده.») + the section builder seeds byStatus["archived"]
+  from the box's OWN fetch; `dashboard_fragment.go`: the archived fetch
+  (status='archived' + the archived_state guard, updated_at DESC LIMIT 8) +
+  dashFragData.archived; `archshelf_render.go`: statusLabel/statusIcon gain
+  Archived/«بایگانی»/'archive' (the ONE icon vocabulary — the S07 law);
+  `clients.go` statusLabelFA; `projects_render.go`: projStagesAll (the
+  glance strip's SIX boxes) with projStages kept for the kanban view's five
+  columns (the web's own PROJECT_STAGES vs PROJECT_STAGES_ALL split —
+  helpers.ts:317's cols stay the five); `rail.go`: both queries gain
+  status NOT IN ('spark','archived'); `reports.go`: the status counts loop +
+  the JSON key list gain archived; `dashboard.go`: the JSON counts map + the
+  writer gain "archived" (the m7 JSON deep-compare's own arm);
+  `kanban.go`: projectStatuses gains archived (STATUS_ORDER's seventh);
+  `kanban_rest.go`: the LEGACY_STATUS twin RETIRES the archived→awaiting_dev
+  fold ('archived' passes through as itself — the web's schemas.ts line);
+  `detail_render.go`: statusOrderValues gains archived LAST (THE M22b
+  DIFFTEST'S OWN CATCH at the open: the detail fragment's stage dropdown
+  byte-mismatched until the seventh option joined — the brief's own named
+  arm, found exactly where the brief said it would be).
+- F5 — `settings.go`: settingsPrefs gains DashShowCheckin (the wire's field
+  order) + the seats' applyPrefsSeats case + the PATCH known-fields switch +
+  the NEW composed-truth readers (cachedPrefs + dashShowCheckin — the SAME
+  settings_overview-cache + seats truth serveSettingsGet serves; default ON
+  when the cache is cold or predates the field); `dashboard_fragment.go`:
+  dashFragRead gates BOTH the due query and the strip on that truth (0 =
+  the whole feature dark; the timer model untouched); `dashboard_render.go`:
+  the strip render gate.
+
+**THE STORE v16→v17** (`schema_v17.go` + the migrations rung + the S14
+ladder pins in `store_v5_test.go`): the projects CHECK gains 'archived' via
+the v13 rebuild recipe — with THE CASCADE GUARD as the mirror's own
+necessity: the web's 0080 wraps its DROP in PRAGMA foreign_keys=OFF, but
+that PRAGMA is a NO-OP inside this runner's transaction, and the mirror's
+STRATEGIES table carries a real `project_id REFERENCES projects ON DELETE
+CASCADE` (sprints' strategy_id SET-NULL rides one level down) — the first
+red proved it (strategies=0 after the rebuild): the implicit DELETE FROM
+projects at DROP time CASCADE-deletes the child rows the stash does not
+preserve. The mirror's guard: strategies + sprints are stashed aside BEFORE
+the drop and copied back after (the same stash-and-restore the projects rows
+ride) — the whole affected chain survives verbatim inside the one
+transaction. The FTS guards + the folder index re-land; the external-content
+FTS 'rebuild' re-maps the rowids. users.dash_show_checkin has NO mirror twin
+(the users table is never served — the scope registry's law; the F5 gate
+reads the overview cache + the seat). The v17 battery
+(`archived_v17_test.go`): the seven-stage CHECK accepts 'archived' + rejects
+junk; the warm reopen keeps every row + the folder index + the FTS search
+parity; the archived value writes on the upgraded mirror.
+
+**THE ISLAND RE-PIN (D-170, atomic)**: sync-island.mjs's PIN_REF/PIN_PACKAGE
+_VERSION → e6ca8eed/0.4.1.95 + the desktop.yml WEB_REF/WEB_VERSION/SYNC_REF
+(all three moved together); the drifted strip/kept/banned anchors +
+verification literals re-recorded (the sync's own refusal gate caught each
+one — the M6 shared strip's sheet set, the settings bridge anchor, the
+per-page ?v= ladder: dashboard.css v53→54, dashboard-todo v27→28,
+sadhana-board v29→30, app.js v234→235, i18n-en v127→128, i18n.js v181→182,
+command-palette v20→21, projects-page v8→9, settings-page v25→26,
+project-page v93→94, focus-core v1→2, calendar-page v10→11, board-page
+v41→42 + every HTML page's moved refs). The count 129 STAYS (no new island
+files — every changed asset is an existing file). --check OK idempotent.
+
+**THE PROBE RE-PINS + THE NEW ARMS**: `difftest_m11_test.go` gains (1c) the
+S08 archived-stage arm (a seeded 30-day never-checked archived project: the
+sixth box renders + its row + the count pill stays at TWO — a due query
+missing the active-five filter would answer 3 — + the box ORDER asserted
+last + the spr-bar asserted GONE + the FA echo arm) + (1d) the F5 toggle arm
+(the live dash_show_checkin=0 PATCH + RefreshChrome → BOTH sides' fragments
+drop the strip; the restore returns it) + the (3) loop's archived-filter
+fragment arm; `probe-projectdetail.mjs` gains the editor-dropdown arm
+(SEVEN options, archived last); `probe-settingspage.mjs` gains the check-in
+row arm (default ON → the OFF click queues dash_show_checkin=0 + the
+composed GET answers 0 + the flip-back restores); `probe-dashboard.mjs`
+re-pinned (the merged-panel arm: NO spr-bar + the SIX boxes with the 1px
+border + archived last; the indicator "1–3 of 6" EN + «۱–۳ از ۶» FA).
+
+**THE BATTERY (this session, fresh)**: go vet linux + GOOS=windows EXIT=0 ·
+go test ./... 16 packages · race ×2 (16 ok both passes, the SKIP-grep
+EMPTY) · gofmt = the 33 legacy files EXACTLY (the four touched non-legacy
+files formatted; the store_v5_test.go ladder pins count 17 now) · the island
+gate --check OK (129 @ e6ca8eed/0.4.1.95) + the regen idempotent · the
+localnode smoke 15/15 · THE FULL localapi differential family with the S13
+gate GREEN against the real localnode at the pin (86s — m11 with the new
+arms byte-exact incl. FA, m22b with the seventh dropdown option, M7/M6/M16/
+M22-family, the settings + rail + reports twins) · the m11 embeds probe
+(both pages, the re-pinned S08 arms) · the m22b probe ALL GREEN (14 checks
+— the dropdown arm among them) · the m25c probe ALL GREEN (25 checks — the
+check-in flip arms among them) · the s22 notes probe ALL GREEN (72 checks)
+· the D-165 yaml parse (6 jobs) · node --check on every touched .mjs · the
+web half re-verified fresh in the same session (npm run verify EXIT=0 —
+150 files/1597 tests; i18n parity 1977/1977; check-cache-bust PASS).
+
+**THE HONEST LIMITS**: the Windows exe build rides CI's tag lane (nothing
+released this session); the release ladder (v0.1.117-desktop) runs ONLY when
+the owner calls it — A′ implements + verifies + records; the live QA
+credential stays blocked (invalid_credentials, fourteen honest records —
+no attempt burned this session); the web repo was read (its diff + its
+checkout feed the localnode batteries) but NOT edited.
+
+**THE CI STORY (told honestly)**: the first run at the pushed head 7ad35e9
+(run 51973190545) came back RED on TWO lanes — the sync-scenarios lane's
+scenarios_s14_test.go:860 "the v4 file must land at v16" (THE ONE ladder
+pin the local battery missed: the store v17 grows the ladder — the same
+recorded ladder-growth class the store's own pins already carry; a REAL
+catch, fixed in 9db1501 with the pin counting 17, re-proven locally WITH
+the S13 gate: TestS14SyncScenarios PASS 3.46s + the full sync package
+green) + the probe lane's TestS21TodoAirplaneE2E ("two ops queued offline"
+answering waiting:1 — read LIVE per the flake law, re-proven locally:
+the whole probe PASSES 18/18 with waiting:2 — the recorded probe-load-flake
+class; NO code change owed). The head moved to 9db1501: run 51974462167
+ALL FIVE LANES GREEN (probe · build · sync-scenarios · security · localnode;
+release correctly tag-gated OFF) + the FULL re-run at the same head
+(attempt 2) ALL FIVE GREEN AGAIN — the ×2-green law held, the S21 flake
+never recurred.
+
+**OWNER ACCEPTANCE: PENDING** — implemented ≠ accepted. The owner inspects
+the desktop build (after the eventual v0.1.117-desktop release) + the live
+web at v0.4.1.95 on hibana.ir.
+
+credentials used, not stored

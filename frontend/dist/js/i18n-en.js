@@ -195,6 +195,10 @@ window.__hibanaDictEN = {
       'settings.ovTasks': '"Overall project tasks" section',
       'settings.ovTasksShown': 'Visible', 'settings.ovTasksHidden': 'Hidden',
       'settings.ovTasksHint': 'Hides the donut + status-boxes summary on the dashboard and the projects page.',
+      // S08 (the owner's order F5): the check-in strip's visibility toggle — the FA term
+      // reuses the strip's own established label (never a fresh translation).
+      'settings.checkin': 'Project check-in',
+      'settings.checkinHint': 'Show the check-in reminder on the dashboard. When off you never see it — timers keep recording silently.',
       // S89: the offline-sync row (the badge's new home — Settings → Preferences)
       'settings.syncTitle': 'Offline sync',
       'settings.syncIdle': 'All changes synced',
@@ -224,9 +228,10 @@ window.__hibanaDictEN = {
       'sort.label': 'Sort', 'sort.stage': 'By stage', 'sort.recent': 'Recently updated', 'sort.title': 'Name',
       'list.reorderFailed': 'Reorder failed — try again',
       // batch q lifecycle: spark = idea; the six project stages follow Ali's funnel
+      // S08/F4: 'archived' — the 6th stage value (the visible clue category, بایگانی).
       'status.spark': 'Idea', 'status.planning': 'Planning', 'status.queued': 'Up Next',
       'status.developing': 'Developing', 'status.awaiting_dev': 'On Hold',
-      'status.operational': 'Operational',
+      'status.operational': 'Operational', 'status.archived': 'Archived',
       // settings page
       'settings.tabPreferences': 'Preferences', 'settings.tabAppearance': 'Appearance', 'settings.tabAccount': 'Account',
       'settings.tabTelegram': 'Telegram', 'settings.tabData': 'Data',
@@ -1095,7 +1100,7 @@ window.__hibanaDictEN = {
       'cmdk.trashCount': '{n} recoverable',
       'cmdk.statusSpark': 'Idea', 'cmdk.statusPlanning': 'Planning', 'cmdk.statusQueued': 'Up Next',
       'cmdk.statusDeveloping': 'Developing', 'cmdk.statusAwaitingDev': 'On Hold',
-      'cmdk.statusOperational': 'Operational',
+      'cmdk.statusOperational': 'Operational', 'cmdk.statusArchived': 'Archived',
       // R7.2: PWA install prompt
       'install.prompt': 'Install Hibana for offline access?',
       'install.install': 'Install', 'install.notNow': 'Not now',

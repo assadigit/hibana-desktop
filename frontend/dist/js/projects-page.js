@@ -39,7 +39,10 @@
         syncViewUi(initialView)
         if (!urlView && !urlStatus && !urlStale) writeViewPref(initialView) // a stale link is a landing mode, not a preference change
         // batch q: legacy pre-0034 URLs/filters map onto the new lifecycle vocabulary.
-        const LEGACY_STATUS = { pending: 'planning', unreviewed: 'planning', investigating: 'planning', awaiting: 'queued', building: 'developing', doing: 'developing', working: 'operational', archived: 'awaiting_dev', halted: 'awaiting_dev' }
+        // S08 (the owner's order F4): 'archived' is a LIVE stage value now — the legacy
+        // fold into 'awaiting_dev' is RETIRED (an old ?status=archived link now lands on
+        // the true 6th stage instead of silently converting); 'halted' keeps its fold.
+        const LEGACY_STATUS = { pending: 'planning', unreviewed: 'planning', investigating: 'planning', awaiting: 'queued', building: 'developing', doing: 'developing', working: 'operational', halted: 'awaiting_dev' }
         const normStatus = (s) => LEGACY_STATUS[s] || s
         const normUrlStatus = urlStatus ? normStatus(urlStatus) : null
         if (normUrlStatus) {
@@ -372,8 +375,11 @@
               // until now only kanban DnD (desktop) could move idea → in progress.
               // batch q: spark (idea) + the six project stages — demoting to «ایده» sends
               // the project back to the Ideas shelf.
+              // S08 (the owner's order F4): the stage dropdown gains ARCHIVED, last — a
+              // normal stage set (status='archived'); un-archiving = moving back to any
+              // other stage through the same dropdown. archived_state is never touched.
               '<label>' + _t('calendar.stage', 'Stage') + ' <select id="ce-status">' +
-                ['spark','planning','queued','developing','awaiting_dev','operational'].map(function (s) { return '<option value="' + s + '">' + _t('status.' + s, s) + '</option>' }).join('') +
+                ['spark','planning','queued','developing','awaiting_dev','operational','archived'].map(function (s) { return '<option value="' + s + '">' + _t('status.' + s, s) + '</option>' }).join('') +
               '</select></label>' +
               '<p class="error" id="ce-error" role="alert"></p>' +
               '<div class="row">' +

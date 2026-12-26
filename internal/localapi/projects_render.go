@@ -35,6 +35,14 @@ type timeNow func() time.Time
 // board-column order (spark stays a projects-page concept only).
 var projStages = []string{"planning", "queued", "developing", "awaiting_dev", "operational"}
 
+// projStagesAll is PROJECT_STAGES_ALL (types.ts, S08/F4): the five working
+// stages + the archived stage LAST — the glance strip's SIX boxes (the
+// projects-page twin of the dashboard's 6th carousel box, the owner's
+// "both surfaces" answer). The kanban view's columns keep projStages (the
+// web's helpers.ts:317 cols = PROJECT_STAGES) — the six-box list is the
+// glance family's own.
+var projStagesAll = []string{"planning", "queued", "developing", "awaiting_dev", "operational", "archived"}
+
 // projSignals is loadProjectSignals' row (helpers.ts:103): the mirrored
 // dev_tasks arms + the honest zeros for the unmirrored pair.
 type projSignals struct {
@@ -437,15 +445,20 @@ func projListFragment(projects []projectWire, tagsByProject map[string][]tagWire
 
 // projGlanceStrip is glanceStrip (helpers.ts:357-382): the stage boxes
 // with the live counts (the data-nav-local in-place filter law, S44).
+// S08/F4: the SIXTH box — Archived, after Operational, the projects-page
+// twin of the dashboard's 6th carousel box; same tap target, same count
+// pill, same .is-empty empty-stage behavior (no new grammar), and its
+// click lands on the generic ?status=archived&view=cards flow the page
+// already serves.
 func projGlanceStrip(counts map[string]int64, activeStatus string, lang string, asMain bool) string {
 	anyNonEmpty := false
-	for _, s := range projStages {
+	for _, s := range projStagesAll {
 		if counts[s] > 0 {
 			anyNonEmpty = true
 		}
 	}
 	boxes := ""
-	for _, s := range projStages {
+	for _, s := range projStagesAll {
 		isActive := activeStatus == s
 		isEmpty := anyNonEmpty && counts[s] == 0
 		cls := "pglance-box"

@@ -1030,6 +1030,10 @@
                   developing: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z" fill="currentColor" stroke="none"/>',
                   awaiting_dev: '<path d="M9 5.5v13M15 5.5v13"/>',
                   operational: '<path d="M12 2.5s4.5 3 4.5 8c0 2.6-1.6 4.6-1.6 6.5h-5.8c0-1.9-1.6-3.9-1.6-6.5 0-5 4.5-8 4.5-8Z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M9.5 20.5h5"/>',
+                  // S08/F4: the 6th stage's glyph — the ONE icon vocabulary's 'archive'
+                  // path, verbatim from src/lib/html.ts (the S07 law: never a
+                  // hand-drawn SVG; the m11 byte-compare is the twin's teeth).
+                  archived: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M10 9.5v3h4v-3"/>',
                 }
                 const label = sel.querySelector(`option[value="${p.status}"]`)?.textContent || p.status
                 badge.innerHTML = `<span class="badge badge-${p.status}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[p.status] || ''}</svg>${escB(label)}</span>`

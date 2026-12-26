@@ -338,7 +338,25 @@ body.rtl .mat-grid{direction:rtl}
 .sadhana-wrap .task-card.st-inprog{border-inline-start:3px solid var(--st-inprog)}
 .sadhana-wrap .task-card.st-hold{border-inline-start:3px solid var(--st-hold)}
 .sadhana-wrap .t-content{flex:1;min-width:0}
-.sadhana-wrap .task-txt{font-size:12.5px;line-height:1.45;word-break:break-word;display:inline;color:var(--text-muted)}
+/* S08 (the owner's order F3): the board page's task title carries the SAME P&T
+   task-title token set the dashboard's To-Do rows and .ov-item-title wear —
+   color: var(--text); font-weight: 600; font-size: 0.9rem; line-height: 1.4 + the
+   S07 two-line window (wrap long titles; the clamp keeps the card's rhythm honest
+   past two lines). Typography only — the row's layout, the done-strike (below) and
+   every other surface are untouched. The ≤720px media-query overrides keep what
+   they carry (Session B owns the mobile pass, per the owner's session split). */
+.sadhana-wrap .task-txt{
+  font-size:0.9rem;
+  line-height:1.4;
+  font-weight:600;
+  color:var(--text);
+  word-break:break-word;
+  white-space:normal;
+  overflow:hidden;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+}
 /* Title + icon tags on same line */
 .sadhana-wrap .task-title-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;line-height:1.45}
 .sadhana-wrap .task-tags{display:inline-flex;gap:2px;align-items:center;flex-shrink:0;margin-left:1px}

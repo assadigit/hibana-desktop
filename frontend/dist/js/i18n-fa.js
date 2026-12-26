@@ -195,6 +195,10 @@ window.__hibanaDictFA = {
       'settings.ovTasks': 'بخش «کارهای همهٔ پروژه‌ها»',
       'settings.ovTasksShown': 'نمایش', 'settings.ovTasksHidden': 'مخفی',
       'settings.ovTasksHint': 'نمودار دونات و جعبه‌های وضعیت را در پیشخوان و صفحهٔ پروژه‌ها پنهان می‌کند.',
+      // S08 (فرمان مالک، F5): کلید نمایش نوار بررسی پروژه‌ها — عبارت فارسی همان
+      // برچسب جاافتادهٔ خود نوار است، نه ترجمه‌ای تازه.
+      'settings.checkin': 'بررسی پروژه‌ها',
+      'settings.checkinHint': 'یادآور بررسی پروژه‌ها را در پیشخوان نشان می‌دهد؛ خاموش باشد هم شمارش بی‌صدا ادامه دارد.',
       // S89: the offline-sync row (the badge's new home — Settings → Preferences)
       'settings.syncTitle': 'همگام‌سازی آفلاین',
       'settings.syncIdle': 'همهٔ تغییرات همگام شده',
@@ -225,9 +229,10 @@ window.__hibanaDictFA = {
       'sort.label': 'مرتب‌سازی', 'sort.stage': 'به ترتیب مرحله', 'sort.recent': 'به‌روزرسانی اخیر', 'sort.title': 'نام',
       'list.reorderFailed': 'مرتب‌سازی ناموفق بود — دوباره تلاش کن',
       // batch q lifecycle: spark = idea; the six project stages follow Ali's funnel
+      // S08/F4: «بایگانی» — مقدار مرحلهٔ ششم (دستهٔ سرنخِ نگه‌داشته).
       'status.spark': 'ایده', 'status.planning': 'برنامه‌ریزی', 'status.queued': 'بعدی',
       'status.developing': 'در حال توسعه', 'status.awaiting_dev': 'متوقف',
-      'status.operational': 'عملیاتی',
+      'status.operational': 'عملیاتی', 'status.archived': 'بایگانی',
       // settings page
       'settings.tabPreferences': 'ترجیحات', 'settings.tabAppearance': 'ظاهر', 'settings.tabAccount': 'حساب',
       'settings.tabTelegram': 'تلگرام', 'settings.tabData': 'داده‌ها',
@@ -1087,7 +1092,7 @@ window.__hibanaDictFA = {
       'cmdk.trashCount': '{n} مورد قابل بازیابی',
       'cmdk.statusSpark': 'ایده', 'cmdk.statusPlanning': 'برنامه‌ریزی', 'cmdk.statusQueued': 'بعدی',
       'cmdk.statusDeveloping': 'در حال توسعه', 'cmdk.statusAwaitingDev': 'متوقف',
-      'cmdk.statusOperational': 'عملیاتی',
+      'cmdk.statusOperational': 'عملیاتی', 'cmdk.statusArchived': 'بایگانی',
       // R7.2: PWA install prompt
       'install.prompt': 'هیبانا را برای دسترسی آفلاین نصب کنی؟',
       'install.install': 'نصب', 'install.notNow': 'الان نه',

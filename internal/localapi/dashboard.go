@@ -248,7 +248,9 @@ func (reg *Registry) serveDashboardJSON(w http.ResponseWriter, r *http.Request) 
 	live := `(archived_state IS NULL OR archived_state != 'offline')`
 
 	// byStatus (dashboard.ts:69-72).
-	counts := map[string]int64{"spark": 0, "planning": 0, "queued": 0, "developing": 0, "awaiting_dev": 0, "operational": 0}
+	// S08/F4: counts gains the archived stage — the JSON payload's
+	// per-status counts (the web's dashboard.ts counts map covers all 7).
+	counts := map[string]int64{"spark": 0, "planning": 0, "queued": 0, "developing": 0, "awaiting_dev": 0, "operational": 0, "archived": 0}
 	{
 		rows, err := db.QueryContext(ctx,
 			`SELECT status, COUNT(*) AS n FROM projects WHERE user_id = ? AND deleted_at IS NULL AND `+live+` GROUP BY status`, user)
@@ -414,6 +416,8 @@ func (reg *Registry) serveDashboardJSON(w http.ResponseWriter, r *http.Request) 
 	b.WriteString(strconv.FormatInt(counts["awaiting_dev"], 10))
 	b.WriteString(`,"operational":`)
 	b.WriteString(strconv.FormatInt(counts["operational"], 10))
+	b.WriteString(`,"archived":`)
+	b.WriteString(strconv.FormatInt(counts["archived"], 10))
 	b.WriteString(`},"recent":`)
 	b.WriteString(dashProjectsJSON(recent))
 	b.WriteString(`,"recents":`)
