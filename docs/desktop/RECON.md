@@ -9057,3 +9057,48 @@ owner called the 0.1.117 release in one line — the same call class rides
 this round: 'Release new desktop version and wrap up this session'")** ·
 the live QA credential stays unburned (invalid_credentials — fourteen
 records; no attempt made this session).
+
+---
+
+## §90. The S08b release close (THE v0.1.118-desktop RELEASE LANDED — the row-chips round closed end to end; the owner's re-inspection is what stands)
+
+**The owner's standing call class rode this round** (the same line that called
+0.1.117, re-stated with the report: "Release new desktop version" — renewed
+by the twin law the owner re-affirmed in the same message: "every change we
+do in hibana web, must be applied to hibana desktop for a consistent
+experience").
+
+**The ladder (run this session, every lane green)**: CI ×2 consecutive at
+the pushed full-port head eb3e16a (attempt 1 run 52002211463 ALL FIVE LANES
+GREEN + the FULL re-run attempt 2 ALL FIVE LANES GREEN — zero CI catches
+this round: no ladder rung moved, no flake class fired) → the --no-ff merge
+`bcf2462` carrying BOTH versions (the message prepared in a FILE and
+byte-verified; auto-resolved cleanly — 31 files, no conflicts; the merged
+tree re-verified: the island gate --check OK on the merged tree + the
+secrets scan PASS) → the autorelease 52005407406 cut the lockstep bump
+`d8d396a7` + the annotated tag v0.1.118-desktop (the loop guard exited on
+the bump's own run) → the merge-lane CI 52005384104 GREEN + the bump-lane
+CI 52005407447 GREEN → **THE TAG LANE 52005407816 ALL SIX JOBS GREEN
+(build + sync-scenarios + security + probe + localnode + release)** →
+**THE RELEASE PUBLISHED 2026-12-26T20:45:08Z** [Hibana 0.1.118 (island @
+8f31cb88 / web v0.4.1.96), 3 assets] with every asset downloaded + every
+digest re-checked against BOTH the release API's own values AND
+checksums.txt's own lines: MATCH ×4 (installer f2f2d2bc…40e 12,285,363 B ·
+the portable zip 1c8798ba…626 10,686,707 B · checksums.txt efee3f65…3ba
+267 B · the zip's inner hibana.exe 833bd89f…b14 26,601,472 B) →
+/releases/latest answers v0.1.118-desktop → both workers re-probed {ok,
+db:up, schema 80} (prod hibana.ir + dev).
+
+**The web half's own chain, verified live this same session**: v0.4.1.96
+CD-live on hibana.ir (CI 52000324254 + CD 52001795053 + the release
+workflow 52000324236, all success) + the carriers byte-MATCH (dashboard.css
+?v=55 84,335 B + board-bundle.css?v=13 1,015,972 B + projects-bundle.css
+?v=13 1,024,128 B) + the old ?v= URLs answer 200.
+
+**WHAT STANDS (the owner's witnesses)**: the owner's re-inspection of the
+three reports (the boxed carousel rows + the badge's glyph + count centered
+— the web live on hibana.ir at v0.4.1.96 now; the desktop through this
+release's ~2h auto-updater) · the live QA credential stays unburned
+(invalid_credentials — fourteen honest records; no attempt made this
+session) · the token rotation (genuinely due) · Session B — the MOBILE pass
+— stays the NEXT session (a SEPARATE session per the owner's locked order).

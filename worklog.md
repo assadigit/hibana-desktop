@@ -4387,3 +4387,29 @@ Work Log:
 OWNER ACCEPTANCE: PENDING — the owner re-inspects the live carousel on
 hibana.ir (v0.4.1.96) and the desktop build (v0.1.118 through the ~2h
 auto-updater). credentials used, not stored
+
+---
+
+Task ID: s08b-release-close
+Agent: Z.ai (the S08b release close)
+
+Work Log:
+- CI ×2 consecutive at the pushed head eb3e16a (run 52002211463 both
+  attempts ALL FIVE LANES GREEN — zero catches, zero flakes).
+- The --no-ff merge bcf2462 carrying both versions (the message file
+  scripts/merge-msg-v0.1.118.txt, byte-verified; auto-resolved, 31 files;
+  the merged tree re-verified: the island gate --check OK + the secrets
+  scan clean) → the autorelease 52005407406 cut the lockstep bump d8d396a7
+  + the annotated tag v0.1.118-desktop → the merge-lane 52005384104 GREEN +
+  the bump-lane 52005407447 GREEN → THE TAG LANE 52005407816 ALL SIX JOBS
+  GREEN → THE RELEASE PUBLISHED 2026-12-26T20:45:08Z [Hibana 0.1.118
+  (island @ 8f31cb88 / web v0.4.1.96), 3 assets] with every digest
+  re-checked against the release API's own values AND checksums.txt's own
+  lines: MATCH ×4 (installer f2f2d2bc…40e 12,285,363 B · the portable zip
+  1c8798ba…626 10,686,707 B · checksums.txt efee3f65…3ba 267 B · the
+  zip's inner hibana.exe 833bd89f…b14 26,601,472 B) → /releases/latest
+  answers → both workers re-probed {ok, db:up, schema 80} (prod + dev).
+- The records tail: RECON §90 + the PROGRESS header/S08b row's released
+  status + this worklog entry. OWNER ACCEPTANCE: PENDING — the owner
+  re-inspects the three reports live (web v0.4.1.96 on hibana.ir now; the
+  desktop through the ~2h auto-updater). credentials used, not stored
