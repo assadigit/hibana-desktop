@@ -4282,3 +4282,11 @@ verify EXIT=0 150/1597 + i18n 1977/1977 + cache-bust PASS).
 
 The release ladder (v0.1.117-desktop) WAITS for the owner's call — the
 brief's own law. OWNER ACCEPTANCE: PENDING. credentials used, not stored
+
+The CI close: attempt 1 at 7ad35e9 RED on two lanes — the sync-scenarios'
+s14 scenario13 ladder pin (a REAL catch: the one local-missed rung, the pin
+now counts 17; fixed in 9db1501 + re-proven locally with the S13 gate) + the
+probe lane's S21 todo-airplane red (read live per the flake law + re-proven
+locally 18/18 — the recorded load-flake class, no code change owed). The
+head 9db1501: run 51974462167 ALL FIVE LANES GREEN + the full re-run at the
+same head GREEN AGAIN — the ×2-green law held. credentials used, not stored

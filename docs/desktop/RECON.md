@@ -8846,6 +8846,22 @@ credential stays blocked (invalid_credentials, fourteen honest records —
 no attempt burned this session); the web repo was read (its diff + its
 checkout feed the localnode batteries) but NOT edited.
 
+**THE CI STORY (told honestly)**: the first run at the pushed head 7ad35e9
+(run 51973190545) came back RED on TWO lanes — the sync-scenarios lane's
+scenarios_s14_test.go:860 "the v4 file must land at v16" (THE ONE ladder
+pin the local battery missed: the store v17 grows the ladder — the same
+recorded ladder-growth class the store's own pins already carry; a REAL
+catch, fixed in 9db1501 with the pin counting 17, re-proven locally WITH
+the S13 gate: TestS14SyncScenarios PASS 3.46s + the full sync package
+green) + the probe lane's TestS21TodoAirplaneE2E ("two ops queued offline"
+answering waiting:1 — read LIVE per the flake law, re-proven locally:
+the whole probe PASSES 18/18 with waiting:2 — the recorded probe-load-flake
+class; NO code change owed). The head moved to 9db1501: run 51974462167
+ALL FIVE LANES GREEN (probe · build · sync-scenarios · security · localnode;
+release correctly tag-gated OFF) + the FULL re-run at the same head
+(attempt 2) ALL FIVE GREEN AGAIN — the ×2-green law held, the S21 flake
+never recurred.
+
 **OWNER ACCEPTANCE: PENDING** — implemented ≠ accepted. The owner inspects
 the desktop build (after the eventual v0.1.117-desktop release) + the live
 web at v0.4.1.95 on hibana.ir.
