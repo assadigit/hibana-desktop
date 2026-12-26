@@ -8985,3 +8985,75 @@ owner inspects the five orders (web live at v0.4.1.95 now; desktop through
 the ~2h auto-updater) and decides.
 
 credentials used, not stored
+
+---
+
+## §89. The S08b record (THE OWNER'S FIRST TEST PASS — the row-chips round's desktop half: the badge-alignment FIX + the D-171 re-pin @ 8f31cb88/v0.4.1.96; implemented + verified + recorded — the release ladder is the round's own remaining step)
+
+**The trigger (the owner's message, 2026-12-27, with the screenshot ggg.png):
+three reports on the shipped v0.4.1.95/v0.1.117** — "The space between project
+names is too much (see space between hibana and elixir) also they're looking
+floating, and not have a proper place, they need a border(like tasks) to
+separate them from each other" + "see the gitcurator and number '1' near it,
+the 1 is not in middle aligned. fix alignment issues" + "For example for
+project items, you can set a border around them (very low opacity) see they
+appear more better placed."
+
+**THE DIAGNOSIS (pixel-forensics on the owner's own PNG — the screenshot is
+the DESKTOP app at 0.1.117, not the web)**: the three stage cards' first-row
+texts all sit at ink-center y≈154 (the row pitch 44.5px matches the web's
+44px+gap); the red bug-bubble pill spans x637–664/y142–163 (center y 152.5);
+its ink is a LONE digit at x655–658/y150–157 — **6px RIGHT of the pill's
+center, 1px low** — and the pill is 27.7px wide (the flex math of
+[invisible 10.3px svg + 2.2 gap + ~4px digit] + 11.2 padding — the svg
+occupies space yet paints NOTHING). The web renders the same bubble with the
+glyph + count and its measured ink-center vs pill-center delta is 0.01px.
+Root cause: **the desktop Go twin's `iconBody()` switch has no `case "bug"`**
+— `dashBugBubble` (dashboard_render.go:127) and the projects page's twin
+(projects_render.go:199) emit an EMPTY `<svg class="icon">`. The sweep found
+TWELVE missing web icon cases; four are called by live Go renderers (bug,
+folder, search, star — the sparks shelf's glyphs rode the same silent-blank
+class), eight uncalled (cloud, cloud-alert, cloud-up, flame, heart,
+settings, sun, sync-cw).
+
+**THE FIX (the desktop's own half — the web never owed these bytes)**:
+`sadhana_render.go`'s iconBody gains all TWELVE cases (bodies byte-verbatim
+from html.ts) + the DEFAULT branch mirrors the web's own circle fallback
+(`<circle cx="12" cy="12" r="8.2"/>` — the old `return ""` was the
+divergence that let unknown names ship as invisible boxes). Pinned by the
+NEW `iconbody_s08b_test.go`: the byte-exact 'bug' body + icon()'s wrapper +
+the default law + **the EVERY-CALLED-NAME-RENDERS sweep** (a live regex
+sweep over the package's own icon()/iconCls() call sites asserting each
+name answers a real glyph — the class law the owner's screenshot closed;
+no name may ever silently render an empty box again).
+
+**THE ROW-CHIPS TWIN (the owner's asks 1+3 — the web's CSS carried here by
+the re-pin)**: the island pin moved e6ca8eed/0.4.1.95 → **8f31cb88/v0.4.1.96**
+(PIN_REF + PIN_PACKAGE_VERSION + the 68 drifted anchors re-recorded —
+dashboard.css ?v=54→55 ×13 + board/projects-bundle ?v=12→13 ×55 — + the
+desktop.yml DT-1 twins WEB_REF/WEB_VERSION/SYNC_REF together per the S19
+law; the count 129 STAYS; --check OK idempotent). The web round is CSS-ONLY
+(every `.stat-proj-row` gains the very-low-opacity hairline chip — the
+`.ov-item` separators' own ink — + the tap-law-floor rhythm 2.75rem→2.5rem
++ the 0.25rem beat), so ZERO Go SSR edits are owed and the m11 differential's
+fragment bytes are unchanged (verified GREEN against the real localnode at
+the pin, 2.11s — the web's own battery: verify 150/1597 + the NEW
+e2e s272 2/2 + s270/s271/s184 + a11y 51/51 + the VLM family).
+
+**THE BATTERY (run this session at the feature head `d44cffb`)**: go vet
+linux EXIT=0 + GOOS=windows build EXIT=0 + go test ./... 16 packages ok +
+race -count=1 ×2 (16 ok both, zero FAIL/SKIP) + gofmt = the 33 legacy
+files EXACTLY + the island gate --check OK (129 @ 8f31cb88/v0.4.1.96) +
+the m11 differential GREEN (2.11s) + m22b GREEN (5.04s) + m25c GREEN
+(1.86s) + the new icon arms 3/3.
+
+**WHAT STANDS**: the owner's acceptance of the round (web live on hibana.ir
+at v0.4.1.96; the desktop rides the release that follows this record) ·
+the release ladder (CI ×2 at the pushed head → the --no-ff merge carrying
+both versions → the autorelease's lockstep bump + tag v0.1.118-desktop → the
+tag lane ALL SIX GREEN → the release) — **the v0.1.118-desktop RELEASE is
+the round's own remaining step, run per the standing session directive ("the
+owner called the 0.1.117 release in one line — the same call class rides
+this round: 'Release new desktop version and wrap up this session'")** ·
+the live QA credential stays unburned (invalid_credentials — fourteen
+records; no attempt made this session).

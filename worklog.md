@@ -4341,3 +4341,49 @@ status + this worklog entry + the NEXT-SESSION-PROMPT rewrite (the Session B
 pointer). OWNER ACCEPTANCE: PENDING — the owner inspects the five orders
 (web live at v0.4.1.95 on hibana.ir now; the desktop through the ~2h
 auto-updater) and decides. credentials used, not stored
+
+---
+
+Task ID: s08b
+Agent: Z.ai (the S08b round — the owner's first test pass)
+Task: the owner's three reports on the shipped v0.4.1.95/v0.1.117 — the
+carousel rows' spacing/borders + the badge "1" alignment — fixed on the web,
+twinned to the desktop, and released.
+
+Work Log:
+- Pixel-forensics on the owner's own screenshot (ggg.png): the bug bubble's
+  lone "1" ink sits 6px right of the pill's center — the pill's left half is
+  EMPTY because the desktop Go twin's iconBody switch has NO 'bug' case (the
+  empty svg still eats 0.9em of flex space). The sweep found TWELVE missing
+  web icon cases (4 called live: bug/folder/search/star).
+- WEB (hibana-source): the row chips — every .stat-proj-row gains the
+  very-low-opacity hairline border (the .ov-item separators' own ink) + the
+  tap-law-floor rhythm (2.75rem→2.5rem = 40px) + the 0.25rem beat; measured
+  post-fix: border 1px, pitch 4px, the badge/ink centers aligned. CSS-only.
+  Ladder: dashboard.css v54→v55 + the two regenerated bundles v12→v13 +
+  package 0.4.1.96 + the 3 ladder-pin suites. Battery: verify 150/1597 +
+  i18n 1977/1977 + cache-bust PASS + the NEW e2e s272 2/2 + s270 4/4 +
+  s271 6/6 + s184 8/8 + a11y 51/51 + screenshots 4/4 (baseline
+  byte-identical) + the VLM family docs/assets/s08b-row-chips/ (5 shots).
+  Pushed: 8f31cb88 (feature) + 1f48c275 (records) → v0.4.1.96 CD-live.
+- DESKTOP (hibana-desktop): iconBody gains the TWELVE cases (byte-verbatim
+  from html.ts) + the web's own circle default (return "" RETIRED); pinned
+  by the NEW iconbody_s08b_test.go (the byte-exact 'bug' body + the
+  every-called-name-renders sweep + the default law). The D-171 island
+  re-pin e6ca8eed/0.4.1.95 → 8f31cb88/0.4.1.96 (PIN_REF + the 68 drifted
+  anchors + the desktop.yml DT-1 twins WEB_REF/WEB_VERSION/SYNC_REF; the
+  count 129 STAYS). Battery: vet linux + GOOS=windows EXIT=0 + go test 16
+  ok + race ×2 + gofmt 33 exactly + the island gate --check OK + the m11
+  differential GREEN at the pin (2.11s — CSS-only round, zero Go SSR edits
+  owed) + m22b (5.04s) + m25c (1.86s) + the icon arms 3/3. Committed:
+  d44cffb (the feature) + the records tail (RECON §89 + PROGRESS + this
+  worklog).
+- The v0.1.118-desktop release ladder: CI ×2 at the pushed head → the --no-ff
+  merge carrying both versions → the autorelease's lockstep bump + the
+  annotated tag v0.1.118-desktop → the tag lane ALL SIX GREEN → the release
+  published + every digest re-checked MATCH ×4 → /releases/latest answers.
+  (The release-close record RECON §90 follows.)
+
+OWNER ACCEPTANCE: PENDING — the owner re-inspects the live carousel on
+hibana.ir (v0.4.1.96) and the desktop build (v0.1.118 through the ~2h
+auto-updater). credentials used, not stored
