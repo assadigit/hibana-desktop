@@ -7525,7 +7525,7 @@ cite { font-style: normal; }
    default, but the absolute panel above also needs the open state — belt and suspenders). */
 .note-controls-toggle:not([open]) .note-head-controls { display: none; }
 
-.note-compose { gap: 0.3rem; margin-block-start: 0.4rem; flex-wrap: wrap; }
+.note-compose { gap: 0.3rem; margin-block-start: 0; flex-wrap: wrap; } /* WEB-6: the h3's own margin owns the rhythm now (the label row it once compensated for is gone) */
 /* Persistent label above the composer (audit 6): the input keeps its placeholder too. */
 .note-compose-label {
   flex: 1 1 100%;
@@ -9153,6 +9153,12 @@ body.pd-detail-lock { overflow: hidden; }
 .card.notebook-dashboard > .dash-sec-head { padding-inline: 1rem; }
 .card.notebook-dashboard > *:not(.dash-sec-head) { padding-inline: 1rem; }
 .notebook-dashboard .note-compose { margin-block-start: 0; } /* the card grid's 0.55rem gap owns the head→body spacing now */
+/* WEB-6 (the live gap-probe's find): notifications.css's card-wide '.card h3 + form'
+   rhythm (0.75rem) still won here — its sheet loads AFTER this one, so equal
+   specificity loses. The dashboard-scoped descendant selector (0,2,1) outranks the
+   sibling combinator (0,1,2) regardless of sheet order — the composer's gap is the
+   h3's own tight margin, never the card rhythm. */
+.notebook-dashboard form.note-compose { margin-block-start: 0; }
 /* S184 (the layout audit, item 6 — the affordance): the S183 gray-well return made
    the field the SAME tone as the page canvas, so it read disabled (the owner:
    "the quick-note input is the same grey as the page background. It looks
@@ -9188,15 +9194,10 @@ body.pd-detail-lock { overflow: hidden; }
 .note-view-all:hover { text-decoration: underline; text-underline-offset: 3px; color: var(--text); }
 .note-view-all:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 1px; }
 
-/* S184: the archive "View all (N)" affordance moved from the head actions to the
-   card's FOOT — the head carries the CARD-level "Go to notebook" link (one
-   grammar with every section head); "View all" is column-level vocabulary and
-   lives inside the card, at the end of the row it extends. The card's own grid
-   gap (0.55rem) owns the row→foot separation. */
-.dash-note-foot {
-  display: flex;
-  justify-content: flex-end;
-}
+/* WEB-7 (the owner's #7): the "View all (N)" archive affordance moved from the
+   card's FOOT to the sticky h3's OWN line (.dash-note-headrow above) — the owner
+   wants [heading ... view all] on one row. The dead foot rung (and its reserved
+   row of card-gap air — the owner's #8) is gone entirely. */
 
 /* The wrapping row of stickies (S180 block 3): display:flex + flex-wrap + a
    moderate gap; every paper rides at the same ~180px inline size; the row starts
@@ -9218,14 +9219,18 @@ body.pd-detail-lock { overflow: hidden; }
 .notebook-dashboard .note-card-dash {
   flex: 0 0 11.25rem;
   max-inline-size: 11.25rem;
+  /* WEB-7 (the owner's #6 — vv.png): SQUARE — the real sticky-note shape (the
+     180×~120 rectangle read as a bar). aspect-ratio 1/1 pins the height to the
+     width at every wrap; the content rows (render + footer) share the freed
+     vertical air (the strip's reservation is gone — the acts overlay below). */
+  aspect-ratio: 1 / 1;
   display: grid;
-  /* M42/G01 (D-204, the safe-space law): the hover-revealed acts cluster owns THE
-     RESERVED FIRST TRACK — the cluster NEVER overlays the render/text again (the
-     picture-1 collision class). Track order: the acts strip (auto) + the content
-     (1fr) + the footer — the same grammar as the notebook card's headbar strip. */
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* WEB-7 (the owner's #13 — hh.png/hover.png): the RESERVED first track is
+     RETIRED — the acts cluster is an absolute overlay now (see .dash-note-acts
+     below), so the card's rows are just content + footer. */
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 0.2rem;
-  padding: 0.4rem 0.6rem 0.5rem;
+  padding: 0.45rem 0.6rem 0.5rem;
   background: var(--note-color, #FFF59D); /* the PAPER — the sticky yellows stay the only tinted surfaces */
   color: #4D440A; /* S180 block 1: the paper's own dark-brown ink (8.76:1 on #FFF59D) */
   border: 1px solid rgb(0 0 0 / 0.10);
@@ -9240,6 +9245,34 @@ body.pd-detail-lock { overflow: hidden; }
    the brown family — #6B5B10 measures 6.01:1 on the yellow, ≥4.5:1 on every
    paper of the palette (green 5.54 / pink 4.86 / blue 4.72). */
 .notebook-dashboard .note-card-dash[data-kind='note'] .note-render { font-size: var(--fs-md); line-height: 1.5; }
+/* WEB-7 (the owner's #7): the sticky module's head line — the h3 inline-start,
+   the "View all" archive link inline-end on the SAME row (it lived at the card
+   row's foot; the owner wants it on the heading line). The h3 keeps its id + its
+   own margins collapsed by the row's grid. */
+.dash-note-headrow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.65rem 0 0.1rem; /* WEB-7 (the owner's #8 companion): the air-above is the module beat — trimmed from 0.9rem */
+}
+.dash-note-headrow .sticky-notes-title { margin: 0; }
+.dash-note-headrow .note-view-all { margin-inline-start: auto; }
+
+/* WEB-5 (owner bug 4): the sticky-notes module gets its own VISIBLE h3 — the exact
+   .scratch-title grammar (0.95rem/600) so the notebook reads as three named
+   modules (Scratch paper → Sticky notes → Read later), not one titled island over
+   anonymous sections. margin mirrors .scratch-head's block rhythm. */
+.sticky-notes-title {
+  margin: 0.9rem 0 0.15rem; /* WEB-6: air ABOVE (module separation), tight BELOW — the owner's "too much space between Sticky notes and the field" */
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+/* WEB-5 (owner bug 8): the sticky's CONTENT is bold — the card body reads as the
+   primary signal (the meta line below stays small + brown). Scoped to the compact
+   dashboard card so the whiteboard's full-card reader keeps its editor-honest
+   weight (the modal reads the same text at regular weight). */
+.notebook-dashboard .note-card-dash[data-kind='note'] .note-render { font-weight: 600; }
+.notebook-dashboard .note-card-dash[data-kind='list'] .dash-note-listlink .note-render { font-weight: 600; }
 /* the compact sticky's clamp: 3 lines of text, then the fold */
 .notebook-dashboard .note-card-dash .note-render.markdown-body {
   display: -webkit-box;
@@ -9292,18 +9325,42 @@ body.pd-detail-lock { overflow: hidden; }
      164px — inside the 170px the paper's insets allow — so the reader-hop surface
      below it stays clickable, the S179 design's own read path). */
 .notebook-dashboard .dash-note-acts {
-  /* M42/G01 (D-204): the RETIRED absolute overlay (inset 0.3rem over the render —
-     the cluster sat ON the content) becomes the RESERVED STRIP: a static flex row
-     at the card's top track, hover-revealed by opacity but ALWAYS occupying its own
-     space — the reveal can never collide with the note text. */
+  /* WEB-7 (the owner's #13 — hh.png/hover.png): the RESERVED STRIP (D-204) is
+     RETIRED by the owner's own order — the permanent top margin read as ugly dead
+     space ("practical but ugly"). The cluster becomes an ABSOLUTE overlay pinned
+     to the card's top, revealed on hover with a PAPER-COLORED SCRIM behind it (a
+     gradient from the note's own --note-color fading down) so the controls stay
+     legible over the first text line — the space only exists when it's needed.
+     pointer-events: none on the strip / auto on the buttons: clicks pass through
+     the scrim to the text under it; only the controls themselves are live. This
+     amends D-204's reservation — legibility now rides the scrim, not dead space. */
+  position: absolute;
+  top: 0.1rem;
+  inset-inline: 0.3rem;
+  z-index: 2;
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 0.2rem;
   min-block-size: 1.6rem;
+  padding: 0.1rem 0.2rem 0.5rem;
+  background: linear-gradient(to bottom, var(--note-color, #FFF59D) 55%, transparent);
+  border-start-start-radius: 4px;
+  border-start-end-radius: 4px;
   opacity: 0;
+  pointer-events: none; /* the SCRIM shell never blocks the text under it */
   transition: opacity 0.15s ease;
 }
+/* THE CONTROLS are hit-testable even while invisible (opacity:0 ≠ unclickable —
+   the pre-WEB-7 grammar the e2e clicks ride): pointer-events:auto on the
+   cluster's focusables ALWAYS. Hovering a control = hovering the card → the
+   reveal fires through .note-card-dash:hover; the scrim's non-button area stays
+   click-through. This kills the pointer-events chicken-and-egg the m45 CI catch
+   exposed (an atomic single-jump click lands on the locked strip's point, the
+   hit test races the hover flush, and the click never converges). */
+.notebook-dashboard .dash-note-acts button,
+.notebook-dashboard .dash-note-acts summary,
+.notebook-dashboard .dash-note-acts [tabindex] { pointer-events: auto; }
 .notebook-dashboard .note-card-dash:hover .dash-note-acts,
 .notebook-dashboard .note-card-dash:focus-within .dash-note-acts,
 .notebook-dashboard .dash-note-acts:focus-within { opacity: 1; }
@@ -9487,6 +9544,82 @@ body > .dash-note-move-pop {
 .wb-notes-title { font-size: 1.05rem; margin-block: 0.9rem 0.15rem; }
 .wb-notes-sub { margin-block-end: 0.75rem; }
 .wb-notes-pane .notebook.card { background: var(--card); }
+
+/* ══ WEB-8 (the editor polish round) — the notebook's font prefs + per-line
+   direction ══════════════════════════════════════════════════════════════════
+   The settings modal's newest members (migration 0084, notebookPrefsOf):
+     #notebook[data-nb-font='handwriting']  — Caveat writes the sticky notes
+                                              (and the scratch paper — its own
+                                              sheet carries the paper's rule)
+     #notebook[data-nb-sticky-size]          — the sticky text size s | m | l
+   Both ride the SECTION's own attrs so the whole module family moves together,
+   on the dashboard face AND the whiteboard face, server-rendered from the same
+   users row (notebook-settings.js flips them live). */
+
+/* The handwriting face — Caveat (SIL OFL 1.1, the license ships beside the font
+   at /fonts/Caveat-OFL.txt; 48KB latin woff2). Declared here because this sheet
+   loads on EVERY page (the sticky cards render wherever the notebook does); the
+   browser fetches the file lazily — only when the family is actually used, so
+   pages that never turn the pref on never download it. */
+@font-face {
+  font-family: 'Caveat';
+  src: url('/fonts/Caveat-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* #8 THE HANDWRITING FONT on the sticky notes: the cards' rendered text + the
+   composer (the two WRITING surfaces the owner named). 1.18em — Caveat's small
+   x-height reads best a step up; the size prefs below multiply onto it. */
+#notebook[data-nb-font='handwriting'] .note-card .note-render,
+#notebook[data-nb-font='handwriting'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font='handwriting'] .note-compose-text {
+  font-family: 'Caveat', var(--font-sans);
+  font-size: 1.18em;
+  font-weight: 400;
+}
+/* the meta stays the UI font (timestamps are chrome, not writing) */
+#notebook[data-nb-font='handwriting'] .note-meta,
+#notebook[data-nb-font='handwriting'] .note-footer { font-family: var(--font-sans); font-size: 0.75rem; }
+
+/* #10 THE STICKY TEXT SIZE — three rungs on the cards' rendered text (the
+   dashboard compact face + the whiteboard full face share the hook). The M rung
+   is the inherited size (no rule needed — the default face never changes); S
+   steps one down, L one up. */
+#notebook[data-nb-sticky-size='s'] .note-card .note-render { font-size: 0.86em; }
+#notebook[data-nb-sticky-size='l'] .note-card .note-render { font-size: 1.18em; }
+
+/* #2 PER-LINE DIRECTION on the writing surfaces: the composer textarea + the
+   sticky cards' rendered text take each LINE's direction from its own first
+   strong character (a Farsi line RTL, a Latin line LTR — whatever the first
+   line was). unicode-bidi: plaintext, the sheet's own rule for the scratch
+   paper's twin law. */
+.note-compose-text,
+.note-card .note-render,
+.dash-note-listlink .dash-note-title { unicode-bidi: plaintext; }
+
+/* The settings modal's segment control (the font + the size rungs) — the
+   composer's own .seg grammar, compacted for the modal's card. */
+.nb-seg { display: inline-flex; gap: 0.25rem; flex-wrap: wrap; }
+.nb-seg-btn {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.nb-seg-btn:hover { background: var(--bg-soft, #f0f0f0); }
+.nb-seg-btn[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.nb-seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* --- Sadhana: standalone quadrant task board (spec 2026-08-25) -------------------- */
 /* Board pages get a wide content column (audit §1): ~1536px cap, ≥64px edge padding on
@@ -12639,9 +12772,13 @@ body.zen-mode .zen-exit { display: inline-flex; animation: zen-exit-in 0.3s ease
   .filters input, .filters select { min-inline-size: 0; flex: 1 1 8rem; }
 }
 
-/* Section heading rhythm — consistent spacing before/after section headings inside cards */
-.card h3 + .row,
-.card h3 + form,
+/* Section heading rhythm — consistent spacing before/after section headings inside cards.
+   WEB-6: :not(.note-compose) — the Quick Notebook's sticky composer (form.row.note-compose)
+   is exempt: its h3 rhythm is the notebook's own tight margin (.sticky-notes-title), and the
+   composer used to inherit this 0.75rem via '.card h3 + .row' — a (0,2,1) tie with the
+   notebook's override that THIS sheet won on load order. */
+.card h3 + .row:not(.note-compose),
+.card h3 + form:not(.note-compose),
 .card h3 + ul,
 .card h3 + .stat-strip,
 .card h3 + .bar-chart,

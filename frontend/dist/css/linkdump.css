@@ -1,0 +1,279 @@
+/* linkdump.css — WEB-3 (the Quick Notebook Expansion pack): the Link Dump's own
+   surface — compact rows at the dashboard's density (the ov-item separator recipe:
+   hairline-separated rows, tight padding, the section never grows unbounded —
+   SPEC §3's "compact, bounded presentation"). RTL: logical properties only (rtl.css
+   loads last). Dark: both selectors. The ld-* family is collision-checked (no
+   devboard.css overlap — the D-W2-6 lesson). */
+
+.ld-wrap {
+  /* WEB-7 (the owner's #8 — space.png): the sticky→read-later beat trimmed — the
+     card's own grid gap owns the module separation now (the old 1rem margin ADDED
+     to it: ~37px of dead air); the hairline + a half-line of padding still read as
+     a module boundary.
+     WEB-8 (the owner's #11, the follow-up): the beat read TOO TIGHT at the bottom
+     after the trim — a touch of margin returns above the hairline (a breath
+     between the last sticky and the section) + safe padding below the rows so
+     the module never hugs the card's floor. */
+  margin-top: 0.6rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  border-top: 1px solid var(--line, #e5e7eb);
+}
+
+.ld-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.ld-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.ld-sub { flex: 1 1 auto; min-width: 0; }
+
+.ld-head-acts {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-inline-start: auto;
+}
+
+/* The capture row (WEB-5 owner bugs 5+6 — the layout rewrite): a GRID, not a flex
+   row. The old flex row kept the error <p> (flex-basis:100%) in the SAME non-
+   wrapping line, so any error squeezed the input and deformed the round + button
+   into an ellipse. The grid gives the input + button their own fixed row and the
+   error its OWN full-width row — the compose row's geometry can never change again
+   (the owner's "input becomes much shorter" bug, root-caused and structural).
+   WEB-8 (the owner's sketch [paste link] [optional note] [+]): the NOTE field
+   joins the row as its own grid track — URL and note side by side, the + at the
+   end; on narrow screens the note wraps to its own row (never a squeeze). */
+.ld-compose {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .ld-compose { grid-template-columns: minmax(0, 1fr) auto; }
+  .ld-note-input { grid-column: 1 / -1; grid-row: 2; }
+  .ld-save { grid-column: 2; grid-row: 1; }
+}
+
+.ld-compose-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap; /* visually hidden, still announced (a11y) */
+}
+
+.ld-input {
+  grid-column: 1;
+  min-width: 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line, #d1d5db);
+  border-radius: 8px;
+  background: var(--bg, #fff);
+  color: inherit;
+  font-size: 0.875rem;
+  font-family: inherit;
+}
+
+/* WEB-8: the note input rides the SAME geometry as the URL field (its own grid
+   column, one quiet row); the placeholder whispers its purpose. */
+.ld-note-input { font-style: italic; }
+
+/* The + companion: an explicit square track so it stays a TRUE CIRCLE at every
+   width (the old flex squeeze deformed it — owner bug 6's "(+) got rescaled"). */
+.ld-save { grid-column: 3; }
+
+.ld-input:focus-visible {
+  outline: 2px solid var(--accent, #2563eb);
+  outline-offset: 1px;
+}
+
+.ld-input[aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+/* The error: its OWN grid row, full width — never a column of the input row. */
+.ld-err {
+  grid-column: 1 / -1;
+  color: #dc2626;
+  margin: 0;
+  font-size: var(--fs-sm, 0.8rem);
+}
+
+/* The rows list — bounded (SPEC §3): at most ~6 rows visible, internal scroll.
+   WEB-5 (owner bug 5): overflow-x is CLIPPED — a long URL row can never grow a
+   horizontal scrollbar (the ellipsis clamps inside each row's own box). */
+.ld-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 13.5rem; /* ~6 compact rows */
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* The ov-item separator recipe: hairline between rows (never around), tight rows. */
+.ld-rows li:not(:last-child) {
+  border-bottom: 1px solid var(--line-soft, #f0f1f3);
+}
+
+.ld-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.25rem;
+  min-width: 0;
+}
+
+.ld-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.ld-link:hover .ld-domain { text-decoration: underline; }
+
+/* WEB-8 (the owner's hierarchy ask): the DOMAIN is the row's heading — one size
+   up and semibold; the URL beneath it is the reference — one size down, muted.
+   The old pair (0.875rem domain vs the small class) read as the SAME size. */
+.ld-domain {
+  font-weight: 600;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* long hosts clamp, never wrap the row tall */
+}
+
+.ld-url {
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* WEB-8 (the owner's ask): the NOTE — the "why I saved this" line under the URL.
+   Quiet, italic, one line clamped (it is a reminder, not an essay). */
+.ld-note {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--text);
+  opacity: 0.72;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* WEB-5 (owner bug 5): the per-row delete is COMPACT — the shared .icon-btn's
+   2.75rem floor is a primary-action target; this is a quiet per-row ✕, so it
+   drops to 2rem with a smaller glyph. The .dash-todo-style recipe rides along:
+   the ::after -0.35rem ring expands the hit zone ≈42px effective (the known
+   RINGED compact family the a11y audit exempts by doctrine). */
+.ld-del {
+  flex: 0 0 auto;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+  position: relative;
+}
+.ld-del::after { content: ""; position: absolute; inset: -0.35rem; }
+.ld-del .icon { inline-size: 0.85rem; block-size: 0.85rem; }
+
+/* WEB-5 (owner bug 6): the empty state whispers — one size down from the small
+   class, muted; it is a hint, not content. */
+.ld-empty {
+  padding: 0.35rem 0.25rem;
+  font-size: var(--fs-sm, 0.8rem);
+}
+
+/* The hidden-state restore chip (inside the notebook card's foot): quiet, always
+   reachable while the section is gone (SPEC §6.2's law). */
+.ld-hidden-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--line, #e5e7eb);
+}
+
+.ld-restore {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--accent, #2563eb);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.ld-restore:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; }
+
+/* Dark theme (html[data-theme='claude-dark']) — the variables carry most of it;
+   the hard-coded fallbacks above are light-only so they are overridden here. */
+html[data-theme='claude-dark'] .ld-input {
+  background: var(--bg, #1e1e1e);
+  border-color: var(--line, #3a3a3a);
+}
+
+html[data-theme='claude-dark'] .ld-err { color: #f87171; }
+
+html[data-theme='claude-dark'] .ld-input[aria-invalid='true'] { border-color: #f87171; }
+
+/* Mobile (≤640px): the row stays one line per part; the delete keeps its target. */
+@media (max-width: 640px) {
+  .ld-rows { max-height: 10rem; }
+  .ld-head { gap: 0.35rem; }
+  .ld-head-acts { margin-inline-start: 0; }
+}
+
+/* ── WEB-6 (the owner's order): the see-more fold — 5 rows show, the rest sit
+   under a faded overlay + one quiet button. The rows ALL render (progressive
+   disclosure): CSS hides the tail, the button unfolds; a No-JS boot still shows
+   the first five. */
+.ld-rows-wrap { position: relative; }
+.ld-rows-wrap[data-ld-has-fold='1'] .ld-rows {
+  max-height: 11.2rem; /* exactly ~5 compact rows */
+  overflow: hidden;    /* the tail is unreachable until unfolded (the overlay explains it) */
+}
+.ld-rows-wrap[data-ld-has-fold='1'][data-ld-open='1'] .ld-rows {
+  max-height: 13.5rem; /* the normal bounded scroll, full collection reachable */
+  overflow-y: auto;
+}
+.ld-fold-overlay {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 2rem; /* above the button */
+  block-size: 3.2rem;
+  background: linear-gradient(to bottom, transparent, var(--card, #fff) 85%);
+  pointer-events: none; /* purely visual — the button beneath owns the click */
+}
+.ld-rows-wrap[data-ld-open='1'] .ld-fold-overlay { display: none; }
+.ld-see-more {
+  display: block;
+  inline-size: 100%;
+  margin-top: 0.35rem;
+  text-align: center;
+}
+/* WEB-6: the eraser joins the Clear-all label */
+.ld-clear { display: inline-flex; align-items: center; gap: 0.3rem; }
+.ld-clear .icon { inline-size: 0.95rem; block-size: 0.95rem; }
+/* dark: the fade paints over the dark card */
+[data-theme='claude-dark'] .ld-fold-overlay,
+[data-theme='dark'] .ld-fold-overlay { background: linear-gradient(to bottom, transparent, var(--card, #1f1e1c) 85%); }

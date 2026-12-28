@@ -1,6 +1,7 @@
-// Shared offline queue (spec §3.4 + Q5-A): Canvas + Spark quick-add only.
-// Writes land in IndexedDB first (works with zero connectivity), then flush on reconnect,
-// plus a periodic retry. The badge keeps you honest: "N unsynced changes" while non-empty.
+// Shared offline queue (spec §3.4 + Q5-A): Canvas + Spark quick-add + the Scratch Paper
+// (WEB-2, the whole-object 'scratchpaper' op). Writes land in IndexedDB first (works
+// with zero connectivity), then flush on reconnect, plus a periodic retry. The badge
+// keeps you honest: "N unsynced changes" while non-empty.
 //
 // Items are stored with an explicit `id` keyPath so flush can delete exactly the rows it
 // successfully pushed — using autoIncrement here silently broke deletion (the key is not
@@ -200,6 +201,124 @@ window.hibanaQueue = (() => {
           state = 'idle'; emit(); return false
         }
         else { state = 'idle'; emit(); return false } // rate-limited / server error — retry later
+      }
+      // WEB-2 (the Scratch Paper, SPEC §4.6): the offline paper op — the whole-object
+      // upsert model. IndexedDB keys are random uuids (array order is not time order),
+      // so several queued snapshots of ONE row can drain in any order; the NEWEST
+      // snapshot is the only write that matters (its stamp wins the server's LWW
+      // compare regardless), so one PUT drains the whole kind. On 200 the server's
+      // current row is dispatched as 'hibana:sp-synced' so scratchpaper.js can advance
+      // its honest last-updated stamp + reconcile a lost LWW race without a refetch.
+      const spBatch = items.filter((i) => i.kind === 'scratchpaper')
+      if (spBatch.length > 0) {
+        const newest = spBatch.reduce((a, b) => (a.data.updated_at > b.data.updated_at ? a : b))
+        const res = await fetch('/api/scratchpaper', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newest.data),
+        })
+        if (res.ok) {
+          await remove(spBatch.map((i) => i.id))
+          try {
+            const row = await res.json()
+            window.dispatchEvent(new CustomEvent('hibana:sp-synced', { detail: row }))
+          } catch { /* the row is advisory — the items are already confirmed drained */ }
+        }
+        else if (authBlocked(res)) { state = 'auth'; emit(); return false }
+        else if (invalidInput(res)) await remove(spBatch.map((i) => i.id)) // over-cap content — the text survives in localStorage, the stamp honestly never advances
+        else if (res.status >= 500) {
+          // Same retry law as the project arm: bump + persist the counters, drop past
+          // MAX_RETRIES (the paper's text stays in localStorage + the next session's
+          // boot re-enqueues from the dirty flag — never silently lost).
+          for (const item of spBatch) item.retries = (item.retries || 0) + 1
+          const drop = spBatch.filter((i) => i.retries >= MAX_RETRIES)
+          if (drop.length > 0) {
+            console.warn('[queue] dropping', drop.length, 'scratchpaper items after', MAX_RETRIES, 'failed syncs (server error)')
+            await remove(drop.map((i) => i.id))
+          }
+          const survivors = spBatch.filter((i) => i.retries < MAX_RETRIES)
+          for (const s of survivors) {
+            mirror.set(s.id, s)
+            await withStore('readwrite', (store) => store.put(s))
+          }
+          state = 'idle'; emit(); return false
+        }
+        else { state = 'idle'; emit(); return false } // rate-limited / other — retry later
+      }
+      // WEB-3 (the Link Dump, SPEC §6.7): the offline link ops — the per-row model
+      // (each op is ONE row's add/delete, or one clear). The client-generated uuid
+      // is the row's identity on both sides, so replays answer the existing row
+      // (the route's idempotency) and an undo + a queued add can never duplicate.
+      // Order matters within one drain: DELs before ADDs would resurrect — the
+      // array order (the drain is sequential) is the user's real order, so they
+      // ride as queued; a same-id ADD after its DEL is the undo case and the
+      // INSERT answers the delete's tombstone with the same row back.
+      const ldAdd = items.filter((i) => i.kind === 'linkdump_add')
+      for (const item of ldAdd) {
+        const res = await fetch('/api/linkdump', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(item.data),
+        })
+        if (res.ok) await remove([item.id])
+        else if (authBlocked(res)) { state = 'auth'; emit(); return false }
+        else if (invalidInput(res)) await remove([item.id]) // a scheme the client check missed — the URL stays in the row's local paint, the server never holds it
+        else if (res.status >= 500) {
+          item.retries = (item.retries || 0) + 1
+          if (item.retries >= MAX_RETRIES) {
+            console.warn('[queue] dropping linkdump add', item.id, 'after', MAX_RETRIES, 'failed syncs')
+            await remove([item.id])
+          } else {
+            mirror.set(item.id, item)
+            await withStore('readwrite', (store) => store.put(item))
+          }
+          state = 'idle'; emit(); return false
+        }
+        else { state = 'idle'; emit(); return false }
+      }
+      const ldDel = items.filter((i) => i.kind === 'linkdump_del')
+      for (const item of ldDel) {
+        // A 404 is the drain's honest end (the row is gone — a replayed delete or
+        // a clear already took it); it confirms, never retries.
+        const res = await fetch('/api/linkdump/' + item.data.id, { method: 'DELETE' })
+        if (res.ok || res.status === 404) await remove([item.id])
+        else if (authBlocked(res)) { state = 'auth'; emit(); return false }
+        else if (invalidInput(res)) await remove([item.id])
+        else if (res.status >= 500) {
+          item.retries = (item.retries || 0) + 1
+          if (item.retries >= MAX_RETRIES) {
+            console.warn('[queue] dropping linkdump del', item.id, 'after', MAX_RETRIES, 'failed syncs')
+            await remove([item.id])
+          } else {
+            mirror.set(item.id, item)
+            await withStore('readwrite', (store) => store.put(item))
+          }
+          state = 'idle'; emit(); return false
+        }
+        else { state = 'idle'; emit(); return false }
+      }
+      const ldClear = items.filter((i) => i.kind === 'linkdump_clear')
+      for (const item of ldClear) {
+        const res = await fetch('/api/linkdump/clear', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(item.data || {}),
+        })
+        if (res.ok || res.status === 404) await remove([item.id])
+        else if (authBlocked(res)) { state = 'auth'; emit(); return false }
+        else if (invalidInput(res)) await remove([item.id])
+        else if (res.status >= 500) {
+          item.retries = (item.retries || 0) + 1
+          if (item.retries >= MAX_RETRIES) {
+            console.warn('[queue] dropping linkdump clear after', MAX_RETRIES, 'failed syncs')
+            await remove([item.id])
+          } else {
+            mirror.set(item.id, item)
+            await withStore('readwrite', (store) => store.put(item))
+          }
+          state = 'idle'; emit(); return false
+        }
+        else { state = 'idle'; emit(); return false }
       }
       const left = await pendingItems()
       if (left.length === 0) {

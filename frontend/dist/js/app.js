@@ -138,10 +138,11 @@ function ensureImageResize() {
 })()
 
 // Ensure the shared offline queue (window.hibanaQueue) is always loaded — it lives in
-// js/queue.js and powers the quick-add + canvas sync. Guard against pages that forgot the tag.
+// js/queue.js and powers the quick-add + canvas sync + the Scratch Paper's offline op
+// (WEB-2). Guard against pages that forgot the tag.
 if (!window.hibanaQueue) {
   const qs = document.createElement('script')
-  qs.src = '/js/queue.js?v=3' // F7 (session 9): versioned like the HTML refs — cache-bust discipline
+  qs.src = '/js/queue.js?v=5' // F7 (session 9): versioned like the HTML refs — cache-bust discipline
   document.head.appendChild(qs)
 }
 

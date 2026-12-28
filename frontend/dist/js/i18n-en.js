@@ -1548,4 +1548,35 @@ window.__hibanaDictEN = {
       'mcp.undoRestored': 'Restored',
       'mcp.undoConflict': 'This item changed after the action.',
       'mcp.undoGone': 'This entry can no longer be undone.',
+      // WEB-1 (Quick Notebook Expansion): the Scratch Paper's client strings. The
+      // server fragment pairs live in quicknotes-helpers.ts (the trL call sites);
+      // these are the JS-built ones (save status, undo toast, stamp fallback).
+      'sp.notSaved': 'Not saved yet',
+      'sp.cleared': 'Scratch paper cleared',
+      'sp.undo': 'Undo',
+      // WEB-6: the floating text toolbar + the unified settings modal
+      'sp.textTools': 'Text tools',
+      'sp.bullets': 'Bullet list', 'sp.numbered': 'Numbered list', 'sp.emoji': 'Add emoji',
+      'sp.bold': 'Bold', 'sp.italic': 'Italic', 'sp.underline': 'Underline', 'sp.highlight': 'Highlight',
+      // WEB-7 (the owner's 13-item round): the widened toolbar
+      'sp.heading': 'Heading', 'sp.bodyText': 'Body text',
+      'sp.hXL': 'Very large', 'sp.hL': 'Large', 'sp.hM': 'Medium', 'sp.hS': 'Small',
+      'sp.checklist': 'Checklist', 'sp.clearFormat': 'Clear formatting', 'sp.unhighlight': 'Remove highlight',
+      // WEB-8 (the editor polish round): the stacked pill's stack buttons
+      'sp.listTypes': 'Lists (checklist, bullets, numbers)',
+      'sp.textStyles': 'Bold, italic, underline',
+      'sp.link': 'Link', 'sp.linkUrl': 'Web address (https://…)', 'sp.linkApply': 'Apply',
+      'sp.linkInvalid': 'Enter a valid web address (https://…)',
+      'nb.prefFailed': 'Could not save that — try again',
+      'ld.seeMore': 'See more',
+      // WEB-3 (Quick Notebook Expansion): the Link Dump's client strings (the JS-built
+      // ones: the delete/clear toasts, the undo label, the capture notices).
+      'ld.delete': 'Delete',
+      'ld.empty': 'Nothing saved yet — paste a link above.',
+      'ld.invalidUrl': 'Enter a valid web address (https://…)',
+      'ld.dupUrl': 'Already in your list',
+      'ld.deleted': 'Link deleted',
+      'ld.undo': 'Undo',
+      'ld.cleared': 'Read later cleared',
+      'ld.prefFailed': 'Could not save that — try again',
 }

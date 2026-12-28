@@ -1536,4 +1536,34 @@ window.__hibanaDictFA = {
       'mcp.undoRestored': 'بازگردانده شد',
       'mcp.undoConflict': 'این مورد بعد از انجام آن کار تغییر کرده است.',
       'mcp.undoGone': 'این رکورد دیگر قابل بازگردانی نیست.',
+      // WEB-1 (Quick Notebook Expansion): the Scratch Paper's client strings (the
+      // EN twin lives in i18n-en.js — check-i18n-parity gates the pair).
+      'sp.notSaved': 'هنوز ذخیره نشده',
+      'sp.cleared': 'برگه خرج پاک شد',
+      'sp.undo': 'بازگردانی',
+      // WEB-6: نوار ابزار متن + تنظیمات یکپارچه
+      'sp.textTools': 'ابزارهای متن',
+      'sp.bullets': 'فهرست نقطه‌ای', 'sp.numbered': 'فهرست شماره‌دار', 'sp.emoji': 'افزودن ایموجی',
+      'sp.bold': 'درشت', 'sp.italic': 'مورب', 'sp.underline': 'زیرخط', 'sp.highlight': 'هایلایت',
+      // WEB-7 (دورهٔ ۱۳ موردی مالک): نوار ابزار گسترده‌شده
+      'sp.heading': 'تیتر', 'sp.bodyText': 'متن معمولی',
+      'sp.hXL': 'بسیار بزرگ', 'sp.hL': 'بزرگ', 'sp.hM': 'متوسط', 'sp.hS': 'کوچک',
+      'sp.checklist': 'چک‌لیست', 'sp.clearFormat': 'پاک کردن قالب', 'sp.unhighlight': 'حذف هایلایت',
+      // WEB-8 (دورهٔ صیقل ویرایشگر): دکمه‌های گروهی نوار ابزار
+      'sp.listTypes': 'فهرست‌ها (چک‌لیست، نقطه‌ای، شماره‌دار)',
+      'sp.textStyles': 'درشت، مورب، زیرخط',
+      'sp.link': 'پیوند', 'sp.linkUrl': 'نشانی وب (https://…)', 'sp.linkApply': 'اعمال',
+      'sp.linkInvalid': 'یک نشانی وب معتبر وارد کن (https://…)',
+      'nb.prefFailed': 'ذخیره نشد — دوباره تلاش کن',
+      'ld.seeMore': 'بیشتر',
+      // WEB-3 (Quick Notebook Expansion): the Link Dump's client strings (the EN twin
+      // lives in i18n-en.js — check-i18n-parity gates the pair).
+      'ld.delete': 'حذف',
+      'ld.empty': 'هنوز چیزی اینجا نیست — پیوندی از بالا بچسبان.',
+      'ld.invalidUrl': 'یک نشانی وب معتبر وارد کن (https://…)',
+      'ld.dupUrl': 'از قبل در فهرست است',
+      'ld.deleted': 'پیوند حذف شد',
+      'ld.undo': 'بازگردانی',
+      'ld.cleared': 'برای بعد پاک شد',
+      'ld.prefFailed': 'ذخیره نشد — دوباره تلاش کن',
 }
