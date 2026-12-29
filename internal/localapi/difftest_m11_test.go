@@ -40,6 +40,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
+
 	"hibana/desktop/internal/api"
 	"hibana/desktop/internal/router"
 	"hibana/desktop/internal/store"
@@ -172,6 +174,13 @@ func m11Dump(name, live, local string) {
 	_ = os.MkdirAll(dir, 0o755)
 	_ = os.WriteFile(filepath.Join(dir, name+"-live.html"), []byte(live), 0o644)
 	_ = os.WriteFile(filepath.Join(dir, name+"-local.html"), []byte(local), 0o644)
+}
+
+// m11NewUUID mints the capture arm's client id (the RFC 4122 variant
+// nibble — the server's zod gate's own law).
+func m11NewUUID(t *testing.T) string {
+	t.Helper()
+	return uuid.NewString()
 }
 
 func m11Clip(s string) string {
@@ -584,6 +593,325 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 		t.Errorf("notebook widget status: live %d local %d", st3, st4)
 	}
 	m11Diff(t, "GET /api/notes?dashboard=1", live2, local2)
+
+	// (2b) THE TWIN PORT'S FAMILY ARMS (WEB-8..WEB-12): the pref-state +
+	// data-state proves — the seeded paper row (the `scratch` scope's pull +
+	// the LWW applier), the seeded link rows (the `linkdump` scope's pull +
+	// the read-later render incl. the note lines + the date chips + the
+	// fold), the visibility pref arms (the sticky module hidden AND visible
+	// + the paper + the read-later hidden), the composed pref states (the
+	// sticky default color, the sizes/toolbar/weight/height attrs), and the
+	// attr-presence law ('' falls to the legacy slug; an explicit 'default'
+	// overrides it; a slug rides its own attr). Every arm flips the LIVE
+	// fixture's prefs through the REAL settings PATCH, refreshes the me
+	// cache (the composed truth's own source), and byte-compares the widget
+	// fragment against the live web render.
+	{
+		// The paper row: PUT through the REAL API (the warm 'paper' color +
+		// the grid pattern + a content) — the scratch scope's pull lands it
+		// in the mirror (the LWW applier).
+		if resp, err := client.RequestFresh(ctx, http.MethodPut, "/api/scratchpaper", []byte(`{"content":"M11 twin paper","color":"paper","pattern":"grid"}`)); err != nil || resp.Status != http.StatusOK {
+			t.Fatalf("the paper seed: %d %v %s", resp.Status, err, resp.Body)
+		}
+		// The link rows: seven captures through the REAL API (one with a
+		// note, one scheme-less — the live normalizer arm, one FA-noted) —
+		// the linkdump scope's pull lands them; the fold cap is 5, so the
+		// read-later section renders 5 rows + the "See more (2)" fold.
+		for _, body := range []string{
+			`{"url":"https://hibana.ir","note":"the app itself"}`,
+			`{"url":"example.com"}`,
+			`{"url":"https://blog.example.co.uk","note":"why I saved this"}`,
+			`{"url":"https://www.google.com"}`,
+			`{"url":"https://aliassadi.workers.dev","note":"the dev worker"}`,
+			`{"url":"https://sub.domain.co.ir"}`,
+			`{"url":"https://github.com","note":"the repos"}`,
+		} {
+			if resp, err := client.RequestFresh(ctx, http.MethodPost, "/api/linkdump", []byte(body)); err != nil || resp.Status != http.StatusOK {
+				t.Fatalf("the link seed %s: %d %v %s", body, resp.Status, err, resp.Body)
+			}
+		}
+		// Re-pull the live truth (the scratch + linkdump scopes' first
+		// real walk — the boot's own PullAll already proved the scopes
+		// serve; this one lands the seeded rows).
+		if _, errs := engine.PullAll(ctx); len(errs) != 0 {
+			t.Fatalf("PullAll after the family seeds: %v", errs)
+		}
+		stL, liveFam := m11LiveFragment(t, client, base, "/api/notes?dashboard=1")
+		stLoc, localFam := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
+		if stL != stLoc {
+			t.Errorf("notebook widget (family seeds) status: live %d local %d", stL, stLoc)
+		}
+		m11Dump("dashboard-family", liveFam, localFam)
+		m11Diff(t, "GET /api/notes?dashboard=1 (family seeds)", liveFam, localFam)
+		// the fold's own presence pin (the load-bearing assertion — the
+		// fold only renders when the collection exceeds the 5-row cap).
+		if !strings.Contains(localFam, `data-ld-folded="1"`) || !strings.Contains(localFam, "See more (2)") {
+			t.Error("the seeded read-later collection (7 rows) must render the fold (data-ld-folded + See more (2))")
+		}
+		// the paper row's envelope arm: the mirror's row answers the SAME
+		// bytes the live GET serves (the scratch scope's pull landed the
+		// LWW pair verbatim — the local route reads the same truth).
+		{
+			liveJSON, jerr := client.RequestFresh(ctx, http.MethodGet, "/api/scratchpaper", nil)
+			if jerr != nil || liveJSON.Status != http.StatusOK {
+				t.Fatalf("the live paper GET: %d %v %s", liveJSON.Status, jerr, liveJSON.Body)
+			}
+			req := httptest.NewRequest(http.MethodGet, "/api/scratchpaper", nil)
+			rec := httptest.NewRecorder()
+			rt.ServeHTTP(rec, req)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("the local paper GET: %d %s", rec.Code, rec.Body.String())
+			}
+			// THE SERVE'S OWN FIELD SET: the scratch whole-set carries FIVE
+			// fields (user_id, content, color, updated_at, revision —
+			// delta-collections.ts's allow-list) — every served field
+			// byte-matches the live row (the LWW pair landed verbatim).
+			for _, want := range []string{`"content":"M11 twin paper"`, `"color":"paper"`} {
+				if !strings.Contains(rec.Body.String(), want) {
+					t.Errorf("the paper row must carry %s (got %s)", want, rec.Body.String())
+				}
+			}
+			var liveRow, localRow struct {
+				UpdatedAt string `json:"updated_at"`
+				Revision  int64  `json:"revision"`
+			}
+			_ = json.Unmarshal(liveJSON.Body, &liveRow)
+			_ = json.Unmarshal(rec.Body.Bytes(), &localRow)
+			if liveRow.UpdatedAt != localRow.UpdatedAt || liveRow.Revision != localRow.Revision {
+				t.Errorf("the paper's LWW pair must byte-match the live row (live %s/%d local %s/%d)", liveRow.UpdatedAt, liveRow.Revision, localRow.UpdatedAt, localRow.Revision)
+			}
+			// THE INHERITED WEB TRUTH (recorded, pinned by this arm): the
+			// serve's 5-field allow-list carries NO pattern — the live row's
+			// 'grid' rides the REST path alone (the online gateway reads it;
+			// the offline mirror keeps the born 'lines' until a local write
+			// sets it through the queued op). The arm PINS the divergence
+			// so a future web fix (the serve growing the pattern field)
+			// flips it red and forces the twin's update — the
+			// shared-feature law.
+			if !strings.Contains(rec.Body.String(), `"pattern":"lines"`) {
+				t.Errorf("the mirror's pattern must answer the born 'lines' (the serve carries no pattern — the recorded inherited truth): %s", rec.Body.String())
+			}
+		}
+		// the linkdump GET's envelope arm: the pulled rows answer the SAME
+		// bytes the live GET serves (the field order + the total).
+		{
+			liveJSON, jerr := client.RequestFresh(ctx, http.MethodGet, "/api/linkdump", nil)
+			if jerr != nil || liveJSON.Status != http.StatusOK {
+				t.Fatalf("the live linkdump GET: %d %v %s", liveJSON.Status, jerr, liveJSON.Body)
+			}
+			req := httptest.NewRequest(http.MethodGet, "/api/linkdump", nil)
+			rec := httptest.NewRecorder()
+			rt.ServeHTTP(rec, req)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("the local linkdump GET: %d %s", rec.Code, rec.Body.String())
+			}
+			if strings.TrimSpace(string(liveJSON.Body)) != strings.TrimSpace(rec.Body.String()) {
+				t.Errorf("the link rows must byte-match after the linkdump pull:\nlive  %s\nlocal %s", liveJSON.Body, rec.Body.String())
+			}
+		}
+
+		// THE PREF ARMS: one flip → one refresh → one byte-compare pair
+		// (the widget + the whole dashboard fragment) per state; the states
+		// cover the five rounds' whole pref surface.
+		prefArm := func(name, patch string) {
+			t.Helper()
+			if resp, err := client.RequestFresh(ctx, http.MethodPatch, "/api/settings", []byte(patch)); err != nil || resp.Status != http.StatusOK {
+				t.Fatalf("the pref patch %s (%s): %d %v %s", name, patch, resp.Status, err, resp.Body)
+			}
+			if err := engine.RefreshChrome(ctx); err != nil {
+				t.Fatalf("RefreshChrome (%s): %v", name, err)
+			}
+			stW, liveW := m11LiveFragment(t, client, base, "/api/notes?dashboard=1")
+			stWLoc, localW := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
+			if stW != stWLoc {
+				t.Errorf("notebook widget (%s) status: live %d local %d", name, stW, stWLoc)
+			}
+			m11Dump("dashboard-pref-"+strings.ReplaceAll(name, " ", "-"), liveW, localW)
+			m11Diff(t, "GET /api/notes?dashboard=1 ("+name+")", liveW, localW)
+			stD, liveD := m11LiveFragment(t, client, base, "/api/dashboard")
+			stDLoc, localD := m11LocalFragment(t, rt, http.MethodGet, "/api/dashboard")
+			if stD != stDLoc {
+				t.Errorf("dashboard fragment (%s) status: live %d local %d", name, stD, stDLoc)
+			}
+			m11Diff(t, "GET /api/dashboard ("+name+")", liveD, localD)
+		}
+		prefArm("notes hidden", `{"notes_visible":0}`)
+		prefArm("scratch hidden", `{"scratch_visible":0}`)
+		prefArm("read later hidden", `{"link_dump_visible":0}`)
+		prefArm("sticky default color", `{"sticky_default_color":"blue"}`)
+		prefArm("sticky size l + toolbar always", `{"sticky_font_size":"l","sp_toolbar":"always"}`)
+		prefArm("weight bold + height l", `{"nb_weight":"bold","sp_height":"l"}`)
+		// THE ATTR-PRESENCE LAW (WEB-12 find #2): '' (never written) falls
+		// to the LEGACY nb_font slug; an explicit 'default' overrides it; a
+		// slug rides its own attr. The FA pair's own slug rides the fa attr.
+		prefArm("legacy font kalam (latin '' → kalam)", `{"nb_font":"kalam"}`)
+		_, localKalam := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
+		if !strings.Contains(localKalam, `data-nb-font-latin="kalam"`) {
+			t.Error("the '' latin column must fall to the legacy slug (data-nb-font-latin=\"kalam\" — the attr-presence law)")
+		}
+		prefArm("latin explicit default (NO attr)", `{"nb_font_latin":"default"}`)
+		_, localNoAttr := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
+		if strings.Contains(localNoAttr, `data-nb-font-latin=`) {
+			t.Error("an explicit nb_font_latin 'default' must render NO attr (the attr-presence law)")
+		}
+		prefArm("the font pair (latin pack slug + fa pack slug)", `{"nb_font_latin":"adabelle","nb_font_fa":"paeez"}`)
+		// THE FA ARM of the whole family state (the RTL + the Farsi pairs
+		// ride the same pref stack).
+		if _, err := client.RequestFresh(ctx, http.MethodPatch, "/api/settings", []byte(`{"language_pref":"fa"}`)); err != nil {
+			t.Fatalf("settings patch (fa, family): %v", err)
+		}
+		if err := engine.RefreshChrome(ctx); err != nil {
+			t.Fatalf("RefreshChrome (fa, family): %v", err)
+		}
+		stFAF, liveFAF := m11LiveFragment(t, client, base, "/api/notes?dashboard=1")
+		stFAFLoc, localFAF := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
+		if stFAF != stFAFLoc {
+			t.Errorf("notebook widget (fa, family) status: live %d local %d", stFAF, stFAFLoc)
+		}
+		m11Dump("dashboard-family-fa", liveFAF, localFAF)
+		m11Diff(t, "GET /api/notes?dashboard=1 (fa, family)", liveFAF, localFAF)
+		if _, err := client.RequestFresh(ctx, http.MethodPatch, "/api/settings", []byte(`{"language_pref":"en"}`)); err != nil {
+			t.Fatalf("settings restore (family): %v", err)
+		}
+		if err := engine.RefreshChrome(ctx); err != nil {
+			t.Fatalf("RefreshChrome (restore, family): %v", err)
+		}
+
+		// THE WRITE ARMS: the local paper PUT + the linkdump capture/delete
+		// through the LOCAL router — the server's own JSON shapes (the
+		// stamps are per-request instants, so the compares normalize the
+		// VALUE, never the PRESENCE — the §14.2 rule), the mirror's own
+		// truth (the row + the queued op), and the drain's convergence (the
+		// pull re-serves the server's confirmed rows).
+		{
+			// the paper PUT: the whole-row replace with a NEWER stamp (the
+			// client's moment) — applied:true + the row + the queued op.
+			stamp := time.Now().UTC().Add(time.Hour).Format("2006-01-02T15:04:05.000Z")
+			paperShape := regexp.MustCompile(`^\{"ok":true,"applied":true,"content":"M11 twin paper two","color":"yellow","pattern":"dots","updated_at":"` + regexp.QuoteMeta(stamp) + `","revision":[0-9]+\}$`)
+			req := httptest.NewRequest(http.MethodPut, "/api/scratchpaper", strings.NewReader(`{"content":"M11 twin paper two","color":"yellow","pattern":"dots","updated_at":"`+stamp+`"}`))
+			rec := httptest.NewRecorder()
+			rt.ServeHTTP(rec, req)
+			if rec.Code != http.StatusOK || !paperShape.MatchString(strings.TrimSpace(rec.Body.String())) {
+				t.Fatalf("the local paper PUT: %d %s (want the server's own shape)", rec.Code, rec.Body.String())
+			}
+			var revision int64
+			if err := mirror.DB().QueryRowContext(ctx, `SELECT revision FROM scratch_papers WHERE user_id = (SELECT user_id FROM scratch_papers LIMIT 1)`).Scan(&revision); err != nil || revision < 2 {
+				t.Errorf("the local paper write must bump the revision (got %d err %v)", revision, err)
+			}
+			var ops int
+			if err := mirror.DB().QueryRowContext(ctx, `SELECT COUNT(*) FROM outbox WHERE entity = 'scratch_paper.patch'`).Scan(&ops); err != nil || ops != 1 {
+				t.Errorf("the local paper write must queue exactly one op (got %d err %v)", ops, err)
+			}
+			// the LWW verdict arm: an OLDER stamp answers applied:false + the
+			// STORED truth untouched.
+			old := time.Now().UTC().Add(-24 * time.Hour).Format("2006-01-02T15:04:05.000Z")
+			req = httptest.NewRequest(http.MethodPut, "/api/scratchpaper", strings.NewReader(`{"content":"stale","color":"paper","updated_at":"`+old+`"}`))
+			rec = httptest.NewRecorder()
+			rt.ServeHTTP(rec, req)
+			if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"applied":false`) || strings.Contains(rec.Body.String(), `"content":"stale"`) {
+				t.Fatalf("the stale paper PUT must skip (applied:false, the stored truth): %d %s", rec.Code, rec.Body.String())
+			}
+			// the drain ships the applied write; the pull converges the
+			// server's confirmed row back through the scratch whole set.
+			if _, derr := engine.Drain(ctx); derr != nil {
+				t.Fatalf("the paper drain: %v", derr)
+			}
+			if _, errs := engine.PullAll(ctx); len(errs) != 0 {
+				t.Fatalf("the post-paper-drain pull: %v", errs)
+			}
+			var content string
+			var color string
+			if err := mirror.DB().QueryRowContext(ctx, `SELECT content, color FROM scratch_papers LIMIT 1`).Scan(&content, &color); err != nil || content != "M11 twin paper two" || color != "yellow" {
+				t.Errorf("the pull must converge the server's confirmed paper row (got %q/%q err %v)", content, color, err)
+			}
+		}
+		{
+			// the linkdump capture: the client-generated id (the idempotent
+			// replay identity) + the note; the replay answers the SAME row
+			// (deduped) — the undo identity law.
+			capID := m11NewUUID(t)
+			captureBody := `{"id":"` + capID + `","url":"https://twin-port.example.org","note":"the capture arm"}`
+			req := httptest.NewRequest(http.MethodPost, "/api/linkdump", strings.NewReader(captureBody))
+			rec := httptest.NewRecorder()
+			rt.ServeHTTP(rec, req)
+			if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"deduped":false`) || !strings.Contains(rec.Body.String(), `"domain":"twin-port.example.org"`) || !strings.Contains(rec.Body.String(), `"note":"the capture arm"`) {
+				t.Fatalf("the local capture: %d %s (want the server's own shape)", rec.Code, rec.Body.String())
+			}
+			// the replay: the same id answers the SAME row, deduped.
+			req = httptest.NewRequest(http.MethodPost, "/api/linkdump", strings.NewReader(captureBody))
+			rec = httptest.NewRecorder()
+			rt.ServeHTTP(rec, req)
+			if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"deduped":true`) || !strings.Contains(rec.Body.String(), `"id":"`+capID+`"`) {
+				t.Fatalf("the capture replay must answer the existing row (deduped:true): %d %s", rec.Code, rec.Body.String())
+			}
+			var mirrorRows int
+			if err := mirror.DB().QueryRowContext(ctx, `SELECT COUNT(*) FROM link_dumps WHERE id = ?`, capID).Scan(&mirrorRows); err != nil || mirrorRows != 1 {
+				t.Errorf("the capture + its replay must land exactly ONE row (got %d err %v)", mirrorRows, err)
+			}
+			var ops int
+			if err := mirror.DB().QueryRowContext(ctx, `SELECT COUNT(*) FROM outbox WHERE entity = 'link_dump.create' AND entity_id = ?`, capID).Scan(&ops); err != nil || ops != 1 {
+				t.Errorf("the capture must queue exactly one create op (got %d err %v)", ops, err)
+			}
+			// the delete arm: a seeded row dies locally (the hard delete) +
+			// the delete op queues; the drain ships it; the pull's tombstone
+			// phase converges (the row already gone).
+			var victimID string
+			if err := mirror.DB().QueryRowContext(ctx, `SELECT id FROM link_dumps WHERE url = 'https://github.com'`).Scan(&victimID); err != nil {
+				t.Fatalf("the victim row: %v", err)
+			}
+			req = httptest.NewRequest(http.MethodDelete, "/api/linkdump/"+victimID, nil)
+			rec = httptest.NewRecorder()
+			rt.ServeHTTP(rec, req)
+			if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"ok":true`) {
+				t.Fatalf("the local link delete: %d %s", rec.Code, rec.Body.String())
+			}
+			// the clear arm: the whole visible collection answers back (the
+			// Undo's own body) — the cleared count rides the rows present.
+			req = httptest.NewRequest(http.MethodPost, "/api/linkdump/clear", strings.NewReader(`{}`))
+			rec = httptest.NewRecorder()
+			rt.ServeHTTP(rec, req)
+			if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"ok":true`) || !strings.Contains(rec.Body.String(), `"cleared":`) {
+				t.Fatalf("the local link clear: %d %s", rec.Code, rec.Body.String())
+			}
+			// the drain ships the family's ops IN FIFO ORDER (the capture
+			// first, the victim's delete, then the clear — which wipes the
+			// server's collection too, every row tombstoned); the pull's
+			// tombstone phase converges the mirror to the same EMPTY truth
+			// (the local rows were already dropped by the local clear).
+			if _, derr := engine.Drain(ctx); derr != nil {
+				t.Fatalf("the linkdump drain: %v", derr)
+			}
+			if _, errs := engine.PullAll(ctx); len(errs) != 0 {
+				t.Fatalf("the post-linkdump-drain pull: %v", errs)
+			}
+			var remaining int
+			if err := mirror.DB().QueryRowContext(ctx, `SELECT COUNT(*) FROM link_dumps`).Scan(&remaining); err != nil {
+				t.Fatalf("the post-clear count: %v", err)
+			}
+			if remaining != 0 {
+				t.Errorf("the post-drain mirror must hold NO link rows (the clear drained + the pull converged; got %d)", remaining)
+			}
+			var liveRemaining int
+			db, dberr := sql.Open("sqlite", filepath.Join(up.dir, "hibana.db"))
+			if dberr == nil {
+				_, _ = db.Exec(`PRAGMA busy_timeout = 8000`)
+				_ = db.QueryRowContext(ctx, `SELECT COUNT(*) FROM link_dumps`).Scan(&liveRemaining)
+				db.Close()
+			}
+			if liveRemaining != 0 {
+				t.Errorf("the live server's collection must be empty too (the drained clear wiped it; got %d)", liveRemaining)
+			}
+			// the widget's read-later section renders the SAME empty state
+			// on both sides (the byte-exact law holds through the write
+			// family's convergence).
+			stW2, liveW2 := m11LiveFragment(t, client, base, "/api/notes?dashboard=1")
+			stW2Loc, localW2 := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
+			if stW2 != stW2Loc {
+				t.Errorf("notebook widget (post-clear) status: live %d local %d", stW2, stW2Loc)
+			}
+			m11Diff(t, "GET /api/notes?dashboard=1 (post-clear)", liveW2, localW2)
+		}
+	}
 
 	// (3) the projects fragment arms (the five views + grid home + stale).
 	for _, arm := range []string{

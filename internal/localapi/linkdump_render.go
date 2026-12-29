@@ -150,16 +150,20 @@ func linkDumpHTML(links []ldLink, lang string, s ldStrings, visible int) string 
 	if len(links) == 0 {
 		emptyRow = `<li class="ld-empty small muted">` + esc(s.Empty) + `</li>`
 	}
+	// The clear button's disabled slot: the web's template renders
+	// `data-ld-clear ${cond} aria-label` — an EMPTY slot keeps BOTH spaces
+	// (the enabled button's double space), the disabled word single-spaces
+	// between them.
 	disabledAttr := ""
 	if len(links) == 0 {
-		disabledAttr = " disabled"
+		disabledAttr = "disabled"
 	}
 	return `<section ` + hiddenAttr + `class="ld-wrap" id="linkdump" aria-labelledby="ld-title-h" data-ld-section data-ld-view="list"` + foldedAttr + `>
   <div class="ld-head">
     <h3 class="ld-title" id="ld-title-h">` + esc(s.Title) + `</h3>
     <span class="ld-sub small muted">` + esc(s.Subtitle) + `</span>
     <span class="ld-head-acts">
-      <button type="button" class="ghost small ld-clear" data-ld-clear` + disabledAttr + ` aria-label="` + esc(s.ClearAll) + `" title="` + esc(s.ClearAll) + `">` + icon("eraser") + `<span>` + esc(s.ClearAll) + `</span></button>
+      <button type="button" class="ghost small ld-clear" data-ld-clear ` + disabledAttr + ` aria-label="` + esc(s.ClearAll) + `" title="` + esc(s.ClearAll) + `">` + icon("eraser") + `<span>` + esc(s.ClearAll) + `</span></button>
     </span>
   </div>
   ` + ldCaptureFormHTML(s) + `

@@ -506,9 +506,15 @@ const main = async () => {
   await page.click('#notebook .seg-btn[data-note-mode="list"]') // the composer's mode the echo must preserve
   await settle(300)
   await page.click('#notebook .note-card[data-note-color="pink"] .dash-note-dots .color-dot[data-note-color="blue"]')
+  // WEB-11 (#9 — the optimistic recolor): the card's data-note-color flips
+  // INSTANTLY (the optimistic paint), so the data-attr wait alone races the
+  // htmx re-GET's outerHTML swap. Wait for the FRESH server re-render itself
+  // — the style attribute carrying the palette hex (the optimistic paint
+  // writes the rgb() computed form; only the re-rendered card carries #BFDBFE).
   await until(async () => evalRetry(() => page.evaluate(() => {
     const nb = document.getElementById('notebook')
-    return !!(nb && nb.querySelector('.note-card[data-kind="note"][data-note-color="blue"]'))
+    const card = nb ? nb.querySelector('.note-card[data-kind="note"][data-note-color="blue"]') : null
+    return !!(card && (card.getAttribute('style') || '').includes('--note-color:#BFDBFE'))
   })), 15000)
   const recolored = await evalRetry(() => page.evaluate(() => {
     const nb = document.getElementById('notebook')
@@ -758,9 +764,12 @@ const main = async () => {
   await settle(500)
   // (i) the OFFLINE recolor: the green dot on the blue card.
   await page.click('#notebook .note-card[data-note-color="blue"] .dash-note-dots .color-dot[data-note-color="green"]')
+  // The same WEB-11 optimistic-paint law: wait for the fresh Lane B re-render
+  // (the style attribute carrying the palette hex), never the instant attr flip.
   await until(async () => evalRetry(() => page.evaluate(() => {
     const nb = document.getElementById('notebook')
-    return !!(nb && nb.querySelector('.note-card[data-kind="note"][data-note-color="green"]'))
+    const card = nb ? nb.querySelector('.note-card[data-kind="note"][data-note-color="green"]') : null
+    return !!(card && (card.getAttribute('style') || '').includes('--note-color:#BBF7D0'))
   })), 15000)
   const offRecolor = await evalRetry(() => page.evaluate(() => {
     const nb = document.getElementById('notebook')

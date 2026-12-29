@@ -410,6 +410,8 @@ func linkDumpRowJSON(l *store.LinkDumpRow) string {
 	if l.Note != nil {
 		note = mustJSONStr(*l.Note)
 	}
+	// The wire's row JSON rides the TABLE's column order (SELECT *'s own —
+	// the 0082 DDL + the 0084 ALTER's note column lands LAST).
 	return `{"id":` + mustJSONStr(l.ID) +
 		`,"user_id":` + mustJSONStr(l.UserID) +
 		`,"url":` + mustJSONStr(l.URL) +
@@ -418,7 +420,7 @@ func linkDumpRowJSON(l *store.LinkDumpRow) string {
 		`,"favicon_url":` + favicon +
 		`,"thumb_url":` + thumb +
 		`,"meta_status":` + mustJSONStr(l.MetaStatus) +
-		`,"note":` + note +
 		`,"created_at":` + mustJSONStr(l.CreatedAt) +
-		`,"updated_at":` + mustJSONStr(l.UpdatedAt) + `}`
+		`,"updated_at":` + mustJSONStr(l.UpdatedAt) +
+		`,"note":` + note + `}`
 }
