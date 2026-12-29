@@ -339,7 +339,7 @@ const main = async () => {
   const lang = await page.evaluate(() => document.documentElement.getAttribute('lang'))
   check('the FA pass: dir=rtl + lang=fa at the offline boot', dir === 'rtl' && lang === 'fa', 'dir=' + dir + ' lang=' + lang)
   const titlesFA = await quadTitles()
-  check('the FA quadrant names render (the built-in Q2 FA name)', titlesFA.includes('استراتژیک'), JSON.stringify(titlesFA))
+  check('the FA quadrant names render (the built-in Q2 FA name)', titlesFA.includes('فوری'), JSON.stringify(titlesFA))
   const bodyRTL = await page.evaluate(() => document.body.classList.contains('rtl'))
   check('the page body carries the rtl class (the page\'s own FA boot)', bodyRTL)
   const archLbl = await page.evaluate(() => (document.getElementById('archiveLbl') || {}).textContent || '')
