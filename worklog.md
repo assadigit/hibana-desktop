@@ -13,6 +13,92 @@ parked until M3 is green.
 
 ---
 
+# Worklog — THE TWIN PORT M1–M3 (the offline truth ported, byte-exact at the pin)
+
+Session (2026-12-30, continued) — M1–M3 landed on `web8-island-repin`
+(`14c8349` → `bb4a41f` → `98c7bb4`). The web repo stayed READ-ONLY (its
+checkout fed the localnode differentials only). The full story: RECON §94
+is the round's own record; the shape:
+
+## M1 — the mirror foundation (`14c8349`)
+
+- **schema_v18.go** (the migrations ladder rung 18): `scratch_papers`
+  (user_id PK; content; the FIVE-name color CHECK incl. the warm 'paper';
+  updated_at; revision; pattern DEFAULT 'lines') + `link_dumps` (the
+  client-uuid id PK; url/domain/title/favicon/thumb; the meta_status trio
+  CHECK; note; stamps) + the web's three indexes verbatim. No FK — the
+  mirror's flat-DDL law. The ladder tests pin 18; ResetAccount wipes both.
+- **The sync scopes 11**: `scratch` + `linkdump` ride `SyncScopes` (the
+  server's canonical order, linkdump LAST); the delta registries
+  (link_dumps' 11 columns; the scratch whole-set applier's monotonic LWW —
+  strictly-newer stamp, the same-moment revision tiebreak, the empty set
+  never clears a row); the link_dump tombstones; the outbox paths
+  (scratch_paper.patch → /api/scratchpaper; the link_dump create/delete/
+  clear verbs with the create-cancel + clear-collapse coalesce laws).
+- **The local routes**: GET/PUT/PATCH /api/scratchpaper (the zod walls —
+  content ≤20000 UTF-16, the five-name palette, the three patterns, the ISO
+  stamp) + GET/POST /api/linkdump, DELETE /:id, POST /clear (the normalizer's
+  scheme-less https prepend + the domain-shape grammar; the idempotent
+  uuid replay answers Deduped; the clear's restore arm re-lands rows).
+- **The settings carriage**: the ELEVEN notebook prefs (wire order) on
+  `settingsPrefs` + the seats + the PATCH walls (junk enums die at 400,
+  never normalize at the write).
+
+## M2 — the Go twin family (`bb4a41f`)
+
+- **quicknotes_widget_render.go REWRITTEN** — `notebookDashHTML` is the
+  web's `notebookHtml` dashboard branch @ 00729f56: the ⋯ settings head
+  (WEB-11's retirement of "Go to notebook"), the attr family
+  (data-nb-font-latin/-fa presence-only + sticky-size/toolbar/weight/
+  sp-height), the scratch section FIRST, the WEB-7 headrow, the WEB-6
+  composer (no label + the hidden sticky_default_color), the read-later
+  section LAST (WEB-3), the unified settings modal.
+- **scratchpaper_render.go NEW** + **linkdump_render.go NEW** (the five-row
+  fold + the "See more (N)" + the clear button's double-space/disabled
+  slot law + the date chip's data-nb-short) + **notebook_settings_render.go
+  NEW** (TEN nb-set-grp groups incl. the TWO font dropdowns — 9 latin +
+  6 FA pack slugs — the ld-view segment, the Close|Save foot).
+- The family fetcher `notebookFamily` (the composed prefs + the newest 20
+  link rows + visibility); `notebookPrefsOf` (handwriting→kalam; '' falls
+  to the legacy slug; junk→default at render, 400 at PATCH); the 'eraser'
+  icon case; the todo header's data-nb-long.
+
+## M3 — the differentials + the battery (`98c7bb4`)
+
+- **The m11 differential GREEN, EN + FA, against the real localnode @
+  00729f56** — the (2b) family arms: the paper seed + seven link seeds +
+  the ten pref states (notes hidden, scratch hidden, read-later hidden,
+  sticky default color, size l + toolbar always, weight bold + height l,
+  legacy kalam, latin explicit default NO attr, the adabelle+paeez pair)
+  + the FA family arm + the WRITE arms (the paper PUT's shape + revision
+  bump + stale LWW + drain convergence; the capture/replay/delete/clear +
+  post-clear byte-exact). The five byte-mismatch finds on the way (the
+  toggle attr spacing, the FA "کوچک"→"کوتاه", the ld-clear double space,
+  the JSON note-tail, the pattern field) each fixed-to-byte or pinned
+  honestly.
+- **The pinned divergence**: the web's scratch serve carries FIVE fields
+  only (no pattern) — the mirror keeps born 'lines' and the differential
+  asserts both truths so a future web fix flips it red.
+- **The tests**: `notebook_v18_test.go` (the CHECK walls, warm reopen
+  ladder 18, the applier's LWW verdicts, the write core) +
+  `notebook_family_test.go` (the eleven prefs' PATCH walls, the composition
+  laws, the route walls + the normalizer grammar) + the scope vocab 11 +
+  the scenario pins (ladder 18, pulls 11).
+- **The battery**: go vet + GOOS=windows build (×2 OS) · `go test ./...`
+  16 packages ok · race -count=1 ×2 CONSECUTIVE · gofmt = the 33 legacy
+  files exactly · the island gate --check OK ×2 (154 @ 00729f56/v0.4.1.101)
+  · the probes m22b (14) + m25c (25) + s22 + the m11 embeds (60+22, after
+  fixing the two WEB-11 optimistic-recolor wait conditions) · PARITY.md +7
+  OFFLINE rows (181 offline / 262).
+
+M4 (this entry's tail): the records debt (this entry + RECON §92–§94 + the
+PROGRESS rows) → the reconciliation (main + full-port into the branch) →
+CI ×2 → the --no-ff merge → the v0.1.120-desktop release ladder.
+
+credentials used, not stored
+
+---
+
 # Worklog M33 — THE QUICK-NOTES' EDIT + RECOLOR RITUAL (the M32 close's freshest fork opened: the audit + the spec + the owner's three answers)
 
 Session M33 (2026-12-19) — the M25-ritual session for the dashboard

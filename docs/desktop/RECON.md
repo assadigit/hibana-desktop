@@ -9143,3 +9143,149 @@ next session's work per the spec; the released desktop stays v0.1.119 until then
 the owner's acceptance of everything through WEB-12 remains the standing witness.
 
 credentials used, not stored
+
+## §92. The WEB-12 island re-pin record (the deferred row — the re-pin
+`eb035b0` shipped with NO RECON/PROGRESS/worklog rows; this is the record
+it owed, written by the twin-port session)
+
+**THE ROUND:** the web's FIFTH polish round (WEB-12, `00729f56` = v0.4.1.101 —
+the owner's font pack + the view setting's new home + the quadrant defaults;
+the web release published 2026-12-29T18:57:15Z, both workers {ok, db:up,
+schema 88} with migrations 0081–0088 applied on both D1s). The desktop half
+this round owed: THE ISLAND RE-PIN + the sadhana quadrant-defaults twin.
+
+**THE RE-PIN (D-172, atomic):** PIN_REF/PIN_PACKAGE_VERSION 7e19d4a6 →
+00729f56 / v0.4.1.101 + the desktop.yml DT-1 twins (WEB_REF/WEB_VERSION/
+SYNC_REF moved together) + the drifted verification literals re-recorded.
+The island grows **139 → 154 files** (the 15 new unicode-range-gated woff2
+under /fonts/, ~637KB lazy — never precached on the web; on the desktop
+they embed in the exe, so the Windows build size grows by the same — the
+expected cost of the pack). The moved ?v= anchors: app.js v238→239,
+nav.js v49→v50, command-palette v21→v22, the i18n trio v137/v128/v190 →
+v138/v129/v191, canvas.js v35→v36, calendar-page v11→v12, scratchpaper
+css v12→v13, quicknotes css v65→v66, linkdump css v9→v10 + js v6→v7,
+notebook-settings js v5→v6 + the regenerated board-bundle.css + every
+HTML page's moved refs. `sync --check` OK idempotent (154 @ the pin).
+
+**THE GO TWIN (the one SSR byte the round owned):** `sadhana_render.go`'s
+`quadrantsAll` carries Today ☀️ / Urgent 🔥 / No deadline ♾️ / Personal 👤
+byte-exact with the web's `sadhana.ts` at the pin (the glyph field carries
+the emoji itself).
+
+**THE BATTERY (per the commit's own record):** go vet + GOOS=windows build +
+go test ./... 16 packages — the m11 differential locally SKIPPED (its
+opt-in gate; at the pin the #notebook arms would be RED — the web fragment
+carried the whole WEB-6..12 family while the Go twin stayed the pre-WEB-6
+shape: THE GAP the twin port closed this session). The accumulated
+WEB-8..WEB-11 twin debt (the widget's whole re-shape) stayed the branch's
+scoped remaining work — the debt this port paid.
+
+**THE HONEST ROW:** the commit message was the round's only record (the
+web-side WEB-12 session record carried the rest); these rows are the
+deferred tail, written where the RECON's own convention puts them.
+
+## §93. The 0.1.119 interlude record (main's `7d4f1fd` + `0cd70f7` — the
+Download section twin + the release; ZERO RECON/PROGRESS/worklog rows
+shipped with them)
+
+**THE DOWNLOAD SECTION (`7d4f1fd`):** the Stremio-style Download section on
+every desktop release page — `desktop.yml` only (+21 lines): the release
+job's notes template grows the section (the installer + the portable zip +
+checksums.txt, each linked to its browser_download_url) — the owner's
+picture, served by the tag lane on every release from v0.1.119 on.
+
+**THE RELEASE (`0cd70f7`, the autorelease's own bump):** v0.1.119-desktop
+published 2026-12-29T19:02:37Z — island @ 8f31cb88 / web v0.4.1.96 (the
+S08b release's island; FIVE web rounds behind the branch's re-pin — the
+gap the twin port closes). The release carried the Download section + the
+S08b records. The interlude's records tail is THIS row (the RECON's own
+law: every release carries its record; the interlude shipped without one
+because the release rode the standing autorelease directive, not a
+session).
+
+## §94. THE TWIN-PORT RECORD (WEB-8..WEB-12 — the desktop's offline truth
+at the web's v0.4.1.101 level; the spec `docs/specs/twin-port-web8-web12.md`
+executed end to end, M1–M3)
+
+**THE SHAPE:** the owner's order (2026-12-30 — "we reach hibana desktop to
+web's level then polish both") executed as ONE round, four milestones, all
+on the parked branch (never merged until M3's differential was green — the
+parked-branch law held; branch pushes ran NO CI by design).
+
+**M1 — THE MIRROR EXTENSION (`14c8349`):** the store v18 (`schema_v18.go`:
+`scratch_papers` + `link_dumps` column-for-column with the web's
+0081/0082+0083/0084/0085 — the five-name color CHECK incl. 'paper', the
+meta_status trio, the three link indexes verbatim; the ladder rung moved
+WITH the schema [18]; ResetAccount wipes both) · the ELEVEN notebook prefs
+on the settings carriage (settingsPrefs' wire-order fields + the seats'
+applyPrefsSeats cases + the PATCH walls [the zod enums verbatim — junk dies
+at 400, never normalizes at the write]) · the `scratch` + `linkdump` sync
+scopes (SyncScopes' tenth + eleventh rungs, the server's canonical order —
+the linkdump delta family's registry entries + the tombstone maps; the
+scratch whole-set's MONOTONIC applier [the 0081 law verbatim: strictly-newer
+stamp or the same-moment revision tiebreak; the row never deletes]) · the
+WRITE CORES + the LOCAL ROUTES (write_scratchpaper.go [the LWW + revision
+whole-row replace + the scratch_paper.patch op] + write_linkdump.go [the
+idempotent client-id capture, the hard delete, the clear + the clear-UNDO
+restore — one link_dump.clear entity] + the localapi arms with the URL
+normalizer's scheme + domain-shape walls + cleanNote) + the outbox routes.
+
+**M2 — THE GO TWIN FAMILY (`bb4a41f`):** `quicknotes_widget_render.go`
+REWRITTEN to the web's current `notebookHtml` — the ⋯ settings head, the
+attr family (data-nb-font-latin/-fa ONLY when a face is chosen — the
+attr-presence law; -sticky-size/-toolbar/-weight/-sp-height always), the
+scratch paper section (FIRST child), the .dash-note-headrow, the composer
+(NO label + the hidden sticky_default_color input), the cards row, the
+read-later section (LAST), the unified settings modal — plus the THREE
+NEW files (scratchpaper_render.go + linkdump_render.go +
+notebook_settings_render.go: the TEN groups incl. the TWO font dropdowns
+with every option previewing its own face + the ld-view segment + the
+Close|Save foot) + the data wiring (notebookFamily: the composed prefs +
+the newest 20 link rows + the composed visibility) + the 'eraser' icon +
+the stamp/date-chip/todo-header nb-dates hooks.
+
+**M3 — THE DIFFERENTIALS + THE BATTERY (`98c7bb4`):** the m11 family arms
+(the seeded paper row + the 7 seeded link rows byte-exact through the
+read-later render incl. the fold; the linkdump GET envelope; the pref
+arms [hidden/color/size/toolbar/weight/height]; THE ATTR-PRESENCE LAW [''
+→ kalam → explicit 'default' renders NO attr → the pack pair]; the FA arm;
+the write arms [the paper PUT + the stale-stamp LWW verdict + the drain's
+convergence; the capture + the REPLAY's deduped answer + the delete + the
+clear + the post-clear byte-exact empty state]) · the store battery
+(notebook_v18_test.go + notebook_family_test.go: the CHECK walls, the
+warm-reopen, the applier's LWW verdicts, the prefs' junk-dies walls, the
+normalizer's grammar) · the S13-gated sync scenarios GREEN against the
+real localnode (the S14 ladder pin 18 + the era pins' scope counts + the
+ladder tails) · THE FULL BATTERY: vet linux + GOOS=windows EXIT=0 ·
+go test ./... 16 packages · race ×2 CONSECUTIVE (16 ok both, SKIP-grep
+EMPTY) · gofmt = the legacy files exactly · the island gate --check OK ×2
+(154 @ 00729f56/v0.4.1.101) · the localnode smoke 15/15 · the m22b (14
+checks) + m25c (25 checks) + s22 probes ALL GREEN · the m11 embeds probe
+ALL GREEN (60 + 22 — after the probe's two recolor arms' wait conditions
+were fixed for WEB-11 #9's optimistic paint: the wait keys on the fresh
+server re-render's style hex, never the instant attr flip — the
+probe-staleness class the accumulated re-pins owed) · the D-165 yaml
+parse (6 jobs, WEB_REF 00729f56) · PARITY.md's SEVEN new OFFLINE rows
+(the counts 174→181, 255→262 rows).
+
+**THE INHERITED WEB TRUTHS (recorded, no desktop action):** the scratch
+delta serve's 5-field allow-list carries NO pattern (the web's own sync
+transport — the pattern rides the REST path alone; the mirror's offline
+pattern answers the born 'lines' until a local write sets it; the m11 arm
+PINS the divergence so a future web fix flips it red) · the pack's known
+source gaps (Adabelle lacks `( ) -`; pen-script is letters-only; Digi
+Asra lacks the Arabic decimal separator) · the lazy-loading law (the 15
+woff2 embed in the exe — the Windows build size grows ~637KB, expected,
+noted for the release).
+
+**THE FINDS ON THE WAY (the byte-exact law's own proof):** the toggle's
+`checked` attr spacing · the FA height label 'کوتاه' · the ld-clear's
+double-space slot · the GET's note field riding the table's column tail —
+every one caught by the differential, every one fixed to the byte.
+
+**THE HONEST LIMITS:** the twin port's own release ladder (the merge +
+the autorelease + the tag lane + the release) rides M4; the live QA
+credential stays unburned; the web repo was read (its checkout fed the
+localnode batteries) but NOT edited — ZERO web bytes.
+
+credentials used, not stored
