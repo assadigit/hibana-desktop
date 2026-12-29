@@ -420,7 +420,11 @@ const SP_DEBOUNCE_MS = 800
     link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.2-1.2"/>',
     eraser: '<path d="M8.5 19.5H5l-2-2a1.4 1.4 0 0 1 0-2l9-9a1.4 1.4 0 0 1 2 0l6 6a1.4 1.4 0 0 1 0 2l-7 7a1.4 1.4 0 0 1-1 .4H8.5Z"/><path d="m9.5 8.5 6 6"/>',
     list: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"/>',
-    listOrdered: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4 5.5 5.5 4.5v3.5M3.5 11c0-.6.4-1 .9-1 .4 0 .7.2.9.6.1.3.1.6 0 .9L3.5 14h2.4M3.6 16.5c.2-.4.6-.6 1-.5.5 0 .9.4.9.9 0 .3-.1.5-.4.8l-1.6 1.4h2.2"/>',
+    // WEB-11 (#6 — "the numbered list icon is not properly rendered"): the hand-drawn
+    // 1/2/3 glyph at 0.95rem collapsed into an unreadable smudge. This is lucide's own
+    // ListOrdered body (the app-wide icon grammar — the same 24-box/1.8-stroke family as
+    // every other pill glyph), which stays legible at the pill's icon size.
+    listOrdered: '<path d="M10 12h11"/><path d="M10 18h11"/><path d="M10 6h11"/><path d="M4 10h2"/><path d="M4 6h1v4"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
     listChecks: '<path d="m3.5 6.5 1.6 1.6L8 5.2"/><path d="m3.5 12.5 1.6 1.6L8 11.2"/><path d="m3.5 18.5 1.6 1.6L8 17.2"/><path d="M11 6.5h9M11 12.5h9M11 18.5h9"/>',
     smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5s1.2 1.8 3.5 1.8 3.5-1.8 3.5-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/>',
   }
@@ -546,6 +550,10 @@ const SP_DEBOUNCE_MS = 800
       flatSep(),
       flatBtn('clearfmt', svg(IC.eraser), 'sp.clearFormat', 'Clear formatting'),
     )
+    // WEB-11 (#6): the eraser is the pill's ONE destructive verb — both faces (the
+    // docked flat group here + the floating stack) carry the faint-red class so the
+    // hint reads the same whichever toolbar the owner uses.
+    toolbar.querySelector('[data-flat-cmd="clearfmt"]')?.classList.add('sp-tb-clearfmt')
     toolbar.appendChild(flat)
 
     toolbar.addEventListener('mousedown', (e) => e.preventDefault()) // keep the selection alive
@@ -554,11 +562,11 @@ const SP_DEBOUNCE_MS = 800
       if (!b) return
       // WEB-9: the flat group's direct commands (the docked face).
       const fl = e.target.closest('[data-flat-cmd]')
-      if (fl) { runFlatCmd(fl.getAttribute('data-flat-cmd'), fl.getAttribute('data-flat-val')); return }
+      if (fl) { runFlatCmd(fl.getAttribute('data-flat-cmd'), fl.getAttribute('data-flat-val'), fl); return }
       if (b === headBtn) { toggleMenu(headBtn, HEADING_ITEMS); return }
       if (b === listBtn) { toggleMenu(listBtn, LIST_ITEMS); return }
       if (b === styleBtn) { toggleMenu(styleBtn, STYLE_ITEMS); return }
-      if (b === emojiBtn) { openEmoji(); return }
+      if (b === emojiBtn) { openEmoji(emojiBtn); return }
       if (b === hiliteBtn) { toggleHighlight(); return }
       if (b === linkBtn) { toggleLinkPop(); return }
       if (b === clearBtn2) { clearFormatting(); return }
@@ -671,13 +679,17 @@ const SP_DEBOUNCE_MS = 800
   }
 
   /** WEB-9: the FLAT group's direct commands (the docked face) — the same paths
-   *  the stacks' menus ride, one button per command. */
-  function runFlatCmd(cmd, val) {
+   *  the stacks' menus ride, one button per command. WEB-11 (#4): the clicked button
+   *  rides through as the emoji picker's anchor (the docked face's emoji button is a
+   *  flat command, NOT the hidden floating .sp-tb-emoji — anchoring on that hidden
+   *  node measured an all-zero rect and parked the picker in the page's top-left
+   *  corner, the owner's 2.png). */
+  function runFlatCmd(cmd, val, anchor) {
     if (!paper) return
     if (cmd === 'checklist') { toggleChecklist(); return }
     if (cmd === 'hilite') { toggleHighlight(); return }
     if (cmd === 'link') { toggleLinkPop(); return }
-    if (cmd === 'emoji') { openEmoji(); return }
+    if (cmd === 'emoji') { openEmoji(anchor); return }
     if (cmd === 'clearfmt') { clearFormatting(); return }
     runCmd(cmd, val ? '<' + val + '>' : null)
   }
@@ -1084,21 +1096,29 @@ const SP_DEBOUNCE_MS = 800
 
   /** WEB-8 (#9): the FULL emoji picker — the app's own library (every standard
    *  emoji + EN/FA search). Falls back to the mini grid when the picker script
-   *  is absent (the pages load it; the belt stays). */
-  function openEmoji() {
+   *  is absent (the pages load it; the belt stays).
+   *  WEB-11 (#4 — the owner's "the emoji box must appear on the area of the emoji
+   *  icon, currently it opens on top left corner"): the anchor is the CLICKED button
+   *  (passed by the caller), never a looked-up selector — the docked toolbar's emoji
+   *  button is a flat command node, and the old `toolbar.querySelector('.sp-tb-emoji')`
+   *  matched only the HIDDEN floating-face button (an all-zero rect → the picker
+   *  clamped to the viewport's top-left corner). The mini-grid fallback anchors the
+   *  same way. */
+  function openEmoji(anchor) {
     const sel = window.getSelection()
     if (sel && sel.rangeCount > 0) savedRangeForPopover = sel.getRangeAt(0).cloneRange()
+    const anchorEl = anchor instanceof Element ? anchor : (toolbar?.querySelector('.sp-tb-emoji:not([hidden])') || null)
     if (window.hibanaEmojiPicker && typeof window.hibanaEmojiPicker.open === 'function') {
       window.hibanaEmojiPicker.open({
-        anchor: toolbar?.querySelector('.sp-tb-emoji') || undefined,
+        anchor: anchorEl || undefined,
         onPick: (em) => { insertEmoji(em) },
       })
       return
     }
     if (!emojiPop) return
     emojiPop.hidden = !emojiPop.hidden
-    if (!emojiPop.hidden && toolbar) {
-      const tr = toolbar.getBoundingClientRect()
+    if (!emojiPop.hidden && anchorEl) {
+      const tr = anchorEl.getBoundingClientRect()
       const vw = document.documentElement.clientWidth
       emojiPop.style.left = Math.max(4, Math.min(tr.left, vw - 308)) + 'px'
       emojiPop.style.top = (tr.bottom + 6) + 'px'

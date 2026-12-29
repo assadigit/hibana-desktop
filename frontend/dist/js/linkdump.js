@@ -126,7 +126,13 @@
     const url = document.createElement('span')
     url.className = 'ld-url small muted'
     url.dir = 'ltr'
-    url.textContent = link.url
+    // WEB-11 (#8): the hyperlink glyph rides ahead of the address (the server row's
+    // own shape — linkdump-helpers.ts writes the same markup).
+    url.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.2-1.2"/></svg>'
+    const urlTxt = document.createElement('span')
+    urlTxt.className = 'ld-url-txt'
+    urlTxt.textContent = link.url
+    url.appendChild(urlTxt)
     a.append(line1, url)
     if (note) {
       const n = document.createElement('span')
@@ -181,7 +187,7 @@
       const btn = wrap.querySelector('[data-ld-see-more]'); if (btn) btn.remove()
       return
     }
-    wrap.setAttribute('data-ld-has-fold', '1')
+    if (wrap.getAttribute('data-ld-has-fold') !== '1') wrap.setAttribute('data-ld-has-fold', '1')
     // The server's initial render marks the tail; after a client mutation re-mark
     // by POSITION (the first FOLD_CAP visible rows, the rest folded).
     rows.forEach((r, i) => r.classList.toggle('is-folded', i >= FOLD_CAP && wrap.getAttribute('data-ld-open') !== '1'))
@@ -197,7 +203,10 @@
       btn.setAttribute('data-ld-see-more', '')
       wrap.appendChild(btn)
     }
-    btn.textContent = _t('ld.seeMore', 'See more') + ' (' + extra + ')'
+    // IDEMPOTENT: the label writes only when it changes (bind() runs on every
+    // mutation — a redundant textContent write re-fires the observer forever).
+    const label = _t('ld.seeMore', 'See more') + ' (' + extra + ')'
+    if (btn.textContent !== label) btn.textContent = label
   }
 
   function insertRow(link) {
@@ -417,9 +426,57 @@
     )
   }
 
+  /** WEB-11 (#5): THE VIEW — list | grid | carousel. A localStorage preference (the
+   *  notebook's own view law): the choice paints the section's data-ld-view attr +
+   *  the buttons' aria-pressed, and linkdump.css re-lays the ONE rendered row shape
+   *  out. Re-applied on every swap (the server always renders the list face). */
+  const VIEW_KEY = 'hibana-ld-view'
+  const LD_VIEWS = ['list', 'grid', 'carousel']
+  function ldView() {
+    try {
+      const v = localStorage.getItem(VIEW_KEY)
+      return LD_VIEWS.includes(v) ? v : 'list'
+    } catch { return 'list' }
+  }
+  function applyView(view) {
+    const wrap = $('[data-ld-section]')
+    if (!wrap) return
+    const v = LD_VIEWS.includes(view) ? view : 'list'
+    // IDEMPOTENT by construction: every write below happens ONLY when the value
+    // actually differs. bind() runs on every #notebook mutation (the observer), so a
+    // redundant setAttribute/textContent here would mutate → re-bind → mutate → the
+    // infinite observer loop that once pinned the main thread (the LD-6a e2e's own
+    // find: Enter stopped answering mid-fold).
+    if (wrap.getAttribute('data-ld-view') !== v) wrap.setAttribute('data-ld-view', v)
+    wrap.querySelectorAll('[data-ld-view-btn]').forEach((b) => {
+      const pressed = b.getAttribute('data-ld-view-btn') === v ? 'true' : 'false'
+      if (b.getAttribute('aria-pressed') !== pressed) b.setAttribute('aria-pressed', pressed)
+    })
+    // the fold is list-only: a grid/carousel shows the whole collection
+    if (v !== 'list') {
+      const rowsWrap = $('[data-ld-rows-wrap]', wrap)
+      if (rowsWrap) {
+        if (rowsWrap.hasAttribute('data-ld-has-fold')) rowsWrap.removeAttribute('data-ld-has-fold')
+        if (rowsWrap.hasAttribute('data-ld-open')) rowsWrap.removeAttribute('data-ld-open')
+        const ov = rowsWrap.querySelector('.ld-fold-overlay'); if (ov) ov.remove()
+        const btn = rowsWrap.querySelector('[data-ld-see-more]'); if (btn) btn.remove()
+        $$('.ld-row.is-folded', rowsWrap).forEach((r) => r.classList.remove('is-folded'))
+      }
+    } else {
+      syncFold()
+    }
+  }
+  function setView(view) {
+    try { localStorage.setItem(VIEW_KEY, view) } catch { /* private mode — the view lasts for this page */ }
+    applyView(view)
+  }
+
   function bind() {
     const form = $('[data-ld-compose]')
     if (!form) return
+    // WEB-11 (#5): the stored view re-applies on every swap (the server render is
+    // always the list face — the preference is the user's own).
+    applyView(ldView())
     if (!form.dataset.bound) {
       form.dataset.bound = '1'
       form.addEventListener('submit', (e) => {
@@ -459,6 +516,9 @@
           }
           return
         }
+        // WEB-11 (#5): the view segment — one tap re-lays the collection out.
+        const vb = e.target.closest('[data-ld-view-btn]')
+        if (vb) { setView(vb.getAttribute('data-ld-view-btn')); return }
       })
     }
   }

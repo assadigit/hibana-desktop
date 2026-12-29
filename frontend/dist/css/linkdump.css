@@ -43,6 +43,40 @@
   margin-inline-start: auto;
 }
 
+/* ── WEB-11 (#5): THE VIEW SEGMENT — List | Grid | Carousel ────────────────────
+   The owner: "in full-width each link wastes a lot of space… we can have optional
+   List (current) and grid/carousel view". The section carries data-ld-view
+   (linkdump.js paints the localStorage choice on every swap); the rows are ONE
+   server-rendered shape and the CSS re-lays them out. */
+.ld-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.ld-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.45rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-xs, 0.72rem);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ld-view-btn .icon { inline-size: 0.85rem; block-size: 0.85rem; }
+.ld-view-btn:hover { background: var(--bg-soft); color: var(--text); }
+.ld-view-btn[aria-pressed='true'] { background: var(--accent-soft); color: var(--text); }
+.ld-view-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* the labels hide on narrow cards (the glyphs carry the meaning) */
+@media (max-width: 640px) { .ld-view-lbl { display: none; } }
+
 /* The capture row (WEB-5 owner bugs 5+6 — the layout rewrite): a GRID, not a flex
    row, so the error <p> gets its OWN full-width row and the geometry can never
    deform. WEB-8: the NOTE field joined as its own grid track. WEB-9 (the owner's
@@ -177,11 +211,20 @@
 }
 
 .ld-url {
+  display: flex;
+  align-items: center;
+  gap: 0.22rem;
+  min-width: 0;
   font-size: 0.72rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* WEB-11 (#8): the hyperlink glyph ahead of the address — the app's own link icon at
+   0.72rem, muted like the URL it names (flex:none so the text's ellipsis owns the
+   squeeze). */
+.ld-url .icon { flex: none; inline-size: 0.72rem; block-size: 0.72rem; opacity: 0.75; }
+.ld-url-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* WEB-8 (the owner's ask): the NOTE — the "why I saved this" line under the URL.
    Quiet, italic, one line clamped (it is a reminder, not an essay). */
@@ -294,3 +337,90 @@ html[data-theme='claude-dark'] .ld-input[aria-invalid='true'] { border-color: #f
 /* dark: the fade paints over the dark card */
 [data-theme='claude-dark'] .ld-fold-overlay,
 [data-theme='dark'] .ld-fold-overlay { background: linear-gradient(to bottom, transparent, var(--card, #1f1e1c) 85%); }
+
+/* ── WEB-11 (#5): THE GRID + CAROUSEL VIEWS ─────────────────────────────────────
+   The owner: "in full-width, each link wastes a lot of space, there is too much
+   white space… show links in grids, for example 6 per row… optional List (current)
+   and grid/carousel view". The rows stay ONE server-rendered shape; data-ld-view
+   on the section re-lays them out. Both views retire the fold (the overlay + the
+   see-more button are list-only — a grid/carousel shows the whole collection and
+   scrolls instead). */
+.ld-wrap[data-ld-view='grid'] .ld-rows-wrap .ld-fold-overlay,
+.ld-wrap[data-ld-view='grid'] .ld-rows-wrap .ld-see-more,
+.ld-wrap[data-ld-view='carousel'] .ld-rows-wrap .ld-fold-overlay,
+.ld-wrap[data-ld-view='carousel'] .ld-rows-wrap .ld-see-more { display: none; }
+
+/* GRID — auto-fill cards at ~10.5rem: on a wide dashboard card that lands ≈6 per
+   row (the owner's example); the row's hairline separators become card borders. */
+.ld-wrap[data-ld-view='grid'] .ld-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.5rem;
+  max-height: none;
+  overflow: visible;
+}
+.ld-wrap[data-ld-view='grid'] .ld-rows li { border: 1px solid var(--line); }
+.ld-wrap[data-ld-view='grid'] .ld-rows li.ld-empty {
+  grid-column: 1 / -1; /* the empty state spans the whole grid */
+  border: 0;
+}
+.ld-wrap[data-ld-view='grid'] .ld-row {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 8px;
+  background: transparent;
+}
+.ld-wrap[data-ld-view='grid'] .ld-link { gap: 0.15rem; }
+.ld-wrap[data-ld-view='grid'] .ld-domain { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.ld-wrap[data-ld-view='grid'] .ld-url { white-space: normal; }
+.ld-wrap[data-ld-view='grid'] .ld-note { white-space: normal; }
+.ld-wrap[data-ld-view='grid'] .ld-del {
+  position: absolute;
+  inset-block-start: 0.15rem;
+  inset-inline-end: 0.15rem;
+}
+.ld-wrap[data-ld-view='grid'] .ld-link { padding-inline-end: 1.6rem; }
+
+/* CAROUSEL — a horizontal scroll-snap filmstrip of fixed-width cards: the section
+   keeps its compact height and the collection slides sideways (the "take less
+   space" ask). Scrollbar stays thin + quiet (the app's scroll dialect). */
+.ld-wrap[data-ld-view='carousel'] .ld-rows {
+  display: flex;
+  gap: 0.5rem;
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  padding-block-end: 0.25rem;
+  scrollbar-width: thin;
+}
+.ld-wrap[data-ld-view='carousel'] .ld-row {
+  flex: 0 0 13rem;
+  scroll-snap-align: start;
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.ld-wrap[data-ld-view='carousel'] .ld-row.ld-empty { flex: 1 1 auto; border: 0; }
+.ld-wrap[data-ld-view='carousel'] .ld-domain { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.ld-wrap[data-ld-view='carousel'] .ld-url { white-space: normal; }
+.ld-wrap[data-ld-view='carousel'] .ld-note { white-space: normal; }
+.ld-wrap[data-ld-view='carousel'] .ld-del {
+  position: absolute;
+  inset-block-start: 0.15rem;
+  inset-inline-end: 0.15rem;
+}
+.ld-wrap[data-ld-view='carousel'] .ld-link { padding-inline-end: 1.6rem; }
+
+/* mobile: the grid cards widen to two per row, the carousel cards narrow */
+@media (max-width: 640px) {
+  .ld-wrap[data-ld-view='grid'] .ld-rows { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+  .ld-wrap[data-ld-view='carousel'] .ld-row { flex-basis: 11rem; }
+}

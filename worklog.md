@@ -4413,3 +4413,27 @@ auto-updater). credentials used, not stored
   the regenerated board-bundle. sync --check OK (141 files byte-identical);
   battery: vet EXIT=0 + GOOS=windows build EXIT=0 + go test 16 packages ok
   (cached — the island files touch zero Go). credentials used, not stored.
+
+- The WEB-11 island re-pin @ 60feef74 (v0.4.1.100 — the owner's fourth polish
+  round, the 14-item list + THE WHITEBOARD RETIREMENT): PIN_REF/WEB_REF/SYNC_REF
+  60feef74, the anchors re-recorded (app v237→v238, the i18n trio v135/v126/v189
+  → v136/v127/v190, scratchpaper css v10→v12 + js v10→v11, quicknotes v64→v65,
+  linkdump css v8→v9 + js v5→v6, misc v28→v29, dashboard-todo v31→v32,
+  notebook-settings v4→v5, emoji-picker v5→v6) + the regenerated board-bundle.
+  THE RETIREMENT: whiteboard.html + js/whiteboard.js left the island (141→139
+  files — the sync script's generator + manifest seat + verification block
+  removed; the owner: "obsolete this page completely, since we have canvas") and
+  the DESKTOP's own whiteboard machinery retired with it: the Lane A route pair
+  (laneA.go), WhiteboardMiddleware (authinject.go), TestM17bWhiteboardProbe +
+  scripts/probe-whiteboard.mjs, the CI probe lane + artifacts step, and the
+  loopback island walk's two entries. The Go twins follow the web's SSR changes:
+  detail_fragment.go's board deep-link routes EVERY element to /canvas.html
+  (the palette's route), quicknotes_widget_render.go loses "Go to notebook" and
+  the list card's hop-link becomes the data-note-edit button (the modal's own
+  trigger). sync --check OK (139 files byte-identical @ 60feef74). Battery on
+  THIS tree: go vet ./... EXIT=0 + GOOS=windows build EXIT=0 + go test
+  -count=1 ./... 16 packages ok + race -count=1 (sync + localapi) ok — the
+  router/ui/loopback packages re-verified fresh after the lane retirement. The
+  WEB-8+WEB-9+WEB-10+WEB-11 NOTEBOOK twin debt (quicknotes_widget_render.go's
+  full port) stays the web8-island-repin branch's scoped work. credentials
+  used, not stored.

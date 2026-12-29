@@ -237,7 +237,7 @@ window.__hibanaDictFA = {
       'settings.tabPreferences': 'ترجیحات', 'settings.tabAppearance': 'ظاهر', 'settings.tabAccount': 'حساب',
       'settings.tabTelegram': 'تلگرام', 'settings.tabData': 'داده‌ها',
       'settings.preferences': 'ترجیحات', 'settings.language': 'زبان', 'settings.calendar': 'تقویم',
-      'settings.timezone': 'منطقهٔ زمانی', 'settings.tzSystem': 'پیروی از سیستم', 'settings.reload': 'بارگذاری مجدد از سرور', 'settings.calendarHint': 'صفحهٔ تقویم، نوار کناری و تاریخ‌های همهٔ برنامه (یادداشت‌ها، برگه خرج، برای بعد) از این انتخاب پیروی می‌کنند.',
+      'settings.timezone': 'منطقهٔ زمانی', 'settings.tzSystem': 'پیروی از سیستم', 'settings.reload': 'بارگذاری مجدد از سرور', 'settings.calendarHint': 'صفحهٔ تقویم، نوار کناری و تاریخ‌های همهٔ برنامه (یادداشت‌ها، کاغذ یادداشت، برای بعد) از این انتخاب پیروی می‌کنند.',
       // M46 (D-233/D-234): گزینهٔ «همراه زبان» ردیف تقویم + ردیف تعطیلات نمای
       // میلادی — پیش‌فرض جهانی + شش کشور. جفت قدیمی calGregorian/calShamsi
       // (گزینش از کار افتادهٔ دوران پیش از M46) بازنشسته می‌شود.
@@ -1539,7 +1539,7 @@ window.__hibanaDictFA = {
       // WEB-1 (Quick Notebook Expansion): the Scratch Paper's client strings (the
       // EN twin lives in i18n-en.js — check-i18n-parity gates the pair).
       'sp.notSaved': 'هنوز ذخیره نشده',
-      'sp.cleared': 'برگه خرج پاک شد',
+      'sp.cleared': 'کاغذ یادداشت پاک شد',
       'sp.undo': 'بازگردانی',
       // WEB-6: نوار ابزار متن + تنظیمات یکپارچه
       'sp.textTools': 'ابزارهای متن',
@@ -1567,4 +1567,11 @@ window.__hibanaDictFA = {
       'ld.undo': 'بازگردانی',
       'ld.cleared': 'برای بعد پاک شد',
       'ld.prefFailed': 'ذخیره نشد — دوباره تلاش کن',
+      // WEB-11 (دورهٔ چهارم صیقل مالک): برچسب‌های نمای «برای بعد» (همان جفت‌ها در
+      // linkdump-helpers.ts)، پیام ذخیرهٔ تنظیمات، و سربرگ تازهٔ ویرایشگر یادداشت.
+      'ld.view': 'نمای برای بعد',
+      'ld.viewList': 'فهرست', 'ld.viewGrid': 'شبکه', 'ld.viewCarousel': 'اسلاید',
+      'nb.saved': 'تنظیمات ذخیره شد',
+      'notes.editNote': 'ویرایش یادداشت',
+      'notes.editList': 'ویرایش فهرست',
 }

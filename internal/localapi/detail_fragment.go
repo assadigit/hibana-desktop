@@ -580,10 +580,10 @@ func canvasPromosBlock(c *detailRenderCtx, p *detailProject) string {
 	b.WriteString(`</h3>
     <ul class="links backlinks">`)
 	for _, cp := range p.CanvasPromos {
+		// WEB-11 (#11): the whiteboard page is retired — every board element
+		// (canvas + notebook alike) deep-links to the canvas now, mirroring the
+		// web's command-palette route.
 		href := "/canvas.html"
-		if cp.Board == "notebook" {
-			href = "/whiteboard.html"
-		}
 		// (cp.content || '').slice(0, 60): the JS slice CLAMPS on short
 		// strings — utf16Slice alone would answer '' (its end index must
 		// not exceed the length), so the length rides the clamp here.

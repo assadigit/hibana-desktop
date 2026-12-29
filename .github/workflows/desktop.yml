@@ -24,9 +24,9 @@ env:
   # DT-1 (S252): WEB_REF and WEB_VERSION are TWINS — they move TOGETHER on every
   # re-pin, or the shipped exe embeds a stale island against a wrong web version
   # (same class as the 16a864e WEB_REF bug).
-  WEB_REF: 72a28e75       # the island pin (must match scripts/sync-island.mjs) — the WEB-10 re-pin at the web WEB-10 head (v0.4.1.99 — the owner's third polish round, the 16-item list + the four measured finds): the settings modal ALIGNS (the two color pickers pair on one row, align-items:start kills the stretch dead-band, 1.45rem swatches, 8 groups no-scroll), the sticky ink goes NEAR-BLACK (#4D440A sepia → #2F2B21, 12.6:1; the meta #6B5B10 → #554F2E), the paper's border DOUBLES (2px --line-strong), the rule pitch EASES to 1.6rem + the cal re-derived live (1.15rem — the ink 1.4px under the measured baseline), the checkered grid goes PERFECT SQUARES (both rail periods at the full pitch — the WEB-9 half-pitch verticals drew 28×14 rectangles; pixel-measured 41+7 rails ≈25.6px both), the WRITING FONT becomes a SIX-CHIP PICKER (Default + Kalam 400/700 + Patrick Hand + Indie Flower + Gloria Hallelujah + Shadows Into Light — all SIL OFL 1.1, latin woff2 16-24KB unicode-range lazy; each chip previews its own face; the stored 'handwriting' normalizes to 'kalam'), the NEW writing-weight pref (users.nb_weight, migration 0086: regular|bold — 600 on paper+stickies+composer when bold), the BOLD TOGGLE WORKS AGAIN (the forced-700 retired, base 400, <b> climbs to 700), the BIDI-SAFE highlight (wrapSelectionMark rewritten to splitText per slice — extractContents ripped partial divs into the mark "moved almost one line down" + died silently on mixed-script runs "unable to highlight latin"; the mark carries ZERO padding), the lists SIT ON THE GRID + KEEP THEIR SIDE (layout.css's .card li 8px margin reset + the sanitizer WRITES a derived dir literal on every UL/OL — CSS plaintext cannot move a list's markers), the heading ladder widens (0.8→1.45rem rungs), the floating pill breathes wider (0.85rem horizontal), the read-later inputs are BORDERS-ONLY, the list rows read BOLD by default (600; 700 under Bold) with the checkbox at the ✕'s scale (1.45rem) + the sticky-size rungs reaching them, the to-do row tint softens (--statcard-bg cut 55% into the card). The island delta = the moved ?v= anchors (quicknotes v63→v64, scratchpaper css v8→v9→v10, linkdump css v7→v8, notebook-settings v3→v4, dashboard-todo v29→v30, the bundles v14→v15) + FIVE new island font files (fonts/Kalam-Regular + PatrickHand + IndieFlower + GloriaHallelujah + ShadowsIntoLight .woff2 — the picker's faces, referenced by quicknotes v64's @font-faces inside the regenerated board-bundle; the count 136→141) + the regenerated board-bundle.css. The desktop's notebook rides ONLINE through the gateway (the controllers no-op safely offline); ZERO Go SSR edits owed by THIS round alone (the accumulated WEB-8+WEB-9+WEB-10 NOTEBOOK twin debt stays the web8-island-repin branch's remaining work, scoped in NEXT-SESSION-PROMPT.md)
+  WEB_REF: 60feef74       # the island pin (must match scripts/sync-island.mjs) — the WEB-11 re-pin at the web WEB-11 head (v0.4.1.100 — the owner's fourth polish round, the 14-item list + the whiteboard retirement): the Farsi NUMBERED LIST takes persian numerals (ol[dir=rtl] → list-style-type: persian — ۱. ۲. ۳.), the UNDERLINE clears the Farsi below-dots (3px → 0.3em + a 1px hairline), the paper's HEIGHT SETTING (users.sp_height, migration 0087: s=4/m=6/l=10 ruled rows through #notebook[data-nb-sp-height]) + the settings modal's Save foot, the EMOJI PICKER anchors on the CLICKED button (the docked face's emoji button is a data-flat-cmd node — the old .sp-tb-emoji lookup resolved the hidden floating button's all-zero rect and parked the box top-left) + the box widens 17→18.5rem with minmax(0,1fr) tracks (the horizontal scrollbar dies), READ-LATER becomes a THREE-VIEW surface (List | Grid | Carousel — a localStorage pref paints data-ld-view; grid = auto-fill ≈6 cards/row, carousel = a scroll-snap filmstrip; the fold is list-only; applyView/syncFold went IDEMPOTENT — bind() re-fires the #notebook observer and the old writes looped forever), the ordered-list icon becomes lucide's ListOrdered + the eraser carries a faint danger hue (scoped .sp-toolbar .sp-tb-clearfmt (0,2,0) — the base button.ghost (0,1,1) ate the first cut), the FA name is کاغذ یادداشت (was برگه خرج), a link glyph before every read-later URL, the sticky RECOLOR is optimistic (the card's --note-color paints from the dot's own inline background this instant; the PATCH rides behind, a failure restores), the sticky EDITOR modal compacts to its own 30rem dialog-note register with a real head (Edit note/Edit list + the note's first line as the subtitle), THE WHITEBOARD PAGE IS RETIRED (whiteboard.html + whiteboard.js deleted from the web + the island — 141→139 files; /whiteboard[.html] 301s to the dashboard on the web; the desktop's M17b embed + its probe lane retire with it; the palette's board deep links route to /canvas.html), "Go to notebook" leaves the Quick Notebook head, the to-do row tint steps down again (--statcard-bg 55%→30%). The island delta = the moved ?v= anchors (app v237→v238, the i18n trio v135/v126/V189→v136/v127/v190, scratchpaper css v10→v12 + js v10→v11, quicknotes v64→v65, linkdump css v8→v9 + js v5→v6, misc v28→v29, dashboard-todo v31→v32, notebook-settings v4→v5, emoji-picker v5→v6) + the regenerated board-bundle.css − the two retired whiteboard files. The desktop's notebook rides ONLINE through the gateway; ZERO Go SSR edits owed by THIS round alone (the accumulated WEB-8+WEB-9+WEB-10+WEB-11 NOTEBOOK twin debt stays the web8-island-repin branch's remaining work, scoped in NEXT-SESSION-PROMPT.md)
 
-  WEB_VERSION: "0.4.1.99"  # the pin's package version (Release notes carry BOTH)
+  WEB_VERSION: "0.4.1.100"  # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
   # first time; the two pins have coincided since. M12 was the first move since
@@ -56,7 +56,7 @@ env:
   # scope/stamp/tombstone bytes; the round's PATCH-acceptance preprocess is a
   # request-parse bridge the desktop mirrors in quicknotes_write.go, not a
   # contract change).
-  SYNC_REF: 72a28e75  # WEB-10 re-pin: MOVED WITH THE ISLAND RE-PIN (the M35/S19 precedent) — the sync WIRE itself is unchanged (no migration on this lane's account; schema 86 on both live D1s belongs to the web round: 0086 users.nb_weight — additive, the desktop's local SQLite migrates its own schema independently), and the web round's SSR changes touch ONLY the notebook family's fragments (NOT the board fragments the m11 differential pins), so the FRAGMENT differential batteries' board-side expectations are byte-unchanged — the lane still moves with the island pin per the S19 law so the m11/m22b batteries run against the SAME generation the island embeds (the WEB-8+WEB-9+WEB-10 NOTEBOOK twin debt remains the branch's scoped work before the merge)
+  SYNC_REF: 60feef74  # WEB-11 re-pin: MOVED WITH THE ISLAND RE-PIN (the M35/S19 precedent) — the sync WIRE itself is unchanged (no migration on this lane's account; schema 87 on both live D1s belongs to the web round: 0087 users.sp_height — additive, the desktop's local SQLite migrates its own schema independently), and the web round's SSR changes touch ONLY the notebook family's fragments (NOT the board fragments the m11 differential pins), so the FRAGMENT differential batteries' board-side expectations are byte-unchanged — the lane still moves with the island pin per the S19 law so the m11/m22b batteries run against the SAME generation the island embeds (the WEB-8+WEB-9+WEB-10+WEB-11 NOTEBOOK twin debt remains the branch's scoped work before the merge)
   # M36/S4 (the flake pair's real dig — the dig's own find): every evidence
   # artifact name carries -a${{ github.run_attempt }} — a FAILED attempt's
   # evidence NEVER survived the re-run before (the same-named artifact upload
@@ -892,29 +892,11 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      # M17b: THE WHITEBOARD (Notebook) PAGE PROBE — the canvas twin minus
-      # the promote (the notebook has no promote arm by the web's own
-      # design): the doc shape, the login, the seeded sticky over the
-      # full-board Lane B read, the note-tool drag + the edit-twin's
-      # type-then-commit flow (an EMPTY twin DISCARDS the note — the
-      # web's own law), the badge + the reload persistence, the OFFLINE
-      # reload + WRITE + the outbox, the reconnect convergence, the FA pass
-      # (برگه یادداشت), zero page errors.
-      - name: The whiteboard page probe (M17b — Playwright through the real offline chain)
-        run: go test -run '^TestM17bWhiteboardProbe$' ./internal/loopback -v -count=1 -timeout 15m
-        env:
-          HIBANA_M17B_WHITEBOARD_PROBE: "1"
-          HIBANA_M17B_SRC: ${{ runner.temp }}/hibana-source-sync
-          HIBANA_M17B_WHITEBOARD_OUT: ${{ runner.temp }}/probe-whiteboard-out
-
-      - name: The M17b whiteboard probe artifacts (results + screenshots)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: probe-whiteboard-a${{ github.run_attempt }}
-          path: ${{ runner.temp }}/probe-whiteboard-out/
-          retention-days: 7
-          if-no-files-found: ignore
+      # WEB-11 (#11): the whiteboard page probe lane is RETIRED with the web's
+      # page — whiteboard.html + js/whiteboard.js left the island at pin
+      # 60feef74 (the owner: "obsolete this page completely, since we have
+      # canvas"). The canvas twin (TestM17bCanvasProbe) stays the boards' one
+      # probe lane.
 
       # M18: THE GALLERY PAGE PROBE (decision 138's ladder's LAST rung — the
       # owner's call, decision 156): the media library's whole offline story

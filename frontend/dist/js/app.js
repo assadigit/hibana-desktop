@@ -1478,6 +1478,25 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
       const id = dotBtn.getAttribute('data-note-id')
       const color = dotBtn.getAttribute('data-note-color')
       if (!id || !color) return
+      // WEB-11 (#9 — the owner's "changing sticky note colors has a considerable
+      // lag/delay"): the recolor is OPTIMISTIC now. The old path waited for the PATCH
+      // round trip + a whole #notebook re-render before the paper changed color —
+      // on a slow link that read as a half-second freeze. The card's own surface
+      // (--note-color + data-note-color) and the dot's active state paint THIS
+      // INSTANT; the PATCH rides behind, and a failure restores the previous color
+      // + speaks. The palette is the server's own NOTE_COLOR_HEX (quicknotes-helpers).
+      const card = dotBtn.closest('.note-card, .note-card-dash')
+      const prevColor = card ? card.getAttribute('data-note-color') : null
+      // The palette comes from the DOT ITSELF (the server paints each dot's inline
+      // background from NOTE_COLOR_HEX — quicknotes-helpers.ts), so the client never
+      // duplicates the hex table.
+      const hex = dotBtn.style.backgroundColor || ''
+      const dots = dotBtn.parentElement
+      if (card && hex) {
+        card.style.setProperty('--note-color', hex)
+        card.setAttribute('data-note-color', color)
+      }
+      if (dots) dots.querySelectorAll('[data-note-color]').forEach((d) => d.classList.toggle('active', d === dotBtn))
       fetch('/api/notes/' + id, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -1485,9 +1504,20 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
       })
         .then(async (r) => {
           if (!r.ok) { handle401(r); throw new Error('color failed') }
+          // The server re-render still follows (the count/canonical bytes), but the
+          // color itself already landed — the owner never waits for it again.
           if (window.htmx) window.htmx.ajax('GET', notesWidgetUrl(), { target: '#notebook', swap: 'outerHTML' })
         })
-        .catch(() => toast(_t('notes.updateFailed', "Couldn't update the note"), 'err'))
+        .catch(() => {
+          if (card && prevColor) {
+            const back = dots ? dots.querySelector(`[data-note-color="${prevColor}"]`) : null
+            const backHex = back ? back.style.backgroundColor : ''
+            if (backHex) card.style.setProperty('--note-color', backHex)
+            card.setAttribute('data-note-color', prevColor)
+            if (dots) dots.querySelectorAll('[data-note-color]').forEach((d) => d.classList.toggle('active', d === back))
+          }
+          toast(_t('notes.updateFailed', "Couldn't update the note"), 'err')
+        })
       return
     }
     // M34 (D-177): the compact card's hover pencil — the modal editor's own trigger
@@ -4272,20 +4302,28 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
   // ---- Note modal text editor (user request 2026-09) -------------------------
   // A focused modal for editing a note: title (lists only) + a large content textarea.
   // Saves via PATCH /api/notes/:id (the same route the inline htmx autosave uses).
+  // WEB-11 (#10 — the owner's "the modal of editing sticky paper is too big, it
+  // lacks proper heading"): the editor leaves the 46rem capture-dialog register for
+  // its own COMPACT dialog (30rem — a sticky note is a short text, not a document)
+  // and gains a real modal HEAD: the verb ("Edit note" / "Edit list") as the styled
+  // h3 + the note's own first line as the quiet subtitle, over a hairline. The
+  // textarea's floor drops with it (7rem) so the box hugs the note's size.
   let noteEditorDlg = null
   function buildNoteEditor() {
     if (noteEditorDlg) return noteEditorDlg
     const dlg = document.createElement('dialog')
     dlg.id = 'note-editor'
-    // M41/F22 (D-200): the standard editor proportions — the dialog-wide family
-    // the quicknote-create sibling rides (46rem editor register, not the compact
-    // 26rem confirm register).
-    dlg.className = 'dialog dialog-wide'
+    // WEB-11 (#10): the compact note register — NOT the 46rem dialog-wide capture
+    // family (this is one sticky note, not a new-idea form).
+    dlg.className = 'dialog dialog-note'
     dlg.innerHTML =
       '<form class="modal" id="ne-form" novalidate>' +
-        '<h3>' + _t('notes.editInModal', 'Edit in modal') + '</h3>' +
+        '<header class="ne-head">' +
+          '<h3 id="ne-heading">' + _t('notes.editNote', 'Edit note') + '</h3>' +
+          '<p class="ne-sub small muted" id="ne-sub"></p>' +
+        '</header>' +
         '<label class="ne-title-wrap" hidden>' + _t('sparks.title', 'Title') + ' <input id="ne-title" maxlength="120" autocomplete="off"></label>' +
-        '<label>' + _t('notes.noteContent', 'Content') + ' <textarea id="ne-content" rows="10" maxlength="20000" dir="auto" class="ne-content"></textarea></label>' +
+        '<label>' + _t('notes.noteContent', 'Content') + ' <textarea id="ne-content" rows="7" maxlength="20000" dir="auto" class="ne-content"></textarea></label>' +
         '<p class="error" id="ne-error" role="alert"></p>' +
         '<div class="row">' +
           '<button type="button" class="ghost" id="ne-cancel">' + _t('common.cancel', 'Cancel') + '</button>' +
@@ -4414,6 +4452,18 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
     }
     dlg.querySelector('#ne-save').disabled = false
     dlg.querySelector('#ne-save').textContent = _t('common.save', 'Save')
+    // WEB-11 (#10): the head SPEAKS — the verb names the kind, the subtitle carries
+    // the note's own first line (the card's render text) so the owner always knows
+    // WHICH note this modal edits.
+    const heading = dlg.querySelector('#ne-heading')
+    if (heading) heading.textContent = isList ? _t('notes.editList', 'Edit list') : _t('notes.editNote', 'Edit note')
+    const sub = dlg.querySelector('#ne-sub')
+    if (sub) {
+      const src = isList ? (dlg.querySelector('#ne-title').value || '') : (dlg.querySelector('#ne-content').value || '')
+      const line = String(src).split('\n').map((l) => l.trim()).find((l) => l) || ''
+      sub.textContent = line.slice(0, 90)
+      sub.hidden = !line
+    }
     dlg.showModal()
     setTimeout(() => dlg.querySelector('#ne-content').focus(), 50)
   }

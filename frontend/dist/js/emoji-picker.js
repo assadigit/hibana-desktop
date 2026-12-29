@@ -182,10 +182,12 @@ const escE = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
     // Anchor near the caller (desktop only — CSS docks the sheet on mobile).
     // WEB-9 (the owner's "make the emoji container smaller"): the box shrank
     // 328px → 272px (17rem, 8 columns of 2rem cells) — the constants track it.
+    // WEB-11 (#4): the box widened to 18.5rem (296px) so the eight columns fit
+    // without a horizontal scrollbar — W tracks the CSS (misc.css .emoji-pop).
     const anchor = opts.anchor instanceof Element ? opts.anchor : null
     if (anchor && window.innerWidth >= 640) {
       const r = anchor.getBoundingClientRect()
-      const W = 272
+      const W = 296
       const H = 350
       let left = r.left + r.width / 2 - W / 2
       left = Math.max(8, Math.min(left, window.innerWidth - W - 8))

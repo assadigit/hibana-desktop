@@ -12,7 +12,7 @@
 
 window.hibanaI18n = (() => {
   // P2 (Focus 2): dict.fa is loaded lazily — EN users never download i18n-fa.js (17KB gz).
-  // When apply() resolves to fa, ensureFaDict() injects /js/i18n-fa.js?v=126 dynamically and
+  // When apply() resolves to fa, ensureFaDict() injects /js/i18n-fa.js?v=127 dynamically and
   // awaits it. The build pipeline's fixpoint loop rewrites the path to /dist/i18n-fa.<hash>.js.
   const dict = {
     en: window.__hibanaDictEN,
@@ -146,7 +146,7 @@ window.hibanaI18n = (() => {
   }
 
   // P2 (Focus 2): lazy-load the FA dictionary. Returns immediately if already loaded.
-  // Follows the queue.js injection pattern (app.js:13) — /js/i18n-fa.js?v=126 is rewritten
+  // Follows the queue.js injection pattern (app.js:13) — /js/i18n-fa.js?v=127 is rewritten
   // to /dist/i18n-fa.<hash>.js by the build pipeline's fixpoint loop.
   let faDictPromise = null // guards against double-injection if apply() fires twice
   function ensureFaDict() {
@@ -249,7 +249,6 @@ window.hibanaI18n = (() => {
       '/to-do-list': 'nav.sadhana', '/sadhana': 'nav.sadhana',
       '/projects': 'nav.projects', '/sparks': 'nav.sparks', '/spark': 'nav.sparks',
       '/canvas': 'nav.canvas', '/calendar': 'nav.calendar',
-      '/whiteboard': 'nav.whiteboard',
       '/notifications': 'nav.notifications', '/reports': 'nav.reports',
       '/archive': 'nav.archive', '/settings': 'nav.settings',
       '/clients': 'nav.clients', '/gallery': 'nav.gallery',

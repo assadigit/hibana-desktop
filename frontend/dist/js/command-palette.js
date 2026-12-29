@@ -51,7 +51,6 @@
         else window.location.href = href
       },
     },
-    { id: 'qa-whiteboard', label: () => _t('nav.whiteboard', 'Notebook'), icon: 'book', go: '/whiteboard.html' },
     { id: 'qa-reports', label: () => _t('nav.reports', 'Reports'), icon: 'clipboard', go: '/reports.html' },
     { id: 'qa-archive', label: () => _t('nav.archive', 'Archive'), icon: 'archive', go: '/archive.html' },
     { id: 'qa-settings', label: () => _t('nav.settings', 'Settings'), icon: 'gear', go: '/settings.html' },
@@ -577,7 +576,7 @@
       html.push('<li class="cmdk-group" role="presentation"><span class="cmdk-group-label">' + _t('cmdk.canvas', 'Canvas') + '</span></li>')
       for (const el of canvas) {
         const idx = items.length
-        const url = el.board === 'whiteboard' ? '/whiteboard.html#' + el.id : '/canvas.html#' + el.id
+        const url = '/canvas.html#' + el.id // WEB-11: the whiteboard page is retired — every board element opens on the canvas
         const typeLabel = _t('cmdk.canvas_' + el.type, el.type.charAt(0).toUpperCase() + el.type.slice(1))
         items.push({ kind: 'canvas', label: typeLabel, action: () => (window.hibanaNav ? window.hibanaNav.go(url) : (window.location.href = url)) })
         html.push(`<li class="cmdk-item" role="option" data-idx="${idx}" tabindex="-1">
@@ -677,7 +676,7 @@
     // Go-to destinations reuse the existing nav.* keys (already translated).
     const GOTO = [
       ['nav.dashboard', 'd'], ['nav.projects', 'p'], ['nav.sparks', 's'], ['nav.notes', 'o'], ['nav.sadhana', 't'],
-      ['nav.canvas', 'c'], ['nav.whiteboard', 'n'], ['nav.calendar', 'l'],
+      ['nav.canvas', 'c'], ['nav.calendar', 'l'],
       ['nav.reports', 'r'], ['nav.archive', 'a'], ['nav.settings', 'e'], ['nav.notifications', 'f'],
     ]
     const SECTIONS = [

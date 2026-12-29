@@ -73,13 +73,11 @@ func notebookDashHTML(notes []qnRow, lang string, composerMode string, titles ma
       <section class="card notebook notebook-dashboard">
       <div class="dash-notebook-head dash-sec-head">
         <h2 class="dash-sec-title" id="notebook-dash-h">` + t(lang, "Quick Notebook", "یادداشت سریع") + `</h2>
-        <!-- S184 (the layout audit, item 4): the head carries the CARD-level link in
-             the one "Go to [page]" grammar. The quick notebook's own full surface is
-             the Notebook page (/whiteboard.html — nav.whiteboard: "Notebook" /
-             «برگه یادداشت»); the vault's /notes.html is a different feature, so the
-             link names its ACTUAL destination. The archive count button (the
-             column-level "View all" + count vocabulary) moved to the card's foot. -->
-        <span class="dash-sec-actions"><a class="dash-sec-link" href="/whiteboard.html">` + t(lang, "Go to notebook", "رفتن به برگه یادداشت") + ` ` + iconCls("arrow-right", "icon arrow") + `</a></span>
+        <!-- WEB-11 (#12): "Go to notebook" is RETIRED — the whiteboard page it
+             pointed at is gone (the canvas owns the boards; /whiteboard[.html] 301s
+             to the dashboard on the web). The head keeps the settings affordance
+             alone. -->
+        <span class="dash-sec-actions"></span>
       </div>
         <form class="row note-compose" hx-post="/api/notes?dashboard=1" hx-target="#notebook" hx-swap="morph" data-note-compose>
           <label class="note-compose-label" for="note-compose-box">` + t(lang, "Quick note", "یادداشت جدید") + `</label>
@@ -229,10 +227,10 @@ func qnDashNoteCard(n *qnRow, lang string, titles map[string]string) string {
 	count := strings.ReplaceAll(t(lang, "{n} tasks", "{n} کار"), "{n}", num10(lang, openN))
 	return `<div class="note-card note-card-dash` + doneCls + `" id="note-` + n.ID + `" data-kind="list" ` + colorAttr + rawAttr + ` style="` + color + `">
     ` + acts + `
-    <a class="dash-note-listlink" href="/whiteboard.html" title="` + t(lang, "Open the notebook", "باز کردن دفترچه") + `">
+    <button type="button" class="dash-note-listlink" data-note-edit="` + n.ID + `" title="` + t(lang, "Edit list", "ویرایش فهرست") + `">
       <strong class="dash-note-title" dir="auto">` + esc(listTitle) + `</strong>
       <span class="note-render">` + itemRows + `</span>
-    </a>
+    </button>
     <div class="note-footer"><span class="small note-meta">` + count + ` · ` + qnDateChip(n, lang) + day + ` ` + timeHM + `</span>` + dashNoteLink(n, titles, lang) + `</div>
     <div class="note-attach" id="attach-` + n.ID + `">` + attachRow + `</div>
   </div>`

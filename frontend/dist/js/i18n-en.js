@@ -1580,4 +1580,12 @@ window.__hibanaDictEN = {
       'ld.undo': 'Undo',
       'ld.cleared': 'Read later cleared',
       'ld.prefFailed': 'Could not save that — try again',
+      // WEB-11 (the owner's fourth polish round): the read-later VIEW segment's
+      // labels (the server renders the same pairs in linkdump-helpers.ts), the
+      // settings modal's Save acknowledgment, and the sticky editor's new head.
+      'ld.view': 'Read later view',
+      'ld.viewList': 'List', 'ld.viewGrid': 'Grid', 'ld.viewCarousel': 'Carousel',
+      'nb.saved': 'Settings saved',
+      'notes.editNote': 'Edit note',
+      'notes.editList': 'Edit list',
 }

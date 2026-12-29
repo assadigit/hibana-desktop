@@ -120,18 +120,21 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 	// all serve the one doc; the page's five data arms are owned at
 	// Lane B since the round's reads half (reports.go).
 	reports := bridge.ReportsMiddleware(media)
-	// THE M17b CANVAS + WHITEBOARD LANES (decision 138's ladder rung 3's
-	// second half): the two BOARDS join the island — the data arms are
-	// owned at Lane B since M17 (GET /api/canvas + GET /api/canvas/full
-	// + POST /api/canvas/sync — the page's own queue.js keeps its
-	// verbatim contract); this lane closes the loopback gap the M17
-	// record named. The web's own /canvas.html + /whiteboard.html
-	// routes + the desktop's extensionless twins (the M6 pattern —
-	// nav.js's HARD_PAGES grammar carries both spellings; the account
-	// menu links /whiteboard.html) serve the one doc each; the promote
-	// arm rides Lane C direct by the web's own design (decision 154c).
+	// THE M17b CANVAS LANE (decision 138's ladder rung 3's second half):
+	// the BOARD joins the island — the data arms are owned at Lane B
+	// since M17 (GET /api/canvas + GET /api/canvas/full + POST
+	// /api/canvas/sync — the page's own queue.js keeps its verbatim
+	// contract); this lane closes the loopback gap the M17 record
+	// named. The web's own /canvas.html route + the desktop's
+	// extensionless twin (the M6 pattern — nav.js's HARD_PAGES grammar
+	// carries both spellings) serve the one doc; the promote arm rides
+	// Lane C direct by the web's own design (decision 154c).
+	// WEB-11 (#11): the WHITEBOARD lane is RETIRED — the owner obsoleted
+	// the page ("since we have canvas"); whiteboard.html left the island,
+	// and the dead path (/whiteboard + /whiteboard.html) falls through to
+	// the asset 404 like any missing file. The WEB-11 web redirect lives
+	// on the WEB's server only (the desktop has no dashboard-route pair).
 	canvas := bridge.CanvasMiddleware(media)
-	whiteboard := bridge.WhiteboardMiddleware(media)
 	// THE M18 GALLERY LANE (decision 138's ladder's LAST rung — the
 	// owner's call, decision 156): the media library joins the island.
 	// The web's own /gallery.html route + the desktop's /gallery
@@ -285,15 +288,10 @@ func LaneA(bridge *ui.API, next http.Handler) http.Handler {
 			reports.ServeHTTP(w, r)
 			return
 		}
-		// THE M17b CANVAS + WHITEBOARD LANES: the boards' own routes.
+		// THE M17b CANVAS LANE: the board's own routes.
 		if p := r.URL.Path; p == "/canvas" || p == "/canvas.html" {
 			r.URL.Path = "/canvas.html"
 			canvas.ServeHTTP(w, r)
-			return
-		}
-		if p := r.URL.Path; p == "/whiteboard" || p == "/whiteboard.html" {
-			r.URL.Path = "/whiteboard.html"
-			whiteboard.ServeHTTP(w, r)
 			return
 		}
 		// THE M18 GALLERY LANE: the media library's own routes.

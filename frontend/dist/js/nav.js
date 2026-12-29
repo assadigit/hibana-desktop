@@ -10,7 +10,7 @@
   // S158: HARD_PAGES compares raw pathnames — normalize by stripping a trailing .html so
   // the extensionless live form (Workers 307s /canvas.html → /canvas) still takes the
   // full-load path instead of a doomed soft-nav that falls back via reload.
-  const HARD_PAGES = new Set(['/canvas.html', '/canvas', '/whiteboard.html', '/whiteboard', '/login.html', '/login', '/reset.html', '/reset', '/sadhana.html', '/sadhana', '/to-do-list'])
+  const HARD_PAGES = new Set(['/canvas.html', '/canvas', '/login.html', '/login', '/reset.html', '/reset', '/sadhana.html', '/sadhana', '/to-do-list'])
 
   let active = null // { name, unmount } — the page currently mounted
   let navSeq = 0 // monotonically increasing — lets a newer nav win an in-flight one

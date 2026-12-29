@@ -5528,8 +5528,13 @@ section#dashboard-activity.is-collapsed .dash-activity-panel > *:not(.dash-sec-h
      WEB-10 (the owner's #16, 6.png): the grey wrapper SOFTENS — a 55% cut of
      --statcard-bg into the card's own surface ("just slightly reduce the
      opacity/tint of the grey color… very slightly"); the row keeps its
-     distinction from the card while reading a shade quieter. */
-  background: color-mix(in srgb, var(--statcard-bg) 55%, var(--card, #fff));
+     distinction from the card while reading a shade quieter.
+     WEB-11 (#14, 66.png): ANOTHER step down — 55% → 30%. The owner sent the to-do
+     panel's screenshot again ("reduce the grey fill color of notebook containers"):
+     the 55% mix still read as a grey box inside the white card. At 30% the row is a
+     whisper of tint — the hairline border carries the separation now, and the panel
+     reads as one white surface. */
+  background: color-mix(in srgb, var(--statcard-bg) 30%, var(--card, #fff));
   border: 1px solid var(--line); border-radius: var(--radius);
   padding: 0.5rem 0.65rem 0.45rem;
   position: relative; /* Phase 7 item 3: the ⋯ menu anchors to the row's top-end corner */
@@ -9740,6 +9745,33 @@ body > .dash-note-move-pop {
   color: #fff;
 }
 .nb-seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ── WEB-11 (#10): the sticky EDITOR MODAL — compact, with a real head ──────────
+   The owner: "the modal of editing sticky paper is too big, it lacks proper
+   heading". The editor used the 46rem dialog-wide capture register (a new-idea
+   form's size) with a bare, unstyled <h3>. Its own register now: 30rem wide, a
+   styled head (the verb + the note's own first line as the quiet subtitle, over a
+   hairline), and a 7rem textarea floor so the box hugs a sticky note's size. */
+dialog.dialog-note {
+  inline-size: min(30rem, 94vw);
+  max-inline-size: min(30rem, 94vw);
+  max-block-size: min(88vh, 40rem);
+}
+#note-editor .modal { padding: 1.1rem 1.2rem 1.15rem; gap: 0.7rem; }
+#note-editor .ne-head {
+  display: grid;
+  gap: 0.12rem;
+  padding-block-end: 0.55rem;
+  border-block-end: 1px solid var(--line);
+}
+#note-editor .ne-head h3 { margin: 0; font-size: 1.02rem; font-weight: 600; line-height: 1.3; }
+#note-editor .ne-sub { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#note-editor .ne-content { min-block-size: 7rem; }
+#note-editor .modal label { font-size: var(--fs-sm); }
+@media (max-width: 640px) {
+  #note-editor .modal { padding: 0.9rem 0.9rem 1rem; }
+  #note-editor .ne-content { min-block-size: 5.5rem; }
+}
 
 /* --- Sadhana: standalone quadrant task board (spec 2026-08-25) -------------------- */
 /* Board pages get a wide content column (audit §1): ~1536px cap, ≥64px edge padding on
@@ -19549,7 +19581,15 @@ dialog.adm-modal::backdrop { background: rgb(0 0 0 / 0.55); }
 .emoji-pop-backdrop.open { display: block; }
 .emoji-pop {
   position: fixed; z-index: 701;
-  inline-size: 17rem; /* WEB-9 (the owner's "smaller box with smaller emoji"): 328px → 272px — 8 columns of 2rem cells + padding */
+  /* WEB-9 (the owner's "smaller box with smaller emoji"): 328px → 272px.
+     WEB-11 (#4 — "remove horizental scrolling, increase the width instead"): the
+     17rem box was ~4px NARROWER than its own grid's minimum (8 × 2rem cells + the
+     7 hairline gaps + the 0.6rem padding) — the grid overflowed and drew a
+     horizontal scrollbar. The box widens to 18.5rem so the same eight columns fit
+     with air, and the grid's tracks may now shrink (minmax(0,1fr)) so no content
+     can ever force a horizontal scroll again. The JS anchoring constant tracks
+     this width (emoji-picker.js's W). */
+  inline-size: 18.5rem;
   max-inline-size: calc(100vw - 1rem);
   background: var(--card); color: var(--text);
   border: 1px solid var(--line-strong); border-radius: var(--radius);
@@ -19582,11 +19622,15 @@ dialog.adm-modal::backdrop { background: rgb(0 0 0 / 0.55); }
 .emoji-pop-cat:hover { background: var(--bg-soft); }
 .emoji-pop-cat.active { background: var(--accent-soft); }
 .emoji-pop-grid {
-  display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px;
-  padding: 0.3rem; overflow-y: auto; max-block-size: 12rem;
+  /* WEB-11 (#4): minmax(0, 1fr) tracks + overflow-x hidden — the eight columns share
+     the box's width instead of demanding their own minimum (the old `1fr` tracks
+     resolved to a 2rem floor each, which overflowed the 17rem box by ~4px and drew
+     the horizontal scrollbar the owner flagged). */
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1px;
+  padding: 0.3rem; overflow-y: auto; overflow-x: hidden; max-block-size: 12rem;
   overscroll-behavior: contain; scrollbar-width: thin;
 }
-.emoji-pop-rec { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; }
+.emoji-pop-rec { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1px; }
 .emoji-pop-sep { grid-column: 1 / -1; block-size: 1px; background: var(--line); margin-block: 0.25rem 0.1rem; }
 .emoji-pop-em {
   min-inline-size: 2rem; min-block-size: 2rem; padding: 0;

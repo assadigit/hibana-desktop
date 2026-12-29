@@ -373,13 +373,14 @@ func TestIslandPathsRedirectBack(t *testing.T) {
                 // M7 (offline-1to1 Phase 3 Tier 2): the calendar lane joins the
                 // island walk.
                 "/calendar", "/calendar.html",
-                // M17b (the canvas/whiteboard page embeds): the two BOARDS
-                // join the island walk — the web's own .html routes + the
-                // desktop's extensionless twins (nav.js's HARD_PAGES grammar
-                // carries both spellings; the account menu links
-                // /whiteboard.html).
+                // M17b (the canvas page embed): the BOARD joins the island
+                // walk — the web's own .html route + the desktop's
+                // extensionless twin. WEB-11 (#11) retired the whiteboard
+                // embed (the owner: "obsolete this page completely, since we
+                // have canvas") — its route left the island walk with the
+                // page; the desktop's router answers the dead path with the
+                // 404 page like any missing asset.
                 "/canvas", "/canvas.html",
-                "/whiteboard", "/whiteboard.html",
                 // M18 (the gallery embed — decision 138's LAST rung): the
                 // media library joins the island walk.
                 "/gallery", "/gallery.html",

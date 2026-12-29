@@ -133,6 +133,7 @@
     const size = modal.getAttribute('data-nb-state-sticky-size') || 'm'
     const toolbar = modal.getAttribute('data-nb-state-toolbar') || 'auto'
     const weight = modal.getAttribute('data-nb-state-weight') || 'regular'
+    const height = modal.getAttribute('data-nb-state-sp-height') || 'm'
     modal.querySelectorAll('[data-nb-font]').forEach((b) => {
       b.setAttribute('aria-pressed', b.getAttribute('data-nb-font') === font ? 'true' : 'false')
     })
@@ -144,6 +145,9 @@
     })
     modal.querySelectorAll('[data-nb-weight]').forEach((b) => {
       b.setAttribute('aria-pressed', b.getAttribute('data-nb-weight') === weight ? 'true' : 'false')
+    })
+    modal.querySelectorAll('[data-nb-sp-height]').forEach((b) => {
+      b.setAttribute('aria-pressed', b.getAttribute('data-nb-sp-height') === height ? 'true' : 'false')
     })
   }
 
@@ -174,6 +178,19 @@
     const notebook = document.getElementById('notebook')
     if (notebook) notebook.setAttribute('data-nb-weight', weight)
     void patchPrefs({ nb_weight: weight })
+  }
+
+  /** WEB-11 #3: the scratch paper's HEIGHT (Small | Normal | Tall) — the same
+   *  live-attr law as the font/weight/size prefs: the click IS the apply
+   *  (#notebook[data-nb-sp-height] is the CSS hook — scratchpaper.css maps
+   *  s/m/l to 4/6/10 ruled rows), the PATCH rides /api/settings
+   *  (users.sp_height, 0087). */
+  function applyHeightPref(height) {
+    const modal = $('[data-nb-modal]')
+    if (modal) modal.setAttribute('data-nb-state-sp-height', height)
+    const notebook = document.getElementById('notebook')
+    if (notebook) notebook.setAttribute('data-nb-sp-height', height)
+    void patchPrefs({ sp_height: height })
   }
 
   /** WEB-9: the scratch paper toolbar pref (On selection | Always show) — a users
@@ -289,6 +306,23 @@
         paintSegments()
         return
       }
+      // WEB-11 #3: the scratch paper height (Small | Normal | Tall) — live through
+      // the attr (button-scoped, the same law as the segments above).
+      const ht = e.target.closest('button[data-nb-sp-height]')
+      if (ht) {
+        applyHeightPref(ht.getAttribute('data-nb-sp-height'))
+        paintSegments()
+        return
+      }
+      // WEB-11 #13 — the owner's "add a save button (I know it's realtime change
+      // but still)": every change already landed the instant it was made; the
+      // button is the CLOSING acknowledgment the owner asked for — it closes the
+      // modal and speaks "saved".
+      if (e.target.closest('[data-nb-save]')) {
+        closeModal()
+        window.hibana?.toast?.(_t('nb.saved', 'Settings saved'), 'ok')
+        return
+      }
     })
     modal.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeModal() } })
   }
@@ -327,6 +361,7 @@
       notebook.setAttribute('data-nb-sticky-size', modal.getAttribute('data-nb-state-sticky-size') || 'm')
       notebook.setAttribute('data-nb-toolbar', modal.getAttribute('data-nb-state-toolbar') || 'auto')
       notebook.setAttribute('data-nb-weight', modal.getAttribute('data-nb-state-weight') || 'regular')
+      notebook.setAttribute('data-nb-sp-height', modal.getAttribute('data-nb-state-sp-height') || 'm')
     }
   }
 
