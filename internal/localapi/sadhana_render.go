@@ -228,6 +228,11 @@ func iconBody(name string) string {
         case "arrow-right":
                 return `<path d="M4.5 12h15M13.5 6l6 6-6 6"/>`
         // The S22 quick-notes fragments' icons (lib/html.ts @ the pin).
+        // WEB-6 (the owner's unified-notebook round): the one CLEAR glyph —
+        // every clear/empty button across Hibana wears the eraser (the scratch
+        // paper's Clear, the Read-later Clear all — one vocabulary).
+        case "eraser":
+                return `<path d="M8.5 19.5H5l-2-2a1.4 1.4 0 0 1 0-2l9-9a1.4 1.4 0 0 1 2 0l6 6a1.4 1.4 0 0 1 0 2l-7 7a1.4 1.4 0 0 1-1 .4H8.5Z"/><path d="m9.5 8.5 6 6"/>`
         case "link":
                 return `<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.2-1.2"/>`
         case "archive":

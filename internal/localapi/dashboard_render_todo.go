@@ -355,7 +355,7 @@ func dashTodoSection(tasksByQ map[int][]*dashTodoTask, names map[int]dashTodoQua
              keys off [data-dash-collapse] + the section id — untouched. -->
         <div class="dash-todo-panel card">
         <header class="dash-todo-head dash-sec-head">
-          <h2 class="dash-sec-title">` + t(lang, "To-Do List", "لیست کارها") + ` <time class="dash-todo-date" datetime="` + todayIso + `">` + dateLabel + `</time></h2>
+          <h2 class="dash-sec-title">` + t(lang, "To-Do List", "لیست کارها") + ` <time class="dash-todo-date" datetime="` + todayIso + `" data-nb-long="` + todayIso + `">` + dateLabel + `</time></h2>
           ` + chipRow + `
           <span class="dash-sec-actions">
             <a class="dash-sec-link" href="/to-do-list">` + t(lang, "Go to to-do list", "رفتن به لیست کارها") + ` ` + iconCls("arrow-right", "icon arrow") + `</a>

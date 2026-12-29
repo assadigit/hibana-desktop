@@ -1,6 +1,9 @@
 package localapi
 
-import "context"
+import (
+	"context"
+	"database/sql"
+)
 
 // notebook_prefs.go — THE TWIN PORT (WEB-8..WEB-12) — the Quick Notebook's
 // pref layer (the web's quicknotes-helpers.ts at the pin 00729f56): the
@@ -39,6 +42,11 @@ var nbFontPackLatin = map[string]struct{ Family, Label string }{
 	"tnanti":         {"Tentang Nanti", "Tentang Nanti"},
 }
 
+// nbFontPackLatinOrder is the pack's own key order (the web dictionary's
+// insertion order — the dropdown's optgroup order).
+var nbFontPackLatinOrder = []string{"adabelle", "april", "baby-doll", "daily-diary", "pen-script",
+	"more-sugar", "orange-squishy", "stanly-bread", "tnanti"}
+
 // nbFontPackFA is NB_FONT_PACK_FA (the pack's six Persian faces).
 var nbFontPackFA = map[string]struct{ Family, Label string }{
 	"digi-anil":     {"Digi Anil", "Digi Anil"},
@@ -48,6 +56,9 @@ var nbFontPackFA = map[string]struct{ Family, Label string }{
 	"digi-ravi":     {"Digi Ravi", "Digi Ravi"},
 	"paeez":         {"Digi Paeez", "Paeez"},
 }
+
+// nbFontPackFAOrder is the Persian pack's own key order.
+var nbFontPackFAOrder = []string{"digi-anil", "digi-asra", "digi-ein-ghaf", "digi-ghasedak", "digi-ravi", "paeez"}
 
 // nbFontLatinSlugs is NB_FONT_LATIN_SLUGS (the legacy five + the pack's
 // nine) and nbFontFASlugs is NB_FONT_FA_SLUGS (the pack's six).
@@ -226,4 +237,43 @@ func (reg *Registry) notebookPrefsForReg(ctx context.Context) notebookPrefs {
 		}
 	}
 	return notebookPrefsOf(prefs)
+}
+
+// notebookFamilyData is the widget render's family fetch (the web's
+// linkDumpData + notebookPrefsOf pair — the same data the dashboard's own
+// render passes): the composed prefs, the newest 20 link rows, and the
+// Read later module's composed visibility.
+type notebookFamilyData struct {
+	prefs   notebookPrefs
+	links   []ldLink
+	visible int
+}
+
+// notebookFamily fetches the family's data over the mirror (the S57
+// belt: a link query error degrades to empty — the section renders
+// empty, never a 500 on the dashboard; the web's own .catch class).
+func (reg *Registry) notebookFamily(ctx context.Context, user string) notebookFamilyData {
+	out := notebookFamilyData{
+		prefs:   reg.notebookPrefsForReg(ctx),
+		links:   []ldLink{},
+		visible: reg.linkDumpVisible(ctx),
+	}
+	rows, err := reg.store.DB().QueryContext(ctx,
+		`SELECT id, url, domain, note, created_at FROM link_dumps WHERE user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 20`, user)
+	if err != nil {
+		return out
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var l ldLink
+		var note sql.NullString
+		if err := rows.Scan(&l.ID, &l.URL, &l.Domain, &note, &l.CreatedAt); err != nil {
+			return out
+		}
+		if note.Valid {
+			l.Note = note.String
+		}
+		out.links = append(out.links, l)
+	}
+	return out
 }

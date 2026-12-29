@@ -507,7 +507,7 @@ func qnDateChip(n *qnRow, lang string) string {
 	}
 	return `<a class="note-date-chip" href="/calendar.html?date=` + esc(n.NoteDate) +
 		`" title="` + t(lang, "Pinned to a day — open it on the calendar", "سنجاق‌شده به یک روز — در تقویم باز کنید") +
-		`">🗓 ` + esc(formatDate(n.NoteDate, qnCalendarFor(lang), lang)) + `</a>`
+		`">🗓 <span data-nb-ymd="` + esc(n.NoteDate) + `">` + esc(formatDate(n.NoteDate, qnCalendarFor(lang), lang)) + `</span></a>`
 }
 
 // qnParseItemsFrag is parseItems (quicknotes-helpers.ts:89) — the
