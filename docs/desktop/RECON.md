@@ -9388,3 +9388,89 @@ round ("every change we do in hibana web, must be applied to hibana desktop for
 a consistent experience").
 
 credentials used, not stored
+
+---
+
+## §96. THE UNIFIED-ROUND SPEC SESSION (the owner's thirteen-item order — WEB-13 + the desktop twin SPEC'D; the audit's ground truth recorded; ZERO product bytes)
+
+**THE TRIGGER (the owner's message, 2026-12-30):** "I want this changes in
+both, I dont mind you do desktop or web first, but they must be identically
+done. whether in single session ( next session) or this one. Plan and spec for
+them , I will run in the next session" — THIRTEEN items: the paper's font
+sizing · the size-ladder re-scale (Medium=new small, Large=regular, XL=Large,
+XXL — both paper and sticky) · the font cull (the five legacy Latin +
+"Handwriting" + Digi Ein-ghaf) · the DESKTOP FONT HEARTATTACK (a live bug
+report) · the compose field's font leak (333.png) · the bounded paper (no
+scroll — "the maximum allowed of writing text must be the maximum allowed
+area") · the optgroup headings die · the paper border thinner-but-stronger ·
+the projects tasks bottom breathing (56565656.png — "borders need breathing
+space") · the update modal (older versions notified + one-click + replace) ·
+the sticky drag-reorder on the dashboard · the DASHBOARD SETTINGS TAB (every
+module + submodule toggleable + drag-orderable) · the paper editor's
+left/right padding (floating.png).
+
+**THE SPEC:** `docs/specs/web13-unified-round.md` — THE AUTHORITY for the next
+session (the item table with every surface mapped web/desktop, the per-item
+current-state + change + both-sides, the milestones M1–M5 [the WEB round →
+the island re-pin → the twins → the desktop-only items → the release ladder],
+the done-criteria, the read-first list). The prompts rewritten:
+`docs/desktop/NEXT-SESSION-PROMPT.md` + the root `NEXT-SESSION-PROMPT.md`.
+The three owner screenshots ride the repo at `docs/assets/web13-owner-shots/`
+(333-compose-field-font.png · 56565656-projects-tasks-breathing.png ·
+floating-paper-editor-padding.png) — **this session could NOT view them (the
+attachments arrived as omitted media)**; the grounding is the owner's written
+descriptions + the source truth, and the build session reads the PNGs and
+reconciles (a drift = a recorded amendment, never a silent re-interpretation).
+
+**THE AUDIT'S GROUND TRUTH (the finds that shape the round):**
+
+- **The ladder's real rungs measured:** `quicknotes.css:2410-2416` — s = 0.86em,
+  m = the inherited 1em, l = 1.18em (the whiteboard radios 1.05/1.2/1.4rem at
+  257–261) — the owner's complaint is exact: "large" ≈ body text, "small" is
+  0.86em. The paper has NO size pref (scratchpaper.css:181 pins 1rem).
+- **The compose-field leak found in the selector list itself:** the composed
+  stack (`quicknotes.css:2368-2376`) names `.note-compose-text` — the textarea
+  IS a writing surface today; the fix removes it (the placeholder already
+  speaks the app's face, WEB-12 #2 at :2381).
+- **THE HEARTATTACK'S strongest candidate grounded:** `--font-fa: 'Vazir',
+  'VazirFA', 'General Sans', Tahoma, system-ui` (variables.css:366) — "reset
+  to tahoma/aria" IS the FA stack exhausting its webfonts → a burst of failed
+  woff2 fetches through the desktop's loopback asset lane (restart re-fetches
+  — the owner's own cure). The spec carries the repro plan + the fix shapes;
+  never a blind patch.
+- **The settings machinery ALREADY EXISTS:** the settings page has tabs
+  (settings.html:71-79) + the Alpine `dashboard` component
+  (settings-page.js:455-545) with the toggles + drag/drop + move buttons for
+  [header, todo, projects, notebook, activity] + the checkin row + the
+  `dash_order` CSV (settings.ts:73) — the owner's #12 is an EXTENSION (the
+  missing rows: the notebook's three submodules, the vault banner — which has
+  NO pref today, only a localStorage dismissal at dashboard.ts:841 — and
+  whatever the render-tree walk finds), not a build. The FORCED
+  todo-before-projects splice (dashboard.ts:796-801) must retire or be
+  honestly justified for the drag to be truthful.
+- **The notes reorder endpoint EXISTS on the web** (quicknotes.ts:457, the
+  sticky-view's own) — but **the desktop has NO notes reorder twin at all**
+  (hurdles/devtasks/projects/sadhana have theirs) — a real twin task.
+- **The update modal is FULLY BUILT and fully passive:** the loop
+  (main.go:1327-1352) checks every ~2h and only LOGS "the Update button is on
+  the toolbar" — the pill never shows without a manual check; the modal never
+  pops. The fix is two bytes: the loop relays through the existing
+  `NotifyUpdateAvailable` + the `DESKTOP_UPDATE_JS` template
+  (sync-island.mjs:8108 — the generated-file law!) pops the dialog once per
+  version.
+- **The font cull's mechanics:** the five legacy slugs + pen-script (the pack
+  face labeled "Handwriting" — the interpretation flagged for the owner's
+  one-glance confirm) + digi-ein-ghaf; the attr-presence law's legacy fallback
+  dies with the dict; 0089 normalizes the stored rows; the woff2 + licenses
+  leave the island (~154 → ~147).
+- **The dashboard P&T panel is ONE section** (projects+tasks as subsections,
+  dashboard.ts:727+) — the module inventory for #12 is grounded there.
+
+**THE HONEST LIMITS:** ZERO product bytes this session (the spec + the prompts
++ the records only); the images unviewed (noted above); the next session's
+volume is honestly TWO sessions' worth if run as one (the spec's M1–M5
+slicing supports both; the owner allowed either). The QA credential stays
+unburned; the maintenance seeds stay recorded, untouched; the token rotation
+stays the owner's call.
+
+credentials used, not stored

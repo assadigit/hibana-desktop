@@ -1,3 +1,78 @@
+
+# Worklog — THE UNIFIED-ROUND SPEC SESSION (the owner's thirteen-item order — WEB-13 + the desktop twin spec'd)
+
+Session (2026-12-30, the release-close session's own continuation) — the
+owner's new order landed with three screenshots: thirteen changes, BOTH sides
+identically, "whether in single session ( next session) or this one. Plan and
+spec for them , I will run in the next session." This session: the spec, the
+audit, the prompts, the records — ZERO product bytes.
+
+## The sandbox
+
+Recycled between the sessions (both repos gone, 2.3G free) — re-cloned at the
+released heads: the desktop `full-port` @ `01e8b63`, the web @ `0713dcf0` (the
+WEB-12 records tail; the round head `00729f56` = v0.4.1.101). `git config
+core.fileMode false` re-applied in both (§69 on recycle).
+
+## The audit (every item grounded file:line, fresh)
+
+- **The size ladder's real rungs** (the owner's complaint measured):
+  `quicknotes.css:2410-2416` — s=0.86em, m=inherited 1em, l=1.18em (the
+  whiteboard radios 1.05/1.2/1.4rem); the paper has NO size pref
+  (scratchpaper.css:181 pins 1rem + `var(--font-sans)` at :180).
+- **The compose-field leak found IN the selector list**: the composed stack
+  (`quicknotes.css:2368-2376`) names `.note-compose-text` — the field IS a
+  writing surface today; the ::placeholder already speaks the app face
+  (WEB-12 #2).
+- **The heartattack's strongest candidate**: `--font-fa` ends at Tahoma
+  (variables.css:366) — "reset to tahoma/aria" = the FA webfonts failing in a
+  burst through the desktop's loopback (restart re-fetches = the owner's
+  cure). The spec carries the repro plan, never a blind patch.
+- **The settings machinery EXISTS**: the settings page's tabs
+  (settings.html:71-79) + the Alpine dashboard component
+  (settings-page.js:455-545 — toggles + DnD + move buttons + the checkin row)
+  + the `dash_order` CSV + the render's order law (dashboard.ts:786-801,
+  including the FORCED todo-before-projects splice the drag must retire or
+  justify). The vault banner has NO pref (a localStorage dismissal only,
+  dashboard.ts:841) — a gap for the settings tab.
+- **The web's notes reorder endpoint EXISTS** (quicknotes.ts:457) — the
+  desktop twin does NOT (a real twin task).
+- **The update modal is built and passive**: main.go's updateLoop
+  (1327-1352) only logs; the pill never auto-shows; the modal never pops. The
+  fix is two bytes (the loop relays via NotifyUpdateAvailable + the
+  DESKTOP_UPDATE_JS template in sync-island.mjs:8108 pops once per version —
+  the generated-file law).
+- **The font cull's mechanics**: the five legacy slugs
+  (NB_FONT_SLUGS:21) + pen-script ("Handwriting" — the interpretation flagged
+  for the owner's confirm) + digi-ein-ghaf; the attr-presence law's legacy
+  fallback dies; 0089 normalizes the stored rows; the woff2 + licenses leave
+  (the island ~154 → ~147).
+
+## The spec + the prompts + the assets
+
+- `docs/specs/web13-unified-round.md` — THE AUTHORITY (the thirteen items
+  each with the current state + the change + both sides; M1–M5: the WEB
+  round → the island re-pin → the twins → the desktop-only items → the
+  release ladder; the done-criteria; the read-first list; the honest
+  boundaries).
+- `docs/desktop/NEXT-SESSION-PROMPT.md` + the root `NEXT-SESSION-PROMPT.md`
+  rewritten for the build session.
+- The three owner screenshots copied into
+  `docs/assets/web13-owner-shots/` — this session could NOT view them (the
+  attachments arrived as omitted media); the grounding is the owner's
+  written descriptions + the source truth; the build session reads the PNGs
+  and reconciles (a drift = a recorded amendment).
+- RECON §96 + the PROGRESS SPEC-13 row + this entry.
+
+The build is the next session's (the owner's own call). The QA credential
+stays unburned; the maintenance seeds stay recorded; the token rotation stays
+the owner's call.
+
+credentials used, not stored
+
+
+---
+
 # Worklog — THE TWIN PORT (WEB-8..WEB-12) — the desktop reaches the web's v0.4.1.101
 
 Session (2026-12-30) — the owner's pivot executed: "we reach hibana desktop to
