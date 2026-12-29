@@ -1225,7 +1225,27 @@ jobs:
           if [ -z "$NOTES" ] || [ "$NOTES" = "null" ]; then
             NOTES="Desktop $VER — embedded web island pinned at hibana-source $WEB_REF (v$WEB_VERSION). Sign in with your hibana.ir account; once you sign in, the kanban loads, and a live session boots straight to the board. See checksums.txt."
           fi
-          printf '%s' "$NOTES" > RELEASE-NOTES.md
+          # THE DOWNLOAD SECTION (the owner's picture — the Stremio-style
+          # System | Download table): the release page OPENS with the one-click
+          # downloads. Dark pill buttons (shields.io flat-square: dark label
+          # segment + colored arch segment — the picture's button+badge shape):
+          # green for the live web the desktop embeds, blue for this tag's
+          # Windows Setup + Portable, straight links to THIS release's assets.
+          SH="https://img.shields.io/badge"
+          SQ="style=flat-square&labelColor=30363d"
+          DL_BASE="https://github.com/$GH_REPO/releases/download/$TAG"
+          INSTALLER_NAME="$(basename "$INSTALLER")"
+          PORTABLE_NAME="$(basename "$PORTABLE")"
+          {
+            echo "## Download"
+            echo ""
+            echo "| System | Download |"
+            echo "|:-------|:---------|"
+            echo "| **Web** | [![Open hibana.ir]($SH/Open-hibana.ir-3fb950?$SQ)](https://hibana.ir) <br> [![Open projects.hibana.ir]($SH/Open-projects.hibana.ir-3fb950?$SQ)](https://projects.hibana.ir) |"
+            echo "| **Windows** | [![Setup x64]($SH/Setup-x64-388bfd?$SQ&logo=windows&logoColor=white)]($DL_BASE/$INSTALLER_NAME) <br> [![Portable x64]($SH/Portable-x64-388bfd?$SQ&logo=windows&logoColor=white)]($DL_BASE/$PORTABLE_NAME) |"
+            echo ""
+          } > DOWNLOAD.md
+          { cat DOWNLOAD.md; printf '%s\n' "$NOTES"; } > RELEASE-NOTES.md
           gh release create "$TAG" --title "Hibana $VER (island @ $WEB_REF)" \
             --notes-file RELEASE-NOTES.md \
             "$INSTALLER" "$PORTABLE" "$CKSUM"
