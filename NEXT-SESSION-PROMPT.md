@@ -2,8 +2,13 @@
 
 > Agents: read AGENTS.md in the repo root first, and follow it for the whole session.
 
-The island re-pin is DONE on the branch `web8-island-repin` and now carries BOTH web
-rounds: 91cb9a42 (WEB-8) and 174a4ac3 (WEB-9, v0.4.1.98 — the second polish round).
+The island re-pin is DONE on the branch `web8-island-repin` and now carries FIVE web
+rounds: 91cb9a42 (WEB-8), 174a4ac3 (WEB-9), 9b68d2cb+72a28e75 (WEB-10), and 7e19d4a6
+(WEB-11, v0.4.1.100 — the fourth polish round + THE WHITEBOARD RETIREMENT: the
+island lost whiteboard.html + js/whiteboard.js [141→139 files], the Lane A route,
+WhiteboardMiddleware, the probe lane; the Go twins lost "Go to notebook" + the
+list hop-link became the data-note-edit trigger; detail_fragment routes every
+board element to /canvas.html).
 The pin 8f31cb88→174a4ac3, the ?v= anchors re-recorded, SEVEN island files in the
 notebook family (scratchpaper.css v9, linkdump.css v7, scratchpaper.js v9,
 linkdump.js v5, notebook-settings.js v3, nb-dates.js v1 NEW, fonts/Kalam-Bold.woff2
