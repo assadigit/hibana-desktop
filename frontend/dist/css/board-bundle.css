@@ -5518,8 +5518,12 @@ section#dashboard-activity.is-collapsed .dash-activity-panel > *:not(.dash-sec-h
      WEB-9 (the owner's round — SUPERSEDES S183's ultra-tight 1.5px paddings):
      the row breathes again — real padding on every side + the roomier radius
      ("more spacious and premium"); the fixed card window grew with it
-     (--dash-todo-row above) so the 3-rows-then-scroll contract still holds. */
-  background: var(--statcard-bg);
+     (--dash-todo-row above) so the 3-rows-then-scroll contract still holds.
+     WEB-10 (the owner's #16, 6.png): the grey wrapper SOFTENS — a 55% cut of
+     --statcard-bg into the card's own surface ("just slightly reduce the
+     opacity/tint of the grey color… very slightly"); the row keeps its
+     distinction from the card while reading a shade quieter. */
+  background: color-mix(in srgb, var(--statcard-bg) 55%, var(--card, #fff));
   border: 1px solid var(--line); border-radius: var(--radius);
   padding: 0.5rem 0.65rem 0.45rem;
   position: relative; /* Phase 7 item 3: the ⋯ menu anchors to the row's top-end corner */
@@ -9118,12 +9122,14 @@ body.pd-detail-lock { overflow: hidden; }
 
    The restored contract (owner's spec):
    - block 1: the sticky look — the note's own paper surface (var(--note-color),
-     the owner's fallback #FFF59D = NOTE_COLOR_HEX.yellow), dark-brown ink
-     #4D440A (8.76:1 on the yellow), a soft two-layer drop shadow, a small 4px
+     the owner's fallback #FFF59D = NOTE_COLOR_HEX.yellow), near-black warm ink
+     #2F2B21 (WEB-10: the owner's "why is the sticky text brown? make it almost
+     black, but not full black" — the old #4D440A sepia read brown; 12.6:1 on the
+     yellow), a soft two-layer drop shadow, a small 4px
      corner radius, and the creation DATE + TIME back on every note (server-side).
    - block 2: readable text — the note body at --fs-md (14px, inside the suggested
      13–14px band; the old 12px chip text read like a tag); the timestamp at 12px
-     in the paper's own brown family #6B5B10 (6.01:1 on the yellow — the ≥4.5:1
+     in the ink's own quiet family #554F2E (7.4:1 on the yellow — the ≥4.5:1
      WCAG AA floor with margin, passing on every paper of the palette).
    - block 3: compact layout — a WRAPPING row of equal-width (~180px) stickies
      under the composer, starting at the inline-start edge, with a moderate gap;
@@ -9236,7 +9242,7 @@ body.pd-detail-lock { overflow: hidden; }
   gap: 0.2rem;
   padding: 0.78rem 0.6rem 0.5rem;
   background: var(--note-color, #FFF59D); /* the PAPER — the sticky yellows stay the only tinted surfaces */
-  color: #4D440A; /* S180 block 1: the paper's own dark-brown ink (8.76:1 on #FFF59D) */
+  color: #2F2B21; /* S180 block 1 + WEB-10 (#2): the paper's near-black warm ink — "almost black, not full black" (12.6:1 on #FFF59D) */
   border: 1px solid rgb(0 0 0 / 0.10);
   border-radius: 4px; /* the sticky paper's near-sharp corner */
   box-shadow: 1px 2px 3px rgb(0 0 0 / 0.08), 2px 6px 10px rgb(0 0 0 / 0.10); /* the soft paper shadow (the sticky-view recipe) */
@@ -9246,7 +9252,7 @@ body.pd-detail-lock { overflow: hidden; }
 
 /* Readable text (S180 block 2): the note body at --fs-md (14px — the ≥13px floor;
    the old --fs-sm 12px chip text read like a tag), and the timestamp at 12px in
-   the brown family — #6B5B10 measures 6.01:1 on the yellow, ≥4.5:1 on every
+   the ink's quiet family — #554F2E measures 7.4:1 on the yellow, ≥4.5:1 on every
    paper of the palette (green 5.54 / pink 4.86 / blue 4.72). */
 .notebook-dashboard .note-card-dash[data-kind='note'] .note-render { font-size: var(--fs-md); line-height: 1.5; }
 /* WEB-7 (the owner's #7): the sticky module's head line — the h3 inline-start,
@@ -9286,11 +9292,11 @@ body.pd-detail-lock { overflow: hidden; }
 }
 .notebook-dashboard .note-card-dash .note-render p { margin: 0; }
 /* re-pin the brown over misc.css's generic .note-render:hover → var(--text) flip */
-.notebook-dashboard .note-card-dash[data-kind='note'] .note-render:hover { color: #4D440A; }
+.notebook-dashboard .note-card-dash[data-kind='note'] .note-render:hover { color: #2F2B21; }
 /* the paper's focusables speak the paper's own ring ink (the shared --focus-ring
    was tuned against the card/row fills, not the yellow paper) */
 .notebook-dashboard .note-card-dash .note-render:focus-visible,
-.notebook-dashboard .dash-note-listlink:focus-visible { outline: 2px solid #4D440A; outline-offset: 2px; }
+.notebook-dashboard .dash-note-listlink:focus-visible { outline: 2px solid #2F2B21; outline-offset: 2px; }
 .notebook-dashboard .note-card-dash .note-footer {
   display: flex;
   align-items: center;
@@ -9298,10 +9304,11 @@ body.pd-detail-lock { overflow: hidden; }
   gap: 0.35rem;
   margin: 0;
 }
-/* the creation stamp: date + time, 12px, #6B5B10 (6.01:1 on the yellow). The
+/* the creation stamp: date + time, 12px, #554F2E (7.4:1 on the yellow — WEB-10's
+   ink-family retint, still one quiet rung under the body). The
    #notebook.notebook-dash-wrap compound (1,3,0) beats the shared sticky-view
    meta rule's bare #notebook .note-card scope (1,2,0) without touching it. */
-#notebook.notebook-dash-wrap .note-card-dash .note-meta { font-size: 0.75rem; color: #6B5B10; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#notebook.notebook-dash-wrap .note-card-dash .note-meta { font-size: 0.75rem; color: #554F2E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .notebook-dashboard .dash-note-link { color: inherit; opacity: 0.75; display: inline-flex; flex: none; }
 .notebook-dashboard .dash-note-link:hover { opacity: 1; }
 .notebook-dashboard .dash-note-link .icon { inline-size: 0.8rem; block-size: 0.8rem; }
@@ -9379,15 +9386,15 @@ body.pd-detail-lock { overflow: hidden; }
   border: 0;
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--card, #fff) 82%, transparent);
-  color: #4D440A;
+  color: #2F2B21;
   cursor: pointer;
   list-style: none;
 }
 .notebook-dashboard .dash-note-acts summary::-webkit-details-marker { display: none; }
 .notebook-dashboard .dash-note-acts button:hover,
-.notebook-dashboard .dash-note-acts summary:hover { background: var(--card, #fff); color: #4D440A; }
+.notebook-dashboard .dash-note-acts summary:hover { background: var(--card, #fff); color: #2F2B21; }
 .notebook-dashboard .dash-note-acts button:focus-visible,
-.notebook-dashboard .dash-note-acts summary:focus-visible { outline: 2px solid #4D440A; outline-offset: 1px; }
+.notebook-dashboard .dash-note-acts summary:focus-visible { outline: 2px solid #2F2B21; outline-offset: 1px; }
 .notebook-dashboard .dash-note-acts .icon { inline-size: 0.85rem; block-size: 0.85rem; }
 .notebook-dashboard .dash-note-x:hover { color: var(--err); }
 /* M34: the S180 coarse 2.5rem bump is retired for this cluster (the comment above) —
@@ -9397,7 +9404,7 @@ body.pd-detail-lock { overflow: hidden; }
    the DELEGATED fetch shape (data-note-color + data-note-id → app.js's one handler).
    The dots inherit the cluster's hover-reveal + always-on-touch law (the cluster's
    own opacity gates) and the cluster's dark ≥3:1 focus ring (button:focus-visible —
-   #4D440A on the pastel paper). The 1rem round dot is the colorPickerHtml family's
+   #2F2B21 on the pastel paper). The 1rem round dot is the colorPickerHtml family's
    own visual size (the one-line cluster: 3×1.6rem icons + 4×1rem dots + gaps = 164px,
    inside the 180px paper's 170px inset budget — the reader-hop surface under the
    one-line cluster stays clickable). The inline background + border on each dot
@@ -9418,7 +9425,7 @@ body.pd-detail-lock { overflow: hidden; }
 /* M34 (D-177): the pencil — the modal editor's own trigger. It rides the cluster's
    button grammar wholesale (the 1.6rem grid, hover, focus ring); only a hover lift
    onto the dark paper ink is added. */
-.notebook-dashboard .dash-note-acts .dash-note-edit:hover { color: #4D440A; }
+.notebook-dashboard .dash-note-acts .dash-note-edit:hover { color: #2F2B21; }
 
 /* The Move-to… popover (a native <details> menu; keyboard wiring in app.js —
    S180 block 5: Enter opens, ArrowDown/ArrowUp cycle, Escape closes).
@@ -9560,16 +9567,26 @@ body > .dash-note-move-pop {
    on the dashboard face AND the whiteboard face, server-rendered from the same
    users row (notebook-settings.js flips them live). */
 
-/* The handwriting face — WEB-9 (the owner's round: "the handwriting font is
-   bad… more readable… more weight, it's too light"): Caveat (a light cursive)
-   RETIRES for KALAM BOLD (SIL OFL 1.1, the license ships beside the font at
-   /fonts/Kalam-OFL.txt; 22KB latin woff2 — smaller than Caveat despite the
-   weight). Kalam is the marker-pen schoolhand: genuinely readable at note
-   sizes, real 700 strokes, and cooler than the Comic Sans family the owner
-   ruled out. Declared here because this sheet loads on EVERY page (the sticky
-   cards render wherever the notebook does); the browser fetches the file
-   lazily — only when the family is actually used, so pages that never turn the
-   pref on never download it. */
+/* The handwriting faces — WEB-10 (the owner's round: "I dont like the choosen
+   handwriting font, pick another… find like 5 free fonts, which are readable and
+   popular… and give option to user to choose it themselves"): ONE face retires
+   into a PICKER of five — Kalam (400 + the WEB-9 Bold), Patrick Hand, Indie
+   Flower, Gloria Hallelujah and Shadows Into Light (all SIL OFL 1.1; each
+   license ships beside its font at /fonts/<Family>-OFL.txt). All are latin-only
+   woff2 (16–24KB each) fetched LAZILY: every @font-face carries the latin
+   unicode-range, so a face downloads only when its slug is actually chosen
+   (the WEB-8 lazy-load law — Farsi text falls back to the app's own stack).
+   Declared here because this sheet loads on EVERY page (the sticky cards render
+   wherever the notebook does); the picker itself lives in the unified settings
+   modal (quicknotes-helpers.ts), the slug rides #notebook[data-nb-font]. */
+@font-face {
+  font-family: 'Kalam';
+  src: url('/fonts/Kalam-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 @font-face {
   font-family: 'Kalam';
   src: url('/fonts/Kalam-Bold.woff2') format('woff2');
@@ -9578,29 +9595,115 @@ body > .dash-note-move-pop {
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+@font-face {
+  font-family: 'Patrick Hand';
+  src: url('/fonts/PatrickHand-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Indie Flower';
+  src: url('/fonts/IndieFlower-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Gloria Hallelujah';
+  src: url('/fonts/GloriaHallelujah-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Shadows Into Light';
+  src: url('/fonts/ShadowsIntoLight-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
-/* #8 THE HANDWRITING FONT on the sticky notes (WEB-9: Kalam Bold): the cards'
-   rendered text + the composer (the two WRITING surfaces the owner named).
-   1.02em — Kalam's x-height already runs large (Caveat needed 1.18em to
-   compensate for its tiny cursive); the weight comes from the font itself. */
-#notebook[data-nb-font='handwriting'] .note-card .note-render,
-#notebook[data-nb-font='handwriting'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font='handwriting'] .note-compose-text {
-  font-family: 'Kalam', var(--font-sans);
-  font-size: 1.02em;
-  font-weight: 700;
+/* #8 THE HANDWRITING FONTS on the sticky notes (WEB-10: the five-face picker):
+   the cards' rendered text + the composer (the two WRITING surfaces the owner
+   named) speak whichever face the slug picks. WEB-10 (#6): the base weight is
+   400 — the WEB-9 forced-700 made every sticky read bold and the B toggle a
+   no-op; <b>/<strong> still climbs to 700 on top. Per-face sizes tune each
+   x-height (Indie Flower runs small, Gloria large). */
+#notebook[data-nb-font='kalam'] .note-card .note-render,
+#notebook[data-nb-font='patrick-hand'] .note-card .note-render,
+#notebook[data-nb-font='indie-flower'] .note-card .note-render,
+#notebook[data-nb-font='gloria'] .note-card .note-render,
+#notebook[data-nb-font='shadows'] .note-card .note-render,
+#notebook[data-nb-font='kalam'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font='patrick-hand'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font='indie-flower'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font='gloria'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font='shadows'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font='kalam'] .note-compose-text,
+#notebook[data-nb-font='patrick-hand'] .note-compose-text,
+#notebook[data-nb-font='indie-flower'] .note-compose-text,
+#notebook[data-nb-font='gloria'] .note-compose-text,
+#notebook[data-nb-font='shadows'] .note-compose-text {
+  font-weight: 400;
   line-height: 1.5;
 }
+#notebook[data-nb-font='kalam'] .note-card .note-render,
+#notebook[data-nb-font='kalam'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font='kalam'] .note-compose-text { font-family: 'Kalam', var(--font-sans); font-size: 1.02em; }
+#notebook[data-nb-font='patrick-hand'] .note-card .note-render,
+#notebook[data-nb-font='patrick-hand'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font='patrick-hand'] .note-compose-text { font-family: 'Patrick Hand', var(--font-sans); font-size: 1.02em; }
+#notebook[data-nb-font='indie-flower'] .note-card .note-render,
+#notebook[data-nb-font='indie-flower'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font='indie-flower'] .note-compose-text { font-family: 'Indie Flower', var(--font-sans); font-size: 1.08em; }
+#notebook[data-nb-font='gloria'] .note-card .note-render,
+#notebook[data-nb-font='gloria'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font='gloria'] .note-compose-text { font-family: 'Gloria Hallelujah', var(--font-sans); font-size: 0.96em; }
+#notebook[data-nb-font='shadows'] .note-card .note-render,
+#notebook[data-nb-font='shadows'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font='shadows'] .note-compose-text { font-family: 'Shadows Into Light', var(--font-sans); font-size: 1.1em; }
 /* the meta stays the UI font (timestamps are chrome, not writing) */
-#notebook[data-nb-font='handwriting'] .note-meta,
-#notebook[data-nb-font='handwriting'] .note-footer { font-family: var(--font-sans); font-size: 0.75rem; }
+#notebook[data-nb-font] .note-meta,
+#notebook[data-nb-font] .note-footer { font-family: var(--font-sans); font-size: 0.75rem; }
 
 /* #10 THE STICKY TEXT SIZE — three rungs on the cards' rendered text (the
    dashboard compact face + the whiteboard full face share the hook). The M rung
    is the inherited size (no rule needed — the default face never changes); S
-   steps one down, L one up. */
+   steps one down, L one up. WEB-10 (the owner's #15): the rungs now reach the
+   LIST items too (the saved .note-items rows + the composer's draft preview) —
+   the size setting is the whole sticky's, not just the note body's. */
 #notebook[data-nb-sticky-size='s'] .note-card .note-render { font-size: 0.86em; }
 #notebook[data-nb-sticky-size='l'] .note-card .note-render { font-size: 1.18em; }
+#notebook[data-nb-sticky-size='s'] .note-items .hurdle > span,
+#notebook[data-nb-sticky-size='s'] .note-draft .hurdle > span { font-size: 0.92em; }
+#notebook[data-nb-sticky-size='l'] .note-items .hurdle > span,
+#notebook[data-nb-sticky-size='l'] .note-draft .hurdle > span { font-size: 1.12em; }
+
+/* ── WEB-10 (the owner's #15, 111111111.png): THE LIST ITEMS — a list's rows are
+   the payload, so they read BOLD by default (weight 600 — the same rung the
+   dashboard's note bodies ride); the owner's Text weight setting (below) shifts
+   the whole family up one rung when it says Bold. The CHECKBOX grows to match
+   the ✕ beside it ("approx the size of X") — the icon scales to 1.45rem so the
+   drawn square lands ~14px, a sibling of the ✕ button instead of a speck under
+   it; the stroke thickens with the scale (SVG strokes ride the viewBox). */
+.note-items .hurdle > span,
+.note-draft .hurdle > span { font-weight: 600; }
+.note-items .hurdle .toggle .icon,
+.note-draft .draft-check .icon { inline-size: 1.45rem; block-size: 1.45rem; }
+
+/* ── WEB-10 (the owner's #5): THE WRITING WEIGHT — 'bold' thickens the sticky
+   family's base ink to 600 (the note bodies + the composer + the list rows, the
+   same hook the scratch paper rides in its own sheet; <b>/<strong> still climbs
+   to 700 on top — the bold toggle keeps working at both rungs). */
+#notebook[data-nb-weight='bold'] .note-card .note-render,
+#notebook[data-nb-weight='bold'] .note-compose-text { font-weight: 600; }
+#notebook[data-nb-weight='bold'] .note-items .hurdle > span,
+#notebook[data-nb-weight='bold'] .note-draft .hurdle > span { font-weight: 700; }
 
 /* #2 PER-LINE DIRECTION on the writing surfaces: the composer textarea + the
    sticky cards' rendered text take each LINE's direction from its own first

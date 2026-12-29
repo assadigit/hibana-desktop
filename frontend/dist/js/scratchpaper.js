@@ -1,5 +1,6 @@
 // scratchpaper.js — WEB-8 (the editor polish round) + WEB-9 (the owner's second
-// polish round): the Scratch Paper's rich-text surface. The WEB-1/2/5/6/7
+// polish round) + WEB-10 (the third polish round): the Scratch Paper's rich-text
+// surface. The WEB-1/2/5/6/7
 // persistence architecture is UNTOUCHED (the localStorage-first hydration, the
 // ~800ms debounced PUT of the whole row through /api/scratchpaper, the LWW stamp
 // + saveGen/undoGen guards, the queue fallback); what changed is the TOOLBAR +
@@ -24,6 +25,13 @@
 //     never fires for contenteditable still get the floating pill).
 //   · THE WARM PAPER COLOR (WEB-9): 'paper' joins the palette (PAPER_COLOR_HEX's
 //     warm white + blue rules via data-sp-color — scratchpaper.css owns the inks).
+//   · THE BIDI-SAFE HIGHLIGHT (WEB-10 #7+#10): wrapSelectionMark no longer rides
+//     Range.extractContents — a selection crossing a line break ripped PARTIAL
+//     <div>s into the mark (an inline wrapping blocks: every line below re-flowed,
+//     "the text moved almost one line down"), and mixed-script selections could
+//     die silently in Chromium's bidi splitting ("highlighted the Farsi but unable
+//     to highlight the Latin"). The new path wraps each intersecting TEXT SLICE in
+//     its own mark via splitText — in-place surgery, no extraction, no reordering.
 // The WEB-8 laws all stand: highlight toggles, the eraser clears EVERYTHING
 // (item-precise list surgery), links open on click with title=href, the
 // checkbox square-only tick, per-line direction (CSS), the full emoji pack with
@@ -122,6 +130,16 @@ const SP_DEBOUNCE_MS = 800
       } else if (tag === 'LI' && child.getAttribute('class') === 'on') {
         clone.setAttribute('class', 'on')
       }
+      // WEB-10 (#8): the list's DIRECTION is a sanitizer-DERIVED literal (never a
+      // passthrough) — an English list rides dir="ltr" (numbers LEFT with the
+      // words), a Farsi list dir="rtl" (numbers RIGHT), whatever the paper's own
+      // direction is. CSS unicode-bidi:plaintext cannot move a list's markers or
+      // its inline-start padding (those follow the computed `direction`, which
+      // only the dir attribute re-derives from content) — the owner's 2.png.
+      if (tag === 'UL' || tag === 'OL') {
+        const d = firstStrongDir(child.textContent || '')
+        if (d) clone.setAttribute('dir', d)
+      }
       sanitizeNode(child, clone) // every other attribute is simply never copied
       out.appendChild(clone)
     }
@@ -136,6 +154,37 @@ const SP_DEBOUNCE_MS = 800
   // The plain-text read for the "is the paper empty" checks + the honest Clear
   // guard (a lone <br> from a blank contenteditable is NOT content).
   function textOf(el) { return (el.innerText || el.textContent || '').replace(/\u200b/g, '') }
+
+  // ── WEB-10 (#8): THE LIST'S OWN DIRECTION ───────────────────────────────
+  // A list's markers (and its inline-start padding) follow the element's
+  // COMPUTED direction — inherited from the paper, so an English numbered list
+  // in a Farsi paper parked its numbers on the RIGHT while the li's own
+  // plaintext law pulled the words LEFT (the owner's 2.png). unicode-bidi:
+  // plaintext cannot fix it (it re-resolves INLINE content, never the box's
+  // direction) — only the dir attribute derives direction from content. The
+  // first STRONG character of the list's text decides (the paper's own per-line
+  // law, applied at the list level): Farsi/Arabic/Hebrew → rtl, Latin → ltr,
+  // neutral-only → inherit (no attribute).
+  function firstStrongDir(text) {
+    for (const ch of String(text || '')) {
+      const c = ch.codePointAt(0)
+      if ((c >= 0x0590 && c <= 0x05FF) || (c >= 0x0600 && c <= 0x06FF) || (c >= 0x0700 && c <= 0x074F) || (c >= 0xFB50 && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF)) return 'rtl'
+      if ((c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A)) return 'ltr'
+    }
+    return null
+  }
+  /** Set the derived dir on every list IN THE LIVE DOM (setAttribute — the
+   *  caret + selection survive; an innerHTML rebuild would not). Runs inside
+   *  afterEdit BEFORE the sanitize pass, so the saved row and the live tree
+   *  agree and the sanitizer's re-derivation is a no-op (no DOM rebuild). */
+  function normalizeLists() {
+    if (!paper) return
+    for (const list of Array.from(paper.querySelectorAll('ul, ol'))) {
+      const d = firstStrongDir(list.textContent || '')
+      if (d && list.getAttribute('dir') !== d) list.setAttribute('dir', d)
+      else if (!d && list.hasAttribute('dir')) list.removeAttribute('dir')
+    }
+  }
 
   // ── WEB-7 (the owner's #2): EMOJI NEVER WEARS A TEXT STYLE ─────────────────
   // "emojis should not be able to pick any text styles, because they're not
@@ -744,21 +793,71 @@ const SP_DEBOUNCE_MS = 800
     afterEdit(true) // keep=true: the selection survived the command — the pill stays for the next pick
   }
 
-  /** The manual <mark> wrap: the highlight's belt-and-suspenders path. */
+  /** WEB-10 (#7+#10): the manual <mark> wrap — BIDI-SAFE by construction.
+   *  The old path (range.extractContents + one big mark) had two measured
+   *  failure modes on the owner's own paper: (a) a selection crossing a line
+   *  break extracted PARTIAL divs into the mark — an inline element wrapping
+   *  blocks re-flowed everything below ("the text moved almost one line down");
+   *  (b) mixed Farsi/Latin selections could die inside Chromium's bidi-aware
+   *  extraction and the silent catch swallowed the whole highlight ("unable to
+   *  highlight latin"). The new path never extracts: it walks the range's text
+   *  nodes, splits each intersecting slice in place (splitText keeps every
+   *  surrounding node alive — the caret, the selection, the grid), and wraps the
+   *  slice in its OWN mark. Adjacent slices read as one continuous highlight;
+   *  a selection crossing ten lines gets ten flat marks, never a block-wrapping
+   *  one. Partially-intersecting existing marks unwrap first (marks stay flat —
+   *  the toggle's fully-marked test keeps its meaning). */
   function wrapSelectionMark() {
     const sel = window.getSelection()
     if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return
     const range = sel.getRangeAt(0)
     if (!paper.contains(range.commonAncestorContainer)) return
-    const mark = document.createElement('mark')
-    try {
-      mark.appendChild(range.extractContents())
-      range.insertNode(mark)
-      sel.removeAllRanges()
-      const after = document.createRange()
-      after.selectNodeContents(mark)
-      sel.addRange(after)
-    } catch { /* an un-extractable range (a table-ish edge) — skip, the words stay */ }
+    // 1. flatten: any existing mark the selection touches unwraps now (its
+    //    children MOVE — node identity survives, so the live range stays put).
+    for (const m of Array.from(paper.querySelectorAll('mark'))) {
+      if (range.intersectsNode(m)) m.replaceWith(...m.childNodes)
+    }
+    // 2. walk every text node under the common ancestor, snapshotting the
+    //    intersecting slices BEFORE any split (splitText re-shapes the tree).
+    //    THE TEXT-NODE COMMON ANCESTOR (the probe's find): a selection inside
+    //    ONE text node has the text node ITSELF as its common ancestor, and a
+    //    TreeWalker rooted there walks NOTHING (the root is never returned) —
+    //    the walker must root at the text node's PARENT for that case.
+    const live = sel.rangeCount ? sel.getRangeAt(0) : range
+    const anc = live.commonAncestorContainer
+    const root = anc.nodeType === Node.TEXT_NODE ? anc.parentNode : anc
+    if (!root || !paper.contains(root)) return
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    const bases = [] // (node, start, end) triples, in document order
+    let n
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !live.intersectsNode(n) || !paper.contains(n)) continue
+      let s = 0
+      let e = n.nodeValue.length
+      if (n === live.startContainer) s = live.startOffset
+      if (n === live.endContainer) e = live.endOffset
+      if (e > s) bases.push([n, s, e])
+    }
+    // 3. wrap each slice in its own mark (in-place splits, never an extraction).
+    const marked = []
+    for (const [node, s, e] of bases) {
+      let target = node
+      let len = e
+      if (s > 0) { target = target.splitText(s); len -= s }
+      if (len < target.nodeValue.length) target.splitText(len)
+      const mark = document.createElement('mark')
+      target.parentNode.insertBefore(mark, target)
+      mark.appendChild(target)
+      marked.push(mark)
+    }
+    if (!marked.length) return
+    // 4. re-select the union (first mark's start → last mark's end) so the
+    //    toggle state + the floating pill both read the fresh truth.
+    const after = document.createRange()
+    after.setStartBefore(marked[0])
+    after.setEndAfter(marked[marked.length - 1])
+    sel.removeAllRanges()
+    sel.addRange(after)
   }
 
   function insertEmoji(em) {
@@ -1047,6 +1146,10 @@ const SP_DEBOUNCE_MS = 800
   }
 
   function afterEdit(keepToolbar) {
+    // The lists carry their own DERIVED direction (WEB-10 #8) — set it on the
+    // live DOM first (the caret survives; the sanitizer below then agrees with
+    // the tree and never needs the innerHTML rebuild).
+    normalizeLists()
     // Sanitize in place: strip anything the command may have smuggled in (a
     // paste-style span, an attribute), then save. The visual is unchanged for the
     // allowed vocabulary, so the caret never jumps.

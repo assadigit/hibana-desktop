@@ -4387,3 +4387,21 @@ Work Log:
 OWNER ACCEPTANCE: PENDING — the owner re-inspects the live carousel on
 hibana.ir (v0.4.1.96) and the desktop build (v0.1.118 through the ~2h
 auto-updater). credentials used, not stored
+
+- The WEB-10 island re-pin @ 9b68d2cb (v0.4.1.99 — the owner's third polish round,
+  the 16-item list + the four measured finds): the island moves from the WEB-9 pin
+  (174a4ac3) to the WEB-10 head. The ?v= anchors re-recorded (quicknotes v63→v64,
+  scratchpaper css v9→v10 + js v9→v10, linkdump css v7→v8, notebook-settings v3→v4,
+  dashboard-todo v29→v30, the bundles v14→v15) + FIVE new island font files
+  (fonts/Kalam-Regular + PatrickHand + IndieFlower + GloriaHallelujah +
+  ShadowsIntoLight .woff2 — the six-chip handwriting picker's faces, referenced by
+  quicknotes v64's @font-faces inside the regenerated board-bundle; the count
+  136→141) + the regenerated board-bundle.css. The DT-1 twins moved together
+  (WEB_REF/WEB_VERSION/SYNC_REF 9b68d2cb/0.4.1.99/9b68d2cb) per the S252/S19 laws.
+  STILL A BRANCH (the WEB-8 parking stands): the twin port's scope now carries
+  WEB-8 + WEB-9 + WEB-10's fragment deltas.
+- The island itself: sync --check OK (141 files byte-identical @ 9b68d2cb /
+  v0.4.1.99). The Go battery on this tree: go vet EXIT=0 + GOOS=windows build
+  EXIT=0 (29.5MB) + go test ./... 16 packages ok + race -count=1 (localapi/store/
+  sync) all ok + gofmt = the 33 legacy files exactly (the round adds ZERO Go
+  drift — the island files don't touch Go). credentials used, not stored.

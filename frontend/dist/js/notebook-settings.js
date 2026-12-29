@@ -19,7 +19,15 @@
 //     Caveat writes the scratch paper + the sticky notes when set).
 //   · WEB-8 #10 — THE STICKY TEXT SIZE (S | M | L): a users pref (sticky_font_size)
 //     applied LIVE through #notebook's data-nb-sticky-size attr (the CSS scales
-//     the sticky cards' text).
+//     the sticky cards' text — the note bodies AND the list rows, WEB-10).
+//   · WEB-10 #12 — THE WRITING FONT becomes a PICKER: Default + five faces
+//     (Kalam, Patrick Hand, Indie Flower, Gloria Hallelujah, Shadows Into
+//     Light), each chip previewing its own hand; the slug rides users.nb_font
+//     through the SAME data-nb-font attr (the server normalizes the legacy
+//     'handwriting' value to 'kalam' — the stored face never changes).
+//   · WEB-10 #5 — THE WRITING WEIGHT (Regular | Bold): a users pref (nb_weight,
+//     migration 0086) applied LIVE through #notebook's data-nb-weight attr
+//     (600 on the scratch paper + the sticky bodies + the composer when bold).
 // The modal ships hidden inside the dashboard's #notebook fragment (the last
 // child); this controller binds late (the htmx swap lesson) and re-binds on
 // every swap. The focus trap rides app.js's shared helper.
@@ -115,13 +123,16 @@
 
   /** WEB-8: paint the font + sticky-size segments from the modal's own state
    *  mirror (the server render carries the truth; a click updates both).
-   *  WEB-9: the toolbar segment joins the same paint (On selection | Always show). */
+   *  WEB-9: the toolbar segment joins the same paint (On selection | Always show).
+   *  WEB-10: the weight segment joins (Regular | Bold) — the paint is generic
+   *  over the modal's data-nb-state-* mirrors. */
   function paintSegments() {
     const modal = $('[data-nb-modal]')
     if (!modal) return
     const font = modal.getAttribute('data-nb-state-font') || 'default'
     const size = modal.getAttribute('data-nb-state-sticky-size') || 'm'
     const toolbar = modal.getAttribute('data-nb-state-toolbar') || 'auto'
+    const weight = modal.getAttribute('data-nb-state-weight') || 'regular'
     modal.querySelectorAll('[data-nb-font]').forEach((b) => {
       b.setAttribute('aria-pressed', b.getAttribute('data-nb-font') === font ? 'true' : 'false')
     })
@@ -130,6 +141,9 @@
     })
     modal.querySelectorAll('[data-nb-toolbar]').forEach((b) => {
       b.setAttribute('aria-pressed', b.getAttribute('data-nb-toolbar') === toolbar ? 'true' : 'false')
+    })
+    modal.querySelectorAll('[data-nb-weight]').forEach((b) => {
+      b.setAttribute('aria-pressed', b.getAttribute('data-nb-weight') === weight ? 'true' : 'false')
     })
   }
 
@@ -149,6 +163,17 @@
     const notebook = document.getElementById('notebook')
     if (notebook) notebook.setAttribute('data-nb-sticky-size', size)
     void patchPrefs({ sticky_font_size: size })
+  }
+
+  /** WEB-10 #5: the writing weight (Regular | Bold) — the SAME live-attr law as
+   *  the font + the size: the click IS the apply (#notebook[data-nb-weight] is
+   *  the CSS hook), the PATCH rides /api/settings (users.nb_weight, 0086). */
+  function applyWeightPref(weight) {
+    const modal = $('[data-nb-modal]')
+    if (modal) modal.setAttribute('data-nb-state-weight', weight)
+    const notebook = document.getElementById('notebook')
+    if (notebook) notebook.setAttribute('data-nb-weight', weight)
+    void patchPrefs({ nb_weight: weight })
   }
 
   /** WEB-9: the scratch paper toolbar pref (On selection | Always show) — a users
@@ -256,6 +281,14 @@
         paintSegments()
         return
       }
+      // WEB-10 #5: the writing weight (Regular | Bold) — live through the attr
+      // (button-scoped: #notebook carries data-nb-weight as its mirror too).
+      const wt = e.target.closest('button[data-nb-weight]')
+      if (wt) {
+        applyWeightPref(wt.getAttribute('data-nb-weight'))
+        paintSegments()
+        return
+      }
     })
     modal.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeModal() } })
   }
@@ -293,6 +326,7 @@
       notebook.setAttribute('data-nb-font', modal.getAttribute('data-nb-state-font') || 'default')
       notebook.setAttribute('data-nb-sticky-size', modal.getAttribute('data-nb-state-sticky-size') || 'm')
       notebook.setAttribute('data-nb-toolbar', modal.getAttribute('data-nb-state-toolbar') || 'auto')
+      notebook.setAttribute('data-nb-weight', modal.getAttribute('data-nb-state-weight') || 'regular')
     }
   }
 

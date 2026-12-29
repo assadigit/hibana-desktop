@@ -76,7 +76,10 @@
   padding: 0.42rem 0.85rem;
   border: 1px solid var(--line, #d1d5db);
   border-radius: 999px; /* WEB-9: the owner's "more roundedness" — the fields are pills now */
-  background: var(--bg, #fff);
+  /* WEB-10 (the owner's #14, 5.png): NO FILL — the old var(--bg) grey well read
+     as a filled box on the white card; the fields are BORDERS ONLY now (the
+     minimalist capture row), transparent on the card at every theme. */
+  background: transparent;
   color: inherit;
   font-size: 0.875rem;
   font-family: inherit;
@@ -239,9 +242,10 @@
 .ld-restore:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; }
 
 /* Dark theme (html[data-theme='claude-dark']) — the variables carry most of it;
-   the hard-coded fallbacks above are light-only so they are overridden here. */
+   the hard-coded fallbacks above are light-only so they are overridden here.
+   WEB-10 (#14): the fill dies here too — borders only, transparent at every theme. */
 html[data-theme='claude-dark'] .ld-input {
-  background: var(--bg, #1e1e1e);
+  background: transparent;
   border-color: var(--line, #3a3a3a);
 }
 

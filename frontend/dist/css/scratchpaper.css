@@ -16,16 +16,27 @@
    existing URL pre-filled + Remove), and the settings modal compacts to a
    two-column, no-scroll card with a small close button.
 
+   WEB-10 (the owner's third polish round): the rule pitch EASES to 1.6rem (the
+   owner: "slightly reduce the space between line-heights… it's gigantic"), the
+   checkered grid becomes PERFECT SQUARES (the half-pitch rails retired — they
+   drew 28×14 rectangles), the paper's border DOUBLES (2px — "more distinction"),
+   the list items shed layout.css's .card li 8px margin (the items sat BETWEEN
+   the rules) and the OL takes unicode-bidi: plaintext (an English list in a
+   Farsi paper keeps its numbers on the LEFT with the words), the mark carries
+   ZERO padding (a highlight never re-wraps the line), and the heading menu's
+   ladder WIDENS so the rungs read big→small at a glance.
+
    ── THE ONE GEOMETRIC SYSTEM (SPEC §4.3) ──────────────────────────────────────
    The tokens below are mirrored from src/routes/scratchpaper-helpers.ts SP_TOKENS
    (the TypeScript single source of truth; this sheet is its CSS twin — keep them
    in lockstep, the e2e measurement pins both):
 
-     --sp-rule-gap    1.75rem  the rule PITCH — the repeating-linear-gradient period
+     --sp-rule-gap    1.6rem   the rule PITCH — the repeating-linear-gradient period
                               AND the pitch the line-height must divide evenly into
-                              (WEB-5: 2rem → 1.75rem, the owner's tighter-rows ask).
-     line-height      1.75    unitless on the textarea — at the 1rem font size each
-                              line box is exactly one rule pitch (28px), so wrapped
+                              (WEB-5: 2rem → 1.75rem; WEB-10: 1.75 → 1.6rem, the
+                              owner's "slightly reduce the line spacing" ask).
+     line-height      1.6     unitless on the textarea — at the 1rem font size each
+                              line box is exactly one rule pitch (25.6px), so wrapped
                               lines, scrolling and zoom all stay locked to the grid.
      --sp-first-base  0.5rem  the textarea's top padding = the first baseline's
                               offset into rule 1; every later baseline lands exactly
@@ -125,16 +136,20 @@
 /* ── The ruled paper (the <textarea> itself carries the rules) ─────────────── */
 .scratch-paper {
   /* THE GEOMETRY — see the sheet header; do not touch one number alone. */
-  --sp-rule-gap: 1.75rem;
+  --sp-rule-gap: 1.6rem;
   --sp-first-base: 0.5rem;
-  --sp-cal: 1.4rem; /* the ONE calibration offset — RE-DERIVED by the WEB-7 pixel probe
+  --sp-cal: 1.15rem; /* the ONE calibration offset — RE-DERIVED by the WEB-7 pixel probe
      (the owner's line.png: "the text is not exactly on line"). The old 1.05rem was
      derived against the e2e's ASSUMED 0.8em ascent — but General Sans's real first
      baseline sits 20px into the 28px line box (zero-height inline-block probe,
      2026-12-28), so the rule painted at content-y 14.8–16.8 — ~4px THROUGH the
-     glyph bottoms. cal 1.4rem lands the ink at box-y 29.4–31.4: 0.4–2.4px UNDER
-     the real baseline (the notepad feel), and ~1–3px under for the fallback
-     stacks too (Segoe ≈19.25, Vazir ≈21 — one calibration holds them all). */
+     glyph bottoms. cal 1.4rem landed the ink at 0.4–2.4px UNDER the real baseline
+     on the 28px pitch; WEB-10's 1.6rem pitch (25.6px) re-fits it to 1.15rem —
+     MEASURED live (the zero-height probe: General Sans's first baseline sits
+     26px from the paper's top at the 25.6px pitch, 16px into its line box; the
+     1.15rem cal lands the ink center at 27.4 — 1.4px UNDER the baseline, the
+     notepad feel), and ~1–3px under for the fallback stacks too (Segoe ≈19.25,
+     Vazir ≈21 — one calibration holds them all). */
   --sp-lines: 6;
   --sp-paper: #FFF59D; /* scratchpaper.js sets this by NAME from NOTE_COLOR_HEX */
   --sp-rule-ink: color-mix(in srgb, var(--text) 9%, transparent); /* WEB-5 (owner bug 2): a FAINT ruled line — the old var(--line) 1px solid read too heavy */
@@ -153,7 +168,10 @@
   /* WEB-6 (the owner's order): the rounded border moves ONTO the text container
      itself — the paper reads as one layered sheet (the "a little 3d" ask) with a
      soft two-layer shadow (a tight contact shadow + a wider lift). */
-  border: 1px solid var(--line);
+  /* WEB-10 (the owner's #3): the border DOUBLES — 2px + the stronger line token, so
+     the text area reads as its own sheet against the white card around it ("it
+     needs more distinction"). */
+  border: 2px solid var(--line-strong, var(--line));
   border-radius: 10px;
   box-shadow:
     0 1px 2px rgb(23 22 20 / 0.06),
@@ -161,7 +179,7 @@
 
   font-family: var(--font-sans); /* the Hibana text stack — NO handwriting font */
   font-size: 1rem;
-  line-height: 1.75;                /* unitless === the rule pitch at this font size (28px — WEB-5 owner bug 2: slightly tighter rows) */
+  line-height: 1.6;                 /* unitless === the rule pitch at this font size (25.6px — WEB-5 tightened, WEB-10 eased again at the owner's ask) */
   color: var(--text);
   overflow-wrap: anywhere;          /* WEB-6 (the SP-1c e2e's find): the contenteditable lost the
                                        textarea's built-in anywhere-wrap — one 300-char word blew the
@@ -192,11 +210,11 @@
   background-size: 100% var(--sp-rule-gap);
   background-position-y: calc(var(--sp-first-base) - var(--sp-rule-gap) + var(--sp-cal));
 }
-/* GRID (checkered, blue squares — the owner's ask; WEB-9: the squares SHRANK at
-   the owner's "too big" order): two crossing repeating gradients — the
-   horizontal rails keep the FULL text pitch (the calibration — text still sits
-   on the lines), the vertical rails run at HALF the pitch (14px) so the grid
-   reads as the finer engineering paper, not big 28px squares. */
+/* GRID (checkered, blue squares — the owner's ask): two crossing repeating
+   gradients, BOTH at the FULL text pitch — PERFECT SQUARES (WEB-10: the WEB-9
+   half-pitch vertical rails drew 28×14 RECTANGLES and the owner called it —
+   "they must be perfect squares"; the horizontal rails keep the calibration so
+   text still sits on the lines, the vertical rails share the same period). */
 .scratch-paper[data-sp-pattern='grid'] {
   background-image:
     repeating-linear-gradient(
@@ -209,11 +227,11 @@
     repeating-linear-gradient(
       to right,
       transparent 0,
-      transparent calc(var(--sp-rule-gap) / 2 - 1px),
-      var(--sp-grid-ink) calc(var(--sp-rule-gap) / 2 - 1px),
-      var(--sp-grid-ink) calc(var(--sp-rule-gap) / 2)
+      transparent calc(var(--sp-rule-gap) - 1px),
+      var(--sp-grid-ink) calc(var(--sp-rule-gap) - 1px),
+      var(--sp-grid-ink) var(--sp-rule-gap)
     );
-  background-size: 100% var(--sp-rule-gap), calc(var(--sp-rule-gap) / 2) 100%;
+  background-size: 100% var(--sp-rule-gap), var(--sp-rule-gap) 100%;
   background-position: 0 calc(var(--sp-first-base) - var(--sp-rule-gap) + var(--sp-cal)), 1.5rem 0;
 }
 
@@ -278,9 +296,36 @@
    line dragged the whole Latin paper RTL). */
 .scratch-paper, .scratch-paper div, .scratch-paper p, .scratch-paper li,
 .scratch-paper h2, .scratch-paper h3, .scratch-paper h4, .scratch-paper h5 { unicode-bidi: plaintext; }
-.scratch-paper ul, .scratch-paper ol { margin: 0; padding-inline-start: 1.75rem; }
-.scratch-paper li { line-height: inherit; }
-.scratch-paper mark { background: #FDE68A; border-radius: 2px; padding-inline: 0.1em; color: inherit; }
+/* WEB-10 (the owner's #8): the LIST joins the per-line plaintext law — an English
+   numbered list in a Farsi paper takes its direction from its OWN first strong
+   character, so the markers sit on the LEFT with the words (the paper's RTL used
+   to park the numbers on the right while the LTR li pulled the words left — the
+   owner's 2.png). A Farsi list in an English paper mirrors: markers RIGHT. */
+.scratch-paper ul, .scratch-paper ol {
+  margin: 0;
+  padding-inline-start: 1.6rem;
+  unicode-bidi: plaintext;
+}
+/* WEB-10 (the owner's #8, the measured find): layout.css's `.card li { margin-block-end:
+   0.5rem }` (layout.css:1048) reached INTO the paper — every list item sat 8px lower
+   than its rule (li tops measured 9/45/81 against the 28px pitch). The explicit
+   margin reset pins EVERY item back on the grid; the checklist's own beat is the
+   pitch itself. */
+.scratch-paper li { margin: 0; line-height: inherit; }
+/* WEB-10 (the owner's #7): the mark carries ZERO horizontal padding — the old 0.1em
+   pair added ~3.4px of inline width and a full line re-wrapped under the highlight
+   ("the text moved almost one line down", measured: 1 rect → 3 rects on a full
+   line). The yellow still paints edge-to-edge behind the glyphs; a wrapped mark
+   clones its rounded ends on every line fragment. */
+.scratch-paper mark {
+  background: #FDE68A;
+  border-radius: 2px;
+  padding: 0;
+  color: inherit;
+  line-height: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 .scratch-paper b, .scratch-paper strong { font-weight: 700; }
 .scratch-paper u { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 [data-theme='claude-dark'] .scratch-paper mark,
@@ -303,22 +348,52 @@
 .scratch-paper h4 { font-size: 1.15rem; line-height: var(--sp-rule-gap); } /* "Medium" — one pitch is room enough */
 .scratch-paper h5 { font-size: 1rem; line-height: var(--sp-rule-gap); text-decoration: underline; text-underline-offset: 3px; } /* "Small" — the underlined sub-line */
 
-/* ── WEB-8 (the owner's #8, WEB-9's font swap): THE HANDWRITING FONT — Kalam
-   Bold (marker-pen schoolhand, REAL weight — Caveat's light cursive retired by
-   the owner's "too light" order) rides #notebook[data-nb-font='handwriting'].
-   1.08rem (Kalam's x-height runs large; Caveat needed 1.3rem) with a FIXED px
-   line-height: the unitless 1.75 would scale with the font size and tear the
-   text off the grid; the pinned pitch keeps every line exactly on rule. */
-#notebook[data-nb-font='handwriting'] .scratch-paper {
-  font-family: 'Kalam', var(--font-sans);
-  font-weight: 700;
-  font-size: 1.08rem;
-  line-height: var(--sp-rule-gap);
-}
-#notebook[data-nb-font='handwriting'] .scratch-paper h2,
-#notebook[data-nb-font='handwriting'] .scratch-paper h3,
-#notebook[data-nb-font='handwriting'] .scratch-paper h4,
-#notebook[data-nb-font='handwriting'] .scratch-paper h5 { font-family: 'Kalam', var(--font-sans); font-weight: 700; }
+/* ── WEB-8 (the owner's #8) + WEB-10 (the owner's #12): THE HANDWRITING FONTS —
+   a PICKER now, not a single face: Kalam joins Patrick Hand, Indie Flower,
+   Gloria Hallelujah and Shadows Into Light (all SIL OFL 1.1, latin woff2 under
+   /fonts/ — the @font-face declarations live in quicknotes.css, the every-page
+   sheet). #notebook[data-nb-font] carries the slug; 'handwriting' (the WEB-8/9
+   stored value) normalizes to 'kalam' server-side.
+   WEB-10 (the owner's #6 — "the bold/unbold option doesn't work, everything is
+   bold"): the base weight is 400 — the old forced 700 (Kalam Bold everywhere)
+   made <b> a no-op. Each face runs at its own tuned size (x-heights differ) with
+   a FIXED px line-height: the unitless pitch would scale with the font size and
+   tear the text off the grid; the pinned pitch keeps every line exactly on rule. */
+#notebook[data-nb-font='kalam'] .scratch-paper,
+#notebook[data-nb-font='patrick-hand'] .scratch-paper,
+#notebook[data-nb-font='indie-flower'] .scratch-paper,
+#notebook[data-nb-font='gloria'] .scratch-paper,
+#notebook[data-nb-font='shadows'] .scratch-paper { line-height: var(--sp-rule-gap); }
+#notebook[data-nb-font='kalam'] .scratch-paper { font-family: 'Kalam', var(--font-sans); font-weight: 400; font-size: 1.08rem; }
+#notebook[data-nb-font='patrick-hand'] .scratch-paper { font-family: 'Patrick Hand', var(--font-sans); font-weight: 400; font-size: 1.08rem; }
+#notebook[data-nb-font='indie-flower'] .scratch-paper { font-family: 'Indie Flower', var(--font-sans); font-weight: 400; font-size: 1.12rem; }
+#notebook[data-nb-font='gloria'] .scratch-paper { font-family: 'Gloria Hallelujah', var(--font-sans); font-weight: 400; font-size: 1rem; }
+#notebook[data-nb-font='shadows'] .scratch-paper { font-family: 'Shadows Into Light', var(--font-sans); font-weight: 400; font-size: 1.14rem; }
+#notebook[data-nb-font='kalam'] .scratch-paper h2,
+#notebook[data-nb-font='kalam'] .scratch-paper h3,
+#notebook[data-nb-font='kalam'] .scratch-paper h4,
+#notebook[data-nb-font='kalam'] .scratch-paper h5,
+#notebook[data-nb-font='patrick-hand'] .scratch-paper h2,
+#notebook[data-nb-font='patrick-hand'] .scratch-paper h3,
+#notebook[data-nb-font='patrick-hand'] .scratch-paper h4,
+#notebook[data-nb-font='patrick-hand'] .scratch-paper h5,
+#notebook[data-nb-font='indie-flower'] .scratch-paper h2,
+#notebook[data-nb-font='indie-flower'] .scratch-paper h3,
+#notebook[data-nb-font='indie-flower'] .scratch-paper h4,
+#notebook[data-nb-font='indie-flower'] .scratch-paper h5,
+#notebook[data-nb-font='gloria'] .scratch-paper h2,
+#notebook[data-nb-font='gloria'] .scratch-paper h3,
+#notebook[data-nb-font='gloria'] .scratch-paper h4,
+#notebook[data-nb-font='gloria'] .scratch-paper h5,
+#notebook[data-nb-font='shadows'] .scratch-paper h2,
+#notebook[data-nb-font='shadows'] .scratch-paper h3,
+#notebook[data-nb-font='shadows'] .scratch-paper h4,
+#notebook[data-nb-font='shadows'] .scratch-paper h5 { font-weight: 700; }
+
+/* ── WEB-10 (the owner's #5): THE WRITING WEIGHT — 'bold' thickens the paper's
+   base ink to 600 (the owner's own setting; <b>/headings still climb to 700 on
+   top — the B toggle keeps working at both rungs). */
+#notebook[data-nb-weight='bold'] .scratch-paper { font-weight: 600; }
 
 /* ── WEB-7 (the owner's #10): LINKS on the paper — the app's link ink, always
    underlined (a link in a notepad must read as one), sanitizer-safe target/rel
@@ -402,8 +477,11 @@
   z-index: 40;
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.45rem 0.6rem;
+  gap: 0.35rem;
+  /* WEB-10 (the owner's #11, 3.png): the pill breathes WIDER — the horizontal
+     padding nearly doubles so the first and last buttons stop kissing the rim
+     ("needs some padding and space specially on the left and right side"). */
+  padding: 0.5rem 0.85rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--card, #fff);
@@ -439,10 +517,14 @@
 .sp-toolbar .sp-tb-sep { inline-size: 1px; block-size: 1.1rem; background: var(--line); margin-inline: 0.15rem; }
 /* the flat heading rungs preview their own size (the menu ladder, inline) */
 .sp-tb-flat .sp-flat-ic { display: inline-flex; inline-size: 1.6rem; justify-content: center; align-items: center; font-weight: 600; line-height: 1.1; }
-.sp-tb-flat .sp-flat-ic.is-body { font-size: 0.85rem; }
-.sp-tb-flat .sp-flat-ic.is-h2 { font-size: 1.15rem; }
-.sp-tb-flat .sp-flat-ic.is-h3 { font-size: 1rem; }
-.sp-tb-flat .sp-flat-ic.is-h4 { font-size: 0.9rem; }
+/* WEB-10 (the owner's #9): the ladder WIDENS — the old rungs (0.85/1.15/1/0.9/0.85rem)
+   differed by fractions of a pixel and read "randomly positioned"; the new spread
+   (0.8 → 1.45rem) makes big→small legible at a glance, mirroring the paper's own
+   h2 1.7 → h5 1rem descent proportionally. */
+.sp-tb-flat .sp-flat-ic.is-body { font-size: 0.8rem; }
+.sp-tb-flat .sp-flat-ic.is-h2 { font-size: 1.45rem; }
+.sp-tb-flat .sp-flat-ic.is-h3 { font-size: 1.2rem; }
+.sp-tb-flat .sp-flat-ic.is-h4 { font-size: 1rem; }
 .sp-tb-flat .sp-flat-ic.is-h5 { font-size: 0.85rem; text-decoration: underline; text-underline-offset: 2px; }
 /* WEB-9 (#7): the link button wears its ACTIVE state while the selection sits
    inside a link (the popover opens pre-filled — the field shows the truth). */
@@ -507,10 +589,10 @@
 }
 .sp-menu-ic .icon { inline-size: 1rem; block-size: 1rem; }
 /* the heading rungs preview their own size (the menu's own visual ladder) */
-.sp-menu-ic.is-body { font-size: 0.85rem; }
-.sp-menu-ic.is-h2 { font-size: 1.15rem; }
-.sp-menu-ic.is-h3 { font-size: 1rem; }
-.sp-menu-ic.is-h4 { font-size: 0.9rem; }
+.sp-menu-ic.is-body { font-size: 0.8rem; }
+.sp-menu-ic.is-h2 { font-size: 1.45rem; }
+.sp-menu-ic.is-h3 { font-size: 1.2rem; }
+.sp-menu-ic.is-h4 { font-size: 1rem; }
 .sp-menu-ic.is-h5 { font-size: 0.85rem; text-decoration: underline; text-underline-offset: 2px; }
 
 /* WEB-7 (the owner's #10): the LINK popover — one input + Apply, the same grammar
@@ -646,7 +728,11 @@
 .nb-settings-body {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.3rem 1.2rem;
+  /* WEB-10 (the owner's #1, 1.png): align-items: start — a grid child STRETCHED to
+     its row's height painted a dead band under every short group (the "vast dead
+     white space between two color pickers"); the column gap tightens with it. */
+  align-items: start;
+  gap: 0.4rem 0.8rem;
   align-content: start;
 }
 @media (max-width: 560px) {
@@ -686,8 +772,11 @@
   border: 1px solid var(--line);
   border-radius: 4px;
 }
-/* WEB-9: the swatches compact with everything else (2rem → 1.7rem). */
-.scratch-swatch { inline-size: 1.7rem; block-size: 1.7rem; }
+/* WEB-9: the swatches compact with everything else (2rem → 1.7rem).
+   WEB-10 (the owner's #1): smaller still — 1.45rem dots inside a tighter gap
+   (the owner's screenshot: "color pickers can be smaller"). */
+.scratch-swatch { inline-size: 1.45rem; block-size: 1.45rem; }
+.scratch-swatches { gap: 0.45rem; }
 /* the three preview faces mirror the paper's own patterns */
 .nb-pattern-preview.is-lines {
   background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 9px, var(--sp-rule-ink, rgb(87 83 74 / 0.2)) 9px, var(--sp-rule-ink, rgb(87 83 74 / 0.2)) 10px);
