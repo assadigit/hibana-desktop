@@ -44,26 +44,21 @@
 }
 
 /* The capture row (WEB-5 owner bugs 5+6 — the layout rewrite): a GRID, not a flex
-   row. The old flex row kept the error <p> (flex-basis:100%) in the SAME non-
-   wrapping line, so any error squeezed the input and deformed the round + button
-   into an ellipse. The grid gives the input + button their own fixed row and the
-   error its OWN full-width row — the compose row's geometry can never change again
-   (the owner's "input becomes much shorter" bug, root-caused and structural).
-   WEB-8 (the owner's sketch [paste link] [optional note] [+]): the NOTE field
-   joins the row as its own grid track — URL and note side by side, the + at the
-   end; on narrow screens the note wraps to its own row (never a squeeze). */
+   row, so the error <p> gets its OWN full-width row and the geometry can never
+   deform. WEB-8: the NOTE field joined as its own grid track. WEB-9 (the owner's
+   sketch [ url ] [ note ] [ + ] — "the field of read later must appear in 1 line"):
+   ONE LINE at EVERY width now — the phone stops wrapping the note to its own row
+   (the note track simply narrows; the fields are pill-rounded besides). */
 .ld-compose {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 0.5rem;
   margin-bottom: 0.5rem;
 }
 
 @media (max-width: 640px) {
-  .ld-compose { grid-template-columns: minmax(0, 1fr) auto; }
-  .ld-note-input { grid-column: 1 / -1; grid-row: 2; }
-  .ld-save { grid-column: 2; grid-row: 1; }
+  .ld-compose { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto; column-gap: 0.35rem; }
 }
 
 .ld-compose-label {
@@ -78,9 +73,9 @@
 .ld-input {
   grid-column: 1;
   min-width: 0;
-  padding: 0.4rem 0.6rem;
+  padding: 0.42rem 0.85rem;
   border: 1px solid var(--line, #d1d5db);
-  border-radius: 8px;
+  border-radius: 999px; /* WEB-9: the owner's "more roundedness" — the fields are pills now */
   background: var(--bg, #fff);
   color: inherit;
   font-size: 0.875rem;
@@ -88,8 +83,12 @@
 }
 
 /* WEB-8: the note input rides the SAME geometry as the URL field (its own grid
-   column, one quiet row); the placeholder whispers its purpose. */
-.ld-note-input { font-style: italic; }
+   column, one quiet row); the placeholder whispers its purpose. WEB-9 ROOT-CAUSE
+   FIX (the owner's "must appear in 1 line"): the note input ALSO carries .ld-input,
+   whose grid-column:1 forced it into column 1 OF A SECOND ROW (the WEB-8 stacking
+   the owner's screenshot flagged) — its own explicit column 2 seat puts all three
+   members on ONE row at every width. */
+.ld-note-input { font-style: italic; grid-column: 2; }
 
 /* The + companion: an explicit square track so it stays a TRUE CIRCLE at every
    width (the old flex squeeze deformed it — owner bug 6's "(+) got rescaled"). */
@@ -151,13 +150,27 @@
 
 /* WEB-8 (the owner's hierarchy ask): the DOMAIN is the row's heading — one size
    up and semibold; the URL beneath it is the reference — one size down, muted.
-   The old pair (0.875rem domain vs the small class) read as the SAME size. */
+   WEB-9: the first line is a FLEX ROW — the domain inline-start, the quiet DATE
+   (the row's own moment, calendar-aware via data-nb-short) pushed to the inline
+   end; the pair reads as one line, the URL + note keep their own lines. */
+.ld-line1 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-width: 0;
+}
 .ld-domain {
   font-weight: 600;
   font-size: 0.95rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis; /* long hosts clamp, never wrap the row tall */
+}
+.ld-date {
+  flex: none;
+  margin-inline-start: auto;
+  font-size: 0.7rem;
+  white-space: nowrap;
 }
 
 .ld-url {

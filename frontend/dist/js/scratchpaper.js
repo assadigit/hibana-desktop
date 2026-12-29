@@ -1,34 +1,34 @@
-// scratchpaper.js — WEB-8 (the editor polish round): the Scratch Paper's rich-text
-// surface. The WEB-1/2/5/6/7 persistence architecture is UNTOUCHED (the
-// localStorage-first hydration, the ~800ms debounced PUT of the whole row through
-// /api/scratchpaper, the LWW stamp + saveGen/undoGen guards, the queue fallback);
-// what changed is the TOOLBAR + the editor's own laws (the owner's 14-item list):
-//   · THE STACKED PILL (#3): B/I/U ride ONE stack, the three list kinds ride ONE
-//     stack (checklist FIRST — the default), the heading rungs ride ONE stack. A
-//     stack opens a compact menu under its button. NO native <select> survives in
-//     the pill — WEB-7's "the size menu doesn't work" was the pill's own mousedown
-//     guard (keep-the-selection-alive) refusing the select's popup in Chromium, so
-//     every menu is custom buttons now (the guard composes with them by design).
-//   · HIGHLIGHT TOGGLES (#3): one highlighter button — a selection already fully
-//     highlighted UN-wraps (the de-highlight button is retired).
-//   · THE ERASER (#5): clear-formatting clears EVERYTHING — b/i/u (removeFormat),
-//     marks, links, headings AND lists/checklists (item-precise list surgery: only
-//     the touched items leave their list, the untouched siblings keep theirs).
-//   · LINKS OPEN ON CLICK (#1): a plain click on a link opens it in a new tab; the
-//     sanitizer also writes title=href so the hover tooltip shows where it goes.
-//     Select-through (drag) + keyboard still edit the words.
-//   · THE CHECKBOX INVARIANT (#4): a box ticks ONLY on a click inside its square —
-//     the zone shrank from the whole 26px gutter to the real 1em box (+4px slack),
-//     and no toolbar command can ever write 'on'.
-//   · THE FULL EMOJI PACK (#9): the emoji button opens the app's own full-library
-//     picker (emoji-picker.js — the whole standard collection + EN/FA search); the
-//     old 33-glyph mini grid stays only as the no-picker fallback.
-//   · PER-LINE DIRECTION (#2): the sheet's unicode-bidi:plaintext rule (CSS) gives
-//     every line its own first-strong direction — a Farsi line RTL, a Latin line
-//     LTR, whatever the first line was.
-// The saved row stays the SANITIZED innerHTML — the allowlist (sanitizeRich below)
-// is the wall: only the toolbar's own vocabulary ever reaches the row or renders
-// back; PASTE lands as plain text.
+// scratchpaper.js — WEB-8 (the editor polish round) + WEB-9 (the owner's second
+// polish round): the Scratch Paper's rich-text surface. The WEB-1/2/5/6/7
+// persistence architecture is UNTOUCHED (the localStorage-first hydration, the
+// ~800ms debounced PUT of the whole row through /api/scratchpaper, the LWW stamp
+// + saveGen/undoGen guards, the queue fallback); what changed is the TOOLBAR +
+// the editor's own laws (the owner's lists):
+//   · THE STACKED PILL (WEB-8 #3): B/I/U ride ONE stack, the three list kinds
+//     ride ONE stack (checklist FIRST — the default), the heading rungs ride ONE
+//     stack. A stack opens a compact menu under its button. NO native <select>
+//     survives in the pill (the WEB-7 #6 lesson).
+//   · THE PINNED TOOLBAR GOES FLAT (WEB-9): docked = full width = ONE BUTTON PER
+//     COMMAND — no stacks (the owner: "when it's full-width you dont need to
+//     stack items, show them one by one"). The new settings segment (users.sp_toolbar,
+//     migration 0085) docks the toolbar on every load: On selection | Always show.
+//   · THE LINK EDITOR TELLS THE TRUTH (WEB-9 #7): selecting text that is ALREADY
+//     a link opens the popover PRE-FILLED with its URL, the button says Update,
+//     and a Remove link button unwraps it. The link button wears its pressed
+//     state while the selection sits inside a link.
+//   · THE STAMP SPEAKS THE USER'S CALENDAR (WEB-9 #9): fmtStamp rides i18n.js's
+//     fmtDayTime (the hibana.calSys choice — Jalali/Gregorian — not just the
+//     browser locale); re-painted on every hibana:i18n apply.
+//   · THE SHOW-ON-SELECTION BELT (WEB-9 #10): a mouseup-driven positionToolbar
+//     pass backs the selectionchange listener (engines where the event lags or
+//     never fires for contenteditable still get the floating pill).
+//   · THE WARM PAPER COLOR (WEB-9): 'paper' joins the palette (PAPER_COLOR_HEX's
+//     warm white + blue rules via data-sp-color — scratchpaper.css owns the inks).
+// The WEB-8 laws all stand: highlight toggles, the eraser clears EVERYTHING
+// (item-precise list surgery), links open on click with title=href, the
+// checkbox square-only tick, per-line direction (CSS), the full emoji pack with
+// the 33-glyph fallback, and the sanitizer wall (sanitizeRich below — the saved
+// row is the allowlisted innerHTML; PASTE lands as plain text).
 // The ruled-paper GEOMETRY lives in scratchpaper.css + scratchpaper-helpers.ts
 // (SP_TOKENS) — this file only reads the tokens it must not invent.
 
@@ -41,7 +41,7 @@ const SP_DEBOUNCE_MS = 800
   const LS_SAVED_AT = 'hibana-scratchpaper-saved-at'
   const LS_DIRTY = 'hibana-scratchpaper-dirty'
   const LS_EDITED_AT = 'hibana-scratchpaper-edited-at'
-  const PALETTE = { yellow: '#FFF59D', green: '#BBF7D0', pink: '#FBCFE8', blue: '#BFDBFE' }
+  const PALETTE = { paper: '#FBF8F0', yellow: '#FFF59D', green: '#BBF7D0', pink: '#FBCFE8', blue: '#BFDBFE' } // WEB-9: 'paper' = the warm paper white (PAPER_COLOR_HEX's twin)
   const PATTERNS = ['lines', 'grid', 'dots']
   const _t = (k, f) => (window.hibanaI18n && window.hibanaI18n.t(k)) || f
 
@@ -187,6 +187,11 @@ const SP_DEBOUNCE_MS = 800
   }
 
   function fmtStamp(iso) {
+    // WEB-9 (#9): the stamp speaks the USER'S calendar — i18n.js's fmtDayTime reads
+    // the hibana.calSys choice (Jalali even under an English UI) and the language;
+    // the local fallback below is the old locale-only behavior.
+    const f = window.hibanaI18n && typeof window.hibanaI18n.fmtDayTime === 'function' ? window.hibanaI18n.fmtDayTime(iso) : null
+    if (f) return f
     const lang = document.documentElement.lang === 'fa' ? 'fa-IR' : 'en-GB'
     const d = new Date(iso)
     const day = d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'short' })
@@ -215,8 +220,10 @@ const SP_DEBOUNCE_MS = 800
 
   function applyColor(name) {
     if (!paper) return
-    paper.style.setProperty('--sp-paper', PALETTE[name] || PALETTE.yellow)
-    lsSet(LS_COLOR, name)
+    const n = PALETTE[name] ? name : 'yellow'
+    paper.style.setProperty('--sp-paper', PALETTE[n])
+    paper.setAttribute('data-sp-color', n) // WEB-9: the CSS keys the warm paper's BLUE rule ink off this attr
+    lsSet(LS_COLOR, n)
     window.hibanaNotebook?.paintSwatches?.()
   }
 
@@ -378,13 +385,28 @@ const SP_DEBOUNCE_MS = 800
   // <select> could never open (the WEB-7 #6 lesson: Chromium refuses the select
   // popup when mousedown is default-prevented).
   function ensureToolbar() {
-    if (toolbar || !popWrap) return
+    if (!toolbar && !popWrap) return
+    if (toolbar) {
+      // WEB-9 #10 (THE FLOATING PILL'S SWAP DEATH — the owner's "previously when
+      // you select a text the floating rich editor was shown, but currently it
+      // doesnt even"): an htmx morph swap of #notebook rebuilds the scratch wrap,
+      // orphaning the pill AND its three popovers in the detached old tree — a
+      // detached toolbar never shows again until a full reload (every sticky-note
+      // create/toggle/recolor killed it). Re-home the family into the LIVE wrap on
+      // every bind; the pinned pill is re-docked by the caller's applyPinned pass.
+      if (popWrap) {
+        if (!pinned && !popWrap.contains(toolbar)) popWrap.appendChild(toolbar)
+        if (menuPop && !popWrap.contains(menuPop)) popWrap.appendChild(menuPop)
+        if (emojiPop && !popWrap.contains(emojiPop)) popWrap.appendChild(emojiPop)
+        if (linkPop && !popWrap.contains(linkPop)) popWrap.appendChild(linkPop)
+      }
+      return
+    }
     toolbar = document.createElement('div')
     toolbar.className = 'sp-toolbar'
     toolbar.hidden = true
     toolbar.setAttribute('role', 'toolbar')
     toolbar.setAttribute('aria-label', _t('sp.textTools', 'Text tools'))
-
     const stackBtn = (cls, body, titleKey, titleFallback) => {
       const b = document.createElement('button')
       b.type = 'button'
@@ -434,10 +456,56 @@ const SP_DEBOUNCE_MS = 800
     clearBtn2.innerHTML = svg(IC.eraser)
 
     toolbar.append(headBtn, listBtn, emojiBtn, styleBtn, hiliteBtn, linkBtn, sep(), clearBtn2)
+
+    // ── WEB-9: the FLAT group — the docked (full-width) toolbar's one-button-per-
+    // command face. Hidden while floating (CSS: .sp-toolbar:not(.is-pinned)); the
+    // stacked members hide while pinned. Every button carries data-flat-cmd and
+    // runs the SAME command paths the stacks' menus do.
+    const flatBtn = (cmd, body, titleKey, titleFallback, val) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.className = 'ghost icon-btn'
+      b.setAttribute('data-flat-cmd', cmd)
+      if (val) b.setAttribute('data-flat-val', val)
+      b.setAttribute('aria-label', _t(titleKey, titleFallback))
+      b.setAttribute('title', _t(titleKey, titleFallback))
+      b.innerHTML = body
+      return b
+    }
+    const flatSep = () => { const s = document.createElement('span'); s.className = 'sp-tb-sep'; return s }
+    const headGlyph = (cls) => `<span class="sp-flat-ic ${cls}" aria-hidden="true">Aa</span>`
+    const flat = document.createElement('span')
+    flat.className = 'sp-tb-flat'
+    flat.append(
+      flatBtn('bold', svg(IC.bold), 'sp.bold', 'Bold'),
+      flatBtn('italic', svg(IC.italic), 'sp.italic', 'Italic'),
+      flatBtn('underline', svg(IC.underline), 'sp.underline', 'Underline'),
+      flatSep(),
+      flatBtn('hilite', svg(IC.highlighter), 'sp.highlight', 'Highlight'),
+      flatBtn('link', svg(IC.link), 'sp.link', 'Link'),
+      flatBtn('emoji', svg(IC.smile), 'sp.emoji', 'Add emoji'),
+      flatSep(),
+      flatBtn('formatBlock', headGlyph('is-body'), 'sp.bodyText', 'Body text', 'div'),
+      flatBtn('formatBlock', headGlyph('is-h2'), 'sp.hXL', 'Very large', 'h2'),
+      flatBtn('formatBlock', headGlyph('is-h3'), 'sp.hL', 'Large', 'h3'),
+      flatBtn('formatBlock', headGlyph('is-h4'), 'sp.hM', 'Medium', 'h4'),
+      flatBtn('formatBlock', headGlyph('is-h5'), 'sp.hS', 'Small', 'h5'),
+      flatSep(),
+      flatBtn('checklist', svg(IC.listChecks), 'sp.checklist', 'Checklist'),
+      flatBtn('insertUnorderedList', svg(IC.list), 'sp.bullets', 'Bullet list'),
+      flatBtn('insertOrderedList', svg(IC.listOrdered), 'sp.numbered', 'Numbered list'),
+      flatSep(),
+      flatBtn('clearfmt', svg(IC.eraser), 'sp.clearFormat', 'Clear formatting'),
+    )
+    toolbar.appendChild(flat)
+
     toolbar.addEventListener('mousedown', (e) => e.preventDefault()) // keep the selection alive
     toolbar.addEventListener('click', (e) => {
       const b = e.target.closest('button')
       if (!b) return
+      // WEB-9: the flat group's direct commands (the docked face).
+      const fl = e.target.closest('[data-flat-cmd]')
+      if (fl) { runFlatCmd(fl.getAttribute('data-flat-cmd'), fl.getAttribute('data-flat-val')); return }
       if (b === headBtn) { toggleMenu(headBtn, HEADING_ITEMS); return }
       if (b === listBtn) { toggleMenu(listBtn, LIST_ITEMS); return }
       if (b === styleBtn) { toggleMenu(styleBtn, STYLE_ITEMS); return }
@@ -483,8 +551,11 @@ const SP_DEBOUNCE_MS = 800
     }
     popWrap.appendChild(emojiPop)
 
-    // the LINK popover — one input + Apply (the saved selection restored on apply,
-    // mousedown-guarded).
+    // the LINK popover — one input + Apply + (WEB-9 #7) Remove, the same grammar
+    // as the stack menus (the saved selection restored on apply, mousedown-guarded).
+    // THE EDIT STATE: opening it over text that is ALREADY a link pre-fills the
+    // field with that URL, the primary button says Update, and the Remove button
+    // unwraps the anchor — the field tells the truth about the selection.
     linkPop = document.createElement('div')
     linkPop.className = 'sp-link-pop'
     linkPop.hidden = true
@@ -498,14 +569,23 @@ const SP_DEBOUNCE_MS = 800
     const linkApply = document.createElement('button')
     linkApply.type = 'button'
     linkApply.textContent = _t('sp.linkApply', 'Apply')
+    const linkRemove = document.createElement('button')
+    linkRemove.type = 'button'
+    linkRemove.className = 'sp-link-remove'
+    linkRemove.textContent = _t('sp.linkRemove', 'Remove link')
+    linkRemove.hidden = true
     const applyLink = () => {
       const url = safeUrl(linkInput.value)
       linkPop.hidden = true
       if (!url) { window.hibana?.toast?.(_t('sp.linkInvalid', 'Enter a valid web address (https://…)'), 'info', 4000); return }
       restoreSavedRange()
       const sel = window.getSelection()
+      const existing = selAnchorLink(sel)
       if (sel && !sel.isCollapsed && paper?.contains(sel.anchorNode)) {
         try { document.execCommand('createLink', false, url) } catch { /* fall through */ }
+      } else if (existing) {
+        // a collapsed caret inside a link: the words stay, the href moves
+        existing.setAttribute('href', url)
       } else if (paper) {
         // collapsed caret → insert the URL itself as the link's label
         try { document.execCommand('insertHTML', false, '<a href="' + url.replace(/"/g, '%22') + '">' + url.replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]) + '</a>') } catch { /* the words stay */ }
@@ -513,14 +593,44 @@ const SP_DEBOUNCE_MS = 800
       normalizeLinks()
       afterEdit()
     }
+    const removeLink = () => {
+      linkPop.hidden = true
+      restoreSavedRange()
+      const a = selAnchorLink(window.getSelection())
+      if (a && paper?.contains(a)) { a.replaceWith(...a.childNodes); afterEdit() }
+    }
     linkApply.addEventListener('click', applyLink)
+    linkRemove.addEventListener('click', removeLink)
     linkInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); applyLink() }
       if (e.key === 'Escape') linkPop.hidden = true
     })
     linkPop.addEventListener('mousedown', (e) => e.preventDefault()) // keep the selection alive
-    linkPop.append(linkInput, linkApply)
+    linkPop.append(linkInput, linkApply, linkRemove)
     popWrap.appendChild(linkPop)
+  }
+
+  /** WEB-9 (#7): the anchor the selection sits inside (null when the selection is
+   *  not on a link) — the link editor's truth source for its EDIT state. */
+  function selAnchorLink(sel) {
+    if (!sel || sel.rangeCount === 0 || !paper) return null
+    const node = sel.anchorNode
+    if (!node) return null
+    const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : node.nodeType === Node.ELEMENT_NODE ? node : null
+    const a = el && el.closest ? el.closest('a') : null
+    return a && paper.contains(a) ? a : null
+  }
+
+  /** WEB-9: the FLAT group's direct commands (the docked face) — the same paths
+   *  the stacks' menus ride, one button per command. */
+  function runFlatCmd(cmd, val) {
+    if (!paper) return
+    if (cmd === 'checklist') { toggleChecklist(); return }
+    if (cmd === 'hilite') { toggleHighlight(); return }
+    if (cmd === 'link') { toggleLinkPop(); return }
+    if (cmd === 'emoji') { openEmoji(); return }
+    if (cmd === 'clearfmt') { clearFormatting(); return }
+    runCmd(cmd, val ? '<' + val + '>' : null)
   }
 
   // The mini-grid fallback set (the full picker carries the whole library)
@@ -842,20 +952,31 @@ const SP_DEBOUNCE_MS = 800
     }
   }
 
-  /** the link popover's open/close — anchored under the toolbar pill. */
+  /** the link popover's open/close — anchored under the toolbar pill. WEB-9 (#7):
+   *  opening over an EXISTING link pre-fills the input with its href, flips the
+   *  primary button to Update, and reveals Remove — the field shows the truth. */
   function toggleLinkPop() {
     if (!linkPop) return
     if (linkPop.hidden) {
       const sel = window.getSelection()
       if (sel && sel.rangeCount > 0) savedRangeForPopover = sel.getRangeAt(0).cloneRange()
+      const existing = selAnchorLink(sel)
+      // the button's pressed state speaks at OPEN too (the popover may steal the
+      // focus — the selectionchange painter keeps it while the popover is open)
+      const lb0 = toolbar?.querySelector('.sp-tb-link')
+      if (lb0) lb0.setAttribute('aria-pressed', existing ? 'true' : 'false')
       const input = linkPop.querySelector('input')
-      if (input) { input.value = ''; if (sel && !sel.isCollapsed) { input.focus?.() } }
+      if (input) { input.value = existing ? existing.getAttribute('href') || '' : ''; if (existing || (sel && !sel.isCollapsed)) input.focus?.() }
+      const apply = linkPop.querySelector('button:not(.sp-link-remove)')
+      if (apply) apply.textContent = _t(existing ? 'sp.linkUpdate' : 'sp.linkApply', existing ? 'Update' : 'Apply')
+      const rm = linkPop.querySelector('.sp-link-remove')
+      if (rm) rm.hidden = !existing
     }
     linkPop.hidden = !linkPop.hidden
     if (!linkPop.hidden && toolbar) {
       const tr = toolbar.getBoundingClientRect()
       const vw = document.documentElement.clientWidth
-      linkPop.style.left = Math.max(4, Math.min(tr.left, vw - 400)) + 'px'
+      linkPop.style.left = Math.max(4, Math.min(tr.left, vw - 420)) + 'px'
       linkPop.style.top = (tr.bottom + 6) + 'px'
       const input = linkPop.querySelector('input')
       if (input && document.activeElement !== input && savedRangeForPopover && savedRangeForPopover.collapsed === false) input.focus()
@@ -887,8 +1008,11 @@ const SP_DEBOUNCE_MS = 800
 
   /** THE TOOLS TOGGLE — the head's type-glyph button docks the toolbar under
    *  the paper's head (pinned: static, always visible, never repositioned by a
-   *  selection) so the tools are reachable BY CLICK, not only by selecting. */
-  function setPinned(on) {
+   *  selection) so the tools are reachable BY CLICK, not only by selecting.
+   *  WEB-9: the toggle now WRITES THE PREF TOO (users.sp_toolbar — one truth, two
+   *  entry points: the settings segment and this button move the same column),
+   *  and the docked face is the FLAT group (one button per command). */
+  function applyPinned(on) {
     pinned = !!on
     if (!toolbar || !paper) return
     const toolsBtn = $('[data-sp-tools]')
@@ -904,6 +1028,22 @@ const SP_DEBOUNCE_MS = 800
       toolbar.hidden = true
       popWrap.appendChild(toolbar)
     }
+  }
+
+  /** The pref writer both entry points share: dock/undock + PATCH /api/settings
+   *  + the #notebook attr (the state the next morph swap + repaint read). */
+  function setToolbarPref(on) {
+    applyPinned(on)
+    const nb = document.getElementById('notebook')
+    if (nb) nb.setAttribute('data-nb-toolbar', on ? 'always' : 'auto')
+    const modal = document.querySelector('[data-nb-modal]')
+    if (modal) modal.setAttribute('data-nb-state-toolbar', on ? 'always' : 'auto')
+    window.hibanaNotebook?.paintSegments?.()
+    fetch('/api/settings', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sp_toolbar: on ? 'always' : 'auto' }),
+    }).catch(() => { /* the local state stands; the next swap re-renders the server truth */ })
   }
 
   function afterEdit(keepToolbar) {
@@ -968,11 +1108,21 @@ const SP_DEBOUNCE_MS = 800
         // selection merely collapsed with the focus move — the saved range is kept
         // and restored on the pick, so the menu stays open until then.
       } else hideToolbar()
+      // WEB-9 (#7): the link button wears its pressed state whenever the selection
+      // sits inside a link — the pill itself says "this is already a link". While
+      // the popover's input holds the focus (the live selection left the paper for
+      // the field), the state set at OPEN stands — the popover is the truth source.
+      const lb = toolbar?.querySelector('.sp-tb-link')
+      if (lb) {
+        if (sel && paper.contains(sel.anchorNode)) lb.setAttribute('aria-pressed', selAnchorLink(sel) ? 'true' : 'false')
+        else if (!linkPop || linkPop.hidden) lb.setAttribute('aria-pressed', 'false')
+      }
     })
-    // the head's tools toggle pins/unpins the docked toolbar.
+    // the head's tools toggle pins/unpins the docked toolbar (WEB-9: it WRITES the
+    // pref too — the settings segment and this button are one truth).
     document.addEventListener('click', (e) => {
       const t = e.target.closest?.('[data-sp-tools]')
-      if (t) setPinned(!pinned)
+      if (t) setToolbarPref(!pinned)
     })
     // the link popover + the stack menus close on an outside click (their inputs'
     // focus fires selectionchange, so the selection-driven hide path can't own it).
@@ -980,12 +1130,22 @@ const SP_DEBOUNCE_MS = 800
       if (linkPop && !linkPop.hidden && !e.target.closest?.('.sp-link-pop') && !e.target.closest?.('.sp-tb-link')) linkPop.hidden = true
       if (menuPop && !menuPop.hidden && !e.target.closest?.('.sp-menu') && !e.target.closest?.('.sp-tb-stack')) closeMenus()
     })
+    // The language/calendar apply re-paints the stamp (WEB-9: the Jalali choice
+    // changes its face — fmtStamp reads hibanaI18n.fmtDayTime).
+    document.addEventListener('hibana:i18n', () => paintStamp(lsGet(LS_SAVED_AT)))
     bind(true)
   }
 
   function bind(initial) {
     const fresh = $('[data-sp-paper]')
-    if (!fresh || fresh === paper) return
+    if (!fresh) return
+    if (fresh === paper) {
+      // The morph KEPT the paper node (idiomorph matches it) — but the wrap's
+      // other children (the toolbar's popover family) may have been orphaned by
+      // the swap anyway (WEB-9 #10's swap death). Re-home before the early return.
+      ensureToolbar()
+      return
+    }
     paper = fresh
     popWrap = paper.closest('.scratch-wrap') || paper.parentElement // the toolbar's DOM parent (fixed-positioned — layout-free)
     clearBtn = $('[data-sp-clear]')
@@ -1050,8 +1210,16 @@ const SP_DEBOUNCE_MS = 800
       clearBtn.dataset.bound = '1'
       clearBtn.addEventListener('click', onClear)
     }
-    // a re-bound paper (an htmx morph swap) restores the pin state.
-    if (pinned && toolbar) setPinned(true)
+    // a re-bound paper (an htmx morph swap) restores the pin state — and the
+    // ACCOUNT pref (WEB-9: users.sp_toolbar via #notebook[data-nb-toolbar]) docks
+    // the toolbar on every bind when the owner chose Always show.
+    const nbWrap = paper.closest('#notebook')
+    if (pinned && toolbar) applyPinned(true)
+    else if (nbWrap && nbWrap.getAttribute('data-nb-toolbar') === 'always') applyPinned(true)
+    // WEB-9 (#10) THE SHOW-ON-SELECTION BELT: a mouseup pass backs selectionchange —
+    // engines where the event lags or never fires for a contenteditable drag still
+    // get the floating pill (rAF: the selection is settled by the next frame).
+    paper.addEventListener('mouseup', () => { if (!pinned) requestAnimationFrame(positionToolbar) })
     if (initial && !hydrated) {
       hydrated = true
       const pendingAt = lsGet(LS_EDITED_AT)
@@ -1066,8 +1234,10 @@ const SP_DEBOUNCE_MS = 800
   window.hibanaScratch = {
     applyColor(name) { applyColor(name); scheduleSave() },
     applyPattern(p) { applyPattern(p); scheduleSave() },
+    applyToolbarPref(mode) { setToolbarPref(mode === 'always') }, // WEB-9: the settings segment's entry point
     getColor: () => lsGet(LS_COLOR) || 'yellow',
     getPattern: () => lsGet(LS_PATTERN) || 'lines',
+    isPinned: () => !!pinned,
     sanitizeRich, // exposed for the unit tests (the wall is directly testable)
   }
 

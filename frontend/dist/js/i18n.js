@@ -26,6 +26,109 @@ window.hibanaI18n = (() => {
   let readyResolve
   const ready = new Promise((resolve) => (readyResolve = resolve))
 
+  // WEB-9: the shared Jalali conversion module (/js/jalali.js — the same math the
+  // sadhana + reports pages load via their own tags) is lazily injected whenever a
+  // shamsi calendar resolves and window.__hibJalali is absent. One promise guards
+  // against double-injection (the ensureFaDict pattern); a failed load degrades to
+  // the Gregorian face (the date never blanks).
+  let jalaliPromise = null
+  function ensureJalali() {
+    if (window.__hibJalali) return Promise.resolve()
+    if (jalaliPromise) return jalaliPromise
+    jalaliPromise = new Promise((resolve) => {
+      const s = document.createElement('script')
+      s.src = '/js/jalali.js?v=2' // the SAME rung the sadhana/reports pages link (the cache-bust gate's one-entry law)
+      s.onload = () => resolve()
+      s.onerror = () => { jalaliPromise = null; resolve() }
+      document.head.appendChild(s)
+    })
+    return jalaliPromise
+  }
+
+  // ── WEB-9: THE DATE FORMATTERS (the notebook's calendar-aware faces) ─────────
+  // All read the EFFECTIVE calendar (calSys override → language default) + lang.
+  // Full ISO stamps convert in the reader's LOCAL time; date-only strings
+  // ('YYYY-MM-DD') read their parts directly (a UTC midnight parse would shift a
+  // day for readers west of UTC). Gregorian rides the engine's own locale formats
+  // (byte-identical with the faces the components rendered before WEB-9); shamsi
+  // rides the shared __hibJalali tables — Persian month/weekday names + digits for
+  // fa, English transliterations (Dey, Bahman…) for an English UI on a Jalali
+  // calendar (the owner's own case).
+  const FA_D = (s) => String(s).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d])
+  function jalaliOf(value) {
+    const J = window.__hibJalali
+    if (!J) return null
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      // date-only: read the parts directly (a UTC-midnight parse shifts a day west of UTC)
+      const y = Number(value.slice(0, 4))
+      const m = Number(value.slice(5, 7))
+      const d = Number(value.slice(8, 10))
+      const a = J.g2j(y, m, d)
+      return { jy: a[0], jm: a[1], jd: a[2], wd: new Date(Date.UTC(y, m - 1, d)).getUTCDay() }
+    }
+    const dt = new Date(value)
+    if (isNaN(dt.getTime())) return null
+    const a = J.g2j(dt.getFullYear(), dt.getMonth() + 1, dt.getDate())
+    return { jy: a[0], jm: a[1], jd: a[2], wd: dt.getDay() }
+  }
+  /** weekday + day + month + HH:MM — the sticky stamp + the scratch paper's stamp. */
+  function fmtDayTime(iso) {
+    if (cal === 'shamsi' && window.__hibJalali) {
+      const j = jalaliOf(iso)
+      if (j) {
+        const J = window.__hibJalali
+        const day = lang === 'fa' ? `${J.WEEKDAY_FA[j.wd]} ${FA_D(j.jd)} ${J.J_MONTHS[j.jm - 1]}` : `${J.WEEKDAY_EN[j.wd]} ${j.jd} ${J.J_MONTHS_EN[j.jm - 1]}`
+        const dt = new Date(iso)
+        const time = lang === 'fa' ? FA_D(String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0')) : String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0')
+        return `${day} ${time}`
+      }
+    }
+    const loc = lang === 'fa' ? 'fa-IR' : 'en-GB'
+    const d = new Date(iso)
+    return `${d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'short' })} ${d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', hour12: false })}`
+  }
+  /** weekday, day month year — the To-Do header's today line. */
+  function fmtLongDay(value) {
+    if (cal === 'shamsi' && window.__hibJalali) {
+      const j = jalaliOf(value)
+      if (j) {
+        const J = window.__hibJalali
+        if (lang === 'fa') return `${J.WEEKDAY_FA[j.wd]}، ${FA_D(j.jd)} ${J.J_MONTHS[j.jm - 1]} ${FA_D(j.jy)}`
+        return `${J.WEEKDAY_EN[j.wd]}, ${j.jd} ${J.J_MONTHS_EN[j.jm - 1]} ${j.jy}`
+      }
+    }
+    const loc = lang === 'fa' ? 'fa-IR' : 'en-GB'
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(value + 'T00:00:00') : new Date(value)
+    if (isNaN(d.getTime())) return String(value)
+    return d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  }
+  /** day + month — the read-later row's quiet date. */
+  function fmtShortDay(iso) {
+    if (cal === 'shamsi' && window.__hibJalali) {
+      const j = jalaliOf(iso)
+      if (j) {
+        const J = window.__hibJalali
+        return lang === 'fa' ? `${FA_D(j.jd)} ${J.J_MONTHS[j.jm - 1]}` : `${j.jd} ${J.J_MONTHS_EN[j.jm - 1]}`
+      }
+    }
+    const loc = lang === 'fa' ? 'fa-IR' : 'en-GB'
+    const d = new Date(iso)
+    if (isNaN(d.getTime())) return String(iso)
+    return d.toLocaleDateString(loc, { day: 'numeric', month: 'short' })
+  }
+  /** y/m/d — the pinned-day chip. */
+  function fmtYmd(value) {
+    if (cal === 'shamsi' && window.__hibJalali) {
+      const j = jalaliOf(value)
+      if (j) {
+        const s = `${j.jy}/${String(j.jm).padStart(2, '0')}/${String(j.jd).padStart(2, '0')}`
+        return lang === 'fa' ? FA_D(s) : s
+      }
+    }
+    const g = String(value).slice(0, 10)
+    return lang === 'fa' ? FA_D(g) : g
+  }
+
   /** Programmatic lookup — returns the English fallback for unknown keys or when FA dict hasn't loaded yet. */
   function t(key) {
     return (dict[lang] && dict[lang][key]) ?? dict.en[key] ?? key
@@ -56,7 +159,7 @@ window.hibanaI18n = (() => {
       // the owner's "everything must be farsi" order). The load is idempotent.
       const inject = (attempt) => {
         const s = document.createElement('script')
-        s.src = '/js/i18n-fa.js?v=126'
+        s.src = '/js/i18n-fa.js?v=127'
         s.onload = () => { dict.fa = window.__hibanaDictFA || {}; resolve() }
         s.onerror = () => {
           if (attempt === 0) { inject(1); return }
@@ -100,11 +203,29 @@ window.hibanaI18n = (() => {
       lang = 'en'
     }
     cal = lang === 'fa' ? 'shamsi' : 'gregorian' // calendar follows the language (2026-08-25)
+    // WEB-9 (the owner's ask: "even though the setting is set for jalali calender…
+    // fix it"): the user's CALENDAR CHOICE (the settings page's Calendar row + the
+    // calendar page's switcher — the shared hibana.calSys localStorage state, M46/J2)
+    // now outranks the language-derived default. 'auto' (or absent) keeps the
+    // language face; 'jalali' forces shamsi (even under an English UI — the owner's
+    // exact case); 'gregorian' forces gregorian. The server keeps rendering the
+    // language-derived face (it cannot read localStorage); nb-dates.js re-renders
+    // the notebook's date nodes from THIS choice, and [data-date] below reads it
+    // on every page.
+    try {
+      const sys = localStorage.getItem('hibana.calSys')
+      if (sys === 'jalali') cal = 'shamsi'
+      else if (sys === 'gregorian') cal = 'gregorian'
+    } catch { /* storage unavailable — the language face stands */ }
     tz = me?.user?.timezone ?? 'UTC'
 
     // P2 (Focus 2): if the resolved language is FA, ensure the FA dictionary is loaded
     // before translating. EN users never trigger this fetch.
     if (lang === 'fa') await ensureFaDict()
+    // WEB-9: a shamsi calendar needs the conversion math — ensure the shared
+    // /js/jalali.js module is loaded before the date passes below (the FA pages
+    // load it via their own tags; everywhere else it rides this lazy inject).
+    if (cal === 'shamsi') await ensureJalali()
 
     document.documentElement.lang = lang
     document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr'
@@ -182,19 +303,13 @@ window.hibanaI18n = (() => {
 
     // Convert displayed absolute dates (data-date) to the chosen calendar + timezone.
     // fa gets Persian digits so the date matches the counters' numeral system (2026-08-25).
-    const faNum = (s) => String(s).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d])
+    // WEB-9: the conversion rides fmtYmd (the shared __hibJalali math via ensureJalali,
+    // not the jalaali vendor most pages never loaded — a shamsi user's [data-date]
+    // nodes silently stayed Gregorian on every page without the vendor script).
     document.querySelectorAll('[data-date]').forEach((el) => {
       const iso = el.dataset.date
       if (!iso) return
-      const d = new Date(iso)
-      let s
-      if (cal === 'shamsi' && window.jalaali) {
-        const j = window.jalaali.toJalaali(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate())
-        s = `${j.jy}/${j.jm}/${j.jd}`
-      } else {
-        s = iso.slice(0, 10)
-      }
-      el.textContent = lang === 'fa' ? faNum(s) : s
+      el.textContent = fmtYmd(iso)
     })
 
     // Resolved once the first apply() has settled the language. Alpine components
@@ -210,7 +325,7 @@ window.hibanaI18n = (() => {
     document.dispatchEvent(new CustomEvent('hibana:i18n', { detail: { lang } }))
   }
 
-  return { apply, t, lang: () => lang, tz: () => tz, ready }
+  return { apply, t, lang: () => lang, cal: () => cal, tz: () => tz, fmtDayTime, fmtLongDay, fmtShortDay, fmtYmd, ready }
 })()
 
 document.addEventListener('DOMContentLoaded', () => window.hibanaI18n.apply())

@@ -5219,8 +5219,8 @@ section#dashboard-activity.is-collapsed .dash-activity-panel > *:not(.dash-sec-h
      at rest: the 2.5rem check lane + the row's own chrome (0.18rem padding + 2px
      borders). The phone carousel (≤720px below) keeps its own taller window —
      this rule is the desktop/tablet contract. */
-  --dash-todo-row: 2.81rem;
-  block-size: calc(0.85rem * 2 + 3.1rem + 0.65rem + (3 * var(--dash-todo-row)) + (2 * 0.24rem));
+  --dash-todo-row: 3.32rem; /* WEB-9 (the owner: "increase the padding around each to-do-list item container — too tight and compact, more spacious and premium"): the row grew with its new padding — the fixed 3-row window tracks it. */
+  block-size: calc(0.85rem * 2 + 3.1rem + 0.65rem + (3 * var(--dash-todo-row)) + (2 * 0.4rem));
   /* S95 r2 (owner items 2+5+8): plain WHITE surface + the one uniform neutral
      hairline + the big panel radius (--radius-lg 24px — the reference's radius
      signature). Color left the panel fill entirely; it lives on the count badge
@@ -5436,7 +5436,7 @@ section#dashboard-activity.is-collapsed .dash-activity-panel > *:not(.dash-sec-h
   display: flex;
   flex-direction: column;
 }
-.dash-todo-list { list-style: none; margin: 0; padding: 0; min-block-size: 0; flex: 1; overflow-y: auto; overflow-x: hidden; display: grid; align-content: start; grid-auto-rows: max-content; gap: 0.375rem;
+.dash-todo-list { list-style: none; margin: 0; padding: 0; min-block-size: 0; flex: 1; overflow-y: auto; overflow-x: hidden; display: grid; align-content: start; grid-auto-rows: max-content; gap: 0.5rem;
   /* S183 (owner: "hide the native scrollbar once the fade is in place") — the thin
      custom scrollbar retires; the fade edge speaks instead. */
   scrollbar-width: none;
@@ -5514,17 +5514,14 @@ section#dashboard-activity.is-collapsed .dash-activity-panel > *:not(.dash-sec-h
   align-items: start; min-inline-size: 0; max-block-size: 100vh; overflow: hidden;
   /* S95 r2 (owner items 2+3): every task row sits on ONE neutral off-white
      (--statcard-bg) with the uniform neutral hairline — no shadow, no state wash
-     (the row never "floats"; state speaks through the 3px lead crescent below). */
+     (the row never "floats"; state speaks through the 3px lead crescent below).
+     WEB-9 (the owner's round — SUPERSEDES S183's ultra-tight 1.5px paddings):
+     the row breathes again — real padding on every side + the roomier radius
+     ("more spacious and premium"); the fixed card window grew with it
+     (--dash-todo-row above) so the 3-rows-then-scroll contract still holds. */
   background: var(--statcard-bg);
-  border: 1px solid var(--line); border-radius: var(--radius-sm);
-  /* S183 (owner: "reduce the vertical padding (~6–8px top/bottom), item gap
-     (~6px), checkbox (~16–18px), text size/line-height slightly if still
-     needed — 3 items must fit fully inside the fixed card height"): the row's
-     block padding trims to ~1.5px + the gap between the check lane and the
-     progress track to 0.15rem (the 6px item gap lives on the LIST). Text size
-     and contrast are UNTOUCHED (the owner's constraint) — the fit comes from
-     padding + the lane + the checkbox. */
-  padding: 0.05rem 0.4rem 0.04rem;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 0.5rem 0.65rem 0.45rem;
   position: relative; /* Phase 7 item 3: the ⋯ menu anchors to the row's top-end corner */
   transition: opacity 0.24s ease, max-block-size 0.3s ease, background-color 0.18s ease, border-color 0.18s ease, margin-block 0.3s ease;
 }
@@ -5571,7 +5568,7 @@ section#dashboard-activity.is-collapsed .dash-activity-panel > *:not(.dash-sec-h
    pointers keep the 44px touch floor), and the checkbox itself ENLARGES to 1.25rem
    with a -0.6rem hit island (≥24×24 guaranteed at every pointer type, ~39px total
    — inside the row, never stealing the neighbor's clicks). */
-.dash-todo-check { grid-column: 1; display: flex; align-items: center; gap: var(--task-row-gap); min-inline-size: 0; min-block-size: 1.5rem; padding-block: 0.1rem; padding-inline-end: 2.5rem; cursor: default; } /* S183 (owner: 3 rows must fit): lane 2.5rem → 1.5rem — the tap guarantee lives on the ::before island, not the lane */
+.dash-todo-check { grid-column: 1; display: flex; align-items: center; gap: var(--task-row-gap); min-inline-size: 0; min-block-size: 1.5rem; padding-block: 0.1rem; padding-inline-end: 2.5rem; cursor: default; } /* S183 lane (2.5rem → 1.5rem) kept — the tap guarantee lives on the ::before island, not the lane; WEB-9's padding lives on the ROW, the lane stays compact */
 .dash-todo-check input {
   flex: none;
   inline-size: 1.05rem; block-size: 1.05rem; /* S183 (owner: "checkbox ~16–18px") — the -0.6rem island still wraps a ~36px tap zone */
@@ -7643,6 +7640,10 @@ cite { font-style: normal; }
   scroll-snap-align: start;
   position: relative; /* the hover palette overlays the paper */
   align-self: flex-start; /* a long sibling never stretches this card (2026-08-25) */
+  /* WEB-9 (the owner: "slightly add more top padding for text's that appear on the
+     sticky papers"): the sticky face's own padding-top — the words sit a breath
+     below the headbar strip, not flush against the paper's top edge. */
+  padding-block-start: 0.5rem;
   /* UI/UX R1 (2026-09-12): removed the colored fill — sticky notes now use a neutral
      border so the task board reads as the primary zone. The fill is kept only if a
      user explicitly picks a color via the note palette (the --note-color custom property
@@ -9227,10 +9228,13 @@ body.pd-detail-lock { overflow: hidden; }
   display: grid;
   /* WEB-7 (the owner's #13 — hh.png/hover.png): the RESERVED first track is
      RETIRED — the acts cluster is an absolute overlay now (see .dash-note-acts
-     below), so the card's rows are just content + footer. */
+     below), so the card's rows are just content + footer. WEB-9: the block-start
+     padding breathes — the first text line sits below the hover overlay's scrim,
+     not under it ("slightly add more top padding for text's that appear on the
+     sticky papers"). */
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 0.2rem;
-  padding: 0.45rem 0.6rem 0.5rem;
+  padding: 0.78rem 0.6rem 0.5rem;
   background: var(--note-color, #FFF59D); /* the PAPER — the sticky yellows stay the only tinted surfaces */
   color: #4D440A; /* S180 block 1: the paper's own dark-brown ink (8.76:1 on #FFF59D) */
   border: 1px solid rgb(0 0 0 / 0.10);
@@ -9556,29 +9560,36 @@ body > .dash-note-move-pop {
    on the dashboard face AND the whiteboard face, server-rendered from the same
    users row (notebook-settings.js flips them live). */
 
-/* The handwriting face — Caveat (SIL OFL 1.1, the license ships beside the font
-   at /fonts/Caveat-OFL.txt; 48KB latin woff2). Declared here because this sheet
-   loads on EVERY page (the sticky cards render wherever the notebook does); the
-   browser fetches the file lazily — only when the family is actually used, so
-   pages that never turn the pref on never download it. */
+/* The handwriting face — WEB-9 (the owner's round: "the handwriting font is
+   bad… more readable… more weight, it's too light"): Caveat (a light cursive)
+   RETIRES for KALAM BOLD (SIL OFL 1.1, the license ships beside the font at
+   /fonts/Kalam-OFL.txt; 22KB latin woff2 — smaller than Caveat despite the
+   weight). Kalam is the marker-pen schoolhand: genuinely readable at note
+   sizes, real 700 strokes, and cooler than the Comic Sans family the owner
+   ruled out. Declared here because this sheet loads on EVERY page (the sticky
+   cards render wherever the notebook does); the browser fetches the file
+   lazily — only when the family is actually used, so pages that never turn the
+   pref on never download it. */
 @font-face {
-  font-family: 'Caveat';
-  src: url('/fonts/Caveat-Regular.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Kalam';
+  src: url('/fonts/Kalam-Bold.woff2') format('woff2');
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* #8 THE HANDWRITING FONT on the sticky notes: the cards' rendered text + the
-   composer (the two WRITING surfaces the owner named). 1.18em — Caveat's small
-   x-height reads best a step up; the size prefs below multiply onto it. */
+/* #8 THE HANDWRITING FONT on the sticky notes (WEB-9: Kalam Bold): the cards'
+   rendered text + the composer (the two WRITING surfaces the owner named).
+   1.02em — Kalam's x-height already runs large (Caveat needed 1.18em to
+   compensate for its tiny cursive); the weight comes from the font itself. */
 #notebook[data-nb-font='handwriting'] .note-card .note-render,
 #notebook[data-nb-font='handwriting'] .dash-note-listlink .dash-note-title,
 #notebook[data-nb-font='handwriting'] .note-compose-text {
-  font-family: 'Caveat', var(--font-sans);
-  font-size: 1.18em;
-  font-weight: 400;
+  font-family: 'Kalam', var(--font-sans);
+  font-size: 1.02em;
+  font-weight: 700;
+  line-height: 1.5;
 }
 /* the meta stays the UI font (timestamps are chrome, not writing) */
 #notebook[data-nb-font='handwriting'] .note-meta,
@@ -9605,8 +9616,8 @@ body > .dash-note-move-pop {
 .nb-seg { display: inline-flex; gap: 0.25rem; flex-wrap: wrap; }
 .nb-seg-btn {
   font: inherit;
-  font-size: 0.8rem;
-  padding: 0.3rem 0.7rem;
+  font-size: 0.76rem;
+  padding: 0.24rem 0.6rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: none;
@@ -19429,7 +19440,7 @@ dialog.adm-modal::backdrop { background: rgb(0 0 0 / 0.55); }
 .emoji-pop-backdrop.open { display: block; }
 .emoji-pop {
   position: fixed; z-index: 701;
-  inline-size: 20.5rem; /* 328px — 8 columns of 2.4rem cells + padding */
+  inline-size: 17rem; /* WEB-9 (the owner's "smaller box with smaller emoji"): 328px → 272px — 8 columns of 2rem cells + padding */
   max-inline-size: calc(100vw - 1rem);
   background: var(--card); color: var(--text);
   border: 1px solid var(--line-strong); border-radius: var(--radius);
@@ -19438,37 +19449,40 @@ dialog.adm-modal::backdrop { background: rgb(0 0 0 / 0.55); }
   font-family: inherit;
 }
 .emoji-pop.open { display: flex; }
-.emoji-pop-srch { padding: 0.5rem 0.6rem; border-block-end: 1px solid var(--line); }
+.emoji-pop-srch { padding: 0.4rem 0.5rem; border-block-end: 1px solid var(--line); }
 .emoji-pop-srch input {
-  inline-size: 100%; padding: 0.45rem 0.6rem;
+  inline-size: 100%; padding: 0.38rem 0.55rem;
   background: var(--bg-soft); color: var(--text);
   border: 1px solid var(--line); border-radius: var(--radius-sm);
-  font: inherit; font-size: 0.85rem; outline: none;
+  font: inherit; font-size: 0.8rem; outline: none;
 }
 .emoji-pop-srch input:focus { border-color: var(--line-strong); }
+/* WEB-9: the category strip WRAPS (flex-wrap) — the old single-line strip was the
+   picker's one horizontal scroll (the owner's "without horizental scroll"); the
+   tabs are one size smaller so all nine fit two tidy rows. */
 .emoji-pop-cats {
-  display: flex; gap: 2px; padding: 0.3rem 0.5rem;
-  border-block-end: 1px solid var(--line); overflow-x: auto; scrollbar-width: none;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 0.25rem 0.4rem;
+  border-block-end: 1px solid var(--line); overflow-x: hidden; scrollbar-width: none;
 }
 .emoji-pop-cats::-webkit-scrollbar { display: none; }
 .emoji-pop-cat {
-  padding: 0.25rem 0.35rem; border: 0; border-radius: 0.4rem;
-  background: transparent; font-size: 1rem; cursor: pointer; line-height: 1.2;
+  padding: 0.15rem 0.3rem; border: 0; border-radius: 0.4rem;
+  background: transparent; font-size: 0.9rem; cursor: pointer; line-height: 1.2;
   transition: background 0.15s;
 }
 .emoji-pop-cat:hover { background: var(--bg-soft); }
 .emoji-pop-cat.active { background: var(--accent-soft); }
 .emoji-pop-grid {
   display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px;
-  padding: 0.35rem; overflow-y: auto; max-block-size: 14.5rem;
+  padding: 0.3rem; overflow-y: auto; max-block-size: 12rem;
   overscroll-behavior: contain; scrollbar-width: thin;
 }
 .emoji-pop-rec { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; }
 .emoji-pop-sep { grid-column: 1 / -1; block-size: 1px; background: var(--line); margin-block: 0.25rem 0.1rem; }
 .emoji-pop-em {
-  min-inline-size: 2.4rem; min-block-size: 2.4rem; padding: 0;
+  min-inline-size: 2rem; min-block-size: 2rem; padding: 0;
   border: 0; border-radius: 0.4rem; background: transparent;
-  font-size: 1.25rem; line-height: 1; cursor: pointer;
+  font-size: 1.05rem; line-height: 1; cursor: pointer;
   display: grid; place-items: center;
   transition: background 0.1s;
 }
@@ -19477,7 +19491,7 @@ dialog.adm-modal::backdrop { background: rgb(0 0 0 / 0.55); }
   grid-column: 1 / -1; padding: 1rem 0.5rem; text-align: center;
   color: var(--muted); font-size: 0.85rem;
 }
-.emoji-pop-foot { padding: 0.35rem 0.6rem; border-block-start: 1px solid var(--line); }
+.emoji-pop-foot { padding: 0.3rem 0.55rem; border-block-start: 1px solid var(--line); }
 .emoji-pop-hint { color: var(--muted); font-size: var(--fs-xs); }
 /* Mobile: dock as a bottom sheet, ignore anchoring */
 @media (max-width: 39.9375rem) {
@@ -19486,7 +19500,7 @@ dialog.adm-modal::backdrop { background: rgb(0 0 0 / 0.55); }
     inline-size: 100%; max-inline-size: 100%;
     border-radius: var(--radius) var(--radius) 0 0;
   }
-  .emoji-pop-grid { max-block-size: 11rem; }
+  .emoji-pop-grid { max-block-size: 10rem; }
   .emoji-pop-backdrop.open { background: rgb(0 0 0 / 0.25); }
 }
 @media (prefers-reduced-motion: reduce) { .emoji-pop-cat, .emoji-pop-em { transition: none; } }

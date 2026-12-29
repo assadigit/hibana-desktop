@@ -114,17 +114,22 @@
   }
 
   /** WEB-8: paint the font + sticky-size segments from the modal's own state
-   *  mirror (the server render carries the truth; a click updates both). */
+   *  mirror (the server render carries the truth; a click updates both).
+   *  WEB-9: the toolbar segment joins the same paint (On selection | Always show). */
   function paintSegments() {
     const modal = $('[data-nb-modal]')
     if (!modal) return
     const font = modal.getAttribute('data-nb-state-font') || 'default'
     const size = modal.getAttribute('data-nb-state-sticky-size') || 'm'
+    const toolbar = modal.getAttribute('data-nb-state-toolbar') || 'auto'
     modal.querySelectorAll('[data-nb-font]').forEach((b) => {
       b.setAttribute('aria-pressed', b.getAttribute('data-nb-font') === font ? 'true' : 'false')
     })
     modal.querySelectorAll('[data-nb-sticky-size]').forEach((b) => {
       b.setAttribute('aria-pressed', b.getAttribute('data-nb-sticky-size') === size ? 'true' : 'false')
+    })
+    modal.querySelectorAll('[data-nb-toolbar]').forEach((b) => {
+      b.setAttribute('aria-pressed', b.getAttribute('data-nb-toolbar') === toolbar ? 'true' : 'false')
     })
   }
 
@@ -144,6 +149,21 @@
     const notebook = document.getElementById('notebook')
     if (notebook) notebook.setAttribute('data-nb-sticky-size', size)
     void patchPrefs({ sticky_font_size: size })
+  }
+
+  /** WEB-9: the scratch paper toolbar pref (On selection | Always show) — a users
+   *  pref (sp_toolbar) whose APPLY is the dock itself: scratchpaper.js owns the
+   *  DOM move + the PATCH (one truth with the head's tools toggle). */
+  function applyToolbarPref(mode) {
+    const modal = $('[data-nb-modal]')
+    if (modal) modal.setAttribute('data-nb-state-toolbar', mode)
+    const notebook = document.getElementById('notebook')
+    if (notebook) notebook.setAttribute('data-nb-toolbar', mode)
+    if (window.hibanaScratch && typeof window.hibanaScratch.applyToolbarPref === 'function') {
+      window.hibanaScratch.applyToolbarPref(mode) // docks/undocks + PATCHes (scratchpaper.js)
+    } else {
+      void patchPrefs({ sp_toolbar: mode })
+    }
   }
 
   function openModal() {
@@ -228,6 +248,14 @@
         paintSegments()
         return
       }
+      // WEB-9: the scratch paper toolbar (On selection | Always show) — the dock is
+      // the apply (button-scoped: #notebook carries data-nb-toolbar as its mirror).
+      const tb = e.target.closest('button[data-nb-toolbar]')
+      if (tb) {
+        applyToolbarPref(tb.getAttribute('data-nb-toolbar'))
+        paintSegments()
+        return
+      }
     })
     modal.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeModal() } })
   }
@@ -258,10 +286,13 @@
     if (paper) paper.setAttribute('data-sp-pattern', pattern)
     // WEB-8: the font + the sticky size re-ride the section (the swap may have
     // restored the server's attrs — the modal's state is the truth the user set).
+    // WEB-9: the toolbar pref re-rides too — and the DOCK re-applies when the
+    // owner chose Always show (scratchpaper.js re-binds the fresh paper).
     const notebook = document.getElementById('notebook')
     if (notebook) {
       notebook.setAttribute('data-nb-font', modal.getAttribute('data-nb-state-font') || 'default')
       notebook.setAttribute('data-nb-sticky-size', modal.getAttribute('data-nb-state-sticky-size') || 'm')
+      notebook.setAttribute('data-nb-toolbar', modal.getAttribute('data-nb-state-toolbar') || 'auto')
     }
   }
 

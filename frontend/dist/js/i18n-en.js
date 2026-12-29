@@ -236,7 +236,7 @@ window.__hibanaDictEN = {
       'settings.tabPreferences': 'Preferences', 'settings.tabAppearance': 'Appearance', 'settings.tabAccount': 'Account',
       'settings.tabTelegram': 'Telegram', 'settings.tabData': 'Data',
       'settings.preferences': 'Preferences', 'settings.language': 'Language', 'settings.calendar': 'Calendar',
-      'settings.timezone': 'Timezone', 'settings.tzSystem': 'System default', 'settings.reload': 'Reload from server', 'settings.calendarHint': 'The switchers on the calendar page and the sidebar follow this choice — flip one and they all move together.',
+      'settings.timezone': 'Timezone', 'settings.tzSystem': 'System default', 'settings.reload': 'Reload from server', 'settings.calendarHint': 'The calendar page, the sidebar, and dates across the app (notes, scratch paper, read later) follow this choice.',
       // M46 (D-233/D-234): the calendar-system row's auto option + the Holidays
       // (Gregorian view) country row — Global default + the six national
       // registers. The old disabled stub's calGregorian/calShamsi pair retires.
@@ -1566,6 +1566,7 @@ window.__hibanaDictEN = {
       'sp.listTypes': 'Lists (checklist, bullets, numbers)',
       'sp.textStyles': 'Bold, italic, underline',
       'sp.link': 'Link', 'sp.linkUrl': 'Web address (https://…)', 'sp.linkApply': 'Apply',
+      'sp.linkUpdate': 'Update', 'sp.linkRemove': 'Remove link',
       'sp.linkInvalid': 'Enter a valid web address (https://…)',
       'nb.prefFailed': 'Could not save that — try again',
       'ld.seeMore': 'See more',

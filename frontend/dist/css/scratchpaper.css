@@ -5,8 +5,16 @@
 
    WEB-8 (the editor polish round): the stacked pill + its menus (sp-menu), the
    per-line direction (unicode-bidi: plaintext — a Farsi line RTL, a Latin line
-   LTR, whatever the first line was), the handwriting font mode (Caveat, on-grid),
+   LTR, whatever the first line was), the handwriting font mode (on-grid),
    and the checklist's precise square hit-zone (the tick lives in the box alone).
+
+   WEB-9 (the owner's second polish round): the PAPER-WHITE warm tint color with
+   BLUE rules (a fifth paper color, data-sp-color), the FINER checkered grid
+   (vertical rails at half the text pitch), the FLOATING pill breathes (more
+   padding + gaps at its edges), the PINNED toolbar goes FLAT (full width = one
+   button per command, no stacks), the link popover gains the EDIT state (the
+   existing URL pre-filled + Remove), and the settings modal compacts to a
+   two-column, no-scroll card with a small close button.
 
    ── THE ONE GEOMETRIC SYSTEM (SPEC §4.3) ──────────────────────────────────────
    The tokens below are mirrored from src/routes/scratchpaper-helpers.ts SP_TOKENS
@@ -184,9 +192,11 @@
   background-size: 100% var(--sp-rule-gap);
   background-position-y: calc(var(--sp-first-base) - var(--sp-rule-gap) + var(--sp-cal));
 }
-/* GRID (checkered, blue squares — the owner's ask): two crossing repeating
-   gradients at the same 1.75rem pitch; the horizontal rails keep the calibration
-   (text still sits on the lines), the vertical rails are pure paper geometry. */
+/* GRID (checkered, blue squares — the owner's ask; WEB-9: the squares SHRANK at
+   the owner's "too big" order): two crossing repeating gradients — the
+   horizontal rails keep the FULL text pitch (the calibration — text still sits
+   on the lines), the vertical rails run at HALF the pitch (14px) so the grid
+   reads as the finer engineering paper, not big 28px squares. */
 .scratch-paper[data-sp-pattern='grid'] {
   background-image:
     repeating-linear-gradient(
@@ -199,12 +209,22 @@
     repeating-linear-gradient(
       to right,
       transparent 0,
-      transparent calc(var(--sp-rule-gap) - 1px),
-      var(--sp-grid-ink) calc(var(--sp-rule-gap) - 1px),
-      var(--sp-grid-ink) var(--sp-rule-gap)
+      transparent calc(var(--sp-rule-gap) / 2 - 1px),
+      var(--sp-grid-ink) calc(var(--sp-rule-gap) / 2 - 1px),
+      var(--sp-grid-ink) calc(var(--sp-rule-gap) / 2)
     );
-  background-size: 100% var(--sp-rule-gap), var(--sp-rule-gap) 100%;
+  background-size: 100% var(--sp-rule-gap), calc(var(--sp-rule-gap) / 2) 100%;
   background-position: 0 calc(var(--sp-first-base) - var(--sp-rule-gap) + var(--sp-cal)), 1.5rem 0;
+}
+
+/* ── WEB-9 (the owner's ask): the PAPER-WHITE color — a warm-tinted white so the
+   sheet reads slightly different from the white card around it, with BLUE rules
+   (the classic notepad pairing). data-sp-color is written by applyColor(); the
+   stronger 82% mix keeps the warm tint visible where the pastel colors ride 55%. */
+.scratch-paper[data-sp-color='paper'] {
+  --sp-rule-ink: rgb(96 137 196 / 0.34);
+  --sp-dot-ink: rgb(96 137 196 / 0.36);
+  background-color: color-mix(in srgb, var(--sp-paper) 82%, var(--card, #fff));
 }
 /* DOTS (squared dots — wireframe paper, the owner's ask): a dot at every pitch
    crossing; the rows keep the calibration so the dots sit at each baseline's foot. */
@@ -283,21 +303,22 @@
 .scratch-paper h4 { font-size: 1.15rem; line-height: var(--sp-rule-gap); } /* "Medium" — one pitch is room enough */
 .scratch-paper h5 { font-size: 1rem; line-height: var(--sp-rule-gap); text-decoration: underline; text-underline-offset: 3px; } /* "Small" — the underlined sub-line */
 
-/* ── WEB-8 (the owner's #8): THE HANDWRITING FONT — the settings modal's toggle
-   rides #notebook[data-nb-font='handwriting'] (a users pref). Caveat (OFL, 48KB
-   latin woff2, declared in quicknotes.css — the every-page sheet) writes the
-   paper at a slightly larger size (Caveat runs small) with a FIXED px line-height:
-   the unitless 1.75 would scale with the font size (36.4px ≠ the 28px pitch) and
-   tear the text off the grid; the pinned pitch keeps every line exactly on rule. */
+/* ── WEB-8 (the owner's #8, WEB-9's font swap): THE HANDWRITING FONT — Kalam
+   Bold (marker-pen schoolhand, REAL weight — Caveat's light cursive retired by
+   the owner's "too light" order) rides #notebook[data-nb-font='handwriting'].
+   1.08rem (Kalam's x-height runs large; Caveat needed 1.3rem) with a FIXED px
+   line-height: the unitless 1.75 would scale with the font size and tear the
+   text off the grid; the pinned pitch keeps every line exactly on rule. */
 #notebook[data-nb-font='handwriting'] .scratch-paper {
-  font-family: 'Caveat', var(--font-sans);
-  font-size: 1.3rem;
+  font-family: 'Kalam', var(--font-sans);
+  font-weight: 700;
+  font-size: 1.08rem;
   line-height: var(--sp-rule-gap);
 }
 #notebook[data-nb-font='handwriting'] .scratch-paper h2,
 #notebook[data-nb-font='handwriting'] .scratch-paper h3,
 #notebook[data-nb-font='handwriting'] .scratch-paper h4,
-#notebook[data-nb-font='handwriting'] .scratch-paper h5 { font-family: 'Caveat', var(--font-sans); }
+#notebook[data-nb-font='handwriting'] .scratch-paper h5 { font-family: 'Kalam', var(--font-sans); font-weight: 700; }
 
 /* ── WEB-7 (the owner's #10): LINKS on the paper — the app's link ink, always
    underlined (a link in a notepad must read as one), sanitizer-safe target/rel
@@ -374,27 +395,58 @@
   /* WEB-6 (the SP-1c e2e's own find): position:fixed — viewport coordinates. An
      absolutely-positioned pill inside the wrap could stretch the wrap itself at
      390px (the clamp measured an already-wide ancestor — a circular 2400px blowout).
-     Fixed never participates in the page's layout: it can never cause overflow. */
+     Fixed never participates in the page's layout: it can never cause overflow.
+     WEB-9 (the owner's "too compact, let it breathe"): the pill's own padding and
+     gaps grow — air at every edge, the buttons no longer touch the border. */
   position: fixed;
   z-index: 40;
   display: flex;
   align-items: center;
-  gap: 0.15rem;
-  padding: 0.25rem 0.35rem;
+  gap: 0.3rem;
+  padding: 0.45rem 0.6rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--card, #fff);
   box-shadow: 0 4px 14px -4px rgb(23 22 20 / 0.25);
 }
 .sp-toolbar[hidden] { display: none; }
-/* WEB-7 #9: the DOCKED state — the head's tools toggle parks the pill as a static
-   row between the paper's head and the paper (never position:fixed there: a docked
-   tool row must scroll with its module). */
-.sp-toolbar.is-pinned { position: static; margin-block-end: 0.45rem; }
+/* WEB-7 #9 + WEB-9: the DOCKED state — the head's tools toggle (or the settings'
+   "Always show" pref, users.sp_toolbar) parks the toolbar as a static row between
+   the paper's head and the paper. WEB-9: docked = FULL WIDTH = FLAT — one button
+   per command, no stacks (the owner: "when it's full-width you dont need to stack
+   items, show them one by one"). The stacked members + the floating separators
+   hide; the flat group carries its own separators. */
+.sp-toolbar.is-pinned {
+  position: static;
+  margin-block-end: 0.45rem;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 12px;
+}
+.sp-toolbar.is-pinned .sp-tb-stack,
+.sp-toolbar.is-pinned .sp-tb-sep,
+.sp-toolbar.is-pinned > .sp-tb-emoji,
+.sp-toolbar.is-pinned > .sp-tb-hilite,
+.sp-toolbar.is-pinned > .sp-tb-link,
+.sp-toolbar.is-pinned > .sp-tb-clearfmt { display: none; }
+.sp-toolbar:not(.is-pinned) .sp-tb-flat { display: none; }
+.sp-tb-flat { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2rem; }
+.sp-tb-flat .sp-tb-sep { display: inline-block; }
 .sp-toolbar .ghost.icon-btn { min-inline-size: 2rem; min-block-size: 2rem; position: relative; }
 .sp-toolbar .ghost.icon-btn::after { content: ""; position: absolute; inset: -0.3rem; }
 .sp-toolbar .ghost.icon-btn .icon { inline-size: 0.95rem; block-size: 0.95rem; }
-.sp-toolbar .sp-tb-sep { inline-size: 1px; block-size: 1.1rem; background: var(--line); margin-inline: 0.1rem; }
+.sp-toolbar .sp-tb-sep { inline-size: 1px; block-size: 1.1rem; background: var(--line); margin-inline: 0.15rem; }
+/* the flat heading rungs preview their own size (the menu ladder, inline) */
+.sp-tb-flat .sp-flat-ic { display: inline-flex; inline-size: 1.6rem; justify-content: center; align-items: center; font-weight: 600; line-height: 1.1; }
+.sp-tb-flat .sp-flat-ic.is-body { font-size: 0.85rem; }
+.sp-tb-flat .sp-flat-ic.is-h2 { font-size: 1.15rem; }
+.sp-tb-flat .sp-flat-ic.is-h3 { font-size: 1rem; }
+.sp-tb-flat .sp-flat-ic.is-h4 { font-size: 0.9rem; }
+.sp-tb-flat .sp-flat-ic.is-h5 { font-size: 0.85rem; text-decoration: underline; text-underline-offset: 2px; }
+/* WEB-9 (#7): the link button wears its ACTIVE state while the selection sits
+   inside a link (the popover opens pre-filled — the field shows the truth). */
+.sp-tb-link[aria-pressed='true'] { background: var(--bg-soft); border-color: var(--line-strong); }
 
 /* WEB-8 (the owner's #3): THE STACKS — a stack button carries its glyph + a tiny
    caret (the ⌄ that says "more under me"); the chevron rides the icon's corner at
@@ -419,8 +471,8 @@
   position: fixed;
   z-index: 42;
   display: grid;
-  gap: 0.1rem;
-  padding: 0.3rem;
+  gap: 0.15rem;
+  padding: 0.4rem;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--card, #fff);
@@ -432,7 +484,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.3rem 0.5rem;
+  padding: 0.38rem 0.6rem;
   border: 0;
   border-radius: 6px;
   background: none;
@@ -468,8 +520,8 @@
   z-index: 41;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.55rem;
+  gap: 0.5rem;
+  padding: 0.6rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--card, #fff);
@@ -482,7 +534,7 @@
   min-inline-size: 0;
   font: inherit;
   font-size: 0.85rem;
-  padding: 0.3rem 0.5rem;
+  padding: 0.45rem 0.65rem;
   border: 1px solid var(--line-strong);
   border-radius: 6px;
   background: var(--bg, #fff);
@@ -492,7 +544,7 @@
 .sp-link-pop button {
   font: inherit;
   font-size: 0.8rem;
-  padding: 0.35rem 0.7rem;
+  padding: 0.4rem 0.75rem;
   border-radius: 6px;
   border: 1px solid var(--accent);
   background: var(--accent);
@@ -500,6 +552,13 @@
   cursor: pointer;
 }
 .sp-link-pop button:hover { filter: brightness(1.05); }
+/* WEB-9 (#7): the EDIT state's Remove button — a quiet danger ghost beside Apply. */
+.sp-link-pop .sp-link-remove {
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--danger, #b42318);
+}
+.sp-link-pop .sp-link-remove:hover { background: color-mix(in srgb, var(--danger, #b42318) 8%, transparent); filter: none; }
 
 /* ── WEB-6: the emoji popover (the toolbar's smile opens it) ───────────────── */
 .sp-emoji-pop {
@@ -539,7 +598,13 @@
 /* ── WEB-6: the UNIFIED Quick Notebook settings modal ─────────────────────────
    One modal for the whole module family (the owner's order): visibility toggles,
    the paper's color + pattern, the sticky default color. Lives at #notebook's
-   end; notebook-settings.js owns open/close + the PATCHs. */
+   end; notebook-settings.js owns open/close + the PATCHs.
+   WEB-9 (the owner's round): the modal COMPACTS — a two-column body on desktop
+   (one glance, NO vertical scroll), smaller labels/segments/swatches/previews,
+   and the close button joins the compact 2rem ringed family (the big default
+   .icon-btn read gigantic and sat oddly on the head — the owner's screenshot).
+   The single column returns under 560px (scroll allowed there — a phone cannot
+   fit seven groups; the overflow-y:auto belt stays for zoomed desktops too). */
 .nb-settings-modal {
   position: fixed;
   inset: 0;
@@ -552,12 +617,12 @@
 }
 .nb-settings-modal[hidden] { display: none; }
 .nb-settings-card {
-  inline-size: min(23rem, 100%);
-  max-block-size: min(34rem, calc(100vh - 4rem));
+  inline-size: min(29rem, 100%);
+  max-block-size: calc(100vh - 3rem);
   overflow-y: auto;
-  padding: 1rem 1.1rem;
+  padding: 0.7rem 0.9rem 0.8rem;
   display: grid;
-  gap: 0.55rem;
+  gap: 0.45rem;
 }
 .nb-settings-head {
   display: flex;
@@ -565,23 +630,46 @@
   justify-content: space-between;
   gap: 0.5rem;
 }
-.nb-settings-head h4 { margin: 0; font-size: 1rem; }
-.nb-settings-label { margin: 0.35rem 0 0; }
-.nb-toggles { display: grid; gap: 0.35rem; }
+.nb-settings-head h4 { margin: 0; font-size: 0.95rem; }
+/* WEB-9: the compact close — the 2rem ringed circle (the ⋯ / settings family),
+   not the base .icon-btn's 2.75rem floor that dwarfed the head. */
+.nb-settings-close {
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+  font-size: 0.85rem;
+  line-height: 1;
+  position: relative;
+}
+.nb-settings-close::after { content: ""; position: absolute; inset: -0.35rem; }
+.nb-settings-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem 1.2rem;
+  align-content: start;
+}
+@media (max-width: 560px) {
+  .nb-settings-body { grid-template-columns: 1fr; }
+}
+.nb-set-grp { display: grid; gap: 0.2rem; align-content: start; }
+.nb-settings-label { margin: 0; font-size: 0.72rem; letter-spacing: 0.01em; }
+.nb-toggles { display: grid; gap: 0.2rem; }
 .nb-toggle {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.3rem 0.15rem;
+  gap: 0.45rem;
+  padding: 0.18rem 0.1rem;
   cursor: pointer;
+  font-size: 0.85rem;
 }
-.nb-toggle input { inline-size: 1.05rem; block-size: 1.05rem; accent-color: var(--accent); cursor: pointer; }
-.nb-patterns { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.nb-toggle input { inline-size: 0.95rem; block-size: 0.95rem; accent-color: var(--accent); cursor: pointer; }
+.nb-patterns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 .nb-pattern {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.2rem;
   justify-items: center;
-  padding: 0.4rem 0.5rem 0.3rem;
+  padding: 0.3rem 0.4rem 0.25rem;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: none;
@@ -591,13 +679,15 @@
 }
 .nb-pattern[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .nb-pattern:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.nb-pattern-label { font-size: var(--fs-sm, 0.8rem); }
+.nb-pattern-label { font-size: 0.7rem; }
 .nb-pattern-preview {
-  inline-size: 3.4rem;
-  block-size: 2.2rem;
+  inline-size: 2.9rem;
+  block-size: 1.7rem;
   border: 1px solid var(--line);
   border-radius: 4px;
 }
+/* WEB-9: the swatches compact with everything else (2rem → 1.7rem). */
+.scratch-swatch { inline-size: 1.7rem; block-size: 1.7rem; }
 /* the three preview faces mirror the paper's own patterns */
 .nb-pattern-preview.is-lines {
   background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 9px, var(--sp-rule-ink, rgb(87 83 74 / 0.2)) 9px, var(--sp-rule-ink, rgb(87 83 74 / 0.2)) 10px);

@@ -105,15 +105,29 @@
     a.href = link.url
     a.target = '_blank'
     a.rel = 'noopener noreferrer'
+    // WEB-9: the first line is a flex row — the domain + the quiet DATE at the
+    // inline end (data-nb-short lets nb-dates.js re-render it in the user's
+    // chosen calendar; the local text is the Gregorian/locale fallback).
+    const line1 = document.createElement('span')
+    line1.className = 'ld-line1'
     const dom = document.createElement('span')
     dom.className = 'ld-domain'
     dom.dir = 'ltr'
     dom.textContent = label
+    const date = document.createElement('span')
+    date.className = 'ld-date small muted'
+    date.dir = 'ltr'
+    if (link.created_at) {
+      date.setAttribute('data-nb-short', link.created_at)
+      const f = window.hibanaI18n && typeof window.hibanaI18n.fmtShortDay === 'function' ? window.hibanaI18n.fmtShortDay(link.created_at) : null
+      date.textContent = f || new Date(link.created_at).toLocaleDateString(document.documentElement.lang === 'fa' ? 'fa-IR' : 'en-GB', { day: 'numeric', month: 'short' })
+    }
+    line1.append(dom, date)
     const url = document.createElement('span')
     url.className = 'ld-url small muted'
     url.dir = 'ltr'
     url.textContent = link.url
-    a.append(dom, url)
+    a.append(line1, url)
     if (note) {
       const n = document.createElement('span')
       n.className = 'ld-note'

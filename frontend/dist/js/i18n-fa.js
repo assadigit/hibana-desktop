@@ -237,7 +237,7 @@ window.__hibanaDictFA = {
       'settings.tabPreferences': 'ترجیحات', 'settings.tabAppearance': 'ظاهر', 'settings.tabAccount': 'حساب',
       'settings.tabTelegram': 'تلگرام', 'settings.tabData': 'داده‌ها',
       'settings.preferences': 'ترجیحات', 'settings.language': 'زبان', 'settings.calendar': 'تقویم',
-      'settings.timezone': 'منطقهٔ زمانی', 'settings.tzSystem': 'پیروی از سیستم', 'settings.reload': 'بارگذاری مجدد از سرور', 'settings.calendarHint': 'کلیدهای تعویض تقویم در صفحهٔ تقویم و نوار کناری با این انتخاب هم‌گام‌اند — یکی را بزنید، همه با هم عوض می‌شوند.',
+      'settings.timezone': 'منطقهٔ زمانی', 'settings.tzSystem': 'پیروی از سیستم', 'settings.reload': 'بارگذاری مجدد از سرور', 'settings.calendarHint': 'صفحهٔ تقویم، نوار کناری و تاریخ‌های همهٔ برنامه (یادداشت‌ها، برگه خرج، برای بعد) از این انتخاب پیروی می‌کنند.',
       // M46 (D-233/D-234): گزینهٔ «همراه زبان» ردیف تقویم + ردیف تعطیلات نمای
       // میلادی — پیش‌فرض جهانی + شش کشور. جفت قدیمی calGregorian/calShamsi
       // (گزینش از کار افتادهٔ دوران پیش از M46) بازنشسته می‌شود.
@@ -1553,6 +1553,7 @@ window.__hibanaDictFA = {
       'sp.listTypes': 'فهرست‌ها (چک‌لیست، نقطه‌ای، شماره‌دار)',
       'sp.textStyles': 'درشت، مورب، زیرخط',
       'sp.link': 'پیوند', 'sp.linkUrl': 'نشانی وب (https://…)', 'sp.linkApply': 'اعمال',
+      'sp.linkUpdate': 'به‌روزرسانی', 'sp.linkRemove': 'حذف پیوند',
       'sp.linkInvalid': 'یک نشانی وب معتبر وارد کن (https://…)',
       'nb.prefFailed': 'ذخیره نشد — دوباره تلاش کن',
       'ld.seeMore': 'بیشتر',
