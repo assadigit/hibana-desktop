@@ -447,11 +447,10 @@
     // redundant setAttribute/textContent here would mutate → re-bind → mutate → the
     // infinite observer loop that once pinned the main thread (the LD-6a e2e's own
     // find: Enter stopped answering mid-fold).
+    // WEB-12 (#1): the head's own view segment is RETIRED (the owner moved the
+    // setting into the unified settings modal — the buttons no longer live here,
+    // notebook-settings.js paints its own segment).
     if (wrap.getAttribute('data-ld-view') !== v) wrap.setAttribute('data-ld-view', v)
-    wrap.querySelectorAll('[data-ld-view-btn]').forEach((b) => {
-      const pressed = b.getAttribute('data-ld-view-btn') === v ? 'true' : 'false'
-      if (b.getAttribute('aria-pressed') !== pressed) b.setAttribute('aria-pressed', pressed)
-    })
     // the fold is list-only: a grid/carousel shows the whole collection
     if (v !== 'list') {
       const rowsWrap = $('[data-ld-rows-wrap]', wrap)
@@ -516,9 +515,10 @@
           }
           return
         }
-        // WEB-11 (#5): the view segment — one tap re-lays the collection out.
-        const vb = e.target.closest('[data-ld-view-btn]')
-        if (vb) { setView(vb.getAttribute('data-ld-view-btn')); return }
+        // WEB-11 (#5) → WEB-12 (#1): the view buttons left this section with the
+        // head segment — the setting lives in the unified settings modal now
+        // (notebook-settings.js owns its segment; window.hibanaLD below is the
+        // one truth for the localStorage pref + the attr apply).
       })
     }
   }
@@ -531,6 +531,11 @@
     new MutationObserver(() => bind()).observe(target, { childList: true, subtree: true })
     bind()
   }
+
+  // WEB-12 (#1): the view setting's one truth for the unified settings modal
+  // (the segment moved out of this section's head): get = the stored pref,
+  // set = store + apply (idempotent), apply = re-lay without storing.
+  window.hibanaLD = { get: ldView, set: setView, apply: applyView }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true })
   else mount()

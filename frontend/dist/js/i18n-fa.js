@@ -49,7 +49,7 @@ window.__hibanaDictFA = {
       'rail.label.help': 'راهنما', 'rail.label.theme': 'پوسته', 'rail.label.sidebar': 'نوار کناری', 'rail.collapseHint': 'جمع‌کردن یا بازکردن نوار کناری',
       // S89: the to-do panel groups tasks under their QUADRANT (box) name —
       // the same defaults the sadhana page carries, localized
-      'rail.q1': 'امروز', 'rail.q2': 'استراتژیک', 'rail.q3': 'فوری و باارزش', 'rail.q4': 'شخصی و احساسی',
+      'rail.q1': 'امروز', 'rail.q2': 'بدون ضرب‌الاجل', 'rail.q3': 'فوری', 'rail.q4': 'شخصی',
       // S89: the calendar panel's real month grid
       'rail.calPrev': 'ماه قبل', 'rail.calNext': 'ماه بعد', 'rail.calDue': '{n} سررسید',
       // S88: the markdown code-block copy affordance
@@ -446,6 +446,8 @@ window.__hibanaDictFA = {
       'canvas.pen': 'کشیدن نقاشی آزاد (دسکتاپ)',
       'canvas.colorBlack': 'قلم مشکی',
       'canvas.fontLabel': 'فونت', 'font.bebas': 'بباس', 'font.classic': 'کلاسیک',
+      // WEB-12 (بستهٔ فونت مالک): دو گروهِ منوی فونت بوم.
+      'font.packLatin': 'دست‌خط لاتین', 'font.packFa': 'دست‌خط فارسی',
       'canvas.note': 'افزودن یادداشت چسبان',
       'canvas.zoomOut': 'کوچک‌نمایی', 'canvas.zoomIn': 'بزرگ‌نمایی', 'canvas.fit': 'بازنشانی نما',
       'canvas.promote': 'تبدیل یادداشت انتخابی به ایده (یادداشت باقی می‌ماند)', 'canvas.promoteBtn': 'تبدیل به ایده',
@@ -1045,7 +1047,7 @@ window.__hibanaDictFA = {
       'cmdk.canvas_comment': 'نظر',
       'cmdk.canvas_block': 'بلوک',
       'cmdk.q1': 'بخش ۱ امروز',
-      'cmdk.q2': 'بخش ۲ راهبردی',
+      'cmdk.q2': 'بخش ۲ بدون ضرب‌الاجل',
       'cmdk.q3': 'بخش ۳ فوری',
       'cmdk.q4': 'بخش ۴ شخصی',
       'cmdk.newIdea': 'ایدهٔ جدید',
@@ -1569,8 +1571,9 @@ window.__hibanaDictFA = {
       'ld.prefFailed': 'ذخیره نشد — دوباره تلاش کن',
       // WEB-11 (دورهٔ چهارم صیقل مالک): برچسب‌های نمای «برای بعد» (همان جفت‌ها در
       // linkdump-helpers.ts)، پیام ذخیرهٔ تنظیمات، و سربرگ تازهٔ ویرایشگر یادداشت.
-      'ld.view': 'نمای برای بعد',
-      'ld.viewList': 'فهرست', 'ld.viewGrid': 'شبکه', 'ld.viewCarousel': 'اسلاید',
+      // WEB-12 (#1): چهار‌تایی ld.view* با سگمنت سربرگ بخش بازنشسته شد (تنظیم نما
+      // به تنظیمات یادداشت رفت — برچسب‌ها جفت‌های دوزبانهٔ خود سرورند و دیگر
+      // هیچ JSی این کلیدها را نمی‌خواند).
       'nb.saved': 'تنظیمات ذخیره شد',
       'notes.editNote': 'ویرایش یادداشت',
       'notes.editList': 'ویرایش فهرست',

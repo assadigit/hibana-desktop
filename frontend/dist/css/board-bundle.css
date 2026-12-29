@@ -9570,9 +9570,11 @@ body > .dash-note-move-pop {
 /* ══ WEB-8 (the editor polish round) — the notebook's font prefs + per-line
    direction ══════════════════════════════════════════════════════════════════
    The settings modal's newest members (migration 0084, notebookPrefsOf):
-     #notebook[data-nb-font='handwriting']  — Caveat writes the sticky notes
-                                              (and the scratch paper — its own
-                                              sheet carries the paper's rule)
+     #notebook[data-nb-font-latin] / [data-nb-font-fa] — the TWO-slot writing
+                                              face pair (WEB-12: a Latin + a
+                                              Persian face; the scratch paper
+                                              — its own sheet carries the
+                                              paper's rule)
      #notebook[data-nb-sticky-size]          — the sticky text size s | m | l
    Both ride the SECTION's own attrs so the whole module family moves together,
    on the dashboard face AND the whiteboard face, server-rendered from the same
@@ -9639,48 +9641,190 @@ body > .dash-note-move-pop {
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* #8 THE HANDWRITING FONTS on the sticky notes (WEB-10: the five-face picker):
-   the cards' rendered text + the composer (the two WRITING surfaces the owner
-   named) speak whichever face the slug picks. WEB-10 (#6): the base weight is
-   400 — the WEB-9 forced-700 made every sticky read bold and the B toggle a
-   no-op; <b>/<strong> still climbs to 700 on top. Per-face sizes tune each
-   x-height (Indie Flower runs small, Gloria large). */
-#notebook[data-nb-font='kalam'] .note-card .note-render,
-#notebook[data-nb-font='patrick-hand'] .note-card .note-render,
-#notebook[data-nb-font='indie-flower'] .note-card .note-render,
-#notebook[data-nb-font='gloria'] .note-card .note-render,
-#notebook[data-nb-font='shadows'] .note-card .note-render,
-#notebook[data-nb-font='kalam'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font='patrick-hand'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font='indie-flower'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font='gloria'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font='shadows'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font='kalam'] .note-compose-text,
-#notebook[data-nb-font='patrick-hand'] .note-compose-text,
-#notebook[data-nb-font='indie-flower'] .note-compose-text,
-#notebook[data-nb-font='gloria'] .note-compose-text,
-#notebook[data-nb-font='shadows'] .note-compose-text {
+/* WEB-12 (the owner's font pack): the PACK faces — 9 English + 6 Persian, all
+   self-hosted woff2 in /fonts/ (converted from the owner's font-pack.zip,
+   families renamed to clean CSS names). Same lazy-load law as the five above:
+   every Latin face carries the latin unicode-range, every Persian face the
+   Arabic/Persian blocks (0600-06FF, 0750-077F, 08A0-08FF, 200C-200F,
+   FB50-FDFF, FE70-FEFF — the blocks VazirFA itself carries), so a face
+   downloads only when its slug is actually chosen, and — crucially — a Latin
+   face can never answer Persian glyphs nor a Persian face answer Latin ones
+   (the per-script split the composed stack below relies on). */
+@font-face {
+  font-family: 'Adabelle Handwriting';
+  src: url('/fonts/AdabelleHandwriting-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'April';
+  src: url('/fonts/April-Medium.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Baby Doll';
+  src: url('/fonts/BabyDoll-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Daily Diary';
+  src: url('/fonts/DailyDiary-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Handwriting';
+  src: url('/fonts/Handwriting-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'More Sugar';
+  src: url('/fonts/MoreSugar-Thin.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Orange Squishy';
+  src: url('/fonts/OrangeSquishy-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Stanly Bread';
+  src: url('/fonts/StanlyBread-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Tentang Nanti';
+  src: url('/fonts/TentangNanti-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* the Persian six — Arabic-range gated (Latin glyphs pass through to the Latin
+   slot / the app stack; the Digi bold faces are the 700s they ship as) */
+@font-face {
+  font-family: 'Digi Anil';
+  src: url('/fonts/DigiAnil-Bold.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Digi Asra';
+  src: url('/fonts/DigiAsra-Bold.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Digi Ein-Ghaf';
+  src: url('/fonts/DigiEinGhaf-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Digi Ghasedak';
+  src: url('/fonts/DigiGhasedak-Bold.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Digi Ravi';
+  src: url('/fonts/DigiRavi-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Digi Paeez';
+  src: url('/fonts/DigiPaeez-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+/* #8 THE HANDWRITING FONTS (WEB-12: the owner's pack — TWO independent faces,
+   a LATIN one and a PERSIAN one, chosen in two dropdowns; migration 0088 rides
+   users.nb_font_latin + users.nb_font_fa). The pair composes ONE stack, per
+   script: every face is unicode-range-gated, so Latin glyphs speak the Latin
+   face and Persian glyphs fall through to the Persian face — the same per
+   script law --font-sans itself rides ('General Sans' + 'VazirFA').
+   TWO SLOT variables, each defaulting to a script-pure app face so a chosen
+   opposite-script slot is never shadowed:
+     --nb-latin-face  var(--font-family) — the app's Latin-only stack;
+     --nb-fa-face     'VazirFA' — the app's Arabic-range-gated Persian glyphs.
+   A chosen slug overrides its slot; the composed stack applies ONLY when a
+   face attr rides #notebook (attr PRESENCE = a choice was made — 'default'
+   emits no attr, so the surfaces stay on the page's own stack exactly as
+   before WEB-8, on BOTH locales: the html[lang='fa'] body * tree swap keeps
+   winning when neither attr exists). WEB-10 (#6) law kept: the base weight is
+   400 (the bold toggle climbs on top); the legacy five keep their x-height
+   tunes below. */
+#notebook { --nb-latin-face: var(--font-family); --nb-fa-face: 'VazirFA'; }
+/* the legacy five (WEB-10) — still offered in the Latin dropdown */
+#notebook[data-nb-font-latin='kalam'] { --nb-latin-face: 'Kalam'; }
+#notebook[data-nb-font-latin='patrick-hand'] { --nb-latin-face: 'Patrick Hand'; }
+#notebook[data-nb-font-latin='indie-flower'] { --nb-latin-face: 'Indie Flower'; }
+#notebook[data-nb-font-latin='gloria'] { --nb-latin-face: 'Gloria Hallelujah'; }
+#notebook[data-nb-font-latin='shadows'] { --nb-latin-face: 'Shadows Into Light'; }
+/* WEB-12: the pack's LATIN faces */
+#notebook[data-nb-font-latin='adabelle'] { --nb-latin-face: 'Adabelle Handwriting'; }
+#notebook[data-nb-font-latin='april'] { --nb-latin-face: 'April'; }
+#notebook[data-nb-font-latin='baby-doll'] { --nb-latin-face: 'Baby Doll'; }
+#notebook[data-nb-font-latin='daily-diary'] { --nb-latin-face: 'Daily Diary'; }
+#notebook[data-nb-font-latin='pen-script'] { --nb-latin-face: 'Handwriting'; }
+#notebook[data-nb-font-latin='more-sugar'] { --nb-latin-face: 'More Sugar'; }
+#notebook[data-nb-font-latin='orange-squishy'] { --nb-latin-face: 'Orange Squishy'; }
+#notebook[data-nb-font-latin='stanly-bread'] { --nb-latin-face: 'Stanly Bread'; }
+#notebook[data-nb-font-latin='tnanti'] { --nb-latin-face: 'Tentang Nanti'; }
+/* WEB-12: the pack's PERSIAN faces */
+#notebook[data-nb-font-fa='digi-anil'] { --nb-fa-face: 'Digi Anil'; }
+#notebook[data-nb-font-fa='digi-asra'] { --nb-fa-face: 'Digi Asra'; }
+#notebook[data-nb-font-fa='digi-ein-ghaf'] { --nb-fa-face: 'Digi Ein-Ghaf'; }
+#notebook[data-nb-font-fa='digi-ghasedak'] { --nb-fa-face: 'Digi Ghasedak'; }
+#notebook[data-nb-font-fa='digi-ravi'] { --nb-fa-face: 'Digi Ravi'; }
+#notebook[data-nb-font-fa='paeez'] { --nb-fa-face: 'Digi Paeez'; }
+/* the composed stack — every writing surface in this sheet (the sticky cards'
+   rendered text, the dashboard list link, the composer). Scoped under
+   #notebook + the face attrs so it out-ranks the html[lang='fa'] body * tree
+   swap (0,1,2 — this is 1,2,0) and never fires when nothing is chosen. */
+#notebook[data-nb-font-latin] .note-card .note-render,
+#notebook[data-nb-font-fa] .note-card .note-render,
+#notebook[data-nb-font-latin] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font-fa] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font-latin] .note-compose-text,
+#notebook[data-nb-font-fa] .note-compose-text {
+  font-family: var(--nb-latin-face), var(--nb-fa-face), var(--font-sans);
   font-weight: 400;
   line-height: 1.5;
 }
-#notebook[data-nb-font='kalam'] .note-card .note-render,
-#notebook[data-nb-font='kalam'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font='kalam'] .note-compose-text { font-family: 'Kalam', var(--font-sans); font-size: 1.02em; }
-#notebook[data-nb-font='patrick-hand'] .note-card .note-render,
-#notebook[data-nb-font='patrick-hand'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font='patrick-hand'] .note-compose-text { font-family: 'Patrick Hand', var(--font-sans); font-size: 1.02em; }
-#notebook[data-nb-font='indie-flower'] .note-card .note-render,
-#notebook[data-nb-font='indie-flower'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font='indie-flower'] .note-compose-text { font-family: 'Indie Flower', var(--font-sans); font-size: 1.08em; }
-#notebook[data-nb-font='gloria'] .note-card .note-render,
-#notebook[data-nb-font='gloria'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font='gloria'] .note-compose-text { font-family: 'Gloria Hallelujah', var(--font-sans); font-size: 0.96em; }
-#notebook[data-nb-font='shadows'] .note-card .note-render,
-#notebook[data-nb-font='shadows'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font='shadows'] .note-compose-text { font-family: 'Shadows Into Light', var(--font-sans); font-size: 1.1em; }
+/* WEB-12 (#2 — the owner, fffffffffffffff.png): the composer's PLACEHOLDER
+   always speaks the APP's own face — never the handwriting font (the hint is
+   chrome, not writing). The rules out-rank the composed stack's inheritance
+   for the pseudo-element on both locales. */
+#notebook .note-compose-text::placeholder { font-family: var(--font-sans); }
+html[lang='fa'] #notebook .note-compose-text::placeholder { font-family: var(--font-fa); }
+/* the legacy five's x-height tunes (per-face sizes, same slugs as ever) */
+#notebook[data-nb-font-latin='kalam'] .note-card .note-render,
+#notebook[data-nb-font-latin='kalam'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font-latin='kalam'] .note-compose-text { font-size: 1.02em; }
+#notebook[data-nb-font-latin='patrick-hand'] .note-card .note-render,
+#notebook[data-nb-font-latin='patrick-hand'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font-latin='patrick-hand'] .note-compose-text { font-size: 1.02em; }
+#notebook[data-nb-font-latin='indie-flower'] .note-card .note-render,
+#notebook[data-nb-font-latin='indie-flower'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font-latin='indie-flower'] .note-compose-text { font-size: 1.08em; }
+#notebook[data-nb-font-latin='gloria'] .note-card .note-render,
+#notebook[data-nb-font-latin='gloria'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font-latin='gloria'] .note-compose-text { font-size: 0.96em; }
+#notebook[data-nb-font-latin='shadows'] .note-card .note-render,
+#notebook[data-nb-font-latin='shadows'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font-latin='shadows'] .note-compose-text { font-size: 1.1em; }
 /* the meta stays the UI font (timestamps are chrome, not writing) */
-#notebook[data-nb-font] .note-meta,
-#notebook[data-nb-font] .note-footer { font-family: var(--font-sans); font-size: 0.75rem; }
+#notebook[data-nb-font-latin] .note-meta,
+#notebook[data-nb-font-latin] .note-footer,
+#notebook[data-nb-font-fa] .note-meta,
+#notebook[data-nb-font-fa] .note-footer { font-family: var(--font-sans); font-size: 0.75rem; }
 
 /* #10 THE STICKY TEXT SIZE — three rungs on the cards' rendered text (the
    dashboard compact face + the whiteboard full face share the hook). The M rung

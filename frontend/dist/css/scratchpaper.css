@@ -195,7 +195,7 @@
    over the deep tint (the owner's bug report); fixed rgba reads identically on
    every engine and BOTH themes stay visibly ruled (the dark values below lift the
    ink for the darker paper). */
-.scratch-paper { --sp-rule-ink: rgb(87 83 74 / 0.20); --sp-grid-ink: rgb(96 125 176 / 0.30); --sp-dot-ink: rgb(87 83 74 / 0.26); }
+.scratch-paper { --sp-rule-ink: rgb(87 83 74 / 0.15); /* WEB-12 (#6 — the owner: "slightly decrease the opacity and line width of line papers"): 0.20 → 0.15 + the 1px hairline below (was a 2px stroke) */ --sp-grid-ink: rgb(96 125 176 / 0.30); --sp-dot-ink: rgb(87 83 74 / 0.26); }
 
 /* LINES (the original): one 2px line at the bottom of every pitch period, shifted
    by the ONE calibration token so each rule draws just under its baseline. */
@@ -203,8 +203,8 @@
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
-    transparent calc(var(--sp-rule-gap) - 2px),
-    var(--sp-rule-ink) calc(var(--sp-rule-gap) - 2px),
+    transparent calc(var(--sp-rule-gap) - 1px),
+    var(--sp-rule-ink) calc(var(--sp-rule-gap) - 1px),
     var(--sp-rule-ink) var(--sp-rule-gap)
   );
   background-size: 100% var(--sp-rule-gap);
@@ -262,7 +262,7 @@
    deep tint); these values are measured against the #2A2724 mix below. */
 [data-theme='claude-dark'] .scratch-paper,
 [data-theme='dark'] .scratch-paper {
-  --sp-rule-ink: rgb(214 209 197 / 0.17);
+  --sp-rule-ink: rgb(214 209 197 / 0.14); /* WEB-12 (#6): the dark rule softens with the light one (0.17 → 0.14) */
   --sp-grid-ink: rgb(140 165 215 / 0.22);
   --sp-dot-ink: rgb(214 209 197 / 0.22);
   background-color: color-mix(in srgb, var(--sp-paper) 30%, #2A2724);
@@ -274,7 +274,7 @@
 }
 @media (prefers-color-scheme: dark) {
   html:not([data-theme='light']) .scratch-paper {
-    --sp-rule-ink: rgb(214 209 197 / 0.17);
+    --sp-rule-ink: rgb(214 209 197 / 0.14); /* WEB-12 (#6): the dark rule softens with the light one (0.17 → 0.14) */
     --sp-grid-ink: rgb(140 165 215 / 0.22);
     --sp-dot-ink: rgb(214 209 197 / 0.22);
     background-color: color-mix(in srgb, var(--sp-paper) 30%, #2A2724);
@@ -369,43 +369,43 @@
    a PICKER now, not a single face: Kalam joins Patrick Hand, Indie Flower,
    Gloria Hallelujah and Shadows Into Light (all SIL OFL 1.1, latin woff2 under
    /fonts/ — the @font-face declarations live in quicknotes.css, the every-page
-   sheet). #notebook[data-nb-font] carries the slug; 'handwriting' (the WEB-8/9
-   stored value) normalizes to 'kalam' server-side.
+   sheet). WEB-12: the pair rides #notebook[data-nb-font-latin] +
+   [data-nb-font-fa] (two independent faces — a Latin one from the legacy five
+   or the owner's pack, a Persian one from the pack); the legacy single
+   users.nb_font slug (and its WEB-8/9 'handwriting' value, which normalizes to
+   'kalam' server-side) survives as the Latin fallback when the new column was
+   never written.
    WEB-10 (the owner's #6 — "the bold/unbold option doesn't work, everything is
    bold"): the base weight is 400 — the old forced 700 (Kalam Bold everywhere)
    made <b> a no-op. Each face runs at its own tuned size (x-heights differ) with
    a FIXED px line-height: the unitless pitch would scale with the font size and
    tear the text off the grid; the pinned pitch keeps every line exactly on rule. */
-#notebook[data-nb-font='kalam'] .scratch-paper,
-#notebook[data-nb-font='patrick-hand'] .scratch-paper,
-#notebook[data-nb-font='indie-flower'] .scratch-paper,
-#notebook[data-nb-font='gloria'] .scratch-paper,
-#notebook[data-nb-font='shadows'] .scratch-paper { line-height: var(--sp-rule-gap); }
-#notebook[data-nb-font='kalam'] .scratch-paper { font-family: 'Kalam', var(--font-sans); font-weight: 400; font-size: 1.08rem; }
-#notebook[data-nb-font='patrick-hand'] .scratch-paper { font-family: 'Patrick Hand', var(--font-sans); font-weight: 400; font-size: 1.08rem; }
-#notebook[data-nb-font='indie-flower'] .scratch-paper { font-family: 'Indie Flower', var(--font-sans); font-weight: 400; font-size: 1.12rem; }
-#notebook[data-nb-font='gloria'] .scratch-paper { font-family: 'Gloria Hallelujah', var(--font-sans); font-weight: 400; font-size: 1rem; }
-#notebook[data-nb-font='shadows'] .scratch-paper { font-family: 'Shadows Into Light', var(--font-sans); font-weight: 400; font-size: 1.14rem; }
-#notebook[data-nb-font='kalam'] .scratch-paper h2,
-#notebook[data-nb-font='kalam'] .scratch-paper h3,
-#notebook[data-nb-font='kalam'] .scratch-paper h4,
-#notebook[data-nb-font='kalam'] .scratch-paper h5,
-#notebook[data-nb-font='patrick-hand'] .scratch-paper h2,
-#notebook[data-nb-font='patrick-hand'] .scratch-paper h3,
-#notebook[data-nb-font='patrick-hand'] .scratch-paper h4,
-#notebook[data-nb-font='patrick-hand'] .scratch-paper h5,
-#notebook[data-nb-font='indie-flower'] .scratch-paper h2,
-#notebook[data-nb-font='indie-flower'] .scratch-paper h3,
-#notebook[data-nb-font='indie-flower'] .scratch-paper h4,
-#notebook[data-nb-font='indie-flower'] .scratch-paper h5,
-#notebook[data-nb-font='gloria'] .scratch-paper h2,
-#notebook[data-nb-font='gloria'] .scratch-paper h3,
-#notebook[data-nb-font='gloria'] .scratch-paper h4,
-#notebook[data-nb-font='gloria'] .scratch-paper h5,
-#notebook[data-nb-font='shadows'] .scratch-paper h2,
-#notebook[data-nb-font='shadows'] .scratch-paper h3,
-#notebook[data-nb-font='shadows'] .scratch-paper h4,
-#notebook[data-nb-font='shadows'] .scratch-paper h5 { font-weight: 700; }
+#notebook[data-nb-font-latin] .scratch-paper,
+#notebook[data-nb-font-fa] .scratch-paper { line-height: var(--sp-rule-gap); }
+/* WEB-12 (the owner's font pack): the paper rides the SAME two-slot stack the
+   stickies do — --nb-latin-face + --nb-fa-face compose one per-script family
+   (the slot defaults + every per-slug override live in quicknotes.css, which
+   loads on every page this sheet does). Base weight 400 (WEB-10 #6), base
+   size 1.08rem; the legacy five keep their tuned per-face sizes below (Kalam
+   IS the 1.08rem base). */
+#notebook[data-nb-font-latin] .scratch-paper,
+#notebook[data-nb-font-fa] .scratch-paper {
+  font-family: var(--nb-latin-face), var(--nb-fa-face), var(--font-sans);
+  font-weight: 400;
+  font-size: 1.08rem;
+}
+#notebook[data-nb-font-latin='patrick-hand'] .scratch-paper { font-size: 1.08rem; }
+#notebook[data-nb-font-latin='indie-flower'] .scratch-paper { font-size: 1.12rem; }
+#notebook[data-nb-font-latin='gloria'] .scratch-paper { font-size: 1rem; }
+#notebook[data-nb-font-latin='shadows'] .scratch-paper { font-size: 1.14rem; }
+#notebook[data-nb-font-latin] .scratch-paper h2,
+#notebook[data-nb-font-latin] .scratch-paper h3,
+#notebook[data-nb-font-latin] .scratch-paper h4,
+#notebook[data-nb-font-latin] .scratch-paper h5,
+#notebook[data-nb-font-fa] .scratch-paper h2,
+#notebook[data-nb-font-fa] .scratch-paper h3,
+#notebook[data-nb-font-fa] .scratch-paper h4,
+#notebook[data-nb-font-fa] .scratch-paper h5 { font-weight: 700; }
 
 /* ── WEB-10 (the owner's #5): THE WRITING WEIGHT — 'bold' thickens the paper's
    base ink to 600 (the owner's own setting; <b>/headings still climb to 700 on
@@ -780,6 +780,26 @@
   .nb-settings-body { grid-template-columns: 1fr; }
 }
 .nb-set-grp { display: grid; gap: 0.2rem; align-content: start; }
+/* WEB-12 (the owner's font pack): the writing-font PICK — TWO dropdowns (a
+   Latin face + a Persian face, chosen independently; the chip row retired).
+   Every option previews in its own face where the engine allows it. */
+.nb-font-pick { display: grid; gap: 0.5rem; }
+.nb-font-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.5rem; }
+.nb-font-lbl { font-size: 0.72rem; white-space: nowrap; }
+.nb-select {
+  font: inherit;
+  font-size: 0.85rem;
+  min-block-size: 2rem;
+  inline-size: 100%;
+  min-width: 0;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.nb-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .nb-settings-label { margin: 0; font-size: 0.72rem; letter-spacing: 0.01em; }
 .nb-toggles { display: grid; gap: 0.2rem; }
 .nb-toggle {

@@ -789,10 +789,10 @@
             }
           } catch { /* offline → defaults below */ }
           quadsCache = [
-            { id: 1, icon: '⚙️', name: lang === 'fa' ? 'امروز' : 'Today' },
-            { id: 3, icon: '🚨', name: lang === 'fa' ? 'فوری و باارزش' : 'Urgent & High Value' },
-            { id: 2, icon: '🏔️', name: lang === 'fa' ? 'استراتژیک' : 'Strategic' },
-            { id: 4, icon: '🍃', name: lang === 'fa' ? 'شخصی و احساسی' : 'Personal & Sentimental' },
+            { id: 1, icon: '☀️', name: lang === 'fa' ? 'امروز' : 'Today' },
+            { id: 3, icon: '🔥', name: lang === 'fa' ? 'فوری' : 'Urgent' },
+            { id: 2, icon: '♾️', name: lang === 'fa' ? 'بدون ضرب‌الاجل' : 'No deadline' },
+            { id: 4, icon: '👤', name: lang === 'fa' ? 'شخصی' : 'Personal' },
           ]
           return quadsCache
         }

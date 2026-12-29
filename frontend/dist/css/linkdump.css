@@ -43,39 +43,12 @@
   margin-inline-start: auto;
 }
 
-/* ── WEB-11 (#5): THE VIEW SEGMENT — List | Grid | Carousel ────────────────────
-   The owner: "in full-width each link wastes a lot of space… we can have optional
-   List (current) and grid/carousel view". The section carries data-ld-view
-   (linkdump.js paints the localStorage choice on every swap); the rows are ONE
-   server-rendered shape and the CSS re-lays them out. */
-.ld-views {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.1rem;
-  padding: 0.1rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-}
-.ld-view-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.2rem 0.45rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: var(--fs-xs, 0.72rem);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.ld-view-btn .icon { inline-size: 0.85rem; block-size: 0.85rem; }
-.ld-view-btn:hover { background: var(--bg-soft); color: var(--text); }
-.ld-view-btn[aria-pressed='true'] { background: var(--accent-soft); color: var(--text); }
-.ld-view-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-/* the labels hide on narrow cards (the glyphs carry the meaning) */
-@media (max-width: 640px) { .ld-view-lbl { display: none; } }
+/* ── WEB-11 (#5) → WEB-12 (#1): THE VIEW SEGMENT moved into the unified settings
+   modal ("the read later view setting must only be accessible on the note
+   primary setting page") — the head's .ld-views buttons retired with it. The
+   section still carries data-ld-view (linkdump.js paints the localStorage
+   choice on every swap); the rows are ONE server-rendered shape and the CSS
+   re-lays them out below (list | grid | carousel). */
 
 /* The capture row (WEB-5 owner bugs 5+6 — the layout rewrite): a GRID, not a flex
    row, so the error <p> gets its OWN full-width row and the geometry can never

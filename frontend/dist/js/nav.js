@@ -809,9 +809,9 @@
   // RETIRED from the to-do panel — capture happens on the board itself.
   const RAIL_TODO_DEF = {
     1: ['rail.q1', 'Today'],
-    3: ['rail.q3', 'Urgent & High Value'],
-    2: ['rail.q2', 'Strategic'],
-    4: ['rail.q4', 'Personal & Sentimental'],
+    3: ['rail.q3', 'Urgent'],
+    2: ['rail.q2', 'No deadline'],
+    4: ['rail.q4', 'Personal'],
   }
   let railTodoCtx = { order: [1, 3, 2, 4], custom: new Map() }
   const railTodoLabel = (q) => {

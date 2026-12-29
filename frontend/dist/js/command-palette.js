@@ -400,7 +400,7 @@
   // (visual). All keyboard navigation (↑↓ Enter) flows through the same `items` array.
   const SADHANA_QUADRANT = (q) => {
     const labels = ['cmdk.q1', 'cmdk.q2', 'cmdk.q3', 'cmdk.q4']
-    const fallbacks = ['Q1 Today', 'Q2 Strategic', 'Q3 Urgent', 'Q4 Personal']
+    const fallbacks = ['Q1 Today', 'Q2 No deadline', 'Q3 Urgent', 'Q4 Personal']
     return _t(labels[q - 1] || 'cmdk.q1', fallbacks[q - 1] || 'Q1')
   }
 

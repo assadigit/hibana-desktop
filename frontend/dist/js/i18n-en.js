@@ -49,7 +49,7 @@ window.__hibanaDictEN = {
       'rail.label.help': 'Help', 'rail.label.theme': 'Theme', 'rail.label.sidebar': 'Sidebar', 'rail.collapseHint': 'Collapse or expand the sidebar',
       // S89: the to-do panel groups tasks under their QUADRANT (box) name —
       // the same defaults the sadhana page carries, localized
-      'rail.q1': 'Today', 'rail.q2': 'Strategic', 'rail.q3': 'Urgent & High Value', 'rail.q4': 'Personal & Sentimental',
+      'rail.q1': 'Today', 'rail.q2': 'No deadline', 'rail.q3': 'Urgent', 'rail.q4': 'Personal',
       // S89: the calendar panel's real month grid
       'rail.calPrev': 'Previous month', 'rail.calNext': 'Next month', 'rail.calDue': '{n} due',
       // S88: the markdown code-block copy affordance
@@ -447,6 +447,8 @@ window.__hibanaDictEN = {
       'canvas.pen': 'Draw freehand (desktop)',
       'canvas.colorBlack': 'Black pen',
       'canvas.fontLabel': 'Font', 'font.bebas': 'Bebas', 'font.classic': 'Classic',
+      // WEB-12 (the owner's font pack): the canvas font menu's two optgroups.
+      'font.packLatin': 'Latin handwriting', 'font.packFa': 'Persian handwriting',
       'canvas.note': 'Add a sticky note',
       'canvas.zoomOut': 'Zoom out', 'canvas.zoomIn': 'Zoom in', 'canvas.fit': 'Reset view',
       'canvas.promote': 'Promote selected note to an Idea (keep the note)', 'canvas.promoteBtn': 'Promote',
@@ -1052,7 +1054,7 @@ window.__hibanaDictEN = {
       'cmdk.canvas_comment': 'Comment',
       'cmdk.canvas_block': 'Block',
       'cmdk.q1': 'Q1 Today',
-      'cmdk.q2': 'Q2 Strategic',
+      'cmdk.q2': 'Q2 No deadline',
       'cmdk.q3': 'Q3 Urgent',
       'cmdk.q4': 'Q4 Personal',
       'cmdk.newIdea': 'New idea',
@@ -1583,8 +1585,9 @@ window.__hibanaDictEN = {
       // WEB-11 (the owner's fourth polish round): the read-later VIEW segment's
       // labels (the server renders the same pairs in linkdump-helpers.ts), the
       // settings modal's Save acknowledgment, and the sticky editor's new head.
-      'ld.view': 'Read later view',
-      'ld.viewList': 'List', 'ld.viewGrid': 'Grid', 'ld.viewCarousel': 'Carousel',
+      // WEB-12 (#1): the ld.view* quartet retired with the section-head segment
+      // (the view setting moved into the settings modal — its labels are the
+      // server's own bilingual pairs, and no JS reads these keys anymore).
       'nb.saved': 'Settings saved',
       'notes.editNote': 'Edit note',
       'notes.editList': 'Edit list',

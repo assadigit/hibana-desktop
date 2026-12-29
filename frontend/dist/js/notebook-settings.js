@@ -15,7 +15,7 @@
 //     color input + the modal state update WITHOUT a re-render (the NEXT note
 //     create carries it through the form).
 //   · WEB-8 #8 — THE WRITING FONT (Default | Handwriting): a users pref (nb_font)
-//     applied LIVE through #notebook's data-nb-font attr (the CSS owns the face —
+//     applied LIVE through #notebook's font attr (the CSS owns the face —
 //     Caveat writes the scratch paper + the sticky notes when set).
 //   · WEB-8 #10 — THE STICKY TEXT SIZE (S | M | L): a users pref (sticky_font_size)
 //     applied LIVE through #notebook's data-nb-sticky-size attr (the CSS scales
@@ -23,8 +23,19 @@
 //   · WEB-10 #12 — THE WRITING FONT becomes a PICKER: Default + five faces
 //     (Kalam, Patrick Hand, Indie Flower, Gloria Hallelujah, Shadows Into
 //     Light), each chip previewing its own hand; the slug rides users.nb_font
-//     through the SAME data-nb-font attr (the server normalizes the legacy
+//     through the same attr (the server normalizes the legacy
 //     'handwriting' value to 'kalam' — the stored face never changes).
+//   · WEB-12 — THE WRITING FONT becomes TWO DROPDOWNS (the owner's font pack):
+//     a LATIN face + a PERSIAN face, chosen independently (migration 0088,
+//     users.nb_font_latin + users.nb_font_fa). The chip row retired. The faces
+//     ride #notebook[data-nb-font-latin] / [data-nb-font-fa] — attr PRESENCE is
+//     the law (a 'default' pick REMOVES the attr, so the surfaces fall back to
+//     the page's own stack exactly as before WEB-8).
+//   · WEB-12 (#1) — THE READ LATER VIEW segment (List | Grid | Carousel) moved
+//     INTO this modal from the read-later section's head ("must only be
+//     accessible on the note primary setting page"). The pref stays the
+//     localStorage key hibana-ld-view — linkdump.js owns the apply (one truth,
+//     window.hibanaLD); the fallback writes it directly if that module is absent.
 //   · WEB-10 #5 — THE WRITING WEIGHT (Regular | Bold): a users pref (nb_weight,
 //     migration 0086) applied LIVE through #notebook's data-nb-weight attr
 //     (600 on the scratch paper + the sticky bodies + the composer when bold).
@@ -121,22 +132,30 @@
     })
   }
 
-  /** WEB-8: paint the font + sticky-size segments from the modal's own state
-   *  mirror (the server render carries the truth; a click updates both).
+  /** WEB-8: paint the segments from the modal's own state mirror (the server
+   *  render carries the truth; a click updates both).
    *  WEB-9: the toolbar segment joins the same paint (On selection | Always show).
    *  WEB-10: the weight segment joins (Regular | Bold) — the paint is generic
-   *  over the modal's data-nb-state-* mirrors. */
+   *  over the modal's data-nb-state-* mirrors.
+   *  WEB-12: the font PAIR paints as two <select> values (synced ONLY when they
+   *  differ — the idempotent write law) and the read-later view segment paints
+   *  from the localStorage pref (the server cannot know it; list is its default). */
   function paintSegments() {
     const modal = $('[data-nb-modal]')
     if (!modal) return
-    const font = modal.getAttribute('data-nb-state-font') || 'default'
     const size = modal.getAttribute('data-nb-state-sticky-size') || 'm'
     const toolbar = modal.getAttribute('data-nb-state-toolbar') || 'auto'
     const weight = modal.getAttribute('data-nb-state-weight') || 'regular'
     const height = modal.getAttribute('data-nb-state-sp-height') || 'm'
-    modal.querySelectorAll('[data-nb-font]').forEach((b) => {
-      b.setAttribute('aria-pressed', b.getAttribute('data-nb-font') === font ? 'true' : 'false')
-    })
+    // WEB-12: the two font dropdowns — value sync only on drift (a swap
+    // re-renders the selects with the server's truth; a user pick already moved
+    // both the attr and the state mirror).
+    const latinSel = modal.querySelector('[data-nb-font-latin-select]')
+    const latin = modal.getAttribute('data-nb-state-font-latin') || 'default'
+    if (latinSel && latinSel.value !== latin) latinSel.value = latin
+    const faSel = modal.querySelector('[data-nb-font-fa-select]')
+    const fa = modal.getAttribute('data-nb-state-font-fa') || 'default'
+    if (faSel && faSel.value !== fa) faSel.value = fa
     modal.querySelectorAll('[data-nb-sticky-size]').forEach((b) => {
       b.setAttribute('aria-pressed', b.getAttribute('data-nb-sticky-size') === size ? 'true' : 'false')
     })
@@ -149,17 +168,46 @@
     modal.querySelectorAll('[data-nb-sp-height]').forEach((b) => {
       b.setAttribute('aria-pressed', b.getAttribute('data-nb-sp-height') === height ? 'true' : 'false')
     })
+    // WEB-12 (#1): the read-later view — the stored pref wins over the server's
+    // default 'list' paint (idempotent: only the drifted aria flips).
+    const view = window.hibanaLD?.get?.() || 'list'
+    modal.querySelectorAll('[data-nb-ld-view]').forEach((b) => {
+      const pressed = b.getAttribute('data-nb-ld-view') === view ? 'true' : 'false'
+      if (b.getAttribute('aria-pressed') !== pressed) b.setAttribute('aria-pressed', pressed)
+    })
   }
 
-  /** WEB-8: the writing font + the sticky size apply LIVE — the prefs ride the
-   *  #notebook section's own data attrs (the CSS hooks), so the click is the
-   *  apply; the PATCH rides /api/settings (the 0083 family). */
-  function applyFontPref(font) {
+  /** WEB-12: the writing-font PAIR applies LIVE — the chosen face rides its own
+   *  #notebook attr (the CSS composes the two-slot stack); a 'default' pick
+   *  REMOVES the attr (presence = chosen — the pre-WEB-8 page stack returns).
+   *  The PATCH rides /api/settings (users.nb_font_latin / nb_font_fa, 0088; an
+   *  explicit 'default' also overrides the legacy nb_font fallback server-side). */
+  function applyFontPref(which, slug) {
+    const attr = which === 'latin' ? 'data-nb-font-latin' : 'data-nb-font-fa'
+    const stateKey = which === 'latin' ? 'data-nb-state-font-latin' : 'data-nb-state-font-fa'
     const modal = $('[data-nb-modal]')
-    if (modal) modal.setAttribute('data-nb-state-font', font)
+    if (modal) modal.setAttribute(stateKey, slug)
     const notebook = document.getElementById('notebook')
-    if (notebook) notebook.setAttribute('data-nb-font', font)
-    void patchPrefs({ nb_font: font })
+    if (notebook) {
+      if (slug === 'default') notebook.removeAttribute(attr)
+      else notebook.setAttribute(attr, slug)
+    }
+    void patchPrefs(which === 'latin' ? { nb_font_latin: slug } : { nb_font_fa: slug })
+  }
+
+  /** WEB-12 (#1): the READ LATER VIEW (List | Grid | Carousel) — linkdump.js owns
+   *  the pref + the apply (window.hibanaLD, one truth with its own bind/observer);
+   *  the direct fallback covers a missing module (the modal still works, the
+   *  section just re-lays on the next load). */
+  function applyLdView(view) {
+    const v = ['list', 'grid', 'carousel'].includes(view) ? view : 'list'
+    if (window.hibanaLD && typeof window.hibanaLD.set === 'function') {
+      window.hibanaLD.set(v)
+    } else {
+      try { localStorage.setItem('hibana-ld-view', v) } catch { /* private mode */ }
+      const wrap = document.querySelector('[data-ld-section]')
+      if (wrap && wrap.getAttribute('data-ld-view') !== v) wrap.setAttribute('data-ld-view', v)
+    }
   }
   function applyStickySize(size) {
     const modal = $('[data-nb-modal]')
@@ -272,16 +320,9 @@
         paintPatterns()
         return
       }
-      // WEB-8 #8: the writing font (Default | Handwriting) — live through the attr.
-      // BUTTON-scoped: #notebook itself carries data-nb-font as its STATE mirror —
-      // an unqualified closest() would climb from ANY interior click to the section
-      // and swallow the handlers below (the T10 probe's own find).
-      const fnt = e.target.closest('button[data-nb-font]')
-      if (fnt) {
-        applyFontPref(fnt.getAttribute('data-nb-font'))
-        paintSegments()
-        return
-      }
+      // WEB-8 #8 → WEB-12: the writing font is TWO DROPDOWNS now — the selects'
+      // change events ride the delegated listener below bind(). The old chip
+      // row's click path is retired with the chips.
       // WEB-8 #10: the sticky text size (S | M | L) — live through the attr (the
       // same button-scoping: #notebook carries data-nb-sticky-size too).
       const sz = e.target.closest('button[data-nb-sticky-size]')
@@ -314,6 +355,15 @@
         paintSegments()
         return
       }
+      // WEB-12 (#1): the read-later view segment (List | Grid | Carousel) — the
+      // setting's ONLY home is this modal now (the section head's own segment
+      // retired). One tap stores the pref + re-lays the section.
+      const lv = e.target.closest('button[data-nb-ld-view]')
+      if (lv) {
+        applyLdView(lv.getAttribute('data-nb-ld-view'))
+        paintSegments()
+        return
+      }
       // WEB-11 #13 — the owner's "add a save button (I know it's realtime change
       // but still)": every change already landed the instant it was made; the
       // button is the CLOSING acknowledgment the owner asked for — it closes the
@@ -322,6 +372,19 @@
         closeModal()
         window.hibana?.toast?.(_t('nb.saved', 'Settings saved'), 'ok')
         return
+      }
+    })
+    // WEB-12: the two font DROPDOWNS — change events bubble to the delegated
+    // body listener (the modal re-renders on swaps; delegation survives them).
+    document.body.addEventListener('change', (e) => {
+      const latinSel = e.target && e.target.closest ? e.target.closest('[data-nb-font-latin-select]') : null
+      if (latinSel) {
+        applyFontPref('latin', latinSel.value)
+        return
+      }
+      const faSel = e.target && e.target.closest ? e.target.closest('[data-nb-font-fa-select]') : null
+      if (faSel) {
+        applyFontPref('fa', faSel.value)
       }
     })
     modal.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeModal() } })
@@ -357,7 +420,14 @@
     // owner chose Always show (scratchpaper.js re-binds the fresh paper).
     const notebook = document.getElementById('notebook')
     if (notebook) {
-      notebook.setAttribute('data-nb-font', modal.getAttribute('data-nb-state-font') || 'default')
+      // WEB-12: the font PAIR re-rides the section — the attr-presence law (a
+      // 'default' face REMOVES its attr so the surfaces return to the page stack).
+      const latin = modal.getAttribute('data-nb-state-font-latin') || 'default'
+      if (latin === 'default') notebook.removeAttribute('data-nb-font-latin')
+      else notebook.setAttribute('data-nb-font-latin', latin)
+      const fa = modal.getAttribute('data-nb-state-font-fa') || 'default'
+      if (fa === 'default') notebook.removeAttribute('data-nb-font-fa')
+      else notebook.setAttribute('data-nb-font-fa', fa)
       notebook.setAttribute('data-nb-sticky-size', modal.getAttribute('data-nb-state-sticky-size') || 'm')
       notebook.setAttribute('data-nb-toolbar', modal.getAttribute('data-nb-state-toolbar') || 'auto')
       notebook.setAttribute('data-nb-weight', modal.getAttribute('data-nb-state-weight') || 'regular')
