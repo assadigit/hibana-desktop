@@ -1,86 +1,85 @@
-# WEB-8 + WEB-9 DESKTOP HALF — the next session's one objective
+Continue the Hibana work. **THE DESKTOP TWIN PORT — WEB-8..WEB-12: bring the
+desktop to the web's level (island @ `00729f56` / web v0.4.1.101) and release the
+new desktop version carrying every web update and improvement through the font-pack
+round.** The owner's order (2026-12-30): "we reach hibana desktop to web's level
+then polish both" — this port closes the five-round gap; the web repo is READ-ONLY
+this session (its checkout feeds the localnode differentials; zero web edits).
 
-> Agents: read AGENTS.md in the repo root first, and follow it for the whole session.
+**Read AGENTS.md in the repo root first and follow it for the whole session (BOTH
+repos).**
 
-The island re-pin is DONE on the branch `web8-island-repin` and now carries FIVE web
-rounds: 91cb9a42 (WEB-8), 174a4ac3 (WEB-9), 9b68d2cb+72a28e75 (WEB-10), and 7e19d4a6
-(WEB-11, v0.4.1.100 — the fourth polish round + THE WHITEBOARD RETIREMENT: the
-island lost whiteboard.html + js/whiteboard.js [141→139 files], the Lane A route,
-WhiteboardMiddleware, the probe lane; the Go twins lost "Go to notebook" + the
-list hop-link became the data-note-edit trigger; detail_fragment routes every
-board element to /canvas.html).
-The pin 8f31cb88→174a4ac3, the ?v= anchors re-recorded, SEVEN island files in the
-notebook family (scratchpaper.css v9, linkdump.css v7, scratchpaper.js v9,
-linkdump.js v5, notebook-settings.js v3, nb-dates.js v1 NEW, fonts/Kalam-Bold.woff2
-— the Caveat→Kalam swap), `sync --check OK` (136 files). The Go battery on that tree
-is green (vet + windows build + go test + race — the island files don't touch Go).
-What REMAINS is the twin port + the mirror extension — this session's one objective —
-after which the branch merges to full-port per the shared-feature law and the release
-rides the merge law.
+**THE SPEC IS THE AUTHORITY: `docs/specs/twin-port-web8-web12.md` in
+assadigit/hibana-desktop — read it FIRST and follow it end to end** (the state at
+the open, the verified gap table, the four milestones M1–M4, the done-criteria
+checklist, the read-first list). The summary lives in `docs/desktop/NEXT-SESSION-PROMPT.md`.
 
-## Read first
+Repos: **assadigit/hibana-desktop** (work branch `web8-island-repin` @ `eb035b0` —
+pushed, parked; the island re-pins for ALL FIVE web rounds are DONE on it: 154
+files @ `00729f56`/v0.4.1.101, `sync --check OK`; what remains is the twin port +
+the mirror + the release) and **assadigit/hibana-source** (main @ `0713dcf0` =
+the WEB-12 docs tail, pushed + CD-live: both workers `{ok, db:up, schema 88}`;
+the web release v0.4.1.101 is published; the five rounds' session records
+`session-records/WEB-8..WEB-12-*.md` are the requirements).
 
-1. `AGENTS.md` (this repo) — the operating rules.
-2. This file — the objective.
-3. hibana-source @ 174a4ac3: `src/routes/quicknotes-helpers.ts` (notebookHtml +
-   notebookSettingsHtml + notebookPrefsOf + PAPER_COLORS/PAPER_COLOR_HEX + the
-   data-nb-stamp/ymd hooks), `src/routes/scratchpaper-helpers.ts` (scratchPaperHtml),
-   `src/routes/linkdump-helpers.ts` (linkDumpHtml + linkRowHtml with the row's
-   date chip), `src/routes/dashboard.ts` (the notebook section's call + the todo
-   header's data-nb-long hook), `src/lib/jalali.ts` (formatDayMonth), and
-   `session-records/WEB-8-EDITOR-POLISH.md` + the WEB-9 record (this round).
-4. This repo: `internal/localapi/quicknotes_widget_render.go` (the twin to port),
-   `internal/localapi/difftest_m11_test.go` (the differential that must pass),
-   `internal/store/schema*.go` (the mirror's migrations), `internal/sync/pull.go`
-   + `sheet.go` (the scope vocabulary).
+THE STATE AT THE OPEN (verify, never assume): the released desktop is v0.1.119
+(island @ `8f31cb88` / web v0.4.1.96 — five web rounds behind); `origin/main` @
+`0cd70f7` carries two commits outside the branch (`7d4f1fd` the Stremio-style
+Download section on the release pages + `0cd70f7` the 0.1.119 bump);
+`origin/full-port` @ `2222060` carries the S08b records tail (RECON §90) not yet
+in main; the branch forked from main @ `d8d396a`. CI triggers ONLY on
+`[main, full-port]` + `v*-desktop` tags — branch pushes run nothing (the
+parked-branch law; merging before the twin port would red the sync-scenarios
+lane's m11 #notebook arms at `SYNC_REF` — that red IS the gap you are closing).
+The verified gap: `quicknotes_widget_render.go` is the PRE-WEB-6 shape; NO local
+`/api/scratchpaper` + `/api/linkdump` routes; NO `scratch_papers`/`link_dumps`
+store tables; NO `linkdump` sync scope client (the web's D-W3-3 delta scope is
+live and waiting); NONE of the 11 notebook prefs on the settings carriage. The
+DONE halves (do not redo): the five island re-pins, the whiteboard retirement's
+desktop half, the sadhana quadrant-defaults twin (Today ☀️ / Urgent 🔥 / No
+deadline ♾️ / Personal 👤), the Download section on main.
 
-## The milestones
+THE MILESTONES (the spec owns the detail): **M1** the mirror extension
+(`schema_v18.go` + the 11 prefs on the settings carriage + the `linkdump` scope
+client + the scratch row sync + the local routes) → **M2** the Go twin family
+byte-exact at `00729f56` (`quicknotes_widget_render.go` rewritten + NEW
+`scratchpaper_render.go` + `linkdump_render.go` + `notebook_settings_render.go`
+— the TEN settings groups incl. the TWO font dropdowns + the ld-view segment +
+the Save foot) → **M3** the differentials + the full battery (the m11 #notebook
+arms EN + FA byte-exact against the real localnode; vet ×2 OS · tests · race ×2 ·
+gofmt · the island gate 154 @ pin · the probes · the store v18 + sync arms) →
+**M4** the records debt (the WEB-12 re-pin rows + the 0.1.119 interlude rows +
+this round's) + the branch reconciliation (merge main + full-port into the branch
+first) + CI ×2 all-five-green + the `--no-ff` merge carrying BOTH versions + the
+autorelease + the tag lane + **the v0.1.120-desktop release** (digests re-checked,
+`/releases/latest` answers, the notes carrying desktop 0.1.120 + island @
+`00729f56` / web v0.4.1.101 + the five rounds' owner-visible changes).
 
-**M1 — the mirror extension (the desktop store).**
-- New tables: `scratch_papers` (the web's 0081+0085 shape: user_id PK, content,
-  color — CHECK now includes 'paper', updated_at, revision, pattern) + `link_dumps`
-  (the web's 0082+0084 shape: id, user_id, url, domain, title, favicon_url,
-  thumb_url, meta_status, note, created_at, updated_at). A new schema_vN.go
-  migration, the desktop's own migration family.
-- The users mirror gains the notebook prefs columns (scratch_visible,
-  notes_visible, sticky_default_color, nb_font, sticky_font_size,
-  link_dump_visible, sp_toolbar — the chrome sync carries them; check
-  write_settings.go's existing prefs carriage first).
+THE LAWS: §69 `git config core.fileMode false` on a recycle (check
+`git diff --cached --summary` before every commit; this repo's canonical mode is
+755 for scripts/yaml/json) · §70 the classic `ghp_` tokens answer 401, the
+fine-grained PAT is the live form (the origin remote embeds it; `git ls-remote`
+is the probe) · §73 every Farsi byte claim re-proven with character codes · the
+×2 consecutive law for every battery/probe · a red is read LIVE from the logs
+before any re-run · the merge law (the message prepared in a FILE +
+byte-verified) · the ×2-green law before the release merge · the secrets scan on
+every staged diff · the generated-file law (the island is EMITTED by
+`scripts/sync-island.mjs`, never hand-edited). Go 1.27.5 at `$HOME/.local/go`
+(reinstall from the go.dev tarball if the sandbox recycled it;
+`PATH=$PATH:/home/z/.local/go/bin`); Playwright's browsers ride the WEB repo's
+npm (`cd hibana-source && npx playwright install chromium`; the desktop probes
+want `chromium_headless_shell-1260+`).
 
-**M2 — the Go twin port (byte-exact at 174a4ac3 — WEB-8 + WEB-9 combined).**
-- `quicknotes_widget_render.go`: port the CURRENT `notebookHtml` dashboard branch —
-  the ⋯ settings head, the `#notebook` data-nb-font/data-nb-sticky-size/
-  data-nb-toolbar attrs, the scratch paper section (scratchPaperHtml), the
-  `.dash-note-headrow` (the h3 + View all on one line), the composer (NO label,
-  the hidden color input), the cards row, the read-later section (linkDumpHtml:
-  the ONE-LINE compose + the note input + the row's DATE chip + the note rows +
-  the fold), and the settings modal (notebookSettingsHtml: the SEVEN .nb-set-grp
-  groups — the font + size + TOOLBAR segments, the FIVE-name paper palette incl.
-  'paper', the patterns, the sticky swatches, the compact nb-settings-close).
-- New files for the section twins (the repo's one-file-one-responsibility law):
-  `scratchpaper_render.go` + `linkdump_render.go` + the settings-modal twin.
-- The date hooks ride the fragments: `data-nb-stamp` on the sticky/archive stamps,
-  `data-nb-short` on the read-later rows, `data-nb-ymd` on the pinned-day chips —
-  byte-exact with the web (the client's nb-dates.js repaints them; the twin only
-  ships the attrs + the language-derived fallback text).
-- The data wiring: `dashNotebookSectionHTML` + the widget re-render arm pull the
-  prefs + the link rows + (if mirrored) the paper row from the desktop store.
-- The i18n pairs: every new string's EN/FA pair must byte-match the web's trL
-  pairs (the differential compares both languages — the FA arm is pinned).
+OUT OF SCOPE (the honest boundaries): ANY new web work (the web repo is
+read-only); Session B — the MOBILE pass (still un-run, its own session per the
+owner's split law); the maintenance seeds (the jalali.js ?v= pair, the To-Do
+mid-word wrap at 980px, the mobile-nav overlap at the tablet breakpoint); the
+live QA credential stays unburned (invalid_credentials — do not burn attempts);
+the token rotation is the owner's call.
 
-**M3 — the battery + the merge.**
-- The full five lanes green, INCLUDING the sync-scenarios lane's
-  `TestM11DifferentialDashboardFragment` (the notebook widget arms byte-exact
-  EN + FA at the new SYNC_REF 174a4ac3).
-- `docs/desktop/PARITY.md` gets/updates its row at the pin.
+WHAT STANDS AT THE END: the twin port released as v0.1.120-desktop — the desktop
+at BYTE-PARITY with the web's v0.4.1.101 on the whole Quick Notebook family
+(offline included), after which desktop and web polish TOGETHER (every future web
+change syncs to desktop in the same round — the shared-feature law). The owner's
+acceptance is the witness, not the release.
 
-## The WEB-9 deltas the port must carry (on top of WEB-8)
-
-- The `sp_toolbar` pref + the settings modal's toolbar segment (On selection |
-  Always show) + `data-nb-toolbar` on #notebook (both faces).
-- The FIVE-name paper palette (PAPER_COLORS with 'paper' — the warm white).
-- The read-later compose's ONE-LINE grid (URL | note | +) + the pill fields.
-- The row's quiet DATE chip (`ld-line1` + `data-nb-short`).
-- The stamp wrappers (`data-nb-stamp`) on the sticky + archive meta lines.
-- The settings modal's grouped/two-column body (`.nb-set-grp` ×7) + the compact
-  close button class.
+credentials used, not stored.

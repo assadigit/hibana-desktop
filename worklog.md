@@ -4450,3 +4450,30 @@ auto-updater). credentials used, not stored
   files byte-identical @ 7e19d4a6). Battery: go vet ./... EXIT=0 + GOOS=windows
   build EXIT=0 + go test -count=1 ./... 16 packages ok. credentials used, not
   stored.
+
+- 2026-12-30 — THE TWIN-PORT SPEC SESSION (the wrap-up; the record RECON §91): the
+  owner pivoted — stop polishing the web, bring the desktop to the web's level next,
+  then polish both together. The state verified fresh, nothing rebuilt: the web main
+  @ 0713dcf0 pushed + CD-live (both workers {ok, db:up, schema 88} live-probed; the
+  web release v0.4.1.101 published 2026-12-29T18:57Z; migrations 0081–0088 all
+  applied on both D1s); the desktop branch web8-island-repin @ eb035b0 confirmed ON
+  origin (API-verified — the earlier "unpushed" notes were stale), island 154 files
+  @ 00729f56/v0.4.1.101 with the DT-1 twins together; the released desktop v0.1.119
+  (2026-12-29T19:02Z, island @ 8f31cb88 / web v0.4.1.96) — five web rounds behind.
+  THE GAP grep-verified (the spec's §2 table): quicknotes_widget_render.go is the
+  pre-WEB-6 shape; ZERO local /api/scratchpaper + /api/linkdump routes; ZERO
+  scratch_papers + link_dumps store tables; ZERO linkdump scope in SyncScopes (the
+  web's D-W3-3 delta scope is live and waiting for the client); ZERO of the 11
+  notebook prefs on the settings carriage. THE RECORDS DEBT scoped for the port's
+  M4: the WEB-12 re-pin (eb035b0) shipped no RECON/PROGRESS/worklog rows; the
+  0.1.119 interlude (main's 7d4f1fd + 0cd70f7) shipped no records tail; full-port's
+  2222060 (RECON §90, the 0.1.118 close) sits outside both the branch and main —
+  the M4 reconciliation merges all three. THE DELIVERABLES (this session's whole
+  product): docs/specs/twin-port-web8-web12.md (the four milestones M1–M4 + the
+  verified state + the gap table + the done-criteria checklist + the read-first
+  list) + docs/desktop/NEXT-SESSION-PROMPT.md re-scoped to the five rounds + the
+  root NEXT-SESSION-PROMPT.md kickoff rewritten for the owner's next session.
+  Sandbox hygiene: the local clone's fetch refspec fixed (single-branch main → all
+  refs — full-port + web8-island-repin were invisible to fetches), local main
+  fast-forwarded to 0cd70f7, the full-port tracking branch created. ZERO product
+  bytes. credentials used, not stored.

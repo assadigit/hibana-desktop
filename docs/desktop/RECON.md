@@ -9057,3 +9057,89 @@ owner called the 0.1.117 release in one line — the same call class rides
 this round: 'Release new desktop version and wrap up this session'")** ·
 the live QA credential stays unburned (invalid_credentials — fourteen
 records; no attempt made this session).
+
+---
+
+## §91. The twin-port spec session (THE WRAP-UP — the owner's pivot to the desktop; the WEB-8..WEB-12 port SPEC'D + the state verified fresh; ZERO product bytes)
+
+*(§90 — the v0.1.118-desktop release close — lives on full-port's `2222060` tail,
+outside this branch; the port's M4 reconciliation merges the order together.)*
+
+**THE TRIGGER (the owner's message, 2026-12-30):** "I want to stop polishing hibana
+web, and continue hibana desktop instead. so we reach hibana desktop to web's level
+then polish both. write spec for full port and updates which we done on web to be
+reflected and implemented on desktop so we can release the new version of desktop
+having all of the updates/improvements of the web version. we start working on
+desktop from next session. just wrap up this session. create spec and give me prompt
+to start in new session." — plus the standing law restated: every change in hibana
+web must be applied to hibana desktop for a consistent experience.
+
+**THE STATE VERIFICATION (fresh this session, nothing assumed, nothing rebuilt):**
+the WEB (hibana-source): main @ `0713dcf0` = the WEB-12 docs tail, pushed + clean;
+the island pin `00729f56` = v0.4.1.101 (the feature commit — the commits above it
+are docs-only); LIVE both workers `{ok, db:up, schema 88}` (migrations 0081–0088
+applied on both D1s, 0088 = the font pair); the web GitHub release v0.4.1.101
+published 2026-12-29T18:57:15Z. THE DESKTOP: the branch `web8-island-repin` @
+`eb035b0` confirmed ON origin at `eb035b01` (the branches API — the WEB-12 record's
+"unpushed" note was stale; the branch pushes run NO CI by design: the workflow
+triggers only on `[main, full-port]` + `v*-desktop` tags, which is exactly why the
+parked-branch law is safe), island **154 files @ `00729f56`/v0.4.1.101**, the DT-1
+twins (`WEB_REF`/`WEB_VERSION`/`SYNC_REF`) moved together, `sync --check OK` per the
+re-pin commit's own battery (vet + GOOS=windows build + go test 16 packages — the m11
+differential locally SKIPPED, its opt-in gate); `origin/main` @ `0cd70f7` = the
+released **v0.1.119-desktop** (2026-12-29T19:02:37Z, island @ `8f31cb88` / web
+v0.4.1.96 — FIVE web rounds behind the branch), carrying two commits outside the
+branch (`7d4f1fd` the Stremio-style Download section on every release page +
+`0cd70f7` the autorelease bump); `origin/full-port` @ `2222060` (the RECON §90
+records tail, ZERO product bytes) outside both.
+
+**THE GAP TABLE (grep-verified, the spec's §2):** `quicknotes_widget_render.go` is
+the PRE-WEB-6 dashboard shape (the compact card, the "Quick note" label row — none
+of the WEB-6..12 family); ZERO local `/api/scratchpaper` + `/api/linkdump` routes
+(the router/localapi greps answer nothing); ZERO `scratch_papers` + `link_dumps`
+tables in the store; ZERO `linkdump` scope in `SyncScopes` (the web's D-W3-3 delta
+scope — `note` in the field allow-list — is live server-side and waiting for the
+client); ZERO of the 11 notebook prefs (`link_dump_visible`, `scratch_visible`,
+`notes_visible`, `sticky_default_color`, `nb_font`, `sticky_font_size`, `sp_toolbar`,
+`nb_weight`, `sp_height`, `nb_font_latin`, `nb_font_fa`) on the settings carriage.
+The DONE halves (do not redo): the five island re-pins, the whiteboard retirement's
+desktop half (`5bf3d17`), the sadhana quadrant-defaults twin (`eb035b0`), the
+Download section (`7d4f1fd`, arrives at the M4 merge).
+
+**THE RECORDS DEBT (found + scoped for the port's M4):** the WEB-12 re-pin
+(`eb035b0`) shipped with NO RECON/PROGRESS/worklog rows (its record lives only in
+the commit message + the web-side WEB-12 session record); the 0.1.119 interlude
+(main's `7d4f1fd` + `0cd70f7`) shipped with NO records tail; full-port's `2222060`
+(RECON §90) is unmerged. The M4 reconciliation merges branch + main's two +
+full-port's one, resolving the trivial append-conflicts in order (§90 → §91 → §92).
+
+**THE DELIVERABLES (this session's whole product — ZERO code bytes):**
+`docs/specs/twin-port-web8-web12.md` — THE SPEC: the verified state at the open +
+the gap table + **M1** the mirror extension (schema_v18 [scratch_papers + link_dumps,
+the web's 0081+0083+0085 / 0082+0084 shapes] + the 11 prefs on the settings carriage
+with the web's PATCH walls incl. the `''` ≠ `'default'` attr-presence law + the
+`linkdump` scope client + the scratch row LWW/revision sync + the local routes) →
+**M2** the Go twin family byte-exact at `00729f56` (`quicknotes_widget_render.go`
+rewritten to the current `notebookHtml` + NEW `scratchpaper_render.go` +
+`linkdump_render.go` + `notebook_settings_render.go` — the TEN settings groups incl.
+the TWO font dropdowns + the ld-view segment + the Save foot) → **M3** the
+differentials + the full battery (the m11 #notebook arms EN + FA against the real
+localnode; the store v18 + sync-scenario arms; PARITY.md) → **M4** the records debt +
+the branch reconciliation + CI ×2 + the `--no-ff` merge carrying BOTH versions + the
+autorelease + the tag lane + **the v0.1.120-desktop release**; plus the
+out-of-scope boundaries (the web repo read-only; Session B un-run; the maintenance
+seeds untouched; the QA credential unburned) and the done-criteria checklist. With
+it: `docs/desktop/NEXT-SESSION-PROMPT.md` re-scoped to the five rounds, and the root
+`NEXT-SESSION-PROMPT.md` kickoff rewritten for the owner's next session.
+
+**SANDBOX HYGIENE (the session's only repo-config bytes):** the local clone's fetch
+refspec was single-branch (`+refs/heads/main:refs/remotes/origin/main` — full-port
+and web8-island-repin were invisible to every fetch); fixed to all refs, local main
+fast-forwarded `d8d396a` → `0cd70f7`, the full-port tracking branch created.
+
+**THE HONEST LIMITS:** a docs-only session — no battery was run (nothing to run:
+zero product bytes changed); the twin port, its battery, and the release are the
+next session's work per the spec; the released desktop stays v0.1.119 until then;
+the owner's acceptance of everything through WEB-12 remains the standing witness.
+
+credentials used, not stored
