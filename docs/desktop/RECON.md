@@ -9332,3 +9332,59 @@ credential stays unburned; the web repo was read (its checkout fed the
 localnode batteries) but NOT edited — ZERO web bytes.
 
 credentials used, not stored
+
+---
+
+## §95. THE TWIN-PORT RELEASE CLOSE (v0.1.120-desktop is OUT — the desktop's offline truth AT the web's v0.4.1.101 level; the five-round gap closed end to end)
+
+**THE LADDER RAN CLEAN:** CI attempt 1 at the reconciled head `8c30290` (run
+`52618658713`) caught TWO lanes red — both read LIVE from the logs before any
+fix: (a) `TestS22DifferentialNotesQuick`'s SIX archive arms (the web wraps the
+archive row's stamp pair in `span[data-nb-stamp]` — WEB-9's nb-dates.js calendar
+re-render carrier — and the desktop's archive twin rendered it BARE: pre-existing
+WEB-9 port debt the dashboard-fragment differential never pinned; THE CI
+DIFFERENTIAL DOING ITS JOB) + (b) the S19 To-do page probe's FA check pinned the
+OLD built-in Q2 name ('استراتژیک') where WEB-12's defaults moved Q2 to Urgent 🔥
+('فوری' — §73 re-proven). The catch commit `0ddf953` (fixed-to-byte; GREEN ×2
+locally) → CI ×2 at the pushed head `0ddf953`: run `52620040584` attempt 1 AND
+the full re-run (attempt 2) **ALL FIVE LANES GREEN** (probe · build ·
+sync-scenarios · security · localnode; zero flakes between) → the `--no-ff`
+merge `f555756` carrying BOTH versions (the message file `merge-msg-v0.1.120`
+prepared + byte-verified; the merged tree byte-identical to the branch's; the
+island gate re-verified on it) → the merge-lane `52623495422` GREEN + the
+autorelease `52623495508` cut the lockstep bump `0f0faa5` + the annotated tag
+`v0.1.120-desktop` → the bump-lane `52623537021` GREEN + the loop-guard's own
+run `52623536887` exited → **THE TAG LANE `52623536545` ALL SIX JOBS GREEN**
+→ **THE RELEASE PUBLISHED 2026-12-29T22:10:27Z** [Hibana 0.1.120 (island @
+00729f56), 3 assets] with every digest re-checked against BOTH the release
+API's own values AND checksums.txt's own lines: **MATCH ×4** (installer
+`17078871075e7788…099b` 12,897,765 B · the portable zip `67cb59c039fed6…3b11`
+11,298,187 B · checksums.txt `69b5e347db2e03…137d` 267 B · the zip's inner
+hibana.exe `65df5567ec2821…8346` 27,664,896 B — the exe grew 26,601,472 →
+27,664,896 [+1.04MB: the pack's woff2 + the island's five-round growth]) →
+`/releases/latest` answers v0.1.120-desktop → the release notes curated (the
+Download section + the owner-facing What's-new section carrying BOTH versions +
+the five rounds' owner-visible changes + the auto changelog) → both workers
+re-probed `{ok, db:up, schema 88}` (prod + dev).
+
+**WHAT THE RELEASE CARRIES (the owner-visible):** the sticky editor family ·
+the fonts incl. the font pack's TWO dropdowns (Latin + Persian faces, the
+per-script two-slot stack, the 15 lazy woff2) · the read-later family ("برای
+بعد" — the composer, the fold, the views, the delete/Undo, the clear/restore) ·
+the scratch paper (the warm palette, the line patterns, the text tools) · the
+To-do quadrant defaults (Today ☀️ / Urgent 🔥 / No deadline ♾️ / Personal 👤) ·
+the whiteboard retirement · the unified ten-group settings modal — ALL of it
+now rendering OFFLINE from the mirror, byte-identical with the web's v0.4.1.101.
+
+**WHAT STANDS:** the owner's on-machine acceptance (the ~2h auto-updater
+delivers 0.1.120; the web half live at v0.4.1.101 on hibana.ir now) —
+deployment + green tests + the release itself are NOT acceptance; the live QA
+credential stays unburned (invalid_credentials — no attempt made); Session B —
+THE MOBILE PASS — is the NEXT session (a SEPARATE session per the owner's
+split law); the token rotation is due; the maintenance seeds stay recorded,
+untouched. **The shared-feature law now rides every future round:** desktop
+and web polish TOGETHER — every web change syncs to the desktop in the same
+round ("every change we do in hibana web, must be applied to hibana desktop for
+a consistent experience").
+
+credentials used, not stored

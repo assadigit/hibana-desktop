@@ -4604,3 +4604,49 @@ Work Log:
   status + this worklog entry. OWNER ACCEPTANCE: PENDING — the owner
   re-inspects the three reports live (web v0.4.1.96 on hibana.ir now; the
   desktop through the ~2h auto-updater). credentials used, not stored
+
+---
+
+Task ID: twin-port-release-close
+Agent: Z.ai (the twin-port M4 close)
+
+Work Log:
+- The reconciliation: origin/main (7d4f1fd the Download section + 0cd70f7
+  the 0.1.119 bump) + origin/full-port (2222060 the S08b release-close
+  records) merged INTO the branch first (8c30290 — the records conflicts
+  resolved keeping BOTH in order: RECON §90 before §91/§92; the PROGRESS
+  header keeps the twin-port session's line while the S08b row rides the
+  released status; a malformed mid-line TWIN-PORT ledger row found in the
+  records debt and repaired into its own row); the gate + battery re-run on
+  the reconciled tree (island --check 154 @ 00729f56 · vet · windows build ·
+  tests 16/16 · the m11 differential GREEN · gofmt = the legacy set exactly)
+  and pushed.
+- CI attempt 1 at 8c30290 (run 52618658713): TWO lanes red — both read LIVE
+  from the logs: (a) TestS22DifferentialNotesQuick's six archive arms caught
+  the archive row's WEB-9 stamp wrapper missing from the desktop twin
+  (pre-existing port debt the dashboard differential never pinned — the CI
+  differential doing its job); (b) the S19 To-do probe's stale pre-WEB-12 Q2
+  FA literal. The catch 0ddf953 (fixed-to-byte + §73 re-proven) → CI ×2 at
+  the pushed head: run 52620040584 attempt 1 + the FULL re-run (attempt 2)
+  ALL FIVE LANES GREEN.
+- The ladder: the --no-ff merge f555756 carrying BOTH versions (desktop
+  0.1.120 + island @ 00729f56 / web v0.4.1.101; the message file prepared +
+  byte-verified; the merged tree byte-identical to the branch's) → the
+  merge-lane GREEN → the autorelease cut the lockstep bump 0f0faa5 + the
+  annotated tag v0.1.120-desktop → the bump-lane GREEN → THE TAG LANE
+  52623536545 ALL SIX JOBS GREEN → THE RELEASE PUBLISHED
+  2026-12-29T22:10:27Z [Hibana 0.1.120 (island @ 00729f56), 3 assets] with
+  every digest re-checked against BOTH the release API's own values AND
+  checksums.txt's own lines: MATCH ×4 (installer 17078871075e7788…099b
+  12,897,765 B · the portable zip 67cb59c039fed6…3b11 11,298,187 B ·
+  checksums.txt 69b5e347db2e03…137d 267 B · the zip's inner hibana.exe
+  65df5567ec2821…8346 27,664,896 B — the exe +1.04MB over 0.1.118: the
+  pack's woff2 + the island's five-round growth) → /releases/latest answers →
+  the release notes curated (the Download section + the What's-new section
+  carrying BOTH versions + the five rounds' owner-visible changes + the auto
+  changelog) → both workers re-probed {ok, db:up, schema 88} (prod + dev).
+- The records tail: RECON §95 + the PROGRESS header/TWIN-PORT row's released
+  status + this worklog entry. OWNER ACCEPTANCE: PENDING — the owner inspects
+  the web live at v0.4.1.101 on hibana.ir and the desktop 0.1.120 through
+  the ~2h auto-updater. Session B — the MOBILE pass — is the NEXT session.
+  credentials used, not stored
