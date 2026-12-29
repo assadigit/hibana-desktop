@@ -1680,7 +1680,7 @@
   // data-nav-local (S44): a page-owned control — the navigator stands down and lets the
   // page's own click handler run (projects.html's glance strip filters the list in
   // place; sparks' kanban/sticky ⋯ menus open instead of navigating the card).
-  const isBoardOrigin = /^\/(canvas|whiteboard)\.html/.test(location.pathname)
+  const isBoardOrigin = /^\/canvas\.html/.test(location.pathname) // WEB-11: the whiteboard page is retired — the canvas is the one board origin
   document.addEventListener(
     'click',
     (e) => {

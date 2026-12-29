@@ -5,7 +5,7 @@ window.__hibanaDictEN = {
       // nav
       'nav.dashboard': 'Dashboard', 'nav.projects': 'Projects', 'nav.sparks': 'Ideas',
       'nav.kanban': 'Kanban', // S205: the dedicated project-Kanban entry point
-      'nav.canvas': 'Canvas', 'nav.whiteboard': 'Notebook', 'nav.sadhana': 'To-do list',
+      'nav.canvas': 'Canvas', 'nav.sadhana': 'To-do list',
       'nav.clients': 'Clients', 'nav.archive': 'Archive', 'nav.gallery': 'Gallery',
       'nav.reports': 'Reports', 'nav.settings': 'Settings', 'nav.signout': 'Sign out',
       'nav.lang': 'فارسی',

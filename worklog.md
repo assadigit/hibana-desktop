@@ -4437,3 +4437,16 @@ auto-updater). credentials used, not stored
   WEB-8+WEB-9+WEB-10+WEB-11 NOTEBOOK twin debt (quicknotes_widget_render.go's
   full port) stays the web8-island-repin branch's scoped work. credentials
   used, not stored.
+
+- The WEB-11 CI-tail re-pin @ 7e19d4a6 (v0.4.1.100): the web head moved two commits
+  past the version stamp (the nav tail — the account menu's Notebook row retired
+  with the whiteboard page, nav.js's isBoardOrigin regex, the dead nav.whiteboard
+  i18n key — then ITS OWN cache-bust catch: the tail had changed nav.js + both
+  i18n dictionaries without bumping their ?v= or the SW, so returning users would
+  have kept the old bytes forever; nav.js v48→v49 + i18n-en v136→v137 + i18n-fa
+  v127→v128 + sw hibana-v504). The island follows: PIN_REF/WEB_REF/SYNC_REF
+  7e19d4a6, the nav.js anchors v48→v49 (16 sites) + the i18n-en anchors v136→v137
+  (16 sites), the fresh dictionaries carry the key removal. sync --check OK (139
+  files byte-identical @ 7e19d4a6). Battery: go vet ./... EXIT=0 + GOOS=windows
+  build EXIT=0 + go test -count=1 ./... 16 packages ok. credentials used, not
+  stored.

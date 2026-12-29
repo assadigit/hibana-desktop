@@ -5,7 +5,7 @@ window.__hibanaDictFA = {
       // nav
       'nav.dashboard': 'پیشخوان', 'nav.projects': 'پروژه‌ها', 'nav.sparks': 'ایده‌ها',
       'nav.kanban': 'کانبان', // S205: نقطه ورود اختصاصی برد کانبان پروژه‌ها
-      'nav.canvas': 'بوم', 'nav.whiteboard': 'برگه یادداشت', 'nav.sadhana': 'لیست کارها',
+      'nav.canvas': 'بوم', 'nav.sadhana': 'لیست کارها',
       'nav.clients': 'مشتری‌ها', 'nav.archive': 'بایگانی', 'nav.gallery': 'نگارخانه',
       'nav.reports': 'گزارش‌ها', 'nav.settings': 'تنظیمات', 'nav.signout': 'خروج',
       'nav.lang': 'English',
