@@ -198,15 +198,18 @@ func TestV12RegistrySpellings(t *testing.T) {
 	}
 	// The append-LAST law (decision 149b): the detail collections walk the
 	// deltaUpsertOrder tail, and the prefix is the pre-M22 set verbatim.
-	tail := deltaUpsertOrder[len(deltaUpsertOrder)-3:]
-	if len(tail) != 3 || tail[0] != "links" || tail[1] != "screenshots" || tail[2] != "project_history_log" {
-		t.Fatalf("deltaUpsertOrder's detail tail = %v, want [links screenshots project_history_log] (append LAST)", tail)
+	// THE TWIN PORT: the linkdump family's link_dumps collection appends
+	// AFTER the detail trio (the same law one more rung — the server's own
+	// scope append order).
+	tail := deltaUpsertOrder[len(deltaUpsertOrder)-4:]
+	if len(tail) != 4 || tail[0] != "links" || tail[1] != "screenshots" || tail[2] != "project_history_log" || tail[3] != "link_dumps" {
+		t.Fatalf("deltaUpsertOrder's post-M22 tail = %v, want [links screenshots project_history_log link_dumps] (append LAST)", tail)
 	}
 	want := []string{"projects", "strategies", "sprints", "dev_tasks",
 		"sadhana_tasks", "quick_notes", "note_folders", "vault_notes",
 		"tasks", "payments", "hurdles", "backlog_docs", "canvas_elements"}
-	if len(deltaUpsertOrder) != len(want)+3 {
-		t.Fatalf("deltaUpsertOrder has %d members, want %d", len(deltaUpsertOrder), len(want)+3)
+	if len(deltaUpsertOrder) != len(want)+4 {
+		t.Fatalf("deltaUpsertOrder has %d members, want %d", len(deltaUpsertOrder), len(want)+4)
 	}
 	for i, w := range want {
 		if deltaUpsertOrder[i] != w {

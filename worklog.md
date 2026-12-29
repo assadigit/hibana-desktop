@@ -1,3 +1,18 @@
+# Worklog — THE TWIN PORT (WEB-8..WEB-12) — the desktop reaches the web's v0.4.1.101
+
+Session (2026-12-30) — the owner's pivot executed: "we reach hibana desktop to
+web's level then polish both." The spec is `docs/specs/twin-port-web8-web12.md`
+(THE AUTHORITY — read it first). The five rounds' island re-pins are DONE on
+this branch (154 files @ 00729f56 / v0.4.1.101); this session ports the OFFLINE
+truth: M1 the mirror extension (schema_v18 + the 11 prefs + the linkdump scope
+client + the scratch row sync + the local routes) → M2 the Go twin family
+byte-exact at the pin (quicknotes_widget_render rewritten + the three NEW
+render files) → M3 the differentials + the full battery → M4 the records debt
++ the reconciliation + CI ×2 + the merge + v0.1.120-desktop. The branch stays
+parked until M3 is green.
+
+---
+
 # Worklog M33 — THE QUICK-NOTES' EDIT + RECOLOR RITUAL (the M32 close's freshest fork opened: the audit + the spec + the owner's three answers)
 
 Session M33 (2026-12-19) — the M25-ritual session for the dashboard

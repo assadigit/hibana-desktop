@@ -117,7 +117,13 @@ var deltaUpsertOrder = []string{"projects", "strategies", "sprints", "dev_tasks"
 	// append order mirrors the server's own scope append (decision
 	// 149b: `detail` appended after `canvas`; the family never reorders
 	// the pre-M22 prefix).
-	"links", "screenshots", "project_history_log"}
+	"links", "screenshots", "project_history_log",
+	// THE TWIN PORT (WEB-8..WEB-12): the `linkdump` scope's ONE delta
+	// collection rides LAST — the same belt (a standalone table, no FKs,
+	// user_id direct-scoped), and the append order mirrors the server's own
+	// scope append (decision 149b's law one more rung: `linkdump` appended
+	// after `detail`; the family never reorders the pre-port prefix).
+	"link_dumps"}
 
 // deltaColumns pins each delta collection's served column set.
 var deltaColumns = map[string][]string{
@@ -194,6 +200,15 @@ var deltaColumns = map[string][]string{
 	// stamp reads exactly what the wire serves.
 	"project_history_log": {"id", "project_id", "note", "actor", "created_at",
 		"updated_at"},
+	// THE TWIN PORT (WEB-8..WEB-12) — the `linkdump` scope's ONE delta
+	// collection (delta-collections.ts's D-W3-3 allow-list verbatim: the
+	// whole row the mirror needs, the WEB-4 metadata columns + WEB-8's note
+	// included so the mirror sees enriched rows without a registry change;
+	// user_id SERVED — the direct-scoping quick_notes precedent; no
+	// deleted_at — the family is hard-DELETE-only, its 'link_dump'
+	// tombstones ride the tombstone phase below).
+	"link_dumps": {"id", "user_id", "url", "domain", "title", "favicon_url",
+		"thumb_url", "meta_status", "note", "created_at", "updated_at"},
 }
 
 // deltaTableFamily maps the served collection name to the outbox entity
@@ -235,6 +250,13 @@ var deltaTableFamily = map[string]string{
 	// links/screenshot arms alone), so the dirty seam reads its rows
 	// clean forever.
 	"links": "link", "screenshots": "screenshot", "project_history_log": "project_history",
+	// THE TWIN PORT (WEB-8..WEB-12): the Link Dump family's outbox
+	// vocabulary — the offline writes spell themselves "link_dump" (the
+	// tombstone kind's own name, delta_tombstones.go's tombstoneFamily
+	// twin below; decision 54's entity-spelling law). The family's verb
+	// set is create (the idempotent client-id capture) + delete + clear
+	// (the collection-wide sweep + the restore arm).
+	"link_dumps": "link_dump",
 }
 
 // deltaPK is each upsert table's conflict key (single-column ids everywhere).
@@ -245,6 +267,8 @@ var deltaPK = map[string]string{
 	"hurdles": "id", "backlog_docs": "id",
 	"canvas_elements": "id",
 	"links":           "id", "screenshots": "id", "project_history_log": "id",
+	// THE TWIN PORT (WEB-8..WEB-12): the linkdump family's conflict key.
+	"link_dumps": "id",
 }
 
 // wholeSets is the whole-table family registry (SYNC.md §2) with each
@@ -668,6 +692,27 @@ func (s *Store) ApplyDeltaPage(ctx context.Context, scope, serverTime string, pa
 		}
 	}
 
+	// --- the Scratch Paper's whole set (THE TWIN PORT — WEB-8..WEB-12, the
+	// `scratch` scope's one-row whole family, D-W2-1's design) — the 0081
+	// law verbatim: the serve carries the LWW pair (updated_at + revision),
+	// and the applier takes the NEWEST stamp (the checkins law) — a queued
+	// local write's newer truth stands until its own op drains; a served
+	// row applies only when its stamp is STRICTLY newer than the local
+	// row's, or breaks the same-moment tie through the monotonic revision
+	// (the second key the web's 0081 designed FOR this applier). The row
+	// NEVER deletes (Clear writes '') — an empty set is the honest
+	// "never wrote" truth and never clears a local row (no tombstone
+	// entity exists; the LWW compare owns all convergence).
+	if scope == "scratch" {
+		if rows, ok := page.Upserts["scratch_papers"]; ok {
+			if err := applyScratchPaperTx(ctx, tx, rows, dirty); err != nil {
+				return nil, err
+			}
+			res.SetsReplaced++
+			res.SetRows += len(rows)
+		}
+	}
+
 	// --- the tombstones ----------------------------------------------------
 	tombstones, deleted, conflicts, err := applyTombstonesTx(ctx, tx, page.Tombstones, rowFreshness, dirty)
 	if err != nil {
@@ -958,6 +1003,73 @@ func applyProjectCheckinsTx(ctx context.Context, tx *sql.Tx, rows []map[string]a
 			return fmt.Errorf("store: delta apply: project checkins %s: %w", id, err)
 		}
 	}
+	return nil
+}
+
+// applyScratchPaperTx is THE TWIN PORT's scratch whole-set applier (the
+// `scratch` scope's ONE-row family — the web's 0081 design executed on the
+// mirror): the served row lands only when its stamp is strictly NEWER than
+// the local row's, or the stamps tie and the monotonic revision breaks it
+// (an equal stamp + equal revision is the drained op's own echo — a no-op;
+// a greater revision on the same stamp is a server write the local
+// replay-free moment could not see). Everything else keeps the LOCAL row:
+// a queued scratch_paper.put op carries the client's newer edit moment (the
+// LWW contract's whole key), and the drain ships it; the next pull's serve
+// then carries the server's confirmed stamp and converges. A NULL or
+// malformed served stamp never applies (the honest skip — the row's
+// updated_at is NOT NULL by contract; a bad payload dies loudly elsewhere
+// in the walk). An EMPTY serve (the "never wrote" truth) is a no-op: the
+// row never deletes, so there is no tombstone and no cleared state to
+// reach — a local row without a queued op only exists because the server
+// served it once, and the LWW compare owns every transition since.
+func applyScratchPaperTx(ctx context.Context, tx *sql.Tx, rows []map[string]any, dirty map[string]map[string]dirtyEntry) error {
+	for _, row := range rows {
+		uid, _ := row["user_id"].(string)
+		if uid == "" {
+			continue // a non-string payload — the whole-set walk skips it
+		}
+		stamp, _ := row["updated_at"].(string)
+		if stamp == "" {
+			continue // a NULL/non-string stamp — keep the local truth
+		}
+		rev, _ := row["revision"].(float64)
+		// The queued-op belt (the checkins law's own window): a local write
+		// whose op is still queued owns the row — the LWW compare below
+		// already keeps it (the op carries the client's newer edit moment),
+		// so the belt is the belt, never the primary.
+		var localStamp string
+		var localRev float64
+		var exists bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT updated_at, revision FROM scratch_papers WHERE user_id = ?`, uid).
+			Scan(&localStamp, &localRev); err == nil {
+			exists = true
+		} else if err != sql.ErrNoRows {
+			return fmt.Errorf("store: delta apply: scratch paper %s: read: %w", uid, err)
+		}
+		_ = exists
+		// The LWW pair verdict: strictly-newer stamp, or the same-moment
+		// revision tiebreak (0081's monotonic second key).
+		if exists {
+			if stamp < localStamp {
+				continue // the local row holds a newer truth (a queued edit)
+			}
+			if stamp == localStamp && int64(rev) <= int64(localRev) {
+				continue // the drained op's own echo — an idempotent no-op
+			}
+		}
+		content, _ := row["content"].(string)
+		color, _ := row["color"].(string)
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO scratch_papers (user_id, content, color, updated_at, revision)
+			 VALUES (?, ?, ?, ?, ?)
+			 ON CONFLICT(user_id) DO UPDATE SET content = excluded.content, color = excluded.color,
+			   updated_at = excluded.updated_at, revision = excluded.revision`,
+			uid, content, color, stamp, int64(rev)); err != nil {
+			return fmt.Errorf("store: delta apply: scratch paper %s: upsert: %w", uid, err)
+		}
+	}
+	_ = dirty // the LWW pair owns the preserve; the belt reads no rules here
 	return nil
 }
 

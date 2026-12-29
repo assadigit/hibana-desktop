@@ -79,6 +79,15 @@ var tombstoneTable = map[string]string{
 	// there; history has NO kind of its own: append-only, the cascade rides
 	// the project tombstone.)
 	"link": "links",
+	// THE TWIN PORT (WEB-8..WEB-12): the Link Dump family's kind — the
+	// WEB-3 route's hard-DELETE seam (linkdump.ts, same-tx with the row
+	// removal + the clear arm's per-row writes; the Undo re-POST restores
+	// the SAME id, so the mirror converges on either side of the
+	// delete-restore window). The flip from the ignored default arm to the
+	// APPLY arms rides this port's battery; the tombstone is NOT
+	// scope-filtered (SYNC.md §4), so every scope-era pull already RECEIVED
+	// it — pre-port the default arm silently ignored it.
+	"link_dump": "link_dumps",
 }
 
 // tombstoneFamily maps the entity names to the outbox family that
@@ -106,6 +115,11 @@ var tombstoneFamily = map[string]string{
 	// (create/patch/delete, this round's Lane B arms) spell themselves "link"
 	// (the tombstone kind's own name, decision 54's law).
 	"link": "link",
+	// THE TWIN PORT (WEB-8..WEB-12): the Link Dump family's write spelling
+	// — the offline captures/deletes/clears spell themselves "link_dump"
+	// (the tombstone kind's own name, the family's registered spelling on
+	// both maps; deltaTableFamily's link_dumps twin).
+	"link_dump": "link_dump",
 }
 
 // softDeleteTables carry a deleted_at column (the trash-visible families).

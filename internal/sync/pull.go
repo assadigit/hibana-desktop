@@ -68,7 +68,16 @@ func newClientID() string { return uuid.NewString() }
 // D-158) — with the dual-serve finding's shape: screenshots ALSO rides the
 // kanban whole set (S15), and both serves carry the same updated_at stamp
 // key, so the whole-set refresh and this delta agree on the row's LWW key.
-var SyncScopes = []string{"projects", "kanban", "todo", "notes", "ideas", "clients", "reports", "canvas", "detail"}
+// THE TWIN PORT (WEB-8..WEB-12): the tenth `scratch` + the eleventh
+// `linkdump` scopes arrive APPENDED LAST, in the server's own canonical
+// order (hibana-source delta.ts's SYNC_SCOPES at the pin: scratch tenth,
+// linkdump last — the D-W2-1/D-W3-3 appended-scope law one rung further;
+// every pre-port desktop's explicit nine-scope pulls and cursors stay
+// valid verbatim). `scratch` is the ONE-row whole family (scratch_papers,
+// the 0081 LWW + revision pair the applier consumes); `linkdump` is
+// delta-only (link_dumps — id keyset + updated_at + the hard-DELETE
+// tombstones).
+var SyncScopes = []string{"projects", "kanban", "todo", "notes", "ideas", "clients", "reports", "canvas", "detail", "scratch", "linkdump"}
 
 // overlapWindow is the spec §8.2.4 CLIENT-side 5-second overlap: the pull
 // sends since = watermark − 5s, so clock/commit skew between the server's
