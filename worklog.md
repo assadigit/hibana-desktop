@@ -4405,3 +4405,11 @@ auto-updater). credentials used, not stored
   EXIT=0 (29.5MB) + go test ./... 16 packages ok + race -count=1 (localapi/store/
   sync) all ok + gofmt = the 33 legacy files exactly (the round adds ZERO Go
   drift — the island files don't touch Go). credentials used, not stored.
+
+- The WEB-10 CI-tail re-pin @ 72a28e75 (v0.4.1.99): the web head moved one commit
+  (the CI tail — the s180 ink pins, the s182 window slack +0.6rem with
+  dashboard-todo v30→v31, the deterministic mcp rate-limit test), so the island
+  rides it: PIN_REF/WEB_REF/SYNC_REF 72a28e75, the dashboard-todo anchors v30→v31,
+  the regenerated board-bundle. sync --check OK (141 files byte-identical);
+  battery: vet EXIT=0 + GOOS=windows build EXIT=0 + go test 16 packages ok
+  (cached — the island files touch zero Go). credentials used, not stored.

@@ -4,7 +4,7 @@
   "calendar.html": "e247e53e850d57afded5ea7152de51e5071441143ad6758e53bdd5022350ce09",
   "canvas.html": "fab4f731b353a2a56dbe937ad2c68f93a6cd2e9e68016264a9baf93c0ba9da9d",
   "clients.html": "486c54ca7267b43af0af5cdb005e48582ddc22a58e47153a50833a89b415fc8d",
-  "css/board-bundle.css": "697f4941b438a48ca51a1bbac86073f01f4c16c940e8cbf5dafbcd899b1b2154",
+  "css/board-bundle.css": "a06666eedb869c33898176d77ffe7cdd25eee0003a9eab31f7c2178fad2a2108",
   "css/desktop-board.css": "ab64f78b725031f9141e1556e6af09d4b69d61e3a7f70af2619eff76227be491",
   "css/desktop-login.css": "7af67f42ce7d1b618c7504a184e13d7e9875ce892def5ad59bb4848528dfcd97",
   "css/desktop-logout.css": "da5b3f1188ce08cade0fc2d3054aea77a0f2266face33754ab94948bd441f692",
@@ -138,6 +138,6 @@
   "vendor/vazir/Vazir-Regular.woff2": "d783603a0dd07db6896ecd8a3460e2256a48dca62373a0478706a05490c1a2d8",
   "vendor/vazir/Vazir-Thin.woff2": "ad3cd4cbda94aee8578c1b622b9002f9dfe345c05870eb375a02da853d08f072",
   "vendor/vazir/font-face.css": "6cd803f9783c7559ab145e9648ebfd80c1c0f944d3b3d46226a64e8cb10cfe96",
-  "web-ref.json": "97dcb9bfe0e37839c796899896412dddde5c1fc56f567348d78bf5f3719c9f0a",
+  "web-ref.json": "5edfb59039222d2a373e5f27da3f86e2aae0724d25109b6a69644920a515c8fc",
   "whiteboard.html": "aeac1aa354de9fd55aa19a198407d35c75b4c51116241845968fceddaa9f8bc3"
 }

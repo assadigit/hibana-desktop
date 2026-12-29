@@ -5220,7 +5220,13 @@ section#dashboard-activity.is-collapsed .dash-activity-panel > *:not(.dash-sec-h
      borders). The phone carousel (≤720px below) keeps its own taller window —
      this rule is the desktop/tablet contract. */
   --dash-todo-row: 3.32rem; /* WEB-9 (the owner: "increase the padding around each to-do-list item container — too tight and compact, more spacious and premium"): the row grew with its new padding — the fixed 3-row window tracks it. */
-  block-size: calc(0.85rem * 2 + 3.1rem + 0.65rem + (3 * var(--dash-todo-row)) + (2 * 0.4rem));
+  /* WEB-10 (the CI catch — WEB-9's debt): +0.6rem of SLACK. The WEB-9 growth
+     sized the window to 3 rows + gaps EXACTLY — zero slack meant a rounding hair
+     or a taller CI font metric flipped the third row into "overflow" (the
+     S183-5 can-scroll class on a 3-task quadrant, "the fade must turn off when
+     the list doesn't overflow"). The slack keeps three rows FULLY inside at
+     every metric; four rows still scroll (4×3.32rem ≫ the window). */
+  block-size: calc(0.85rem * 2 + 3.1rem + 0.65rem + (3 * var(--dash-todo-row)) + (2 * 0.4rem) + 0.6rem);
   /* S95 r2 (owner items 2+5+8): plain WHITE surface + the one uniform neutral
      hairline + the big panel radius (--radius-lg 24px — the reference's radius
      signature). Color left the panel fill entirely; it lives on the count badge
