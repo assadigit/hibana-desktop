@@ -444,7 +444,8 @@ func (reg *Registry) dashNotebookSectionHTML(ctx context.Context, user, lang str
 	notes := reg.qnWidgetNotes(ctx, user)
 	titles := reg.qnAttachedTitles(ctx, user, notes)
 	total := reg.qnCountNotes(ctx, user)
-	return notebookDashHTML(notes, lang, "note", titles, total)
+	fam := reg.notebookFamily(ctx, user)
+	return notebookDashHTML(notes, lang, "note", titles, total, fam.prefs, fam.links, fam.visible)
 }
 
 // dashActivitySectionHTML is the activity section (dashboard.ts:641-668, byte-parity

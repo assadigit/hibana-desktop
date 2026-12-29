@@ -330,16 +330,9 @@ func (a *API) CanvasMiddleware(next http.Handler) http.Handler {
 	return a.indexMiddleware(next, true, "/canvas.html")
 }
 
-// WhiteboardMiddleware serves the M17b-embedded WHITEBOARD document
-// (whiteboard.html — the Notebook board, the second face of the one
-// canvas_elements table: whiteboard.js over GET /api/canvas/full +
-// the same queue.js sync contract) with the same live-auth +
-// Wails-runtime injections. The router's Lane A dispatch points the web's
-// own /whiteboard.html route (the account menu's own link — nav.html:155)
-// and the desktop's /whiteboard extensionless twin at this lane.
-func (a *API) WhiteboardMiddleware(next http.Handler) http.Handler {
-	return a.indexMiddleware(next, true, "/whiteboard.html")
-}
+// WEB-11 (#11): WhiteboardMiddleware is RETIRED with the web's page —
+// the owner obsoleted /whiteboard.html completely ("since we have
+// canvas"); whiteboard.html left the island and the Lane A route with it.
 
 // GalleryMiddleware serves the M18-embedded GALLERY document (gallery.html —
 // the S39 media library; the boot listing over GET /api/media [the M18-owned

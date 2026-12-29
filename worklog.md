@@ -1,3 +1,104 @@
+# Worklog — THE TWIN PORT (WEB-8..WEB-12) — the desktop reaches the web's v0.4.1.101
+
+Session (2026-12-30) — the owner's pivot executed: "we reach hibana desktop to
+web's level then polish both." The spec is `docs/specs/twin-port-web8-web12.md`
+(THE AUTHORITY — read it first). The five rounds' island re-pins are DONE on
+this branch (154 files @ 00729f56 / v0.4.1.101); this session ports the OFFLINE
+truth: M1 the mirror extension (schema_v18 + the 11 prefs + the linkdump scope
+client + the scratch row sync + the local routes) → M2 the Go twin family
+byte-exact at the pin (quicknotes_widget_render rewritten + the three NEW
+render files) → M3 the differentials + the full battery → M4 the records debt
++ the reconciliation + CI ×2 + the merge + v0.1.120-desktop. The branch stays
+parked until M3 is green.
+
+---
+
+# Worklog — THE TWIN PORT M1–M3 (the offline truth ported, byte-exact at the pin)
+
+Session (2026-12-30, continued) — M1–M3 landed on `web8-island-repin`
+(`14c8349` → `bb4a41f` → `98c7bb4`). The web repo stayed READ-ONLY (its
+checkout fed the localnode differentials only). The full story: RECON §94
+is the round's own record; the shape:
+
+## M1 — the mirror foundation (`14c8349`)
+
+- **schema_v18.go** (the migrations ladder rung 18): `scratch_papers`
+  (user_id PK; content; the FIVE-name color CHECK incl. the warm 'paper';
+  updated_at; revision; pattern DEFAULT 'lines') + `link_dumps` (the
+  client-uuid id PK; url/domain/title/favicon/thumb; the meta_status trio
+  CHECK; note; stamps) + the web's three indexes verbatim. No FK — the
+  mirror's flat-DDL law. The ladder tests pin 18; ResetAccount wipes both.
+- **The sync scopes 11**: `scratch` + `linkdump` ride `SyncScopes` (the
+  server's canonical order, linkdump LAST); the delta registries
+  (link_dumps' 11 columns; the scratch whole-set applier's monotonic LWW —
+  strictly-newer stamp, the same-moment revision tiebreak, the empty set
+  never clears a row); the link_dump tombstones; the outbox paths
+  (scratch_paper.patch → /api/scratchpaper; the link_dump create/delete/
+  clear verbs with the create-cancel + clear-collapse coalesce laws).
+- **The local routes**: GET/PUT/PATCH /api/scratchpaper (the zod walls —
+  content ≤20000 UTF-16, the five-name palette, the three patterns, the ISO
+  stamp) + GET/POST /api/linkdump, DELETE /:id, POST /clear (the normalizer's
+  scheme-less https prepend + the domain-shape grammar; the idempotent
+  uuid replay answers Deduped; the clear's restore arm re-lands rows).
+- **The settings carriage**: the ELEVEN notebook prefs (wire order) on
+  `settingsPrefs` + the seats + the PATCH walls (junk enums die at 400,
+  never normalize at the write).
+
+## M2 — the Go twin family (`bb4a41f`)
+
+- **quicknotes_widget_render.go REWRITTEN** — `notebookDashHTML` is the
+  web's `notebookHtml` dashboard branch @ 00729f56: the ⋯ settings head
+  (WEB-11's retirement of "Go to notebook"), the attr family
+  (data-nb-font-latin/-fa presence-only + sticky-size/toolbar/weight/
+  sp-height), the scratch section FIRST, the WEB-7 headrow, the WEB-6
+  composer (no label + the hidden sticky_default_color), the read-later
+  section LAST (WEB-3), the unified settings modal.
+- **scratchpaper_render.go NEW** + **linkdump_render.go NEW** (the five-row
+  fold + the "See more (N)" + the clear button's double-space/disabled
+  slot law + the date chip's data-nb-short) + **notebook_settings_render.go
+  NEW** (TEN nb-set-grp groups incl. the TWO font dropdowns — 9 latin +
+  6 FA pack slugs — the ld-view segment, the Close|Save foot).
+- The family fetcher `notebookFamily` (the composed prefs + the newest 20
+  link rows + visibility); `notebookPrefsOf` (handwriting→kalam; '' falls
+  to the legacy slug; junk→default at render, 400 at PATCH); the 'eraser'
+  icon case; the todo header's data-nb-long.
+
+## M3 — the differentials + the battery (`98c7bb4`)
+
+- **The m11 differential GREEN, EN + FA, against the real localnode @
+  00729f56** — the (2b) family arms: the paper seed + seven link seeds +
+  the ten pref states (notes hidden, scratch hidden, read-later hidden,
+  sticky default color, size l + toolbar always, weight bold + height l,
+  legacy kalam, latin explicit default NO attr, the adabelle+paeez pair)
+  + the FA family arm + the WRITE arms (the paper PUT's shape + revision
+  bump + stale LWW + drain convergence; the capture/replay/delete/clear +
+  post-clear byte-exact). The five byte-mismatch finds on the way (the
+  toggle attr spacing, the FA "کوچک"→"کوتاه", the ld-clear double space,
+  the JSON note-tail, the pattern field) each fixed-to-byte or pinned
+  honestly.
+- **The pinned divergence**: the web's scratch serve carries FIVE fields
+  only (no pattern) — the mirror keeps born 'lines' and the differential
+  asserts both truths so a future web fix flips it red.
+- **The tests**: `notebook_v18_test.go` (the CHECK walls, warm reopen
+  ladder 18, the applier's LWW verdicts, the write core) +
+  `notebook_family_test.go` (the eleven prefs' PATCH walls, the composition
+  laws, the route walls + the normalizer grammar) + the scope vocab 11 +
+  the scenario pins (ladder 18, pulls 11).
+- **The battery**: go vet + GOOS=windows build (×2 OS) · `go test ./...`
+  16 packages ok · race -count=1 ×2 CONSECUTIVE · gofmt = the 33 legacy
+  files exactly · the island gate --check OK ×2 (154 @ 00729f56/v0.4.1.101)
+  · the probes m22b (14) + m25c (25) + s22 + the m11 embeds (60+22, after
+  fixing the two WEB-11 optimistic-recolor wait conditions) · PARITY.md +7
+  OFFLINE rows (181 offline / 262).
+
+M4 (this entry's tail): the records debt (this entry + RECON §92–§94 + the
+PROGRESS rows) → the reconciliation (main + full-port into the branch) →
+CI ×2 → the --no-ff merge → the v0.1.120-desktop release ladder.
+
+credentials used, not stored
+
+---
+
 # Worklog M33 — THE QUICK-NOTES' EDIT + RECOLOR RITUAL (the M32 close's freshest fork opened: the audit + the spec + the owner's three answers)
 
 Session M33 (2026-12-19) — the M25-ritual session for the dashboard
@@ -4387,3 +4488,119 @@ Work Log:
 OWNER ACCEPTANCE: PENDING — the owner re-inspects the live carousel on
 hibana.ir (v0.4.1.96) and the desktop build (v0.1.118 through the ~2h
 auto-updater). credentials used, not stored
+
+- The WEB-10 island re-pin @ 9b68d2cb (v0.4.1.99 — the owner's third polish round,
+  the 16-item list + the four measured finds): the island moves from the WEB-9 pin
+  (174a4ac3) to the WEB-10 head. The ?v= anchors re-recorded (quicknotes v63→v64,
+  scratchpaper css v9→v10 + js v9→v10, linkdump css v7→v8, notebook-settings v3→v4,
+  dashboard-todo v29→v30, the bundles v14→v15) + FIVE new island font files
+  (fonts/Kalam-Regular + PatrickHand + IndieFlower + GloriaHallelujah +
+  ShadowsIntoLight .woff2 — the six-chip handwriting picker's faces, referenced by
+  quicknotes v64's @font-faces inside the regenerated board-bundle; the count
+  136→141) + the regenerated board-bundle.css. The DT-1 twins moved together
+  (WEB_REF/WEB_VERSION/SYNC_REF 9b68d2cb/0.4.1.99/9b68d2cb) per the S252/S19 laws.
+  STILL A BRANCH (the WEB-8 parking stands): the twin port's scope now carries
+  WEB-8 + WEB-9 + WEB-10's fragment deltas.
+- The island itself: sync --check OK (141 files byte-identical @ 9b68d2cb /
+  v0.4.1.99). The Go battery on this tree: go vet EXIT=0 + GOOS=windows build
+  EXIT=0 (29.5MB) + go test ./... 16 packages ok + race -count=1 (localapi/store/
+  sync) all ok + gofmt = the 33 legacy files exactly (the round adds ZERO Go
+  drift — the island files don't touch Go). credentials used, not stored.
+
+- The WEB-10 CI-tail re-pin @ 72a28e75 (v0.4.1.99): the web head moved one commit
+  (the CI tail — the s180 ink pins, the s182 window slack +0.6rem with
+  dashboard-todo v30→v31, the deterministic mcp rate-limit test), so the island
+  rides it: PIN_REF/WEB_REF/SYNC_REF 72a28e75, the dashboard-todo anchors v30→v31,
+  the regenerated board-bundle. sync --check OK (141 files byte-identical);
+  battery: vet EXIT=0 + GOOS=windows build EXIT=0 + go test 16 packages ok
+  (cached — the island files touch zero Go). credentials used, not stored.
+
+- The WEB-11 island re-pin @ 60feef74 (v0.4.1.100 — the owner's fourth polish
+  round, the 14-item list + THE WHITEBOARD RETIREMENT): PIN_REF/WEB_REF/SYNC_REF
+  60feef74, the anchors re-recorded (app v237→v238, the i18n trio v135/v126/v189
+  → v136/v127/v190, scratchpaper css v10→v12 + js v10→v11, quicknotes v64→v65,
+  linkdump css v8→v9 + js v5→v6, misc v28→v29, dashboard-todo v31→v32,
+  notebook-settings v4→v5, emoji-picker v5→v6) + the regenerated board-bundle.
+  THE RETIREMENT: whiteboard.html + js/whiteboard.js left the island (141→139
+  files — the sync script's generator + manifest seat + verification block
+  removed; the owner: "obsolete this page completely, since we have canvas") and
+  the DESKTOP's own whiteboard machinery retired with it: the Lane A route pair
+  (laneA.go), WhiteboardMiddleware (authinject.go), TestM17bWhiteboardProbe +
+  scripts/probe-whiteboard.mjs, the CI probe lane + artifacts step, and the
+  loopback island walk's two entries. The Go twins follow the web's SSR changes:
+  detail_fragment.go's board deep-link routes EVERY element to /canvas.html
+  (the palette's route), quicknotes_widget_render.go loses "Go to notebook" and
+  the list card's hop-link becomes the data-note-edit button (the modal's own
+  trigger). sync --check OK (139 files byte-identical @ 60feef74). Battery on
+  THIS tree: go vet ./... EXIT=0 + GOOS=windows build EXIT=0 + go test
+  -count=1 ./... 16 packages ok + race -count=1 (sync + localapi) ok — the
+  router/ui/loopback packages re-verified fresh after the lane retirement. The
+  WEB-8+WEB-9+WEB-10+WEB-11 NOTEBOOK twin debt (quicknotes_widget_render.go's
+  full port) stays the web8-island-repin branch's scoped work. credentials
+  used, not stored.
+
+- The WEB-11 CI-tail re-pin @ 7e19d4a6 (v0.4.1.100): the web head moved two commits
+  past the version stamp (the nav tail — the account menu's Notebook row retired
+  with the whiteboard page, nav.js's isBoardOrigin regex, the dead nav.whiteboard
+  i18n key — then ITS OWN cache-bust catch: the tail had changed nav.js + both
+  i18n dictionaries without bumping their ?v= or the SW, so returning users would
+  have kept the old bytes forever; nav.js v48→v49 + i18n-en v136→v137 + i18n-fa
+  v127→v128 + sw hibana-v504). The island follows: PIN_REF/WEB_REF/SYNC_REF
+  7e19d4a6, the nav.js anchors v48→v49 (16 sites) + the i18n-en anchors v136→v137
+  (16 sites), the fresh dictionaries carry the key removal. sync --check OK (139
+  files byte-identical @ 7e19d4a6). Battery: go vet ./... EXIT=0 + GOOS=windows
+  build EXIT=0 + go test -count=1 ./... 16 packages ok. credentials used, not
+  stored.
+
+- 2026-12-30 — THE TWIN-PORT SPEC SESSION (the wrap-up; the record RECON §91): the
+  owner pivoted — stop polishing the web, bring the desktop to the web's level next,
+  then polish both together. The state verified fresh, nothing rebuilt: the web main
+  @ 0713dcf0 pushed + CD-live (both workers {ok, db:up, schema 88} live-probed; the
+  web release v0.4.1.101 published 2026-12-29T18:57Z; migrations 0081–0088 all
+  applied on both D1s); the desktop branch web8-island-repin @ eb035b0 confirmed ON
+  origin (API-verified — the earlier "unpushed" notes were stale), island 154 files
+  @ 00729f56/v0.4.1.101 with the DT-1 twins together; the released desktop v0.1.119
+  (2026-12-29T19:02Z, island @ 8f31cb88 / web v0.4.1.96) — five web rounds behind.
+  THE GAP grep-verified (the spec's §2 table): quicknotes_widget_render.go is the
+  pre-WEB-6 shape; ZERO local /api/scratchpaper + /api/linkdump routes; ZERO
+  scratch_papers + link_dumps store tables; ZERO linkdump scope in SyncScopes (the
+  web's D-W3-3 delta scope is live and waiting for the client); ZERO of the 11
+  notebook prefs on the settings carriage. THE RECORDS DEBT scoped for the port's
+  M4: the WEB-12 re-pin (eb035b0) shipped no RECON/PROGRESS/worklog rows; the
+  0.1.119 interlude (main's 7d4f1fd + 0cd70f7) shipped no records tail; full-port's
+  2222060 (RECON §90, the 0.1.118 close) sits outside both the branch and main —
+  the M4 reconciliation merges all three. THE DELIVERABLES (this session's whole
+  product): docs/specs/twin-port-web8-web12.md (the four milestones M1–M4 + the
+  verified state + the gap table + the done-criteria checklist + the read-first
+  list) + docs/desktop/NEXT-SESSION-PROMPT.md re-scoped to the five rounds + the
+  root NEXT-SESSION-PROMPT.md kickoff rewritten for the owner's next session.
+  Sandbox hygiene: the local clone's fetch refspec fixed (single-branch main → all
+  refs — full-port + web8-island-repin were invisible to fetches), local main
+  fast-forwarded to 0cd70f7, the full-port tracking branch created. ZERO product
+  bytes. credentials used, not stored.
+
+---
+
+Task ID: s08b-release-close
+Agent: Z.ai (the S08b release close)
+
+Work Log:
+- CI ×2 consecutive at the pushed head eb3e16a (run 52002211463 both
+  attempts ALL FIVE LANES GREEN — zero catches, zero flakes).
+- The --no-ff merge bcf2462 carrying both versions (the message file
+  scripts/merge-msg-v0.1.118.txt, byte-verified; auto-resolved, 31 files;
+  the merged tree re-verified: the island gate --check OK + the secrets
+  scan clean) → the autorelease 52005407406 cut the lockstep bump d8d396a7
+  + the annotated tag v0.1.118-desktop → the merge-lane 52005384104 GREEN +
+  the bump-lane 52005407447 GREEN → THE TAG LANE 52005407816 ALL SIX JOBS
+  GREEN → THE RELEASE PUBLISHED 2026-12-26T20:45:08Z [Hibana 0.1.118
+  (island @ 8f31cb88 / web v0.4.1.96), 3 assets] with every digest
+  re-checked against the release API's own values AND checksums.txt's own
+  lines: MATCH ×4 (installer f2f2d2bc…40e 12,285,363 B · the portable zip
+  1c8798ba…626 10,686,707 B · checksums.txt efee3f65…3ba 267 B · the
+  zip's inner hibana.exe 833bd89f…b14 26,601,472 B) → /releases/latest
+  answers → both workers re-probed {ok, db:up, schema 80} (prod + dev).
+- The records tail: RECON §90 + the PROGRESS header/S08b row's released
+  status + this worklog entry. OWNER ACCEPTANCE: PENDING — the owner
+  re-inspects the three reports live (web v0.4.1.96 on hibana.ir now; the
+  desktop through the ~2h auto-updater). credentials used, not stored

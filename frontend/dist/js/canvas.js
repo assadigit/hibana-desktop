@@ -114,12 +114,39 @@ window.hibanaCanvas = (() => {
 
   // Board text font: Bebas Notes by default (user request); "Classic" opts back into the
   // previous font. The choice persists per board in localStorage and applies live to text.
+  // WEB-12 (the owner's font pack): the menu widens — the pack's LATIN faces speak
+  // Latin text (the handwriting faces the notes' own dropdown offers), and the
+  // pack's PERSIAN faces speak Persian text (General Sans leads the stack so
+  // Latin words keep the app's face; the chosen Digi/Paeez face answers the
+  // Arabic-range glyphs — every face is @font-face'd + unicode-range-gated in
+  // quicknotes.css, the sheet canvas.html already loads). The stacks must stay
+  // in lockstep with #canvas-font's <option>s (canvas.html).
   const FONT_KEY = 'hibana-font-canvas'
   let fontMode = localStorage.getItem(FONT_KEY) || 'bebas'
-  const textFont = () => (fontMode === 'classic' ? "'General Sans', 'VazirFA', system-ui, sans-serif" : "'Bebas Notes', 'VazirFA', 'General Sans', system-ui, sans-serif")
+  const CANVAS_FONTS = {
+    bebas: { stack: "'Bebas Notes', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'Bebas Notes', weight: 300 },
+    classic: { stack: "'General Sans', 'VazirFA', system-ui, sans-serif", family: '', weight: 400 },
+    adabelle: { stack: "'Adabelle Handwriting', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'Adabelle Handwriting', weight: 400 },
+    april: { stack: "'April', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'April', weight: 400 },
+    'baby-doll': { stack: "'Baby Doll', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'Baby Doll', weight: 400 },
+    'daily-diary': { stack: "'Daily Diary', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'Daily Diary', weight: 400 },
+    'pen-script': { stack: "'Handwriting', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'Handwriting', weight: 400 },
+    'more-sugar': { stack: "'More Sugar', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'More Sugar', weight: 400 },
+    'orange-squishy': { stack: "'Orange Squishy', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'Orange Squishy', weight: 400 },
+    'stanly-bread': { stack: "'Stanly Bread', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'Stanly Bread', weight: 400 },
+    tnanti: { stack: "'Tentang Nanti', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'Tentang Nanti', weight: 400 },
+    'digi-anil': { stack: "'General Sans', 'Digi Anil', 'VazirFA', system-ui, sans-serif", family: 'Digi Anil', weight: 400 },
+    'digi-asra': { stack: "'General Sans', 'Digi Asra', 'VazirFA', system-ui, sans-serif", family: 'Digi Asra', weight: 400 },
+    'digi-ein-ghaf': { stack: "'General Sans', 'Digi Ein-Ghaf', 'VazirFA', system-ui, sans-serif", family: 'Digi Ein-Ghaf', weight: 400 },
+    'digi-ghasedak': { stack: "'General Sans', 'Digi Ghasedak', 'VazirFA', system-ui, sans-serif", family: 'Digi Ghasedak', weight: 400 },
+    'digi-ravi': { stack: "'General Sans', 'Digi Ravi', 'VazirFA', system-ui, sans-serif", family: 'Digi Ravi', weight: 400 },
+    paeez: { stack: "'General Sans', 'Digi Paeez', 'VazirFA', system-ui, sans-serif", family: 'Digi Paeez', weight: 400 },
+  }
+  const canvasFace = () => CANVAS_FONTS[fontMode] || CANVAS_FONTS.bebas
+  const textFont = () => canvasFace().stack
   // Bebas renders too heavy at the regular weight (user request) — the family includes a
-  // Light face (300) that reads like a marker; Classic keeps the normal weight.
-  const textWeight = () => (fontMode === 'bebas' ? 300 : 400)
+  // Light face (300) that reads like a marker; every other mode keeps the normal weight.
+  const textWeight = () => canvasFace().weight
   // GOLDEN RULE (2026-08-26): Latin text always types and lays out LTR, Farsi RTL — decided
   // by the first strong character of the text (dir="auto" semantics), never by page language.
   // While a note is being edited, its hidden textarea follows the text's own direction, so
@@ -2607,7 +2634,9 @@ window.hibanaCanvas = (() => {
     if (ui.font) {
       ui.font.value = fontMode
       ui.font.addEventListener('change', () => {
-        fontMode = ui.font.value === 'classic' ? 'classic' : 'bebas'
+        // WEB-12: the menu's values are the CANVAS_FONTS keys (bebas | classic |
+        // the pack's slugs); an unknown value falls back to the Bebas default.
+        fontMode = CANVAS_FONTS[ui.font.value] ? ui.font.value : 'bebas'
         localStorage.setItem(FONT_KEY, fontMode)
         for (const obj of objects.values()) {
           if (obj.kind === 'text') {
@@ -2616,6 +2645,13 @@ window.hibanaCanvas = (() => {
             obj.setCoords?.()
           }
         }
+        // WEB-12: the pack faces are LAZY (@font-face + unicode-range — nothing
+        // downloads until the glyphs are needed). Kick the load explicitly so the
+        // woff2 starts fetching the moment the face is chosen; when it lands,
+        // reflowTextMetrics (wired to document.fonts.loadingdone) re-measures
+        // every text object — the same catch that fixed Bebas measuring as Times.
+        const fam = canvasFace().family
+        if (fam && document.fonts) document.fonts.load(`${canvasFace().weight} 16px "${fam}"`).catch(() => {})
         canvas.requestRenderAll()
       })
     }

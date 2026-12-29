@@ -13,7 +13,7 @@
   const TARGETS = {
     d: '/dashboard.html', p: '/projects.html', s: '/sparks.html', t: '/to-do-list',
     o: '/notes.html', // S53: the Notes Vault (n was taken by the notebook)
-    c: '/canvas.html', n: '/whiteboard.html', r: '/reports.html', a: '/archive.html',
+    c: '/canvas.html', r: '/reports.html', a: '/archive.html',
     e: '/settings.html', l: '/calendar.html', f: '/notifications.html',
     k: '/kanban', // S205: the dedicated project-Kanban entry point
   }

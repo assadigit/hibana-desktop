@@ -507,7 +507,7 @@ func qnDateChip(n *qnRow, lang string) string {
 	}
 	return `<a class="note-date-chip" href="/calendar.html?date=` + esc(n.NoteDate) +
 		`" title="` + t(lang, "Pinned to a day — open it on the calendar", "سنجاق‌شده به یک روز — در تقویم باز کنید") +
-		`">🗓 ` + esc(formatDate(n.NoteDate, qnCalendarFor(lang), lang)) + `</a>`
+		`">🗓 <span data-nb-ymd="` + esc(n.NoteDate) + `">` + esc(formatDate(n.NoteDate, qnCalendarFor(lang), lang)) + `</span></a>`
 }
 
 // qnParseItemsFrag is parseItems (quicknotes-helpers.ts:89) — the
@@ -655,7 +655,7 @@ func qnArchiveHTML(notes []qnRow, lang string, titles map[string]string, total, 
       <span class="qa-kind" title="` + kindLabel + `" aria-label="` + kindLabel + `">` + icon(kindIcon) + `</span>
       <span class="qa-main">
         <span class="qa-text" dir="auto">` + esc(qnRunesCapLocal(firstLine, 140)) + `</span>
-        <span class="qa-meta small muted">` + qnDateChip(n, lang) + esc(stamp) + ` ` + esc(timeHM) + attachedHTML + `</span>
+        <span class="qa-meta small muted">` + qnDateChip(n, lang) + `<span data-nb-stamp="` + esc(n.UpdatedAt) + `">` + esc(stamp) + ` ` + esc(timeHM) + `</span>` + attachedHTML + `</span>
       </span>
       ` + doneSpan + `
       <span class="qa-render note-render markdown-body" hidden dir="auto">` + qnRowRender(n, lang) + `</span>

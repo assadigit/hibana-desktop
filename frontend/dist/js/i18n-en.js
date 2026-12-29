@@ -5,7 +5,7 @@ window.__hibanaDictEN = {
       // nav
       'nav.dashboard': 'Dashboard', 'nav.projects': 'Projects', 'nav.sparks': 'Ideas',
       'nav.kanban': 'Kanban', // S205: the dedicated project-Kanban entry point
-      'nav.canvas': 'Canvas', 'nav.whiteboard': 'Notebook', 'nav.sadhana': 'To-do list',
+      'nav.canvas': 'Canvas', 'nav.sadhana': 'To-do list',
       'nav.clients': 'Clients', 'nav.archive': 'Archive', 'nav.gallery': 'Gallery',
       'nav.reports': 'Reports', 'nav.settings': 'Settings', 'nav.signout': 'Sign out',
       'nav.lang': 'فارسی',
@@ -49,7 +49,7 @@ window.__hibanaDictEN = {
       'rail.label.help': 'Help', 'rail.label.theme': 'Theme', 'rail.label.sidebar': 'Sidebar', 'rail.collapseHint': 'Collapse or expand the sidebar',
       // S89: the to-do panel groups tasks under their QUADRANT (box) name —
       // the same defaults the sadhana page carries, localized
-      'rail.q1': 'Today', 'rail.q2': 'Strategic', 'rail.q3': 'Urgent & High Value', 'rail.q4': 'Personal & Sentimental',
+      'rail.q1': 'Today', 'rail.q2': 'No deadline', 'rail.q3': 'Urgent', 'rail.q4': 'Personal',
       // S89: the calendar panel's real month grid
       'rail.calPrev': 'Previous month', 'rail.calNext': 'Next month', 'rail.calDue': '{n} due',
       // S88: the markdown code-block copy affordance
@@ -236,7 +236,7 @@ window.__hibanaDictEN = {
       'settings.tabPreferences': 'Preferences', 'settings.tabAppearance': 'Appearance', 'settings.tabAccount': 'Account',
       'settings.tabTelegram': 'Telegram', 'settings.tabData': 'Data',
       'settings.preferences': 'Preferences', 'settings.language': 'Language', 'settings.calendar': 'Calendar',
-      'settings.timezone': 'Timezone', 'settings.tzSystem': 'System default', 'settings.reload': 'Reload from server', 'settings.calendarHint': 'The switchers on the calendar page and the sidebar follow this choice — flip one and they all move together.',
+      'settings.timezone': 'Timezone', 'settings.tzSystem': 'System default', 'settings.reload': 'Reload from server', 'settings.calendarHint': 'The calendar page, the sidebar, and dates across the app (notes, scratch paper, read later) follow this choice.',
       // M46 (D-233/D-234): the calendar-system row's auto option + the Holidays
       // (Gregorian view) country row — Global default + the six national
       // registers. The old disabled stub's calGregorian/calShamsi pair retires.
@@ -447,6 +447,8 @@ window.__hibanaDictEN = {
       'canvas.pen': 'Draw freehand (desktop)',
       'canvas.colorBlack': 'Black pen',
       'canvas.fontLabel': 'Font', 'font.bebas': 'Bebas', 'font.classic': 'Classic',
+      // WEB-12 (the owner's font pack): the canvas font menu's two optgroups.
+      'font.packLatin': 'Latin handwriting', 'font.packFa': 'Persian handwriting',
       'canvas.note': 'Add a sticky note',
       'canvas.zoomOut': 'Zoom out', 'canvas.zoomIn': 'Zoom in', 'canvas.fit': 'Reset view',
       'canvas.promote': 'Promote selected note to an Idea (keep the note)', 'canvas.promoteBtn': 'Promote',
@@ -1052,7 +1054,7 @@ window.__hibanaDictEN = {
       'cmdk.canvas_comment': 'Comment',
       'cmdk.canvas_block': 'Block',
       'cmdk.q1': 'Q1 Today',
-      'cmdk.q2': 'Q2 Strategic',
+      'cmdk.q2': 'Q2 No deadline',
       'cmdk.q3': 'Q3 Urgent',
       'cmdk.q4': 'Q4 Personal',
       'cmdk.newIdea': 'New idea',
@@ -1548,4 +1550,45 @@ window.__hibanaDictEN = {
       'mcp.undoRestored': 'Restored',
       'mcp.undoConflict': 'This item changed after the action.',
       'mcp.undoGone': 'This entry can no longer be undone.',
+      // WEB-1 (Quick Notebook Expansion): the Scratch Paper's client strings. The
+      // server fragment pairs live in quicknotes-helpers.ts (the trL call sites);
+      // these are the JS-built ones (save status, undo toast, stamp fallback).
+      'sp.notSaved': 'Not saved yet',
+      'sp.cleared': 'Scratch paper cleared',
+      'sp.undo': 'Undo',
+      // WEB-6: the floating text toolbar + the unified settings modal
+      'sp.textTools': 'Text tools',
+      'sp.bullets': 'Bullet list', 'sp.numbered': 'Numbered list', 'sp.emoji': 'Add emoji',
+      'sp.bold': 'Bold', 'sp.italic': 'Italic', 'sp.underline': 'Underline', 'sp.highlight': 'Highlight',
+      // WEB-7 (the owner's 13-item round): the widened toolbar
+      'sp.heading': 'Heading', 'sp.bodyText': 'Body text',
+      'sp.hXL': 'Very large', 'sp.hL': 'Large', 'sp.hM': 'Medium', 'sp.hS': 'Small',
+      'sp.checklist': 'Checklist', 'sp.clearFormat': 'Clear formatting', 'sp.unhighlight': 'Remove highlight',
+      // WEB-8 (the editor polish round): the stacked pill's stack buttons
+      'sp.listTypes': 'Lists (checklist, bullets, numbers)',
+      'sp.textStyles': 'Bold, italic, underline',
+      'sp.link': 'Link', 'sp.linkUrl': 'Web address (https://…)', 'sp.linkApply': 'Apply',
+      'sp.linkUpdate': 'Update', 'sp.linkRemove': 'Remove link',
+      'sp.linkInvalid': 'Enter a valid web address (https://…)',
+      'nb.prefFailed': 'Could not save that — try again',
+      'ld.seeMore': 'See more',
+      // WEB-3 (Quick Notebook Expansion): the Link Dump's client strings (the JS-built
+      // ones: the delete/clear toasts, the undo label, the capture notices).
+      'ld.delete': 'Delete',
+      'ld.empty': 'Nothing saved yet — paste a link above.',
+      'ld.invalidUrl': 'Enter a valid web address (https://…)',
+      'ld.dupUrl': 'Already in your list',
+      'ld.deleted': 'Link deleted',
+      'ld.undo': 'Undo',
+      'ld.cleared': 'Read later cleared',
+      'ld.prefFailed': 'Could not save that — try again',
+      // WEB-11 (the owner's fourth polish round): the read-later VIEW segment's
+      // labels (the server renders the same pairs in linkdump-helpers.ts), the
+      // settings modal's Save acknowledgment, and the sticky editor's new head.
+      // WEB-12 (#1): the ld.view* quartet retired with the section-head segment
+      // (the view setting moved into the settings modal — its labels are the
+      // server's own bilingual pairs, and no JS reads these keys anymore).
+      'nb.saved': 'Settings saved',
+      'notes.editNote': 'Edit note',
+      'notes.editList': 'Edit list',
 }

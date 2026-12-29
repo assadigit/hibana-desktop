@@ -545,18 +545,9 @@ func TestM17bCanvasProbe(t *testing.T) {
 	t.Logf("m17b canvas probe: ALL GREEN (results: %s)", filepath.Join(outDir, "results.json"))
 }
 
-// TestM17bWhiteboardProbe drives the NOTEBOOK board's story through
-// scripts/probe-whiteboard.mjs (the canvas twin minus the promote — the
-// notebook has no promote arm by the web's own design).
-func TestM17bWhiteboardProbe(t *testing.T) {
-	if os.Getenv("HIBANA_M17B_WHITEBOARD_PROBE") != "1" {
-		t.Skip("the M17b whiteboard probe: opt-in (boots localnode + Playwright Chromium; the desktop.yml probe lane sets HIBANA_M17B_WHITEBOARD_PROBE=1)")
-	}
-	w := m17bBootWorld(t, "notebook")
-	outDir := os.Getenv("HIBANA_M17B_WHITEBOARD_OUT")
-	if outDir == "" {
-		outDir = filepath.Join(os.TempDir(), "probe-whiteboard")
-	}
-	m17bRunProbe(t, w, "probe-whiteboard.mjs", outDir, m17bSrc(t))
-	t.Logf("m17b whiteboard probe: ALL GREEN (results: %s)", filepath.Join(outDir, "results.json"))
-}
+// WEB-11 (#11): TestM17bWhiteboardProbe is RETIRED with the web's page —
+// the owner obsoleted /whiteboard.html completely ("since we have canvas"),
+// so whiteboard.html + js/whiteboard.js left the island (141→139 files) and
+// the probe that drove the embedded page retires with them. The CANVAS twin
+// (TestM17bCanvasProbe) stays the boards' one probe lane; a saved notebook
+// board's elements deep-link to /canvas.html now (the palette's route).

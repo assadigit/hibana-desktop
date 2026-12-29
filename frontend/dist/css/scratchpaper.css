@@ -1,0 +1,883 @@
+/* scratchpaper.css — WEB-1 (the Quick Notebook Expansion pack): the Scratch Paper
+   surface — a full-width ruled-paper editor that sits FIRST inside the dashboard's
+   #notebook fragment (above the Note/List composer), plus its compact toolbar and
+   the color settings modal.
+
+   WEB-8 (the editor polish round): the stacked pill + its menus (sp-menu), the
+   per-line direction (unicode-bidi: plaintext — a Farsi line RTL, a Latin line
+   LTR, whatever the first line was), the handwriting font mode (on-grid),
+   and the checklist's precise square hit-zone (the tick lives in the box alone).
+
+   WEB-9 (the owner's second polish round): the PAPER-WHITE warm tint color with
+   BLUE rules (a fifth paper color, data-sp-color), the FINER checkered grid
+   (vertical rails at half the text pitch), the FLOATING pill breathes (more
+   padding + gaps at its edges), the PINNED toolbar goes FLAT (full width = one
+   button per command, no stacks), the link popover gains the EDIT state (the
+   existing URL pre-filled + Remove), and the settings modal compacts to a
+   two-column, no-scroll card with a small close button.
+
+   WEB-10 (the owner's third polish round): the rule pitch EASES to 1.6rem (the
+   owner: "slightly reduce the space between line-heights… it's gigantic"), the
+   checkered grid becomes PERFECT SQUARES (the half-pitch rails retired — they
+   drew 28×14 rectangles), the paper's border DOUBLES (2px — "more distinction"),
+   the list items shed layout.css's .card li 8px margin (the items sat BETWEEN
+   the rules) and the OL takes unicode-bidi: plaintext (an English list in a
+   Farsi paper keeps its numbers on the LEFT with the words), the mark carries
+   ZERO padding (a highlight never re-wraps the line), and the heading menu's
+   ladder WIDENS so the rungs read big→small at a glance.
+
+   ── THE ONE GEOMETRIC SYSTEM (SPEC §4.3) ──────────────────────────────────────
+   The tokens below are mirrored from src/routes/scratchpaper-helpers.ts SP_TOKENS
+   (the TypeScript single source of truth; this sheet is its CSS twin — keep them
+   in lockstep, the e2e measurement pins both):
+
+     --sp-rule-gap    1.6rem   the rule PITCH — the repeating-linear-gradient period
+                              AND the pitch the line-height must divide evenly into
+                              (WEB-5: 2rem → 1.75rem; WEB-10: 1.75 → 1.6rem, the
+                              owner's "slightly reduce the line spacing" ask).
+     line-height      1.6     unitless on the textarea — at the 1rem font size each
+                              line box is exactly one rule pitch (25.6px), so wrapped
+                              lines, scrolling and zoom all stay locked to the grid.
+     --sp-first-base  0.5rem  the textarea's top padding = the first baseline's
+                              offset into rule 1; every later baseline lands exactly
+                              one pitch lower (line-height === rule pitch).
+     --sp-cal         1.05rem    the ONE centralized calibration offset: the gradient
+                              is shifted DOWN by this much so each rule draws ~2px
+                              UNDER its text baseline — re-derived live for the
+                              1.75rem pitch (the e2e's mirror measurement).
+     --sp-lines       6       the fixed visible rule count — the editor NEVER grows
+                              with content; past line 6 it scrolls internally.
+
+   Rules are the textarea's OWN background — same element, same box, so text and
+   rules cannot drift in LTR or RTL (rtl.css loads last and nothing here fights it:
+   every property is physical-free/logical, the gradient repeats on the block axis
+   which is direction-agnostic).
+
+   ── Colors ────────────────────────────────────────────────────────────────────
+   The paper's tint is the selected sticky palette color (scratchpaper.js sets
+   --sp-paper from NOTE_COLOR_HEX by NAME — never hardcoded here); ink stays the
+   theme's own --text so contrast never depends on the tint. */
+
+/* WEB-6 (the owner's order): the wrap is a PLAIN module block — no card, no border,
+   no background (the Quick Notebook card owns the section chrome). The PAPER itself
+   is the bordered, rounded, shadowed container now (the "3d layered" ask). */
+.scratch-wrap { padding: 0; }
+.scratch-wrap + .note-compose { margin-block-start: 0.6rem; }
+
+/* ── Toolbar (compact, inside the paper head) ─────────────────────────────── */
+.scratch-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-block-end: 0.5rem;
+}
+.scratch-title { margin: 0; font-size: 0.95rem; font-weight: 600; }/* The last-updated stamp + the save-status word ride together as the quiet meta
+   pair; the stamp itself is aria-live=polite so a successful save announces. */
+.scratch-updated { white-space: nowrap; }
+.scratch-save { white-space: nowrap; min-inline-size: 4.5rem; text-align: inline-end; }
+/* WEB-4 (live audit bug): idle hides the save hint entirely (the stamp alone says
+   "Not saved yet") — explicit display:none so the reserved 4.5rem track collapses. */
+.scratch-save[hidden] { display: none; }
+.scratch-save.is-saving { font-style: italic; }
+.scratch-head-acts {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-inline-start: auto;
+}
+/* WEB-5 (owner bug 9): the ⋯ settings toggle is COMPACT — the shared .icon-btn's
+   2.75rem floor is a thumb target for primary actions; this is a quiet settings
+   affordance, so it drops to 2rem (the .dash-todo-style recipe: the ::after
+   -0.35rem ring expands the hit zone ≈42px effective — the known RINGED compact
+   family the a11y audit exempts by doctrine). The explicit width/height keeps it
+   a TRUE circle at any squeeze. */
+.scratch-settings {
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+  font-size: 0.85rem;
+  line-height: 1;
+  position: relative;
+}
+.scratch-settings::after { content: ""; position: absolute; inset: -0.35rem; }
+
+/* WEB-7 (the owner's #1 — ff.png): the UNIFIED ⋯ on the Quick Notebook head gets the
+   SAME compact circle — the base .icon-btn's 2.75rem (44px) floor read GIGANTIC next
+   to the 0.95rem section title (the owner: "the circle ... button of setting is
+   gigantic"). 2rem circle + the ringed hit zone: one grammar with every quiet
+   settings affordance on the dashboard. */
+.nb-settings {
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+  font-size: 0.95rem;
+  line-height: 1;
+  position: relative;
+}
+.nb-settings::after { content: ""; position: absolute; inset: -0.35rem; }
+
+/* WEB-7 (the owner's #9): the head's show-toolbar toggle — the paper's text tools
+   are reachable BY CLICK too (not only on selection): the compact type-glyph icon
+   button beside Clear, aria-pressed when the toolbar is pinned open. */
+.scratch-tools {
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+  position: relative;
+}
+.scratch-tools::after { content: ""; position: absolute; inset: -0.35rem; }
+.scratch-tools[aria-pressed='true'] { background: var(--bg-soft); border-color: var(--line-strong); }
+.scratch-tools .icon { inline-size: 0.95rem; block-size: 0.95rem; }
+
+/* ── The ruled paper (the <textarea> itself carries the rules) ─────────────── */
+.scratch-paper {
+  /* THE GEOMETRY — see the sheet header; do not touch one number alone. */
+  --sp-rule-gap: 1.6rem;
+  --sp-first-base: 0.5rem;
+  --sp-cal: 1.15rem; /* the ONE calibration offset — RE-DERIVED by the WEB-7 pixel probe
+     (the owner's line.png: "the text is not exactly on line"). The old 1.05rem was
+     derived against the e2e's ASSUMED 0.8em ascent — but General Sans's real first
+     baseline sits 20px into the 28px line box (zero-height inline-block probe,
+     2026-12-28), so the rule painted at content-y 14.8–16.8 — ~4px THROUGH the
+     glyph bottoms. cal 1.4rem landed the ink at 0.4–2.4px UNDER the real baseline
+     on the 28px pitch; WEB-10's 1.6rem pitch (25.6px) re-fits it to 1.15rem —
+     MEASURED live (the zero-height probe: General Sans's first baseline sits
+     26px from the paper's top at the 25.6px pitch, 16px into its line box; the
+     1.15rem cal lands the ink center at 27.4 — 1.4px UNDER the baseline, the
+     notepad feel), and ~1–3px under for the fallback stacks too (Segoe ≈19.25,
+     Vazir ≈21 — one calibration holds them all). */
+  --sp-lines: 6; /* the default window — WEB-11 (#3): the HEIGHT SETTING rides #notebook[data-nb-sp-height] below (s=4 / m=6 / l=10) */
+  --sp-paper: #FFF59D; /* scratchpaper.js sets this by NAME from NOTE_COLOR_HEX */
+  --sp-rule-ink: color-mix(in srgb, var(--text) 9%, transparent); /* WEB-5 (owner bug 2): a FAINT ruled line — the old var(--line) 1px solid read too heavy */
+
+  display: block;
+  inline-size: 100%;
+  box-sizing: border-box;
+  resize: none;                 /* the fixed height is the design — no manual grow */
+  overflow-y: auto;              /* internal scrolling past the visible lines */
+  overscroll-behavior: contain;
+
+  block-size: calc(var(--sp-rule-gap) * var(--sp-lines) + var(--sp-first-base) + 0.1875rem); /* 6 pitches + the first-baseline offset + a hair of bottom air (the fixed window; never grows) */
+  padding-block: var(--sp-first-base) 0;
+  padding-inline: 1.5rem 1.5rem; /* WEB-6: real side air inside the bordered container */
+  margin: 0;
+  /* WEB-6 (the owner's order): the rounded border moves ONTO the text container
+     itself — the paper reads as one layered sheet (the "a little 3d" ask) with a
+     soft two-layer shadow (a tight contact shadow + a wider lift). */
+  /* WEB-10 (the owner's #3): the border DOUBLES — 2px + the stronger line token, so
+     the text area reads as its own sheet against the white card around it ("it
+     needs more distinction"). */
+  border: 2px solid var(--line-strong, var(--line));
+  border-radius: 10px;
+  box-shadow:
+    0 1px 2px rgb(23 22 20 / 0.06),
+    0 6px 18px -6px rgb(23 22 20 / 0.14);
+
+  font-family: var(--font-sans); /* the Hibana text stack — NO handwriting font */
+  font-size: 1rem;
+  line-height: 1.6;                 /* unitless === the rule pitch at this font size (25.6px — WEB-5 tightened, WEB-10 eased again at the owner's ask) */
+  color: var(--text);
+  overflow-wrap: anywhere;          /* WEB-6 (the SP-1c e2e's find): the contenteditable lost the
+                                       textarea's built-in anywhere-wrap — one 300-char word blew the
+                                       page to 2100px wide at 390px. A textarea wraps unbreakable
+                                       words by default; a div does NOT. */
+  word-break: break-word;          /* the legacy belt for engines without anywhere */
+  background-color: color-mix(in srgb, var(--sp-paper) 55%, var(--card, #fff));
+}
+/* WEB-6 (the owner's pattern ask) — THE THREE RULING STYLES. All three anchor to
+   the element's own background box (same box as the text: wrap/scroll never
+   drift). The INK tokens are THEME-FIXED rgba values, NOT color-mix(var(--text))
+   — WEB-5's color-mix(9%) computed to ~93% transparent and VANISHED in dark mode
+   over the deep tint (the owner's bug report); fixed rgba reads identically on
+   every engine and BOTH themes stay visibly ruled (the dark values below lift the
+   ink for the darker paper). */
+.scratch-paper { --sp-rule-ink: rgb(87 83 74 / 0.15); /* WEB-12 (#6 — the owner: "slightly decrease the opacity and line width of line papers"): 0.20 → 0.15 + the 1px hairline below (was a 2px stroke) */ --sp-grid-ink: rgb(96 125 176 / 0.30); --sp-dot-ink: rgb(87 83 74 / 0.26); }
+
+/* LINES (the original): one 2px line at the bottom of every pitch period, shifted
+   by the ONE calibration token so each rule draws just under its baseline. */
+.scratch-paper[data-sp-pattern='lines'] {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--sp-rule-gap) - 1px),
+    var(--sp-rule-ink) calc(var(--sp-rule-gap) - 1px),
+    var(--sp-rule-ink) var(--sp-rule-gap)
+  );
+  background-size: 100% var(--sp-rule-gap);
+  background-position-y: calc(var(--sp-first-base) - var(--sp-rule-gap) + var(--sp-cal));
+}
+/* GRID (checkered, blue squares — the owner's ask): two crossing repeating
+   gradients, BOTH at the FULL text pitch — PERFECT SQUARES (WEB-10: the WEB-9
+   half-pitch vertical rails drew 28×14 RECTANGLES and the owner called it —
+   "they must be perfect squares"; the horizontal rails keep the calibration so
+   text still sits on the lines, the vertical rails share the same period). */
+.scratch-paper[data-sp-pattern='grid'] {
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--sp-rule-gap) - 1px),
+      var(--sp-grid-ink) calc(var(--sp-rule-gap) - 1px),
+      var(--sp-grid-ink) var(--sp-rule-gap)
+    ),
+    repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(var(--sp-rule-gap) - 1px),
+      var(--sp-grid-ink) calc(var(--sp-rule-gap) - 1px),
+      var(--sp-grid-ink) var(--sp-rule-gap)
+    );
+  background-size: 100% var(--sp-rule-gap), var(--sp-rule-gap) 100%;
+  background-position: 0 calc(var(--sp-first-base) - var(--sp-rule-gap) + var(--sp-cal)), 1.5rem 0;
+}
+
+/* ── WEB-9 (the owner's ask): the PAPER-WHITE color — a warm-tinted white so the
+   sheet reads slightly different from the white card around it, with BLUE rules
+   (the classic notepad pairing). data-sp-color is written by applyColor(); the
+   stronger 82% mix keeps the warm tint visible where the pastel colors ride 55%. */
+.scratch-paper[data-sp-color='paper'] {
+  --sp-rule-ink: rgb(96 137 196 / 0.34);
+  --sp-dot-ink: rgb(96 137 196 / 0.36);
+  background-color: color-mix(in srgb, var(--sp-paper) 82%, var(--card, #fff));
+}
+/* DOTS (squared dots — wireframe paper, the owner's ask): a dot at every pitch
+   crossing; the rows keep the calibration so the dots sit at each baseline's foot. */
+.scratch-paper[data-sp-pattern='dots'] {
+  --sp-dot: 1.5px;
+  background-image: radial-gradient(circle at center, var(--sp-dot-ink) var(--sp-dot), transparent calc(var(--sp-dot) + 0.5px));
+  background-size: var(--sp-rule-gap) var(--sp-rule-gap);
+  background-position: calc(1.5rem - var(--sp-dot)) calc(var(--sp-first-base) - var(--sp-rule-gap) + var(--sp-cal) + var(--sp-rule-gap) - 2px);
+}
+.scratch-paper:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* WEB-6 (the owner's dark-mode bug): the dark paper keeps a WARM, readable tint
+   (never the near-black card) and theme-fixed ink values with enough lift to read
+   on it — the WEB-5 color-mix tokens vanished here (93% transparent ink over a
+   deep tint); these values are measured against the #2A2724 mix below. */
+[data-theme='claude-dark'] .scratch-paper,
+[data-theme='dark'] .scratch-paper {
+  --sp-rule-ink: rgb(214 209 197 / 0.14); /* WEB-12 (#6): the dark rule softens with the light one (0.17 → 0.14) */
+  --sp-grid-ink: rgb(140 165 215 / 0.22);
+  --sp-dot-ink: rgb(214 209 197 / 0.22);
+  background-color: color-mix(in srgb, var(--sp-paper) 30%, #2A2724);
+  color: var(--text);
+  border-color: #3d3a35;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.30),
+    0 6px 18px -6px rgb(0 0 0 / 0.45);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) .scratch-paper {
+    --sp-rule-ink: rgb(214 209 197 / 0.14); /* WEB-12 (#6): the dark rule softens with the light one (0.17 → 0.14) */
+    --sp-grid-ink: rgb(140 165 215 / 0.22);
+    --sp-dot-ink: rgb(214 209 197 / 0.22);
+    background-color: color-mix(in srgb, var(--sp-paper) 30%, #2A2724);
+    border-color: #3d3a35;
+  }
+}
+/* WEB-5 (owner bug 1): NO placeholder — the paper opens blank (the aria-label names
+   it for screen readers; the heading + the stamp carry the affordance visually). */
+.scratch-paper::-webkit-scrollbar { width: 0.5rem; }
+
+/* ── WEB-6: the paper's rich-content grammar (the contenteditable surface) ────
+   The saved row is sanitized innerHTML (scratchpaper.js's allowlist); these are
+   the ONLY shapes the sanitizer lets through — the paper renders exactly what it
+   saves. Lists indent one pitch so wrapped list lines stay on the grid.
+   WEB-8 (the owner's #2): PER-LINE DIRECTION — the paper + every block line ride
+   unicode-bidi: plaintext, so EACH line takes its own direction from its own
+   first strong character (a Farsi line lays out RTL, the Latin line under it
+   LTR — the paper's dir=auto only ever looked at the FIRST line, so one Farsi
+   line dragged the whole Latin paper RTL). */
+.scratch-paper, .scratch-paper div, .scratch-paper p, .scratch-paper li,
+.scratch-paper h2, .scratch-paper h3, .scratch-paper h4, .scratch-paper h5 { unicode-bidi: plaintext; }
+/* WEB-10 (the owner's #8): the LIST joins the per-line plaintext law — an English
+   numbered list in a Farsi paper takes its direction from its OWN first strong
+   character, so the markers sit on the LEFT with the words (the paper's RTL used
+   to park the numbers on the right while the LTR li pulled the words left — the
+   owner's 2.png). A Farsi list in an English paper mirrors: markers RIGHT. */
+.scratch-paper ul, .scratch-paper ol {
+  margin: 0;
+  padding-inline-start: 1.6rem;
+  unicode-bidi: plaintext;
+}
+/* WEB-11 (#1 — the owner's "when writing in farsi, the numbered list must always be
+   farsi numerical, currently latin"): the OL's MARKERS speak the list's own script.
+   The sanitizer derives dir from the list's first strong character (WEB-10 #8), so a
+   Farsi list carries dir="rtl" — and CSS's built-in `persian` counter style renders
+   ۱. ۲. ۳. (U+06F0–06F9, the Eastern Arabic-Indic digits Farsi actually uses) instead
+   of the Latin 1. 2. 3. A Latin list keeps `decimal`. The marker box + the
+   inline-start padding already follow the dir attribute, so the numerals land on the
+   RIGHT with the words (the owner's 1.png). */
+.scratch-paper ol[dir='rtl'] { list-style-type: persian; }
+.scratch-paper ol[dir='ltr'] { list-style-type: decimal; }
+/* WEB-10 (the owner's #8, the measured find): layout.css's `.card li { margin-block-end:
+   0.5rem }` (layout.css:1048) reached INTO the paper — every list item sat 8px lower
+   than its rule (li tops measured 9/45/81 against the 28px pitch). The explicit
+   margin reset pins EVERY item back on the grid; the checklist's own beat is the
+   pitch itself. */
+.scratch-paper li { margin: 0; line-height: inherit; }
+/* WEB-10 (the owner's #7): the mark carries ZERO horizontal padding — the old 0.1em
+   pair added ~3.4px of inline width and a full line re-wrapped under the highlight
+   ("the text moved almost one line down", measured: 1 rect → 3 rects on a full
+   line). The yellow still paints edge-to-edge behind the glyphs; a wrapped mark
+   clones its rounded ends on every line fragment. */
+.scratch-paper mark {
+  background: #FDE68A;
+  border-radius: 2px;
+  padding: 0;
+  color: inherit;
+  line-height: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.scratch-paper b, .scratch-paper strong { font-weight: 700; }
+/* WEB-11 (#2 — 1.png): THE UNDERLINE CLEARS THE FARSI DOTS. The old 3px offset drew
+   the rule straight through the letters' BELOW-dots (ج چ خ ذ ر ز ژ carry their nuqta
+   under the baseline) — the owner: "they collide with the dots of farsi letters".
+   Arabic script needs a deeper drop than Latin: 0.3em (≈4.8px at 1rem) clears every
+   below-dot while the 1px hairline stays quiet. skip-ink (the default) still lets
+   descenders through. Links + the h5 sub-line ride the same deeper drop so every
+   underlined run on the paper shares one geometry. */
+.scratch-paper u { text-underline-offset: 0.3em; text-decoration-thickness: 1px; text-decoration-skip-ink: auto; }
+[data-theme='claude-dark'] .scratch-paper mark,
+[data-theme='dark'] .scratch-paper mark { background: rgb(250 204 21 / 0.30); color: inherit; }
+
+/* ── WEB-7 (the owner's #11): THE STACKED HEADINGS — a hierarchy the user can build
+   on the paper. CRITICAL GEOMETRY: every heading's line-height is an EXACT MULTIPLE
+   of the rule pitch (--sp-rule-gap, 28px) so the grid SURVIVES the heading — the
+   text after it lands back on the lines (a 1.45rem font in a bare 1.75 unitless
+   line-height = 50.75px, off-grid forever; the explicit px multiples pin it).
+   margin is ZERO everywhere — a heading margin would shift every line below it. */
+.scratch-paper h2, .scratch-paper h3, .scratch-paper h4, .scratch-paper h5 {
+  margin: 0;
+  font-weight: 700;
+  line-height: calc(2 * var(--sp-rule-gap)); /* two pitches — the air a heading needs, still on-grid */
+  overflow-wrap: anywhere;
+}
+.scratch-paper h2 { font-size: 1.7rem; } /* "Very large" */
+.scratch-paper h3 { font-size: 1.4rem; } /* "Large" */
+.scratch-paper h4 { font-size: 1.15rem; line-height: var(--sp-rule-gap); } /* "Medium" — one pitch is room enough */
+.scratch-paper h5 { font-size: 1rem; line-height: var(--sp-rule-gap); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; } /* "Small" — the underlined sub-line (WEB-11 #2: the Farsi-safe drop) */
+
+/* ── WEB-8 (the owner's #8) + WEB-10 (the owner's #12): THE HANDWRITING FONTS —
+   a PICKER now, not a single face: Kalam joins Patrick Hand, Indie Flower,
+   Gloria Hallelujah and Shadows Into Light (all SIL OFL 1.1, latin woff2 under
+   /fonts/ — the @font-face declarations live in quicknotes.css, the every-page
+   sheet). WEB-12: the pair rides #notebook[data-nb-font-latin] +
+   [data-nb-font-fa] (two independent faces — a Latin one from the legacy five
+   or the owner's pack, a Persian one from the pack); the legacy single
+   users.nb_font slug (and its WEB-8/9 'handwriting' value, which normalizes to
+   'kalam' server-side) survives as the Latin fallback when the new column was
+   never written.
+   WEB-10 (the owner's #6 — "the bold/unbold option doesn't work, everything is
+   bold"): the base weight is 400 — the old forced 700 (Kalam Bold everywhere)
+   made <b> a no-op. Each face runs at its own tuned size (x-heights differ) with
+   a FIXED px line-height: the unitless pitch would scale with the font size and
+   tear the text off the grid; the pinned pitch keeps every line exactly on rule. */
+#notebook[data-nb-font-latin] .scratch-paper,
+#notebook[data-nb-font-fa] .scratch-paper { line-height: var(--sp-rule-gap); }
+/* WEB-12 (the owner's font pack): the paper rides the SAME two-slot stack the
+   stickies do — --nb-latin-face + --nb-fa-face compose one per-script family
+   (the slot defaults + every per-slug override live in quicknotes.css, which
+   loads on every page this sheet does). Base weight 400 (WEB-10 #6), base
+   size 1.08rem; the legacy five keep their tuned per-face sizes below (Kalam
+   IS the 1.08rem base). */
+#notebook[data-nb-font-latin] .scratch-paper,
+#notebook[data-nb-font-fa] .scratch-paper {
+  font-family: var(--nb-latin-face), var(--nb-fa-face), var(--font-sans);
+  font-weight: 400;
+  font-size: 1.08rem;
+}
+#notebook[data-nb-font-latin='patrick-hand'] .scratch-paper { font-size: 1.08rem; }
+#notebook[data-nb-font-latin='indie-flower'] .scratch-paper { font-size: 1.12rem; }
+#notebook[data-nb-font-latin='gloria'] .scratch-paper { font-size: 1rem; }
+#notebook[data-nb-font-latin='shadows'] .scratch-paper { font-size: 1.14rem; }
+#notebook[data-nb-font-latin] .scratch-paper h2,
+#notebook[data-nb-font-latin] .scratch-paper h3,
+#notebook[data-nb-font-latin] .scratch-paper h4,
+#notebook[data-nb-font-latin] .scratch-paper h5,
+#notebook[data-nb-font-fa] .scratch-paper h2,
+#notebook[data-nb-font-fa] .scratch-paper h3,
+#notebook[data-nb-font-fa] .scratch-paper h4,
+#notebook[data-nb-font-fa] .scratch-paper h5 { font-weight: 700; }
+
+/* ── WEB-10 (the owner's #5): THE WRITING WEIGHT — 'bold' thickens the paper's
+   base ink to 600 (the owner's own setting; <b>/headings still climb to 700 on
+   top — the B toggle keeps working at both rungs). */
+#notebook[data-nb-weight='bold'] .scratch-paper { font-weight: 600; }
+
+/* ── WEB-11 (the owner's #3): THE PAPER'S HEIGHT SETTING — small | normal | large.
+   The window is the --sp-lines count (the fixed rule rows the paper shows before it
+   scrolls internally): s = 4 rows, m = the 6-row default, l = 10 rows. The setting
+   rides users.sp_height through #notebook[data-nb-sp-height] (the same live-attr law
+   as the font/weight/size prefs — notebook-settings.js writes it, the server render
+   carries it). The block-size formula above reads --sp-lines, so nothing else moves:
+   the rules, the calibration and the scroll contract all follow the count. */
+#notebook[data-nb-sp-height='s'] .scratch-paper { --sp-lines: 4; }
+#notebook[data-nb-sp-height='l'] .scratch-paper { --sp-lines: 10; }
+
+/* ── WEB-7 (the owner's #10): LINKS on the paper — the app's link ink, always
+   underlined (a link in a notepad must read as one), sanitizer-safe target/rel
+   are forced at sanitize time. */
+.scratch-paper a { color: var(--link, var(--accent)); text-decoration: underline; text-underline-offset: 0.28em; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+.scratch-paper a:hover { color: var(--text); }
+
+/* ── WEB-7 (the owner's #12): THE CHECKLIST — ul.sp-chk renders each li with a
+   paper-ink checkbox at the inline-start (list-style dies, the padding shrinks);
+   li.on = ticked (the accent fill + the check glyph, both CSS-generated — never in
+   the DOM, the sanitizer's vocabulary stays clean) + the strike-through text.
+   The line-height stays the inherited pitch — wrapped checklist lines stay on the
+   grid. */
+.scratch-paper ul.sp-chk { list-style: none; padding-inline-start: 0.4rem; }
+.scratch-paper ul.sp-chk > li {
+  position: relative;
+  padding-inline-start: 1.55rem;
+  cursor: pointer;
+}
+.scratch-paper ul.sp-chk > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc((var(--sp-rule-gap) - 1em) / 2 + 0.06em); /* vertically centered in the 28px row */
+  inline-size: 1em;
+  block-size: 1em;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  background: transparent;
+}
+.scratch-paper ul.sp-chk > li.on::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.scratch-paper ul.sp-chk > li.on::after {
+  content: "✓";
+  position: absolute;
+  inset-inline-start: 0.14em;
+  top: calc((var(--sp-rule-gap) - 1em) / 2 - 0.02em);
+  font-size: 0.82em;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+  pointer-events: none;
+}
+.scratch-paper ul.sp-chk > li.on { text-decoration: line-through; text-decoration-thickness: 1px; opacity: 0.62; }
+
+/* ── WEB-6: the color swatches (shared — the UNIFIED modal's paper + sticky rows) ── */
+.scratch-swatches {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.scratch-swatch {
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+.scratch-swatch[aria-pressed='true'] { border-color: var(--accent); }
+.scratch-swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scratch-swatch.active { box-shadow: inset 0 0 0 2px var(--text); }
+
+/* ── WEB-6: the Clear button's eraser glyph + label ────────────────────────── */
+.scratch-clear { display: inline-flex; align-items: center; gap: 0.3rem; }
+.scratch-clear .icon { inline-size: 0.95rem; block-size: 0.95rem; }
+
+/* ── WEB-6 (the owner's ask): the FLOATING text toolbar ──────────────────────
+   Appears over the paper when text is selected (scratchpaper.js positions it at
+   the selection's rect). One compact pill: lists, emoji, B/I/U, highlight. */
+.sp-toolbar {
+  /* WEB-6 (the SP-1c e2e's own find): position:fixed — viewport coordinates. An
+     absolutely-positioned pill inside the wrap could stretch the wrap itself at
+     390px (the clamp measured an already-wide ancestor — a circular 2400px blowout).
+     Fixed never participates in the page's layout: it can never cause overflow.
+     WEB-9 (the owner's "too compact, let it breathe"): the pill's own padding and
+     gaps grow — air at every edge, the buttons no longer touch the border. */
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  /* WEB-10 (the owner's #11, 3.png): the pill breathes WIDER — the horizontal
+     padding nearly doubles so the first and last buttons stop kissing the rim
+     ("needs some padding and space specially on the left and right side"). */
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card, #fff);
+  box-shadow: 0 4px 14px -4px rgb(23 22 20 / 0.25);
+}
+.sp-toolbar[hidden] { display: none; }
+/* WEB-7 #9 + WEB-9: the DOCKED state — the head's tools toggle (or the settings'
+   "Always show" pref, users.sp_toolbar) parks the toolbar as a static row between
+   the paper's head and the paper. WEB-9: docked = FULL WIDTH = FLAT — one button
+   per command, no stacks (the owner: "when it's full-width you dont need to stack
+   items, show them one by one"). The stacked members + the floating separators
+   hide; the flat group carries its own separators. */
+.sp-toolbar.is-pinned {
+  position: static;
+  margin-block-end: 0.45rem;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 12px;
+}
+.sp-toolbar.is-pinned .sp-tb-stack,
+.sp-toolbar.is-pinned .sp-tb-sep,
+.sp-toolbar.is-pinned > .sp-tb-emoji,
+.sp-toolbar.is-pinned > .sp-tb-hilite,
+.sp-toolbar.is-pinned > .sp-tb-link,
+.sp-toolbar.is-pinned > .sp-tb-clearfmt { display: none; }
+.sp-toolbar:not(.is-pinned) .sp-tb-flat { display: none; }
+.sp-tb-flat { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2rem; }
+.sp-tb-flat .sp-tb-sep { display: inline-block; }
+.sp-toolbar .ghost.icon-btn { min-inline-size: 2rem; min-block-size: 2rem; position: relative; }
+.sp-toolbar .ghost.icon-btn::after { content: ""; position: absolute; inset: -0.3rem; }
+.sp-toolbar .ghost.icon-btn .icon { inline-size: 0.95rem; block-size: 0.95rem; }
+.sp-toolbar .sp-tb-sep { inline-size: 1px; block-size: 1.1rem; background: var(--line); margin-inline: 0.15rem; }
+/* the flat heading rungs preview their own size (the menu ladder, inline) */
+.sp-tb-flat .sp-flat-ic { display: inline-flex; inline-size: 1.6rem; justify-content: center; align-items: center; font-weight: 600; line-height: 1.1; }
+/* WEB-10 (the owner's #9): the ladder WIDENS — the old rungs (0.85/1.15/1/0.9/0.85rem)
+   differed by fractions of a pixel and read "randomly positioned"; the new spread
+   (0.8 → 1.45rem) makes big→small legible at a glance, mirroring the paper's own
+   h2 1.7 → h5 1rem descent proportionally. */
+.sp-tb-flat .sp-flat-ic.is-body { font-size: 0.8rem; }
+.sp-tb-flat .sp-flat-ic.is-h2 { font-size: 1.45rem; }
+.sp-tb-flat .sp-flat-ic.is-h3 { font-size: 1.2rem; }
+.sp-tb-flat .sp-flat-ic.is-h4 { font-size: 1rem; }
+.sp-tb-flat .sp-flat-ic.is-h5 { font-size: 0.85rem; text-decoration: underline; text-underline-offset: 2px; }
+/* WEB-9 (#7): the link button wears its ACTIVE state while the selection sits
+   inside a link (the popover opens pre-filled — the field shows the truth). */
+.sp-tb-link[aria-pressed='true'] { background: var(--bg-soft); border-color: var(--line-strong); }
+/* WEB-11 (#6 — the owner's "give a very faint red hue to the clear selection
+   button"): the eraser is a DESTRUCTIVE verb (it strips every style off the
+   selection), so it carries the danger family's ink at a whisper — 45% of the
+   danger red into the theme text, deepening on hover/focus. The pill's other
+   buttons stay neutral ink. THE CASCADE: scoped under .sp-toolbar (0,2,0) — the
+   base sheet's `button.ghost { color: var(--text) }` (0,1,1) would otherwise win
+   against a bare class selector and the hue would never paint. */
+.sp-toolbar .sp-tb-clearfmt { color: color-mix(in srgb, var(--danger, #b42318) 45%, var(--text)); }
+.sp-toolbar .sp-tb-clearfmt:hover,
+.sp-toolbar .sp-tb-clearfmt:focus-visible {
+  color: var(--danger, #b42318);
+  background: color-mix(in srgb, var(--danger, #b42318) 8%, transparent);
+  border-color: color-mix(in srgb, var(--danger, #b42318) 35%, var(--line));
+}
+
+/* WEB-8 (the owner's #3): THE STACKS — a stack button carries its glyph + a tiny
+   caret (the ⌄ that says "more under me"); the chevron rides the icon's corner at
+   0.55rem so the button keeps the compact 2rem square. */
+.sp-tb-stack { display: inline-flex; align-items: center; justify-content: center; }
+.sp-tb-stack .sp-tb-caret {
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  margin-inline-start: 0.08rem;
+  margin-block-start: 0.45rem;
+  align-self: flex-start;
+  stroke-width: 2.4;
+}
+.sp-tb-stack[aria-expanded='true'] { background: var(--bg-soft); border-color: var(--line-strong); }
+
+/* WEB-8 (the owner's #3 + #6): THE STACK MENUS — one shared popover under its
+   anchor button (fixed-positioned like the pill, clamped by the JS). Every member
+   is a real button — the pill's mousedown guard (keep the selection alive) composes
+   with buttons and could NEVER open a native <select> in Chromium (the WEB-7 #6
+   "the size menu doesn't work" root cause — the guard ate the select's popup). */
+.sp-menu {
+  position: fixed;
+  z-index: 42;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card, #fff);
+  box-shadow: 0 6px 18px -6px rgb(23 22 20 / 0.28);
+  min-inline-size: 10.5rem;
+}
+.sp-menu[hidden] { display: none; }
+.sp-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.38rem 0.6rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: start;
+  cursor: pointer;
+}
+.sp-menu-item:hover { background: var(--bg-soft, #f0f0f0); }
+.sp-menu-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sp-menu-ic {
+  inline-size: 1.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.sp-menu-ic .icon { inline-size: 1rem; block-size: 1rem; }
+/* the heading rungs preview their own size (the menu's own visual ladder) */
+.sp-menu-ic.is-body { font-size: 0.8rem; }
+.sp-menu-ic.is-h2 { font-size: 1.45rem; }
+.sp-menu-ic.is-h3 { font-size: 1.2rem; }
+.sp-menu-ic.is-h4 { font-size: 1rem; }
+.sp-menu-ic.is-h5 { font-size: 0.85rem; text-decoration: underline; text-underline-offset: 2px; }
+
+/* WEB-7 (the owner's #10): the LINK popover — one input + Apply, the same grammar
+   as the emoji pop (fixed-positioned, the saved selection restored on click). */
+.sp-link-pop {
+  position: fixed;
+  z-index: 41;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card, #fff);
+  box-shadow: 0 6px 18px -6px rgb(23 22 20 / 0.28);
+  max-inline-size: min(24rem, calc(100vw - 2rem));
+}
+.sp-link-pop[hidden] { display: none; }
+.sp-link-pop input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg, #fff);
+  color: var(--text);
+}
+.sp-link-pop input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sp-link-pop button {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+.sp-link-pop button:hover { filter: brightness(1.05); }
+/* WEB-9 (#7): the EDIT state's Remove button — a quiet danger ghost beside Apply. */
+.sp-link-pop .sp-link-remove {
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--danger, #b42318);
+}
+.sp-link-pop .sp-link-remove:hover { background: color-mix(in srgb, var(--danger, #b42318) 8%, transparent); filter: none; }
+
+/* ── WEB-6: the emoji popover (the toolbar's smile opens it) ───────────────── */
+.sp-emoji-pop {
+  position: fixed;
+  z-index: 41;
+  display: grid;
+  grid-template-columns: repeat(8, auto);
+  gap: 0.1rem;
+  padding: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card, #fff);
+  box-shadow: 0 6px 18px -6px rgb(23 22 20 / 0.28);
+  max-inline-size: min(19rem, calc(100vw - 2rem));
+}
+.sp-emoji-pop[hidden] { display: none; }
+.sp-emoji-pop button {
+  font-size: 1.05rem;
+  line-height: 1.4;
+  padding: 0.1rem 0.25rem;
+  border-radius: 6px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.sp-emoji-pop button:hover { background: var(--bg-soft, #f0f0f0); }
+.sp-emoji-pop button:focus-visible { outline: 2px solid var(--accent); }
+
+/* Mobile: the toolbar keeps one row; the paper's height is intrinsic (rules), so
+   390px is only about width — the paper is already inline-size:100%. */
+@media (max-width: 640px) {
+  .scratch-head { gap: 0.4rem; }
+  .scratch-save { min-inline-size: 0; }
+  .sp-toolbar { flex-wrap: wrap; border-radius: 14px; max-inline-size: calc(100vw - 2rem); }
+}
+
+/* ── WEB-6: the UNIFIED Quick Notebook settings modal ─────────────────────────
+   One modal for the whole module family (the owner's order): visibility toggles,
+   the paper's color + pattern, the sticky default color. Lives at #notebook's
+   end; notebook-settings.js owns open/close + the PATCHs.
+   WEB-9 (the owner's round): the modal COMPACTS — a two-column body on desktop
+   (one glance, NO vertical scroll), smaller labels/segments/swatches/previews,
+   and the close button joins the compact 2rem ringed family (the big default
+   .icon-btn read gigantic and sat oddly on the head — the owner's screenshot).
+   The single column returns under 560px (scroll allowed there — a phone cannot
+   fit seven groups; the overflow-y:auto belt stays for zoomed desktops too). */
+.nb-settings-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 70; /* under the top-layer <dialog>s, over the page (the confirm family rides 80) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.35);
+  padding: 1rem;
+}
+.nb-settings-modal[hidden] { display: none; }
+.nb-settings-card {
+  inline-size: min(29rem, 100%);
+  max-block-size: calc(100vh - 3rem);
+  overflow-y: auto;
+  padding: 0.7rem 0.9rem 0.8rem;
+  display: grid;
+  gap: 0.45rem;
+}
+.nb-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.nb-settings-head h4 { margin: 0; font-size: 0.95rem; }
+/* WEB-9: the compact close — the 2rem ringed circle (the ⋯ / settings family),
+   not the base .icon-btn's 2.75rem floor that dwarfed the head. */
+.nb-settings-close {
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+  font-size: 0.85rem;
+  line-height: 1;
+  position: relative;
+}
+.nb-settings-close::after { content: ""; position: absolute; inset: -0.35rem; }
+.nb-settings-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* WEB-10 (the owner's #1, 1.png): align-items: start — a grid child STRETCHED to
+     its row's height painted a dead band under every short group (the "vast dead
+     white space between two color pickers"); the column gap tightens with it. */
+  align-items: start;
+  gap: 0.4rem 0.8rem;
+  align-content: start;
+}
+@media (max-width: 560px) {
+  .nb-settings-body { grid-template-columns: 1fr; }
+}
+.nb-set-grp { display: grid; gap: 0.2rem; align-content: start; }
+/* WEB-12 (the owner's font pack): the writing-font PICK — TWO dropdowns (a
+   Latin face + a Persian face, chosen independently; the chip row retired).
+   Every option previews in its own face where the engine allows it. */
+.nb-font-pick { display: grid; gap: 0.5rem; }
+.nb-font-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.5rem; }
+.nb-font-lbl { font-size: 0.72rem; white-space: nowrap; }
+.nb-select {
+  font: inherit;
+  font-size: 0.85rem;
+  min-block-size: 2rem;
+  inline-size: 100%;
+  min-width: 0;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.nb-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.nb-settings-label { margin: 0; font-size: 0.72rem; letter-spacing: 0.01em; }
+.nb-toggles { display: grid; gap: 0.2rem; }
+.nb-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.18rem 0.1rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.nb-toggle input { inline-size: 0.95rem; block-size: 0.95rem; accent-color: var(--accent); cursor: pointer; }
+.nb-patterns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.nb-pattern {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: center;
+  padding: 0.3rem 0.4rem 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.nb-pattern[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.nb-pattern:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nb-pattern-label { font-size: 0.7rem; }
+.nb-pattern-preview {
+  inline-size: 2.9rem;
+  block-size: 1.7rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+/* WEB-9: the swatches compact with everything else (2rem → 1.7rem).
+   WEB-10 (the owner's #1): smaller still — 1.45rem dots inside a tighter gap
+   (the owner's screenshot: "color pickers can be smaller"). */
+.scratch-swatch { inline-size: 1.45rem; block-size: 1.45rem; }
+.scratch-swatches { gap: 0.45rem; }
+/* the three preview faces mirror the paper's own patterns */
+.nb-pattern-preview.is-lines {
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 9px, var(--sp-rule-ink, rgb(87 83 74 / 0.2)) 9px, var(--sp-rule-ink, rgb(87 83 74 / 0.2)) 10px);
+}
+.nb-pattern-preview.is-grid {
+  background-image:
+    repeating-linear-gradient(to bottom, transparent 0, transparent 9px, var(--sp-grid-ink, rgb(96 125 176 / 0.3)) 9px, var(--sp-grid-ink, rgb(96 125 176 / 0.3)) 10px),
+    repeating-linear-gradient(to right, transparent 0, transparent 9px, var(--sp-grid-ink, rgb(96 125 176 / 0.3)) 9px, var(--sp-grid-ink, rgb(96 125 176 / 0.3)) 10px);
+}
+.nb-pattern-preview.is-dots {
+  background-image: radial-gradient(circle, var(--sp-dot-ink, rgb(87 83 74 / 0.26)) 1px, transparent 1.4px);
+  background-size: 10px 10px;
+}
+[data-theme='claude-dark'] .nb-pattern-preview,
+[data-theme='dark'] .nb-pattern-preview { border-color: #3d3a35; }
+
+/* ── WEB-11 (#13): the settings modal's FOOT — Close | Save ────────────────────
+   The owner: "for quick note setting page add a save button (I know it's realtime
+   change but still)". Every toggle already applies live; the foot is the closing
+   acknowledgment — a quiet Close ghost + the primary Save (which closes and speaks
+   "saved"), pinned under a hairline so the two-column body reads as the form. */
+.nb-settings-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--line);
+}
+.nb-settings-foot .nb-foot-close { font-size: 0.8rem; padding: 0.35rem 0.7rem; }
+.nb-settings-foot .nb-foot-save {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+.nb-settings-foot .nb-foot-save:hover { filter: brightness(1.05); }
+.nb-settings-foot .nb-foot-save:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

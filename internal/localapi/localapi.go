@@ -149,6 +149,15 @@ func (reg *Registry) Lookup(r *http.Request) (http.Handler, bool) {
 	if h, ok := reg.lookupQuickNotesWrites(r, path); ok {
 		return h, true // the S22 quick-notes writes (the note/list lifecycle + items)
 	}
+	// THE TWIN PORT (WEB-8..WEB-12): the Quick Notebook Expansion family's
+	// two write families — the Scratch Paper's row + the Link Dump's
+	// collection (the mirror v18's own Lane B surfaces).
+	if h, ok := reg.lookupScratchPaper(r, path); ok {
+		return h, true // the paper's GET/PUT/PATCH (the LWW + revision row)
+	}
+	if h, ok := reg.lookupLinkDump(r, path); ok {
+		return h, true // the link rows' GET/capture/delete/clear family
+	}
 	if h, ok := reg.lookupVault(r, path); ok {
 		return h, true // the S23 vault reads (bootstrap, cards, the note, export.md)
 	}

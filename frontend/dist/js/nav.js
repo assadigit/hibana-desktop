@@ -10,7 +10,7 @@
   // S158: HARD_PAGES compares raw pathnames — normalize by stripping a trailing .html so
   // the extensionless live form (Workers 307s /canvas.html → /canvas) still takes the
   // full-load path instead of a doomed soft-nav that falls back via reload.
-  const HARD_PAGES = new Set(['/canvas.html', '/canvas', '/whiteboard.html', '/whiteboard', '/login.html', '/login', '/reset.html', '/reset', '/sadhana.html', '/sadhana', '/to-do-list'])
+  const HARD_PAGES = new Set(['/canvas.html', '/canvas', '/login.html', '/login', '/reset.html', '/reset', '/sadhana.html', '/sadhana', '/to-do-list'])
 
   let active = null // { name, unmount } — the page currently mounted
   let navSeq = 0 // monotonically increasing — lets a newer nav win an in-flight one
@@ -809,9 +809,9 @@
   // RETIRED from the to-do panel — capture happens on the board itself.
   const RAIL_TODO_DEF = {
     1: ['rail.q1', 'Today'],
-    3: ['rail.q3', 'Urgent & High Value'],
-    2: ['rail.q2', 'Strategic'],
-    4: ['rail.q4', 'Personal & Sentimental'],
+    3: ['rail.q3', 'Urgent'],
+    2: ['rail.q2', 'No deadline'],
+    4: ['rail.q4', 'Personal'],
   }
   let railTodoCtx = { order: [1, 3, 2, 4], custom: new Map() }
   const railTodoLabel = (q) => {
@@ -1680,7 +1680,7 @@
   // data-nav-local (S44): a page-owned control — the navigator stands down and lets the
   // page's own click handler run (projects.html's glance strip filters the list in
   // place; sparks' kanban/sticky ⋯ menus open instead of navigating the card).
-  const isBoardOrigin = /^\/(canvas|whiteboard)\.html/.test(location.pathname)
+  const isBoardOrigin = /^\/canvas\.html/.test(location.pathname) // WEB-11: the whiteboard page is retired — the canvas is the one board origin
   document.addEventListener(
     'click',
     (e) => {

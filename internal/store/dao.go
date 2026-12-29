@@ -1014,6 +1014,8 @@ func (s *Store) ResetAccount(ctx context.Context, keepMeta ...string) error {
 		"hurdles", // M16: the reports family (the v10 mirror)
 		"backlog_docs",
 		"canvas_elements", // M17: the canvas family (the v11 mirror — both boards ride the one table)
+		"scratch_papers",  // THE TWIN PORT: the Quick Notebook family's two v18 mirrors (the paper row + the link rows — account-scoped facts, wiped with the account)
+		"link_dumps",
 		"projects",
 		"outbox",
 		"sadhana_tags",

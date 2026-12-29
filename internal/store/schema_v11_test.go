@@ -160,13 +160,13 @@ func TestV11RegistrySpellings(t *testing.T) {
 	// schema_v12_test.go's TestV12RegistrySpellings); the v11-era invariant is
 	// now "canvas_elements is the pre-M22 tail" and the prefix is the pre-M17
 	// set verbatim.
-	if got := deltaUpsertOrder[len(deltaUpsertOrder)-4]; got != "canvas_elements" {
+	if got := deltaUpsertOrder[len(deltaUpsertOrder)-5]; got != "canvas_elements" {
 		t.Fatalf("deltaUpsertOrder's pre-M22 tail = %q, want canvas_elements (append LAST until M22's detail trio)", got)
 	}
 	want := []string{"projects", "strategies", "sprints", "dev_tasks",
 		"sadhana_tasks", "quick_notes", "note_folders", "vault_notes",
 		"tasks", "payments", "hurdles", "backlog_docs", "canvas_elements",
-		"links", "screenshots", "project_history_log"}
+		"links", "screenshots", "project_history_log", "link_dumps"}
 	if len(deltaUpsertOrder) != len(want) {
 		t.Fatalf("deltaUpsertOrder has %d members, want %d", len(deltaUpsertOrder), len(want))
 	}

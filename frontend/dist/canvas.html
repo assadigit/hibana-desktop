@@ -8,7 +8,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-400.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-500.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/vendor/general-sans/GeneralSans-600.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/board-bundle.css?v=13">
+  <link rel="stylesheet" href="/css/board-bundle.css?v=15">
   <link rel="stylesheet" href="/vendor/manrope/font-face.css">
   <link rel="stylesheet" href="/css/desktop-login.css?v=3">
   <link rel="stylesheet" href="/vendor/bebas-note/font-face.css">
@@ -19,18 +19,18 @@
 <script src="/js/desktop-login.js"></script>
 <script src="/js/desktop-nav.js"></script>
   <script src="/vendor/fabric.min.js?v=2" defer></script>
-  <script src="/js/queue.js?v=3" defer></script>
-  <script src="/js/app.js?v=235" defer></script>
+  <script src="/js/queue.js?v=5" defer></script>
+  <script src="/js/app.js?v=239" defer></script>
   <script src="/js/touch-drag.js?v=2" defer></script>
-  <script src="/js/command-palette.js?v=21" defer></script>
+  <script src="/js/command-palette.js?v=22" defer></script>
   <script src="/js/zen-mode.js?v=1" defer></script>
   <script src="/js/micro-interactions.js?v=1" defer></script>
   <script src="/js/go-to.js?v=4" defer></script>
-  <script src="/js/i18n-en.js?v=128" defer></script>
-  <script src="/js/i18n.js?v=182" defer></script>
+  <script src="/js/i18n-en.js?v=138" defer></script>
+  <script src="/js/i18n.js?v=191" defer></script>
   <script src="/js/history.js?v=1" defer></script>
   <script src="/js/sticky.js?v=1" defer></script>
-  <script src="/js/canvas.js?v=35" defer></script>
+  <script src="/js/canvas.js?v=36" defer></script>
 </head>
 <body class="canvas-page">
   <a class="skip-link" href="#main" data-i18n="a11y.skipToMain">Skip to content</a>
@@ -152,6 +152,30 @@
       <select id="canvas-font" data-font-pick class="tb-select">
         <option value="bebas" data-i18n="font.bebas">Bebas</option>
         <option value="classic" data-i18n="font.classic">Classic</option>
+        <!-- WEB-12 (the owner's font pack): the pack's faces join the board's font
+             menu — 9 Latin handwriting faces + 6 Persian ones (the same woff2
+             faces the notes' settings dropdown offers; each option previews in
+             its own face where the engine supports option styling). Values are
+             the CANVAS_FONTS keys in canvas.js — keep the two lists in lockstep. -->
+        <optgroup label="Latin handwriting" data-i18n-label="font.packLatin">
+          <option value="adabelle" style="font-family:'Adabelle Handwriting', sans-serif">Adabelle Handwriting</option>
+          <option value="april" style="font-family:'April', sans-serif">April</option>
+          <option value="baby-doll" style="font-family:'Baby Doll', sans-serif">Baby Doll</option>
+          <option value="daily-diary" style="font-family:'Daily Diary', sans-serif">Daily Diary</option>
+          <option value="pen-script" style="font-family:'Handwriting', sans-serif">Handwriting</option>
+          <option value="more-sugar" style="font-family:'More Sugar', sans-serif">More Sugar Thin</option>
+          <option value="orange-squishy" style="font-family:'Orange Squishy', sans-serif">Orange Squishy</option>
+          <option value="stanly-bread" style="font-family:'Stanly Bread', sans-serif">Stanly Bread</option>
+          <option value="tnanti" style="font-family:'Tentang Nanti', sans-serif">Tentang Nanti</option>
+        </optgroup>
+        <optgroup label="Persian handwriting" data-i18n-label="font.packFa">
+          <option value="digi-anil" style="font-family:'Digi Anil', sans-serif">Digi Anil</option>
+          <option value="digi-asra" style="font-family:'Digi Asra', sans-serif">Digi Asra</option>
+          <option value="digi-ein-ghaf" style="font-family:'Digi Ein-Ghaf', sans-serif">Digi Ein-Ghaf</option>
+          <option value="digi-ghasedak" style="font-family:'Digi Ghasedak', sans-serif">Digi Ghasedak</option>
+          <option value="digi-ravi" style="font-family:'Digi Ravi', sans-serif">Digi Ravi</option>
+          <option value="paeez" style="font-family:'Digi Paeez', sans-serif">Paeez</option>
+        </optgroup>
       </select>
       <!-- S40 (user request): text alignment — default for new text boxes, live on the
            selected one. Mirrors the size control's semantics; persisted (0055). -->

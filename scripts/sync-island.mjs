@@ -564,8 +564,8 @@ import { fileURLToPath } from 'node:url'
 // iconbody_s08b_test.go (byte-exact 'bug' + the every-called-name-renders sweep
 // + the default law). The desktop.yml DT-1 twins (WEB_REF + WEB_VERSION +
 // SYNC_REF) move together with the pin (the S19 law).
-const PIN_REF = '8f31cb88'
-const PIN_PACKAGE_VERSION = '0.4.1.96'
+const PIN_REF = '00729f56'
+const PIN_PACKAGE_VERSION = '0.4.1.101'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -767,7 +767,6 @@ const JS_FILES = [
   'js/history.js',        // v1 — the two-stack undo/redo engine shared by both boards (window.hibanaHistory; canvas.js returns kind-inverted records, whiteboard.js the same entry — both conventions documented in its head).
   'js/sticky.js',         // v1 — the ONE StickyNote factory both boards share (the wrap-width pinning + the binary-search sizing + the dark-mode theming; each board injects its own hasControls/requestRender/wireTextDir wrapper).
   'js/canvas.js',         // v35 — the /canvas.html page controller (the 8-type board: note/stroke/image/frame/shape/comment/block/sticky; the viewport chunk reads over GET /api/canvas, the saves through queue.js, the promote DIRECT [Lane C], the paper/dots/snap/export/image-from-link/comment-pin surfaces).
-  'js/whiteboard.js',     // v25 — the /whiteboard.html page controller (the notebook board=notebook over GET /api/canvas/full; the black/blue pen + the eraser + the text + the sticky family through sticky.js; the undo/redo over hibanaHistory; the PNG export pair).
   'js/gallery-page.js',   // v15 — the /gallery.html page controller (M18, decision 138's LAST rung — the S39 media library: the boot listing over GET /api/media [the M18-owned Lane B read over the mirror's three-table JOIN], the lazy ?variant=thumb tiles over the file GET [the M18 cache lane: the on-demand fill online, the placeholder offline], the note editor's PATCH + the per-shot DELETE + the typed-confirm Delete All [the S17-owned write arms], the select-mode bulk deletes, the FA/RTL + Persian-digit grammar). NATIVE fetch through the router — ZERO seam patches, the S17b law.
   // M22b (the mirror-v12 round's page half — decision 160's split): the
   // project DETAIL page's own controller. project-page.js rides htmx for
@@ -886,7 +885,59 @@ const M41_GALLERY_PLACEHOLDER = [
   'icons/gallery-placeholder.svg',
 ]
 
-const COPY_MANIFEST = [...CSS_SHEETS, ...FONT_CSS, ...FONT_FILES, ...JS_FILES, ...LOGIN_ASSETS, ...RAIL_LOGOS, ...EMPTY_STATE_ICONS, ...SADHANA_OWN_CSS, ...NOTES_OWN_CSS, ...M11_OWN_CSS, ...M25C_OWN_CSS, ...M41_GALLERY_PLACEHOLDER]
+// WEB-8 (the editor polish re-pin @ 91cb9a42, v0.4.1.97): the NOTEBOOK MODULE's
+// own files — born WEB-3..WEB-6 on the dashboard + whiteboard ladders (the old
+// pin 8f31cb88 predates them: its dashboard carried zero notebook refs). The
+// sheets sit at their ORIGINAL ladder positions (kept verbatim — the
+// .scratch-*/.sp-*/.ld-* namespaces are collision-free with every shared
+// sheet, the S22-class cascade audit: no shared sheet carries those rules);
+// the scripts sit at their original positions too. The controllers bind ONLY
+// when the htmx swap lands the #notebook fragment (online through the
+// gateway); offline they no-op safely — scratchpaper.js binds [data-sp-paper],
+// linkdump.js binds [data-ld-compose], notebook-settings.js binds
+// [data-nb-modal], none of which exist in the offline shell. The FONT:
+// quicknotes.css v63's @font-face (inside the regenerated board-bundle)
+// references /fonts/Kalam-Bold.woff2 — WEB-9 swapped Caveat (too light) for
+// KALAM BOLD (22KB latin, real 700 strokes); the island serves the bytes so
+// the bundle's applied asset resolves (the OFL license ships in the web repo
+// at public/fonts/Kalam-OFL.txt + the release notes).
+const WEB8_NOTEBOOK_FILES = [
+  'css/scratchpaper.css',       // v13 — WEB-12: the paper rides the TWO-SLOT font stack (--nb-latin-face + --nb-fa-face compose per script) + the ruled LINES soften (ink 0.20→0.15, the 2px stroke→1px hairline; the dark rule 0.17→0.14)
+  'css/linkdump.css',           // v10 — WEB-12: the head's view-segment styles retired (the List|Grid|Carousel setting moved into the unified settings modal)
+  'js/scratchpaper.js',         // v11 — WEB-11: the anchored emoji picker + the flat-face clearfmt
+  'js/linkdump.js',             // v7 — WEB-12: the view segment left this section (window.hibanaLD exposes the pref's one truth); the fold stays list-only
+  'js/notebook-settings.js',    // v6 — WEB-12: the font PAIR (two dropdowns — the Latin select + the Persian select, attr-presence law) + the read-later VIEW segment joins the modal
+  'js/nb-dates.js',             // v1 (WEB-9 NEW) — the calendar-aware date pass ([data-nb-stamp/long/short/ymd] → i18n's fmt* formatters)
+  'fonts/Kalam-Bold.woff2',     // WEB-9: the handwriting face swap (Caveat retired) — referenced by the bundle's @font-face
+  'fonts/Kalam-Regular.woff2',   // WEB-10: the picker's 400 rung (the forced-700 retired — the B toggle climbs again)
+  'fonts/PatrickHand-Regular.woff2',   // WEB-10: the five-face picker — referenced by quicknotes v64's @font-face (inside the bundle)
+  'fonts/IndieFlower-Regular.woff2',    // WEB-10: same — the island serves the bytes so the picker's faces resolve
+  'fonts/GloriaHallelujah-Regular.woff2', // WEB-10: same
+  'fonts/ShadowsIntoLight-Regular.woff2', // WEB-10: same
+  // WEB-12 (the owner's font pack — migration 0088, users.nb_font_latin +
+  // nb_font_fa): the pack's 15 faces, every one referenced by quicknotes v66's
+  // @font-face declarations (inside the regenerated board-bundle — unicode-range
+  // gated, so each face downloads only when its slug is chosen). Families
+  // renamed to clean CSS names from the owner's font-pack.zip; subset to the
+  // latin / Arabic-Persian ranges (~637KB total, lazy by construction).
+  'fonts/AdabelleHandwriting-Regular.woff2',
+  'fonts/April-Medium.woff2',
+  'fonts/BabyDoll-Regular.woff2',
+  'fonts/DailyDiary-Regular.woff2',
+  'fonts/Handwriting-Regular.woff2',      // the pack's 'Handwriting' face (slug pen-script — the legacy users.nb_font 'handwriting' value stays reserved, normalizing to 'kalam')
+  'fonts/MoreSugar-Thin.woff2',
+  'fonts/OrangeSquishy-Regular.woff2',
+  'fonts/StanlyBread-Regular.woff2',
+  'fonts/TentangNanti-Regular.woff2',
+  'fonts/DigiAnil-Bold.woff2',            // the Persian six — Arabic-range gated (Latin glyphs pass through to General Sans)
+  'fonts/DigiAsra-Bold.woff2',
+  'fonts/DigiEinGhaf-Regular.woff2',
+  'fonts/DigiGhasedak-Bold.woff2',
+  'fonts/DigiRavi-Regular.woff2',
+  'fonts/DigiPaeez-Regular.woff2',
+]
+
+const COPY_MANIFEST = [...CSS_SHEETS, ...FONT_CSS, ...FONT_FILES, ...JS_FILES, ...LOGIN_ASSETS, ...RAIL_LOGOS, ...EMPTY_STATE_ICONS, ...SADHANA_OWN_CSS, ...NOTES_OWN_CSS, ...M11_OWN_CSS, ...M25C_OWN_CSS, ...M41_GALLERY_PLACEHOLDER, ...WEB8_NOTEBOOK_FILES]
 
 // ---------------------------------------------------------------------------
 // KNOWN-REMAINS (documented, deliberate). S256/DT-5 PRUNE: items 1, 3 and 4 of the
@@ -2420,25 +2471,25 @@ const SADHANA_STRIP_LINES = [
   { name: 'strip the theme-color meta', cite: 'sadhana.html:14 — PWA chrome', line: '  <meta name="theme-color" content="#EDE8DF">' },
   // The 19 SHARED stylesheet links (sadhana.html:18-36 @ the S19 pin — the
   // exact same set board.html carries, in the same order) — replaced by the
-  // ONE /css/board-bundle.css?v=13 insert (the island's own bundle: the same 19
+  // ONE /css/board-bundle.css?v=15 insert (the island's own bundle: the same 19
   // parts, rtl LAST). A web-side sheet bump makes these MISS and the sync
   // fails loudly (re-record here, then re-run).
   { name: 'strip css/variables.css', cite: 'sadhana.html:18 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=28">' },
   { name: 'strip css/base.css', cite: 'sadhana.html:19 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'sadhana.html:20 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
   { name: 'strip css/dashboard.css', cite: 'sadhana.html:21 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
-  { name: 'strip css/dashboard-todo.css', cite: 'sadhana.html:22 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=28">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'sadhana.html:22 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'sadhana.html:23 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'sadhana.html:24 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'sadhana.html:25 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=56">' },
+  { name: 'strip css/quicknotes.css', cite: 'sadhana.html:25 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
   { name: 'strip css/to-do-list.css', cite: 'sadhana.html:26 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'sadhana.html:27 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'sadhana.html:28 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
-  { name: 'strip css/notifications.css', cite: 'sadhana.html:29 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/notifications.css', cite: 'sadhana.html:29 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=13">' },
   { name: 'strip css/polish-batch.css', cite: 'sadhana.html:30 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=34">' },
   { name: 'strip css/project-header.css', cite: 'sadhana.html:31 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=54">' },
   { name: 'strip css/devboard.css', cite: 'sadhana.html:32 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=52">' },
-  { name: 'strip css/misc.css', cite: 'sadhana.html:33 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=27">' },
+  { name: 'strip css/misc.css', cite: 'sadhana.html:33 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=29">' },
   { name: 'strip css/themes.css', cite: 'sadhana.html:34 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=10">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'sadhana.html:35 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=35">' },
   { name: 'strip css/rtl.css', cite: 'sadhana.html:36 (sheet 19 of 19 — rtl LAST in the web cascade too)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -2495,7 +2546,7 @@ const SADHANA_INSERTS = [
     // the manrope font sheet — the first <link> that survives the strip).
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (sadhana page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -2515,7 +2566,7 @@ const SADHANA_INSERTS = [
     // then the login gate controller, then desktop-nav.js (M9 — the rail
     // mounter) — all blocking, ahead of every deferred island script.
     name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before queue.js (sadhana page)',
-    anchor: '<script src="/js/queue.js?v=3" defer></script>',
+    anchor: '<script src="/js/queue.js?v=5" defer></script>',
     insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
     position: 'before',
   },
@@ -2653,26 +2704,26 @@ const NOTES_STRIP_LINES = [
   { name: 'strip the reveal-gated <html> tag (the plain tag is re-inserted at the doctype)', cite: 'notes.html:12 — data-hibana-reveal is app.js-only (stripped); InjectShellState anchors on the plain tag', line: '<html lang="en" data-hibana-reveal="gated">' },
   // The 21 SHARED stylesheet links (notes.html:160-181 @ the S22 pin — the
   // board's 19 in the same order, with notes.css at position 9 and
-  // magic-wand.css at 21) → the ONE /css/board-bundle.css?v=13 insert + the
+  // magic-wand.css at 21) → the ONE /css/board-bundle.css?v=15 insert + the
   // page's own two sheets. A web-side sheet bump makes these MISS and the
   // sync fails loudly (re-record here, then re-run).
   { name: 'strip css/variables.css', cite: 'notes.html:160 (sheet 1 of 21)', line: '  <link rel="stylesheet" href="/css/variables.css?v=28">' },
   { name: 'strip css/base.css', cite: 'notes.html:161 (sheet 2 of 21)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'notes.html:162 (sheet 3 of 21)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
   { name: 'strip css/dashboard.css', cite: 'notes.html:163 (sheet 4 of 21)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
-  { name: 'strip css/dashboard-todo.css', cite: 'notes.html:164 (sheet 5 of 21)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=28">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'notes.html:164 (sheet 5 of 21)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'notes.html:165 (sheet 6 of 21)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'notes.html:166 (sheet 7 of 21)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'notes.html:167 (sheet 8 of 21)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=56">' },
+  { name: 'strip css/quicknotes.css', cite: 'notes.html:167 (sheet 8 of 21)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
   { name: 'strip css/notes.css (re-linked after the bundle)', cite: 'notes.html:169 (sheet 9 of 21 — the page\'s own feature sheet)', line: '  <link rel="stylesheet" href="/css/notes.css?v=23">' },
   { name: 'strip css/to-do-list.css', cite: 'notes.html:170 (sheet 10 of 21)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'notes.html:171 (sheet 11 of 21)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'notes.html:172 (sheet 12 of 21)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
-  { name: 'strip css/notifications.css', cite: 'notes.html:173 (sheet 13 of 21)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/notifications.css', cite: 'notes.html:173 (sheet 13 of 21)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=13">' },
   { name: 'strip css/polish-batch.css', cite: 'notes.html:174 (sheet 14 of 21)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=34">' },
   { name: 'strip css/project-header.css', cite: 'notes.html:175 (sheet 15 of 21)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=54">' },
   { name: 'strip css/devboard.css', cite: 'notes.html:176 (sheet 16 of 21)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=52">' },
-  { name: 'strip css/misc.css', cite: 'notes.html:177 (sheet 17 of 21)', line: '  <link rel="stylesheet" href="/css/misc.css?v=27">' },
+  { name: 'strip css/misc.css', cite: 'notes.html:177 (sheet 17 of 21)', line: '  <link rel="stylesheet" href="/css/misc.css?v=29">' },
   { name: 'strip css/themes.css', cite: 'notes.html:178 (sheet 18 of 21)', line: '  <link rel="stylesheet" href="/css/themes.css?v=10">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'notes.html:179 (sheet 19 of 21)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=35">' },
   { name: 'strip css/rtl.css', cite: 'notes.html:180 (sheet 20 of 21 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -2731,7 +2782,7 @@ const NOTES_INSERTS = [
     // the manrope font sheet — the first <link> that survives the strip).
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (notes page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -2758,7 +2809,7 @@ const NOTES_INSERTS = [
     // then the login gate controller, then desktop-nav.js (M9 — the rail
     // mounter) — all blocking, ahead of every deferred script.
     name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before queue.js (notes page)',
-    anchor: '<script src="/js/queue.js?v=3" defer></script>',
+    anchor: '<script src="/js/queue.js?v=5" defer></script>',
     insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
     position: 'before',
   },
@@ -2844,18 +2895,18 @@ const SPARKS_STRIP_LINES = [
   { name: 'strip css/base.css', cite: 'sparks.html:15 (sheet 2 of 20)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'sparks.html:16 (sheet 3 of 20)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
   { name: 'strip css/dashboard.css', cite: 'sparks.html:17 (sheet 4 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
-  { name: 'strip css/dashboard-todo.css', cite: 'sparks.html:18 (sheet 5 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=28">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'sparks.html:18 (sheet 5 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'sparks.html:19 (sheet 6 of 20)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'sparks.html:20 (sheet 7 of 20)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'sparks.html:21 (sheet 8 of 20)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=56">' },
+  { name: 'strip css/quicknotes.css', cite: 'sparks.html:21 (sheet 8 of 20)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
   { name: 'strip css/to-do-list.css', cite: 'sparks.html:22 (sheet 9 of 20)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'sparks.html:23 (sheet 10 of 20)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'sparks.html:24 (sheet 11 of 20)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
-  { name: 'strip css/notifications.css', cite: 'sparks.html:25 (sheet 12 of 20)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/notifications.css', cite: 'sparks.html:25 (sheet 12 of 20)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=13">' },
   { name: 'strip css/polish-batch.css', cite: 'sparks.html:26 (sheet 13 of 20)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=34">' },
   { name: 'strip css/project-header.css', cite: 'sparks.html:27 (sheet 14 of 20)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=54">' },
   { name: 'strip css/devboard.css', cite: 'sparks.html:28 (sheet 15 of 20)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=52">' },
-  { name: 'strip css/misc.css', cite: 'sparks.html:29 (sheet 16 of 20)', line: '  <link rel="stylesheet" href="/css/misc.css?v=27">' },
+  { name: 'strip css/misc.css', cite: 'sparks.html:29 (sheet 16 of 20)', line: '  <link rel="stylesheet" href="/css/misc.css?v=29">' },
   { name: 'strip css/themes.css', cite: 'sparks.html:30 (sheet 17 of 20)', line: '  <link rel="stylesheet" href="/css/themes.css?v=10">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'sparks.html:31 (sheet 18 of 20)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=35">' },
   { name: 'strip css/rtl.css', cite: 'sparks.html:32 (sheet 19 of 20 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -2904,7 +2955,7 @@ const SPARKS_INSERTS = [
     // the manrope font sheet — the first <link> that survives the strip).
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (sparks page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -3005,18 +3056,18 @@ const SPARK_STRIP_LINES = [
   { name: 'strip css/base.css', cite: 'spark.html:15 (sheet 2 of 20)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'spark.html:16 (sheet 3 of 20)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
   { name: 'strip css/dashboard.css', cite: 'spark.html:17 (sheet 4 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
-  { name: 'strip css/dashboard-todo.css', cite: 'spark.html:18 (sheet 5 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=28">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'spark.html:18 (sheet 5 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'spark.html:19 (sheet 6 of 20)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'spark.html:20 (sheet 7 of 20)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'spark.html:21 (sheet 8 of 20)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=56">' },
+  { name: 'strip css/quicknotes.css', cite: 'spark.html:21 (sheet 8 of 20)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
   { name: 'strip css/to-do-list.css', cite: 'spark.html:22 (sheet 9 of 20)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'spark.html:23 (sheet 10 of 20)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'spark.html:24 (sheet 11 of 20)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
-  { name: 'strip css/notifications.css', cite: 'spark.html:25 (sheet 12 of 20)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/notifications.css', cite: 'spark.html:25 (sheet 12 of 20)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=13">' },
   { name: 'strip css/polish-batch.css', cite: 'spark.html:26 (sheet 13 of 20)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=34">' },
   { name: 'strip css/project-header.css', cite: 'spark.html:27 (sheet 14 of 20)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=54">' },
   { name: 'strip css/devboard.css', cite: 'spark.html:28 (sheet 15 of 20)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=52">' },
-  { name: 'strip css/misc.css', cite: 'spark.html:29 (sheet 16 of 20)', line: '  <link rel="stylesheet" href="/css/misc.css?v=27">' },
+  { name: 'strip css/misc.css', cite: 'spark.html:29 (sheet 16 of 20)', line: '  <link rel="stylesheet" href="/css/misc.css?v=29">' },
   { name: 'strip css/themes.css', cite: 'spark.html:30 (sheet 17 of 20)', line: '  <link rel="stylesheet" href="/css/themes.css?v=10">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'spark.html:31 (sheet 18 of 20)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=35">' },
   { name: 'strip css/rtl.css', cite: 'spark.html:32 (sheet 19 of 20 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -3064,7 +3115,7 @@ const SPARK_INSERTS = [
     // the manrope font sheet — the first <link> that survives the strip).
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (spark page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -3089,7 +3140,7 @@ const SPARK_INSERTS = [
     // M9: the anchor moved from magic-wand.js to queue.js (the head's first
     // KEPT script post-restoration) and desktop-nav.js joins the block.
     name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before queue.js (spark page)',
-    anchor: '<script src="/js/queue.js?v=3" defer></script>',
+    anchor: '<script src="/js/queue.js?v=5" defer></script>',
     insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
     position: 'before',
   },
@@ -3167,18 +3218,18 @@ const M6_SHARED_CSS_STRIP = [
   { name: 'css/base.css', cite: 'sheet 2 of 19', line: '<link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'css/layout.css', cite: 'sheet 3 of 19', line: '<link rel="stylesheet" href="/css/layout.css?v=71">' },
   { name: 'css/dashboard.css', cite: 'sheet 4 of 19', line: '<link rel="stylesheet" href="/css/dashboard.css?v=55">' },
-  { name: 'css/dashboard-todo.css', cite: 'sheet 5 of 19', line: '<link rel="stylesheet" href="/css/dashboard-todo.css?v=28">' },
+  { name: 'css/dashboard-todo.css', cite: 'sheet 5 of 19', line: '<link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'css/components.css', cite: 'sheet 6 of 19', line: '<link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'css/canvas.css', cite: 'sheet 7 of 19', line: '<link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'css/quicknotes.css', cite: 'sheet 8 of 19', line: '<link rel="stylesheet" href="/css/quicknotes.css?v=56">' },
+  { name: 'css/quicknotes.css', cite: 'sheet 8 of 19', line: '<link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
   { name: 'css/to-do-list.css', cite: 'sheet 9 of 19', line: '<link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'css/polish-ui.css', cite: 'sheet 10 of 19', line: '<link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'css/calendar.css', cite: 'sheet 11 of 19', line: '<link rel="stylesheet" href="/css/calendar.css?v=13">' },
-  { name: 'css/notifications.css', cite: 'sheet 12 of 19', line: '<link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'css/notifications.css', cite: 'sheet 12 of 19', line: '<link rel="stylesheet" href="/css/notifications.css?v=13">' },
   { name: 'css/polish-batch.css', cite: 'sheet 13 of 19', line: '<link rel="stylesheet" href="/css/polish-batch.css?v=34">' },
   { name: 'css/project-header.css', cite: 'sheet 14 of 19', line: '<link rel="stylesheet" href="/css/project-header.css?v=54">' },
   { name: 'css/devboard.css', cite: 'sheet 15 of 19', line: '<link rel="stylesheet" href="/css/devboard.css?v=52">' },
-  { name: 'css/misc.css', cite: 'sheet 16 of 19', line: '<link rel="stylesheet" href="/css/misc.css?v=27">' },
+  { name: 'css/misc.css', cite: 'sheet 16 of 19', line: '<link rel="stylesheet" href="/css/misc.css?v=29">' },
   { name: 'css/themes.css', cite: 'sheet 17 of 19', line: '<link rel="stylesheet" href="/css/themes.css?v=10">' },
   { name: 'css/claude-dark-theme.css', cite: 'sheet 18 of 19', line: '<link rel="stylesheet" href="/css/claude-dark-theme.css?v=35">' },
   { name: 'css/rtl.css', cite: 'sheet 19 of 19 — rtl LAST inside the bundle', line: '<link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -3226,7 +3277,7 @@ const TASKS_INSERTS = [
   {
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (tasks page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -3302,7 +3353,7 @@ const ARCHIVE_INSERTS = [
   {
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (archive page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -3401,7 +3452,7 @@ const CALENDAR_INSERTS = [
   {
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (calendar page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -3414,7 +3465,7 @@ const CALENDAR_INSERTS = [
     // M9: the anchor moved from jalaali to queue.js (the head's first KEPT
     // script post-restoration) and desktop-nav.js joins the block.
     name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before queue.js (calendar page)',
-    anchor: '<script src="/js/queue.js?v=3" defer></script>',
+    anchor: '<script src="/js/queue.js?v=5" defer></script>',
     insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
     position: 'before',
   },
@@ -3484,18 +3535,18 @@ const DASHBOARD_STRIP_LINES = [
   { name: 'strip css/base.css', cite: 'dashboard.html:8 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'dashboard.html:9 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
   { name: 'strip css/dashboard.css', cite: 'dashboard.html:10 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
-  { name: 'strip css/dashboard-todo.css', cite: 'dashboard.html:11 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=28">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'dashboard.html:11 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'dashboard.html:12 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'dashboard.html:13 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'dashboard.html:14 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=56">' },
+  { name: 'strip css/quicknotes.css', cite: 'dashboard.html:14 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
   { name: 'strip css/to-do-list.css', cite: 'dashboard.html:15 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'dashboard.html:16 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'dashboard.html:17 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
-  { name: 'strip css/notifications.css', cite: 'dashboard.html:18 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/notifications.css', cite: 'dashboard.html:18 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=13">' },
   { name: 'strip css/polish-batch.css', cite: 'dashboard.html:19 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=34">' },
   { name: 'strip css/project-header.css', cite: 'dashboard.html:20 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=54">' },
   { name: 'strip css/devboard.css', cite: 'dashboard.html:21 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=52">' },
-  { name: 'strip css/misc.css', cite: 'dashboard.html:22 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=27">' },
+  { name: 'strip css/misc.css', cite: 'dashboard.html:22 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=29">' },
   { name: 'strip css/themes.css', cite: 'dashboard.html:23 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=10">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'dashboard.html:24 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=35">' },
   { name: 'strip css/rtl.css (rtl LAST inside the bundle)', cite: 'dashboard.html:25 (sheet 19 of 19 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -3531,7 +3582,7 @@ const DASHBOARD_INSERTS = [
   {
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (dashboard page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -3630,7 +3681,7 @@ const PROJECTS_STRIP_LINES = [
   // css/board-bundle.css; magic-wand.css re-links as its own sheet after the
   // login css (the sparks cascade shape — wand's .wand-* namespace never
   // collides with desktop-login.css's .auth-* namespace).
-  { name: 'strip css/projects-bundle.css (the web\'s own per-page bundle — the island\'s board-bundle + the re-linked wand sheet replace it)', cite: 'projects.html:10 (the ONE bundle link)', line: '  <link rel="stylesheet" href="/css/projects-bundle.css?v=13">' },
+  { name: 'strip css/projects-bundle.css (the web\'s own per-page bundle — the island\'s board-bundle + the re-linked wand sheet replace it)', cite: 'projects.html:10 (the ONE bundle link)', line: '  <link rel="stylesheet" href="/css/projects-bundle.css?v=15">' },
   // The WEB SHELL scripts (projects.html:12-29 @ the pin). KEPT between them:
   // /vendor/htmx.min.js (12 — the page's OWN transport, the S24 keep: the
   // filters form + the #project-list both ride hx-get) + /vendor/alpine.min.js
@@ -3658,7 +3709,7 @@ const PROJECTS_INSERTS = [
   {
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (projects page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -3746,18 +3797,18 @@ const REPORTS_STRIP_LINES = [
   { name: 'strip css/base.css', cite: 'reports.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'reports.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
   { name: 'strip css/dashboard.css', cite: 'reports.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
-  { name: 'strip css/dashboard-todo.css', cite: 'reports.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=28">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'reports.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'reports.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'reports.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'reports.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=56">' },
+  { name: 'strip css/quicknotes.css', cite: 'reports.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
   { name: 'strip css/to-do-list.css', cite: 'reports.html:18 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'reports.html:19 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'reports.html:20 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
-  { name: 'strip css/notifications.css', cite: 'reports.html:21 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/notifications.css', cite: 'reports.html:21 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=13">' },
   { name: 'strip css/polish-batch.css', cite: 'reports.html:22 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=34">' },
   { name: 'strip css/project-header.css', cite: 'reports.html:23 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=54">' },
   { name: 'strip css/devboard.css', cite: 'reports.html:24 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=52">' },
-  { name: 'strip css/misc.css', cite: 'reports.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=27">' },
+  { name: 'strip css/misc.css', cite: 'reports.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=29">' },
   { name: 'strip css/themes.css', cite: 'reports.html:26 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=10">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'reports.html:27 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=35">' },
   { name: 'strip css/rtl.css', cite: 'reports.html:28 (sheet 19 of 19 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -3789,7 +3840,7 @@ const REPORTS_INSERTS = [
   {
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (reports page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -3875,7 +3926,7 @@ const CLIENTS_INSERTS = [
   {
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (clients page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -3959,18 +4010,18 @@ const CANVAS_STRIP_LINES = [
   { name: 'strip css/base.css', cite: 'canvas.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'canvas.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
   { name: 'strip css/dashboard.css', cite: 'canvas.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
-  { name: 'strip css/dashboard-todo.css', cite: 'canvas.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=28">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'canvas.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'canvas.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'canvas.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'canvas.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=56">' },
+  { name: 'strip css/quicknotes.css', cite: 'canvas.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
   { name: 'strip css/to-do-list.css', cite: 'canvas.html:18 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'canvas.html:19 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'canvas.html:20 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
-  { name: 'strip css/notifications.css', cite: 'canvas.html:21 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/notifications.css', cite: 'canvas.html:21 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=13">' },
   { name: 'strip css/polish-batch.css', cite: 'canvas.html:22 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=34">' },
   { name: 'strip css/project-header.css', cite: 'canvas.html:23 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=54">' },
   { name: 'strip css/devboard.css', cite: 'canvas.html:24 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=52">' },
-  { name: 'strip css/misc.css', cite: 'canvas.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=27">' },
+  { name: 'strip css/misc.css', cite: 'canvas.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=29">' },
   { name: 'strip css/themes.css', cite: 'canvas.html:26 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=10">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'canvas.html:27 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=35">' },
   { name: 'strip css/rtl.css', cite: 'canvas.html:28 (sheet 19 of 19 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -4005,7 +4056,7 @@ const CANVAS_INSERTS = [
   {
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (canvas page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -4072,124 +4123,6 @@ function generateCanvasHtml(html) {
   return { html: lines.join('\n'), log }
 }
 
-// ---- whiteboard.html (the Notebook board — M17b, the canvas twin) ---------
-// The SAME discipline verbatim (the M17b twin): the notebook board is the
-// second face of the one canvas_elements table (board=notebook) — its whole
-// surface is whiteboard.js over GET /api/canvas/full + the queue enqueues.
-// The head's script order differs from the canvas page (fabric FIRST at 31,
-// htmx/idiomorph/alpine at 32-34) — the strip cites re-recorded per page.
-const WHITEBOARD_STRIP_LINES = [
-  // The web page's OWN 19 shared sheets (whiteboard.html:10-28 @ the pin).
-  { name: 'strip css/variables.css', cite: 'whiteboard.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=28">' },
-  { name: 'strip css/base.css', cite: 'whiteboard.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
-  { name: 'strip css/layout.css', cite: 'whiteboard.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
-  { name: 'strip css/dashboard.css', cite: 'whiteboard.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
-  { name: 'strip css/dashboard-todo.css', cite: 'whiteboard.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=28">' },
-  { name: 'strip css/components.css', cite: 'whiteboard.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
-  { name: 'strip css/canvas.css', cite: 'whiteboard.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'whiteboard.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=56">' },
-  { name: 'strip css/to-do-list.css', cite: 'whiteboard.html:18 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
-  { name: 'strip css/polish-ui.css', cite: 'whiteboard.html:19 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
-  { name: 'strip css/calendar.css', cite: 'whiteboard.html:20 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
-  { name: 'strip css/notifications.css', cite: 'whiteboard.html:21 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
-  { name: 'strip css/polish-batch.css', cite: 'whiteboard.html:22 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=34">' },
-  { name: 'strip css/project-header.css', cite: 'whiteboard.html:23 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=54">' },
-  { name: 'strip css/devboard.css', cite: 'whiteboard.html:24 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=52">' },
-  { name: 'strip css/misc.css', cite: 'whiteboard.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=27">' },
-  { name: 'strip css/themes.css', cite: 'whiteboard.html:26 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=10">' },
-  { name: 'strip css/claude-dark-theme.css', cite: 'whiteboard.html:27 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=35">' },
-  { name: 'strip css/rtl.css', cite: 'whiteboard.html:28 (sheet 19 of 19 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
-  // The WEB SHELL scripts (whiteboard.html:32-44 @ the pin). KEPT between
-  // them: /vendor/fabric.min.js?v=2 (31 — the engine, FIRST KEPT) + HTMX (32
-  // — M36/S2: the quick-notes pane below the sheet carries the family's own
-  // hx- arms [the pane's hx-get mount + the full-card family's htmx attrs],
-  // so htmx RETURNS to the page — the M17b both-vendors-banned law AMENDS:
-  // fabric + htmx keep, idiomorph still strips) + queue.js (35) + app.js (36)
-  // + touch-drag (38) + command-palette (39) + zen-mode (41) +
-  // micro-interactions (42) + go-to (43) + the i18n duo (45/46) + the page's
-  // own trio (47 history.js + 48 sticky.js + 49 whiteboard.js). STILL
-  // STRIPPED: idiomorph (33 — the morph swaps degrade to the honest
-  // innerHTML fallback, the fragments-swap-innerHTML law) + alpine (34) +
-  // hib-init.js (37) + mobile-nav.js (40) + install-prompt.js (44). Like its
-  // twin the page never carried boot.js.
-  { name: 'strip vendor/idiomorph-ext.min.js (zero hx-morph on the sheet)', cite: 'whiteboard.html:33', line: '  <script src="/vendor/idiomorph-ext.min.js" defer></script>' },
-  { name: 'strip vendor/alpine.min.js (the page is Alpine-free — decision 153a; it boots on its own hibana-nb-init window event)', cite: 'whiteboard.html:34', line: '  <script src="/vendor/alpine.min.js" defer></script>' },
-  { name: 'strip js/hib-init.js (the web chrome wiring — desktop-nav.js re-owns its rail role)', cite: 'whiteboard.html:37', line: '  <script src="/js/hib-init.js?v=15" defer></script>' },
-  { name: 'strip js/mobile-nav.js (N/A by platform — D-07)', cite: 'whiteboard.html:40', line: '  <script src="/js/mobile-nav.js?v=17" defer></script>' },
-  { name: 'strip js/install-prompt.js (the PWA install banner)', cite: 'whiteboard.html:44', line: '  <script src="/js/install-prompt.js?v=1" defer></script>' },
-]
-const WHITEBOARD_STRIP_BLOCKS = []
-const WHITEBOARD_INSERTS = [
-  {
-    name: 'insert the /icon.svg favicon link after the viewport meta (whiteboard page)',
-    anchor: '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    insert: '  <link rel="icon" type="image/svg+xml" href="/icon.svg">',
-    position: 'after',
-  },
-  {
-    name: 'insert the /css/board-bundle.css link before the manrope font sheet (whiteboard page)',
-    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
-    position: 'before',
-  },
-  {
-    name: 'insert /css/desktop-login.css after the manrope font sheet (whiteboard page)',
-    anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/desktop-login.css?v=3">',
-    position: 'after',
-  },
-  {
-    name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before fabric (whiteboard page)',
-    anchor: '<script src="/vendor/fabric.min.js?v=2" defer></script>',
-    insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
-    position: 'before',
-  },
-  {
-    name: 'insert the login gate markup at the body head, before the nav mount (whiteboard page)',
-    anchor: '<div data-nav></div>',
-    insert: '__WHITEBOARD_GATE__',
-    position: 'before',
-  }
-]
-const WHITEBOARD_LOGIN_GATE = SADHANA_LOGIN_GATE
-
-function generateWhiteboardHtml(html) {
-  const lines = html.split('\n')
-  const log = []
-  for (const op of WHITEBOARD_STRIP_LINES) {
-    const hits = lines.filter((l) => l.trim() === op.line.trim())
-    if (hits.length !== 1) {
-      fail('WHITEBOARD HTML op "' + op.name + '" (' + op.cite + ') matched ' + hits.length +
-        ' lines (expected exactly 1) at ref ' + PIN_REF + ' — whiteboard.html drifted; re-record the op in sync-island.mjs (guide §3.3.4).')
-    }
-    const idx = lines.findIndex((l) => l.trim() === op.line.trim())
-    lines.splice(idx, 1)
-    log.push('stripped : [whiteboard] ' + op.name)
-  }
-  for (const op of WHITEBOARD_STRIP_BLOCKS) {
-    const n = lines.join('\n').split(op.find).length - 1
-    if (n !== 1) {
-      fail('WHITEBOARD HTML op "' + op.name + '" matched ' + n + ' times (expected exactly 1) at ref ' + PIN_REF + '.')
-    }
-    const joined = lines.join('\n').replace(op.find, '')
-    lines.length = 0
-    lines.push(...joined.split('\n'))
-    log.push('stripped : [whiteboard] ' + op.name)
-  }
-  for (const op of WHITEBOARD_INSERTS) {
-    const hits = lines.map((l, i) => (l.includes(op.anchor) ? i : -1)).filter((i) => i !== -1)
-    if (hits.length !== 1) {
-      fail('WHITEBOARD HTML op "' + op.name + '": anchor found ' + hits.length +
-        ' times (expected exactly 1) at ref ' + PIN_REF + ' — whiteboard.html drifted; re-record the anchor in sync-island.mjs.')
-    }
-    const insert = op.insert === '__WHITEBOARD_GATE__' ? WHITEBOARD_LOGIN_GATE : op.insert
-    const insertAt = op.position === 'after' ? hits[0] + 1 : hits[0]
-    lines.splice(insertAt, 0, insert)
-    log.push('inserted: [whiteboard] ' + op.name)
-  }
-  return { html: lines.join('\n'), log }
-}
-
 // ---- gallery.html (the media library — M18, decision 138's LAST rung) -----
 // The M17b recipe verbatim, page-shaped: the S39 media library joins the
 // island at the SAME pin 9a99e187 (no re-pin — ZERO public/ bytes changed
@@ -4210,18 +4143,18 @@ const GALLERY_STRIP_LINES = [
   { name: 'strip css/base.css', cite: 'gallery.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'gallery.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
   { name: 'strip css/dashboard.css', cite: 'gallery.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
-  { name: 'strip css/dashboard-todo.css', cite: 'gallery.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=28">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'gallery.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'gallery.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'gallery.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'gallery.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=56">' },
+  { name: 'strip css/quicknotes.css', cite: 'gallery.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
   { name: 'strip css/to-do-list.css', cite: 'gallery.html:18 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'gallery.html:19 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'gallery.html:20 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
-  { name: 'strip css/notifications.css', cite: 'gallery.html:21 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/notifications.css', cite: 'gallery.html:21 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=13">' },
   { name: 'strip css/polish-batch.css', cite: 'gallery.html:22 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=34">' },
   { name: 'strip css/project-header.css', cite: 'gallery.html:23 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=54">' },
   { name: 'strip css/devboard.css', cite: 'gallery.html:24 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=52">' },
-  { name: 'strip css/misc.css', cite: 'gallery.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=27">' },
+  { name: 'strip css/misc.css', cite: 'gallery.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=29">' },
   { name: 'strip css/themes.css', cite: 'gallery.html:26 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=10">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'gallery.html:27 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=35">' },
   { name: 'strip css/rtl.css', cite: 'gallery.html:28 (sheet 19 of 19 — rtl LAST inside the bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -4253,7 +4186,7 @@ const GALLERY_INSERTS = [
   {
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (gallery page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -4266,7 +4199,7 @@ const GALLERY_INSERTS = [
     // The zero-kept-vendor anchor law: the head's first KEPT script is
     // app.js itself; the desktop chain anchors BEFORE it.
     name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before app.js (gallery page)',
-    anchor: '<script src="/js/app.js?v=235" defer></script>',
+    anchor: '<script src="/js/app.js?v=239" defer></script>',
     insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
     position: 'before',
   },
@@ -4337,7 +4270,7 @@ const PROJECT_STRIP_LINES = [
   // 19 shared sheets already ride css/board-bundle.css; magic-wand.css
   // re-links as its own sheet after the login css (the projects cascade
   // shape — the wand's .wand-* namespace never collides).
-  { name: "strip css/projects-bundle.css (the web's own per-page bundle — the island's board-bundle + the re-linked wand sheet replace it)", cite: 'project.html:9 (the ONE bundle link)', line: '  <link rel="stylesheet" href="/css/projects-bundle.css?v=13">' },
+  { name: "strip css/projects-bundle.css (the web's own per-page bundle — the island's board-bundle + the re-linked wand sheet replace it)", cite: 'project.html:9 (the ONE bundle link)', line: '  <link rel="stylesheet" href="/css/projects-bundle.css?v=15">' },
   // The WEB SHELL scripts (project.html:11-29 @ the pin). KEPT between them:
   // /vendor/htmx.min.js (11 — the page's OWN transport, the S24 keep class:
   // #project-body's hx-get=/api/projects/__ID__ + the links form + the note
@@ -4367,7 +4300,7 @@ const PROJECT_INSERTS = [
   {
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (project page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -4468,24 +4401,24 @@ function generateProjectHtml(html) {
 const SETTINGS_STRIP_LINES = [
   // The 19 SHARED stylesheet links (settings.html:10-27 + 29 @ the pin — the
   // same set board.html carries, the same ?v= numbers as the S19 sadhana
-  // list) — replaced by the ONE /css/board-bundle.css?v=13 insert. mcp.css
+  // list) — replaced by the ONE /css/board-bundle.css?v=15 insert. mcp.css
   // (line 28) is NOT here: it is the page's OWN sheet and rides verbatim.
   { name: 'strip css/variables.css', cite: 'settings.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=28">' },
   { name: 'strip css/base.css', cite: 'settings.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
   { name: 'strip css/layout.css', cite: 'settings.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
   { name: 'strip css/dashboard.css', cite: 'settings.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
-  { name: 'strip css/dashboard-todo.css', cite: 'settings.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=28">' },
+  { name: 'strip css/dashboard-todo.css', cite: 'settings.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'settings.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'settings.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'settings.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=56">' },
+  { name: 'strip css/quicknotes.css', cite: 'settings.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
   { name: 'strip css/to-do-list.css', cite: 'settings.html:18 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'settings.html:19 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'settings.html:20 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
-  { name: 'strip css/notifications.css', cite: 'settings.html:21 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=12">' },
+  { name: 'strip css/notifications.css', cite: 'settings.html:21 (sheet 12 of 19)', line: '  <link rel="stylesheet" href="/css/notifications.css?v=13">' },
   { name: 'strip css/polish-batch.css', cite: 'settings.html:22 (sheet 13 of 19)', line: '  <link rel="stylesheet" href="/css/polish-batch.css?v=34">' },
   { name: 'strip css/project-header.css', cite: 'settings.html:23 (sheet 14 of 19)', line: '  <link rel="stylesheet" href="/css/project-header.css?v=54">' },
   { name: 'strip css/devboard.css', cite: 'settings.html:24 (sheet 15 of 19)', line: '  <link rel="stylesheet" href="/css/devboard.css?v=52">' },
-  { name: 'strip css/misc.css', cite: 'settings.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=27">' },
+  { name: 'strip css/misc.css', cite: 'settings.html:25 (sheet 16 of 19)', line: '  <link rel="stylesheet" href="/css/misc.css?v=29">' },
   { name: 'strip css/themes.css', cite: 'settings.html:26 (sheet 17 of 19)', line: '  <link rel="stylesheet" href="/css/themes.css?v=10">' },
   { name: 'strip css/claude-dark-theme.css', cite: 'settings.html:27 (sheet 18 of 19)', line: '  <link rel="stylesheet" href="/css/claude-dark-theme.css?v=35">' },
   { name: 'strip css/rtl.css', cite: 'settings.html:29 (sheet 19 of 19 — rtl LAST in the web cascade; it rides inside the island bundle)', line: '  <link rel="stylesheet" href="/css/rtl.css?v=5">' },
@@ -4518,7 +4451,7 @@ const SETTINGS_INSERTS = [
   {
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (settings page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -4648,7 +4581,7 @@ const NOTIFICATIONS_INSERTS = [
   {
     name: 'insert the /css/board-bundle.css link before the manrope font sheet (notifications page)',
     anchor: '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
-    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+    insert: '  <link rel="stylesheet" href="/css/board-bundle.css?v=15">',
     position: 'before',
   },
   {
@@ -11502,10 +11435,10 @@ function verifyDist(outDir, fileMap, src) {
   }
   // The KEPT chrome tags (the exact ?v= numbers @ the pin — the drift tripwire):
   for (const kept of [
-    '<script src="/js/app.js?v=235" defer></script>',
+    '<script src="/js/app.js?v=239" defer></script>',
     '<script src="/js/touch-drag.js?v=2" defer></script>',
-    '<script src="/js/nav.js?v=48" defer></script>',
-    '<script src="/js/command-palette.js?v=21" defer></script>',
+    '<script src="/js/nav.js?v=50" defer></script>',
+    '<script src="/js/command-palette.js?v=22" defer></script>',
     '<script src="/js/zen-mode.js?v=1" defer></script>',
     '<script src="/js/micro-interactions.js?v=1" defer></script>',
     '<script src="/js/go-to.js?v=4" defer></script>',
@@ -11578,9 +11511,9 @@ function verifyDist(outDir, fileMap, src) {
       if (sprintHtml.includes(banned)) problems.push('sprint.html still references stripped chrome: "' + banned + '"')
     }
     for (const kept of [
-      '<script src="/js/app.js?v=235" defer></script>',
-      '<script src="/js/nav.js?v=48" defer></script>',
-      '<script src="/js/command-palette.js?v=21" defer></script>',
+      '<script src="/js/app.js?v=239" defer></script>',
+      '<script src="/js/nav.js?v=50" defer></script>',
+      '<script src="/js/command-palette.js?v=22" defer></script>',
       '<script src="/js/zen-mode.js?v=1" defer></script>',
       '<script src="/js/micro-interactions.js?v=1" defer></script>',
       '<script src="/js/go-to.js?v=4" defer></script>',
@@ -11648,14 +11581,14 @@ function verifyDist(outDir, fileMap, src) {
       // numbers @ the S19 pin — a web-side bump fails here first, the
       // honest drift tripwire).
       const kept = [
-        '<script src="/js/emoji-picker.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
+        '<script src="/js/emoji-picker.js?v=6" defer></script>',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/jalali.js?v=2" defer></script>',
         '<script src="/js/sadhana-data.js?v=1" defer></script>',
         '<script src="/js/sadhana-page.js?v=18" defer></script>',
         '<link rel="stylesheet" href="/css/sadhana-board.css?v=30">',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         '<body class="sadhana-body">',
         'id="matGrid"', 'id="boardLoading"', 'id="archiveBtn"', 'id="addTaskBtn"',
@@ -11665,11 +11598,11 @@ function verifyDist(outDir, fileMap, src) {
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
         'class="theme-floater"',
         // M9: the restored chrome tags + the FAB stack + the rail mount
-        '<script src="/js/queue.js?v=3" defer></script>',
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/queue.js?v=5" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/nav.js?v=48" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/nav.js?v=50" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
         '<script src="/js/desktop-nav.js"></script>',
         'id="hibana-page-loader"',
@@ -11689,8 +11622,8 @@ function verifyDist(outDir, fileMap, src) {
       const sdAudioIdx = sadhanaHtml.indexOf('/js/desktop-audio.js')
       const sdLoginIdx = sadhanaHtml.indexOf('/js/desktop-login.js')
       const sdNavIdx = sadhanaHtml.indexOf('/js/desktop-nav.js')
-      const sdFirstKeptIdx = sadhanaHtml.indexOf('/js/queue.js?v=3')
-      const sdAppIdx = sadhanaHtml.indexOf('/js/app.js?v=235')
+      const sdFirstKeptIdx = sadhanaHtml.indexOf('/js/queue.js?v=5')
+      const sdAppIdx = sadhanaHtml.indexOf('/js/app.js?v=239')
       if (!(sdThemeIdx !== -1 && sdShimIdx !== -1 && sdAudioIdx !== -1 && sdLoginIdx !== -1 && sdNavIdx !== -1 && sdFirstKeptIdx !== -1 && sdAppIdx !== -1 &&
           sdThemeIdx < sdShimIdx && sdShimIdx < sdAudioIdx && sdAudioIdx < sdLoginIdx && sdLoginIdx < sdNavIdx && sdNavIdx < sdFirstKeptIdx && sdFirstKeptIdx < sdAppIdx)) {
         problems.push('sadhana.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-login.js → desktop-nav.js → queue.js → app.js order broken (got indices ' + sdThemeIdx + '/' + sdShimIdx + '/' + sdAudioIdx + '/' + sdLoginIdx + '/' + sdNavIdx + '/' + sdFirstKeptIdx + '/' + sdAppIdx + ')')
@@ -11698,7 +11631,7 @@ function verifyDist(outDir, fileMap, src) {
       // (d) THE CSS CASCADE SHAPE: the ONE bundle link BEFORE the manrope
       // sheet; sadhana-board.css is the LAST stylesheet (the page's own web
       // cascade — after the font sheets, after rtl inside the bundle).
-      const sdBundleIdx = sadhanaHtml.indexOf('/css/board-bundle.css?v=13')
+      const sdBundleIdx = sadhanaHtml.indexOf('/css/board-bundle.css?v=15')
       const sdManropeIdx = sadhanaHtml.indexOf('/vendor/manrope/font-face.css')
       const sdOwnSheetIdx = sadhanaHtml.indexOf('/css/sadhana-board.css?v=30')
       const sdVazirIdx = sadhanaHtml.indexOf('/vendor/vazir/font-face.css')
@@ -11794,11 +11727,11 @@ function verifyDist(outDir, fileMap, src) {
         'id="hibana-page-loader"',
         'data-i18n="a11y.skipToMain"',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
-        '<script src="/js/emoji-picker.js?v=4" defer></script>',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/emoji-picker.js?v=6" defer></script>',
         '<script src="/js/notes-page.js?v=26" defer></script>',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         '<link rel="stylesheet" href="/css/notes.css?v=23">',
         '<link rel="stylesheet" href="/css/magic-wand.css?v=7">',
@@ -11809,11 +11742,11 @@ function verifyDist(outDir, fileMap, src) {
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
         'class="theme-floater"',
         // M9: the restored chrome tags + the FAB stack + the rail mount
-        '<script src="/js/queue.js?v=3" defer></script>',
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/queue.js?v=5" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/nav.js?v=48" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/nav.js?v=50" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
@@ -11833,8 +11766,8 @@ function verifyDist(outDir, fileMap, src) {
       const ntAudioIdx = notesHtml.indexOf('/js/desktop-audio.js')
       const ntLoginIdx = notesHtml.indexOf('/js/desktop-login.js')
       const ntNavIdx = notesHtml.indexOf('/js/desktop-nav.js')
-      const ntFirstKeptIdx = notesHtml.indexOf('/js/queue.js?v=3')
-      const ntAppIdx = notesHtml.indexOf('/js/app.js?v=235')
+      const ntFirstKeptIdx = notesHtml.indexOf('/js/queue.js?v=5')
+      const ntAppIdx = notesHtml.indexOf('/js/app.js?v=239')
       const ntWandIdx = notesHtml.indexOf('/js/magic-wand.js?v=17')
       if (!(ntThemeIdx !== -1 && ntShimIdx !== -1 && ntAudioIdx !== -1 && ntLoginIdx !== -1 && ntNavIdx !== -1 && ntFirstKeptIdx !== -1 && ntAppIdx !== -1 && ntWandIdx !== -1 &&
           ntThemeIdx < ntShimIdx && ntShimIdx < ntAudioIdx && ntAudioIdx < ntLoginIdx && ntLoginIdx < ntNavIdx && ntNavIdx < ntFirstKeptIdx && ntFirstKeptIdx < ntAppIdx && ntAppIdx < ntWandIdx)) {
@@ -11844,7 +11777,7 @@ function verifyDist(outDir, fileMap, src) {
       // sheet; the login css after manrope; the page's own two sheets after
       // that (notes.css then magic-wand.css — the web page's own last-sheet
       // shape; the mid-cascade move is the audited NOTES_OWN_CSS note).
-      const ntBundleIdx = notesHtml.indexOf('/css/board-bundle.css?v=13')
+      const ntBundleIdx = notesHtml.indexOf('/css/board-bundle.css?v=15')
       const ntManropeIdx = notesHtml.indexOf('/vendor/manrope/font-face.css')
       const ntLoginCssIdx = notesHtml.indexOf('/css/desktop-login.css?v=3')
       const ntNotesCssIdx = notesHtml.indexOf('/css/notes.css?v=23')
@@ -11935,13 +11868,13 @@ function verifyDist(outDir, fileMap, src) {
         'id="hibana-page-loader"',
         'data-i18n="a11y.skipToMain"',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/emoji-picker.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
+        '<script src="/js/emoji-picker.js?v=6" defer></script>',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
         '<script src="/js/sparks-page.js?v=14" defer></script>',
         '<script src="/js/image-crop.js?v=3" defer></script>',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         '<link rel="stylesheet" href="/css/magic-wand.css?v=7">',
         'id="spark-shelf"', 'hx-get="/api/projects?status=spark"', 'hx-trigger="load, every 30s"',
@@ -11953,11 +11886,11 @@ function verifyDist(outDir, fileMap, src) {
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
         'class="theme-floater"',
         // M9: the restored chrome tags + the FAB stack + the rail mount
-        '<script src="/js/queue.js?v=3" defer></script>',
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/queue.js?v=5" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/nav.js?v=48" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/nav.js?v=50" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
@@ -11978,8 +11911,8 @@ function verifyDist(outDir, fileMap, src) {
       const spLoginIdx = sparksHtml.indexOf('/js/desktop-login.js')
       const spNavIdx = sparksHtml.indexOf('/js/desktop-nav.js')
       const spFirstKeptIdx = sparksHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const spQueueIdx = sparksHtml.indexOf('/js/queue.js?v=3')
-      const spAppIdx = sparksHtml.indexOf('/js/app.js?v=235')
+      const spQueueIdx = sparksHtml.indexOf('/js/queue.js?v=5')
+      const spAppIdx = sparksHtml.indexOf('/js/app.js?v=239')
       if (!(spThemeIdx !== -1 && spShimIdx !== -1 && spAudioIdx !== -1 && spLoginIdx !== -1 && spNavIdx !== -1 && spFirstKeptIdx !== -1 && spQueueIdx !== -1 && spAppIdx !== -1 &&
           spThemeIdx < spShimIdx && spShimIdx < spAudioIdx && spAudioIdx < spLoginIdx && spLoginIdx < spNavIdx && spNavIdx < spFirstKeptIdx && spFirstKeptIdx < spQueueIdx && spQueueIdx < spAppIdx)) {
         problems.push('sparks.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-login.js → desktop-nav.js → htmx → queue.js → app.js order broken (got indices ' + spThemeIdx + '/' + spShimIdx + '/' + spAudioIdx + '/' + spLoginIdx + '/' + spNavIdx + '/' + spFirstKeptIdx + '/' + spQueueIdx + '/' + spAppIdx + ')')
@@ -11987,7 +11920,7 @@ function verifyDist(outDir, fileMap, src) {
       // (d) THE CSS CASCADE SHAPE: the ONE bundle link BEFORE the manrope
       // sheet; the login css after manrope; the page's own sheet after
       // that (magic-wand.css — the web page's own last-sheet shape).
-      const spBundleIdx = sparksHtml.indexOf('/css/board-bundle.css?v=13')
+      const spBundleIdx = sparksHtml.indexOf('/css/board-bundle.css?v=15')
       const spManropeIdx = sparksHtml.indexOf('/vendor/manrope/font-face.css')
       const spLoginCssIdx = sparksHtml.indexOf('/css/desktop-login.css?v=3')
       const spWandCssIdx = sparksHtml.indexOf('/css/magic-wand.css?v=7')
@@ -12057,12 +11990,12 @@ function verifyDist(outDir, fileMap, src) {
         'id="hibana-page-loader"',
         'data-i18n="a11y.skipToMain"',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/image-resize.js?v=1" defer></script>',
         '<script src="/js/image-crop.js?v=3" defer></script>',
         '<script src="/js/spark-page.js?v=7" defer></script>',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         '<link rel="stylesheet" href="/css/magic-wand.css?v=7">',
         'id="spark-notfound"', 'id="spark-loading"', 'id="spark-detail"',
@@ -12074,11 +12007,11 @@ function verifyDist(outDir, fileMap, src) {
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
         'class="theme-floater"',
         // M9: the restored chrome tags + the rail mount
-        '<script src="/js/queue.js?v=3" defer></script>',
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/queue.js?v=5" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/nav.js?v=48" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/nav.js?v=50" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
@@ -12093,14 +12026,14 @@ function verifyDist(outDir, fileMap, src) {
       const skAudioIdx = sparkHtml.indexOf('/js/desktop-audio.js')
       const skLoginIdx = sparkHtml.indexOf('/js/desktop-login.js')
       const skNavIdx = sparkHtml.indexOf('/js/desktop-nav.js')
-      const skFirstKeptIdx = sparkHtml.indexOf('/js/queue.js?v=3')
-      const skAppIdx = sparkHtml.indexOf('/js/app.js?v=235')
+      const skFirstKeptIdx = sparkHtml.indexOf('/js/queue.js?v=5')
+      const skAppIdx = sparkHtml.indexOf('/js/app.js?v=239')
       const skWandIdx = sparkHtml.indexOf('/js/magic-wand.js?v=17')
       if (!(skThemeIdx !== -1 && skShimIdx !== -1 && skAudioIdx !== -1 && skLoginIdx !== -1 && skNavIdx !== -1 && skFirstKeptIdx !== -1 && skAppIdx !== -1 && skWandIdx !== -1 &&
           skThemeIdx < skShimIdx && skShimIdx < skAudioIdx && skAudioIdx < skLoginIdx && skLoginIdx < skNavIdx && skNavIdx < skFirstKeptIdx && skFirstKeptIdx < skAppIdx && skAppIdx < skWandIdx)) {
         problems.push('spark.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-login.js → desktop-nav.js → queue.js → app.js order broken (got indices ' + skThemeIdx + '/' + skShimIdx + '/' + skAudioIdx + '/' + skLoginIdx + '/' + skNavIdx + '/' + skFirstKeptIdx + '/' + skAppIdx + ')')
       }
-      const skBundleIdx = sparkHtml.indexOf('/css/board-bundle.css?v=13')
+      const skBundleIdx = sparkHtml.indexOf('/css/board-bundle.css?v=15')
       const skManropeIdx = sparkHtml.indexOf('/vendor/manrope/font-face.css')
       const skLoginCssIdx = sparkHtml.indexOf('/css/desktop-login.css?v=3')
       const skWandCssIdx = sparkHtml.indexOf('/css/magic-wand.css?v=7')
@@ -12154,9 +12087,9 @@ function verifyDist(outDir, fileMap, src) {
         '<html lang="en">',
         'data-i18n="a11y.skipToMain"',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         'id="tasks-body"', 'hx-get="/api/ov-tasks?status=planned"', 'hx-trigger="load"', 'hx-swap="innerHTML"',
@@ -12167,10 +12100,10 @@ function verifyDist(outDir, fileMap, src) {
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
         'class="theme-floater"',
               // M9: the restored chrome tags + the rail mount
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/nav.js?v=48" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/nav.js?v=50" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
         '<script src="/js/desktop-nav.js"></script>',
@@ -12188,7 +12121,7 @@ function verifyDist(outDir, fileMap, src) {
       const tLoginIdx = tasksHtml.indexOf('/js/desktop-login.js')
       const tNavIdx = tasksHtml.indexOf('/js/desktop-nav.js')
       const tFirstKeptIdx = tasksHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const tAppIdx = tasksHtml.indexOf('/js/app.js?v=235')
+      const tAppIdx = tasksHtml.indexOf('/js/app.js?v=239')
       if (!(tThemeIdx !== -1 && tShimIdx !== -1 && tAudioIdx !== -1 && tWakeIdx !== -1 && tLoginIdx !== -1 && tNavIdx !== -1 && tFirstKeptIdx !== -1 && tAppIdx !== -1 &&
           tThemeIdx < tShimIdx && tShimIdx < tAudioIdx && tAudioIdx < tWakeIdx && tWakeIdx < tLoginIdx && tLoginIdx < tNavIdx && tNavIdx < tFirstKeptIdx && tFirstKeptIdx < tAppIdx)) {
         problems.push('tasks.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → desktop-nav.js → htmx → app.js order broken (got indices ' + tThemeIdx + '/' + tShimIdx + '/' + tAudioIdx + '/' + tWakeIdx + '/' + tLoginIdx + '/' + tNavIdx + '/' + tFirstKeptIdx + '/' + tAppIdx + ')')
@@ -12196,7 +12129,7 @@ function verifyDist(outDir, fileMap, src) {
       // THE CSS CASCADE SHAPE: the ONE bundle link BEFORE the manrope sheet;
       // the login css after manrope (no page-own sheet — the cascade ends at
       // the login css, the page carries none of its own).
-      const tBundleIdx = tasksHtml.indexOf('/css/board-bundle.css?v=13')
+      const tBundleIdx = tasksHtml.indexOf('/css/board-bundle.css?v=15')
       const tManropeIdx = tasksHtml.indexOf('/vendor/manrope/font-face.css')
       const tLoginCssIdx = tasksHtml.indexOf('/css/desktop-login.css?v=3')
       if (!(tBundleIdx !== -1 && tManropeIdx !== -1 && tLoginCssIdx !== -1 &&
@@ -12252,9 +12185,9 @@ function verifyDist(outDir, fileMap, src) {
         'id="hibana-page-loader"',
         'data-i18n="a11y.skipToMain"',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         'data-i18n="pages.archive"', 'data-i18n="archive.hint"',
@@ -12264,10 +12197,10 @@ function verifyDist(outDir, fileMap, src) {
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
         'class="theme-floater"',
               // M9: the restored chrome tags + the rail mount
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/nav.js?v=48" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/nav.js?v=50" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
@@ -12284,12 +12217,12 @@ function verifyDist(outDir, fileMap, src) {
       const aLoginIdx = archiveHtml.indexOf('/js/desktop-login.js')
       const aNavIdx = archiveHtml.indexOf('/js/desktop-nav.js')
       const aFirstKeptIdx = archiveHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const aAppIdx = archiveHtml.indexOf('/js/app.js?v=235')
+      const aAppIdx = archiveHtml.indexOf('/js/app.js?v=239')
       if (!(aThemeIdx !== -1 && aShimIdx !== -1 && aAudioIdx !== -1 && aWakeIdx !== -1 && aLoginIdx !== -1 && aNavIdx !== -1 && aFirstKeptIdx !== -1 && aAppIdx !== -1 &&
           aThemeIdx < aShimIdx && aShimIdx < aAudioIdx && aAudioIdx < aWakeIdx && aWakeIdx < aLoginIdx && aLoginIdx < aNavIdx && aNavIdx < aFirstKeptIdx && aFirstKeptIdx < aAppIdx)) {
         problems.push('archive.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → desktop-nav.js → htmx → app.js order broken (got indices ' + aThemeIdx + '/' + aShimIdx + '/' + aAudioIdx + '/' + aWakeIdx + '/' + aLoginIdx + '/' + aNavIdx + '/' + aFirstKeptIdx + '/' + aAppIdx + ')')
       }
-      const aBundleIdx = archiveHtml.indexOf('/css/board-bundle.css?v=13')
+      const aBundleIdx = archiveHtml.indexOf('/css/board-bundle.css?v=15')
       const aManropeIdx = archiveHtml.indexOf('/vendor/manrope/font-face.css')
       const aLoginCssIdx = archiveHtml.indexOf('/css/desktop-login.css?v=3')
       if (!(aBundleIdx !== -1 && aManropeIdx !== -1 && aLoginCssIdx !== -1 &&
@@ -12341,10 +12274,10 @@ function verifyDist(outDir, fileMap, src) {
         'data-i18n="a11y.skipToMain"',
         '<script src="/vendor/jalaali.min.js" defer></script>',
         '<script src="/js/jalali-holidays.js?v=1" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
-        '<script src="/js/calendar-page.js?v=11" defer></script>',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/calendar-page.js?v=12" defer></script>',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         'id="cal-grid"', 'id="cal-day-detail"', 'id="cal-title"',
@@ -12356,11 +12289,11 @@ function verifyDist(outDir, fileMap, src) {
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
         'class="theme-floater"',
         // M9: the restored chrome tags + the veil + the rail mount
-        '<script src="/js/queue.js?v=3" defer></script>',
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/queue.js?v=5" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/nav.js?v=48" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/nav.js?v=50" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
@@ -12381,8 +12314,8 @@ function verifyDist(outDir, fileMap, src) {
       const cWakeIdx = calHtml.indexOf('/js/desktop-wake.js')
       const cLoginIdx = calHtml.indexOf('/js/desktop-login.js')
       const cNavIdx = calHtml.indexOf('/js/desktop-nav.js')
-      const cFirstKeptIdx = calHtml.indexOf('/js/queue.js?v=3')
-      const cAppIdx = calHtml.indexOf('/js/app.js?v=235')
+      const cFirstKeptIdx = calHtml.indexOf('/js/queue.js?v=5')
+      const cAppIdx = calHtml.indexOf('/js/app.js?v=239')
       const cJalIdx = calHtml.indexOf('<script src="/vendor/jalaali.min.js" defer></script>')
       if (!(cThemeIdx !== -1 && cShimIdx !== -1 && cAudioIdx !== -1 && cWakeIdx !== -1 && cLoginIdx !== -1 && cNavIdx !== -1 && cFirstKeptIdx !== -1 && cAppIdx !== -1 && cJalIdx !== -1 &&
           cThemeIdx < cShimIdx && cShimIdx < cAudioIdx && cAudioIdx < cWakeIdx && cWakeIdx < cLoginIdx && cLoginIdx < cNavIdx && cNavIdx < cFirstKeptIdx && cFirstKeptIdx < cAppIdx && cAppIdx < cJalIdx)) {
@@ -12391,7 +12324,7 @@ function verifyDist(outDir, fileMap, src) {
       // THE CSS CASCADE SHAPE: the ONE bundle link BEFORE the manrope sheet;
       // the login css after manrope (no page-own sheet — the cascade ends at
       // the login css).
-      const cBundleIdx = calHtml.indexOf('/css/board-bundle.css?v=13')
+      const cBundleIdx = calHtml.indexOf('/css/board-bundle.css?v=15')
       const cManropeIdx = calHtml.indexOf('/vendor/manrope/font-face.css')
       const cLoginCssIdx = calHtml.indexOf('/css/desktop-login.css?v=3')
       if (!(cBundleIdx !== -1 && cManropeIdx !== -1 && cLoginCssIdx !== -1 &&
@@ -12461,17 +12394,17 @@ function verifyDist(outDir, fileMap, src) {
         '<html lang="en">',
         'id="hibana-page-loader"',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/queue.js?v=3" defer></script>',
-        '<script src="/js/emoji-picker.js?v=4" defer></script>',
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/queue.js?v=5" defer></script>',
+        '<script src="/js/emoji-picker.js?v=6" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/resume.js?v=15" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
         '<script src="/js/ai-autopolish.js?v=1" defer></script>',
-        '<script src="/js/nav.js?v=48" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/nav.js?v=50" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
@@ -12482,7 +12415,7 @@ function verifyDist(outDir, fileMap, src) {
         '<div data-nav aria-busy="true">',
         '<link rel="stylesheet" href="/css/task-controls.css?v=6">',
         '<link rel="stylesheet" href="/css/magic-wand.css?v=7">',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         // the desktop-owned inserts
         'rel="icon" type="image/svg+xml" href="/icon.svg"',
@@ -12503,8 +12436,8 @@ function verifyDist(outDir, fileMap, src) {
       const dLoginIdx = dshHtml.indexOf('/js/desktop-login.js')
       const dNavIdx = dshHtml.indexOf('/js/desktop-nav.js')
       const dFirstKeptIdx = dshHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const dQueueIdx = dshHtml.indexOf('/js/queue.js?v=3')
-      const dAppIdx = dshHtml.indexOf('/js/app.js?v=235')
+      const dQueueIdx = dshHtml.indexOf('/js/queue.js?v=5')
+      const dAppIdx = dshHtml.indexOf('/js/app.js?v=239')
       if (!(dThemeIdx !== -1 && dShimIdx !== -1 && dAudioIdx !== -1 && dWakeIdx !== -1 && dLoginIdx !== -1 && dNavIdx !== -1 && dFirstKeptIdx !== -1 && dQueueIdx !== -1 && dAppIdx !== -1 &&
           dThemeIdx < dShimIdx && dShimIdx < dAudioIdx && dAudioIdx < dWakeIdx && dWakeIdx < dLoginIdx && dLoginIdx < dNavIdx && dNavIdx < dFirstKeptIdx && dFirstKeptIdx < dQueueIdx && dQueueIdx < dAppIdx)) {
         problems.push('dashboard.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → desktop-nav.js → htmx → queue.js → app.js order broken (got indices ' + dThemeIdx + '/' + dShimIdx + '/' + dAudioIdx + '/' + dWakeIdx + '/' + dLoginIdx + '/' + dNavIdx + '/' + dFirstKeptIdx + '/' + dQueueIdx + '/' + dAppIdx + ')')
@@ -12512,7 +12445,7 @@ function verifyDist(outDir, fileMap, src) {
       // (d) THE CSS CASCADE SHAPE: the ONE bundle link BEFORE the manrope
       // sheet; the login css after manrope; the page's own two sheets after
       // that (task-controls → magic-wand, the web's own trailing order).
-      const dBundleIdx = dshHtml.indexOf('/css/board-bundle.css?v=13')
+      const dBundleIdx = dshHtml.indexOf('/css/board-bundle.css?v=15')
       const dManropeIdx = dshHtml.indexOf('/vendor/manrope/font-face.css')
       const dLoginCssIdx = dshHtml.indexOf('/css/desktop-login.css?v=3')
       const dTconCssIdx = dshHtml.indexOf('/css/task-controls.css?v=6')
@@ -12594,14 +12527,14 @@ function verifyDist(outDir, fileMap, src) {
         'data-i18n="a11y.skipToMain"',
         '<script src="/vendor/htmx.min.js" defer></script>',
         '<script src="/vendor/alpine.min.js" defer></script>',
-        '<script src="/js/queue.js?v=3" defer></script>',
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/queue.js?v=5" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
-        '<script src="/js/nav.js?v=48" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/nav.js?v=50" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
@@ -12612,7 +12545,7 @@ function verifyDist(outDir, fileMap, src) {
         'id="sort-select-sel"', 'id="saved-filters"', 'id="save-filter-btn"',
         'data-i18n="pages.projects"',
         '<div data-nav></div>', 'class="fab-stack"', 'data-fab-toggle', 'data-projectquickadd',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         '<link rel="stylesheet" href="/css/magic-wand.css?v=7">',
         // the desktop-owned inserts
@@ -12633,8 +12566,8 @@ function verifyDist(outDir, fileMap, src) {
       const pLoginIdx = prjHtml.indexOf('/js/desktop-login.js')
       const pNavIdx = prjHtml.indexOf('/js/desktop-nav.js')
       const pFirstKeptIdx = prjHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const pQueueIdx = prjHtml.indexOf('/js/queue.js?v=3')
-      const pAppIdx = prjHtml.indexOf('/js/app.js?v=235')
+      const pQueueIdx = prjHtml.indexOf('/js/queue.js?v=5')
+      const pAppIdx = prjHtml.indexOf('/js/app.js?v=239')
       if (!(pThemeIdx !== -1 && pShimIdx !== -1 && pAudioIdx !== -1 && pWakeIdx !== -1 && pLoginIdx !== -1 && pNavIdx !== -1 && pFirstKeptIdx !== -1 && pQueueIdx !== -1 && pAppIdx !== -1 &&
           pThemeIdx < pShimIdx && pShimIdx < pAudioIdx && pAudioIdx < pWakeIdx && pWakeIdx < pLoginIdx && pLoginIdx < pNavIdx && pNavIdx < pFirstKeptIdx && pFirstKeptIdx < pQueueIdx && pQueueIdx < pAppIdx)) {
         problems.push('projects.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → desktop-nav.js → htmx → queue.js → app.js order broken (got indices ' + pThemeIdx + '/' + pShimIdx + '/' + pAudioIdx + '/' + pWakeIdx + '/' + pLoginIdx + '/' + pNavIdx + '/' + pFirstKeptIdx + '/' + pQueueIdx + '/' + pAppIdx + ')')
@@ -12643,7 +12576,7 @@ function verifyDist(outDir, fileMap, src) {
       // sheet; the login css after manrope; the re-linked wand sheet after
       // that (the projects-bundle's own 20th part, the sparks cascade
       // shape).
-      const pBundleIdx = prjHtml.indexOf('/css/board-bundle.css?v=13')
+      const pBundleIdx = prjHtml.indexOf('/css/board-bundle.css?v=15')
       const pManropeIdx = prjHtml.indexOf('/vendor/manrope/font-face.css')
       const pLoginCssIdx = prjHtml.indexOf('/css/desktop-login.css?v=3')
       const pWandCssIdx = prjHtml.indexOf('/css/magic-wand.css?v=7')
@@ -12929,22 +12862,22 @@ function verifyDist(outDir, fileMap, src) {
         '<html lang="en">',
         'id="hibana-page-loader"',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/queue.js?v=3" defer></script>',
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/queue.js?v=5" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/nav.js?v=48" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/nav.js?v=50" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/clients-page.js?v=4" defer></script>',
         'id="client-body"', 'hx-get="/api/clients"', 'hx-trigger="load"', 'hx-swap="innerHTML"',
         'class="shell"', 'id="main"', 'data-clientquickadd',
         'data-i18n="pages.clients"',
         '<div data-nav></div>',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         'rel="icon" type="image/svg+xml" href="/icon.svg"',
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
@@ -12962,15 +12895,15 @@ function verifyDist(outDir, fileMap, src) {
       const cLoginIdx = cliHtml.indexOf('/js/desktop-login.js')
       const cNavIdx = cliHtml.indexOf('/js/desktop-nav.js')
       const cFirstKeptIdx = cliHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const cQueueIdx = cliHtml.indexOf('/js/queue.js?v=3')
-      const cAppIdx = cliHtml.indexOf('/js/app.js?v=235')
+      const cQueueIdx = cliHtml.indexOf('/js/queue.js?v=5')
+      const cAppIdx = cliHtml.indexOf('/js/app.js?v=239')
       if (!(cThemeIdx !== -1 && cShimIdx !== -1 && cAudioIdx !== -1 && cWakeIdx !== -1 && cLoginIdx !== -1 && cNavIdx !== -1 && cFirstKeptIdx !== -1 && cQueueIdx !== -1 && cAppIdx !== -1 &&
           cThemeIdx < cShimIdx && cShimIdx < cAudioIdx && cAudioIdx < cWakeIdx && cWakeIdx < cLoginIdx && cLoginIdx < cNavIdx && cNavIdx < cFirstKeptIdx && cFirstKeptIdx < cQueueIdx && cQueueIdx < cAppIdx)) {
         problems.push('clients.html: the desktop chain order broken (got indices ' + cThemeIdx + '/' + cShimIdx + '/' + cAudioIdx + '/' + cWakeIdx + '/' + cLoginIdx + '/' + cNavIdx + '/' + cFirstKeptIdx + '/' + cQueueIdx + '/' + cAppIdx + ')')
       }
       // (d) THE CSS CASCADE SHAPE: the bundle before manrope; the login
       // css after it.
-      const cBundleIdx = cliHtml.indexOf('/css/board-bundle.css?v=13')
+      const cBundleIdx = cliHtml.indexOf('/css/board-bundle.css?v=15')
       const cManropeIdx = cliHtml.indexOf('/vendor/manrope/font-face.css')
       const cLoginCssIdx = cliHtml.indexOf('/css/desktop-login.css?v=3')
       if (!(cBundleIdx !== -1 && cManropeIdx !== -1 && cLoginCssIdx !== -1 &&
@@ -13036,23 +12969,23 @@ function verifyDist(outDir, fileMap, src) {
         '<html lang="en">',
         'id="hibana-page-loader"',
         '<script src="/vendor/fabric.min.js?v=2" defer></script>',
-        '<script src="/js/queue.js?v=3" defer></script>',
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/queue.js?v=5" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/history.js?v=1" defer></script>',
         '<script src="/js/sticky.js?v=1" defer></script>',
-        '<script src="/js/canvas.js?v=35" defer></script>',
+        '<script src="/js/canvas.js?v=36" defer></script>',
         'class="canvas-page"', 'id="canvas-toolbar"', 'id="canvas-wrap"',
         'data-i18n="nav.canvas"',
         "new Event('hibana-canvas-init')",
         '<div data-nav></div>',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         '<link rel="stylesheet" href="/vendor/bebas-note/font-face.css">',
         'rel="icon" type="image/svg+xml" href="/icon.svg"',
@@ -13071,16 +13004,16 @@ function verifyDist(outDir, fileMap, src) {
       const cvLoginIdx = cvHtml.indexOf('/js/desktop-login.js')
       const cvNavIdx = cvHtml.indexOf('/js/desktop-nav.js')
       const cvFabricIdx = cvHtml.indexOf('<script src="/vendor/fabric.min.js?v=2" defer></script>')
-      const cvQueueIdx = cvHtml.indexOf('/js/queue.js?v=3')
-      const cvAppIdx = cvHtml.indexOf('/js/app.js?v=235')
-      const cvControllerIdx = cvHtml.indexOf('/js/canvas.js?v=35')
+      const cvQueueIdx = cvHtml.indexOf('/js/queue.js?v=5')
+      const cvAppIdx = cvHtml.indexOf('/js/app.js?v=239')
+      const cvControllerIdx = cvHtml.indexOf('/js/canvas.js?v=36')
       if (!(cvThemeIdx !== -1 && cvShimIdx !== -1 && cvAudioIdx !== -1 && cvWakeIdx !== -1 && cvLoginIdx !== -1 && cvNavIdx !== -1 && cvFabricIdx !== -1 && cvQueueIdx !== -1 && cvAppIdx !== -1 && cvControllerIdx !== -1 &&
           cvThemeIdx < cvShimIdx && cvShimIdx < cvAudioIdx && cvAudioIdx < cvWakeIdx && cvWakeIdx < cvLoginIdx && cvLoginIdx < cvNavIdx && cvNavIdx < cvFabricIdx && cvFabricIdx < cvQueueIdx && cvQueueIdx < cvAppIdx && cvAppIdx < cvControllerIdx)) {
         problems.push('canvas.html: the desktop chain order broken (got indices ' + cvThemeIdx + '/' + cvShimIdx + '/' + cvAudioIdx + '/' + cvWakeIdx + '/' + cvLoginIdx + '/' + cvNavIdx + '/' + cvFabricIdx + '/' + cvQueueIdx + '/' + cvAppIdx + '/' + cvControllerIdx + ')')
       }
       // (d) THE CSS CASCADE SHAPE: the bundle before manrope; the login css
       // after it; the bebas sheet stays after manrope (the boards' own font).
-      const cvBundleIdx = cvHtml.indexOf('/css/board-bundle.css?v=13')
+      const cvBundleIdx = cvHtml.indexOf('/css/board-bundle.css?v=15')
       const cvManropeIdx = cvHtml.indexOf('/vendor/manrope/font-face.css')
       const cvLoginCssIdx = cvHtml.indexOf('/css/desktop-login.css?v=3')
       const cvBebasIdx = cvHtml.indexOf('/vendor/bebas-note/font-face.css')
@@ -13109,113 +13042,9 @@ function verifyDist(outDir, fileMap, src) {
       if (!cvJs.includes("window.hibanaQueue.enqueue({ kind: 'canvas', op, data })")) problems.push('js/canvas.js: the queue enqueue literal missing (the page\'s own verbatim contract)')
       if (!cvJs.includes("hibana-canvas-init")) problems.push('js/canvas.js: the page\'s own boot event listener missing (the Alpine-free boot — decision 153a)')
     }
-    const wbHtml = fileMap['whiteboard.html'] || ''
-    if (!wbHtml) {
-      problems.push('whiteboard.html: missing from dist (the M17b whiteboard embed)')
-    } else {
-      // M36/S2: htmx left the banned list — the quick-notes pane below the
-      // sheet carries the family's own hx- arms (the pane's hx-get mount +
-      // the full-card family's htmx attrs), so the vendor RETURNS to the
-      // page (the M17b both-vendors-banned law amends; idiomorph still
-      // strips — the morph swaps degrade to the honest innerHTML fallback).
-      const wbBanned = [
-        '/vendor/idiomorph-ext.min.js', '/vendor/alpine.min.js',
-        '/js/hib-init.js', '/js/mobile-nav.js', '/js/install-prompt.js',
-        '/css/variables.css', '/css/base.css', '/css/layout.css', '/css/dashboard.css',
-        '/css/dashboard-todo.css', '/css/components.css', '/css/canvas.css',
-        '/css/quicknotes.css', '/css/to-do-list.css', '/css/polish-ui.css',
-        '/css/calendar.css', '/css/notifications.css', '/css/polish-batch.css',
-        '/css/project-header.css', '/css/devboard.css', '/css/misc.css',
-        '/css/themes.css', '/css/claude-dark-theme.css', '/css/rtl.css',
-      ]
-      for (const b of wbBanned) {
-        if (wbHtml.includes(b)) problems.push('whiteboard.html: still references stripped chrome: "' + b + '"')
-      }
-      const wbKept = [
-        '<html lang="en">',
-        'id="hibana-page-loader"',
-        '<script src="/vendor/fabric.min.js?v=2" defer></script>',
-        '<script src="/js/queue.js?v=3" defer></script>',
-        '<script src="/js/app.js?v=235" defer></script>',
-        '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
-        '<script src="/js/zen-mode.js?v=1" defer></script>',
-        '<script src="/js/micro-interactions.js?v=1" defer></script>',
-        '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
-        '<script src="/js/history.js?v=1" defer></script>',
-        '<script src="/js/sticky.js?v=1" defer></script>',
-        '<script src="/js/whiteboard.js?v=25" defer></script>',
-        // M36/S2: htmx returns — the quick-notes pane's own transport (the pane's
-        // hx-get mount + the full-card family's htmx attrs).
-        '<script src="/vendor/htmx.min.js" defer></script>',
-        'class="canvas-page notebook-scroll"', 'id="nb-toolbar"', 'id="nb-board"',
-        'data-i18n="nav.whiteboard"',
-        "new Event('hibana-nb-init')",
-        '<div data-nav></div>',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
-        '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
-        '<link rel="stylesheet" href="/vendor/bebas-note/font-face.css">',
-        'rel="icon" type="image/svg+xml" href="/icon.svg"',
-        'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
-        // M36/S2: THE QUICK-NOTES PANE (the dormant full-card family revived on
-        // its own page — the unflagged hx-get mount + the pane's section).
-        '<section class="wb-notes-pane" id="wb-notes-pane" aria-labelledby="wb-notes-h">',
-        '<div hx-get="/api/notes" hx-trigger="load" hx-target="this" hx-swap="outerHTML">',
-        'data-i18n="wb.notesTitle"',
-      ]
-      for (const k of wbKept) {
-        if (!wbHtml.includes(k)) problems.push('whiteboard.html: the M17b embed is missing "' + k + '"')
-      }
-      const wbThemeIdx = wbHtml.indexOf('/js/desktop-theme.js')
-      const wbShimIdx = wbHtml.indexOf('/js/desktop-shim.js')
-      const wbAudioIdx = wbHtml.indexOf('/js/desktop-audio.js')
-      const wbWakeIdx = wbHtml.indexOf('/js/desktop-wake.js')
-      const wbLoginIdx = wbHtml.indexOf('/js/desktop-login.js')
-      const wbNavIdx = wbHtml.indexOf('/js/desktop-nav.js')
-      const wbFabricIdx = wbHtml.indexOf('<script src="/vendor/fabric.min.js?v=2" defer></script>')
-      const wbQueueIdx = wbHtml.indexOf('/js/queue.js?v=3')
-      const wbAppIdx = wbHtml.indexOf('/js/app.js?v=235')
-      const wbControllerIdx = wbHtml.indexOf('/js/whiteboard.js?v=25')
-      if (!(wbThemeIdx !== -1 && wbShimIdx !== -1 && wbAudioIdx !== -1 && wbWakeIdx !== -1 && wbLoginIdx !== -1 && wbNavIdx !== -1 && wbFabricIdx !== -1 && wbQueueIdx !== -1 && wbAppIdx !== -1 && wbControllerIdx !== -1 &&
-          wbThemeIdx < wbShimIdx && wbShimIdx < wbAudioIdx && wbAudioIdx < wbWakeIdx && wbWakeIdx < wbLoginIdx && wbLoginIdx < wbNavIdx && wbNavIdx < wbFabricIdx && wbFabricIdx < wbQueueIdx && wbQueueIdx < wbAppIdx && wbAppIdx < wbControllerIdx)) {
-        problems.push('whiteboard.html: the desktop chain order broken (got indices ' + wbThemeIdx + '/' + wbShimIdx + '/' + wbAudioIdx + '/' + wbWakeIdx + '/' + wbLoginIdx + '/' + wbNavIdx + '/' + wbFabricIdx + '/' + wbQueueIdx + '/' + wbAppIdx + '/' + wbControllerIdx + ')')
-      }
-      const wbBundleIdx = wbHtml.indexOf('/css/board-bundle.css?v=13')
-      const wbManropeIdx = wbHtml.indexOf('/vendor/manrope/font-face.css')
-      const wbLoginCssIdx = wbHtml.indexOf('/css/desktop-login.css?v=3')
-      const wbBebasIdx = wbHtml.indexOf('/vendor/bebas-note/font-face.css')
-      if (!(wbBundleIdx !== -1 && wbManropeIdx !== -1 && wbLoginCssIdx !== -1 && wbBebasIdx !== -1 &&
-          wbBundleIdx < wbManropeIdx && wbManropeIdx < wbLoginCssIdx && wbManropeIdx < wbBebasIdx)) {
-        problems.push('whiteboard.html: the CSS cascade shape broken (got indices ' + wbBundleIdx + '/' + wbManropeIdx + '/' + wbLoginCssIdx + '/' + wbBebasIdx + ')')
-      }
-      const refReW = /(?:href|src)="([^"]+)"/g
-      let mW
-      while ((mW = refReW.exec(wbHtml)) !== null) {
-        const ref = mW[1]
-        if (/^(https?:)?\/\//.test(ref) || ref.startsWith('data:') || ref.startsWith('#')) continue
-        const clean = ref.replace(/[?#].*$/, '')
-        if (clean === '' || clean === '/') continue
-        if (clean === '/kanban') continue
-        if (!fs.existsSync(path.join(outDir, clean))) problems.push('whiteboard.html references missing dist file: ' + clean)
-      }
-      const wbJs = readDistText(outDir, 'js/whiteboard.js')
-      if (!wbJs.includes("send(`/api/canvas/full?board=${BOARD}`)")) problems.push('js/whiteboard.js: the full-board read literal missing (the M17-owned GET /api/canvas/full family)')
-      if (!wbJs.includes("window.hibanaQueue?.enqueue({ kind: 'canvas'")) problems.push('js/whiteboard.js: the queue enqueue literal missing (the page\'s own verbatim contract)')
-      if (!wbJs.includes('hibana-nb-init')) problems.push('js/whiteboard.js: the page\'s own boot event listener missing (the Alpine-free boot — decision 153a)')
-    }
   }
-
-  // (M18) THE GALLERY EMBED (decision 138's LAST rung — the owner's call,
-  // decision 156): the media library joins the island — the SECOND
-  // zero-kept-vendor page family (the gallery carries ZERO hx- attributes and
-  // ZERO x-data: both vendors + the web shell strip; the head's first KEPT
-  // script is app.js and the desktop chain anchors before it). The page's
-  // own controller (gallery-page.js) rides verbatim; the listing + the file
-  // GET are the M18-owned Lane B arms (the listing over the mirror's
-  // three-table JOIN; the bytes through the cache lane's fill/placeholder
-  // law); the writes are the S17-owned arms.
+  // WEB-11 (#11): the whiteboard embed is RETIRED with the web's page —
+  // whiteboard.html + js/whiteboard.js left the island at this pin.
   {
     const galHtml = fileMap['gallery.html'] || ''
     if (!galHtml) {
@@ -13244,21 +13073,21 @@ function verifyDist(outDir, fileMap, src) {
       const galKept = [
         '<html lang="en">',
         'id="hibana-page-loader"',
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/nav.js?v=48" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/nav.js?v=50" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
         '<script src="/js/gallery-page.js?v=16" defer></script>',
         'id="gallery-grid"', 'id="gallery-stats"', 'class="row gallery-tools"',
         'id="gallery-delete-all-btn"', 'data-i18n="gallery.title"',
         '<div data-nav></div>',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         'rel="icon" type="image/svg+xml" href="/icon.svg"',
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
@@ -13275,7 +13104,7 @@ function verifyDist(outDir, fileMap, src) {
       const gWakeIdx = galHtml.indexOf('/js/desktop-wake.js')
       const gLoginIdx = galHtml.indexOf('/js/desktop-login.js')
       const gNavIdx = galHtml.indexOf('/js/desktop-nav.js')
-      const gAppIdx = galHtml.indexOf('<script src="/js/app.js?v=235" defer></script>')
+      const gAppIdx = galHtml.indexOf('<script src="/js/app.js?v=239" defer></script>')
       const gControllerIdx = galHtml.indexOf('/js/gallery-page.js?v=16')
       if (!(gThemeIdx !== -1 && gShimIdx !== -1 && gAudioIdx !== -1 && gWakeIdx !== -1 && gLoginIdx !== -1 && gNavIdx !== -1 && gAppIdx !== -1 && gControllerIdx !== -1 &&
           gThemeIdx < gShimIdx && gShimIdx < gAudioIdx && gAudioIdx < gWakeIdx && gWakeIdx < gLoginIdx && gLoginIdx < gNavIdx && gNavIdx < gAppIdx && gAppIdx < gControllerIdx)) {
@@ -13283,7 +13112,7 @@ function verifyDist(outDir, fileMap, src) {
       }
       // (d) THE CSS CASCADE SHAPE: the bundle before manrope; the login css
       // after it.
-      const gBundleIdx = galHtml.indexOf('/css/board-bundle.css?v=13')
+      const gBundleIdx = galHtml.indexOf('/css/board-bundle.css?v=15')
       const gManropeIdx = galHtml.indexOf('/vendor/manrope/font-face.css')
       const gLoginCssIdx = galHtml.indexOf('/css/desktop-login.css?v=3')
       if (!(gBundleIdx !== -1 && gManropeIdx !== -1 && gLoginCssIdx !== -1 &&
@@ -13344,15 +13173,15 @@ function verifyDist(outDir, fileMap, src) {
         '<html lang="en">',
         'id="hibana-page-loader"',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/nav.js?v=48" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/nav.js?v=50" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/resume.js?v=15" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
         '<script src="/js/image-resize.js?v=1" defer></script>',
@@ -13364,7 +13193,7 @@ function verifyDist(outDir, fileMap, src) {
         'id="project-body"', 'hx-get="/api/projects/__ID__"', 'hx-trigger="load"',
         'class="pd-page"',
         '<div data-nav></div>',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         '<link rel="stylesheet" href="/css/magic-wand.css?v=7">',
         'rel="icon" type="image/svg+xml" href="/icon.svg"',
@@ -13384,7 +13213,7 @@ function verifyDist(outDir, fileMap, src) {
       const pLoginIdx = prjHtml.indexOf('/js/desktop-login.js')
       const pNavIdx = prjHtml.indexOf('/js/desktop-nav.js')
       const pHtmxIdx = prjHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const pAppIdx = prjHtml.indexOf('<script src="/js/app.js?v=235" defer></script>')
+      const pAppIdx = prjHtml.indexOf('<script src="/js/app.js?v=239" defer></script>')
       const pControllerIdx = prjHtml.indexOf('/js/project-page.js?v=94')
       if (!(pThemeIdx !== -1 && pShimIdx !== -1 && pAudioIdx !== -1 && pWakeIdx !== -1 && pLoginIdx !== -1 && pNavIdx !== -1 && pHtmxIdx !== -1 && pAppIdx !== -1 && pControllerIdx !== -1 &&
           pThemeIdx < pShimIdx && pShimIdx < pAudioIdx && pAudioIdx < pWakeIdx && pWakeIdx < pLoginIdx && pLoginIdx < pNavIdx && pNavIdx < pHtmxIdx && pHtmxIdx < pAppIdx && pAppIdx < pControllerIdx)) {
@@ -13392,7 +13221,7 @@ function verifyDist(outDir, fileMap, src) {
       }
       // (d) THE CSS CASCADE SHAPE: the bundle before manrope; the login css
       // after it; the wand sheet after the login css (the projects shape).
-      const pBundleIdx = prjHtml.indexOf('/css/board-bundle.css?v=13')
+      const pBundleIdx = prjHtml.indexOf('/css/board-bundle.css?v=15')
       const pManropeIdx = prjHtml.indexOf('/vendor/manrope/font-face.css')
       const pLoginCssIdx = prjHtml.indexOf('/css/desktop-login.css?v=3')
       const pWandCssIdx = prjHtml.indexOf('/css/magic-wand.css?v=7')
@@ -13455,11 +13284,11 @@ function verifyDist(outDir, fileMap, src) {
         '/vendor/idiomorph-ext.min.js',
         '/js/boot.js', '/js/hib-init.js', '/js/mobile-nav.js', '/js/install-prompt.js',
         'href="/css/variables.css?v=28"', 'href="/css/base.css?v=15"', 'href="/css/layout.css?v=71"',
-        'href="/css/dashboard.css?v=55"', 'href="/css/dashboard-todo.css?v=28"', 'href="/css/components.css?v=12"',
-        'href="/css/canvas.css?v=13"', 'href="/css/quicknotes.css?v=56"', 'href="/css/to-do-list.css?v=13"',
-        'href="/css/polish-ui.css?v=41"', 'href="/css/calendar.css?v=13"', 'href="/css/notifications.css?v=12"',
+        'href="/css/dashboard.css?v=55"', 'href="/css/dashboard-todo.css?v=32"', 'href="/css/components.css?v=12"',
+        'href="/css/canvas.css?v=13"', 'href="/css/quicknotes.css?v=66"', 'href="/css/to-do-list.css?v=13"',
+        'href="/css/polish-ui.css?v=41"', 'href="/css/calendar.css?v=13"', 'href="/css/notifications.css?v=13"',
         'href="/css/polish-batch.css?v=34"', 'href="/css/project-header.css?v=54"', 'href="/css/devboard.css?v=52"',
-        'href="/css/misc.css?v=27"', 'href="/css/themes.css?v=10"', 'href="/css/claude-dark-theme.css?v=35"',
+        'href="/css/misc.css?v=29"', 'href="/css/themes.css?v=10"', 'href="/css/claude-dark-theme.css?v=35"',
         'href="/css/rtl.css?v=5"',
       ]
       for (const b of stBanned) {
@@ -13480,15 +13309,15 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/mcp-settings.js?v=13" defer></script>',
         '<script src="/vendor/alpine.min.js" defer></script>',
         '<script src="/vendor/jalaali.min.js" defer></script>',
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/nav.js?v=48" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/nav.js?v=50" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/image-resize.js?v=1" defer></script>',
         '<div data-nav></div>',
         'id="settings-prefs"', 'id="settings-views"', 'id="settings-account"', 'id="settings-appearance"',
@@ -13497,7 +13326,7 @@ function verifyDist(outDir, fileMap, src) {
         'hx-get="/api/tags"', 'hx-trigger="load"', 'hx-post="/api/tags"', 'hx-target="#taglist"',
         'x-data="prefs"', 'x-data="views"', 'x-data="account"', 'x-data="invites"', 'x-data="mcpSettings"',
         '<link rel="stylesheet" href="/css/mcp.css?v=3">',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         'id="hibana-desktop-inject"',
         'rel="icon" type="image/svg+xml" href="/icon.svg"',
@@ -13542,7 +13371,7 @@ function verifyDist(outDir, fileMap, src) {
       // position (before the bundle — the web order's own 20th sheet, kept
       // verbatim); the bundle before manrope; the login css after it.
       const sMcpCssIdx = stHtml.indexOf('/css/mcp.css?v=3')
-      const sBundleIdx = stHtml.indexOf('/css/board-bundle.css?v=13')
+      const sBundleIdx = stHtml.indexOf('/css/board-bundle.css?v=15')
       const sManropeIdx = stHtml.indexOf('/vendor/manrope/font-face.css')
       const sLoginCssIdx = stHtml.indexOf('/css/desktop-login.css?v=3')
       if (!(sMcpCssIdx !== -1 && sBundleIdx !== -1 && sManropeIdx !== -1 && sLoginCssIdx !== -1 &&
@@ -13622,11 +13451,11 @@ function verifyDist(outDir, fileMap, src) {
         '/js/boot.js', '/js/hib-init.js', '/js/mobile-nav.js', '/js/install-prompt.js',
         '/vendor/alpine.min.js',
         'href="/css/variables.css?v=28"', 'href="/css/base.css?v=15"', 'href="/css/layout.css?v=71"',
-        'href="/css/dashboard.css?v=55"', 'href="/css/dashboard-todo.css?v=28"', 'href="/css/components.css?v=12"',
-        'href="/css/canvas.css?v=13"', 'href="/css/quicknotes.css?v=56"', 'href="/css/to-do-list.css?v=13"',
-        'href="/css/polish-ui.css?v=41"', 'href="/css/calendar.css?v=13"', 'href="/css/notifications.css?v=12"',
+        'href="/css/dashboard.css?v=55"', 'href="/css/dashboard-todo.css?v=32"', 'href="/css/components.css?v=12"',
+        'href="/css/canvas.css?v=13"', 'href="/css/quicknotes.css?v=66"', 'href="/css/to-do-list.css?v=13"',
+        'href="/css/polish-ui.css?v=41"', 'href="/css/calendar.css?v=13"', 'href="/css/notifications.css?v=13"',
         'href="/css/polish-batch.css?v=34"', 'href="/css/project-header.css?v=54"', 'href="/css/devboard.css?v=52"',
-        'href="/css/misc.css?v=27"', 'href="/css/themes.css?v=10"', 'href="/css/claude-dark-theme.css?v=35"',
+        'href="/css/misc.css?v=29"', 'href="/css/themes.css?v=10"', 'href="/css/claude-dark-theme.css?v=35"',
         'href="/css/rtl.css?v=5"',
       ]
       for (const b of ntBanned) {
@@ -13639,13 +13468,13 @@ function verifyDist(outDir, fileMap, src) {
       const ntKept = [
         '<html lang="en">',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/queue.js?v=3" defer></script>',
-        '<script src="/js/app.js?v=235" defer></script>',
+        '<script src="/js/queue.js?v=5" defer></script>',
+        '<script src="/js/app.js?v=239" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/i18n-en.js?v=128" defer></script>',
-        '<script src="/js/i18n.js?v=182" defer></script>',
-        '<script src="/js/nav.js?v=48" defer></script>',
-        '<script src="/js/command-palette.js?v=21" defer></script>',
+        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/nav.js?v=50" defer></script>',
+        '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
@@ -13654,7 +13483,7 @@ function verifyDist(outDir, fileMap, src) {
         'id="notif-summary"', 'id="notif-body"', 'id="notif-loading"',
         'hx-get="/api/notifications"', 'hx-trigger="load"', 'hx-swap="innerHTML"',
         'data-i18n="notif.title"', 'data-i18n="notif.subtitle"',
-        '<link rel="stylesheet" href="/css/board-bundle.css?v=13">',
+        '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
         'rel="icon" type="image/svg+xml" href="/icon.svg"',
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
@@ -13682,7 +13511,7 @@ function verifyDist(outDir, fileMap, src) {
       // (d) THE CSS CASCADE SHAPE: the bundle before manrope; the login css
       // after it (the page carries NO own sheet — notifications.css is
       // sheet 12 of the 19, inside the bundle).
-      const nBundleIdx = ntHtml.indexOf('/css/board-bundle.css?v=13')
+      const nBundleIdx = ntHtml.indexOf('/css/board-bundle.css?v=15')
       const nManropeIdx = ntHtml.indexOf('/vendor/manrope/font-face.css')
       const nLoginCssIdx = ntHtml.indexOf('/css/desktop-login.css?v=3')
       if (!(nBundleIdx !== -1 && nManropeIdx !== -1 && nLoginCssIdx !== -1 &&
@@ -14052,15 +13881,15 @@ function verifyDist(outDir, fileMap, src) {
     if (!focusCore.includes('escPeel')) problems.push('js/focus-core.js: the S238 escPeel decision is missing')
     if (!indexHtml.includes('/js/focus-core.js?v=2')) problems.push('index.html: the focus-core.js tag must read ?v=2 (the S238 bump)')
     if (!indexHtml.includes('/js/board-page.js?v=42')) problems.push('index.html: the board-page.js tag must read ?v=40 (the M29/S1+M30/S2 re-pin — the lane fold + the head + and the both-tails re-apply ride)')
-    if (!indexHtml.includes('/css/board-bundle.css?v=13')) problems.push('index.html: the ONE stylesheet link must read /css/board-bundle.css?v=13 (the M29/S1+M30/S2 regeneration — devboard.css v50 rides INSIDE it, part 16 of 19)')
+    if (!indexHtml.includes('/css/board-bundle.css?v=15')) problems.push('index.html: the ONE stylesheet link must read /css/board-bundle.css?v=15 (the M29/S1+M30/S2 regeneration — devboard.css v50 rides INSIDE it, part 16 of 19)')
     // S248 (the Sprint/Deadline/Dependency island round): the feature's own
     // carriers + the new manifest entries are pinned here — a drifted pin would
     // silently ship a pre-feature island, so every marker must be present.
     if (!indexHtml.includes('/js/devboard.js?v=43')) problems.push('index.html: the devboard.js tag must read ?v=42 (the M30/S2 sweep bump — the smFoot .small exclusion rides; before that the S260 tag-merge fix)')
     if (!indexHtml.includes('/js/due-control.js?v=3')) problems.push('index.html: the due-control.js tag must read ?v=3 (the S256/FE-13 esc-twin bump)')
-    if (!indexHtml.includes('/js/emoji-picker.js?v=4')) problems.push('index.html: the emoji-picker.js tag must read ?v=4 (the S243 emoji identity — S248 manifest entry)')
-    if (!indexHtml.includes('/js/i18n-en.js?v=128')) problems.push('index.html: the i18n-en.js tag must read ?v=120 (the M29/S1 re-pin @ 49e8a366 — the db.addTaskHead + db.foldLane keys ride the re-bumped carrier)')
-    if (!indexHtml.includes('/js/i18n.js?v=182')) problems.push('index.html: the i18n.js tag must read ?v=173 (the i18n-fa v114 injector carrier, the M29/S1 re-pin)')
+    if (!indexHtml.includes('/js/emoji-picker.js?v=6')) problems.push('index.html: the emoji-picker.js tag must read ?v=4 (the S243 emoji identity — S248 manifest entry)')
+    if (!indexHtml.includes('/js/i18n-en.js?v=138')) problems.push('index.html: the i18n-en.js tag must read ?v=120 (the M29/S1 re-pin @ 49e8a366 — the db.addTaskHead + db.foldLane keys ride the re-bumped carrier)')
+    if (!indexHtml.includes('/js/i18n.js?v=191')) problems.push('index.html: the i18n.js tag must read ?v=173 (the i18n-fa v114 injector carrier, the M29/S1 re-pin)')
     // S256: claude-dark-theme.css?v=32 rides INSIDE board-bundle (part 18 of 19); the tag is gone — the S247b contrast block is pinned from the bundle's bytes below
     const dueCtl = readDistText(outDir, 'js/due-control.js')
     if (!dueCtl.includes('window.HibanaDueControl')) problems.push('js/due-control.js: the HibanaDueControl API is missing (the S244 shared date control)')
@@ -14421,9 +14250,6 @@ function main() {
   const canvasHtmlRaw = gitShow(src, PIN_REF, 'canvas.html')
   const canvasAdapted = generateCanvasHtml(canvasHtmlRaw.toString('utf8'))
   fileMap['canvas.html'] = canvasAdapted.html
-  const whiteboardHtmlRaw = gitShow(src, PIN_REF, 'whiteboard.html')
-  const whiteboardAdapted = generateWhiteboardHtml(whiteboardHtmlRaw.toString('utf8'))
-  fileMap['whiteboard.html'] = whiteboardAdapted.html
 
   // M18 (the gallery round — decision 138's LAST rung, the owner's call
   // decision 156): the MEDIA LIBRARY joins the island — the SAME pin
@@ -14555,12 +14381,11 @@ function main() {
   for (const line of clientsAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of reportsAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of canvasAdapted.log) process.stdout.write('  ' + line + '\n')
-  for (const line of whiteboardAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of galleryAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of projectAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of settingsAdapted.log) process.stdout.write('  ' + line + '\n')
   for (const line of patchLog) process.stdout.write('  ' + line + '\n')
-  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + calendar.html (M7) + dashboard.html (M11) + projects.html (M11) + clients.html (M14) + reports.html (M16) + canvas.html (M17b) + whiteboard.html (M17b) + gallery.html (M18) + project.html (M22b) + settings.html (M25c) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-theme-settings.js (M42/G03) + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + css/desktop-board.css (M32) + js/desktop-tour.js (M11) + icon.svg + web-ref.json\n')
+  process.stdout.write('  copied   : ' + COPY_MANIFEST.length + ' manifest files (verbatim) + index.html + sprint.html (S235) + sadhana.html (S19) + notes.html (S22) + sparks.html (S24) + spark.html (S24) + tasks.html (M6) + archive.html (M6) + calendar.html (M7) + dashboard.html (M11) + projects.html (M11) + clients.html (M14) + reports.html (M16) + canvas.html (M17b) + gallery.html (M18) + project.html (M22b) + settings.html (M25c) + js/desktop-shim.js + js/desktop-audio.js + js/desktop-login.js + css/desktop-login.css + js/desktop-theme.js + js/desktop-theme-settings.js (M42/G03) + js/desktop-sync.js + css/desktop-sync.css + js/desktop-logout.js + css/desktop-logout.css + js/desktop-newproject.js + css/desktop-newproject.css + js/desktop-refresh.js + css/desktop-refresh.css + js/desktop-update.js + css/desktop-update.css + js/desktop-settings.js + css/desktop-settings.css + css/desktop-board.css (M32) + js/desktop-tour.js (M11) + icon.svg + web-ref.json\n')
   process.stdout.write('  verified : seam counts, CSS manifest order (rtl.css last), theme → shim → audio → login → sync → logout → newproject → refresh → update → settings → devboard → board-page, the login gate markup + hooks, the theme + sync + sign-out + new-project + refresh + sound + update + settings rounds (both toggle surfaces, the modal ids, click-time SetTheme/SyncNow/Logout/ApplyUpdate/SetLanguage/CheckForUpdates/SetGithubToken, the step relay, the will-not-vanish copy, the login-card reload, the planning-status create through the shim seam, the deep-link boot, the MutationObserver row, the dead-link interception, the Refresh pill + its reload, the pulled-boards reflex on the sync modal, the hero stage wiring + the seven synthesized cues + the seam observer (S234: archive + create cues + the collection-path classifier — archive-done, create-task/sprint/category, restore-archived-task, delete-archived-task, delete-category, restore-project), the hidden Update pill + its two event relays + the live bar + the restarting panel, the settings gear in the account zone + the owner\'s four-section order + the three delegation flows + the segmented controls + the live flip + the reload reflex + the three event relays + the v0.1.18 GitHub-access row (password field, Save/Remove/Enter-to-save, the connect-now re-check, both honesty lines) + the v0.1.19 test-connection button (TestGithubConnection, the typed/saved/anonymous verdict lines, the private-repo signal) + the apply-failure release-page note (#db-update-fallback, the pageOpened flag, both language pairs), no-storage (the S237 line-precise hibana-focus-mode exception)), the S237 focus-mode round (focus-core.js in the manifest + its tag + load order before devboard.js, the board-page focus layer markers, the devboard.css dim/sheet recipe, the settings panel Focus-mode row + the same-key write + the live hibana:focus-mode dispatch + the EN/FA STR pair), no-404 asset loop, S235 sprint.html embed (the strip ops + the desktop-owned chain + the cross-page link interceptor), the S238 task-view round (the board-page view layer + the card-click re-route + the sheet copy rows + the data-ok strip, the devboard.css blur+greyscale backdrops + the fixed 800×600 sheet + the .db-view family + .db-sheet-copy, the 400-weight priority labels in polish-batch/quicknotes, focus-core.js escPeel + the ?v=2/?v=28/?v=39 tag pins), the v0.1.69 home-entry round (the toolbar\'s Dashboard anchor href /app — the island→gateway affordance at the row\'s head, EN/FA via the pin\'s own nav.dashboard key), THE M32 BOARD-CHROME AMENDMENTS (the popover-offset sheet css/desktop-board.css + its <link> + the sync-family glyph law — the toolbar Sync CTA + the settings Sync-now + desktop-sync.js\'s warn icon carry the EXCHANGE shape, Refresh keeps the circular arrows, the pair never byte-identical), the S19 sadhana embed (the strip ops + the desktop-owned chain + the Kanban back link + the asset drift gate), the S22 notes embed (the strip ops + the kept guardian/wand/controller + the desktop-owned chain + the Kanban back link + the cascade shape + the asset drift gate + the lazy emoji-data edge), THE S24 SPARKS EMBED (the strip ops + the KEPT htmx — the shelf\'s own transport, the ONE bundled page that keeps it — + the desktop-owned chain before it + the Kanban back link + the cascade shape + the asset drift gate + the fetch tripwires), THE S24 SPARK DETAIL EMBED (the same discipline on the lean page — no htmx, the wand anchor, the not-found trio), THE M7 CALENDAR EMBED (the strip ops + the KEPT own-controller family [jalaali + jalali-holidays + the i18n trio + calendar-page.js] + the desktop-owned chain before jalaali + the Kanban back link + the cascade shape + the asset drift gate + the ICS route exemption), THE M17b CANVAS + WHITEBOARD EMBEDS (the strip ops with BOTH vendors banned — the first zero-kept-vendor pages — + the KEPT fabric/history/sticky/controller trio + the desktop-owned chain before fabric + the login gates + the Kanban back links + the cascade shapes incl. the bebas sheet + the asset drift gates + the queue/promote/boot tripwires), THE M18 GALLERY EMBED (the strip ops with BOTH vendors banned — the second zero-kept-vendor family — + the KEPT controller [gallery-page.js] + the restored chrome incl. nav.js + magic-wand + the desktop-owned chain before app.js + the login gate + the Kanban back link + the cascade shape + the asset drift gate + the listing/tile/delete-arms tripwires), THE M22b PROJECT DETAIL EMBED (the strip ops with alpine + idiomorph banned [zero x-data, zero hx-morph] + the KEPT htmx [the page\'s own transport] + the KEPT body-tail controller family [image-resize + chip-render + sync-state + jalaali + devboard + project-page.js] + the restored chrome incl. nav.js + resume + magic-wand + the desktop-owned chain before htmx + the login gate + the Kanban back link + the cascade shape incl. the wand sheet + the asset drift gate + the boot/fragment tripwires), THE M25c SETTINGS EMBED (the strip ops with idiomorph banned [zero hx-morph] + boot.js + the web shell out, the KEPT htmx [the page\'s own transport — #taglist\'s hx-get + the chips\' hx-delete + the create form\'s hx-post] + the KEPT ALPINE [the page\'s own x-data contract, the spec\'s law] + the kept controller pair in the wire\'s own P0 order [settings-page.js before alpine] + mcp.css verbatim at its own position [the S22-class cascade audit: 100% .mcp-* namespaced] + the desktop-owned chain before htmx + the login gate at the main mount [the page-loader anchor is dead — the web\'s own comment-swallowed markup bug, mirrored verbatim] + the Kanban back link + the asset drift gate + the P0 boot-order tripwire), THE M25d NOTIFICATIONS EMBED (the strip ops with BOTH vendors banned [zero x-data — the M17b boards\' class; zero hx-morph] + boot.js + the web shell out, the KEPT htmx [the page\'s own transport — #notif-body\'s hx-get over the M14-owned fragment arm] + the kept restored chrome chain + the body-tail controller [notifications-page.js] + the desktop-owned chain before htmx + the login gate after <body> [the page\'s own real-elements shape — no comment-swallow bug] + the Kanban back link + the cascade shape + the asset drift gate + the chips/deep-link/afterSwap tripwires), node --check\n')
   process.stdout.write('  checksums: ' + Object.keys(hashes).length + ' files -> ' + path.relative(REPO_ROOT, checksPath) + '\n')
   process.stdout.write('[sync-island] DONE. Island pinned at ' + PIN_REF + ' @ v' + PIN_PACKAGE_VERSION + '.\n')

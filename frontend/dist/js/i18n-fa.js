@@ -5,7 +5,7 @@ window.__hibanaDictFA = {
       // nav
       'nav.dashboard': 'پیشخوان', 'nav.projects': 'پروژه‌ها', 'nav.sparks': 'ایده‌ها',
       'nav.kanban': 'کانبان', // S205: نقطه ورود اختصاصی برد کانبان پروژه‌ها
-      'nav.canvas': 'بوم', 'nav.whiteboard': 'برگه یادداشت', 'nav.sadhana': 'لیست کارها',
+      'nav.canvas': 'بوم', 'nav.sadhana': 'لیست کارها',
       'nav.clients': 'مشتری‌ها', 'nav.archive': 'بایگانی', 'nav.gallery': 'نگارخانه',
       'nav.reports': 'گزارش‌ها', 'nav.settings': 'تنظیمات', 'nav.signout': 'خروج',
       'nav.lang': 'English',
@@ -49,7 +49,7 @@ window.__hibanaDictFA = {
       'rail.label.help': 'راهنما', 'rail.label.theme': 'پوسته', 'rail.label.sidebar': 'نوار کناری', 'rail.collapseHint': 'جمع‌کردن یا بازکردن نوار کناری',
       // S89: the to-do panel groups tasks under their QUADRANT (box) name —
       // the same defaults the sadhana page carries, localized
-      'rail.q1': 'امروز', 'rail.q2': 'استراتژیک', 'rail.q3': 'فوری و باارزش', 'rail.q4': 'شخصی و احساسی',
+      'rail.q1': 'امروز', 'rail.q2': 'بدون ضرب‌الاجل', 'rail.q3': 'فوری', 'rail.q4': 'شخصی',
       // S89: the calendar panel's real month grid
       'rail.calPrev': 'ماه قبل', 'rail.calNext': 'ماه بعد', 'rail.calDue': '{n} سررسید',
       // S88: the markdown code-block copy affordance
@@ -237,7 +237,7 @@ window.__hibanaDictFA = {
       'settings.tabPreferences': 'ترجیحات', 'settings.tabAppearance': 'ظاهر', 'settings.tabAccount': 'حساب',
       'settings.tabTelegram': 'تلگرام', 'settings.tabData': 'داده‌ها',
       'settings.preferences': 'ترجیحات', 'settings.language': 'زبان', 'settings.calendar': 'تقویم',
-      'settings.timezone': 'منطقهٔ زمانی', 'settings.tzSystem': 'پیروی از سیستم', 'settings.reload': 'بارگذاری مجدد از سرور', 'settings.calendarHint': 'کلیدهای تعویض تقویم در صفحهٔ تقویم و نوار کناری با این انتخاب هم‌گام‌اند — یکی را بزنید، همه با هم عوض می‌شوند.',
+      'settings.timezone': 'منطقهٔ زمانی', 'settings.tzSystem': 'پیروی از سیستم', 'settings.reload': 'بارگذاری مجدد از سرور', 'settings.calendarHint': 'صفحهٔ تقویم، نوار کناری و تاریخ‌های همهٔ برنامه (یادداشت‌ها، کاغذ یادداشت، برای بعد) از این انتخاب پیروی می‌کنند.',
       // M46 (D-233/D-234): گزینهٔ «همراه زبان» ردیف تقویم + ردیف تعطیلات نمای
       // میلادی — پیش‌فرض جهانی + شش کشور. جفت قدیمی calGregorian/calShamsi
       // (گزینش از کار افتادهٔ دوران پیش از M46) بازنشسته می‌شود.
@@ -446,6 +446,8 @@ window.__hibanaDictFA = {
       'canvas.pen': 'کشیدن نقاشی آزاد (دسکتاپ)',
       'canvas.colorBlack': 'قلم مشکی',
       'canvas.fontLabel': 'فونت', 'font.bebas': 'بباس', 'font.classic': 'کلاسیک',
+      // WEB-12 (بستهٔ فونت مالک): دو گروهِ منوی فونت بوم.
+      'font.packLatin': 'دست‌خط لاتین', 'font.packFa': 'دست‌خط فارسی',
       'canvas.note': 'افزودن یادداشت چسبان',
       'canvas.zoomOut': 'کوچک‌نمایی', 'canvas.zoomIn': 'بزرگ‌نمایی', 'canvas.fit': 'بازنشانی نما',
       'canvas.promote': 'تبدیل یادداشت انتخابی به ایده (یادداشت باقی می‌ماند)', 'canvas.promoteBtn': 'تبدیل به ایده',
@@ -1045,7 +1047,7 @@ window.__hibanaDictFA = {
       'cmdk.canvas_comment': 'نظر',
       'cmdk.canvas_block': 'بلوک',
       'cmdk.q1': 'بخش ۱ امروز',
-      'cmdk.q2': 'بخش ۲ راهبردی',
+      'cmdk.q2': 'بخش ۲ بدون ضرب‌الاجل',
       'cmdk.q3': 'بخش ۳ فوری',
       'cmdk.q4': 'بخش ۴ شخصی',
       'cmdk.newIdea': 'ایدهٔ جدید',
@@ -1536,4 +1538,43 @@ window.__hibanaDictFA = {
       'mcp.undoRestored': 'بازگردانده شد',
       'mcp.undoConflict': 'این مورد بعد از انجام آن کار تغییر کرده است.',
       'mcp.undoGone': 'این رکورد دیگر قابل بازگردانی نیست.',
+      // WEB-1 (Quick Notebook Expansion): the Scratch Paper's client strings (the
+      // EN twin lives in i18n-en.js — check-i18n-parity gates the pair).
+      'sp.notSaved': 'هنوز ذخیره نشده',
+      'sp.cleared': 'کاغذ یادداشت پاک شد',
+      'sp.undo': 'بازگردانی',
+      // WEB-6: نوار ابزار متن + تنظیمات یکپارچه
+      'sp.textTools': 'ابزارهای متن',
+      'sp.bullets': 'فهرست نقطه‌ای', 'sp.numbered': 'فهرست شماره‌دار', 'sp.emoji': 'افزودن ایموجی',
+      'sp.bold': 'درشت', 'sp.italic': 'مورب', 'sp.underline': 'زیرخط', 'sp.highlight': 'هایلایت',
+      // WEB-7 (دورهٔ ۱۳ موردی مالک): نوار ابزار گسترده‌شده
+      'sp.heading': 'تیتر', 'sp.bodyText': 'متن معمولی',
+      'sp.hXL': 'بسیار بزرگ', 'sp.hL': 'بزرگ', 'sp.hM': 'متوسط', 'sp.hS': 'کوچک',
+      'sp.checklist': 'چک‌لیست', 'sp.clearFormat': 'پاک کردن قالب', 'sp.unhighlight': 'حذف هایلایت',
+      // WEB-8 (دورهٔ صیقل ویرایشگر): دکمه‌های گروهی نوار ابزار
+      'sp.listTypes': 'فهرست‌ها (چک‌لیست، نقطه‌ای، شماره‌دار)',
+      'sp.textStyles': 'درشت، مورب، زیرخط',
+      'sp.link': 'پیوند', 'sp.linkUrl': 'نشانی وب (https://…)', 'sp.linkApply': 'اعمال',
+      'sp.linkUpdate': 'به‌روزرسانی', 'sp.linkRemove': 'حذف پیوند',
+      'sp.linkInvalid': 'یک نشانی وب معتبر وارد کن (https://…)',
+      'nb.prefFailed': 'ذخیره نشد — دوباره تلاش کن',
+      'ld.seeMore': 'بیشتر',
+      // WEB-3 (Quick Notebook Expansion): the Link Dump's client strings (the EN twin
+      // lives in i18n-en.js — check-i18n-parity gates the pair).
+      'ld.delete': 'حذف',
+      'ld.empty': 'هنوز چیزی اینجا نیست — پیوندی از بالا بچسبان.',
+      'ld.invalidUrl': 'یک نشانی وب معتبر وارد کن (https://…)',
+      'ld.dupUrl': 'از قبل در فهرست است',
+      'ld.deleted': 'پیوند حذف شد',
+      'ld.undo': 'بازگردانی',
+      'ld.cleared': 'برای بعد پاک شد',
+      'ld.prefFailed': 'ذخیره نشد — دوباره تلاش کن',
+      // WEB-11 (دورهٔ چهارم صیقل مالک): برچسب‌های نمای «برای بعد» (همان جفت‌ها در
+      // linkdump-helpers.ts)، پیام ذخیرهٔ تنظیمات، و سربرگ تازهٔ ویرایشگر یادداشت.
+      // WEB-12 (#1): چهار‌تایی ld.view* با سگمنت سربرگ بخش بازنشسته شد (تنظیم نما
+      // به تنظیمات یادداشت رفت — برچسب‌ها جفت‌های دوزبانهٔ خود سرورند و دیگر
+      // هیچ JSی این کلیدها را نمی‌خواند).
+      'nb.saved': 'تنظیمات ذخیره شد',
+      'notes.editNote': 'ویرایش یادداشت',
+      'notes.editList': 'ویرایش فهرست',
 }

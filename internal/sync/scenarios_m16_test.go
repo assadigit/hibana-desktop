@@ -294,8 +294,8 @@ func TestM16ReportsMirrorScenarios(t *testing.T) {
 		if len(errs) != 0 {
 			t.Fatalf("pull errors: %v", errs)
 		}
-		if len(pulls) != 9 {
-			t.Fatalf("PullAll walked %d scopes, want 9 (canvas appended LAST then detail — the M17/M22 rungs)", len(pulls))
+		if len(pulls) != 11 {
+			t.Fatalf("PullAll walked %d scopes, want 11 (canvas then detail then scratch + linkdump appended LAST — the M17/M22/twin-port rungs)", len(pulls))
 		}
 		for _, p := range pulls {
 			if !p.Applied {
@@ -306,16 +306,20 @@ func TestM16ReportsMirrorScenarios(t *testing.T) {
 				t.Fatalf("scope %s has no watermark after the first pull: %+v", p.Scope, row)
 			}
 		}
-		// M17 amendment (the recorded ladder-growth class): canvas rides LAST now —
-		// reports walks second-to-last, the pre-M17 order verbatim beneath it.
-		if pulls[len(pulls)-2].Scope != "canvas" {
-			t.Fatalf("canvas must walk last-before-detail (the server's canonical order — decision 149b's M17 rung, the M22 rung after it), got %+v", pulls)
+		// M17 amendment (the recorded ladder-growth class, amended again by the
+		// twin port): the ladder's tail — linkdump LAST, then scratch, then
+		// detail, then canvas, the pre-M17 order verbatim beneath it.
+		if pulls[len(pulls)-1].Scope != "linkdump" {
+			t.Fatalf("linkdump must walk LAST (the twin port's rung of decision 149b's ladder), got %+v", pulls)
 		}
-		if pulls[len(pulls)-3].Scope != "reports" {
-			t.Fatalf("reports must walk third-from-last (the pre-M17 order verbatim), got %+v", pulls)
+		if pulls[len(pulls)-2].Scope != "scratch" {
+			t.Fatalf("scratch must walk second-from-last (the twin port's rung), got %+v", pulls)
 		}
-		if pulls[len(pulls)-1].Scope != "detail" {
-			t.Fatalf("detail must walk LAST (the M22 rung of decision 149b's ladder), got %+v", pulls)
+		if pulls[len(pulls)-3].Scope != "detail" {
+			t.Fatalf("detail must walk third-from-last (the M22 rung of decision 149b's ladder), got %+v", pulls)
+		}
+		if pulls[len(pulls)-4].Scope != "canvas" {
+			t.Fatalf("canvas must walk fourth-from-last (the server's canonical order — decision 149b's M17 rung), got %+v", pulls)
 		}
 
 		// The mirror holds the family, with the served columns verbatim.

@@ -5219,8 +5219,14 @@ section#dashboard-activity.is-collapsed .dash-activity-panel > *:not(.dash-sec-h
      at rest: the 2.5rem check lane + the row's own chrome (0.18rem padding + 2px
      borders). The phone carousel (≤720px below) keeps its own taller window —
      this rule is the desktop/tablet contract. */
-  --dash-todo-row: 2.81rem;
-  block-size: calc(0.85rem * 2 + 3.1rem + 0.65rem + (3 * var(--dash-todo-row)) + (2 * 0.24rem));
+  --dash-todo-row: 3.32rem; /* WEB-9 (the owner: "increase the padding around each to-do-list item container — too tight and compact, more spacious and premium"): the row grew with its new padding — the fixed 3-row window tracks it. */
+  /* WEB-10 (the CI catch — WEB-9's debt): +0.6rem of SLACK. The WEB-9 growth
+     sized the window to 3 rows + gaps EXACTLY — zero slack meant a rounding hair
+     or a taller CI font metric flipped the third row into "overflow" (the
+     S183-5 can-scroll class on a 3-task quadrant, "the fade must turn off when
+     the list doesn't overflow"). The slack keeps three rows FULLY inside at
+     every metric; four rows still scroll (4×3.32rem ≫ the window). */
+  block-size: calc(0.85rem * 2 + 3.1rem + 0.65rem + (3 * var(--dash-todo-row)) + (2 * 0.4rem) + 0.6rem);
   /* S95 r2 (owner items 2+5+8): plain WHITE surface + the one uniform neutral
      hairline + the big panel radius (--radius-lg 24px — the reference's radius
      signature). Color left the panel fill entirely; it lives on the count badge
@@ -5436,7 +5442,7 @@ section#dashboard-activity.is-collapsed .dash-activity-panel > *:not(.dash-sec-h
   display: flex;
   flex-direction: column;
 }
-.dash-todo-list { list-style: none; margin: 0; padding: 0; min-block-size: 0; flex: 1; overflow-y: auto; overflow-x: hidden; display: grid; align-content: start; grid-auto-rows: max-content; gap: 0.375rem;
+.dash-todo-list { list-style: none; margin: 0; padding: 0; min-block-size: 0; flex: 1; overflow-y: auto; overflow-x: hidden; display: grid; align-content: start; grid-auto-rows: max-content; gap: 0.5rem;
   /* S183 (owner: "hide the native scrollbar once the fade is in place") — the thin
      custom scrollbar retires; the fade edge speaks instead. */
   scrollbar-width: none;
@@ -5514,17 +5520,23 @@ section#dashboard-activity.is-collapsed .dash-activity-panel > *:not(.dash-sec-h
   align-items: start; min-inline-size: 0; max-block-size: 100vh; overflow: hidden;
   /* S95 r2 (owner items 2+3): every task row sits on ONE neutral off-white
      (--statcard-bg) with the uniform neutral hairline — no shadow, no state wash
-     (the row never "floats"; state speaks through the 3px lead crescent below). */
-  background: var(--statcard-bg);
-  border: 1px solid var(--line); border-radius: var(--radius-sm);
-  /* S183 (owner: "reduce the vertical padding (~6–8px top/bottom), item gap
-     (~6px), checkbox (~16–18px), text size/line-height slightly if still
-     needed — 3 items must fit fully inside the fixed card height"): the row's
-     block padding trims to ~1.5px + the gap between the check lane and the
-     progress track to 0.15rem (the 6px item gap lives on the LIST). Text size
-     and contrast are UNTOUCHED (the owner's constraint) — the fit comes from
-     padding + the lane + the checkbox. */
-  padding: 0.05rem 0.4rem 0.04rem;
+     (the row never "floats"; state speaks through the 3px lead crescent below).
+     WEB-9 (the owner's round — SUPERSEDES S183's ultra-tight 1.5px paddings):
+     the row breathes again — real padding on every side + the roomier radius
+     ("more spacious and premium"); the fixed card window grew with it
+     (--dash-todo-row above) so the 3-rows-then-scroll contract still holds.
+     WEB-10 (the owner's #16, 6.png): the grey wrapper SOFTENS — a 55% cut of
+     --statcard-bg into the card's own surface ("just slightly reduce the
+     opacity/tint of the grey color… very slightly"); the row keeps its
+     distinction from the card while reading a shade quieter.
+     WEB-11 (#14, 66.png): ANOTHER step down — 55% → 30%. The owner sent the to-do
+     panel's screenshot again ("reduce the grey fill color of notebook containers"):
+     the 55% mix still read as a grey box inside the white card. At 30% the row is a
+     whisper of tint — the hairline border carries the separation now, and the panel
+     reads as one white surface. */
+  background: color-mix(in srgb, var(--statcard-bg) 30%, var(--card, #fff));
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 0.5rem 0.65rem 0.45rem;
   position: relative; /* Phase 7 item 3: the ⋯ menu anchors to the row's top-end corner */
   transition: opacity 0.24s ease, max-block-size 0.3s ease, background-color 0.18s ease, border-color 0.18s ease, margin-block 0.3s ease;
 }
@@ -5571,7 +5583,7 @@ section#dashboard-activity.is-collapsed .dash-activity-panel > *:not(.dash-sec-h
    pointers keep the 44px touch floor), and the checkbox itself ENLARGES to 1.25rem
    with a -0.6rem hit island (≥24×24 guaranteed at every pointer type, ~39px total
    — inside the row, never stealing the neighbor's clicks). */
-.dash-todo-check { grid-column: 1; display: flex; align-items: center; gap: var(--task-row-gap); min-inline-size: 0; min-block-size: 1.5rem; padding-block: 0.1rem; padding-inline-end: 2.5rem; cursor: default; } /* S183 (owner: 3 rows must fit): lane 2.5rem → 1.5rem — the tap guarantee lives on the ::before island, not the lane */
+.dash-todo-check { grid-column: 1; display: flex; align-items: center; gap: var(--task-row-gap); min-inline-size: 0; min-block-size: 1.5rem; padding-block: 0.1rem; padding-inline-end: 2.5rem; cursor: default; } /* S183 lane (2.5rem → 1.5rem) kept — the tap guarantee lives on the ::before island, not the lane; WEB-9's padding lives on the ROW, the lane stays compact */
 .dash-todo-check input {
   flex: none;
   inline-size: 1.05rem; block-size: 1.05rem; /* S183 (owner: "checkbox ~16–18px") — the -0.6rem island still wraps a ~36px tap zone */
@@ -7525,7 +7537,7 @@ cite { font-style: normal; }
    default, but the absolute panel above also needs the open state — belt and suspenders). */
 .note-controls-toggle:not([open]) .note-head-controls { display: none; }
 
-.note-compose { gap: 0.3rem; margin-block-start: 0.4rem; flex-wrap: wrap; }
+.note-compose { gap: 0.3rem; margin-block-start: 0; flex-wrap: wrap; } /* WEB-6: the h3's own margin owns the rhythm now (the label row it once compensated for is gone) */
 /* Persistent label above the composer (audit 6): the input keeps its placeholder too. */
 .note-compose-label {
   flex: 1 1 100%;
@@ -7643,6 +7655,10 @@ cite { font-style: normal; }
   scroll-snap-align: start;
   position: relative; /* the hover palette overlays the paper */
   align-self: flex-start; /* a long sibling never stretches this card (2026-08-25) */
+  /* WEB-9 (the owner: "slightly add more top padding for text's that appear on the
+     sticky papers"): the sticky face's own padding-top — the words sit a breath
+     below the headbar strip, not flush against the paper's top edge. */
+  padding-block-start: 0.5rem;
   /* UI/UX R1 (2026-09-12): removed the colored fill — sticky notes now use a neutral
      border so the task board reads as the primary zone. The fill is kept only if a
      user explicitly picks a color via the note palette (the --note-color custom property
@@ -9117,12 +9133,14 @@ body.pd-detail-lock { overflow: hidden; }
 
    The restored contract (owner's spec):
    - block 1: the sticky look — the note's own paper surface (var(--note-color),
-     the owner's fallback #FFF59D = NOTE_COLOR_HEX.yellow), dark-brown ink
-     #4D440A (8.76:1 on the yellow), a soft two-layer drop shadow, a small 4px
+     the owner's fallback #FFF59D = NOTE_COLOR_HEX.yellow), near-black warm ink
+     #2F2B21 (WEB-10: the owner's "why is the sticky text brown? make it almost
+     black, but not full black" — the old #4D440A sepia read brown; 12.6:1 on the
+     yellow), a soft two-layer drop shadow, a small 4px
      corner radius, and the creation DATE + TIME back on every note (server-side).
    - block 2: readable text — the note body at --fs-md (14px, inside the suggested
      13–14px band; the old 12px chip text read like a tag); the timestamp at 12px
-     in the paper's own brown family #6B5B10 (6.01:1 on the yellow — the ≥4.5:1
+     in the ink's own quiet family #554F2E (7.4:1 on the yellow — the ≥4.5:1
      WCAG AA floor with margin, passing on every paper of the palette).
    - block 3: compact layout — a WRAPPING row of equal-width (~180px) stickies
      under the composer, starting at the inline-start edge, with a moderate gap;
@@ -9153,6 +9171,12 @@ body.pd-detail-lock { overflow: hidden; }
 .card.notebook-dashboard > .dash-sec-head { padding-inline: 1rem; }
 .card.notebook-dashboard > *:not(.dash-sec-head) { padding-inline: 1rem; }
 .notebook-dashboard .note-compose { margin-block-start: 0; } /* the card grid's 0.55rem gap owns the head→body spacing now */
+/* WEB-6 (the live gap-probe's find): notifications.css's card-wide '.card h3 + form'
+   rhythm (0.75rem) still won here — its sheet loads AFTER this one, so equal
+   specificity loses. The dashboard-scoped descendant selector (0,2,1) outranks the
+   sibling combinator (0,1,2) regardless of sheet order — the composer's gap is the
+   h3's own tight margin, never the card rhythm. */
+.notebook-dashboard form.note-compose { margin-block-start: 0; }
 /* S184 (the layout audit, item 6 — the affordance): the S183 gray-well return made
    the field the SAME tone as the page canvas, so it read disabled (the owner:
    "the quick-note input is the same grey as the page background. It looks
@@ -9188,15 +9212,10 @@ body.pd-detail-lock { overflow: hidden; }
 .note-view-all:hover { text-decoration: underline; text-underline-offset: 3px; color: var(--text); }
 .note-view-all:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 1px; }
 
-/* S184: the archive "View all (N)" affordance moved from the head actions to the
-   card's FOOT — the head carries the CARD-level "Go to notebook" link (one
-   grammar with every section head); "View all" is column-level vocabulary and
-   lives inside the card, at the end of the row it extends. The card's own grid
-   gap (0.55rem) owns the row→foot separation. */
-.dash-note-foot {
-  display: flex;
-  justify-content: flex-end;
-}
+/* WEB-7 (the owner's #7): the "View all (N)" archive affordance moved from the
+   card's FOOT to the sticky h3's OWN line (.dash-note-headrow above) — the owner
+   wants [heading ... view all] on one row. The dead foot rung (and its reserved
+   row of card-gap air — the owner's #8) is gone entirely. */
 
 /* The wrapping row of stickies (S180 block 3): display:flex + flex-wrap + a
    moderate gap; every paper rides at the same ~180px inline size; the row starts
@@ -9218,16 +9237,23 @@ body.pd-detail-lock { overflow: hidden; }
 .notebook-dashboard .note-card-dash {
   flex: 0 0 11.25rem;
   max-inline-size: 11.25rem;
+  /* WEB-7 (the owner's #6 — vv.png): SQUARE — the real sticky-note shape (the
+     180×~120 rectangle read as a bar). aspect-ratio 1/1 pins the height to the
+     width at every wrap; the content rows (render + footer) share the freed
+     vertical air (the strip's reservation is gone — the acts overlay below). */
+  aspect-ratio: 1 / 1;
   display: grid;
-  /* M42/G01 (D-204, the safe-space law): the hover-revealed acts cluster owns THE
-     RESERVED FIRST TRACK — the cluster NEVER overlays the render/text again (the
-     picture-1 collision class). Track order: the acts strip (auto) + the content
-     (1fr) + the footer — the same grammar as the notebook card's headbar strip. */
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* WEB-7 (the owner's #13 — hh.png/hover.png): the RESERVED first track is
+     RETIRED — the acts cluster is an absolute overlay now (see .dash-note-acts
+     below), so the card's rows are just content + footer. WEB-9: the block-start
+     padding breathes — the first text line sits below the hover overlay's scrim,
+     not under it ("slightly add more top padding for text's that appear on the
+     sticky papers"). */
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 0.2rem;
-  padding: 0.4rem 0.6rem 0.5rem;
+  padding: 0.78rem 0.6rem 0.5rem;
   background: var(--note-color, #FFF59D); /* the PAPER — the sticky yellows stay the only tinted surfaces */
-  color: #4D440A; /* S180 block 1: the paper's own dark-brown ink (8.76:1 on #FFF59D) */
+  color: #2F2B21; /* S180 block 1 + WEB-10 (#2): the paper's near-black warm ink — "almost black, not full black" (12.6:1 on #FFF59D) */
   border: 1px solid rgb(0 0 0 / 0.10);
   border-radius: 4px; /* the sticky paper's near-sharp corner */
   box-shadow: 1px 2px 3px rgb(0 0 0 / 0.08), 2px 6px 10px rgb(0 0 0 / 0.10); /* the soft paper shadow (the sticky-view recipe) */
@@ -9237,9 +9263,37 @@ body.pd-detail-lock { overflow: hidden; }
 
 /* Readable text (S180 block 2): the note body at --fs-md (14px — the ≥13px floor;
    the old --fs-sm 12px chip text read like a tag), and the timestamp at 12px in
-   the brown family — #6B5B10 measures 6.01:1 on the yellow, ≥4.5:1 on every
+   the ink's quiet family — #554F2E measures 7.4:1 on the yellow, ≥4.5:1 on every
    paper of the palette (green 5.54 / pink 4.86 / blue 4.72). */
 .notebook-dashboard .note-card-dash[data-kind='note'] .note-render { font-size: var(--fs-md); line-height: 1.5; }
+/* WEB-7 (the owner's #7): the sticky module's head line — the h3 inline-start,
+   the "View all" archive link inline-end on the SAME row (it lived at the card
+   row's foot; the owner wants it on the heading line). The h3 keeps its id + its
+   own margins collapsed by the row's grid. */
+.dash-note-headrow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.65rem 0 0.1rem; /* WEB-7 (the owner's #8 companion): the air-above is the module beat — trimmed from 0.9rem */
+}
+.dash-note-headrow .sticky-notes-title { margin: 0; }
+.dash-note-headrow .note-view-all { margin-inline-start: auto; }
+
+/* WEB-5 (owner bug 4): the sticky-notes module gets its own VISIBLE h3 — the exact
+   .scratch-title grammar (0.95rem/600) so the notebook reads as three named
+   modules (Scratch paper → Sticky notes → Read later), not one titled island over
+   anonymous sections. margin mirrors .scratch-head's block rhythm. */
+.sticky-notes-title {
+  margin: 0.9rem 0 0.15rem; /* WEB-6: air ABOVE (module separation), tight BELOW — the owner's "too much space between Sticky notes and the field" */
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+/* WEB-5 (owner bug 8): the sticky's CONTENT is bold — the card body reads as the
+   primary signal (the meta line below stays small + brown). Scoped to the compact
+   dashboard card so the whiteboard's full-card reader keeps its editor-honest
+   weight (the modal reads the same text at regular weight). */
+.notebook-dashboard .note-card-dash[data-kind='note'] .note-render { font-weight: 600; }
+.notebook-dashboard .note-card-dash[data-kind='list'] .dash-note-listlink .note-render { font-weight: 600; }
 /* the compact sticky's clamp: 3 lines of text, then the fold */
 .notebook-dashboard .note-card-dash .note-render.markdown-body {
   display: -webkit-box;
@@ -9249,11 +9303,11 @@ body.pd-detail-lock { overflow: hidden; }
 }
 .notebook-dashboard .note-card-dash .note-render p { margin: 0; }
 /* re-pin the brown over misc.css's generic .note-render:hover → var(--text) flip */
-.notebook-dashboard .note-card-dash[data-kind='note'] .note-render:hover { color: #4D440A; }
+.notebook-dashboard .note-card-dash[data-kind='note'] .note-render:hover { color: #2F2B21; }
 /* the paper's focusables speak the paper's own ring ink (the shared --focus-ring
    was tuned against the card/row fills, not the yellow paper) */
 .notebook-dashboard .note-card-dash .note-render:focus-visible,
-.notebook-dashboard .dash-note-listlink:focus-visible { outline: 2px solid #4D440A; outline-offset: 2px; }
+.notebook-dashboard .dash-note-listlink:focus-visible { outline: 2px solid #2F2B21; outline-offset: 2px; }
 .notebook-dashboard .note-card-dash .note-footer {
   display: flex;
   align-items: center;
@@ -9261,10 +9315,11 @@ body.pd-detail-lock { overflow: hidden; }
   gap: 0.35rem;
   margin: 0;
 }
-/* the creation stamp: date + time, 12px, #6B5B10 (6.01:1 on the yellow). The
+/* the creation stamp: date + time, 12px, #554F2E (7.4:1 on the yellow — WEB-10's
+   ink-family retint, still one quiet rung under the body). The
    #notebook.notebook-dash-wrap compound (1,3,0) beats the shared sticky-view
    meta rule's bare #notebook .note-card scope (1,2,0) without touching it. */
-#notebook.notebook-dash-wrap .note-card-dash .note-meta { font-size: 0.75rem; color: #6B5B10; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#notebook.notebook-dash-wrap .note-card-dash .note-meta { font-size: 0.75rem; color: #554F2E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .notebook-dashboard .dash-note-link { color: inherit; opacity: 0.75; display: inline-flex; flex: none; }
 .notebook-dashboard .dash-note-link:hover { opacity: 1; }
 .notebook-dashboard .dash-note-link .icon { inline-size: 0.8rem; block-size: 0.8rem; }
@@ -9292,18 +9347,42 @@ body.pd-detail-lock { overflow: hidden; }
      164px — inside the 170px the paper's insets allow — so the reader-hop surface
      below it stays clickable, the S179 design's own read path). */
 .notebook-dashboard .dash-note-acts {
-  /* M42/G01 (D-204): the RETIRED absolute overlay (inset 0.3rem over the render —
-     the cluster sat ON the content) becomes the RESERVED STRIP: a static flex row
-     at the card's top track, hover-revealed by opacity but ALWAYS occupying its own
-     space — the reveal can never collide with the note text. */
+  /* WEB-7 (the owner's #13 — hh.png/hover.png): the RESERVED STRIP (D-204) is
+     RETIRED by the owner's own order — the permanent top margin read as ugly dead
+     space ("practical but ugly"). The cluster becomes an ABSOLUTE overlay pinned
+     to the card's top, revealed on hover with a PAPER-COLORED SCRIM behind it (a
+     gradient from the note's own --note-color fading down) so the controls stay
+     legible over the first text line — the space only exists when it's needed.
+     pointer-events: none on the strip / auto on the buttons: clicks pass through
+     the scrim to the text under it; only the controls themselves are live. This
+     amends D-204's reservation — legibility now rides the scrim, not dead space. */
+  position: absolute;
+  top: 0.1rem;
+  inset-inline: 0.3rem;
+  z-index: 2;
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 0.2rem;
   min-block-size: 1.6rem;
+  padding: 0.1rem 0.2rem 0.5rem;
+  background: linear-gradient(to bottom, var(--note-color, #FFF59D) 55%, transparent);
+  border-start-start-radius: 4px;
+  border-start-end-radius: 4px;
   opacity: 0;
+  pointer-events: none; /* the SCRIM shell never blocks the text under it */
   transition: opacity 0.15s ease;
 }
+/* THE CONTROLS are hit-testable even while invisible (opacity:0 ≠ unclickable —
+   the pre-WEB-7 grammar the e2e clicks ride): pointer-events:auto on the
+   cluster's focusables ALWAYS. Hovering a control = hovering the card → the
+   reveal fires through .note-card-dash:hover; the scrim's non-button area stays
+   click-through. This kills the pointer-events chicken-and-egg the m45 CI catch
+   exposed (an atomic single-jump click lands on the locked strip's point, the
+   hit test races the hover flush, and the click never converges). */
+.notebook-dashboard .dash-note-acts button,
+.notebook-dashboard .dash-note-acts summary,
+.notebook-dashboard .dash-note-acts [tabindex] { pointer-events: auto; }
 .notebook-dashboard .note-card-dash:hover .dash-note-acts,
 .notebook-dashboard .note-card-dash:focus-within .dash-note-acts,
 .notebook-dashboard .dash-note-acts:focus-within { opacity: 1; }
@@ -9318,15 +9397,15 @@ body.pd-detail-lock { overflow: hidden; }
   border: 0;
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--card, #fff) 82%, transparent);
-  color: #4D440A;
+  color: #2F2B21;
   cursor: pointer;
   list-style: none;
 }
 .notebook-dashboard .dash-note-acts summary::-webkit-details-marker { display: none; }
 .notebook-dashboard .dash-note-acts button:hover,
-.notebook-dashboard .dash-note-acts summary:hover { background: var(--card, #fff); color: #4D440A; }
+.notebook-dashboard .dash-note-acts summary:hover { background: var(--card, #fff); color: #2F2B21; }
 .notebook-dashboard .dash-note-acts button:focus-visible,
-.notebook-dashboard .dash-note-acts summary:focus-visible { outline: 2px solid #4D440A; outline-offset: 1px; }
+.notebook-dashboard .dash-note-acts summary:focus-visible { outline: 2px solid #2F2B21; outline-offset: 1px; }
 .notebook-dashboard .dash-note-acts .icon { inline-size: 0.85rem; block-size: 0.85rem; }
 .notebook-dashboard .dash-note-x:hover { color: var(--err); }
 /* M34: the S180 coarse 2.5rem bump is retired for this cluster (the comment above) —
@@ -9336,7 +9415,7 @@ body.pd-detail-lock { overflow: hidden; }
    the DELEGATED fetch shape (data-note-color + data-note-id → app.js's one handler).
    The dots inherit the cluster's hover-reveal + always-on-touch law (the cluster's
    own opacity gates) and the cluster's dark ≥3:1 focus ring (button:focus-visible —
-   #4D440A on the pastel paper). The 1rem round dot is the colorPickerHtml family's
+   #2F2B21 on the pastel paper). The 1rem round dot is the colorPickerHtml family's
    own visual size (the one-line cluster: 3×1.6rem icons + 4×1rem dots + gaps = 164px,
    inside the 180px paper's 170px inset budget — the reader-hop surface under the
    one-line cluster stays clickable). The inline background + border on each dot
@@ -9357,7 +9436,7 @@ body.pd-detail-lock { overflow: hidden; }
 /* M34 (D-177): the pencil — the modal editor's own trigger. It rides the cluster's
    button grammar wholesale (the 1.6rem grid, hover, focus ring); only a hover lift
    onto the dark paper ink is added. */
-.notebook-dashboard .dash-note-acts .dash-note-edit:hover { color: #4D440A; }
+.notebook-dashboard .dash-note-acts .dash-note-edit:hover { color: #2F2B21; }
 
 /* The Move-to… popover (a native <details> menu; keyboard wiring in app.js —
    S180 block 5: Enter opens, ArrowDown/ArrowUp cycle, Escape closes).
@@ -9487,6 +9566,356 @@ body > .dash-note-move-pop {
 .wb-notes-title { font-size: 1.05rem; margin-block: 0.9rem 0.15rem; }
 .wb-notes-sub { margin-block-end: 0.75rem; }
 .wb-notes-pane .notebook.card { background: var(--card); }
+
+/* ══ WEB-8 (the editor polish round) — the notebook's font prefs + per-line
+   direction ══════════════════════════════════════════════════════════════════
+   The settings modal's newest members (migration 0084, notebookPrefsOf):
+     #notebook[data-nb-font-latin] / [data-nb-font-fa] — the TWO-slot writing
+                                              face pair (WEB-12: a Latin + a
+                                              Persian face; the scratch paper
+                                              — its own sheet carries the
+                                              paper's rule)
+     #notebook[data-nb-sticky-size]          — the sticky text size s | m | l
+   Both ride the SECTION's own attrs so the whole module family moves together,
+   on the dashboard face AND the whiteboard face, server-rendered from the same
+   users row (notebook-settings.js flips them live). */
+
+/* The handwriting faces — WEB-10 (the owner's round: "I dont like the choosen
+   handwriting font, pick another… find like 5 free fonts, which are readable and
+   popular… and give option to user to choose it themselves"): ONE face retires
+   into a PICKER of five — Kalam (400 + the WEB-9 Bold), Patrick Hand, Indie
+   Flower, Gloria Hallelujah and Shadows Into Light (all SIL OFL 1.1; each
+   license ships beside its font at /fonts/<Family>-OFL.txt). All are latin-only
+   woff2 (16–24KB each) fetched LAZILY: every @font-face carries the latin
+   unicode-range, so a face downloads only when its slug is actually chosen
+   (the WEB-8 lazy-load law — Farsi text falls back to the app's own stack).
+   Declared here because this sheet loads on EVERY page (the sticky cards render
+   wherever the notebook does); the picker itself lives in the unified settings
+   modal (quicknotes-helpers.ts), the slug rides #notebook[data-nb-font]. */
+@font-face {
+  font-family: 'Kalam';
+  src: url('/fonts/Kalam-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Kalam';
+  src: url('/fonts/Kalam-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Patrick Hand';
+  src: url('/fonts/PatrickHand-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Indie Flower';
+  src: url('/fonts/IndieFlower-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Gloria Hallelujah';
+  src: url('/fonts/GloriaHallelujah-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Shadows Into Light';
+  src: url('/fonts/ShadowsIntoLight-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* WEB-12 (the owner's font pack): the PACK faces — 9 English + 6 Persian, all
+   self-hosted woff2 in /fonts/ (converted from the owner's font-pack.zip,
+   families renamed to clean CSS names). Same lazy-load law as the five above:
+   every Latin face carries the latin unicode-range, every Persian face the
+   Arabic/Persian blocks (0600-06FF, 0750-077F, 08A0-08FF, 200C-200F,
+   FB50-FDFF, FE70-FEFF — the blocks VazirFA itself carries), so a face
+   downloads only when its slug is actually chosen, and — crucially — a Latin
+   face can never answer Persian glyphs nor a Persian face answer Latin ones
+   (the per-script split the composed stack below relies on). */
+@font-face {
+  font-family: 'Adabelle Handwriting';
+  src: url('/fonts/AdabelleHandwriting-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'April';
+  src: url('/fonts/April-Medium.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Baby Doll';
+  src: url('/fonts/BabyDoll-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Daily Diary';
+  src: url('/fonts/DailyDiary-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Handwriting';
+  src: url('/fonts/Handwriting-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'More Sugar';
+  src: url('/fonts/MoreSugar-Thin.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Orange Squishy';
+  src: url('/fonts/OrangeSquishy-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Stanly Bread';
+  src: url('/fonts/StanlyBread-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Tentang Nanti';
+  src: url('/fonts/TentangNanti-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* the Persian six — Arabic-range gated (Latin glyphs pass through to the Latin
+   slot / the app stack; the Digi bold faces are the 700s they ship as) */
+@font-face {
+  font-family: 'Digi Anil';
+  src: url('/fonts/DigiAnil-Bold.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Digi Asra';
+  src: url('/fonts/DigiAsra-Bold.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Digi Ein-Ghaf';
+  src: url('/fonts/DigiEinGhaf-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Digi Ghasedak';
+  src: url('/fonts/DigiGhasedak-Bold.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Digi Ravi';
+  src: url('/fonts/DigiRavi-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Digi Paeez';
+  src: url('/fonts/DigiPaeez-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+/* #8 THE HANDWRITING FONTS (WEB-12: the owner's pack — TWO independent faces,
+   a LATIN one and a PERSIAN one, chosen in two dropdowns; migration 0088 rides
+   users.nb_font_latin + users.nb_font_fa). The pair composes ONE stack, per
+   script: every face is unicode-range-gated, so Latin glyphs speak the Latin
+   face and Persian glyphs fall through to the Persian face — the same per
+   script law --font-sans itself rides ('General Sans' + 'VazirFA').
+   TWO SLOT variables, each defaulting to a script-pure app face so a chosen
+   opposite-script slot is never shadowed:
+     --nb-latin-face  var(--font-family) — the app's Latin-only stack;
+     --nb-fa-face     'VazirFA' — the app's Arabic-range-gated Persian glyphs.
+   A chosen slug overrides its slot; the composed stack applies ONLY when a
+   face attr rides #notebook (attr PRESENCE = a choice was made — 'default'
+   emits no attr, so the surfaces stay on the page's own stack exactly as
+   before WEB-8, on BOTH locales: the html[lang='fa'] body * tree swap keeps
+   winning when neither attr exists). WEB-10 (#6) law kept: the base weight is
+   400 (the bold toggle climbs on top); the legacy five keep their x-height
+   tunes below. */
+#notebook { --nb-latin-face: var(--font-family); --nb-fa-face: 'VazirFA'; }
+/* the legacy five (WEB-10) — still offered in the Latin dropdown */
+#notebook[data-nb-font-latin='kalam'] { --nb-latin-face: 'Kalam'; }
+#notebook[data-nb-font-latin='patrick-hand'] { --nb-latin-face: 'Patrick Hand'; }
+#notebook[data-nb-font-latin='indie-flower'] { --nb-latin-face: 'Indie Flower'; }
+#notebook[data-nb-font-latin='gloria'] { --nb-latin-face: 'Gloria Hallelujah'; }
+#notebook[data-nb-font-latin='shadows'] { --nb-latin-face: 'Shadows Into Light'; }
+/* WEB-12: the pack's LATIN faces */
+#notebook[data-nb-font-latin='adabelle'] { --nb-latin-face: 'Adabelle Handwriting'; }
+#notebook[data-nb-font-latin='april'] { --nb-latin-face: 'April'; }
+#notebook[data-nb-font-latin='baby-doll'] { --nb-latin-face: 'Baby Doll'; }
+#notebook[data-nb-font-latin='daily-diary'] { --nb-latin-face: 'Daily Diary'; }
+#notebook[data-nb-font-latin='pen-script'] { --nb-latin-face: 'Handwriting'; }
+#notebook[data-nb-font-latin='more-sugar'] { --nb-latin-face: 'More Sugar'; }
+#notebook[data-nb-font-latin='orange-squishy'] { --nb-latin-face: 'Orange Squishy'; }
+#notebook[data-nb-font-latin='stanly-bread'] { --nb-latin-face: 'Stanly Bread'; }
+#notebook[data-nb-font-latin='tnanti'] { --nb-latin-face: 'Tentang Nanti'; }
+/* WEB-12: the pack's PERSIAN faces */
+#notebook[data-nb-font-fa='digi-anil'] { --nb-fa-face: 'Digi Anil'; }
+#notebook[data-nb-font-fa='digi-asra'] { --nb-fa-face: 'Digi Asra'; }
+#notebook[data-nb-font-fa='digi-ein-ghaf'] { --nb-fa-face: 'Digi Ein-Ghaf'; }
+#notebook[data-nb-font-fa='digi-ghasedak'] { --nb-fa-face: 'Digi Ghasedak'; }
+#notebook[data-nb-font-fa='digi-ravi'] { --nb-fa-face: 'Digi Ravi'; }
+#notebook[data-nb-font-fa='paeez'] { --nb-fa-face: 'Digi Paeez'; }
+/* the composed stack — every writing surface in this sheet (the sticky cards'
+   rendered text, the dashboard list link, the composer). Scoped under
+   #notebook + the face attrs so it out-ranks the html[lang='fa'] body * tree
+   swap (0,1,2 — this is 1,2,0) and never fires when nothing is chosen. */
+#notebook[data-nb-font-latin] .note-card .note-render,
+#notebook[data-nb-font-fa] .note-card .note-render,
+#notebook[data-nb-font-latin] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font-fa] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font-latin] .note-compose-text,
+#notebook[data-nb-font-fa] .note-compose-text {
+  font-family: var(--nb-latin-face), var(--nb-fa-face), var(--font-sans);
+  font-weight: 400;
+  line-height: 1.5;
+}
+/* WEB-12 (#2 — the owner, fffffffffffffff.png): the composer's PLACEHOLDER
+   always speaks the APP's own face — never the handwriting font (the hint is
+   chrome, not writing). The rules out-rank the composed stack's inheritance
+   for the pseudo-element on both locales. */
+#notebook .note-compose-text::placeholder { font-family: var(--font-sans); }
+html[lang='fa'] #notebook .note-compose-text::placeholder { font-family: var(--font-fa); }
+/* the legacy five's x-height tunes (per-face sizes, same slugs as ever) */
+#notebook[data-nb-font-latin='kalam'] .note-card .note-render,
+#notebook[data-nb-font-latin='kalam'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font-latin='kalam'] .note-compose-text { font-size: 1.02em; }
+#notebook[data-nb-font-latin='patrick-hand'] .note-card .note-render,
+#notebook[data-nb-font-latin='patrick-hand'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font-latin='patrick-hand'] .note-compose-text { font-size: 1.02em; }
+#notebook[data-nb-font-latin='indie-flower'] .note-card .note-render,
+#notebook[data-nb-font-latin='indie-flower'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font-latin='indie-flower'] .note-compose-text { font-size: 1.08em; }
+#notebook[data-nb-font-latin='gloria'] .note-card .note-render,
+#notebook[data-nb-font-latin='gloria'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font-latin='gloria'] .note-compose-text { font-size: 0.96em; }
+#notebook[data-nb-font-latin='shadows'] .note-card .note-render,
+#notebook[data-nb-font-latin='shadows'] .dash-note-listlink .dash-note-title,
+#notebook[data-nb-font-latin='shadows'] .note-compose-text { font-size: 1.1em; }
+/* the meta stays the UI font (timestamps are chrome, not writing) */
+#notebook[data-nb-font-latin] .note-meta,
+#notebook[data-nb-font-latin] .note-footer,
+#notebook[data-nb-font-fa] .note-meta,
+#notebook[data-nb-font-fa] .note-footer { font-family: var(--font-sans); font-size: 0.75rem; }
+
+/* #10 THE STICKY TEXT SIZE — three rungs on the cards' rendered text (the
+   dashboard compact face + the whiteboard full face share the hook). The M rung
+   is the inherited size (no rule needed — the default face never changes); S
+   steps one down, L one up. WEB-10 (the owner's #15): the rungs now reach the
+   LIST items too (the saved .note-items rows + the composer's draft preview) —
+   the size setting is the whole sticky's, not just the note body's. */
+#notebook[data-nb-sticky-size='s'] .note-card .note-render { font-size: 0.86em; }
+#notebook[data-nb-sticky-size='l'] .note-card .note-render { font-size: 1.18em; }
+#notebook[data-nb-sticky-size='s'] .note-items .hurdle > span,
+#notebook[data-nb-sticky-size='s'] .note-draft .hurdle > span { font-size: 0.92em; }
+#notebook[data-nb-sticky-size='l'] .note-items .hurdle > span,
+#notebook[data-nb-sticky-size='l'] .note-draft .hurdle > span { font-size: 1.12em; }
+
+/* ── WEB-10 (the owner's #15, 111111111.png): THE LIST ITEMS — a list's rows are
+   the payload, so they read BOLD by default (weight 600 — the same rung the
+   dashboard's note bodies ride); the owner's Text weight setting (below) shifts
+   the whole family up one rung when it says Bold. The CHECKBOX grows to match
+   the ✕ beside it ("approx the size of X") — the icon scales to 1.45rem so the
+   drawn square lands ~14px, a sibling of the ✕ button instead of a speck under
+   it; the stroke thickens with the scale (SVG strokes ride the viewBox). */
+.note-items .hurdle > span,
+.note-draft .hurdle > span { font-weight: 600; }
+.note-items .hurdle .toggle .icon,
+.note-draft .draft-check .icon { inline-size: 1.45rem; block-size: 1.45rem; }
+
+/* ── WEB-10 (the owner's #5): THE WRITING WEIGHT — 'bold' thickens the sticky
+   family's base ink to 600 (the note bodies + the composer + the list rows, the
+   same hook the scratch paper rides in its own sheet; <b>/<strong> still climbs
+   to 700 on top — the bold toggle keeps working at both rungs). */
+#notebook[data-nb-weight='bold'] .note-card .note-render,
+#notebook[data-nb-weight='bold'] .note-compose-text { font-weight: 600; }
+#notebook[data-nb-weight='bold'] .note-items .hurdle > span,
+#notebook[data-nb-weight='bold'] .note-draft .hurdle > span { font-weight: 700; }
+
+/* #2 PER-LINE DIRECTION on the writing surfaces: the composer textarea + the
+   sticky cards' rendered text take each LINE's direction from its own first
+   strong character (a Farsi line RTL, a Latin line LTR — whatever the first
+   line was). unicode-bidi: plaintext, the sheet's own rule for the scratch
+   paper's twin law. */
+.note-compose-text,
+.note-card .note-render,
+.dash-note-listlink .dash-note-title { unicode-bidi: plaintext; }
+
+/* The settings modal's segment control (the font + the size rungs) — the
+   composer's own .seg grammar, compacted for the modal's card. */
+.nb-seg { display: inline-flex; gap: 0.25rem; flex-wrap: wrap; }
+.nb-seg-btn {
+  font: inherit;
+  font-size: 0.76rem;
+  padding: 0.24rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.nb-seg-btn:hover { background: var(--bg-soft, #f0f0f0); }
+.nb-seg-btn[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.nb-seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ── WEB-11 (#10): the sticky EDITOR MODAL — compact, with a real head ──────────
+   The owner: "the modal of editing sticky paper is too big, it lacks proper
+   heading". The editor used the 46rem dialog-wide capture register (a new-idea
+   form's size) with a bare, unstyled <h3>. Its own register now: 30rem wide, a
+   styled head (the verb + the note's own first line as the quiet subtitle, over a
+   hairline), and a 7rem textarea floor so the box hugs a sticky note's size. */
+dialog.dialog-note {
+  inline-size: min(30rem, 94vw);
+  max-inline-size: min(30rem, 94vw);
+  max-block-size: min(88vh, 40rem);
+}
+#note-editor .modal { padding: 1.1rem 1.2rem 1.15rem; gap: 0.7rem; }
+#note-editor .ne-head {
+  display: grid;
+  gap: 0.12rem;
+  padding-block-end: 0.55rem;
+  border-block-end: 1px solid var(--line);
+}
+#note-editor .ne-head h3 { margin: 0; font-size: 1.02rem; font-weight: 600; line-height: 1.3; }
+#note-editor .ne-sub { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#note-editor .ne-content { min-block-size: 7rem; }
+#note-editor .modal label { font-size: var(--fs-sm); }
+@media (max-width: 640px) {
+  #note-editor .modal { padding: 0.9rem 0.9rem 1rem; }
+  #note-editor .ne-content { min-block-size: 5.5rem; }
+}
 
 /* --- Sadhana: standalone quadrant task board (spec 2026-08-25) -------------------- */
 /* Board pages get a wide content column (audit §1): ~1536px cap, ≥64px edge padding on
@@ -12639,9 +13068,13 @@ body.zen-mode .zen-exit { display: inline-flex; animation: zen-exit-in 0.3s ease
   .filters input, .filters select { min-inline-size: 0; flex: 1 1 8rem; }
 }
 
-/* Section heading rhythm — consistent spacing before/after section headings inside cards */
-.card h3 + .row,
-.card h3 + form,
+/* Section heading rhythm — consistent spacing before/after section headings inside cards.
+   WEB-6: :not(.note-compose) — the Quick Notebook's sticky composer (form.row.note-compose)
+   is exempt: its h3 rhythm is the notebook's own tight margin (.sticky-notes-title), and the
+   composer used to inherit this 0.75rem via '.card h3 + .row' — a (0,2,1) tie with the
+   notebook's override that THIS sheet won on load order. */
+.card h3 + .row:not(.note-compose),
+.card h3 + form:not(.note-compose),
 .card h3 + ul,
 .card h3 + .stat-strip,
 .card h3 + .bar-chart,
@@ -19292,7 +19725,15 @@ dialog.adm-modal::backdrop { background: rgb(0 0 0 / 0.55); }
 .emoji-pop-backdrop.open { display: block; }
 .emoji-pop {
   position: fixed; z-index: 701;
-  inline-size: 20.5rem; /* 328px — 8 columns of 2.4rem cells + padding */
+  /* WEB-9 (the owner's "smaller box with smaller emoji"): 328px → 272px.
+     WEB-11 (#4 — "remove horizental scrolling, increase the width instead"): the
+     17rem box was ~4px NARROWER than its own grid's minimum (8 × 2rem cells + the
+     7 hairline gaps + the 0.6rem padding) — the grid overflowed and drew a
+     horizontal scrollbar. The box widens to 18.5rem so the same eight columns fit
+     with air, and the grid's tracks may now shrink (minmax(0,1fr)) so no content
+     can ever force a horizontal scroll again. The JS anchoring constant tracks
+     this width (emoji-picker.js's W). */
+  inline-size: 18.5rem;
   max-inline-size: calc(100vw - 1rem);
   background: var(--card); color: var(--text);
   border: 1px solid var(--line-strong); border-radius: var(--radius);
@@ -19301,37 +19742,44 @@ dialog.adm-modal::backdrop { background: rgb(0 0 0 / 0.55); }
   font-family: inherit;
 }
 .emoji-pop.open { display: flex; }
-.emoji-pop-srch { padding: 0.5rem 0.6rem; border-block-end: 1px solid var(--line); }
+.emoji-pop-srch { padding: 0.4rem 0.5rem; border-block-end: 1px solid var(--line); }
 .emoji-pop-srch input {
-  inline-size: 100%; padding: 0.45rem 0.6rem;
+  inline-size: 100%; padding: 0.38rem 0.55rem;
   background: var(--bg-soft); color: var(--text);
   border: 1px solid var(--line); border-radius: var(--radius-sm);
-  font: inherit; font-size: 0.85rem; outline: none;
+  font: inherit; font-size: 0.8rem; outline: none;
 }
 .emoji-pop-srch input:focus { border-color: var(--line-strong); }
+/* WEB-9: the category strip WRAPS (flex-wrap) — the old single-line strip was the
+   picker's one horizontal scroll (the owner's "without horizental scroll"); the
+   tabs are one size smaller so all nine fit two tidy rows. */
 .emoji-pop-cats {
-  display: flex; gap: 2px; padding: 0.3rem 0.5rem;
-  border-block-end: 1px solid var(--line); overflow-x: auto; scrollbar-width: none;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 0.25rem 0.4rem;
+  border-block-end: 1px solid var(--line); overflow-x: hidden; scrollbar-width: none;
 }
 .emoji-pop-cats::-webkit-scrollbar { display: none; }
 .emoji-pop-cat {
-  padding: 0.25rem 0.35rem; border: 0; border-radius: 0.4rem;
-  background: transparent; font-size: 1rem; cursor: pointer; line-height: 1.2;
+  padding: 0.15rem 0.3rem; border: 0; border-radius: 0.4rem;
+  background: transparent; font-size: 0.9rem; cursor: pointer; line-height: 1.2;
   transition: background 0.15s;
 }
 .emoji-pop-cat:hover { background: var(--bg-soft); }
 .emoji-pop-cat.active { background: var(--accent-soft); }
 .emoji-pop-grid {
-  display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px;
-  padding: 0.35rem; overflow-y: auto; max-block-size: 14.5rem;
+  /* WEB-11 (#4): minmax(0, 1fr) tracks + overflow-x hidden — the eight columns share
+     the box's width instead of demanding their own minimum (the old `1fr` tracks
+     resolved to a 2rem floor each, which overflowed the 17rem box by ~4px and drew
+     the horizontal scrollbar the owner flagged). */
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1px;
+  padding: 0.3rem; overflow-y: auto; overflow-x: hidden; max-block-size: 12rem;
   overscroll-behavior: contain; scrollbar-width: thin;
 }
-.emoji-pop-rec { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; }
+.emoji-pop-rec { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1px; }
 .emoji-pop-sep { grid-column: 1 / -1; block-size: 1px; background: var(--line); margin-block: 0.25rem 0.1rem; }
 .emoji-pop-em {
-  min-inline-size: 2.4rem; min-block-size: 2.4rem; padding: 0;
+  min-inline-size: 2rem; min-block-size: 2rem; padding: 0;
   border: 0; border-radius: 0.4rem; background: transparent;
-  font-size: 1.25rem; line-height: 1; cursor: pointer;
+  font-size: 1.05rem; line-height: 1; cursor: pointer;
   display: grid; place-items: center;
   transition: background 0.1s;
 }
@@ -19340,7 +19788,7 @@ dialog.adm-modal::backdrop { background: rgb(0 0 0 / 0.55); }
   grid-column: 1 / -1; padding: 1rem 0.5rem; text-align: center;
   color: var(--muted); font-size: 0.85rem;
 }
-.emoji-pop-foot { padding: 0.35rem 0.6rem; border-block-start: 1px solid var(--line); }
+.emoji-pop-foot { padding: 0.3rem 0.55rem; border-block-start: 1px solid var(--line); }
 .emoji-pop-hint { color: var(--muted); font-size: var(--fs-xs); }
 /* Mobile: dock as a bottom sheet, ignore anchoring */
 @media (max-width: 39.9375rem) {
@@ -19349,7 +19797,7 @@ dialog.adm-modal::backdrop { background: rgb(0 0 0 / 0.55); }
     inline-size: 100%; max-inline-size: 100%;
     border-radius: var(--radius) var(--radius) 0 0;
   }
-  .emoji-pop-grid { max-block-size: 11rem; }
+  .emoji-pop-grid { max-block-size: 10rem; }
   .emoji-pop-backdrop.open { background: rgb(0 0 0 / 0.25); }
 }
 @media (prefers-reduced-motion: reduce) { .emoji-pop-cat, .emoji-pop-em { transition: none; } }

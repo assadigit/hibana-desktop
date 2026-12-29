@@ -1,0 +1,399 @@
+/* linkdump.css — WEB-3 (the Quick Notebook Expansion pack): the Link Dump's own
+   surface — compact rows at the dashboard's density (the ov-item separator recipe:
+   hairline-separated rows, tight padding, the section never grows unbounded —
+   SPEC §3's "compact, bounded presentation"). RTL: logical properties only (rtl.css
+   loads last). Dark: both selectors. The ld-* family is collision-checked (no
+   devboard.css overlap — the D-W2-6 lesson). */
+
+.ld-wrap {
+  /* WEB-7 (the owner's #8 — space.png): the sticky→read-later beat trimmed — the
+     card's own grid gap owns the module separation now (the old 1rem margin ADDED
+     to it: ~37px of dead air); the hairline + a half-line of padding still read as
+     a module boundary.
+     WEB-8 (the owner's #11, the follow-up): the beat read TOO TIGHT at the bottom
+     after the trim — a touch of margin returns above the hairline (a breath
+     between the last sticky and the section) + safe padding below the rows so
+     the module never hugs the card's floor. */
+  margin-top: 0.6rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  border-top: 1px solid var(--line, #e5e7eb);
+}
+
+.ld-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.ld-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.ld-sub { flex: 1 1 auto; min-width: 0; }
+
+.ld-head-acts {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-inline-start: auto;
+}
+
+/* ── WEB-11 (#5) → WEB-12 (#1): THE VIEW SEGMENT moved into the unified settings
+   modal ("the read later view setting must only be accessible on the note
+   primary setting page") — the head's .ld-views buttons retired with it. The
+   section still carries data-ld-view (linkdump.js paints the localStorage
+   choice on every swap); the rows are ONE server-rendered shape and the CSS
+   re-lays them out below (list | grid | carousel). */
+
+/* The capture row (WEB-5 owner bugs 5+6 — the layout rewrite): a GRID, not a flex
+   row, so the error <p> gets its OWN full-width row and the geometry can never
+   deform. WEB-8: the NOTE field joined as its own grid track. WEB-9 (the owner's
+   sketch [ url ] [ note ] [ + ] — "the field of read later must appear in 1 line"):
+   ONE LINE at EVERY width now — the phone stops wrapping the note to its own row
+   (the note track simply narrows; the fields are pill-rounded besides). */
+.ld-compose {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .ld-compose { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto; column-gap: 0.35rem; }
+}
+
+.ld-compose-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap; /* visually hidden, still announced (a11y) */
+}
+
+.ld-input {
+  grid-column: 1;
+  min-width: 0;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid var(--line, #d1d5db);
+  border-radius: 999px; /* WEB-9: the owner's "more roundedness" — the fields are pills now */
+  /* WEB-10 (the owner's #14, 5.png): NO FILL — the old var(--bg) grey well read
+     as a filled box on the white card; the fields are BORDERS ONLY now (the
+     minimalist capture row), transparent on the card at every theme. */
+  background: transparent;
+  color: inherit;
+  font-size: 0.875rem;
+  font-family: inherit;
+}
+
+/* WEB-8: the note input rides the SAME geometry as the URL field (its own grid
+   column, one quiet row); the placeholder whispers its purpose. WEB-9 ROOT-CAUSE
+   FIX (the owner's "must appear in 1 line"): the note input ALSO carries .ld-input,
+   whose grid-column:1 forced it into column 1 OF A SECOND ROW (the WEB-8 stacking
+   the owner's screenshot flagged) — its own explicit column 2 seat puts all three
+   members on ONE row at every width. */
+.ld-note-input { font-style: italic; grid-column: 2; }
+
+/* The + companion: an explicit square track so it stays a TRUE CIRCLE at every
+   width (the old flex squeeze deformed it — owner bug 6's "(+) got rescaled"). */
+.ld-save { grid-column: 3; }
+
+.ld-input:focus-visible {
+  outline: 2px solid var(--accent, #2563eb);
+  outline-offset: 1px;
+}
+
+.ld-input[aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+/* The error: its OWN grid row, full width — never a column of the input row. */
+.ld-err {
+  grid-column: 1 / -1;
+  color: #dc2626;
+  margin: 0;
+  font-size: var(--fs-sm, 0.8rem);
+}
+
+/* The rows list — bounded (SPEC §3): at most ~6 rows visible, internal scroll.
+   WEB-5 (owner bug 5): overflow-x is CLIPPED — a long URL row can never grow a
+   horizontal scrollbar (the ellipsis clamps inside each row's own box). */
+.ld-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 13.5rem; /* ~6 compact rows */
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* The ov-item separator recipe: hairline between rows (never around), tight rows. */
+.ld-rows li:not(:last-child) {
+  border-bottom: 1px solid var(--line-soft, #f0f1f3);
+}
+
+.ld-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.25rem;
+  min-width: 0;
+}
+
+.ld-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.ld-link:hover .ld-domain { text-decoration: underline; }
+
+/* WEB-8 (the owner's hierarchy ask): the DOMAIN is the row's heading — one size
+   up and semibold; the URL beneath it is the reference — one size down, muted.
+   WEB-9: the first line is a FLEX ROW — the domain inline-start, the quiet DATE
+   (the row's own moment, calendar-aware via data-nb-short) pushed to the inline
+   end; the pair reads as one line, the URL + note keep their own lines. */
+.ld-line1 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.ld-domain {
+  font-weight: 600;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* long hosts clamp, never wrap the row tall */
+}
+.ld-date {
+  flex: none;
+  margin-inline-start: auto;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.ld-url {
+  display: flex;
+  align-items: center;
+  gap: 0.22rem;
+  min-width: 0;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* WEB-11 (#8): the hyperlink glyph ahead of the address — the app's own link icon at
+   0.72rem, muted like the URL it names (flex:none so the text's ellipsis owns the
+   squeeze). */
+.ld-url .icon { flex: none; inline-size: 0.72rem; block-size: 0.72rem; opacity: 0.75; }
+.ld-url-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* WEB-8 (the owner's ask): the NOTE — the "why I saved this" line under the URL.
+   Quiet, italic, one line clamped (it is a reminder, not an essay). */
+.ld-note {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--text);
+  opacity: 0.72;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* WEB-5 (owner bug 5): the per-row delete is COMPACT — the shared .icon-btn's
+   2.75rem floor is a primary-action target; this is a quiet per-row ✕, so it
+   drops to 2rem with a smaller glyph. The .dash-todo-style recipe rides along:
+   the ::after -0.35rem ring expands the hit zone ≈42px effective (the known
+   RINGED compact family the a11y audit exempts by doctrine). */
+.ld-del {
+  flex: 0 0 auto;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+  position: relative;
+}
+.ld-del::after { content: ""; position: absolute; inset: -0.35rem; }
+.ld-del .icon { inline-size: 0.85rem; block-size: 0.85rem; }
+
+/* WEB-5 (owner bug 6): the empty state whispers — one size down from the small
+   class, muted; it is a hint, not content. */
+.ld-empty {
+  padding: 0.35rem 0.25rem;
+  font-size: var(--fs-sm, 0.8rem);
+}
+
+/* The hidden-state restore chip (inside the notebook card's foot): quiet, always
+   reachable while the section is gone (SPEC §6.2's law). */
+.ld-hidden-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--line, #e5e7eb);
+}
+
+.ld-restore {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--accent, #2563eb);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.ld-restore:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; }
+
+/* Dark theme (html[data-theme='claude-dark']) — the variables carry most of it;
+   the hard-coded fallbacks above are light-only so they are overridden here.
+   WEB-10 (#14): the fill dies here too — borders only, transparent at every theme. */
+html[data-theme='claude-dark'] .ld-input {
+  background: transparent;
+  border-color: var(--line, #3a3a3a);
+}
+
+html[data-theme='claude-dark'] .ld-err { color: #f87171; }
+
+html[data-theme='claude-dark'] .ld-input[aria-invalid='true'] { border-color: #f87171; }
+
+/* Mobile (≤640px): the row stays one line per part; the delete keeps its target. */
+@media (max-width: 640px) {
+  .ld-rows { max-height: 10rem; }
+  .ld-head { gap: 0.35rem; }
+  .ld-head-acts { margin-inline-start: 0; }
+}
+
+/* ── WEB-6 (the owner's order): the see-more fold — 5 rows show, the rest sit
+   under a faded overlay + one quiet button. The rows ALL render (progressive
+   disclosure): CSS hides the tail, the button unfolds; a No-JS boot still shows
+   the first five. */
+.ld-rows-wrap { position: relative; }
+.ld-rows-wrap[data-ld-has-fold='1'] .ld-rows {
+  max-height: 11.2rem; /* exactly ~5 compact rows */
+  overflow: hidden;    /* the tail is unreachable until unfolded (the overlay explains it) */
+}
+.ld-rows-wrap[data-ld-has-fold='1'][data-ld-open='1'] .ld-rows {
+  max-height: 13.5rem; /* the normal bounded scroll, full collection reachable */
+  overflow-y: auto;
+}
+.ld-fold-overlay {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 2rem; /* above the button */
+  block-size: 3.2rem;
+  background: linear-gradient(to bottom, transparent, var(--card, #fff) 85%);
+  pointer-events: none; /* purely visual — the button beneath owns the click */
+}
+.ld-rows-wrap[data-ld-open='1'] .ld-fold-overlay { display: none; }
+.ld-see-more {
+  display: block;
+  inline-size: 100%;
+  margin-top: 0.35rem;
+  text-align: center;
+}
+/* WEB-6: the eraser joins the Clear-all label */
+.ld-clear { display: inline-flex; align-items: center; gap: 0.3rem; }
+.ld-clear .icon { inline-size: 0.95rem; block-size: 0.95rem; }
+/* dark: the fade paints over the dark card */
+[data-theme='claude-dark'] .ld-fold-overlay,
+[data-theme='dark'] .ld-fold-overlay { background: linear-gradient(to bottom, transparent, var(--card, #1f1e1c) 85%); }
+
+/* ── WEB-11 (#5): THE GRID + CAROUSEL VIEWS ─────────────────────────────────────
+   The owner: "in full-width, each link wastes a lot of space, there is too much
+   white space… show links in grids, for example 6 per row… optional List (current)
+   and grid/carousel view". The rows stay ONE server-rendered shape; data-ld-view
+   on the section re-lays them out. Both views retire the fold (the overlay + the
+   see-more button are list-only — a grid/carousel shows the whole collection and
+   scrolls instead). */
+.ld-wrap[data-ld-view='grid'] .ld-rows-wrap .ld-fold-overlay,
+.ld-wrap[data-ld-view='grid'] .ld-rows-wrap .ld-see-more,
+.ld-wrap[data-ld-view='carousel'] .ld-rows-wrap .ld-fold-overlay,
+.ld-wrap[data-ld-view='carousel'] .ld-rows-wrap .ld-see-more { display: none; }
+
+/* GRID — auto-fill cards at ~10.5rem: on a wide dashboard card that lands ≈6 per
+   row (the owner's example); the row's hairline separators become card borders. */
+.ld-wrap[data-ld-view='grid'] .ld-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.5rem;
+  max-height: none;
+  overflow: visible;
+}
+.ld-wrap[data-ld-view='grid'] .ld-rows li { border: 1px solid var(--line); }
+.ld-wrap[data-ld-view='grid'] .ld-rows li.ld-empty {
+  grid-column: 1 / -1; /* the empty state spans the whole grid */
+  border: 0;
+}
+.ld-wrap[data-ld-view='grid'] .ld-row {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 8px;
+  background: transparent;
+}
+.ld-wrap[data-ld-view='grid'] .ld-link { gap: 0.15rem; }
+.ld-wrap[data-ld-view='grid'] .ld-domain { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.ld-wrap[data-ld-view='grid'] .ld-url { white-space: normal; }
+.ld-wrap[data-ld-view='grid'] .ld-note { white-space: normal; }
+.ld-wrap[data-ld-view='grid'] .ld-del {
+  position: absolute;
+  inset-block-start: 0.15rem;
+  inset-inline-end: 0.15rem;
+}
+.ld-wrap[data-ld-view='grid'] .ld-link { padding-inline-end: 1.6rem; }
+
+/* CAROUSEL — a horizontal scroll-snap filmstrip of fixed-width cards: the section
+   keeps its compact height and the collection slides sideways (the "take less
+   space" ask). Scrollbar stays thin + quiet (the app's scroll dialect). */
+.ld-wrap[data-ld-view='carousel'] .ld-rows {
+  display: flex;
+  gap: 0.5rem;
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  padding-block-end: 0.25rem;
+  scrollbar-width: thin;
+}
+.ld-wrap[data-ld-view='carousel'] .ld-row {
+  flex: 0 0 13rem;
+  scroll-snap-align: start;
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.ld-wrap[data-ld-view='carousel'] .ld-row.ld-empty { flex: 1 1 auto; border: 0; }
+.ld-wrap[data-ld-view='carousel'] .ld-domain { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.ld-wrap[data-ld-view='carousel'] .ld-url { white-space: normal; }
+.ld-wrap[data-ld-view='carousel'] .ld-note { white-space: normal; }
+.ld-wrap[data-ld-view='carousel'] .ld-del {
+  position: absolute;
+  inset-block-start: 0.15rem;
+  inset-inline-end: 0.15rem;
+}
+.ld-wrap[data-ld-view='carousel'] .ld-link { padding-inline-end: 1.6rem; }
+
+/* mobile: the grid cards widen to two per row, the carousel cards narrow */
+@media (max-width: 640px) {
+  .ld-wrap[data-ld-view='grid'] .ld-rows { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+  .ld-wrap[data-ld-view='carousel'] .ld-row { flex-basis: 11rem; }
+}

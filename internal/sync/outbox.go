@@ -487,6 +487,22 @@ func pathFor(entry *store.OutboxEntry) (string, error) {
 	case "settings.avatar.delete":
 		return "/api/settings/avatar", nil
 
+	// ---- THE TWIN PORT (WEB-8..WEB-12): the Quick Notebook Expansion
+	// family's queued writes — the Scratch Paper's whole-row replace
+	// (PUT /api/scratchpaper, the LWW + revision verdict server-side; the
+	// payload is the RAW body verbatim so consecutive local writes merge
+	// in the outbox's own patch arm) + the Link Dump family's three (the
+	// idempotent client-id capture, the hard delete, the clear +
+	// clear-UNDO restore — one entity, the web's own one-route shape) ----
+	case "scratch_paper.patch":
+		return "/api/scratchpaper", nil // entity_id = "paper" (the one row; the LWW pair rides the payload)
+	case "link_dump.create":
+		return "/api/linkdump", nil // the client id rides the payload (idempotent replay — never a duplicate)
+	case "link_dump.delete":
+		return "/api/linkdump/" + id, nil
+	case "link_dump.clear":
+		return "/api/linkdump/clear", nil // payload {} (the clear) or {"restore":[…]} (the undo arm)
+
 	default:
 		return "", fmt.Errorf("sync: unknown outbox entity %q", e)
 	}

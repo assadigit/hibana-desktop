@@ -9057,3 +9057,278 @@ owner called the 0.1.117 release in one line — the same call class rides
 this round: 'Release new desktop version and wrap up this session'")** ·
 the live QA credential stays unburned (invalid_credentials — fourteen
 records; no attempt made this session).
+
+---
+
+## §90. The S08b release close (THE v0.1.118-desktop RELEASE LANDED — the row-chips round closed end to end; the owner's re-inspection is what stands)
+
+**The owner's standing call class rode this round** (the same line that called
+0.1.117, re-stated with the report: "Release new desktop version" — renewed
+by the twin law the owner re-affirmed in the same message: "every change we
+do in hibana web, must be applied to hibana desktop for a consistent
+experience").
+
+**The ladder (run this session, every lane green)**: CI ×2 consecutive at
+the pushed full-port head eb3e16a (attempt 1 run 52002211463 ALL FIVE LANES
+GREEN + the FULL re-run attempt 2 ALL FIVE LANES GREEN — zero CI catches
+this round: no ladder rung moved, no flake class fired) → the --no-ff merge
+`bcf2462` carrying BOTH versions (the message prepared in a FILE and
+byte-verified; auto-resolved cleanly — 31 files, no conflicts; the merged
+tree re-verified: the island gate --check OK on the merged tree + the
+secrets scan PASS) → the autorelease 52005407406 cut the lockstep bump
+`d8d396a7` + the annotated tag v0.1.118-desktop (the loop guard exited on
+the bump's own run) → the merge-lane CI 52005384104 GREEN + the bump-lane
+CI 52005407447 GREEN → **THE TAG LANE 52005407816 ALL SIX JOBS GREEN
+(build + sync-scenarios + security + probe + localnode + release)** →
+**THE RELEASE PUBLISHED 2026-12-26T20:45:08Z** [Hibana 0.1.118 (island @
+8f31cb88 / web v0.4.1.96), 3 assets] with every asset downloaded + every
+digest re-checked against BOTH the release API's own values AND
+checksums.txt's own lines: MATCH ×4 (installer f2f2d2bc…40e 12,285,363 B ·
+the portable zip 1c8798ba…626 10,686,707 B · checksums.txt efee3f65…3ba
+267 B · the zip's inner hibana.exe 833bd89f…b14 26,601,472 B) →
+/releases/latest answers v0.1.118-desktop → both workers re-probed {ok,
+db:up, schema 80} (prod hibana.ir + dev).
+
+**The web half's own chain, verified live this same session**: v0.4.1.96
+CD-live on hibana.ir (CI 52000324254 + CD 52001795053 + the release
+workflow 52000324236, all success) + the carriers byte-MATCH (dashboard.css
+?v=55 84,335 B + board-bundle.css?v=13 1,015,972 B + projects-bundle.css
+?v=13 1,024,128 B) + the old ?v= URLs answer 200.
+
+**WHAT STANDS (the owner's witnesses)**: the owner's re-inspection of the
+three reports (the boxed carousel rows + the badge's glyph + count centered
+— the web live on hibana.ir at v0.4.1.96 now; the desktop through this
+release's ~2h auto-updater) · the live QA credential stays unburned
+(invalid_credentials — fourteen honest records; no attempt made this
+session) · the token rotation (genuinely due) · Session B — the MOBILE pass
+— stays the NEXT session (a SEPARATE session per the owner's locked order).
+
+---
+
+## §91. The twin-port spec session (THE WRAP-UP — the owner's pivot to the desktop; the WEB-8..WEB-12 port SPEC'D + the state verified fresh; ZERO product bytes)
+
+
+**THE TRIGGER (the owner's message, 2026-12-30):** "I want to stop polishing hibana
+web, and continue hibana desktop instead. so we reach hibana desktop to web's level
+then polish both. write spec for full port and updates which we done on web to be
+reflected and implemented on desktop so we can release the new version of desktop
+having all of the updates/improvements of the web version. we start working on
+desktop from next session. just wrap up this session. create spec and give me prompt
+to start in new session." — plus the standing law restated: every change in hibana
+web must be applied to hibana desktop for a consistent experience.
+
+**THE STATE VERIFICATION (fresh this session, nothing assumed, nothing rebuilt):**
+the WEB (hibana-source): main @ `0713dcf0` = the WEB-12 docs tail, pushed + clean;
+the island pin `00729f56` = v0.4.1.101 (the feature commit — the commits above it
+are docs-only); LIVE both workers `{ok, db:up, schema 88}` (migrations 0081–0088
+applied on both D1s, 0088 = the font pair); the web GitHub release v0.4.1.101
+published 2026-12-29T18:57:15Z. THE DESKTOP: the branch `web8-island-repin` @
+`eb035b0` confirmed ON origin at `eb035b01` (the branches API — the WEB-12 record's
+"unpushed" note was stale; the branch pushes run NO CI by design: the workflow
+triggers only on `[main, full-port]` + `v*-desktop` tags, which is exactly why the
+parked-branch law is safe), island **154 files @ `00729f56`/v0.4.1.101**, the DT-1
+twins (`WEB_REF`/`WEB_VERSION`/`SYNC_REF`) moved together, `sync --check OK` per the
+re-pin commit's own battery (vet + GOOS=windows build + go test 16 packages — the m11
+differential locally SKIPPED, its opt-in gate); `origin/main` @ `0cd70f7` = the
+released **v0.1.119-desktop** (2026-12-29T19:02:37Z, island @ `8f31cb88` / web
+v0.4.1.96 — FIVE web rounds behind the branch), carrying two commits outside the
+branch (`7d4f1fd` the Stremio-style Download section on every release page +
+`0cd70f7` the autorelease bump); `origin/full-port` @ `2222060` (the RECON §90
+records tail, ZERO product bytes) outside both.
+
+**THE GAP TABLE (grep-verified, the spec's §2):** `quicknotes_widget_render.go` is
+the PRE-WEB-6 dashboard shape (the compact card, the "Quick note" label row — none
+of the WEB-6..12 family); ZERO local `/api/scratchpaper` + `/api/linkdump` routes
+(the router/localapi greps answer nothing); ZERO `scratch_papers` + `link_dumps`
+tables in the store; ZERO `linkdump` scope in `SyncScopes` (the web's D-W3-3 delta
+scope — `note` in the field allow-list — is live server-side and waiting for the
+client); ZERO of the 11 notebook prefs (`link_dump_visible`, `scratch_visible`,
+`notes_visible`, `sticky_default_color`, `nb_font`, `sticky_font_size`, `sp_toolbar`,
+`nb_weight`, `sp_height`, `nb_font_latin`, `nb_font_fa`) on the settings carriage.
+The DONE halves (do not redo): the five island re-pins, the whiteboard retirement's
+desktop half (`5bf3d17`), the sadhana quadrant-defaults twin (`eb035b0`), the
+Download section (`7d4f1fd`, arrives at the M4 merge).
+
+**THE RECORDS DEBT (found + scoped for the port's M4):** the WEB-12 re-pin
+(`eb035b0`) shipped with NO RECON/PROGRESS/worklog rows (its record lives only in
+the commit message + the web-side WEB-12 session record); the 0.1.119 interlude
+(main's `7d4f1fd` + `0cd70f7`) shipped with NO records tail; full-port's `2222060`
+(RECON §90) is unmerged. The M4 reconciliation merges branch + main's two +
+full-port's one, resolving the trivial append-conflicts in order (§90 → §91 → §92).
+
+**THE DELIVERABLES (this session's whole product — ZERO code bytes):**
+`docs/specs/twin-port-web8-web12.md` — THE SPEC: the verified state at the open +
+the gap table + **M1** the mirror extension (schema_v18 [scratch_papers + link_dumps,
+the web's 0081+0083+0085 / 0082+0084 shapes] + the 11 prefs on the settings carriage
+with the web's PATCH walls incl. the `''` ≠ `'default'` attr-presence law + the
+`linkdump` scope client + the scratch row LWW/revision sync + the local routes) →
+**M2** the Go twin family byte-exact at `00729f56` (`quicknotes_widget_render.go`
+rewritten to the current `notebookHtml` + NEW `scratchpaper_render.go` +
+`linkdump_render.go` + `notebook_settings_render.go` — the TEN settings groups incl.
+the TWO font dropdowns + the ld-view segment + the Save foot) → **M3** the
+differentials + the full battery (the m11 #notebook arms EN + FA against the real
+localnode; the store v18 + sync-scenario arms; PARITY.md) → **M4** the records debt +
+the branch reconciliation + CI ×2 + the `--no-ff` merge carrying BOTH versions + the
+autorelease + the tag lane + **the v0.1.120-desktop release**; plus the
+out-of-scope boundaries (the web repo read-only; Session B un-run; the maintenance
+seeds untouched; the QA credential unburned) and the done-criteria checklist. With
+it: `docs/desktop/NEXT-SESSION-PROMPT.md` re-scoped to the five rounds, and the root
+`NEXT-SESSION-PROMPT.md` kickoff rewritten for the owner's next session.
+
+**SANDBOX HYGIENE (the session's only repo-config bytes):** the local clone's fetch
+refspec was single-branch (`+refs/heads/main:refs/remotes/origin/main` — full-port
+and web8-island-repin were invisible to every fetch); fixed to all refs, local main
+fast-forwarded `d8d396a` → `0cd70f7`, the full-port tracking branch created.
+
+**THE HONEST LIMITS:** a docs-only session — no battery was run (nothing to run:
+zero product bytes changed); the twin port, its battery, and the release are the
+next session's work per the spec; the released desktop stays v0.1.119 until then;
+the owner's acceptance of everything through WEB-12 remains the standing witness.
+
+credentials used, not stored
+
+## §92. The WEB-12 island re-pin record (the deferred row — the re-pin
+`eb035b0` shipped with NO RECON/PROGRESS/worklog rows; this is the record
+it owed, written by the twin-port session)
+
+**THE ROUND:** the web's FIFTH polish round (WEB-12, `00729f56` = v0.4.1.101 —
+the owner's font pack + the view setting's new home + the quadrant defaults;
+the web release published 2026-12-29T18:57:15Z, both workers {ok, db:up,
+schema 88} with migrations 0081–0088 applied on both D1s). The desktop half
+this round owed: THE ISLAND RE-PIN + the sadhana quadrant-defaults twin.
+
+**THE RE-PIN (D-172, atomic):** PIN_REF/PIN_PACKAGE_VERSION 7e19d4a6 →
+00729f56 / v0.4.1.101 + the desktop.yml DT-1 twins (WEB_REF/WEB_VERSION/
+SYNC_REF moved together) + the drifted verification literals re-recorded.
+The island grows **139 → 154 files** (the 15 new unicode-range-gated woff2
+under /fonts/, ~637KB lazy — never precached on the web; on the desktop
+they embed in the exe, so the Windows build size grows by the same — the
+expected cost of the pack). The moved ?v= anchors: app.js v238→239,
+nav.js v49→v50, command-palette v21→v22, the i18n trio v137/v128/v190 →
+v138/v129/v191, canvas.js v35→v36, calendar-page v11→v12, scratchpaper
+css v12→v13, quicknotes css v65→v66, linkdump css v9→v10 + js v6→v7,
+notebook-settings js v5→v6 + the regenerated board-bundle.css + every
+HTML page's moved refs. `sync --check` OK idempotent (154 @ the pin).
+
+**THE GO TWIN (the one SSR byte the round owned):** `sadhana_render.go`'s
+`quadrantsAll` carries Today ☀️ / Urgent 🔥 / No deadline ♾️ / Personal 👤
+byte-exact with the web's `sadhana.ts` at the pin (the glyph field carries
+the emoji itself).
+
+**THE BATTERY (per the commit's own record):** go vet + GOOS=windows build +
+go test ./... 16 packages — the m11 differential locally SKIPPED (its
+opt-in gate; at the pin the #notebook arms would be RED — the web fragment
+carried the whole WEB-6..12 family while the Go twin stayed the pre-WEB-6
+shape: THE GAP the twin port closed this session). The accumulated
+WEB-8..WEB-11 twin debt (the widget's whole re-shape) stayed the branch's
+scoped remaining work — the debt this port paid.
+
+**THE HONEST ROW:** the commit message was the round's only record (the
+web-side WEB-12 session record carried the rest); these rows are the
+deferred tail, written where the RECON's own convention puts them.
+
+## §93. The 0.1.119 interlude record (main's `7d4f1fd` + `0cd70f7` — the
+Download section twin + the release; ZERO RECON/PROGRESS/worklog rows
+shipped with them)
+
+**THE DOWNLOAD SECTION (`7d4f1fd`):** the Stremio-style Download section on
+every desktop release page — `desktop.yml` only (+21 lines): the release
+job's notes template grows the section (the installer + the portable zip +
+checksums.txt, each linked to its browser_download_url) — the owner's
+picture, served by the tag lane on every release from v0.1.119 on.
+
+**THE RELEASE (`0cd70f7`, the autorelease's own bump):** v0.1.119-desktop
+published 2026-12-29T19:02:37Z — island @ 8f31cb88 / web v0.4.1.96 (the
+S08b release's island; FIVE web rounds behind the branch's re-pin — the
+gap the twin port closes). The release carried the Download section + the
+S08b records. The interlude's records tail is THIS row (the RECON's own
+law: every release carries its record; the interlude shipped without one
+because the release rode the standing autorelease directive, not a
+session).
+
+## §94. THE TWIN-PORT RECORD (WEB-8..WEB-12 — the desktop's offline truth
+at the web's v0.4.1.101 level; the spec `docs/specs/twin-port-web8-web12.md`
+executed end to end, M1–M3)
+
+**THE SHAPE:** the owner's order (2026-12-30 — "we reach hibana desktop to
+web's level then polish both") executed as ONE round, four milestones, all
+on the parked branch (never merged until M3's differential was green — the
+parked-branch law held; branch pushes ran NO CI by design).
+
+**M1 — THE MIRROR EXTENSION (`14c8349`):** the store v18 (`schema_v18.go`:
+`scratch_papers` + `link_dumps` column-for-column with the web's
+0081/0082+0083/0084/0085 — the five-name color CHECK incl. 'paper', the
+meta_status trio, the three link indexes verbatim; the ladder rung moved
+WITH the schema [18]; ResetAccount wipes both) · the ELEVEN notebook prefs
+on the settings carriage (settingsPrefs' wire-order fields + the seats'
+applyPrefsSeats cases + the PATCH walls [the zod enums verbatim — junk dies
+at 400, never normalizes at the write]) · the `scratch` + `linkdump` sync
+scopes (SyncScopes' tenth + eleventh rungs, the server's canonical order —
+the linkdump delta family's registry entries + the tombstone maps; the
+scratch whole-set's MONOTONIC applier [the 0081 law verbatim: strictly-newer
+stamp or the same-moment revision tiebreak; the row never deletes]) · the
+WRITE CORES + the LOCAL ROUTES (write_scratchpaper.go [the LWW + revision
+whole-row replace + the scratch_paper.patch op] + write_linkdump.go [the
+idempotent client-id capture, the hard delete, the clear + the clear-UNDO
+restore — one link_dump.clear entity] + the localapi arms with the URL
+normalizer's scheme + domain-shape walls + cleanNote) + the outbox routes.
+
+**M2 — THE GO TWIN FAMILY (`bb4a41f`):** `quicknotes_widget_render.go`
+REWRITTEN to the web's current `notebookHtml` — the ⋯ settings head, the
+attr family (data-nb-font-latin/-fa ONLY when a face is chosen — the
+attr-presence law; -sticky-size/-toolbar/-weight/-sp-height always), the
+scratch paper section (FIRST child), the .dash-note-headrow, the composer
+(NO label + the hidden sticky_default_color input), the cards row, the
+read-later section (LAST), the unified settings modal — plus the THREE
+NEW files (scratchpaper_render.go + linkdump_render.go +
+notebook_settings_render.go: the TEN groups incl. the TWO font dropdowns
+with every option previewing its own face + the ld-view segment + the
+Close|Save foot) + the data wiring (notebookFamily: the composed prefs +
+the newest 20 link rows + the composed visibility) + the 'eraser' icon +
+the stamp/date-chip/todo-header nb-dates hooks.
+
+**M3 — THE DIFFERENTIALS + THE BATTERY (`98c7bb4`):** the m11 family arms
+(the seeded paper row + the 7 seeded link rows byte-exact through the
+read-later render incl. the fold; the linkdump GET envelope; the pref
+arms [hidden/color/size/toolbar/weight/height]; THE ATTR-PRESENCE LAW [''
+→ kalam → explicit 'default' renders NO attr → the pack pair]; the FA arm;
+the write arms [the paper PUT + the stale-stamp LWW verdict + the drain's
+convergence; the capture + the REPLAY's deduped answer + the delete + the
+clear + the post-clear byte-exact empty state]) · the store battery
+(notebook_v18_test.go + notebook_family_test.go: the CHECK walls, the
+warm-reopen, the applier's LWW verdicts, the prefs' junk-dies walls, the
+normalizer's grammar) · the S13-gated sync scenarios GREEN against the
+real localnode (the S14 ladder pin 18 + the era pins' scope counts + the
+ladder tails) · THE FULL BATTERY: vet linux + GOOS=windows EXIT=0 ·
+go test ./... 16 packages · race ×2 CONSECUTIVE (16 ok both, SKIP-grep
+EMPTY) · gofmt = the legacy files exactly · the island gate --check OK ×2
+(154 @ 00729f56/v0.4.1.101) · the localnode smoke 15/15 · the m22b (14
+checks) + m25c (25 checks) + s22 probes ALL GREEN · the m11 embeds probe
+ALL GREEN (60 + 22 — after the probe's two recolor arms' wait conditions
+were fixed for WEB-11 #9's optimistic paint: the wait keys on the fresh
+server re-render's style hex, never the instant attr flip — the
+probe-staleness class the accumulated re-pins owed) · the D-165 yaml
+parse (6 jobs, WEB_REF 00729f56) · PARITY.md's SEVEN new OFFLINE rows
+(the counts 174→181, 255→262 rows).
+
+**THE INHERITED WEB TRUTHS (recorded, no desktop action):** the scratch
+delta serve's 5-field allow-list carries NO pattern (the web's own sync
+transport — the pattern rides the REST path alone; the mirror's offline
+pattern answers the born 'lines' until a local write sets it; the m11 arm
+PINS the divergence so a future web fix flips it red) · the pack's known
+source gaps (Adabelle lacks `( ) -`; pen-script is letters-only; Digi
+Asra lacks the Arabic decimal separator) · the lazy-loading law (the 15
+woff2 embed in the exe — the Windows build size grows ~637KB, expected,
+noted for the release).
+
+**THE FINDS ON THE WAY (the byte-exact law's own proof):** the toggle's
+`checked` attr spacing · the FA height label 'کوتاه' · the ld-clear's
+double-space slot · the GET's note field riding the table's column tail —
+every one caught by the differential, every one fixed to the byte.
+
+**THE HONEST LIMITS:** the twin port's own release ladder (the merge +
+the autorelease + the tag lane + the release) rides M4; the live QA
+credential stays unburned; the web repo was read (its checkout fed the
+localnode batteries) but NOT edited — ZERO web bytes.
+
+credentials used, not stored

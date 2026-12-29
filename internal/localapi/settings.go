@@ -115,7 +115,12 @@ func calendarForLang(lang string) string {
 
 // settingsPrefs is the prefs slice the wire serves at GET /api/settings and
 // inside the overview (settings.ts:118/:151 — the SAME field order the
-// response literals carry, so the composed bytes match the wire's).
+// response literals carry, so the composed bytes match the wire's). THE
+// TWIN PORT (WEB-8..WEB-12): the eleven notebook-pref columns join in the
+// wire's own order (0082–0088's users columns — link_dump_visible through
+// sp_height, between the check-in toggle and dash_order; the RAW values
+// ride the wire — nb_font_latin/nb_font_fa serve the COLUMN (” = never
+// written; the render's notebookPrefsOf twin owns the effective-slug law).
 type settingsPrefs struct {
 	LanguagePref    string `json:"language_pref"`
 	CalendarPref    string `json:"calendar_pref"`
@@ -125,7 +130,18 @@ type settingsPrefs struct {
 	DashShowTodo    int64  `json:"dash_show_todo"`
 	DashShowNotebk  int64  `json:"dash_show_notebook"`
 	DashShowActivty int64  `json:"dash_show_activity"`
-	DashShowCheckin int64  `json:"dash_show_checkin"` // S08/F5: the check-in strip's toggle (migration 0080's users column, default 1 = ON)
+	DashShowCheckin int64  `json:"dash_show_checkin"`    // S08/F5: the check-in strip's toggle (migration 0080's users column, default 1 = ON)
+	LinkDumpVisible int64  `json:"link_dump_visible"`    // WEB-3/0082: the Read later module's visibility
+	ScratchVisible  int64  `json:"scratch_visible"`      // WEB-6/0083: the Scratch paper module's visibility
+	NotesVisible    int64  `json:"notes_visible"`        // WEB-6/0083: the Sticky notes module's visibility
+	StickyColor     string `json:"sticky_default_color"` // WEB-6/0083: the palette name for NEW notes
+	NbFont          string `json:"nb_font"`              // WEB-8/0084: the legacy latin slug ('handwriting' → 'kalam' at render)
+	NbFontLatin     string `json:"nb_font_latin"`        // WEB-12/0088: the RAW column ('' = never written)
+	NbFontFa        string `json:"nb_font_fa"`           // WEB-12/0088: the RAW column ('' = never written)
+	StickyFontSize  string `json:"sticky_font_size"`     // WEB-8/0084: s|m|l
+	SpToolbar       string `json:"sp_toolbar"`           // WEB-9/0085: auto|always
+	NbWeight        string `json:"nb_weight"`            // WEB-10/0086: regular|bold
+	SpHeight        string `json:"sp_height"`            // WEB-11/0087: s|m|l
 	DashOrder       string `json:"dash_order"`
 }
 
@@ -229,6 +245,32 @@ func (s seatsSnapshot) applyPrefsSeats(p *settingsPrefs) {
 			_ = json.Unmarshal(raw, &p.DashShowCheckin)
 		case "dash_order":
 			_ = json.Unmarshal(raw, &p.DashOrder)
+		// THE TWIN PORT (WEB-8..WEB-12): the eleven notebook prefs join the
+		// seat family (the pending row's local truth wins until the queued
+		// settings.patch drains + the round's RefreshChrome re-caches the
+		// confirmed values).
+		case "link_dump_visible":
+			_ = json.Unmarshal(raw, &p.LinkDumpVisible)
+		case "scratch_visible":
+			_ = json.Unmarshal(raw, &p.ScratchVisible)
+		case "notes_visible":
+			_ = json.Unmarshal(raw, &p.NotesVisible)
+		case "sticky_default_color":
+			_ = json.Unmarshal(raw, &p.StickyColor)
+		case "nb_font":
+			_ = json.Unmarshal(raw, &p.NbFont)
+		case "nb_font_latin":
+			_ = json.Unmarshal(raw, &p.NbFontLatin)
+		case "nb_font_fa":
+			_ = json.Unmarshal(raw, &p.NbFontFa)
+		case "sticky_font_size":
+			_ = json.Unmarshal(raw, &p.StickyFontSize)
+		case "sp_toolbar":
+			_ = json.Unmarshal(raw, &p.SpToolbar)
+		case "nb_weight":
+			_ = json.Unmarshal(raw, &p.NbWeight)
+		case "sp_height":
+			_ = json.Unmarshal(raw, &p.SpHeight)
 		}
 	}
 }
@@ -513,6 +555,76 @@ func (reg *Registry) serveSettingsPatch(w http.ResponseWriter, r *http.Request) 
 		case "dash_show_header", "dash_show_projects", "dash_show_todo", "dash_show_notebook", "dash_show_activity", "dash_show_checkin":
 			var n int64
 			if err := json.Unmarshal(v, &n); err != nil || (n != 0 && n != 1) {
+				errJSON(w, http.StatusBadRequest, "invalid_input")
+				return
+			}
+			fields[k] = v
+			known++
+		// THE TWIN PORT (WEB-8..WEB-12): the eleven notebook prefs join
+		// prefsSchema's known set (settings.ts:39-72 at the pin) — the
+		// three visibility toggles ride the 0022 family's 0|1 literal
+		// union; every enum key dies on junk exactly as the wire's zod
+		// wall does (junk NEVER normalizes at the PATCH — the render's
+		// notebookPrefsOf twin owns the soft defaults, never the write).
+		case "link_dump_visible", "scratch_visible", "notes_visible":
+			var n int64
+			if err := json.Unmarshal(v, &n); err != nil || (n != 0 && n != 1) {
+				errJSON(w, http.StatusBadRequest, "invalid_input")
+				return
+			}
+			fields[k] = v
+			known++
+		case "sticky_default_color":
+			var s string
+			if err := json.Unmarshal(v, &s); err != nil || !nbStickyColorOK(s) {
+				errJSON(w, http.StatusBadRequest, "invalid_input")
+				return
+			}
+			fields[k] = v
+			known++
+		case "nb_font":
+			var s string
+			if err := json.Unmarshal(v, &s); err != nil || !nbFontOK(s) {
+				errJSON(w, http.StatusBadRequest, "invalid_input")
+				return
+			}
+			fields[k] = v
+			known++
+		case "nb_font_latin":
+			var s string
+			if err := json.Unmarshal(v, &s); err != nil || !nbFontLatinOK(s) {
+				errJSON(w, http.StatusBadRequest, "invalid_input")
+				return
+			}
+			fields[k] = v
+			known++
+		case "nb_font_fa":
+			var s string
+			if err := json.Unmarshal(v, &s); err != nil || !nbFontFaOK(s) {
+				errJSON(w, http.StatusBadRequest, "invalid_input")
+				return
+			}
+			fields[k] = v
+			known++
+		case "sticky_font_size", "sp_height":
+			var s string
+			if err := json.Unmarshal(v, &s); err != nil || (s != "s" && s != "m" && s != "l") {
+				errJSON(w, http.StatusBadRequest, "invalid_input")
+				return
+			}
+			fields[k] = v
+			known++
+		case "sp_toolbar":
+			var s string
+			if err := json.Unmarshal(v, &s); err != nil || (s != "auto" && s != "always") {
+				errJSON(w, http.StatusBadRequest, "invalid_input")
+				return
+			}
+			fields[k] = v
+			known++
+		case "nb_weight":
+			var s string
+			if err := json.Unmarshal(v, &s); err != nil || (s != "regular" && s != "bold") {
 				errJSON(w, http.StatusBadRequest, "invalid_input")
 				return
 			}

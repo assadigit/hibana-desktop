@@ -486,7 +486,7 @@ function syncQuadDots(){
 }
 function goToQuad(q){
   const g=document.getElementById('matGrid');if(!g)return;
-  /* NOTE: QUADS is ordered [1,3,2,4] (Today, Urgent, Strategic, Personal — the two
+  /* NOTE: QUADS is ordered [1,3,2,4] (Today, Urgent, No deadline, Personal — the two
      action quadrants first); slide i = QUADS[i], NOT quadrant id i. RTL verified:
      modern Chrome reports NEGATIVE scrollLeft (slide 2+ sits left of slide 1). */
   const i=QUADS.findIndex(x=>x.id===q);if(i<0)return;

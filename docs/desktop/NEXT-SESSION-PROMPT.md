@@ -1,65 +1,43 @@
-Continue the Hibana work. **S08 — the owner's five orders — the round is
-RELEASED END TO END: v0.1.117-desktop is OUT (published 2026-12-26T17:24:44Z
-[Hibana 0.1.117 (island @ `e6ca8eed` / web v0.4.1.95)], 3 assets, every
-digest re-checked MATCH ×4, the tag lane ALL SIX GREEN — the release-close
-record RECON §88). The web half is verified complete + CD-live at v0.4.1.95
-on hibana.ir; the desktop twin half (Session A′) is implemented + verified +
-recorded + released. THE NEXT SESSION TO RUN IS SESSION B — THE MOBILE PASS
-(a SEPARATE session per the owner's order: mobile and web are NEVER in the
-same session; never in the same session as A′ either).**
+# THE TWIN PORT — WEB-8..WEB-12 — the next session's one objective
 
-**Read AGENTS.md in the repo root first and follow it for the whole
-session.**
+> Agents: read AGENTS.md in the repo root first, and follow it for the whole session.
 
-Repos: assadigit/hibana-desktop (full-port — the S08 records tail head; main
-sits at the v0.1.117-desktop release lane) and assadigit/hibana-source (main
-@ `c8da5279` — the Session-A docs tail; the feature commit `e6ca8eed` =
-v0.4.1.95 is the round's web half, CD-live on hibana.ir).
+**THE SPEC IS WRITTEN: `docs/specs/twin-port-web8-web12.md`. Read it first — it is
+this file's authority (the state at the open, the four milestones M1–M4, the
+done-criteria checklist, the read-first list). This file is the summary.**
 
-FIRST — read AGENTS.md (both repos), then `docs/S08-SPEC.md` (the round's
-brief — the five orders F1–F5 + the locked decisions) + RECON §88 (the
-release close: the web verification + the release-eve battery + the ladder
-+ the digest checks + the honest limits) + §87 (the S08 A′ record: the Go
-twins + the store v17 + the D-170 re-pin) + §70 (the push-mechanics law) +
-§73 (the echo law). THE STATE AT THE OPEN (verify, never assume): full-port
-= the S08 records tail head (RECON §88 + the released PROGRESS row); the
-island @ `e6ca8eed` / v0.4.1.95 (129 files); both live D1s at schema 80
-(migration 0080 applied by Session A); 0 archived rows anywhere (the stage
-is born empty); /releases/latest = v0.1.117-desktop; both workers {ok,
-db:up, schema 80}; Go 1.27.5 at $HOME/.local/go (reinstall from the go.dev
-tarball if the sandbox recycled it; PATH=$PATH:/home/z/.local/go/bin;
-Playwright's browsers ride the WEB repo's npm — `cd hibana-source && npx
-playwright install chromium`; the desktop probes want
-chromium_headless_shell-1260+). THE §69 FILE-MODE LAW: `git config
-core.fileMode false` on a recycle (THIS repo's canonical mode is 755 for
-its scripts/yaml/json — check `git diff --cached --summary` before every
-commit). THE §70 PUSH-MECHANICS LAW: the classic ghp_ tokens answer 401;
-the fine-grained PAT is the live form. THE §73 ECHO LAW: any mojibake
-claim is re-proven with character codes (the S08 FA bytes — status.archived
-= بایگانی — rode this).
+The island re-pin is DONE on this branch (`web8-island-repin` @ `eb035b0`, pushed)
+and carries **FIVE web rounds**: WEB-8 (`91cb9a42`), WEB-9 (`174a4ac3`), WEB-10
+(`9b68d2cb`+`72a28e75`), WEB-11 (`60feef74`+`7e19d4a6` — the whiteboard retirement's
+desktop half included), and WEB-12 (`00729f56` = v0.4.1.101, the font pack — the
+sadhana quadrant-defaults twin included). The pin: **154 files @ `00729f56` /
+v0.4.1.101**, the DT-1 twins moved together, `sync --check OK`. The desktop's
+notebook rides ONLINE through the gateway, so the web rounds are already VISIBLE on
+the online desktop — what remains is the OFFLINE truth and the release:
 
-WHAT STANDS (the owner's witnesses): the S08 round's OWN acceptance — the
-web half live on hibana.ir at v0.4.1.95 now + the desktop half through the
-~2h auto-updater (the six-box carousel with the Archived drawer LAST, the
-bordered stage boxes on the exact .ov-box surface, the barless carousel
-rows, the bold to-do titles on BOTH surfaces, the Settings check-in toggle
-default ON) · the live QA credential (invalid_credentials, fourteen honest
-records — do not burn attempts) · the token rotation (genuinely due — the
-chat-pasted classic ghp_ answers the §70 401 class on pushes; the
-fine-grained PAT form carried every push + API call in the release session).
-The maintenance seeds stay recorded, untouched: the jalali.js ?v=1/v=2
-pair, the To-Do mid-word wrap at 980px, the mobile-nav overlap at the
-tablet breakpoint.
+- **M1 — the mirror extension**: `schema_v18.go` (`scratch_papers` + `link_dumps`,
+  the web's 0081+0083+0085 / 0082+0084 shapes), the 11 notebook prefs on the settings
+  carriage (`write_settings.go` — verified absent today), the `linkdump` sync scope
+  client (the web's D-W3-3 delta scope is live and waiting), the scratch row sync
+  (LWW + `revision`), and the local `/api/scratchpaper` + `/api/linkdump` routes
+  (verified absent today).
+- **M2 — the Go twin family, byte-exact at `00729f56`**: `quicknotes_widget_render.go`
+  rewritten to the current `notebookHtml` (the ⋯ settings head, the `data-nb-*` attr
+  family incl. the font-pair presence law, the scratch paper section, the
+  `.dash-note-headrow`, the composer, the cards, the read-later section) + NEW
+  `scratchpaper_render.go` + `linkdump_render.go` + `notebook_settings_render.go`
+  (the TEN groups — the two font DROPDOWNS, the ld-view segment, the Save foot).
+- **M3 — the differentials + the battery**: the m11 #notebook arms (EN + FA)
+  byte-exact against the real localnode at the pin; the full battery + the store
+  v18 + sync-scenario arms; PARITY.md.
+- **M4 — the records + the merge + the release (v0.1.120-desktop)**: the records
+  debt (the WEB-12 re-pin rows + the 0.1.119 interlude rows), the branch
+  reconciliation (main's `7d4f1fd`/`0cd70f7` + full-port's `2222060`), CI ×2, the
+  `--no-ff` merge carrying BOTH versions, the autorelease + tag lane, the release
+  with the digests re-checked.
 
-SESSION B — THE MOBILE PASS (a SEPARATE session, the owner's order): the
-five orders verified + refined where the small viewport needs it (the 6th
-box on the phone carousel at 390px, the check-in strip hidden/off on
-mobile, the bold to-do rows at small widths, the border parity at the phone
-widths) + the mobile screenshot families (EN/FA × light/dark at
-390px/980px, the S07 evidence pattern) + its own island bump + its own
-records tail. NO mobile-view work rode A or A′ — the scope law held; Session
-B is the first session allowed to touch the mobile view. Its ladder: the
-web half first (hibana-source), then the desktop twin + the re-pin, then
-the next desktop release when the owner calls it.
-
-credentials used, not stored
+**The parked-branch law stands until M3 is green:** the branch pushes run NO CI
+(only `[main, full-port]` + tags trigger), and merging before the twin port would
+red the sync-scenarios lane's m11 #notebook arms at `SYNC_REF` — that red is exactly
+the gap this port closes. After it ships, desktop and web polish TOGETHER (the
+owner's order: reach parity, then both).

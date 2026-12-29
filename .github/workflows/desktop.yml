@@ -24,9 +24,9 @@ env:
   # DT-1 (S252): WEB_REF and WEB_VERSION are TWINS — they move TOGETHER on every
   # re-pin, or the shipped exe embeds a stale island against a wrong web version
   # (same class as the 16a864e WEB_REF bug).
-  WEB_REF: 8f31cb88       # the island pin (must match scripts/sync-island.mjs) — the S08b ROW-CHIPS re-pin at the web S08b feature head (v0.4.1.96 — the owner's first test pass on v0.4.1.95: "the space between project names is too much… they're looking floating, and not have a proper place, they need a border (like tasks)… a border around them (very low opacity)"): every carousel .stat-proj-row gains the very-low-opacity hairline chip (color-mix(in srgb, var(--line) 45%, transparent) — the .ov-item separators' own ink) + the tap-law-floor rhythm (min-block-size 2.75rem→2.5rem = 40px + the kanban beat 0.15rem→0.25rem). CSS-ONLY — ZERO markup/SSR bytes, the m11 differential battery needs NO fragment re-pin (the Go twin owes zero SSR edits; the island re-pin carries the bytes). The island byte-delta = the regenerated board-bundle.css (dashboard.css v54->v55 rides inside) + the ?v=12->v13 bundle links + every HTML page's moved dashboard.css?v=55 refs; the file count 129 STAYS [no new island files]; the strip/kept/banned anchors re-recorded (dashboard.css v55 + the two bundles v13). The round's DESKTOP-OWN half (the badge alignment the web never owed): sadhana_render.go's iconBody gains the TWELVE missing web icon cases (the owner's screenshot caught 'bug' — the empty svg ate the pill's left half so the lone count read off-center; 'folder'/'search'/'star' rode the same class) + the default mirrors html.ts's circle fallback, pinned by iconbody_s08b_test.go
+  WEB_REF: 00729f56       # the island pin (must match scripts/sync-island.mjs) — the WEB-12 re-pin at the web head (v0.4.1.101 — the owner's fifth polish round, the font pack): the READ-LATER VIEW SETTING moves into the unified notebook settings modal (the section head's segment retires; the pref stays the hibana-ld-view localStorage key — linkdump.js's window.hibanaLD owns the apply), the COMPOSER'S PLACEHOLDER keeps the app face (never the handwriting font), THE FONT PACK PAIR (migration 0088: users.nb_font_latin + nb_font_fa — two dropdowns, a Latin face [the legacy five + the pack's nine English] and a Persian face [the pack's six Digi/Paeez], 15 unicode-range-gated woff2 under /fonts/ ~637KB lazy, the two-slot stack --nb-latin-face + --nb-fa-face composes per script, attr-presence law: '' falls to the legacy nb_font slug so existing faces survive), THE FONT PACK ON CANVAS (the board's font menu gains the 15 faces in two optgroups; document.fonts.load kicks the lazy fetch), THE TO-DO QUADRANT DEFAULTS become Today ☀️ | Urgent 🔥 | No deadline ♾️ | Personal 👤 (sadhana.ts QUADRANTS + every client twin), the PAPER'S RULED LINES soften (0.20→0.15 alpha + the 2px stroke→1px; the dark rule 0.17→0.14). The island delta = the moved ?v= anchors (app v238→v239, nav v49→v50, command-palette v21→v22, the i18n trio v137/v128/v190→v138/v129/v191, canvas v35→v36, calendar-page v11→v12, scratchpaper css v12→v13, quicknotes v65→v66, linkdump css v9→v10 + js v6→v7, notebook-settings v5→v6) + the regenerated board-bundle.css + the 15 new font files (139→154). The desktop's notebook rides ONLINE through the gateway; the sadhana quadrant defaults twin (sadhana_render.go) moves WITH this round; the accumulated WEB-8..WEB-11 NOTEBOOK twin debt stays the web8-island-repin branch's remaining work, scoped in NEXT-SESSION-PROMPT.md
 
-  WEB_VERSION: "0.4.1.96"  # the pin's package version (Release notes carry BOTH)
+  WEB_VERSION: "0.4.1.101"  # the pin's package version (Release notes carry BOTH)
   # S13 (RECON §15): the SYNC-SCENARIOS pin — deliberately NOT the island pin
   # (the S19 re-pin moved the island pin onto SYNC_REF's generation for the
   # first time; the two pins have coincided since. M12 was the first move since
@@ -56,7 +56,7 @@ env:
   # scope/stamp/tombstone bytes; the round's PATCH-acceptance preprocess is a
   # request-parse bridge the desktop mirrors in quicknotes_write.go, not a
   # contract change).
-  SYNC_REF: 8f31cb88  # S08b ROW-CHIPS round: MOVED WITH THE ISLAND RE-PIN (the M35 precedent) — the sync WIRE itself is unchanged (no migration, no scope/stamp/tombstone bytes; schema 80 stays on both live D1s), and the web round's bytes are CSS-ONLY (ZERO SSR/markup changes) so the FRAGMENT differential batteries' web-side expectations are byte-unchanged vs the e6ca8eed generation — the lane still moves with the island pin per the S19 law so the m11/m22b batteries run against the SAME generation the island embeds
+  SYNC_REF: 00729f56  # WEB-11 re-pin: MOVED WITH THE ISLAND RE-PIN (the M35/S19 precedent) — the sync WIRE itself is unchanged (no migration on this lane's account; schema 87 on both live D1s belongs to the web round: 0087 users.sp_height — additive, the desktop's local SQLite migrates its own schema independently), and the web round's SSR changes touch ONLY the notebook family's fragments (NOT the board fragments the m11 differential pins), so the FRAGMENT differential batteries' board-side expectations are byte-unchanged — the lane still moves with the island pin per the S19 law so the m11/m22b batteries run against the SAME generation the island embeds (the WEB-8+WEB-9+WEB-10+WEB-11 NOTEBOOK twin debt remains the branch's scoped work before the merge)
   # M36/S4 (the flake pair's real dig — the dig's own find): every evidence
   # artifact name carries -a${{ github.run_attempt }} — a FAILED attempt's
   # evidence NEVER survived the re-run before (the same-named artifact upload
@@ -892,29 +892,11 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      # M17b: THE WHITEBOARD (Notebook) PAGE PROBE — the canvas twin minus
-      # the promote (the notebook has no promote arm by the web's own
-      # design): the doc shape, the login, the seeded sticky over the
-      # full-board Lane B read, the note-tool drag + the edit-twin's
-      # type-then-commit flow (an EMPTY twin DISCARDS the note — the
-      # web's own law), the badge + the reload persistence, the OFFLINE
-      # reload + WRITE + the outbox, the reconnect convergence, the FA pass
-      # (برگه یادداشت), zero page errors.
-      - name: The whiteboard page probe (M17b — Playwright through the real offline chain)
-        run: go test -run '^TestM17bWhiteboardProbe$' ./internal/loopback -v -count=1 -timeout 15m
-        env:
-          HIBANA_M17B_WHITEBOARD_PROBE: "1"
-          HIBANA_M17B_SRC: ${{ runner.temp }}/hibana-source-sync
-          HIBANA_M17B_WHITEBOARD_OUT: ${{ runner.temp }}/probe-whiteboard-out
-
-      - name: The M17b whiteboard probe artifacts (results + screenshots)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: probe-whiteboard-a${{ github.run_attempt }}
-          path: ${{ runner.temp }}/probe-whiteboard-out/
-          retention-days: 7
-          if-no-files-found: ignore
+      # WEB-11 (#11): the whiteboard page probe lane is RETIRED with the web's
+      # page — whiteboard.html + js/whiteboard.js left the island at pin
+      # 60feef74 (the owner: "obsolete this page completely, since we have
+      # canvas"). The canvas twin (TestM17bCanvasProbe) stays the boards' one
+      # probe lane.
 
       # M18: THE GALLERY PAGE PROBE (decision 138's ladder's LAST rung — the
       # owner's call, decision 156): the media library's whole offline story

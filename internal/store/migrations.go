@@ -126,6 +126,17 @@ type migration struct {
 //	     EMPTY (0 archived rows exist anywhere); stage moves are normal sets.
 //	     users.dash_show_checkin has NO mirror twin (the users table is never
 //	     served — the F5 gate reads the overview cache + the prefs seat).
+//	v18 — THE TWIN PORT (WEB-8..WEB-12): the Quick Notebook Expansion
+//	     family's two mirror tables land column-for-column with the web's
+//	     migrations at the pin (00729f56 / v0.4.1.101) — scratch_papers
+//	     (the 0081 birth + the 0083 pattern + the 0085 five-name CHECK,
+//	     folded to the final shape) + link_dumps (the 0082 birth + the
+//	     0084 note column, its three indexes verbatim). Additive CREATEs
+//	     only — no rebuild, no cascade guards, zero backfill (the `scratch`
+//	     whole-set applier + the `linkdump` delta + the local routes fill
+//	     them). The users-side prefs (0082–0088's eleven columns) have NO
+//	     mirror twin (the users table is never served — the settings
+//	     carriage reads the overview cache + the prefs seat).
 //	v16 — P&T D1 (the Projects & Tasks pack's desktop half): the projects
 //	     table gains the server's 0079 column, VERBATIM (the check-in
 //	     stamp's local home — schema_v16.go's checkinSchemaV16; additive
@@ -148,6 +159,7 @@ var migrations = []migration{
 	{version: 15, sql: searchFtsSchemaV15},
 	{version: 16, sql: checkinSchemaV16},
 	{version: 17, sql: archivedStageSchemaV17},
+	{version: 18, sql: notebookMirrorSchemaV18},
 }
 
 // migrationsTableDDL is the local bookkeeping table (see migrations above).
