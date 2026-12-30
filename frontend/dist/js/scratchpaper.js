@@ -1214,6 +1214,208 @@ const SP_DEBOUNCE_MS = 800
     toolbar.style.top = Math.max(4, rect.top - toolbar.offsetHeight - 8) + 'px'
   }
 
+  // ── WEB-13 (the owner's #6): THE BOUNDED PAPER ─────────────────────────────
+  // "the scratch paper must have a limited text, meaning it doesnt scroll if
+  // you write too much, the maximum allowed of writing text must be the
+  // maximum allowed area you have no more." The AREA is the truth, never a
+  // char count: a beforeinput gate probes every GROWTH edit on a hidden clone
+  // of the paper (same class + attrs → same computed styles, the caret's node
+  // path mirrored into the clone, the edit applied there, the clone's
+  // scrollHeight measured against the fixed window). An edit that would
+  // overflow is PREVENTED — typing simply STOPS at the paper's edge (the
+  // caret refuses the next glyph) — and the quiet "full" hint shows.
+  // Deletion ALWAYS works (the gate only ever blocks growth). PASTE trims to
+  // the longest prefix that fits. The budget self-adapts: the height pref
+  // (sp_height), the size rung (sp_font_size) and the script (FA glyphs are
+  // wider) all change the area, and the probe measures the REAL render — no
+  // per-locale char tables. The honest sync truth: a HUGE stored row (an
+  // older client, or another device's taller paper) still SERVES whole — the
+  // render clips it (overflow: hidden, the belt) and the gate blocks growth
+  // only; the LWW record is never trimmed by the client.
+  const SP_FULL_EPS = 1
+  const SP_INSERT_TYPES = new Set([
+    'insertText', 'insertComposition', 'insertFromPaste', 'insertReplacementText',
+    'insertTranspose', 'insertParagraph', 'insertLineBreak', 'insertFromDrop',
+  ])
+  function paperOver() {
+    if (!paper) return false
+    return paper.scrollHeight > paper.clientHeight + SP_FULL_EPS
+  }
+  function toggleFullHint(force) {
+    const hint = document.querySelector('[data-sp-full]')
+    if (!hint) return
+    const on = force === undefined ? paperOver() : force
+    if (hint.hidden === on) hint.hidden = !on
+  }
+  /** The caret's node path from the paper (childIndex breadcrumbs, leaf-first). */
+  function spPathTo(root, node) {
+    const path = []
+    let n = node
+    while (n && n !== root) {
+      const parent = n.parentNode
+      if (!parent) return null
+      const kids = Array.from(parent.childNodes)
+      const idx = kids.indexOf(n)
+      if (idx < 0) return null
+      path.push(idx)
+      n = parent
+    }
+    return n === root ? path : null
+  }
+  function spNodeAt(root, path) {
+    let n = root
+    for (let i = path.length - 1; i >= 0; i--) {
+      const kids = n.childNodes
+      const idx = path[i]
+      if (idx === undefined || idx >= kids.length) return null
+      n = kids[idx]
+    }
+    return n
+  }
+  /** Insert text (with \n → <br>) or a line break at (node, offset). */
+  function spApplyInsert(node, offset, kind, data) {
+    if (kind === 'break') {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const after = node.splitText(offset)
+        after.parentNode.insertBefore(document.createElement('br'), after)
+      } else {
+        node.insertBefore(document.createElement('br'), node.childNodes[offset] || null)
+      }
+      return
+    }
+    const parts = String(data ?? '').split('\n')
+    parts.forEach((part, i) => {
+      if (i > 0) {
+        // a newline inside the payload draws a line break in the live editor
+        if (node.nodeType === Node.TEXT_NODE) {
+          const after = node.splitText(node.length)
+          after.parentNode.insertBefore(document.createElement('br'), after)
+          node = after
+          offset = 0
+        } else {
+          const br = document.createElement('br')
+          node.insertBefore(br, node.childNodes[offset] || null)
+          node = br.parentNode
+          offset = Array.from(node.childNodes).indexOf(br) + 1
+        }
+      }
+      if (!part) return
+      if (node.nodeType === Node.TEXT_NODE) {
+        // THE ENGINE'S TRAILING-SPACE LAW (the measured find): a space landing
+        // at the END of a text node becomes &nbsp; in the live editor (trailing
+        // whitespace is preserved — a typed space AND the trailing run of a
+        // pasted blob alike) — and an nbsp does NOT collapse at a line break,
+        // so a raw-space probe under-wraps by a word and lets one line slip
+        // past the gate. Mirror the engine: the part's TRAILING space run
+        // probes as nbsp so the clone wraps EXACTLY like the live render.
+        let payload = part
+        if (offset >= node.length) payload = payload.replace(/ +$/, (m) => '\u00A0'.repeat(m.length))
+        node.insertData(offset, payload)
+      }
+      else {
+        // the same trailing-space law at the ELEMENT level (an empty paper, a
+        // block's tail): a part landing as the LAST content keeps its trailing
+        // run as nbsp in the live engine.
+        let payload = part
+        if (offset >= node.childNodes.length) payload = payload.replace(/ +$/, (m) => '\u00A0'.repeat(m.length))
+        node.insertBefore(document.createTextNode(payload), node.childNodes[offset] || null)
+      }
+    })
+  }
+  /** THE PROBE: mirror the live selection into a hidden clone, apply the
+   *  candidate edit there, measure. `kind` = 'text' | 'break'. A non-collapsed
+   *  selection is deleted first (the honest replace semantics). */
+  function spProbeFits(kind, data) {
+    const sel = window.getSelection()
+    if (!sel || !sel.rangeCount || !paper.contains(sel.rangeCount ? sel.getRangeAt(0).startContainer : null)) return true
+    const range = sel.getRangeAt(0)
+    const startPath = spPathTo(paper, range.startContainer)
+    if (!startPath) return true
+    const probe = paper.cloneNode(true)
+    probe.style.position = 'absolute'
+    probe.style.visibility = 'hidden'
+    const cs = getComputedStyle(paper)
+    probe.style.inlineSize = cs.width // the exact border-box width (box-sizing: border-box)
+    const startNode = spNodeAt(probe, startPath)
+    if (!startNode) return true
+    let caretNode = startNode
+    let caretOffset = range.startOffset
+    if (!range.collapsed) {
+      // mirror the replace: delete the selected span inside the probe
+      const endPath = spPathTo(paper, range.endContainer)
+      if (!endPath) return true
+      const endNode = spNodeAt(probe, endPath)
+      if (!endNode) return true
+      try {
+        const r = document.createRange()
+        r.setStart(startNode, range.startOffset)
+        r.setEnd(endNode, range.endOffset)
+        r.deleteContents()
+        if (startNode.nodeType === Node.TEXT_NODE) { caretNode = startNode; caretOffset = range.startOffset }
+        else { caretNode = startNode; caretOffset = Math.min(range.startOffset, startNode.childNodes.length) }
+      } catch { /* unmirrorable — let the edit through; the belt holds */ }
+    }
+    spApplyInsert(caretNode, caretOffset, kind, data)
+    const host = paper.parentNode
+    if (!host) return true
+    host.appendChild(probe)
+    const fits = probe.scrollHeight <= paper.clientHeight + SP_FULL_EPS
+    host.removeChild(probe)
+    return fits
+  }
+  /** The paste trim: the longest prefix (on \n boundaries first, then chars)
+   *  that still fits — the honest "trimmed for the room you have". */
+  function spMaxFittingPrefix(text) {
+    const full = String(text ?? '')
+    // pass 1: whole lines
+    let acc = ''
+    let lastFit = ''
+    for (const line of full.split('\n')) {
+      const candidate = acc ? acc + '\n' + line : line
+      if (spProbeFits('text', candidate)) { lastFit = candidate; acc = candidate } else break
+    }
+    if (lastFit === full) return full
+    // pass 2: binary-search the chars of the first unfittable line
+    const rest = full.slice(lastFit.length)
+    let best = lastFit
+    let lo = 0
+    let hi = rest.length
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1
+      const candidate = lastFit + rest.slice(0, mid)
+      if (spProbeFits('text', candidate)) { best = candidate; lo = mid + 1 } else { hi = mid - 1 }
+    }
+    return best
+  }
+  function bindAreaGate() {
+    if (!paper) return
+    paper.addEventListener('beforeinput', (e) => {
+      if (!SP_INSERT_TYPES.has(e.inputType)) return // deletions + formatting always work
+      if (paperOver()) { e.preventDefault(); toggleFullHint(true); return }
+      let fits = true
+      if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') fits = spProbeFits('break')
+      else fits = spProbeFits('text', e.data ?? (e.dataTransfer ? e.dataTransfer.getData('text/plain') : ''))
+      if (!fits) { e.preventDefault(); toggleFullHint(true) }
+      else toggleFullHint(false)
+    })
+    // the hint follows every accepted edit (a deletion un-fills the paper)
+    paper.addEventListener('input', () => toggleFullHint(paperOver()))
+    // a window resize / pref change (height rung, size rung) re-opens room
+    if ('ResizeObserver' in window) {
+      try { new ResizeObserver(() => toggleFullHint(paperOver())).observe(paper) } catch { /* belt-only */ }
+    }
+    // DROPS speak the paste law: words only, trimmed to the room the paper has,
+    // probed through the same gate.
+    paper.addEventListener('drop', (e) => {
+      e.preventDefault()
+      if (paperOver()) { toggleFullHint(true); return }
+      let text = (e.dataTransfer || window.clipboardData)?.getData('text/plain') || ''
+      if (text && !spProbeFits('text', text)) text = spMaxFittingPrefix(text)
+      if (!text) return
+      try { document.execCommand('insertText', false, text) } catch { /* the gate's belt holds */ }
+    })
+  }
+
   function mount() {
     document.body.addEventListener('htmx:afterSwap', () => bind(true))
     new MutationObserver(() => bind(true)).observe(document.getElementById('notebook') || document.body, { childList: true, subtree: true })
@@ -1283,14 +1485,21 @@ const SP_DEBOUNCE_MS = 800
 
     paper.addEventListener('input', () => { undoGen++; syncClearDisabled(); scheduleSave() })
     // PASTE AS TEXT (the sanitizer's front door): a paste is words, never markup.
+    // WEB-13 (the owner's #6): a full paper accepts NO paste; a paste that
+    // would overflow TRIMS to the longest prefix that fits.
     paper.addEventListener('paste', (e) => {
       e.preventDefault()
-      const text = (e.clipboardData || window.clipboardData)?.getData('text/plain') || ''
+      if (paperOver()) { toggleFullHint(true); return }
+      let text = (e.clipboardData || window.clipboardData)?.getData('text/plain') || ''
+      if (text && !spProbeFits('text', text)) text = spMaxFittingPrefix(text)
       try { document.execCommand('insertText', false, text) } catch { paper.append(document.createTextNode(text)) }
       // a pasted emoji never inherits the wrap around the caret either.
       liberateEmoji()
       afterEdit()
     })
+    // WEB-13 (the owner's #6): the area gate + the full hint + the drop law.
+    bindAreaGate()
+    toggleFullHint(paperOver())
     // THE CHECKBOX INVARIANT (#4): a box ticks ONLY on a click inside its own
     // square — the ::before box is 1em at the inline-start (the CSS draws it);
     // the hit zone is the box + 4px of slack, NOT the whole 26px gutter (the

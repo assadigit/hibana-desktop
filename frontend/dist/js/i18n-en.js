@@ -233,7 +233,7 @@ window.__hibanaDictEN = {
       'status.developing': 'Developing', 'status.awaiting_dev': 'On Hold',
       'status.operational': 'Operational', 'status.archived': 'Archived',
       // settings page
-      'settings.tabPreferences': 'Preferences', 'settings.tabAppearance': 'Appearance', 'settings.tabAccount': 'Account',
+      'settings.tabPreferences': 'Preferences', 'settings.tabDashboard': 'Dashboard', 'settings.tabAppearance': 'Appearance', 'settings.tabAccount': 'Account',
       'settings.tabTelegram': 'Telegram', 'settings.tabData': 'Data',
       'settings.preferences': 'Preferences', 'settings.language': 'Language', 'settings.calendar': 'Calendar',
       'settings.timezone': 'Timezone', 'settings.tzSystem': 'System default', 'settings.reload': 'Reload from server', 'settings.calendarHint': 'The calendar page, the sidebar, and dates across the app (notes, scratch paper, read later) follow this choice.',
@@ -313,10 +313,14 @@ window.__hibanaDictEN = {
       'settings.avatarHint': 'Shown next to your name. Automatically cropped to a square.',
       'settings.avatarSaved': 'Profile picture saved', 'settings.avatarRemoved': 'Profile picture removed',
       'settings.avatarFailed': 'Upload failed', 'settings.avatarBadType': 'Please choose an image file',
-      // Dashboard view options (2026-08-26)
-      'settings.views': 'View options', 'settings.viewsHint': 'Pick which sections appear on your dashboard and their order. Drag the handle or use the arrows — every change saves automatically.',
+      // Dashboard view options (2026-08-26) → WEB-13 (the owner's #12): the DASHBOARD
+      // TAB — every module + submodule, toggleable + drag-orderable.
+      'settings.views': 'Dashboard', 'settings.viewsHint': 'Every dashboard module and submodule — toggle what shows and drag to reorder. Every change saves automatically.',
       'settings.sectionHeader': 'Dashboard header', 'settings.sectionTodo': 'To-Do list preview', 'settings.sectionProjects': 'Projects kanban',
       'settings.sectionNotebook': 'Quick Notebook', 'settings.sectionActivity': 'Recent activity',
+      'settings.sectionVault': 'Notes Vault introduction', 'settings.sectionVaultHint': 'The welcome banner shown while your vault is empty.',
+      'settings.nbScratch': 'Scratch paper', 'settings.nbNotes': 'Sticky notes', 'settings.nbLd': 'Read later',
+      'settings.nbOrderHint': 'The Quick Notebook modules — toggle and reorder them among themselves.',
       'settings.moveUp': 'Move up', 'settings.moveDown': 'Move down', 'settings.show': 'Show', 'settings.hide': 'Hide',
       'settings.viewsSaved': 'Dashboard view saved',
       // client module (module.ts remnants may also use these via server)

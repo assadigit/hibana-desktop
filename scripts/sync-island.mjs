@@ -554,7 +554,7 @@ import { fileURLToPath } from 'node:url'
 // beat 0.15rem→0.25rem — carried here by board-bundle.css (the regenerated
 // bundle: dashboard.css v54→v55 rides inside) + the ?v=12→v13 bundle links
 // (board-bundle on board/sprint + projects-bundle on projects/project) + the
-// 25 pages' dashboard.css?v=55 anchors. NO new island file — the count stays
+// 25 pages' dashboard.css?v=56 anchors. NO new island file — the count stays
 // 129. The desktop's OWN half of the round (the badge-alignment fix the web
 // never owed): sadhana_render.go's iconBody switch gains the TWELVE missing
 // web cases (the worst: 'bug' — the dashboard carousel's bug bubble rendered a
@@ -564,8 +564,40 @@ import { fileURLToPath } from 'node:url'
 // iconbody_s08b_test.go (byte-exact 'bug' + the every-called-name-renders sweep
 // + the default law). The desktop.yml DT-1 twins (WEB_REF + WEB_VERSION +
 // SYNC_REF) move together with the pin (the S19 law).
-const PIN_REF = '00729f56'
-const PIN_PACKAGE_VERSION = '0.4.1.101'
+// WEB-13 (the owner's unified round re-pin): the pin moves 00729f56 → c9fdcc14
+// (web v0.4.1.102 — the thirteen-item unified round). The round's island
+// delta: THE FONT CULL (the five legacy Latin faces + the pack's 'Handwriting'
+// [pen-script] + the Persian 'Digi Ein-Ghaf' leave every menu; the @font-face
+// registry shrinks to 8 Latin + 5 Persian; THIRTEEN files retire from
+// /fonts/ — 8 woff2 + 5 OFL — so the island shrinks 154 → 141 files; the
+// dropdowns + the canvas menu render FLAT, no optgroups); THE SIZE LADDER
+// RE-SCALE (sticky_font_size m|l|xl|xxl — 's' retired; the whiteboard radios
+// re-map ns-m/l/xl/xxl; the account ladder gains xl 1.38em + xxl 1.6em); THE
+// PAPER'S OWN SIZE (users.sp_font_size + #notebook[data-nb-paper-size] —
+// scratchpaper.css scales the whole geometric system by one --sp-fs-scale
+// factor; SP_TOKENS.fsScale); THE BOUNDED PAPER (overflow hidden + the
+// beforeinput area gate + the paste/drop trim + the quiet full hint — the
+// engine's trailing-space nbsp law mirrored in the probe); THE COMPOSER KEEPS
+// THE APP FACE (.note-compose-text leaves the composed stack); THE PAPER'S
+// BORDER 1px + --sp-line + the side air 2rem on --sp-side-air; THE DASHBOARD
+// ROUND (the dashboard sticky cards join the drag-reorder grammar + the
+// Settings DASHBOARD TAB [the four flow sections — the forced
+// todo-before-projects splice retires with the 0022 stale-default guard —
+// + the header/vault/checkin chrome rows + the notebook's three children
+// with their own nested drag order, users.nb_order; dash_show_header gates
+// the h1 again]); THE P&T TASKS BREATHING. The island delta in anchors:
+// quicknotes v66→v67, scratchpaper v13→v14, dashboard v55→v56, layout
+// v71→v72, app v239→v240, canvas v36→v37, notebook-settings v6→v7,
+// scratchpaper.js v11→v12, settings-page v26→v27, i18n-en v138→v139 +
+// i18n-fa v129→v130, the regenerated board-bundle.css + projects-bundle.css,
+// + the sw.js hibana-v506 ladder (not island-carried). The desktop's Go
+// twins ride M3 of the unified round (the settings carriage + the PATCH
+// walls + the modal twin + the notes reorder route + the dashboard render's
+// order/visibility + the m11 differential arms). The desktop.yml DT-1 twins
+// (WEB_REF + WEB_VERSION + SYNC_REF) move together with the pin (the S19
+// law).
+const PIN_REF = 'c9fdcc14'
+const PIN_PACKAGE_VERSION = '0.4.1.102'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -895,43 +927,36 @@ const M41_GALLERY_PLACEHOLDER = [
 // when the htmx swap lands the #notebook fragment (online through the
 // gateway); offline they no-op safely — scratchpaper.js binds [data-sp-paper],
 // linkdump.js binds [data-ld-compose], notebook-settings.js binds
-// [data-nb-modal], none of which exist in the offline shell. The FONT:
-// quicknotes.css v63's @font-face (inside the regenerated board-bundle)
-// references /fonts/Kalam-Bold.woff2 — WEB-9 swapped Caveat (too light) for
-// KALAM BOLD (22KB latin, real 700 strokes); the island serves the bytes so
-// the bundle's applied asset resolves (the OFL license ships in the web repo
-// at public/fonts/Kalam-OFL.txt + the release notes).
+// [data-nb-modal], none of which exist in the offline shell. The FONT (WEB-13,
+// the cull): quicknotes.css v67's @font-face registry carries ONLY the pack's
+// EIGHT surviving Latin + FIVE Persian faces (the legacy five + the pack's
+// 'Handwriting' [pen-script] + the Persian 'Digi Ein-Ghaf' retired with the
+// round; the OFL txt files leave with the legacy five).
 const WEB8_NOTEBOOK_FILES = [
-  'css/scratchpaper.css',       // v13 — WEB-12: the paper rides the TWO-SLOT font stack (--nb-latin-face + --nb-fa-face compose per script) + the ruled LINES soften (ink 0.20→0.15, the 2px stroke→1px hairline; the dark rule 0.17→0.14)
+  'css/scratchpaper.css',       // v14 — WEB-13: the paper's OWN size ladder (--sp-fs-scale × the whole geometric system) + the bounded paper (overflow hidden) + the border 1px/--sp-line + the side air 2rem/--sp-side-air + the full hint; WEB-12: the two-slot font stack + the softened lines
   'css/linkdump.css',           // v10 — WEB-12: the head's view-segment styles retired (the List|Grid|Carousel setting moved into the unified settings modal)
-  'js/scratchpaper.js',         // v11 — WEB-11: the anchored emoji picker + the flat-face clearfmt
+  'js/scratchpaper.js',         // v12 — WEB-13: THE BOUNDED PAPER (the beforeinput area gate + the paste/drop trim + the full hint — the engine's trailing-space nbsp law mirrored in the probe); WEB-11: the anchored emoji picker + the flat-face clearfmt
   'js/linkdump.js',             // v7 — WEB-12: the view segment left this section (window.hibanaLD exposes the pref's one truth); the fold stays list-only
-  'js/notebook-settings.js',    // v6 — WEB-12: the font PAIR (two dropdowns — the Latin select + the Persian select, attr-presence law) + the read-later VIEW segment joins the modal
+  'js/notebook-settings.js',    // v7 — WEB-13: the paper's OWN size segment (applyPaperSize + the data-nb-paper-size attr law); WEB-12: the font PAIR dropdowns + the read-later VIEW segment
   'js/nb-dates.js',             // v1 (WEB-9 NEW) — the calendar-aware date pass ([data-nb-stamp/long/short/ymd] → i18n's fmt* formatters)
-  'fonts/Kalam-Bold.woff2',     // WEB-9: the handwriting face swap (Caveat retired) — referenced by the bundle's @font-face
-  'fonts/Kalam-Regular.woff2',   // WEB-10: the picker's 400 rung (the forced-700 retired — the B toggle climbs again)
-  'fonts/PatrickHand-Regular.woff2',   // WEB-10: the five-face picker — referenced by quicknotes v64's @font-face (inside the bundle)
-  'fonts/IndieFlower-Regular.woff2',    // WEB-10: same — the island serves the bytes so the picker's faces resolve
-  'fonts/GloriaHallelujah-Regular.woff2', // WEB-10: same
-  'fonts/ShadowsIntoLight-Regular.woff2', // WEB-10: same
-  // WEB-12 (the owner's font pack — migration 0088, users.nb_font_latin +
-  // nb_font_fa): the pack's 15 faces, every one referenced by quicknotes v66's
-  // @font-face declarations (inside the regenerated board-bundle — unicode-range
-  // gated, so each face downloads only when its slug is chosen). Families
-  // renamed to clean CSS names from the owner's font-pack.zip; subset to the
-  // latin / Arabic-Persian ranges (~637KB total, lazy by construction).
+  // WEB-12 (the owner's font pack) CULLED BY WEB-13 (the owner's unified
+  // round): the legacy five + the pack's 'Handwriting' (pen-script) + the
+  // Persian 'Digi Ein-Ghaf' leave every menu AND the tree — THIRTEEN files
+  // retire from /fonts/ (8 woff2 + 5 OFL) and the island shrinks 154 → 141
+  // files. The surviving THIRTEEN woff2 (8 Latin + 5 Persian), every one
+  // referenced by quicknotes v67's @font-face declarations (inside the
+  // regenerated board-bundle — unicode-range gated, so each face downloads
+  // only when its slug is chosen).
   'fonts/AdabelleHandwriting-Regular.woff2',
   'fonts/April-Medium.woff2',
   'fonts/BabyDoll-Regular.woff2',
   'fonts/DailyDiary-Regular.woff2',
-  'fonts/Handwriting-Regular.woff2',      // the pack's 'Handwriting' face (slug pen-script — the legacy users.nb_font 'handwriting' value stays reserved, normalizing to 'kalam')
   'fonts/MoreSugar-Thin.woff2',
   'fonts/OrangeSquishy-Regular.woff2',
   'fonts/StanlyBread-Regular.woff2',
   'fonts/TentangNanti-Regular.woff2',
-  'fonts/DigiAnil-Bold.woff2',            // the Persian six — Arabic-range gated (Latin glyphs pass through to General Sans)
+  'fonts/DigiAnil-Bold.woff2',            // the Persian five — Arabic-range gated (Latin glyphs pass through to General Sans)
   'fonts/DigiAsra-Bold.woff2',
-  'fonts/DigiEinGhaf-Regular.woff2',
   'fonts/DigiGhasedak-Bold.woff2',
   'fonts/DigiRavi-Regular.woff2',
   'fonts/DigiPaeez-Regular.woff2',
@@ -2476,12 +2501,12 @@ const SADHANA_STRIP_LINES = [
   // fails loudly (re-record here, then re-run).
   { name: 'strip css/variables.css', cite: 'sadhana.html:18 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=28">' },
   { name: 'strip css/base.css', cite: 'sadhana.html:19 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
-  { name: 'strip css/layout.css', cite: 'sadhana.html:20 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
-  { name: 'strip css/dashboard.css', cite: 'sadhana.html:21 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
+  { name: 'strip css/layout.css', cite: 'sadhana.html:20 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=72">' },
+  { name: 'strip css/dashboard.css', cite: 'sadhana.html:21 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=56">' },
   { name: 'strip css/dashboard-todo.css', cite: 'sadhana.html:22 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'sadhana.html:23 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'sadhana.html:24 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'sadhana.html:25 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
+  { name: 'strip css/quicknotes.css', cite: 'sadhana.html:25 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=67">' },
   { name: 'strip css/to-do-list.css', cite: 'sadhana.html:26 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'sadhana.html:27 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'sadhana.html:28 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
@@ -2709,12 +2734,12 @@ const NOTES_STRIP_LINES = [
   // sync fails loudly (re-record here, then re-run).
   { name: 'strip css/variables.css', cite: 'notes.html:160 (sheet 1 of 21)', line: '  <link rel="stylesheet" href="/css/variables.css?v=28">' },
   { name: 'strip css/base.css', cite: 'notes.html:161 (sheet 2 of 21)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
-  { name: 'strip css/layout.css', cite: 'notes.html:162 (sheet 3 of 21)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
-  { name: 'strip css/dashboard.css', cite: 'notes.html:163 (sheet 4 of 21)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
+  { name: 'strip css/layout.css', cite: 'notes.html:162 (sheet 3 of 21)', line: '  <link rel="stylesheet" href="/css/layout.css?v=72">' },
+  { name: 'strip css/dashboard.css', cite: 'notes.html:163 (sheet 4 of 21)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=56">' },
   { name: 'strip css/dashboard-todo.css', cite: 'notes.html:164 (sheet 5 of 21)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'notes.html:165 (sheet 6 of 21)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'notes.html:166 (sheet 7 of 21)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'notes.html:167 (sheet 8 of 21)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
+  { name: 'strip css/quicknotes.css', cite: 'notes.html:167 (sheet 8 of 21)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=67">' },
   { name: 'strip css/notes.css (re-linked after the bundle)', cite: 'notes.html:169 (sheet 9 of 21 — the page\'s own feature sheet)', line: '  <link rel="stylesheet" href="/css/notes.css?v=23">' },
   { name: 'strip css/to-do-list.css', cite: 'notes.html:170 (sheet 10 of 21)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'notes.html:171 (sheet 11 of 21)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
@@ -2893,12 +2918,12 @@ const SPARKS_STRIP_LINES = [
   // and the sync fails loudly.
   { name: 'strip css/variables.css', cite: 'sparks.html:14 (sheet 1 of 20)', line: '  <link rel="stylesheet" href="/css/variables.css?v=28">' },
   { name: 'strip css/base.css', cite: 'sparks.html:15 (sheet 2 of 20)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
-  { name: 'strip css/layout.css', cite: 'sparks.html:16 (sheet 3 of 20)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
-  { name: 'strip css/dashboard.css', cite: 'sparks.html:17 (sheet 4 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
+  { name: 'strip css/layout.css', cite: 'sparks.html:16 (sheet 3 of 20)', line: '  <link rel="stylesheet" href="/css/layout.css?v=72">' },
+  { name: 'strip css/dashboard.css', cite: 'sparks.html:17 (sheet 4 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=56">' },
   { name: 'strip css/dashboard-todo.css', cite: 'sparks.html:18 (sheet 5 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'sparks.html:19 (sheet 6 of 20)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'sparks.html:20 (sheet 7 of 20)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'sparks.html:21 (sheet 8 of 20)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
+  { name: 'strip css/quicknotes.css', cite: 'sparks.html:21 (sheet 8 of 20)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=67">' },
   { name: 'strip css/to-do-list.css', cite: 'sparks.html:22 (sheet 9 of 20)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'sparks.html:23 (sheet 10 of 20)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'sparks.html:24 (sheet 11 of 20)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
@@ -3054,12 +3079,12 @@ const SPARK_STRIP_LINES = [
   // sheet.
   { name: 'strip css/variables.css', cite: 'spark.html:14 (sheet 1 of 20)', line: '  <link rel="stylesheet" href="/css/variables.css?v=28">' },
   { name: 'strip css/base.css', cite: 'spark.html:15 (sheet 2 of 20)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
-  { name: 'strip css/layout.css', cite: 'spark.html:16 (sheet 3 of 20)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
-  { name: 'strip css/dashboard.css', cite: 'spark.html:17 (sheet 4 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
+  { name: 'strip css/layout.css', cite: 'spark.html:16 (sheet 3 of 20)', line: '  <link rel="stylesheet" href="/css/layout.css?v=72">' },
+  { name: 'strip css/dashboard.css', cite: 'spark.html:17 (sheet 4 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=56">' },
   { name: 'strip css/dashboard-todo.css', cite: 'spark.html:18 (sheet 5 of 20)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'spark.html:19 (sheet 6 of 20)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'spark.html:20 (sheet 7 of 20)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'spark.html:21 (sheet 8 of 20)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
+  { name: 'strip css/quicknotes.css', cite: 'spark.html:21 (sheet 8 of 20)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=67">' },
   { name: 'strip css/to-do-list.css', cite: 'spark.html:22 (sheet 9 of 20)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'spark.html:23 (sheet 10 of 20)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'spark.html:24 (sheet 11 of 20)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
@@ -3216,12 +3241,12 @@ function generateSparkHtml(html) {
 const M6_SHARED_CSS_STRIP = [
   { name: 'css/variables.css', cite: 'sheet 1 of 19', line: '<link rel="stylesheet" href="/css/variables.css?v=28">' },
   { name: 'css/base.css', cite: 'sheet 2 of 19', line: '<link rel="stylesheet" href="/css/base.css?v=15">' },
-  { name: 'css/layout.css', cite: 'sheet 3 of 19', line: '<link rel="stylesheet" href="/css/layout.css?v=71">' },
-  { name: 'css/dashboard.css', cite: 'sheet 4 of 19', line: '<link rel="stylesheet" href="/css/dashboard.css?v=55">' },
+  { name: 'css/layout.css', cite: 'sheet 3 of 19', line: '<link rel="stylesheet" href="/css/layout.css?v=72">' },
+  { name: 'css/dashboard.css', cite: 'sheet 4 of 19', line: '<link rel="stylesheet" href="/css/dashboard.css?v=56">' },
   { name: 'css/dashboard-todo.css', cite: 'sheet 5 of 19', line: '<link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'css/components.css', cite: 'sheet 6 of 19', line: '<link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'css/canvas.css', cite: 'sheet 7 of 19', line: '<link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'css/quicknotes.css', cite: 'sheet 8 of 19', line: '<link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
+  { name: 'css/quicknotes.css', cite: 'sheet 8 of 19', line: '<link rel="stylesheet" href="/css/quicknotes.css?v=67">' },
   { name: 'css/to-do-list.css', cite: 'sheet 9 of 19', line: '<link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'css/polish-ui.css', cite: 'sheet 10 of 19', line: '<link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'css/calendar.css', cite: 'sheet 11 of 19', line: '<link rel="stylesheet" href="/css/calendar.css?v=13">' },
@@ -3533,12 +3558,12 @@ const DASHBOARD_STRIP_LINES = [
   // the sync fails loudly (the drift gate).
   { name: 'strip css/variables.css', cite: 'dashboard.html:7 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=28">' },
   { name: 'strip css/base.css', cite: 'dashboard.html:8 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
-  { name: 'strip css/layout.css', cite: 'dashboard.html:9 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
-  { name: 'strip css/dashboard.css', cite: 'dashboard.html:10 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
+  { name: 'strip css/layout.css', cite: 'dashboard.html:9 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=72">' },
+  { name: 'strip css/dashboard.css', cite: 'dashboard.html:10 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=56">' },
   { name: 'strip css/dashboard-todo.css', cite: 'dashboard.html:11 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'dashboard.html:12 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'dashboard.html:13 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'dashboard.html:14 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
+  { name: 'strip css/quicknotes.css', cite: 'dashboard.html:14 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=67">' },
   { name: 'strip css/to-do-list.css', cite: 'dashboard.html:15 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'dashboard.html:16 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'dashboard.html:17 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
@@ -3795,12 +3820,12 @@ const REPORTS_STRIP_LINES = [
   // answer replaces them).
   { name: 'strip css/variables.css', cite: 'reports.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=28">' },
   { name: 'strip css/base.css', cite: 'reports.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
-  { name: 'strip css/layout.css', cite: 'reports.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
-  { name: 'strip css/dashboard.css', cite: 'reports.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
+  { name: 'strip css/layout.css', cite: 'reports.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=72">' },
+  { name: 'strip css/dashboard.css', cite: 'reports.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=56">' },
   { name: 'strip css/dashboard-todo.css', cite: 'reports.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'reports.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'reports.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'reports.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
+  { name: 'strip css/quicknotes.css', cite: 'reports.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=67">' },
   { name: 'strip css/to-do-list.css', cite: 'reports.html:18 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'reports.html:19 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'reports.html:20 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
@@ -4008,12 +4033,12 @@ const CANVAS_STRIP_LINES = [
   // answer replaces them).
   { name: 'strip css/variables.css', cite: 'canvas.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=28">' },
   { name: 'strip css/base.css', cite: 'canvas.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
-  { name: 'strip css/layout.css', cite: 'canvas.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
-  { name: 'strip css/dashboard.css', cite: 'canvas.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
+  { name: 'strip css/layout.css', cite: 'canvas.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=72">' },
+  { name: 'strip css/dashboard.css', cite: 'canvas.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=56">' },
   { name: 'strip css/dashboard-todo.css', cite: 'canvas.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'canvas.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'canvas.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'canvas.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
+  { name: 'strip css/quicknotes.css', cite: 'canvas.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=67">' },
   { name: 'strip css/to-do-list.css', cite: 'canvas.html:18 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'canvas.html:19 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'canvas.html:20 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
@@ -4141,12 +4166,12 @@ const GALLERY_STRIP_LINES = [
   // replaces them).
   { name: 'strip css/variables.css', cite: 'gallery.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=28">' },
   { name: 'strip css/base.css', cite: 'gallery.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
-  { name: 'strip css/layout.css', cite: 'gallery.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
-  { name: 'strip css/dashboard.css', cite: 'gallery.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
+  { name: 'strip css/layout.css', cite: 'gallery.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=72">' },
+  { name: 'strip css/dashboard.css', cite: 'gallery.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=56">' },
   { name: 'strip css/dashboard-todo.css', cite: 'gallery.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'gallery.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'gallery.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'gallery.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
+  { name: 'strip css/quicknotes.css', cite: 'gallery.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=67">' },
   { name: 'strip css/to-do-list.css', cite: 'gallery.html:18 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'gallery.html:19 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'gallery.html:20 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
@@ -4199,7 +4224,7 @@ const GALLERY_INSERTS = [
     // The zero-kept-vendor anchor law: the head's first KEPT script is
     // app.js itself; the desktop chain anchors BEFORE it.
     name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before app.js (gallery page)',
-    anchor: '<script src="/js/app.js?v=239" defer></script>',
+    anchor: '<script src="/js/app.js?v=240" defer></script>',
     insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
     position: 'before',
   },
@@ -4405,12 +4430,12 @@ const SETTINGS_STRIP_LINES = [
   // (line 28) is NOT here: it is the page's OWN sheet and rides verbatim.
   { name: 'strip css/variables.css', cite: 'settings.html:10 (sheet 1 of 19)', line: '  <link rel="stylesheet" href="/css/variables.css?v=28">' },
   { name: 'strip css/base.css', cite: 'settings.html:11 (sheet 2 of 19)', line: '  <link rel="stylesheet" href="/css/base.css?v=15">' },
-  { name: 'strip css/layout.css', cite: 'settings.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=71">' },
-  { name: 'strip css/dashboard.css', cite: 'settings.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=55">' },
+  { name: 'strip css/layout.css', cite: 'settings.html:12 (sheet 3 of 19)', line: '  <link rel="stylesheet" href="/css/layout.css?v=72">' },
+  { name: 'strip css/dashboard.css', cite: 'settings.html:13 (sheet 4 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard.css?v=56">' },
   { name: 'strip css/dashboard-todo.css', cite: 'settings.html:14 (sheet 5 of 19)', line: '  <link rel="stylesheet" href="/css/dashboard-todo.css?v=32">' },
   { name: 'strip css/components.css', cite: 'settings.html:15 (sheet 6 of 19)', line: '  <link rel="stylesheet" href="/css/components.css?v=12">' },
   { name: 'strip css/canvas.css', cite: 'settings.html:16 (sheet 7 of 19)', line: '  <link rel="stylesheet" href="/css/canvas.css?v=13">' },
-  { name: 'strip css/quicknotes.css', cite: 'settings.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=66">' },
+  { name: 'strip css/quicknotes.css', cite: 'settings.html:17 (sheet 8 of 19)', line: '  <link rel="stylesheet" href="/css/quicknotes.css?v=67">' },
   { name: 'strip css/to-do-list.css', cite: 'settings.html:18 (sheet 9 of 19)', line: '  <link rel="stylesheet" href="/css/to-do-list.css?v=13">' },
   { name: 'strip css/polish-ui.css', cite: 'settings.html:19 (sheet 10 of 19)', line: '  <link rel="stylesheet" href="/css/polish-ui.css?v=41">' },
   { name: 'strip css/calendar.css', cite: 'settings.html:20 (sheet 11 of 19)', line: '  <link rel="stylesheet" href="/css/calendar.css?v=13">' },
@@ -4488,7 +4513,7 @@ const SETTINGS_INSERTS = [
     // component — the LAST registration before Alpine's tree walk wins.
     name: 'insert the desktop theme-settings bridge after the settings controller (M42/G03, D-206)',
     cite: 'settings.html — the island theme row bridges to the Go SetTheme binding (the generated js/desktop-theme-settings.js)',
-    anchor: '<script src="/js/settings-page.js?v=26" defer></script>',
+    anchor: '<script src="/js/settings-page.js?v=27" defer></script>',
     insert: '  <script src="/js/desktop-theme-settings.js?v=1" defer></script>',
     position: 'after',
   },
@@ -11435,7 +11460,7 @@ function verifyDist(outDir, fileMap, src) {
   }
   // The KEPT chrome tags (the exact ?v= numbers @ the pin — the drift tripwire):
   for (const kept of [
-    '<script src="/js/app.js?v=239" defer></script>',
+    '<script src="/js/app.js?v=240" defer></script>',
     '<script src="/js/touch-drag.js?v=2" defer></script>',
     '<script src="/js/nav.js?v=50" defer></script>',
     '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -11511,7 +11536,7 @@ function verifyDist(outDir, fileMap, src) {
       if (sprintHtml.includes(banned)) problems.push('sprint.html still references stripped chrome: "' + banned + '"')
     }
     for (const kept of [
-      '<script src="/js/app.js?v=239" defer></script>',
+      '<script src="/js/app.js?v=240" defer></script>',
       '<script src="/js/nav.js?v=50" defer></script>',
       '<script src="/js/command-palette.js?v=22" defer></script>',
       '<script src="/js/zen-mode.js?v=1" defer></script>',
@@ -11582,7 +11607,7 @@ function verifyDist(outDir, fileMap, src) {
       // honest drift tripwire).
       const kept = [
         '<script src="/js/emoji-picker.js?v=6" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/jalali.js?v=2" defer></script>',
         '<script src="/js/sadhana-data.js?v=1" defer></script>',
@@ -11599,7 +11624,7 @@ function verifyDist(outDir, fileMap, src) {
         'class="theme-floater"',
         // M9: the restored chrome tags + the FAB stack + the rail mount
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -11623,7 +11648,7 @@ function verifyDist(outDir, fileMap, src) {
       const sdLoginIdx = sadhanaHtml.indexOf('/js/desktop-login.js')
       const sdNavIdx = sadhanaHtml.indexOf('/js/desktop-nav.js')
       const sdFirstKeptIdx = sadhanaHtml.indexOf('/js/queue.js?v=5')
-      const sdAppIdx = sadhanaHtml.indexOf('/js/app.js?v=239')
+      const sdAppIdx = sadhanaHtml.indexOf('/js/app.js?v=240')
       if (!(sdThemeIdx !== -1 && sdShimIdx !== -1 && sdAudioIdx !== -1 && sdLoginIdx !== -1 && sdNavIdx !== -1 && sdFirstKeptIdx !== -1 && sdAppIdx !== -1 &&
           sdThemeIdx < sdShimIdx && sdShimIdx < sdAudioIdx && sdAudioIdx < sdLoginIdx && sdLoginIdx < sdNavIdx && sdNavIdx < sdFirstKeptIdx && sdFirstKeptIdx < sdAppIdx)) {
         problems.push('sadhana.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-login.js → desktop-nav.js → queue.js → app.js order broken (got indices ' + sdThemeIdx + '/' + sdShimIdx + '/' + sdAudioIdx + '/' + sdLoginIdx + '/' + sdNavIdx + '/' + sdFirstKeptIdx + '/' + sdAppIdx + ')')
@@ -11727,7 +11752,7 @@ function verifyDist(outDir, fileMap, src) {
         'id="hibana-page-loader"',
         'data-i18n="a11y.skipToMain"',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/emoji-picker.js?v=6" defer></script>',
         '<script src="/js/notes-page.js?v=26" defer></script>',
@@ -11743,7 +11768,7 @@ function verifyDist(outDir, fileMap, src) {
         'class="theme-floater"',
         // M9: the restored chrome tags + the FAB stack + the rail mount
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -11767,7 +11792,7 @@ function verifyDist(outDir, fileMap, src) {
       const ntLoginIdx = notesHtml.indexOf('/js/desktop-login.js')
       const ntNavIdx = notesHtml.indexOf('/js/desktop-nav.js')
       const ntFirstKeptIdx = notesHtml.indexOf('/js/queue.js?v=5')
-      const ntAppIdx = notesHtml.indexOf('/js/app.js?v=239')
+      const ntAppIdx = notesHtml.indexOf('/js/app.js?v=240')
       const ntWandIdx = notesHtml.indexOf('/js/magic-wand.js?v=17')
       if (!(ntThemeIdx !== -1 && ntShimIdx !== -1 && ntAudioIdx !== -1 && ntLoginIdx !== -1 && ntNavIdx !== -1 && ntFirstKeptIdx !== -1 && ntAppIdx !== -1 && ntWandIdx !== -1 &&
           ntThemeIdx < ntShimIdx && ntShimIdx < ntAudioIdx && ntAudioIdx < ntLoginIdx && ntLoginIdx < ntNavIdx && ntNavIdx < ntFirstKeptIdx && ntFirstKeptIdx < ntAppIdx && ntAppIdx < ntWandIdx)) {
@@ -11869,7 +11894,7 @@ function verifyDist(outDir, fileMap, src) {
         'data-i18n="a11y.skipToMain"',
         '<script src="/vendor/htmx.min.js" defer></script>',
         '<script src="/js/emoji-picker.js?v=6" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
         '<script src="/js/sparks-page.js?v=14" defer></script>',
@@ -11887,7 +11912,7 @@ function verifyDist(outDir, fileMap, src) {
         'class="theme-floater"',
         // M9: the restored chrome tags + the FAB stack + the rail mount
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -11912,7 +11937,7 @@ function verifyDist(outDir, fileMap, src) {
       const spNavIdx = sparksHtml.indexOf('/js/desktop-nav.js')
       const spFirstKeptIdx = sparksHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
       const spQueueIdx = sparksHtml.indexOf('/js/queue.js?v=5')
-      const spAppIdx = sparksHtml.indexOf('/js/app.js?v=239')
+      const spAppIdx = sparksHtml.indexOf('/js/app.js?v=240')
       if (!(spThemeIdx !== -1 && spShimIdx !== -1 && spAudioIdx !== -1 && spLoginIdx !== -1 && spNavIdx !== -1 && spFirstKeptIdx !== -1 && spQueueIdx !== -1 && spAppIdx !== -1 &&
           spThemeIdx < spShimIdx && spShimIdx < spAudioIdx && spAudioIdx < spLoginIdx && spLoginIdx < spNavIdx && spNavIdx < spFirstKeptIdx && spFirstKeptIdx < spQueueIdx && spQueueIdx < spAppIdx)) {
         problems.push('sparks.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-login.js → desktop-nav.js → htmx → queue.js → app.js order broken (got indices ' + spThemeIdx + '/' + spShimIdx + '/' + spAudioIdx + '/' + spLoginIdx + '/' + spNavIdx + '/' + spFirstKeptIdx + '/' + spQueueIdx + '/' + spAppIdx + ')')
@@ -11990,7 +12015,7 @@ function verifyDist(outDir, fileMap, src) {
         'id="hibana-page-loader"',
         'data-i18n="a11y.skipToMain"',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/image-resize.js?v=1" defer></script>',
         '<script src="/js/image-crop.js?v=3" defer></script>',
@@ -12008,7 +12033,7 @@ function verifyDist(outDir, fileMap, src) {
         'class="theme-floater"',
         // M9: the restored chrome tags + the rail mount
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -12027,7 +12052,7 @@ function verifyDist(outDir, fileMap, src) {
       const skLoginIdx = sparkHtml.indexOf('/js/desktop-login.js')
       const skNavIdx = sparkHtml.indexOf('/js/desktop-nav.js')
       const skFirstKeptIdx = sparkHtml.indexOf('/js/queue.js?v=5')
-      const skAppIdx = sparkHtml.indexOf('/js/app.js?v=239')
+      const skAppIdx = sparkHtml.indexOf('/js/app.js?v=240')
       const skWandIdx = sparkHtml.indexOf('/js/magic-wand.js?v=17')
       if (!(skThemeIdx !== -1 && skShimIdx !== -1 && skAudioIdx !== -1 && skLoginIdx !== -1 && skNavIdx !== -1 && skFirstKeptIdx !== -1 && skAppIdx !== -1 && skWandIdx !== -1 &&
           skThemeIdx < skShimIdx && skShimIdx < skAudioIdx && skAudioIdx < skLoginIdx && skLoginIdx < skNavIdx && skNavIdx < skFirstKeptIdx && skFirstKeptIdx < skAppIdx && skAppIdx < skWandIdx)) {
@@ -12087,7 +12112,7 @@ function verifyDist(outDir, fileMap, src) {
         '<html lang="en">',
         'data-i18n="a11y.skipToMain"',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
@@ -12100,7 +12125,7 @@ function verifyDist(outDir, fileMap, src) {
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
         'class="theme-floater"',
               // M9: the restored chrome tags + the rail mount
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -12121,7 +12146,7 @@ function verifyDist(outDir, fileMap, src) {
       const tLoginIdx = tasksHtml.indexOf('/js/desktop-login.js')
       const tNavIdx = tasksHtml.indexOf('/js/desktop-nav.js')
       const tFirstKeptIdx = tasksHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const tAppIdx = tasksHtml.indexOf('/js/app.js?v=239')
+      const tAppIdx = tasksHtml.indexOf('/js/app.js?v=240')
       if (!(tThemeIdx !== -1 && tShimIdx !== -1 && tAudioIdx !== -1 && tWakeIdx !== -1 && tLoginIdx !== -1 && tNavIdx !== -1 && tFirstKeptIdx !== -1 && tAppIdx !== -1 &&
           tThemeIdx < tShimIdx && tShimIdx < tAudioIdx && tAudioIdx < tWakeIdx && tWakeIdx < tLoginIdx && tLoginIdx < tNavIdx && tNavIdx < tFirstKeptIdx && tFirstKeptIdx < tAppIdx)) {
         problems.push('tasks.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → desktop-nav.js → htmx → app.js order broken (got indices ' + tThemeIdx + '/' + tShimIdx + '/' + tAudioIdx + '/' + tWakeIdx + '/' + tLoginIdx + '/' + tNavIdx + '/' + tFirstKeptIdx + '/' + tAppIdx + ')')
@@ -12185,7 +12210,7 @@ function verifyDist(outDir, fileMap, src) {
         'id="hibana-page-loader"',
         'data-i18n="a11y.skipToMain"',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
@@ -12197,7 +12222,7 @@ function verifyDist(outDir, fileMap, src) {
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
         'class="theme-floater"',
               // M9: the restored chrome tags + the rail mount
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -12217,7 +12242,7 @@ function verifyDist(outDir, fileMap, src) {
       const aLoginIdx = archiveHtml.indexOf('/js/desktop-login.js')
       const aNavIdx = archiveHtml.indexOf('/js/desktop-nav.js')
       const aFirstKeptIdx = archiveHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const aAppIdx = archiveHtml.indexOf('/js/app.js?v=239')
+      const aAppIdx = archiveHtml.indexOf('/js/app.js?v=240')
       if (!(aThemeIdx !== -1 && aShimIdx !== -1 && aAudioIdx !== -1 && aWakeIdx !== -1 && aLoginIdx !== -1 && aNavIdx !== -1 && aFirstKeptIdx !== -1 && aAppIdx !== -1 &&
           aThemeIdx < aShimIdx && aShimIdx < aAudioIdx && aAudioIdx < aWakeIdx && aWakeIdx < aLoginIdx && aLoginIdx < aNavIdx && aNavIdx < aFirstKeptIdx && aFirstKeptIdx < aAppIdx)) {
         problems.push('archive.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → desktop-nav.js → htmx → app.js order broken (got indices ' + aThemeIdx + '/' + aShimIdx + '/' + aAudioIdx + '/' + aWakeIdx + '/' + aLoginIdx + '/' + aNavIdx + '/' + aFirstKeptIdx + '/' + aAppIdx + ')')
@@ -12274,7 +12299,7 @@ function verifyDist(outDir, fileMap, src) {
         'data-i18n="a11y.skipToMain"',
         '<script src="/vendor/jalaali.min.js" defer></script>',
         '<script src="/js/jalali-holidays.js?v=1" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/calendar-page.js?v=12" defer></script>',
         '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
@@ -12290,7 +12315,7 @@ function verifyDist(outDir, fileMap, src) {
         'class="theme-floater"',
         // M9: the restored chrome tags + the veil + the rail mount
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -12315,7 +12340,7 @@ function verifyDist(outDir, fileMap, src) {
       const cLoginIdx = calHtml.indexOf('/js/desktop-login.js')
       const cNavIdx = calHtml.indexOf('/js/desktop-nav.js')
       const cFirstKeptIdx = calHtml.indexOf('/js/queue.js?v=5')
-      const cAppIdx = calHtml.indexOf('/js/app.js?v=239')
+      const cAppIdx = calHtml.indexOf('/js/app.js?v=240')
       const cJalIdx = calHtml.indexOf('<script src="/vendor/jalaali.min.js" defer></script>')
       if (!(cThemeIdx !== -1 && cShimIdx !== -1 && cAudioIdx !== -1 && cWakeIdx !== -1 && cLoginIdx !== -1 && cNavIdx !== -1 && cFirstKeptIdx !== -1 && cAppIdx !== -1 && cJalIdx !== -1 &&
           cThemeIdx < cShimIdx && cShimIdx < cAudioIdx && cAudioIdx < cWakeIdx && cWakeIdx < cLoginIdx && cLoginIdx < cNavIdx && cNavIdx < cFirstKeptIdx && cFirstKeptIdx < cAppIdx && cAppIdx < cJalIdx)) {
@@ -12396,9 +12421,9 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/vendor/htmx.min.js" defer></script>',
         '<script src="/js/queue.js?v=5" defer></script>',
         '<script src="/js/emoji-picker.js?v=6" defer></script>',
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/resume.js?v=15" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
@@ -12437,7 +12462,7 @@ function verifyDist(outDir, fileMap, src) {
       const dNavIdx = dshHtml.indexOf('/js/desktop-nav.js')
       const dFirstKeptIdx = dshHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
       const dQueueIdx = dshHtml.indexOf('/js/queue.js?v=5')
-      const dAppIdx = dshHtml.indexOf('/js/app.js?v=239')
+      const dAppIdx = dshHtml.indexOf('/js/app.js?v=240')
       if (!(dThemeIdx !== -1 && dShimIdx !== -1 && dAudioIdx !== -1 && dWakeIdx !== -1 && dLoginIdx !== -1 && dNavIdx !== -1 && dFirstKeptIdx !== -1 && dQueueIdx !== -1 && dAppIdx !== -1 &&
           dThemeIdx < dShimIdx && dShimIdx < dAudioIdx && dAudioIdx < dWakeIdx && dWakeIdx < dLoginIdx && dLoginIdx < dNavIdx && dNavIdx < dFirstKeptIdx && dFirstKeptIdx < dQueueIdx && dQueueIdx < dAppIdx)) {
         problems.push('dashboard.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → desktop-nav.js → htmx → queue.js → app.js order broken (got indices ' + dThemeIdx + '/' + dShimIdx + '/' + dAudioIdx + '/' + dWakeIdx + '/' + dLoginIdx + '/' + dNavIdx + '/' + dFirstKeptIdx + '/' + dQueueIdx + '/' + dAppIdx + ')')
@@ -12528,10 +12553,10 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/vendor/htmx.min.js" defer></script>',
         '<script src="/vendor/alpine.min.js" defer></script>',
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -12567,7 +12592,7 @@ function verifyDist(outDir, fileMap, src) {
       const pNavIdx = prjHtml.indexOf('/js/desktop-nav.js')
       const pFirstKeptIdx = prjHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
       const pQueueIdx = prjHtml.indexOf('/js/queue.js?v=5')
-      const pAppIdx = prjHtml.indexOf('/js/app.js?v=239')
+      const pAppIdx = prjHtml.indexOf('/js/app.js?v=240')
       if (!(pThemeIdx !== -1 && pShimIdx !== -1 && pAudioIdx !== -1 && pWakeIdx !== -1 && pLoginIdx !== -1 && pNavIdx !== -1 && pFirstKeptIdx !== -1 && pQueueIdx !== -1 && pAppIdx !== -1 &&
           pThemeIdx < pShimIdx && pShimIdx < pAudioIdx && pAudioIdx < pWakeIdx && pWakeIdx < pLoginIdx && pLoginIdx < pNavIdx && pNavIdx < pFirstKeptIdx && pFirstKeptIdx < pQueueIdx && pQueueIdx < pAppIdx)) {
         problems.push('projects.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → desktop-nav.js → htmx → queue.js → app.js order broken (got indices ' + pThemeIdx + '/' + pShimIdx + '/' + pAudioIdx + '/' + pWakeIdx + '/' + pLoginIdx + '/' + pNavIdx + '/' + pFirstKeptIdx + '/' + pQueueIdx + '/' + pAppIdx + ')')
@@ -12863,14 +12888,14 @@ function verifyDist(outDir, fileMap, src) {
         'id="hibana-page-loader"',
         '<script src="/vendor/htmx.min.js" defer></script>',
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/clients-page.js?v=4" defer></script>',
         'id="client-body"', 'hx-get="/api/clients"', 'hx-trigger="load"', 'hx-swap="innerHTML"',
@@ -12896,7 +12921,7 @@ function verifyDist(outDir, fileMap, src) {
       const cNavIdx = cliHtml.indexOf('/js/desktop-nav.js')
       const cFirstKeptIdx = cliHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
       const cQueueIdx = cliHtml.indexOf('/js/queue.js?v=5')
-      const cAppIdx = cliHtml.indexOf('/js/app.js?v=239')
+      const cAppIdx = cliHtml.indexOf('/js/app.js?v=240')
       if (!(cThemeIdx !== -1 && cShimIdx !== -1 && cAudioIdx !== -1 && cWakeIdx !== -1 && cLoginIdx !== -1 && cNavIdx !== -1 && cFirstKeptIdx !== -1 && cQueueIdx !== -1 && cAppIdx !== -1 &&
           cThemeIdx < cShimIdx && cShimIdx < cAudioIdx && cAudioIdx < cWakeIdx && cWakeIdx < cLoginIdx && cLoginIdx < cNavIdx && cNavIdx < cFirstKeptIdx && cFirstKeptIdx < cQueueIdx && cQueueIdx < cAppIdx)) {
         problems.push('clients.html: the desktop chain order broken (got indices ' + cThemeIdx + '/' + cShimIdx + '/' + cAudioIdx + '/' + cWakeIdx + '/' + cLoginIdx + '/' + cNavIdx + '/' + cFirstKeptIdx + '/' + cQueueIdx + '/' + cAppIdx + ')')
@@ -12970,17 +12995,17 @@ function verifyDist(outDir, fileMap, src) {
         'id="hibana-page-loader"',
         '<script src="/vendor/fabric.min.js?v=2" defer></script>',
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/history.js?v=1" defer></script>',
         '<script src="/js/sticky.js?v=1" defer></script>',
-        '<script src="/js/canvas.js?v=36" defer></script>',
+        '<script src="/js/canvas.js?v=37" defer></script>',
         'class="canvas-page"', 'id="canvas-toolbar"', 'id="canvas-wrap"',
         'data-i18n="nav.canvas"',
         "new Event('hibana-canvas-init')",
@@ -13005,8 +13030,8 @@ function verifyDist(outDir, fileMap, src) {
       const cvNavIdx = cvHtml.indexOf('/js/desktop-nav.js')
       const cvFabricIdx = cvHtml.indexOf('<script src="/vendor/fabric.min.js?v=2" defer></script>')
       const cvQueueIdx = cvHtml.indexOf('/js/queue.js?v=5')
-      const cvAppIdx = cvHtml.indexOf('/js/app.js?v=239')
-      const cvControllerIdx = cvHtml.indexOf('/js/canvas.js?v=36')
+      const cvAppIdx = cvHtml.indexOf('/js/app.js?v=240')
+      const cvControllerIdx = cvHtml.indexOf('/js/canvas.js?v=37')
       if (!(cvThemeIdx !== -1 && cvShimIdx !== -1 && cvAudioIdx !== -1 && cvWakeIdx !== -1 && cvLoginIdx !== -1 && cvNavIdx !== -1 && cvFabricIdx !== -1 && cvQueueIdx !== -1 && cvAppIdx !== -1 && cvControllerIdx !== -1 &&
           cvThemeIdx < cvShimIdx && cvShimIdx < cvAudioIdx && cvAudioIdx < cvWakeIdx && cvWakeIdx < cvLoginIdx && cvLoginIdx < cvNavIdx && cvNavIdx < cvFabricIdx && cvFabricIdx < cvQueueIdx && cvQueueIdx < cvAppIdx && cvAppIdx < cvControllerIdx)) {
         problems.push('canvas.html: the desktop chain order broken (got indices ' + cvThemeIdx + '/' + cvShimIdx + '/' + cvAudioIdx + '/' + cvWakeIdx + '/' + cvLoginIdx + '/' + cvNavIdx + '/' + cvFabricIdx + '/' + cvQueueIdx + '/' + cvAppIdx + '/' + cvControllerIdx + ')')
@@ -13073,14 +13098,14 @@ function verifyDist(outDir, fileMap, src) {
       const galKept = [
         '<html lang="en">',
         'id="hibana-page-loader"',
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
         '<script src="/js/gallery-page.js?v=16" defer></script>',
@@ -13104,7 +13129,7 @@ function verifyDist(outDir, fileMap, src) {
       const gWakeIdx = galHtml.indexOf('/js/desktop-wake.js')
       const gLoginIdx = galHtml.indexOf('/js/desktop-login.js')
       const gNavIdx = galHtml.indexOf('/js/desktop-nav.js')
-      const gAppIdx = galHtml.indexOf('<script src="/js/app.js?v=239" defer></script>')
+      const gAppIdx = galHtml.indexOf('<script src="/js/app.js?v=240" defer></script>')
       const gControllerIdx = galHtml.indexOf('/js/gallery-page.js?v=16')
       if (!(gThemeIdx !== -1 && gShimIdx !== -1 && gAudioIdx !== -1 && gWakeIdx !== -1 && gLoginIdx !== -1 && gNavIdx !== -1 && gAppIdx !== -1 && gControllerIdx !== -1 &&
           gThemeIdx < gShimIdx && gShimIdx < gAudioIdx && gAudioIdx < gWakeIdx && gWakeIdx < gLoginIdx && gLoginIdx < gNavIdx && gNavIdx < gAppIdx && gAppIdx < gControllerIdx)) {
@@ -13173,14 +13198,14 @@ function verifyDist(outDir, fileMap, src) {
         '<html lang="en">',
         'id="hibana-page-loader"',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/resume.js?v=15" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
@@ -13213,7 +13238,7 @@ function verifyDist(outDir, fileMap, src) {
       const pLoginIdx = prjHtml.indexOf('/js/desktop-login.js')
       const pNavIdx = prjHtml.indexOf('/js/desktop-nav.js')
       const pHtmxIdx = prjHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const pAppIdx = prjHtml.indexOf('<script src="/js/app.js?v=239" defer></script>')
+      const pAppIdx = prjHtml.indexOf('<script src="/js/app.js?v=240" defer></script>')
       const pControllerIdx = prjHtml.indexOf('/js/project-page.js?v=94')
       if (!(pThemeIdx !== -1 && pShimIdx !== -1 && pAudioIdx !== -1 && pWakeIdx !== -1 && pLoginIdx !== -1 && pNavIdx !== -1 && pHtmxIdx !== -1 && pAppIdx !== -1 && pControllerIdx !== -1 &&
           pThemeIdx < pShimIdx && pShimIdx < pAudioIdx && pAudioIdx < pWakeIdx && pWakeIdx < pLoginIdx && pLoginIdx < pNavIdx && pNavIdx < pHtmxIdx && pHtmxIdx < pAppIdx && pAppIdx < pControllerIdx)) {
@@ -13283,9 +13308,9 @@ function verifyDist(outDir, fileMap, src) {
       const stBanned = [
         '/vendor/idiomorph-ext.min.js',
         '/js/boot.js', '/js/hib-init.js', '/js/mobile-nav.js', '/js/install-prompt.js',
-        'href="/css/variables.css?v=28"', 'href="/css/base.css?v=15"', 'href="/css/layout.css?v=71"',
-        'href="/css/dashboard.css?v=55"', 'href="/css/dashboard-todo.css?v=32"', 'href="/css/components.css?v=12"',
-        'href="/css/canvas.css?v=13"', 'href="/css/quicknotes.css?v=66"', 'href="/css/to-do-list.css?v=13"',
+        'href="/css/variables.css?v=28"', 'href="/css/base.css?v=15"', 'href="/css/layout.css?v=72"',
+        'href="/css/dashboard.css?v=56"', 'href="/css/dashboard-todo.css?v=32"', 'href="/css/components.css?v=12"',
+        'href="/css/canvas.css?v=13"', 'href="/css/quicknotes.css?v=67"', 'href="/css/to-do-list.css?v=13"',
         'href="/css/polish-ui.css?v=41"', 'href="/css/calendar.css?v=13"', 'href="/css/notifications.css?v=13"',
         'href="/css/polish-batch.css?v=34"', 'href="/css/project-header.css?v=54"', 'href="/css/devboard.css?v=52"',
         'href="/css/misc.css?v=29"', 'href="/css/themes.css?v=10"', 'href="/css/claude-dark-theme.css?v=35"',
@@ -13303,24 +13328,24 @@ function verifyDist(outDir, fileMap, src) {
       const stKept = [
         '<html lang="en">',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/settings-page.js?v=26" defer></script>',
+        '<script src="/js/settings-page.js?v=27" defer></script>',
         // M42/G03 (D-206): the theme bridge's tag — after the controller, before alpine
         '<script src="/js/desktop-theme-settings.js?v=1" defer></script>',
         '<script src="/js/mcp-settings.js?v=13" defer></script>',
         '<script src="/vendor/alpine.min.js" defer></script>',
         '<script src="/vendor/jalaali.min.js" defer></script>',
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/image-resize.js?v=1" defer></script>',
         '<div data-nav></div>',
-        'id="settings-prefs"', 'id="settings-views"', 'id="settings-account"', 'id="settings-appearance"',
+        'id="settings-prefs"', 'id="settings-dashboard"', 'id="settings-account"', 'id="settings-appearance"', // WEB-13: the views section is the DASHBOARD tab now
         'id="settings-categories"', 'id="settings-telegram"', 'id="settings-data"', 'id="settings-trash"',
         'id="settings-clipper"', 'id="owner-tools"', 'id="settings-mcp"', 'id="taglist"',
         'hx-get="/api/tags"', 'hx-trigger="load"', 'hx-post="/api/tags"', 'hx-target="#taglist"',
@@ -13347,7 +13372,7 @@ function verifyDist(outDir, fileMap, src) {
       const sLoginIdx = stHtml.indexOf('/js/desktop-login.js')
       const sNavIdx = stHtml.indexOf('/js/desktop-nav.js')
       const sHtmxIdx = stHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const sControllerIdx = stHtml.indexOf('/js/settings-page.js?v=26')
+      const sControllerIdx = stHtml.indexOf('/js/settings-page.js?v=27')
       // M42/G03 (D-206): the bridge's tag — strictly between the controller and mcp-settings
       const sBridgeIdx = stHtml.indexOf('/js/desktop-theme-settings.js?v=1')
       const sMcpIdx = stHtml.indexOf('/js/mcp-settings.js?v=13')
@@ -13450,9 +13475,9 @@ function verifyDist(outDir, fileMap, src) {
         '/vendor/idiomorph-ext.min.js',
         '/js/boot.js', '/js/hib-init.js', '/js/mobile-nav.js', '/js/install-prompt.js',
         '/vendor/alpine.min.js',
-        'href="/css/variables.css?v=28"', 'href="/css/base.css?v=15"', 'href="/css/layout.css?v=71"',
-        'href="/css/dashboard.css?v=55"', 'href="/css/dashboard-todo.css?v=32"', 'href="/css/components.css?v=12"',
-        'href="/css/canvas.css?v=13"', 'href="/css/quicknotes.css?v=66"', 'href="/css/to-do-list.css?v=13"',
+        'href="/css/variables.css?v=28"', 'href="/css/base.css?v=15"', 'href="/css/layout.css?v=72"',
+        'href="/css/dashboard.css?v=56"', 'href="/css/dashboard-todo.css?v=32"', 'href="/css/components.css?v=12"',
+        'href="/css/canvas.css?v=13"', 'href="/css/quicknotes.css?v=67"', 'href="/css/to-do-list.css?v=13"',
         'href="/css/polish-ui.css?v=41"', 'href="/css/calendar.css?v=13"', 'href="/css/notifications.css?v=13"',
         'href="/css/polish-batch.css?v=34"', 'href="/css/project-header.css?v=54"', 'href="/css/devboard.css?v=52"',
         'href="/css/misc.css?v=29"', 'href="/css/themes.css?v=10"', 'href="/css/claude-dark-theme.css?v=35"',
@@ -13469,9 +13494,9 @@ function verifyDist(outDir, fileMap, src) {
         '<html lang="en">',
         '<script src="/vendor/htmx.min.js" defer></script>',
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=239" defer></script>',
+        '<script src="/js/app.js?v=240" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/i18n-en.js?v=138" defer></script>',
+        '<script src="/js/i18n-en.js?v=139" defer></script>',
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -13888,7 +13913,7 @@ function verifyDist(outDir, fileMap, src) {
     if (!indexHtml.includes('/js/devboard.js?v=43')) problems.push('index.html: the devboard.js tag must read ?v=42 (the M30/S2 sweep bump — the smFoot .small exclusion rides; before that the S260 tag-merge fix)')
     if (!indexHtml.includes('/js/due-control.js?v=3')) problems.push('index.html: the due-control.js tag must read ?v=3 (the S256/FE-13 esc-twin bump)')
     if (!indexHtml.includes('/js/emoji-picker.js?v=6')) problems.push('index.html: the emoji-picker.js tag must read ?v=4 (the S243 emoji identity — S248 manifest entry)')
-    if (!indexHtml.includes('/js/i18n-en.js?v=138')) problems.push('index.html: the i18n-en.js tag must read ?v=120 (the M29/S1 re-pin @ 49e8a366 — the db.addTaskHead + db.foldLane keys ride the re-bumped carrier)')
+    if (!indexHtml.includes('/js/i18n-en.js?v=139')) problems.push('index.html: the i18n-en.js tag must read ?v=120 (the M29/S1 re-pin @ 49e8a366 — the db.addTaskHead + db.foldLane keys ride the re-bumped carrier)')
     if (!indexHtml.includes('/js/i18n.js?v=191')) problems.push('index.html: the i18n.js tag must read ?v=173 (the i18n-fa v114 injector carrier, the M29/S1 re-pin)')
     // S256: claude-dark-theme.css?v=32 rides INSIDE board-bundle (part 18 of 19); the tag is gone — the S247b contrast block is pinned from the bundle's bytes below
     const dueCtl = readDistText(outDir, 'js/due-control.js')

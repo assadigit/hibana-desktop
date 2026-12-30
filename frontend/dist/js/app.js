@@ -4506,15 +4506,26 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
       if (view === 'sticky') c.setAttribute('draggable', 'true')
       else c.removeAttribute('draggable')
     })
+    // WEB-13 (the owner's #11): the DASHBOARD's compact cards are ALWAYS
+    // draggable — the wrapping row (.dash-note-row) is the dashboard's own
+    // sticky face (no view radios there).
+    nb.querySelectorAll('.dash-note-row .note-card').forEach((c) => c.setAttribute('draggable', 'true'))
     const track = nb.querySelector('.note-list')
     if (track) track.scrollLeft = 0
   }
   const applyNoteSize = () => {
     const nb = document.getElementById('notebook')
     if (!nb) return
-    let size = 'm'
-    try { size = localStorage.getItem(NOTE_SIZE_KEY) || 'm' } catch { /* storage unavailable — medium */ }
-    if (!/^[sml]$/.test(size)) size = 'm'
+    // WEB-13 (the owner's #2 — the re-scale): the ladder is m | l | xl | xxl
+    // ('s' retired). A stored legacy value maps to the rung that keeps its
+    // VISUAL size (s→m 1.05rem, m→l 1.2rem, l→xl 1.4rem); the unset default
+    // is REGULAR (l — today's Medium).
+    let size = 'l'
+    try { size = localStorage.getItem(NOTE_SIZE_KEY) || 'l' } catch { /* storage unavailable — regular */ }
+    if (size === 's') size = 'm'
+    else if (size === 'm') size = 'l'
+    else if (size === 'l') size = 'xl'
+    if (!/^(m|l|xl|xxl)$/.test(size)) size = 'l'
     const r = nb.querySelector(`#ns-${size}`)
     if (r) r.checked = true
   }
@@ -4614,7 +4625,7 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
       return
     }
     if (e.target.matches?.('#notebook .note-size-radio')) {
-      try { localStorage.setItem(NOTE_SIZE_KEY, e.target.checked ? e.target.value : 'm') } catch { /* storage unavailable */ }
+      try { localStorage.setItem(NOTE_SIZE_KEY, e.target.checked ? e.target.value : 'l') } catch { /* storage unavailable */ }
     }
   })
   // Carousel arrows (scroll the snap track by one card).
@@ -4632,8 +4643,14 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
   const clearStickyDrag = () => { if (stickyDrag) stickyDrag.classList.remove('dragging'); stickyDrag = null }
   document.addEventListener('dragstart', (e) => {
     const c = e.target.closest('#notebook .note-card[draggable]')
-    if (!c || !document.getElementById('nv-sticky')?.checked) return
-    if (e.target.closest('button')) return // palette/delete clicks never start a reorder drag
+    if (!c) return
+    // WEB-13 (the owner's #11): the drag fires on the whiteboard's sticky view
+    // (the nv-sticky radio) OR on the DASHBOARD's wrapping row (.dash-note-row
+    // — the dashboard's own sticky face).
+    const dashRow = c.closest('.dash-note-row')
+    if (!document.getElementById('nv-sticky')?.checked && !dashRow) return
+    // the hover cluster (move menu / pencil / dots / ✕) never starts a reorder drag
+    if (e.target.closest('button, a, .dash-note-acts, .note-headbar')) return
     stickyDrag = c
     c.classList.add('dragging')
     e.dataTransfer.effectAllowed = 'move'

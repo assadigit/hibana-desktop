@@ -135,10 +135,17 @@
 
 /* ── The ruled paper (the <textarea> itself carries the rules) ─────────────── */
 .scratch-paper {
-  /* THE GEOMETRY — see the sheet header; do not touch one number alone. */
-  --sp-rule-gap: 1.6rem;
-  --sp-first-base: 0.5rem;
-  --sp-cal: 1.15rem; /* the ONE calibration offset — RE-DERIVED by the WEB-7 pixel probe
+  /* THE GEOMETRY — see the sheet header; do not touch one number alone.
+     WEB-13 (the owner's #1 — the paper's OWN text size): the ONE scale factor
+     the #notebook[data-nb-paper-size] arms below set (m = 1, the default —
+     no arm ever fires for it). Font, rule pitch, first-baseline offset and
+     calibration ALL multiply by it, so every line box stays exactly one rule
+     pitch and the ink stays ~2px over its rule at every rung (the whole
+     geometric system scales as one). */
+  --sp-fs-scale: 1;
+  --sp-rule-gap: calc(1.6rem * var(--sp-fs-scale));
+  --sp-first-base: calc(0.5rem * var(--sp-fs-scale));
+  --sp-cal: calc(1.15rem * var(--sp-fs-scale)); /* the ONE calibration offset (scales with the size rung — WEB-13) — RE-DERIVED by the WEB-7 pixel probe
      (the owner's line.png: "the text is not exactly on line"). The old 1.05rem was
      derived against the e2e's ASSUMED 0.8em ascent — but General Sans's real first
      baseline sits 20px into the 28px line box (zero-height inline-block probe,
@@ -158,12 +165,23 @@
   inline-size: 100%;
   box-sizing: border-box;
   resize: none;                 /* the fixed height is the design — no manual grow */
-  overflow-y: auto;              /* internal scrolling past the visible lines */
+  /* WEB-13 (the owner's #6 — the bounded paper): NO internal scrolling anymore —
+     "the maximum allowed of writing text must be the maximum allowed area you
+     have no more". The area gate (scratchpaper.js's beforeinput probe) stops
+     typing at the paper's edge; this is the belt (a huge stored row from an
+     older client renders CLIPPED — deletion always works, growth never ships). */
+  overflow: hidden;
   overscroll-behavior: contain;
 
   block-size: calc(var(--sp-rule-gap) * var(--sp-lines) + var(--sp-first-base) + 0.1875rem); /* 6 pitches + the first-baseline offset + a hair of bottom air (the fixed window; never grows) */
   padding-block: var(--sp-first-base) 0;
-  padding-inline: 1.5rem 1.5rem; /* WEB-6: real side air inside the bordered container */
+  /* WEB-6: real side air inside the bordered container. WEB-13 (the owner's
+     #13, floating-paper-editor-padding.png — "enough space and enough padding
+     from left and right"): the side air grows 1.5rem → 2rem on its OWN token
+     (the grid + dots rails key off it below so the vertical lines stay glued
+     to the text's edge). */
+  --sp-side-air: 2rem;
+  padding-inline: var(--sp-side-air) var(--sp-side-air);
   margin: 0;
   /* WEB-6 (the owner's order): the rounded border moves ONTO the text container
      itself — the paper reads as one layered sheet (the "a little 3d" ask) with a
@@ -171,14 +189,18 @@
   /* WEB-10 (the owner's #3): the border DOUBLES — 2px + the stronger line token, so
      the text area reads as its own sheet against the white card around it ("it
      needs more distinction"). */
-  border: 2px solid var(--line-strong, var(--line));
+  /* WEB-13 (the owner's #8): thinner (2px → 1px — the WEB-10 doubling retires)
+     + slightly STRONGER: a dedicated --sp-line token ~15-20% deeper than
+     --line-strong so the 1px hairline still reads as its own sheet. */
+  --sp-line: #a3a3a3; /* var(--line-strong #BFBFBF) deepened ~16%, measured light+dark */
+  border: 1px solid var(--sp-line);
   border-radius: 10px;
   box-shadow:
     0 1px 2px rgb(23 22 20 / 0.06),
     0 6px 18px -6px rgb(23 22 20 / 0.14);
 
   font-family: var(--font-sans); /* the Hibana text stack — NO handwriting font */
-  font-size: 1rem;
+  font-size: calc(1rem * var(--sp-fs-scale)); /* WEB-13: the paper's own size rung */
   line-height: 1.6;                 /* unitless === the rule pitch at this font size (25.6px — WEB-5 tightened, WEB-10 eased again at the owner's ask) */
   color: var(--text);
   overflow-wrap: anywhere;          /* WEB-6 (the SP-1c e2e's find): the contenteditable lost the
@@ -232,7 +254,7 @@
       var(--sp-grid-ink) var(--sp-rule-gap)
     );
   background-size: 100% var(--sp-rule-gap), var(--sp-rule-gap) 100%;
-  background-position: 0 calc(var(--sp-first-base) - var(--sp-rule-gap) + var(--sp-cal)), 1.5rem 0;
+  background-position: 0 calc(var(--sp-first-base) - var(--sp-rule-gap) + var(--sp-cal)), var(--sp-side-air) 0;
 }
 
 /* ── WEB-9 (the owner's ask): the PAPER-WHITE color — a warm-tinted white so the
@@ -250,7 +272,7 @@
   --sp-dot: 1.5px;
   background-image: radial-gradient(circle at center, var(--sp-dot-ink) var(--sp-dot), transparent calc(var(--sp-dot) + 0.5px));
   background-size: var(--sp-rule-gap) var(--sp-rule-gap);
-  background-position: calc(1.5rem - var(--sp-dot)) calc(var(--sp-first-base) - var(--sp-rule-gap) + var(--sp-cal) + var(--sp-rule-gap) - 2px);
+  background-position: calc(var(--sp-side-air) - var(--sp-dot)) calc(var(--sp-first-base) - var(--sp-rule-gap) + var(--sp-cal) + var(--sp-rule-gap) - 2px);
 }
 .scratch-paper:focus-visible {
   outline: 2px solid var(--accent);
@@ -282,8 +304,13 @@
   }
 }
 /* WEB-5 (owner bug 1): NO placeholder — the paper opens blank (the aria-label names
-   it for screen readers; the heading + the stamp carry the affordance visually). */
-.scratch-paper::-webkit-scrollbar { width: 0.5rem; }
+   it for screen readers; the heading + the stamp carry the affordance visually).
+   WEB-13 (the bounded paper): the scrollbar rule retired with overflow: hidden. */
+
+/* WEB-13 (the owner's #6): the quiet "full" hint — revealed by the area gate
+   (scratchpaper.js) exactly when the sheet is full; deletion always works. */
+.sp-full-hint { margin: 0.35rem 0 0; text-align: center; }
+.sp-full-hint[hidden] { display: none; }
 
 /* ── WEB-6: the paper's rich-content grammar (the contenteditable surface) ────
    The saved row is sanitized innerHTML (scratchpaper.js's allowlist); these are
@@ -360,26 +387,22 @@
   line-height: calc(2 * var(--sp-rule-gap)); /* two pitches — the air a heading needs, still on-grid */
   overflow-wrap: anywhere;
 }
-.scratch-paper h2 { font-size: 1.7rem; } /* "Very large" */
-.scratch-paper h3 { font-size: 1.4rem; } /* "Large" */
-.scratch-paper h4 { font-size: 1.15rem; line-height: var(--sp-rule-gap); } /* "Medium" — one pitch is room enough */
-.scratch-paper h5 { font-size: 1rem; line-height: var(--sp-rule-gap); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; } /* "Small" — the underlined sub-line (WEB-11 #2: the Farsi-safe drop) */
+.scratch-paper h2 { font-size: calc(1.7rem * var(--sp-fs-scale)); } /* "Very large" — WEB-13: the heading rungs scale with the size ladder */
+.scratch-paper h3 { font-size: calc(1.4rem * var(--sp-fs-scale)); } /* "Large" */
+.scratch-paper h4 { font-size: calc(1.15rem * var(--sp-fs-scale)); line-height: var(--sp-rule-gap); } /* "Medium" — one pitch is room enough */
+.scratch-paper h5 { font-size: calc(1rem * var(--sp-fs-scale)); line-height: var(--sp-rule-gap); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; } /* "Small" — the underlined sub-line (WEB-11 #2: the Farsi-safe drop) */
 
-/* ── WEB-8 (the owner's #8) + WEB-10 (the owner's #12): THE HANDWRITING FONTS —
-   a PICKER now, not a single face: Kalam joins Patrick Hand, Indie Flower,
-   Gloria Hallelujah and Shadows Into Light (all SIL OFL 1.1, latin woff2 under
-   /fonts/ — the @font-face declarations live in quicknotes.css, the every-page
-   sheet). WEB-12: the pair rides #notebook[data-nb-font-latin] +
-   [data-nb-font-fa] (two independent faces — a Latin one from the legacy five
-   or the owner's pack, a Persian one from the pack); the legacy single
-   users.nb_font slug (and its WEB-8/9 'handwriting' value, which normalizes to
-   'kalam' server-side) survives as the Latin fallback when the new column was
-   never written.
+/* ── THE HANDWRITING FACES on the paper — WEB-12 (the owner's pack) culled by
+   WEB-13: the pair rides #notebook[data-nb-font-latin] + [data-nb-font-fa]
+   (two independent faces — a Latin one from the owner's pack, a Persian one),
+   and the legacy five + pen-script + Digi Ein-Ghaf are GONE (the cull). ''
+   (never written) composes 'default' directly now — the legacy users.nb_font
+   fallback died with the culled slug family (migration 0089 rewrote the rows).
    WEB-10 (the owner's #6 — "the bold/unbold option doesn't work, everything is
-   bold"): the base weight is 400 — the old forced 700 (Kalam Bold everywhere)
-   made <b> a no-op. Each face runs at its own tuned size (x-heights differ) with
-   a FIXED px line-height: the unitless pitch would scale with the font size and
-   tear the text off the grid; the pinned pitch keeps every line exactly on rule. */
+   bold"): the base weight is 400 — the old forced 700 made <b> a no-op. The
+   chosen face runs at the 1.08rem base × the size rung with a FIXED px
+   line-height: the unitless pitch would scale with the font size and tear the
+   text off the grid; the pinned pitch keeps every line exactly on rule. */
 #notebook[data-nb-font-latin] .scratch-paper,
 #notebook[data-nb-font-fa] .scratch-paper { line-height: var(--sp-rule-gap); }
 /* WEB-12 (the owner's font pack): the paper rides the SAME two-slot stack the
@@ -392,12 +415,10 @@
 #notebook[data-nb-font-fa] .scratch-paper {
   font-family: var(--nb-latin-face), var(--nb-fa-face), var(--font-sans);
   font-weight: 400;
-  font-size: 1.08rem;
+  /* WEB-13: the face's 1.08rem base composes with the size rung (the legacy
+     per-face tunes died with the cull — the pack faces run the shared base). */
+  font-size: calc(1.08rem * var(--sp-fs-scale));
 }
-#notebook[data-nb-font-latin='patrick-hand'] .scratch-paper { font-size: 1.08rem; }
-#notebook[data-nb-font-latin='indie-flower'] .scratch-paper { font-size: 1.12rem; }
-#notebook[data-nb-font-latin='gloria'] .scratch-paper { font-size: 1rem; }
-#notebook[data-nb-font-latin='shadows'] .scratch-paper { font-size: 1.14rem; }
 #notebook[data-nb-font-latin] .scratch-paper h2,
 #notebook[data-nb-font-latin] .scratch-paper h3,
 #notebook[data-nb-font-latin] .scratch-paper h4,
@@ -421,6 +442,19 @@
    the rules, the calibration and the scroll contract all follow the count. */
 #notebook[data-nb-sp-height='s'] .scratch-paper { --sp-lines: 4; }
 #notebook[data-nb-sp-height='l'] .scratch-paper { --sp-lines: 10; }
+
+/* ── WEB-13 (the owner's #1 + #2): THE PAPER'S OWN TEXT SIZE — the four-rung
+   ladder the stickies ride this round (m | l | xl | xxl; 's' retired). The ONE
+   scale factor drives the whole geometric system (font + pitch + first-base +
+   calibration, above), so the text stays ON the rules at every rung and the
+   window keeps its ROW COUNT (a taller font = a taller window = fewer words
+   fit — the area gate self-adapts with zero per-locale tables). The setting
+   rides users.sp_font_size (migration 0089) through
+   #notebook[data-nb-paper-size] — the same live-attr law as the whole family;
+   'm' is the inherited default (no arm fires). */
+#notebook[data-nb-paper-size='l'] .scratch-paper { --sp-fs-scale: 1.18; }
+#notebook[data-nb-paper-size='xl'] .scratch-paper { --sp-fs-scale: 1.38; }
+#notebook[data-nb-paper-size='xxl'] .scratch-paper { --sp-fs-scale: 1.6; }
 
 /* ── WEB-7 (the owner's #10): LINKS on the paper — the app's link ink, always
    underlined (a link in a notepad must read as one), sanitizer-safe target/rel

@@ -411,18 +411,27 @@
             this.load()
           },
         }))
-        // Dashboard view options (user request 2026-08-26): which sections show + their order.
-        // Order changes via ↑/↓ buttons or HTML5 drag (the global touch long-press fallback in
-        // app.js makes the handle work on touch too). Every change PATCHes /api/settings.
+        // Dashboard view options (user request 2026-08-26) → WEB-13 (the owner's
+        // #12 — "EVERY EVERY EVERY MODULE"): the DASHBOARD TAB — every module AND
+        // submodule of the dashboard, toggleable + drag-orderable. The four flow
+        // sections order through the drag list (↑/↓ buttons + HTML5 drag, the global
+        // touch long-press fallback in app.js); the notebook's three children reorder
+        // among themselves in their own nested list (users.nb_order, migration 0089);
+        // the page-chrome rows (header + vault banner + the check-in strip) toggle but
+        // never reorder (they are chrome, not flow sections — the honest reason is
+        // recorded in the spec's amendment). Every change PATCHes /api/settings.
         window.Alpine?.data('views', () => ({
           loaded: false,
           order: [],
+          nbOrder: ['scratch', 'notes', 'ld'], // WEB-13: the notebook's child order
           // NOTE: state lives in shownMap — a `shown` data property would clobber the
           // shown(id) method below when load() assigns it (pre-existing bug 2026-08-29:
           // "shown is not a function" — the Show/Hide buttons rendered blank).
           shownMap: {},
-          ALL: ['header', 'todo', 'projects', 'notebook', 'activity'],
+          ALL: ['todo', 'projects', 'notebook', 'activity'], // WEB-13: the ORDERABLE flow sections (header/vault/checkin are chrome rows below)
+          NB: ['scratch', 'notes', 'ld'], // WEB-13: the notebook's children (the nested drag list)
           dragFrom: null,
+          nbDragFrom: null,
           i18nTick: 0, // bumped once the user's language resolves — see toggleLabel
           // M44/I04: the reorder buttons' labels — reactive on i18nTick (the same law:
           // a plain t() :title binding evaluates once at init, before the FA dict lands).
@@ -443,6 +452,11 @@
               projects: this.t('settings.sectionProjects', 'Projects kanban'),
               notebook: this.t('settings.sectionNotebook', 'Quick Notebook'),
               activity: this.t('settings.sectionActivity', 'Recent activity'),
+              vault: this.t('settings.sectionVault', 'Notes Vault introduction'),
+              checkin: this.t('settings.checkin', 'Project check-in'),
+              scratch: this.t('settings.nbScratch', 'Scratch paper'),
+              notes: this.t('settings.nbNotes', 'Sticky notes'),
+              ld: this.t('settings.nbLd', 'Read later'),
             }
             return labels[id] || id
           },
@@ -467,18 +481,32 @@
             }
             if (!prefs) return
             this.shownMap = {
-              header: !!prefs.dash_show_header,
+              header: prefs.dash_show_header !== 0,
               todo: prefs.dash_show_todo !== 0,
-              projects: !!prefs.dash_show_projects,
-              notebook: !!prefs.dash_show_notebook,
-              activity: !!prefs.dash_show_activity,
+              projects: prefs.dash_show_projects !== 0,
+              notebook: prefs.dash_show_notebook !== 0,
+              activity: prefs.dash_show_activity !== 0,
               checkin: prefs.dash_show_checkin !== 0, // S08/F5: the check-in strip's toggle (default ON)
+              vault: prefs.dash_show_vault !== 0, // WEB-13: the vault banner's own row (migration 0089)
+              // WEB-13: the notebook's three children (one truth, two doors — the
+              // notebook's own ⋯ modal keeps its copies).
+              scratch: prefs.scratch_visible !== 0,
+              notes: prefs.notes_visible !== 0,
+              ld: prefs.link_dump_visible !== 0,
             }
             this.order = String(prefs.dash_order || this.ALL.join(','))
               .split(',')
               .map((s) => s.trim())
               .filter((s, i, a) => this.ALL.includes(s) && a.indexOf(s) === i)
             for (const id of this.ALL) if (!this.order.includes(id)) this.order.push(id)
+            // WEB-13: the notebook's child order (users.nb_order — '' = the default
+            // scratch,notes,ld; allowlist + dedupe + the missing appended, the
+            // dash_order grammar).
+            this.nbOrder = String(prefs.nb_order || this.NB.join(','))
+              .split(',')
+              .map((s) => s.trim())
+              .filter((s, i, a) => this.NB.includes(s) && a.indexOf(s) === i)
+            for (const id of this.NB) if (!this.nbOrder.includes(id)) this.nbOrder.push(id)
             this.loaded = true
             // Re-render the labels once the language has actually resolved.
             try { await window.hibanaI18n?.ready } catch { /* keep EN fallback */ }
@@ -509,13 +537,27 @@
             this.dragFrom = null
             this.save()
           },
-          // S08/F5: the check-in strip's own visibility toggle — same PATCH, same
-          // saved-toast grammar as the section rows (it is a sub-feature of the
-          // projects section, NOT an orderable section, so it rides below the list
-          // as its own row and never joins this.order).
-          async toggleCheckin() {
-            this.shownMap.checkin = !this.shownMap.checkin
-            await this.save()
+          // WEB-13: the notebook's nested child list — its own drag state so a
+          // child drag never collides with the section drag above it.
+          nbMove(i, dir) {
+            const j = i + dir
+            if (j < 0 || j >= this.nbOrder.length) return
+            const next = this.nbOrder.slice()
+            const [x] = next.splice(i, 1)
+            next.splice(j, 0, x)
+            this.nbOrder = next
+            this.save()
+          },
+          nbDragStart(e, i) { this.nbDragFrom = i; e.dataTransfer.effectAllowed = 'move' },
+          nbDrop(e, j) {
+            const from = this.nbDragFrom
+            if (from === null || from === undefined || from === j) return
+            const next = this.nbOrder.slice()
+            const [x] = next.splice(from, 1)
+            next.splice(j, 0, x)
+            this.nbOrder = next
+            this.nbDragFrom = null
+            this.save()
           },
           async save() {
             await fetch('/api/settings', {
@@ -527,8 +569,16 @@
                 dash_show_todo: this.shownMap.todo ? 1 : 0,
                 dash_show_notebook: this.shownMap.notebook ? 1 : 0,
                 dash_show_activity: this.shownMap.activity ? 1 : 0,
+                // S08/F5 (the check-in strip) + WEB-13 (the vault banner's own
+                // row — migration 0089): the chrome rows PATCH alongside.
                 dash_show_checkin: this.shownMap.checkin ? 1 : 0,
+                dash_show_vault: this.shownMap.vault ? 1 : 0,
                 dash_order: this.order.join(','),
+                // WEB-13: the notebook's children — visibility + their own order.
+                scratch_visible: this.shownMap.scratch ? 1 : 0,
+                notes_visible: this.shownMap.notes ? 1 : 0,
+                link_dump_visible: this.shownMap.ld ? 1 : 0,
+                nb_order: this.nbOrder.join(','),
               }),
             })
             window.hibana?.toast(this.t('settings.viewsSaved', 'Dashboard view saved'), 'ok')
@@ -760,6 +810,7 @@
         // without JS the page is still a single scroll with every section visible.
         const tabTargets = {
           prefs: 'settings-prefs',
+          dashboard: 'settings-dashboard', // WEB-13 (the owner's #12): the Dashboard tab
           appearance: 'settings-appearance',
           account: 'settings-account',
           telegram: 'settings-telegram',

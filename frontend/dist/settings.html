@@ -31,7 +31,7 @@
        with "prefs is not defined" etc. (~80 expression errors) and ALL settings interactivity
        was dead on a hard load (silent since the inline-script extraction, 317724e). The
        alpine:init backup inside the file only worked in the old pre-extraction timing too. -->
-  <script src="/js/settings-page.js?v=26" defer></script>
+  <script src="/js/settings-page.js?v=27" defer></script>
   <script src="/js/desktop-theme-settings.js?v=1" defer></script>
   <script src="/js/mcp-settings.js?v=13" defer></script>
   <script src="/vendor/alpine.min.js" defer></script>
@@ -40,14 +40,14 @@
        the Holidays country row's init seeds against the module's own COUNTRIES
        registry (a stored pick is only honored when the registry knows it). -->
   <script src="/js/gregorian-holidays.js?v=1" defer></script>
-  <script src="/js/app.js?v=239" defer></script>
+  <script src="/js/app.js?v=240" defer></script>
   <script src="/js/touch-drag.js?v=2" defer></script>
   <script src="/js/nav.js?v=50" defer></script>
   <script src="/js/command-palette.js?v=22" defer></script>
   <script src="/js/zen-mode.js?v=1" defer></script>
   <script src="/js/micro-interactions.js?v=1" defer></script>
   <script src="/js/go-to.js?v=4" defer></script>
-  <script src="/js/i18n-en.js?v=138" defer></script>
+  <script src="/js/i18n-en.js?v=139" defer></script>
   <script src="/js/i18n.js?v=191" defer></script>
 </head>
 <body>
@@ -131,6 +131,10 @@
 
     <div class="settings-tabs" role="tablist" aria-label="Settings sections" data-i18n-aria-label="settings.tabsAria">
       <button type="button" class="settings-tab is-active" data-settings-tab="prefs" data-i18n="settings.tabPreferences">Preferences</button>
+      <!-- WEB-13 (the owner's #12): the DASHBOARD tab — every module + submodule,
+           toggleable + drag-orderable. The old "View options" section moved here
+           and became the full inventory. -->
+      <button type="button" class="settings-tab" data-settings-tab="dashboard" data-i18n="settings.tabDashboard">Dashboard</button>
       <button type="button" class="settings-tab" data-settings-tab="appearance" data-i18n="settings.tabAppearance">Appearance</button>
       <button type="button" class="settings-tab" data-settings-tab="account" data-i18n="settings.tabAccount">Account</button>
       <button type="button" class="settings-tab" data-settings-tab="telegram" data-i18n="settings.tabTelegram">Telegram</button>
@@ -306,9 +310,14 @@
       <button class="ghost" @click="load()" data-i18n="settings.reload">Reload from server</button>
     </section>
 
-    <section class="card settings-section" id="settings-views" x-data="views">
-      <h3 data-i18n="settings.views">View options</h3>
-      <p class="muted small" data-i18n="settings.viewsHint">Pick which sections appear on your dashboard and their order. Drag the handle or use the arrows — every change saves automatically.</p>
+    <section class="card settings-section" id="settings-dashboard" x-data="views">
+      <h3 data-i18n="settings.views">Dashboard</h3>
+      <p class="muted small" data-i18n="settings.viewsHint">Every dashboard module and submodule — toggle what shows and drag to reorder. Every change saves automatically.</p>
+      <!-- WEB-13 (the owner's #12 — "EVERY EVERY EVERY MODULE"): the full inventory.
+           The FOUR flow sections order through this list (drag or arrows); the page
+           chrome (the header, the vault banner, the check-in strip) toggles below —
+           they render outside the section flow, so they never reorder (the honest
+           reason, recorded with the spec). -->
       <div class="view-sort" x-show="loaded">
         <template x-for="(id, i) in order" :key="id">
           <div class="row view-sort-row" draggable="true" :data-view-id="id" @dragstart="dragStart($event, i)" @dragover.prevent="dragOver()" @drop.prevent="drop($event, i)">
@@ -326,22 +335,72 @@
           </div>
         </template>
       </div>
-      <!-- S08 (the owner's order F5): the check-in strip's visibility toggle — the ONE
-           dashboard sub-feature toggle, placed with the other dashboard section toggles
-           (the views family's own register; default ON — the current behavior). Off =
-           the strip never renders on the dashboard; the check-in timers keep recording
-           silently, so turning it back on shows the true accumulated list. -->
-      <div class="row view-sort-row view-sort-row--feature" x-show="loaded" data-view-feature="checkin">
-        <span class="view-sort-handle" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg></span>
+      <!-- The page-chrome rows: toggles without drag (the header strip, the empty-vault
+           banner, the check-in strip inside the Projects & Tasks panel). -->
+      <div class="row view-sort-row view-sort-row--feature" x-show="loaded" data-view-feature="header">
+        <span class="view-sort-handle view-sort-handle--static" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
         <span class="view-sort-copy">
-          <span class="view-sort-name" data-i18n="settings.checkin">Project check-in</span>
+          <span class="view-sort-name" x-text="label('header')"></span>
+        </span>
+        <span class="view-sort-toggle">
+          <button type="button" class="ghost" @click="toggle('header')" :aria-pressed="shown('header') ? 'true' : 'false'">
+            <span x-text="toggleLabel('header')"></span>
+          </button>
+        </span>
+      </div>
+      <!-- WEB-13 (migration 0089): the vault banner's own row — the account-level
+           truth (dash_show_vault); the per-browser "not now" dismissal stays
+           browser-local. -->
+      <div class="row view-sort-row view-sort-row--feature" x-show="loaded" data-view-feature="vault">
+        <span class="view-sort-handle view-sort-handle--static" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M12 11v4M10 13h4"/></svg></span>
+        <span class="view-sort-copy">
+          <span class="view-sort-name" x-text="label('vault')"></span>
+          <span class="muted small view-feature-hint" x-text="t('settings.sectionVaultHint', 'The welcome banner shown while your vault is empty.')"></span>
+        </span>
+        <span class="view-sort-toggle">
+          <button type="button" class="ghost" @click="toggle('vault')" :aria-pressed="shown('vault') ? 'true' : 'false'">
+            <span x-text="toggleLabel('vault')"></span>
+          </button>
+        </span>
+      </div>
+      <!-- S08 (the owner's order F5): the check-in strip's visibility toggle — a
+           sub-feature of the Projects & Tasks panel (it renders INSIDE the panel,
+           so it never joins the flow order). Off = the strip never renders on the
+           dashboard; the check-in timers keep recording silently. -->
+      <div class="row view-sort-row view-sort-row--feature" x-show="loaded" data-view-feature="checkin">
+        <span class="view-sort-handle view-sort-handle--static" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg></span>
+        <span class="view-sort-copy">
+          <span class="view-sort-name" x-text="label('checkin')"></span>
           <span class="muted small view-feature-hint" data-i18n="settings.checkinHint">Show the check-in reminder on the dashboard. When off you never see it — timers keep recording silently.</span>
         </span>
         <span class="view-sort-toggle">
-          <button type="button" class="ghost" @click="toggleCheckin()" :aria-pressed="shown('checkin') ? 'true' : 'false'">
+          <button type="button" class="ghost" @click="toggle('checkin')" :aria-pressed="shown('checkin') ? 'true' : 'false'">
             <span x-text="toggleLabel('checkin')"></span>
           </button>
         </span>
+      </div>
+      <!-- WEB-13 (the owner's #12): the Quick Notebook's OWN three submodules —
+           indented child rows (one truth, two doors: the notebook's ⋯ modal keeps
+           its copies). They toggle AND reorder among themselves (users.nb_order —
+           the nested drag list); the parent row above owns the section's place in
+           the dashboard flow. -->
+      <div class="view-sort view-sort--children" x-show="loaded && shown('notebook')" data-view-children="notebook">
+        <p class="muted small view-children-hint" x-text="t('settings.nbOrderHint', 'The Quick Notebook modules — toggle and reorder them among themselves.') + ' — ' + label('notebook')"></p>
+        <template x-for="(id, i) in nbOrder" :key="id">
+          <div class="row view-sort-row view-sort-row--child" draggable="true" :data-nb-module="id" @dragstart="nbDragStart($event, i)" @dragover.prevent="dragOver()" @drop.prevent="nbDrop($event, i)">
+            <span class="view-sort-handle" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01"/></svg></span>
+            <span class="view-sort-name" x-text="label(id)"></span>
+            <span class="row view-sort-actions">
+              <button type="button" class="ghost icon-btn" @click="nbMove(i, -1)" :title="moveDirLabel(-1)" :aria-label="moveDirLabel(-1)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></button>
+              <button type="button" class="ghost icon-btn" @click="nbMove(i, 1)" :title="moveDirLabel(1)" :aria-label="moveDirLabel(1)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            </span>
+            <span class="view-sort-toggle">
+              <button type="button" class="ghost" @click="toggle(id)" :aria-pressed="shown(id) ? 'true' : 'false'">
+                <span x-text="toggleLabel(id)"></span>
+              </button>
+            </span>
+          </div>
+        </template>
       </div>
     </section>
 

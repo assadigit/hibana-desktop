@@ -130,18 +130,19 @@ window.hibanaCanvas = (() => {
     april: { stack: "'April', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'April', weight: 400 },
     'baby-doll': { stack: "'Baby Doll', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'Baby Doll', weight: 400 },
     'daily-diary': { stack: "'Daily Diary', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'Daily Diary', weight: 400 },
-    'pen-script': { stack: "'Handwriting', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'Handwriting', weight: 400 },
     'more-sugar': { stack: "'More Sugar', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'More Sugar', weight: 400 },
     'orange-squishy': { stack: "'Orange Squishy', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'Orange Squishy', weight: 400 },
     'stanly-bread': { stack: "'Stanly Bread', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'Stanly Bread', weight: 400 },
     tnanti: { stack: "'Tentang Nanti', 'VazirFA', 'General Sans', system-ui, sans-serif", family: 'Tentang Nanti', weight: 400 },
     'digi-anil': { stack: "'General Sans', 'Digi Anil', 'VazirFA', system-ui, sans-serif", family: 'Digi Anil', weight: 400 },
     'digi-asra': { stack: "'General Sans', 'Digi Asra', 'VazirFA', system-ui, sans-serif", family: 'Digi Asra', weight: 400 },
-    'digi-ein-ghaf': { stack: "'General Sans', 'Digi Ein-Ghaf', 'VazirFA', system-ui, sans-serif", family: 'Digi Ein-Ghaf', weight: 400 },
     'digi-ghasedak': { stack: "'General Sans', 'Digi Ghasedak', 'VazirFA', system-ui, sans-serif", family: 'Digi Ghasedak', weight: 400 },
     'digi-ravi': { stack: "'General Sans', 'Digi Ravi', 'VazirFA', system-ui, sans-serif", family: 'Digi Ravi', weight: 400 },
     paeez: { stack: "'General Sans', 'Digi Paeez', 'VazirFA', system-ui, sans-serif", family: 'Digi Paeez', weight: 400 },
   }
+  // WEB-13 (the cull): a stored culled slug (pen-script / digi-ein-ghaf) falls
+  // back to the board's default face — the select never shows a dead value.
+  if (!CANVAS_FONTS[fontMode]) fontMode = 'bebas'
   const canvasFace = () => CANVAS_FONTS[fontMode] || CANVAS_FONTS.bebas
   const textFont = () => canvasFace().stack
   // Bebas renders too heavy at the regular weight (user request) — the family includes a
