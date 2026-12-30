@@ -2651,8 +2651,13 @@ window.hibanaCanvas = (() => {
         // woff2 starts fetching the moment the face is chosen; when it lands,
         // reflowTextMetrics (wired to document.fonts.loadingdone) re-measures
         // every text object — the same catch that fixed Bebas measuring as Times.
+        // WEB-13 (the font heartattack, item 4): the sample text now spans BOTH
+        // scripts — 'Ag' covers the Latin faces' range, 'ی' the Persian faces'
+        // Arabic range. The default 'BESbswy' sample loaded NOTHING for the
+        // Digi/Paeez modes (their faces are Arabic-range-gated), so the FA kick
+        // was a silent no-op until the glyphs hit fabric's hidden textarea.
         const fam = canvasFace().family
-        if (fam && document.fonts) document.fonts.load(`${canvasFace().weight} 16px "${fam}"`).catch(() => {})
+        if (fam && document.fonts) document.fonts.load(`${canvasFace().weight} 16px "${fam}"`, 'Ag ی').catch(() => {})
         canvas.requestRenderAll()
       })
     }

@@ -621,9 +621,11 @@ func main() {
         // the session file and the ETag cache are already gone. The wipe
         // clears the mirror's account-scoped rows + the pull cursors; the
         // DEVICE-scope rows survive a sign-out (the light/dark theme and the
-        // close-to-tray preference are machine settings, not account data).
+        // close-to-tray preference are machine settings, not account data —
+        // and the update modal's once-per-version row joins them, WEB-13
+        // item 10: a declined update stays declined across sign-outs).
         bridge.SetOnLogout(func() error {
-                return mirror.ResetAccount(context.Background(), ui.ThemeMetaKey, tray.MetaKey)
+                return mirror.ResetAccount(context.Background(), ui.ThemeMetaKey, tray.MetaKey, ui.UpdatePopMetaKey)
         })
         // The outbox's 401 rule (§10): re-auth (the card), then retry the op
         // once when the user signs back in.
@@ -880,6 +882,19 @@ func main() {
                         wailsruntime.EventsEmit(c, name, payload)
                 }
         })
+        // THE PROACTIVE POP'S ONCE-PER-VERSION GATE (WEB-13 item 10 — the
+        // owner's ask: the update modal pops itself when the loop's check
+        // finds a newer release): the mirror's ui.update-pop row is the
+        // memory (the SetThemePersist precedent — the island never touches
+        // storage, the sync's own storage gate enforces it; the event's pop
+        // flag carries the verdict). True exactly once per version: the 2h
+        // loop re-emits the same release and never re-pops; a NEW release
+        // pops again; a Later close is final for the version (the pill
+        // stays for the manual path).
+        bridge.SetUpdatePopState(
+                func() (string, bool, error) { return mirror.GetMeta(context.Background(), ui.UpdatePopMetaKey) },
+                func(v string) error { return mirror.SetMeta(context.Background(), ui.UpdatePopMetaKey, v) },
+        )
         // THE MANUAL-FALLBACK OPEN (v0.1.19 — the owner ask: "auto-open release
         // page when an apply fails"): the bridge's openReleasePage reflex rides
         // the Wails browser open over the same appCtx the emit/quit relays use.

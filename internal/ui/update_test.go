@@ -3,6 +3,7 @@ package ui
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync"
 	"testing"
 	"time"
@@ -386,5 +387,75 @@ func TestUpdateApplyFailureWithoutACachedURLOpensNothing(t *testing.T) {
 	}
 	if opened != 0 {
 		t.Fatalf("a missing URL must never call the opener (called %d)", opened)
+	}
+}
+
+// TestUpdatePopOncePerVersion — THE PROACTIVE POP'S GATE (WEB-13 item 10):
+// the event payload's pop flag is true exactly ONCE per version (the mirror
+// row is the memory — the island never touches storage); unwired hooks never
+// pop; a NEW version pops again; a read error degrades to
+// pop-once-per-process while the write self-heals the row.
+func TestUpdatePopOncePerVersion(t *testing.T) {
+	a, _ := newBridge(t)
+
+	// Unwired hooks: the flag stays false (the tests' shape — the pill path
+	// is unaffected).
+	var mu sync.Mutex
+	var pops []bool
+	a.SetUpdateEmit(func(name string, payload map[string]any) {
+		mu.Lock()
+		defer mu.Unlock()
+		pops = append(pops, payload["pop"] == true)
+	})
+	a.NotifyUpdateAvailable(update.CheckResult{Available: true, Current: "0.1.120", Latest: "0.1.121"})
+	if len(pops) != 1 || pops[0] {
+		t.Fatalf("pops=%v — unwired hooks must never pop", pops)
+	}
+
+	// The wired gate: the first event for a version pops, the repeat (the
+	// 2h loop's re-check) does not, a NEW version pops again.
+	row := ""
+	a.SetUpdatePopState(
+		func() (string, bool, error) { return row, row != "", nil },
+		func(v string) error { row = v; return nil },
+	)
+	a.NotifyUpdateAvailable(update.CheckResult{Available: true, Current: "0.1.120", Latest: "0.1.121"})
+	a.NotifyUpdateAvailable(update.CheckResult{Available: true, Current: "0.1.120", Latest: "0.1.121"})
+	a.NotifyUpdateAvailable(update.CheckResult{Available: true, Current: "0.1.121", Latest: "0.1.122"})
+	mu.Lock()
+	defer mu.Unlock()
+	if len(pops) != 4 || !pops[1] || pops[2] || !pops[3] {
+		t.Fatalf("pops=%v — the once-per-version law (pop, no-pop, new-version pop)", pops)
+	}
+	if row != "0.1.122" {
+		t.Fatalf("the mirror row must record the last popped version (got %q)", row)
+	}
+}
+
+// TestUpdatePopReadErrorStillWrites — a read error (a cold mirror) pops
+// anyway (once per process at worst) and the write still lands, so a healthy
+// row self-heals on the very first event.
+func TestUpdatePopReadErrorStillWrites(t *testing.T) {
+	a, _ := newBridge(t)
+	var mu sync.Mutex
+	var popFlags []bool
+	a.SetUpdateEmit(func(name string, payload map[string]any) {
+		mu.Lock()
+		defer mu.Unlock()
+		popFlags = append(popFlags, payload["pop"] == true)
+	})
+	var written string
+	a.SetUpdatePopState(
+		func() (string, bool, error) { return "", false, fmt.Errorf("meta: cold") },
+		func(v string) error { written = v; return nil },
+	)
+	a.NotifyUpdateAvailable(update.CheckResult{Available: true, Current: "0.1.120", Latest: "0.1.121"})
+	mu.Lock()
+	defer mu.Unlock()
+	if len(popFlags) != 1 || !popFlags[0] {
+		t.Fatalf("popFlags=%v — a read error must still pop (the self-healing write lands)", popFlags)
+	}
+	if written != "0.1.121" {
+		t.Fatalf("the write must land even when the read failed (got %q)", written)
 	}
 }

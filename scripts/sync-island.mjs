@@ -596,7 +596,7 @@ import { fileURLToPath } from 'node:url'
 // order/visibility + the m11 differential arms). The desktop.yml DT-1 twins
 // (WEB_REF + WEB_VERSION + SYNC_REF) move together with the pin (the S19
 // law).
-const PIN_REF = 'd89c4293'
+const PIN_REF = 'cd8bfb00'
 const PIN_PACKAGE_VERSION = '0.4.1.102'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -937,7 +937,7 @@ const WEB8_NOTEBOOK_FILES = [
   'css/linkdump.css',           // v10 — WEB-12: the head's view-segment styles retired (the List|Grid|Carousel setting moved into the unified settings modal)
   'js/scratchpaper.js',         // v12 — WEB-13: THE BOUNDED PAPER (the beforeinput area gate + the paste/drop trim + the full hint — the engine's trailing-space nbsp law mirrored in the probe); WEB-11: the anchored emoji picker + the flat-face clearfmt
   'js/linkdump.js',             // v7 — WEB-12: the view segment left this section (window.hibanaLD exposes the pref's one truth); the fold stays list-only
-  'js/notebook-settings.js',    // v7 — WEB-13: the paper's OWN size segment (applyPaperSize + the data-nb-paper-size attr law); WEB-12: the font PAIR dropdowns + the read-later VIEW segment
+  'js/notebook-settings.js',    // v8 — WEB-13.1: THE FONT HEARTATTACK'S KICK (applyFontPref fetches the chosen face ahead of the attr flip — the both-scripts sample 'Ag ی'); WEB-13: the paper's OWN size segment (applyPaperSize + the data-nb-paper-size attr law); WEB-12: the font PAIR dropdowns + the read-later VIEW segment
   'js/nb-dates.js',             // v1 (WEB-9 NEW) — the calendar-aware date pass ([data-nb-stamp/long/short/ymd] → i18n's fmt* formatters)
   // WEB-12 (the owner's font pack) CULLED BY WEB-13 (the owner's unified
   // round): the legacy five + the pack's 'Handwriting' (pen-script) + the
@@ -8428,6 +8428,13 @@ const DESKTOP_UPDATE_JS = `// desktop-update.js — the auto-update round (v0.1.
         }
         showPill()
         if (dlg.open) paintIntro()
+        // WEB-13 item 10 — THE PROACTIVE POP: the modal opens itself when
+        // the Go shell says this version has not been offered yet (the
+        // payload's pop flag — the once-per-version memory lives in the Go
+        // mirror's meta row, never in island storage: the sync's own gate
+        // enforces the law). A Later/✕ close is final for the version; the
+        // pill stays for the manual path.
+        else if (payload.pop) openModal()
       })
       window.runtime.EventsOn('hibana:update-progress', function (payload) {
         if (!payload || typeof payload !== 'object' || !dlg.open) return
@@ -13005,7 +13012,7 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/js/i18n.js?v=191" defer></script>',
         '<script src="/js/history.js?v=1" defer></script>',
         '<script src="/js/sticky.js?v=1" defer></script>',
-        '<script src="/js/canvas.js?v=37" defer></script>',
+        '<script src="/js/canvas.js?v=38" defer></script>',
         'class="canvas-page"', 'id="canvas-toolbar"', 'id="canvas-wrap"',
         'data-i18n="nav.canvas"',
         "new Event('hibana-canvas-init')",
@@ -13031,7 +13038,7 @@ function verifyDist(outDir, fileMap, src) {
       const cvFabricIdx = cvHtml.indexOf('<script src="/vendor/fabric.min.js?v=2" defer></script>')
       const cvQueueIdx = cvHtml.indexOf('/js/queue.js?v=5')
       const cvAppIdx = cvHtml.indexOf('/js/app.js?v=240')
-      const cvControllerIdx = cvHtml.indexOf('/js/canvas.js?v=37')
+      const cvControllerIdx = cvHtml.indexOf('/js/canvas.js?v=38')
       if (!(cvThemeIdx !== -1 && cvShimIdx !== -1 && cvAudioIdx !== -1 && cvWakeIdx !== -1 && cvLoginIdx !== -1 && cvNavIdx !== -1 && cvFabricIdx !== -1 && cvQueueIdx !== -1 && cvAppIdx !== -1 && cvControllerIdx !== -1 &&
           cvThemeIdx < cvShimIdx && cvShimIdx < cvAudioIdx && cvAudioIdx < cvWakeIdx && cvWakeIdx < cvLoginIdx && cvLoginIdx < cvNavIdx && cvNavIdx < cvFabricIdx && cvFabricIdx < cvQueueIdx && cvQueueIdx < cvAppIdx && cvAppIdx < cvControllerIdx)) {
         problems.push('canvas.html: the desktop chain order broken (got indices ' + cvThemeIdx + '/' + cvShimIdx + '/' + cvAudioIdx + '/' + cvWakeIdx + '/' + cvLoginIdx + '/' + cvNavIdx + '/' + cvFabricIdx + '/' + cvQueueIdx + '/' + cvAppIdx + '/' + cvControllerIdx + ')')

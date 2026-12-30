@@ -182,12 +182,33 @@
     })
   }
 
+  /** WEB-13 (the font heartattack, item 4 — the fetch-ahead kick): the pack
+   *  faces are LAZY (@font-face + unicode-range — nothing downloads until the
+   *  glyphs are needed). The canvas menu has kicked its load since WEB-12; the
+   *  modal's own flip never did — the woff2 fetch started only at paint. The
+   *  kick starts it the moment the face is chosen, BEFORE the attr flip: the
+   *  family rides the option's own inline style (the pack's truth — never a
+   *  third dict), and the sample text spans BOTH scripts ('Ag' covers the
+   *  Latin faces' range, 'ی' the Persian faces' Arabic range — the default
+   *  'BESbswy' sample would load nothing for an FA-gated face). The .catch
+   *  keeps a failed load from ever throwing; a late load swaps in
+   *  (font-display: swap rides every face). */
+  function kickFontLoad(which, slug) {
+    if (!slug || slug === 'default' || !document.fonts) return
+    const sel = document.querySelector(which === 'latin' ? '[data-nb-font-latin-select]' : '[data-nb-font-fa-select]')
+    const opt = sel && sel.selectedOptions && sel.selectedOptions[0]
+    const fam = opt && opt.style.fontFamily ? opt.style.fontFamily.split(',')[0].trim() : ''
+    if (!fam) return
+    document.fonts.load('400 16px ' + fam, 'Ag ی').catch(() => {})
+  }
+
   /** WEB-12: the writing-font PAIR applies LIVE — the chosen face rides its own
    *  #notebook attr (the CSS composes the two-slot stack); a 'default' pick
    *  REMOVES the attr (presence = chosen — the pre-WEB-8 page stack returns).
    *  The PATCH rides /api/settings (users.nb_font_latin / nb_font_fa, 0088; an
    *  explicit 'default' also overrides the legacy nb_font fallback server-side). */
   function applyFontPref(which, slug) {
+    kickFontLoad(which, slug)
     const attr = which === 'latin' ? 'data-nb-font-latin' : 'data-nb-font-fa'
     const stateKey = which === 'latin' ? 'data-nb-state-font-latin' : 'data-nb-state-font-fa'
     const modal = $('[data-nb-modal]')
