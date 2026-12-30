@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="/css/desktop-newproject.css?v=1">
   <link rel="stylesheet" href="/css/desktop-refresh.css?v=1">
   <link rel="stylesheet" href="/css/desktop-update.css?v=1">
-  <link rel="stylesheet" href="/css/desktop-settings.css?v=1">
+  <link rel="stylesheet" href="/css/desktop-settings.css?v=2">
   <link rel="stylesheet" href="/css/desktop-board.css?v=1">
   <script src="/js/app.js?v=242" defer></script>
   <script src="/js/touch-drag.js?v=2" defer></script>
@@ -535,6 +535,31 @@
           </div>
         </div>
         <p class="small muted" id="db-settings-focus-hint">Adds focus and enlarge controls to each board column.</p>
+        <!-- WEB-14 (the typing-sounds round's twin): the mechanical-keyboard
+             pref — the SAME localStorage key the web settings row writes
+             ('hibana-typing-sound' = 'off'|'notes'|'everywhere', default off —
+             two codebases, one switch). PURE client pref, no Go binding: the
+             segment writes the key and calls app.js's own lazy loader
+             (window.hibanaTypingSoundEnsure) so the module loads WITHOUT a
+             reload; the engine re-reads the key on every keydown, so Off
+             silences a loaded module on the very next keystroke. The sample
+             button (hidden while Off) plays click → space → enter — the web
+             row's own script. Every label rides the PIN'S OWN dictionary keys
+             (the S267 invite-row law — the six settings.typingSound* keys
+             shipped with the web dictionaries @ 6200fa63), so EN + FA + RTL
+             localize for free. -->
+        <div class="db-settings-row">
+          <span class="db-settings-row-label" id="db-settings-typing-label" data-i18n="settings.typingSound">Typing sounds</span>
+          <div class="db-settings-typing">
+            <div class="db-settings-seg" id="db-settings-typing-seg" role="group" aria-labelledby="db-settings-typing-label">
+              <button type="button" class="db-settings-seg-btn" id="db-settings-typing-off" data-seg-typing="off" aria-pressed="true" data-i18n="settings.typingSoundOff">Off</button>
+              <button type="button" class="db-settings-seg-btn" id="db-settings-typing-notes" data-seg-typing="notes" aria-pressed="false" data-i18n="settings.typingSoundNotes">In notes only</button>
+              <button type="button" class="db-settings-seg-btn" id="db-settings-typing-everywhere" data-seg-typing="everywhere" aria-pressed="false" data-i18n="settings.typingSoundEverywhere">Everywhere I type</button>
+            </div>
+            <button type="button" class="btn ghost small" id="db-settings-typing-test" data-i18n="settings.typingSoundTest" hidden>Play a sample</button>
+          </div>
+        </div>
+        <p class="small muted" id="db-settings-typing-hint" data-i18n="settings.typingSoundHint">Mechanical-keyboard feedback while you type. Off by default; the choice is remembered per device.</p>
       </section>
 
       <!-- 5. HOTKEYS (S28 — spec §10.1's settings paragraph: "both combos

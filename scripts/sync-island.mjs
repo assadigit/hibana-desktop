@@ -1934,7 +1934,7 @@ const HTML_SETTINGS_OPS = [
     name: 'insert /css/desktop-settings.css after the update sheet (rtl.css stays the last ISLAND /css/ sheet)',
     cite: 'v0.1.17 (the settings round); the gear button + the four-section sheet — desktop-owned styles',
     anchor: `  <link rel="stylesheet" href="/css/desktop-update.css?v=1">`,
-    insert: `  <link rel="stylesheet" href="/css/desktop-settings.css?v=1">`,
+    insert: `  <link rel="stylesheet" href="/css/desktop-settings.css?v=2">`,
   },
   {
     name: 'insert /js/desktop-settings.js after desktop-update.js',
@@ -2144,6 +2144,31 @@ const HTML_SETTINGS_OPS = [
           </div>
         </div>
         <p class="small muted" id="db-settings-focus-hint">Adds focus and enlarge controls to each board column.</p>
+        <!-- WEB-14 (the typing-sounds round's twin): the mechanical-keyboard
+             pref — the SAME localStorage key the web settings row writes
+             ('hibana-typing-sound' = 'off'|'notes'|'everywhere', default off —
+             two codebases, one switch). PURE client pref, no Go binding: the
+             segment writes the key and calls app.js's own lazy loader
+             (window.hibanaTypingSoundEnsure) so the module loads WITHOUT a
+             reload; the engine re-reads the key on every keydown, so Off
+             silences a loaded module on the very next keystroke. The sample
+             button (hidden while Off) plays click → space → enter — the web
+             row's own script. Every label rides the PIN'S OWN dictionary keys
+             (the S267 invite-row law — the six settings.typingSound* keys
+             shipped with the web dictionaries @ 6200fa63), so EN + FA + RTL
+             localize for free. -->
+        <div class="db-settings-row">
+          <span class="db-settings-row-label" id="db-settings-typing-label" data-i18n="settings.typingSound">Typing sounds</span>
+          <div class="db-settings-typing">
+            <div class="db-settings-seg" id="db-settings-typing-seg" role="group" aria-labelledby="db-settings-typing-label">
+              <button type="button" class="db-settings-seg-btn" id="db-settings-typing-off" data-seg-typing="off" aria-pressed="true" data-i18n="settings.typingSoundOff">Off</button>
+              <button type="button" class="db-settings-seg-btn" id="db-settings-typing-notes" data-seg-typing="notes" aria-pressed="false" data-i18n="settings.typingSoundNotes">In notes only</button>
+              <button type="button" class="db-settings-seg-btn" id="db-settings-typing-everywhere" data-seg-typing="everywhere" aria-pressed="false" data-i18n="settings.typingSoundEverywhere">Everywhere I type</button>
+            </div>
+            <button type="button" class="btn ghost small" id="db-settings-typing-test" data-i18n="settings.typingSoundTest" hidden>Play a sample</button>
+          </div>
+        </div>
+        <p class="small muted" id="db-settings-typing-hint" data-i18n="settings.typingSoundHint">Mechanical-keyboard feedback while you type. Off by default; the choice is remembered per device.</p>
       </section>
 
       <!-- 5. HOTKEYS (S28 — spec §10.1's settings paragraph: "both combos
@@ -2272,7 +2297,7 @@ const HTML_BOARD_OPS = [
   {
     name: 'insert /css/desktop-board.css after the settings sheet (the M28 polish round item-5d offset — the last desktop sheet on the board document)',
     cite: 'M32/S4 (the M28 polish round, item 5d); the switch popover clears the revealed edge-auto rail — desktop-owned board chrome',
-    anchor: `  <link rel="stylesheet" href="/css/desktop-settings.css?v=1">`,
+    anchor: `  <link rel="stylesheet" href="/css/desktop-settings.css?v=2">`,
     insert: `  <link rel="stylesheet" href="/css/desktop-board.css?v=1">`,
   },
 ]
@@ -8933,6 +8958,12 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
       themeSystem: document.getElementById('db-settings-theme-system'),
       focusOn: document.getElementById('db-settings-focus-on'),
       focusOff: document.getElementById('db-settings-focus-off'),
+      // WEB-14 — the typing-sound twin row (the Appearance section, under
+      // Focus mode — the web settings page's own placement).
+      typingOff: document.getElementById('db-settings-typing-off'),
+      typingNotes: document.getElementById('db-settings-typing-notes'),
+      typingEverywhere: document.getElementById('db-settings-typing-everywhere'),
+      typingTest: document.getElementById('db-settings-typing-test'),
       // S28 — the Hotkeys section's elements (one row per combo; the chips
       // carry the action on data-hotkey-action).
       hotOffline: document.getElementById('db-settings-hotkeys-offline'),
@@ -9655,6 +9686,57 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
     if (els.focusOn) els.focusOn.addEventListener('click', onFocusPick)
     if (els.focusOff) els.focusOff.addEventListener('click', onFocusPick)
 
+    // WEB-14 (the typing-sounds round's twin) — the mechanical-keyboard pref.
+    // PURE client pref (the SAME 'hibana-typing-sound' localStorage key the
+    // web settings page writes — off|notes|everywhere, default off): a pick
+    // writes the key and calls app.js's OWN lazy loader
+    // (window.hibanaTypingSoundEnsure) so the module + its four MP3s load
+    // WITHOUT a reload; the engine re-reads the key on every keydown, so Off
+    // silences a loaded module on the very next keystroke. The sample button
+    // (hidden while Off — the web row's own law) plays click → space → enter
+    // at the web row's own 0/140/300ms spacing through the loaded engine's
+    // unthrottled play(). The ensure call is guarded: on a surface that
+    // carries no app.js the row silently stays visual (never throws).
+    function currentTypingSound() {
+      try {
+        var v = localStorage.getItem('hibana-typing-sound')
+        return v === 'notes' || v === 'everywhere' ? v : 'off'
+      } catch (e) { return 'off' }
+    }
+    function paintTypingSeg() {
+      var cur = currentTypingSound()
+      setSeg(els.typingOff, cur === 'off')
+      setSeg(els.typingNotes, cur === 'notes')
+      setSeg(els.typingEverywhere, cur === 'everywhere')
+      if (els.typingTest) els.typingTest.hidden = cur === 'off'
+    }
+    function onTypingPick(ev) {
+      var btn = ev.currentTarget
+      var next = btn.getAttribute('data-seg-typing')
+      if (next !== 'off' && next !== 'notes' && next !== 'everywhere') return
+      if (next === currentTypingSound()) return
+      try { localStorage.setItem('hibana-typing-sound', next) } catch (e) { /* private mode */ }
+      paintTypingSeg()
+      if (next !== 'off' && typeof window.hibanaTypingSoundEnsure === 'function') {
+        try { window.hibanaTypingSoundEnsure() } catch (e) { /* the loader guards itself */ }
+      }
+    }
+    if (els.typingOff) els.typingOff.addEventListener('click', onTypingPick)
+    if (els.typingNotes) els.typingNotes.addEventListener('click', onTypingPick)
+    if (els.typingEverywhere) els.typingEverywhere.addEventListener('click', onTypingPick)
+    if (els.typingTest) els.typingTest.addEventListener('click', function () {
+      var p = typeof window.hibanaTypingSoundEnsure === 'function' ? window.hibanaTypingSoundEnsure() : null
+      Promise.resolve(p).then(function () {
+        var mod = window.hibanaTypingSound
+        if (!mod) return
+        try {
+          mod.play('click')
+          setTimeout(function () { mod.play('space') }, 140)
+          setTimeout(function () { mod.play('enter') }, 300)
+        } catch (e) { /* a locked context stays silent, never broken */ }
+      }, function () { /* a failed load is silent */ })
+    })
+
     // ---- SECTION 5's HOTKEYS (S28 — spec §10.1's settings paragraph): the
     //      two global-shortcut rows. The chip IS the editor: click →
     //      "Press the keys…" → the next modifier+key press builds the
@@ -9918,7 +10000,7 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
     // "one throw kills the click" class either way. The probe's new arm
     // sabotages gear.setAttribute to prove the wrap BITES.
     function openSheet() {
-      var steps = [localize, paintUpdateStatus, paintLangSeg, paintLangPendingState, paintThemeSeg, paintFocusSeg, paintHotkeys, resolveLive]
+      var steps = [localize, paintUpdateStatus, paintLangSeg, paintLangPendingState, paintThemeSeg, paintFocusSeg, paintTypingSeg, paintHotkeys, resolveLive]
       for (var i = 0; i < steps.length; i++) {
         // M41/F12: the failure is LOGGED (never fatal — the sheet still opens;
         // a silent catch hid the real-WebView2 clue the dig needs).
@@ -10226,6 +10308,21 @@ const DESKTOP_SETTINGS_CSS = `/* desktop-settings.css — the settings page (v0.
 #db-settings-hotkeys-error[hidden] { display: none; }
 #db-settings-hotkeys-offline[hidden] { display: none; }
 #db-settings-hotkeys-error { margin: 0; }
+
+/* WEB-14 (the typing-sounds round's twin): the typing row's control cluster —
+   the hotkey row's own wrap recipe holding the THREE-state segment (Off /
+   In notes only / Everywhere I type) + the Play-a-sample ghost button (the
+   web row's own law: hidden while Off, so the button never offers a sound
+   the pref would silence). The .btn display beats the hidden attribute, so
+   the row carries its own explicit rule — the update pill's own law. */
+.db-settings-typing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+#db-settings-typing-test[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .db-settings-seg-btn { transition: none; }
@@ -13828,7 +13925,7 @@ function verifyDist(outDir, fileMap, src) {
   if (!settingsJs.includes('GitHub rejected the token — nothing was saved.')) problems.push('js/desktop-settings.js: the EN token-rejected honesty line is missing')
   if (!settingsJs.includes('گیت‌هاب این توکن را نپذیرفت')) problems.push('js/desktop-settings.js: the FA token-rejected honesty line is missing')
   const settingsCss = fileMap['css/desktop-settings.css'] || ''
-  for (const kept of ['#db-settings-button', '#db-settings-dialog', '.db-settings-section', '.db-settings-row', '.db-settings-seg', "[aria-pressed='true']", 'prefers-reduced-motion: reduce', '#db-settings-token-input', '.db-settings-token']) {
+  for (const kept of ['#db-settings-button', '#db-settings-dialog', '.db-settings-section', '.db-settings-row', '.db-settings-seg', "[aria-pressed='true']", 'prefers-reduced-motion: reduce', '#db-settings-token-input', '.db-settings-token', '.db-settings-typing', '#db-settings-typing-test[hidden]']) {
     if (!settingsCss.includes(kept)) problems.push('css/desktop-settings.css: the settings style layer is missing "' + kept + '"')
   }
   if (!fs.existsSync(path.join(outDir, 'css/desktop-settings.css'))) problems.push('css/desktop-settings.css: missing from dist')
@@ -13959,6 +14056,16 @@ function verifyDist(outDir, fileMap, src) {
     const settingsHtmlW14 = readDistText(outDir, 'settings.html')
     if (!settingsHtmlW14.includes('id="typing-sound-sel"')) problems.push('settings.html: the web\u2019s own typing-sound row (typing-sound-sel) is missing from the island page')
     if (!settingsHtmlW14.includes('id="typing-sound-test"')) problems.push('settings.html: the web\u2019s own typing-sound sample button (typing-sound-test) is missing from the island page')
+    // The DESKTOP-OWNED twin row on the settings panel (the S237 focus-row
+    // precedent): the three-state segment + the sample button on index.html,
+    // riding the pin's own dictionary keys, writing the SAME localStorage
+    // key the web writes, loading the module through app.js's own ensure().
+    for (const kept of ['id="db-settings-typing-seg"', 'id="db-settings-typing-off"', 'data-seg-typing="notes"', 'data-seg-typing="everywhere"', 'id="db-settings-typing-test"', 'data-i18n="settings.typingSound"', 'data-i18n="settings.typingSoundOff"', 'data-i18n="settings.typingSoundNotes"', 'data-i18n="settings.typingSoundEverywhere"', 'data-i18n="settings.typingSoundTest"', 'data-i18n="settings.typingSoundHint"']) {
+      if (!indexHtml.includes(kept)) problems.push('index.html: the WEB-14 typing-sound settings-panel twin row is missing "' + kept + '"')
+    }
+    if (!settingsJs.includes("localStorage.setItem('hibana-typing-sound'")) problems.push("js/desktop-settings.js: the typing twin row must write the SAME hibana-typing-sound key the web settings page writes")
+    if (!settingsJs.includes('window.hibanaTypingSoundEnsure')) problems.push('js/desktop-settings.js: the typing twin row must load the engine through app.js\u2019s own hibanaTypingSoundEnsure (no reload)')
+    if (!settingsJs.includes("mod.play('click')")) problems.push("js/desktop-settings.js: the sample button must play the engine's click → space → enter script (the web row's own law)")
   }
 
   // (1s8) THE S238 TASK-VIEW ROUND (the owner's five asks): the copied
@@ -14056,18 +14163,22 @@ function verifyDist(outDir, fileMap, src) {
   // persisted mirror-meta pref is Go-side; the island never forks it). The bare WORD
   // may appear in comments (desktop-theme.js's header says "NO localStorage:"), so
   // the gate greps for USAGE — a member/index access on the store.
-  // ONE documented exception (S237, the spec's explicit call): the settings panel's
-  // Focus-mode row writes the pure-client 'hibana-focus-mode' key — the SAME key
-  // the web settings page writes and the COPIED board-page.js reads (two
-  // codebases, one switch, no Go binding). It is a UI preference, not mirror-meta
-  // state — a Go round-trip would ADD a divergence surface, not remove one. The
-  // exception is LINE-PRECISE: every other localStorage usage still fails.
+  // TWO documented exceptions, both the SAME class (S237 set it; WEB-14 joins it):
+  // a settings-panel row that writes a PURE-CLIENT key — the SAME key the web
+  // settings page writes and the COPIED island files read. S237: the Focus-mode
+  // row writes 'hibana-focus-mode' (board-page.js reads it live). WEB-14: the
+  // typing-sound twin row writes 'hibana-typing-sound' (the COPIED app.js loader
+  // + the COPIED typing-sound.js engine read it on EVERY keydown — D-W14-1's
+  // per-device law; a Go round-trip would ADD a divergence surface, not remove
+  // one, and would break the web's own cross-surface contract). Both are UI
+  // preferences, not mirror-meta state. The exception is LINE-PRECISE: every
+  // other localStorage usage still fails.
   for (const rel of ['js/desktop-shim.js', 'js/desktop-audio.js', 'js/desktop-login.js', 'js/desktop-theme.js', 'js/desktop-sync.js', 'js/desktop-logout.js', 'js/desktop-newproject.js', 'js/desktop-refresh.js', 'js/desktop-update.js', 'js/desktop-settings.js', 'css/desktop-login.css', 'css/desktop-sync.css', 'css/desktop-logout.css', 'css/desktop-newproject.css', 'css/desktop-refresh.css', 'css/desktop-update.css', 'css/desktop-settings.css', 'index.html']) {
     let gated = fileMap[rel] || ''
     if (rel === 'js/desktop-settings.js' && gated) {
-      gated = gated.split('\n').filter((l) => l.indexOf("'hibana-focus-mode'") === -1).join('\n')
+      gated = gated.split('\n').filter((l) => l.indexOf("'hibana-focus-mode'") === -1 && l.indexOf("'hibana-typing-sound'") === -1).join('\n')
     }
-    if (/\blocalStorage\s*[.[]/.test(gated)) problems.push(rel + ': localStorage usage — the island must never touch storage (the Go mirror owns persistence; the ONLY line-precise exception is the S237 focus-mode row\'s hibana-focus-mode writes)')
+    if (/\blocalStorage\s*[.[]/.test(gated)) problems.push(rel + ': localStorage usage — the island must never touch storage (the Go mirror owns persistence; the ONLY line-precise exceptions are the S237 focus-mode row\'s hibana-focus-mode writes and the WEB-14 typing row\'s hibana-typing-sound writes — pure-client keys the web itself stores)')
   }
 
   // CSS url()/@import refs that are DEFINED in kept sheets but NEVER APPLIED on the

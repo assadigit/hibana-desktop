@@ -55,7 +55,9 @@ import (
 // were a silent no-op). This file is the desktop-only half.
 
 // fontCacheControl is the web's own policy for the font/vendor byte
-// families (server.ts cacheControlFor + the prod _headers rule).
+// families (server.ts cacheControlFor + the prod _headers rule) and, since
+// WEB-14, the /audio/* family (the web's own _headers rule for the typing-
+// sounds MP3s — the same value).
 const fontCacheControl = "public, max-age=86400, stale-while-revalidate=604800"
 
 // FontCacheMiddleware stamps the font/vendor cache policy on the island's
@@ -76,7 +78,13 @@ func (a *API) FontCacheMiddleware(next http.Handler) http.Handler {
 // webFontCachePath answers whether the path is one of the web's
 // cacheControlFor vendor/woff2 arms: the /fonts/ pack, the vendor stack's
 // own files (Vazir + General Sans), and any other woff2/woff the island
-// carries. Everything else keeps the wails lane's own (absent) policy —
+// carries. WEB-14 adds the web's own /audio/* arm (the typing-sounds
+// round's _headers rule — the SAME policy value, byte-for-byte): the four
+// Scribo MP3s the typing-sound engine pools fetch on EVERY page load once
+// a device opts in (14 preload="auto" Audio elements per page) would ride
+// the validator-less wails lane — the exact burst class this belt exists
+// for, and the pools re-land it on every navigation without the stamp.
+// Everything else keeps the wails lane's own (absent) policy —
 // the pages stay no-store by their own lanes, the API routes carry their
 // own no-store stamps, and the ?v=-busted app css/js keep their
 // revalidating behavior (the SW owns them).
@@ -85,6 +93,11 @@ func webFontCachePath(p string) bool {
 		return true
 	}
 	if strings.HasPrefix(p, "/vendor/") {
+		return true
+	}
+	// WEB-14: the web's own /audio/* rule (public/_headers @ the pin) —
+	// same 1d + SWR value the fonts carry.
+	if strings.HasPrefix(p, "/audio/") {
 		return true
 	}
 	return strings.HasSuffix(p, ".woff2") || strings.HasSuffix(p, ".woff")

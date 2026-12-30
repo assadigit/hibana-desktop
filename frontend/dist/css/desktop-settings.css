@@ -279,6 +279,21 @@
 #db-settings-hotkeys-offline[hidden] { display: none; }
 #db-settings-hotkeys-error { margin: 0; }
 
+/* WEB-14 (the typing-sounds round's twin): the typing row's control cluster —
+   the hotkey row's own wrap recipe holding the THREE-state segment (Off /
+   In notes only / Everywhere I type) + the Play-a-sample ghost button (the
+   web row's own law: hidden while Off, so the button never offers a sound
+   the pref would silence). The .btn display beats the hidden attribute, so
+   the row carries its own explicit rule — the update pill's own law. */
+.db-settings-typing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+#db-settings-typing-test[hidden] { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .db-settings-seg-btn { transition: none; }
   .db-settings-hotkey-combo[aria-pressed='true'] { animation: none; }
