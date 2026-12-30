@@ -234,7 +234,7 @@ window.__hibanaDictFA = {
       'status.developing': 'در حال توسعه', 'status.awaiting_dev': 'متوقف',
       'status.operational': 'عملیاتی', 'status.archived': 'بایگانی',
       // settings page
-      'settings.tabPreferences': 'ترجیحات', 'settings.tabAppearance': 'ظاهر', 'settings.tabAccount': 'حساب',
+      'settings.tabPreferences': 'ترجیحات', 'settings.tabDashboard': 'پیشخوان', 'settings.tabAppearance': 'ظاهر', 'settings.tabAccount': 'حساب',
       'settings.tabTelegram': 'تلگرام', 'settings.tabData': 'داده‌ها',
       'settings.preferences': 'ترجیحات', 'settings.language': 'زبان', 'settings.calendar': 'تقویم',
       'settings.timezone': 'منطقهٔ زمانی', 'settings.tzSystem': 'پیروی از سیستم', 'settings.reload': 'بارگذاری مجدد از سرور', 'settings.calendarHint': 'صفحهٔ تقویم، نوار کناری و تاریخ‌های همهٔ برنامه (یادداشت‌ها، کاغذ یادداشت، برای بعد) از این انتخاب پیروی می‌کنند.',
@@ -314,10 +314,14 @@ window.__hibanaDictFA = {
       'settings.avatarHint': 'کنار نامت نمایش داده می‌شود. به‌صورت خودکار مربع می‌شود.',
       'settings.avatarSaved': 'عکس پروفایل ذخیره شد', 'settings.avatarRemoved': 'عکس پروفایل حذف شد',
       'settings.avatarFailed': 'آپلود ممکن نشد', 'settings.avatarBadType': 'لطفاً یک فایل تصویری انتخاب کن',
-      // Dashboard view options (2026-08-26)
-      'settings.views': 'گزینه‌های نمایش', 'settings.viewsHint': 'انتخاب کن کدام بخش‌ها در پیشخوان دیده شوند و به چه ترتیبی. دسته را بکش یا از فلش‌ها استفاده کن — هر تغییری خودکار ذخیره می‌شود.',
+      // Dashboard view options (2026-08-26) → WEB-13 (the owner's #12): the DASHBOARD
+      // TAB — every module + submodule, toggleable + drag-orderable.
+      'settings.views': 'پیشخوان', 'settings.viewsHint': 'همهٔ بخشها و زیربخشهای پیشخوان — نمایش را روشن/خاموش کن و با کشیدن مرتب کن. هر تغییری خودکار ذخیره می‌شود.',
       'settings.sectionHeader': 'سربرگ پیشخوان', 'settings.sectionTodo': 'پیش‌نمایش لیست کارها', 'settings.sectionProjects': 'نمای پروژه‌ها',
       'settings.sectionNotebook': 'یادداشت سریع', 'settings.sectionActivity': 'فعالیت‌های اخیر',
+      'settings.sectionVault': 'معرفی گاوصندوق یادداشت‌ها', 'settings.sectionVaultHint': 'بنر خوشآمدی که تا وقتی گاوصندوقت خالی است نشان داده می‌شود.',
+      'settings.nbScratch': 'کاغذ یادداشت', 'settings.nbNotes': 'یادداشت‌های چسبان', 'settings.nbLd': 'برای بعد',
+      'settings.nbOrderHint': 'بخشهای خودِ یادداشت سریع — روشن/خاموش کن و میان خودشان مرتب کن.',
       'settings.moveUp': 'انتقال به بالا', 'settings.moveDown': 'انتقال به پایین', 'settings.show': 'نمایش', 'settings.hide': 'مخفی',
       'settings.viewsSaved': 'نمای پیشخوان ذخیره شد',
       // client module

@@ -2186,6 +2186,13 @@ body.rail-icons-only .rail-collapse .icon { transform: rotate(180deg); }
 .view-sort-copy .view-sort-name { flex: none; }
 .view-feature-hint { overflow-wrap: anywhere; }
 .view-sort-row--feature .view-sort-handle { cursor: default; }
+/* WEB-13 (the owner's #12 — the Dashboard tab): the chrome rows' static handle
+   (header/vault/checkin never reorder — the muted twin of the drag dots), and
+   the notebook's nested CHILD list (indented under its parent row). */
+.view-sort-handle--static { opacity: 0.45; }
+.view-sort--children { margin-block-start: 0.35rem; padding-inline-start: 1.1rem; border-inline-start: 2px solid var(--line); }
+.view-sort-row--child { background: var(--bg-soft); border-radius: var(--radius-sm); padding-inline: 0.5rem; }
+.view-children-hint { margin: 0 0 0.15rem; }
 
 .card {
   background: var(--card);
@@ -3713,6 +3720,16 @@ body.has-mobile-nav:has(.gal-selbar) {
 .dash-activity-panel > .dash-sec-head { padding-inline: 1rem; }
 .dash-pt-panel > .dash-pt-projects,
 .dash-pt-panel > .dash-ov { padding-inline: 1rem; }
+
+/* WEB-13 (the owner's #9, 56565656-projects-tasks-breathing.png — "borders
+   need breathing space"): the Tasks body is the panel's LAST block, and it sat
+   FLUSH against the panel's bottom border. The block-end breathing joins the
+   family's own rhythm (the stat carousel's 0.95rem block-end rung, shaped as
+   the family's clamp() token — not a hard px).
+   THE STANDING RULE (the owner's law, recorded for every bordered row/panel):
+   every bordered surface ships with breathing room INSIDE its border — content
+   never sits flush against a container edge. */
+.dash-pt-panel > .dash-ov { padding-block-end: clamp(0.85rem, 2.5vw, 1.25rem); }
 .dash-pt-panel > .dash-pt-projects > .stat-carousel { padding-block: 0.85rem 0.95rem; }
 /* P&T CORRECTIVE ROUND (spec §2): the PARENT HEAD STRIP — the h2 + its subtext,
    the S183 head-strip grammar (a hairline under it) opening the ONE workspace
@@ -7605,9 +7622,10 @@ cite { font-style: normal; }
 #notebook #nv-grid:checked ~ .note-head .note-view-seg label[for='nv-grid'] svg { opacity: 1; }
 #notebook .note-view-radio:focus-visible ~ .note-head .note-view-seg label { outline: 2px solid var(--accent); outline-offset: -2px; }
 #notebook .note-size-radio:focus-visible ~ .note-head .note-size-seg label { outline: 2px solid var(--accent); outline-offset: -2px; }
-#notebook #ns-s:checked ~ .note-head .note-size-seg label[for='ns-s'],
 #notebook #ns-m:checked ~ .note-head .note-size-seg label[for='ns-m'],
-#notebook #ns-l:checked ~ .note-head .note-size-seg label[for='ns-l'] {
+#notebook #ns-l:checked ~ .note-head .note-size-seg label[for='ns-l'],
+#notebook #ns-xl:checked ~ .note-head .note-size-seg label[for='ns-xl'],
+#notebook #ns-xxl:checked ~ .note-head .note-size-seg label[for='ns-xxl'] {
   background: var(--accent); color: var(--btn-text, #fff); font-weight: 600;
 }
 /* S47/Q1: dim + disable the size row when NOT in sticky mode (list or grid active) */
@@ -7673,17 +7691,24 @@ cite { font-style: normal; }
 #notebook #nv-sticky:checked ~ .note-list > .note-card.dragging { opacity: 0.45; }
 /* Sticky-note size toggle (2026-08-26): pure-CSS radios chained after #nv-sticky. Capped
    pixel widths (not %) so cards stop ballooning on wide monitors — square, so height = width. */
-#notebook #nv-sticky:checked ~ #ns-s:checked ~ .note-list > .note-card { flex: 0 0 10.5rem; min-width: 10.5rem; }
-#notebook #nv-sticky:checked ~ #ns-m:checked ~ .note-list > .note-card { flex: 0 0 13rem; min-width: 13rem; }
-#notebook #nv-sticky:checked ~ #ns-l:checked ~ .note-list > .note-card { flex: 0 0 16rem; min-width: 16rem; }
+/* WEB-13 (the owner's #2 — the re-scale): the radios ride the four-rung ladder
+   (ns-m/ns-l/ns-xl/ns-xxl — 's' retired). Card widths + body fonts re-mapped so
+   every EXISTING choice keeps its visual size under the new names (old s→m,
+   m→l, l→xl); xxl is the new genuinely-large top rung. */
+#notebook #nv-sticky:checked ~ #ns-m:checked ~ .note-list > .note-card { flex: 0 0 10.5rem; min-width: 10.5rem; }
+#notebook #nv-sticky:checked ~ #ns-l:checked ~ .note-list > .note-card { flex: 0 0 13rem; min-width: 13rem; }
+#notebook #nv-sticky:checked ~ #ns-xl:checked ~ .note-list > .note-card { flex: 0 0 16rem; min-width: 16rem; }
+#notebook #nv-sticky:checked ~ #ns-xxl:checked ~ .note-list > .note-card { flex: 0 0 19rem; min-width: 19rem; }
 /* Body font per size. Was 1.8/2.1/2.5rem after the ≥100% bump (2026-08-26), then trimmed
    back down — the user found it too large. Now 1.05/1.2/1.4rem (~17-22px). */
-#notebook #nv-sticky:checked ~ #ns-s:checked ~ .note-list .note-text,
-#notebook #nv-sticky:checked ~ #ns-s:checked ~ .note-list .markdown-body { font-size: 1.05rem; }
 #notebook #nv-sticky:checked ~ #ns-m:checked ~ .note-list .note-text,
-#notebook #nv-sticky:checked ~ #ns-m:checked ~ .note-list .markdown-body { font-size: 1.2rem; }
+#notebook #nv-sticky:checked ~ #ns-m:checked ~ .note-list .markdown-body { font-size: 1.05rem; }
 #notebook #nv-sticky:checked ~ #ns-l:checked ~ .note-list .note-text,
-#notebook #nv-sticky:checked ~ #ns-l:checked ~ .note-list .markdown-body { font-size: 1.4rem; }
+#notebook #nv-sticky:checked ~ #ns-l:checked ~ .note-list .markdown-body { font-size: 1.2rem; }
+#notebook #nv-sticky:checked ~ #ns-xl:checked ~ .note-list .note-text,
+#notebook #nv-sticky:checked ~ #ns-xl:checked ~ .note-list .markdown-body { font-size: 1.4rem; }
+#notebook #nv-sticky:checked ~ #ns-xxl:checked ~ .note-list .note-text,
+#notebook #nv-sticky:checked ~ #ns-xxl:checked ~ .note-list .markdown-body { font-size: 1.6rem; }
 #notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list .note-text,
 #notebook :is(#nv-sticky:checked, #nv-grid:checked) ~ .note-list .note-render {
   color: #3f3f46;
@@ -9230,6 +9255,13 @@ body.pd-detail-lock { overflow: hidden; }
   margin-block-start: 0.35rem;
 }
 
+/* WEB-13 (the owner's #11 — the sticky drag-reorder on the dashboard): the
+   wrapping row's cards are ALWAYS draggable (app.js arms them — the row is the
+   dashboard's own sticky face); the hover cluster (move menu / pencil / dots /
+   ✕) never starts a drag. The dragging card dims exactly like the whiteboard's. */
+.notebook-dashboard .dash-note-row .note-card[draggable='true'] { cursor: grab; }
+.notebook-dashboard .dash-note-row .note-card.dragging { opacity: 0.45; }
+
 /* The sticky paper (S180 block 1 — restored from the pre-S179 look):
    paper surface = the note's own color (inline --note-color from the server);
    ink = the owner's dark brown; soft layered shadow; small 4px radius;
@@ -9575,81 +9607,28 @@ body > .dash-note-move-pop {
                                               Persian face; the scratch paper
                                               — its own sheet carries the
                                               paper's rule)
-     #notebook[data-nb-sticky-size]          — the sticky text size s | m | l
+     #notebook[data-nb-sticky-size]          — the sticky text size m | l | xl | xxl (WEB-13)
+     #notebook[data-nb-paper-size]          — the paper's own size m | l | xl | xxl (WEB-13, scratchpaper.css)
    Both ride the SECTION's own attrs so the whole module family moves together,
    on the dashboard face AND the whiteboard face, server-rendered from the same
    users row (notebook-settings.js flips them live). */
 
-/* The handwriting faces — WEB-10 (the owner's round: "I dont like the choosen
-   handwriting font, pick another… find like 5 free fonts, which are readable and
-   popular… and give option to user to choose it themselves"): ONE face retires
-   into a PICKER of five — Kalam (400 + the WEB-9 Bold), Patrick Hand, Indie
-   Flower, Gloria Hallelujah and Shadows Into Light (all SIL OFL 1.1; each
-   license ships beside its font at /fonts/<Family>-OFL.txt). All are latin-only
-   woff2 (16–24KB each) fetched LAZILY: every @font-face carries the latin
-   unicode-range, so a face downloads only when its slug is actually chosen
-   (the WEB-8 lazy-load law — Farsi text falls back to the app's own stack).
-   Declared here because this sheet loads on EVERY page (the sticky cards render
-   wherever the notebook does); the picker itself lives in the unified settings
-   modal (quicknotes-helpers.ts), the slug rides #notebook[data-nb-font]. */
-@font-face {
-  font-family: 'Kalam';
-  src: url('/fonts/Kalam-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Kalam';
-  src: url('/fonts/Kalam-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Patrick Hand';
-  src: url('/fonts/PatrickHand-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Indie Flower';
-  src: url('/fonts/IndieFlower-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Gloria Hallelujah';
-  src: url('/fonts/GloriaHallelujah-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Shadows Into Light';
-  src: url('/fonts/ShadowsIntoLight-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* WEB-12 (the owner's font pack): the PACK faces — 9 English + 6 Persian, all
-   self-hosted woff2 in /fonts/ (converted from the owner's font-pack.zip,
-   families renamed to clean CSS names). Same lazy-load law as the five above:
-   every Latin face carries the latin unicode-range, every Persian face the
-   Arabic/Persian blocks (0600-06FF, 0750-077F, 08A0-08FF, 200C-200F,
-   FB50-FDFF, FE70-FEFF — the blocks VazirFA itself carries), so a face
-   downloads only when its slug is actually chosen, and — crucially — a Latin
-   face can never answer Persian glyphs nor a Persian face answer Latin ones
-   (the per-script split the composed stack below relies on). */
+/* The handwriting faces — WEB-13 (the owner's unified round, the CULL): the
+   five legacy Latin faces (Kalam, Patrick Hand, Indie Flower, Gloria
+   Hallelujah, Shadows Into Light — the WEB-10 picker) + the pack's
+   'Handwriting' (pen-script) + the Persian 'Digi Ein-Ghaf' leave the menus,
+   the @font-face registry AND /fonts/ (their woff2 files retired — no slug
+   can name them anymore). The pack's EIGHT surviving Latin + FIVE Persian
+   faces are the whole vocabulary; every one is self-hosted woff2 in /fonts/,
+   fetched LAZILY: every Latin face carries the latin unicode-range, every
+   Persian face the Arabic/Persian blocks (0600-06FF, 0750-077F, 08A0-08FF,
+   200C-200F, FB50-FDFF, FE70-FEFF — the blocks VazirFA itself carries), so a
+   face downloads only when its slug is actually chosen, and — crucially — a
+   Latin face can never answer Persian glyphs nor a Persian face answer Latin
+   ones (the per-script split the composed stack below relies on).
+   Declared here because this sheet loads on EVERY page (the sticky cards
+   render wherever the notebook does); the picker itself lives in the unified
+   settings modal (quicknotes-helpers.ts). */
 @font-face {
   font-family: 'Adabelle Handwriting';
   src: url('/fonts/AdabelleHandwriting-Regular.woff2') format('woff2');
@@ -9671,12 +9650,6 @@ body > .dash-note-move-pop {
 @font-face {
   font-family: 'Daily Diary';
   src: url('/fonts/DailyDiary-Regular.woff2') format('woff2');
-  font-weight: 400; font-style: normal; font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Handwriting';
-  src: url('/fonts/Handwriting-Regular.woff2') format('woff2');
   font-weight: 400; font-style: normal; font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
@@ -9704,7 +9677,9 @@ body > .dash-note-move-pop {
   font-weight: 400; font-style: normal; font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-/* the Persian six — Arabic-range gated (Latin glyphs pass through to the Latin
+/* WEB-12 (the owner's font pack, culled by WEB-13): the surviving PACK faces
+   — 8 English + 5 Persian, all self-hosted woff2 in /fonts/. */
+/* the Persian five — Arabic-range gated (Latin glyphs pass through to the Latin
    slot / the app stack; the Digi bold faces are the 700s they ship as) */
 @font-face {
   font-family: 'Digi Anil';
@@ -9716,12 +9691,6 @@ body > .dash-note-move-pop {
   font-family: 'Digi Asra';
   src: url('/fonts/DigiAsra-Bold.woff2') format('woff2');
   font-weight: 700; font-style: normal; font-display: swap;
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
-}
-@font-face {
-  font-family: 'Digi Ein-Ghaf';
-  src: url('/fonts/DigiEinGhaf-Regular.woff2') format('woff2');
-  font-weight: 400; font-style: normal; font-display: swap;
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
 }
 @font-face {
@@ -9761,18 +9730,12 @@ body > .dash-note-move-pop {
    400 (the bold toggle climbs on top); the legacy five keep their x-height
    tunes below. */
 #notebook { --nb-latin-face: var(--font-family); --nb-fa-face: 'VazirFA'; }
-/* the legacy five (WEB-10) — still offered in the Latin dropdown */
-#notebook[data-nb-font-latin='kalam'] { --nb-latin-face: 'Kalam'; }
-#notebook[data-nb-font-latin='patrick-hand'] { --nb-latin-face: 'Patrick Hand'; }
-#notebook[data-nb-font-latin='indie-flower'] { --nb-latin-face: 'Indie Flower'; }
-#notebook[data-nb-font-latin='gloria'] { --nb-latin-face: 'Gloria Hallelujah'; }
-#notebook[data-nb-font-latin='shadows'] { --nb-latin-face: 'Shadows Into Light'; }
+/* WEB-13: the pack's surviving LATIN faces (the legacy five + pen-script left with the cull) */
 /* WEB-12: the pack's LATIN faces */
 #notebook[data-nb-font-latin='adabelle'] { --nb-latin-face: 'Adabelle Handwriting'; }
 #notebook[data-nb-font-latin='april'] { --nb-latin-face: 'April'; }
 #notebook[data-nb-font-latin='baby-doll'] { --nb-latin-face: 'Baby Doll'; }
 #notebook[data-nb-font-latin='daily-diary'] { --nb-latin-face: 'Daily Diary'; }
-#notebook[data-nb-font-latin='pen-script'] { --nb-latin-face: 'Handwriting'; }
 #notebook[data-nb-font-latin='more-sugar'] { --nb-latin-face: 'More Sugar'; }
 #notebook[data-nb-font-latin='orange-squishy'] { --nb-latin-face: 'Orange Squishy'; }
 #notebook[data-nb-font-latin='stanly-bread'] { --nb-latin-face: 'Stanly Bread'; }
@@ -9780,7 +9743,6 @@ body > .dash-note-move-pop {
 /* WEB-12: the pack's PERSIAN faces */
 #notebook[data-nb-font-fa='digi-anil'] { --nb-fa-face: 'Digi Anil'; }
 #notebook[data-nb-font-fa='digi-asra'] { --nb-fa-face: 'Digi Asra'; }
-#notebook[data-nb-font-fa='digi-ein-ghaf'] { --nb-fa-face: 'Digi Ein-Ghaf'; }
 #notebook[data-nb-font-fa='digi-ghasedak'] { --nb-fa-face: 'Digi Ghasedak'; }
 #notebook[data-nb-font-fa='digi-ravi'] { --nb-fa-face: 'Digi Ravi'; }
 #notebook[data-nb-font-fa='paeez'] { --nb-fa-face: 'Digi Paeez'; }
@@ -9788,12 +9750,14 @@ body > .dash-note-move-pop {
    rendered text, the dashboard list link, the composer). Scoped under
    #notebook + the face attrs so it out-ranks the html[lang='fa'] body * tree
    swap (0,1,2 — this is 1,2,0) and never fires when nothing is chosen. */
+/* WEB-13 (the owner's #5, 333-compose-field-font.png): the COMPOSER leaves the
+   composed stack — the textarea is chrome, not writing; it speaks the app's own
+   face (--font-sans / --font-fa), the chosen handwriting renders ONLY on the
+   paper (the cards' rendered text + the dashboard list links). */
 #notebook[data-nb-font-latin] .note-card .note-render,
 #notebook[data-nb-font-fa] .note-card .note-render,
 #notebook[data-nb-font-latin] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font-fa] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font-latin] .note-compose-text,
-#notebook[data-nb-font-fa] .note-compose-text {
+#notebook[data-nb-font-fa] .dash-note-listlink .dash-note-title {
   font-family: var(--nb-latin-face), var(--nb-fa-face), var(--font-sans);
   font-weight: 400;
   line-height: 1.5;
@@ -9804,22 +9768,6 @@ body > .dash-note-move-pop {
    for the pseudo-element on both locales. */
 #notebook .note-compose-text::placeholder { font-family: var(--font-sans); }
 html[lang='fa'] #notebook .note-compose-text::placeholder { font-family: var(--font-fa); }
-/* the legacy five's x-height tunes (per-face sizes, same slugs as ever) */
-#notebook[data-nb-font-latin='kalam'] .note-card .note-render,
-#notebook[data-nb-font-latin='kalam'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font-latin='kalam'] .note-compose-text { font-size: 1.02em; }
-#notebook[data-nb-font-latin='patrick-hand'] .note-card .note-render,
-#notebook[data-nb-font-latin='patrick-hand'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font-latin='patrick-hand'] .note-compose-text { font-size: 1.02em; }
-#notebook[data-nb-font-latin='indie-flower'] .note-card .note-render,
-#notebook[data-nb-font-latin='indie-flower'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font-latin='indie-flower'] .note-compose-text { font-size: 1.08em; }
-#notebook[data-nb-font-latin='gloria'] .note-card .note-render,
-#notebook[data-nb-font-latin='gloria'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font-latin='gloria'] .note-compose-text { font-size: 0.96em; }
-#notebook[data-nb-font-latin='shadows'] .note-card .note-render,
-#notebook[data-nb-font-latin='shadows'] .dash-note-listlink .dash-note-title,
-#notebook[data-nb-font-latin='shadows'] .note-compose-text { font-size: 1.1em; }
 /* the meta stays the UI font (timestamps are chrome, not writing) */
 #notebook[data-nb-font-latin] .note-meta,
 #notebook[data-nb-font-latin] .note-footer,
@@ -9832,12 +9780,20 @@ html[lang='fa'] #notebook .note-compose-text::placeholder { font-family: var(--f
    steps one down, L one up. WEB-10 (the owner's #15): the rungs now reach the
    LIST items too (the saved .note-items rows + the composer's draft preview) —
    the size setting is the whole sticky's, not just the note body's. */
-#notebook[data-nb-sticky-size='s'] .note-card .note-render { font-size: 0.86em; }
+/* WEB-13 (the owner's #2 — the re-scale): FOUR rungs on the same hooks. The M
+   rung stays the inherited size (no rule — the default face never changes); L
+   keeps today's 1.18em (the owner's mapping: Large = the new Regular); XL is
+   the NEW genuinely-large rung; XXL the top. The list rows follow the same
+   offsets. */
 #notebook[data-nb-sticky-size='l'] .note-card .note-render { font-size: 1.18em; }
-#notebook[data-nb-sticky-size='s'] .note-items .hurdle > span,
-#notebook[data-nb-sticky-size='s'] .note-draft .hurdle > span { font-size: 0.92em; }
+#notebook[data-nb-sticky-size='xl'] .note-card .note-render { font-size: 1.38em; }
+#notebook[data-nb-sticky-size='xxl'] .note-card .note-render { font-size: 1.6em; }
 #notebook[data-nb-sticky-size='l'] .note-items .hurdle > span,
 #notebook[data-nb-sticky-size='l'] .note-draft .hurdle > span { font-size: 1.12em; }
+#notebook[data-nb-sticky-size='xl'] .note-items .hurdle > span,
+#notebook[data-nb-sticky-size='xl'] .note-draft .hurdle > span { font-size: 1.3em; }
+#notebook[data-nb-sticky-size='xxl'] .note-items .hurdle > span,
+#notebook[data-nb-sticky-size='xxl'] .note-draft .hurdle > span { font-size: 1.48em; }
 
 /* ── WEB-10 (the owner's #15, 111111111.png): THE LIST ITEMS — a list's rows are
    the payload, so they read BOLD by default (weight 600 — the same rung the

@@ -1,14 +1,16 @@
 package localapi
 
 // notebook_family_test.go — THE TWIN PORT'S LOCALAPI BATTERY (the
-// localnode-free unit shape): the eleven notebook prefs' PATCH walls (junk
+// localnode-free unit shape): the notebook prefs' PATCH walls (junk
 // DIES at the write — the zod enums verbatim; the good values land the
-// seat), the notebookPrefsOf composition laws (the attr-presence law, the
-// 'handwriting' → 'kalam' normalization, the soft junk defaults), the
-// scratchpaper route walls (the palette + pattern enums, the honest
-// defaults), and the linkdump route walls (the URL normalizer's scheme +
-// domain-shape grammar, the idempotent replay, the delete, the clear +
-// its restore arm, and every queued op's spelling).
+// seat), the notebookPrefsOf composition laws (the attr-presence law,
+// WEB-13's cull law — ” composes 'default' directly, the legacy
+// nb_font fallback died with the culled family — the four-rung size
+// ladder, and the nb_order CSV grammar), the scratchpaper route walls
+// (the palette + pattern enums, the honest defaults), and the linkdump
+// route walls (the URL normalizer's scheme + domain-shape grammar, the
+// idempotent replay, the delete, the clear + its restore arm, and every
+// queued op's spelling).
 
 import (
 	"context"
@@ -50,22 +52,36 @@ func nbPatch(t *testing.T, reg *Registry, body string) *httptest.ResponseRecorde
 	return rec
 }
 
-// TestNotebookPrefsPatchWalls — the eleven keys' zod walls: every good
-// value PATCHes (the seat lands the truth), every junk value dies at the
-// 400 (junk NEVER normalizes at the write), and the attr-presence law's
-// raw values ride the seat verbatim (” can never be PATCHed — the enum
-// has no empty string; the column default alone owns it).
+// TestNotebookPrefsPatchWalls — the keys' zod walls: every good value
+// PATCHes (the seat lands the truth), every junk value dies at the 400
+// (junk NEVER normalizes at the write), and the attr-presence law's raw
+// values ride the seat verbatim (” can never be PATCHed — the enum has
+// no empty string; the column default alone owns it). WEB-13: nb_font
+// RETIRES from the PATCH vocabulary — a body carrying ONLY nb_font
+// parses empty (zod strips unknown keys) and dies at the empty-update
+// refine, the same 400.
 func TestNotebookPrefsPatchWalls(t *testing.T) {
 	reg, s := nbFamilyBoot(t)
 	good := []struct{ key, value string }{
 		{"link_dump_visible", "0"}, {"link_dump_visible", "1"},
 		{"scratch_visible", "0"}, {"notes_visible", "1"},
 		{"sticky_default_color", `"green"`},
-		{"nb_font", `"handwriting"`}, {"nb_font", `"kalam"`},
 		{"nb_font_latin", `"default"`}, {"nb_font_latin", `"adabelle"`},
 		{"nb_font_fa", `"default"`}, {"nb_font_fa", `"paeez"`},
-		{"sticky_font_size", `"s"`}, {"sp_toolbar", `"always"`},
+		// WEB-13's four-rung ladder ('s' retired — the re-scale).
+		{"sticky_font_size", `"m"`}, {"sticky_font_size", `"l"`},
+		{"sticky_font_size", `"xl"`}, {"sticky_font_size", `"xxl"`},
+		// WEB-13 (the owner's #1): the paper's OWN rung.
+		{"sp_font_size", `"m"`}, {"sp_font_size", `"xxl"`},
+		{"sp_toolbar", `"always"`},
 		{"nb_weight", `"bold"`}, {"sp_height", `"l"`},
+		// WEB-13 (the owner's #12): the banner row + the child order.
+		{"dash_show_vault", "0"}, {"dash_show_vault", "1"},
+		{"nb_order", `"scratch,notes,ld"`}, {"nb_order", `"ld,notes,scratch"`},
+		{"nb_order", `"notes"`},
+		// the wall's own grammar: DUPES STORE (the family's regex has no
+		// uniqueness clause — the render's nbOrderOf owns the dedupe).
+		{"nb_order", `"notes,notes"`},
 	}
 	for _, g := range good {
 		body := `{"` + g.key + `":` + g.value + `}`
@@ -86,16 +102,31 @@ func TestNotebookPrefsPatchWalls(t *testing.T) {
 		{"link_dump_visible", "2"},
 		{"scratch_visible", `true`},
 		{"sticky_default_color", `"purple"`},
+		// WEB-13: nb_font is no longer a key — the body parses EMPTY and
+		// dies at the empty-update refine (the same 400, a different wall).
 		{"nb_font", `"kalam-extra"`},
 		{"nb_font", `""`},
 		{"nb_font_latin", `""`},
 		{"nb_font_latin", `"made-up-slug"`},
 		{"nb_font_fa", `""`},
 		{"nb_font_fa", `"kalam"`}, // the FA enum has no legacy slug
-		{"sticky_font_size", `"xl"`},
+		// WEB-13: 's' RETIRED from the ladder — a stored 's' renders 'm',
+		// a PATCHed 's' dies at the wall.
+		{"sticky_font_size", `"s"`},
+		{"sticky_font_size", `"huge"`},
+		{"sp_font_size", `"s"`},
+		{"sp_font_size", `"giant"`},
 		{"sp_toolbar", `"never"`},
 		{"nb_weight", `"heavy"`},
 		{"sp_height", `"giant"`},
+		{"dash_show_vault", "2"},
+		{"dash_show_vault", `true`},
+		// WEB-13: the nb_order grammar — the dash_order shape scoped to the
+		// three members (junk members + the four-member tail die; dupes
+		// STORE — the render's nbOrderOf owns the dedupe).
+		{"nb_order", `""`},
+		{"nb_order", `"scratch,projects"`},
+		{"nb_order", `"scratch,notes,ld,scratch"`},
 	}
 	for _, j := range junk {
 		body := `{"` + j.key + `":` + j.value + `}`
@@ -106,10 +137,11 @@ func TestNotebookPrefsPatchWalls(t *testing.T) {
 	}
 }
 
-// TestNotebookPrefsOfLaws — the composition laws: 'handwriting' →
-// 'kalam'; the attr-presence law (” falls to the legacy slug, an
-// explicit 'default' overrides, junk answers 'default'); the FA side's
-// no-legacy truth; the soft visibility/color/size defaults.
+// TestNotebookPrefsOfLaws — the composition laws (WEB-13's cull): ”
+// composes 'default' DIRECTLY (the legacy nb_font fallback died with the
+// culled family — a culled slug and junk answer 'default'); the
+// attr-presence law; the four-rung size ladder ('s' and junk render 'm');
+// the nb_order CSV grammar (allowlist + dedupe + the missing appended).
 func TestNotebookPrefsOfLaws(t *testing.T) {
 	prefs := func(over settingsPrefs) settingsPrefs {
 		over.LanguagePref = "en"
@@ -119,51 +151,59 @@ func TestNotebookPrefsOfLaws(t *testing.T) {
 	// `=== 0 ? 0 : 1` reads them visible; a zero-value decode answers
 	// hidden, the web's own formula parity).
 	p := notebookPrefsOf(prefs(settingsPrefs{ScratchVisible: 1, NotesVisible: 1}))
-	if p.NbFont != "default" || p.NbFontLatin != "default" || p.NbFontFa != "default" ||
-		p.StickyColor != "yellow" || p.StickyFontSize != "m" || p.SpToolbar != "auto" ||
-		p.NbWeight != "regular" || p.SpHeight != "m" || p.ScratchVisible != 1 || p.NotesVisible != 1 {
+	if p.NbFontLatin != "default" || p.NbFontFa != "default" ||
+		p.StickyColor != "yellow" || p.StickyFontSize != "m" || p.SpFontSize != "m" || p.SpToolbar != "auto" ||
+		p.NbWeight != "regular" || p.SpHeight != "m" || p.ScratchVisible != 1 || p.NotesVisible != 1 ||
+		len(p.NbOrder) != 3 || p.NbOrder[0] != "scratch" || p.NbOrder[1] != "notes" || p.NbOrder[2] != "ld" {
 		t.Fatalf("the born defaults: %+v", p)
 	}
 	p = notebookPrefsOf(prefs(settingsPrefs{}))
 	if p.ScratchVisible != 0 || p.NotesVisible != 0 {
 		t.Fatalf("a zero-value decode answers hidden (the web's own formula parity): %+v", p)
 	}
-	// 'handwriting' normalizes to 'kalam' and '' falls to it.
-	p = notebookPrefsOf(prefs(settingsPrefs{NbFont: "handwriting"}))
-	if p.NbFont != "kalam" || p.NbFontLatin != "kalam" {
-		t.Fatalf("'handwriting' must normalize to 'kalam' + '' must fall to it: %+v", p)
+	// WEB-13 (the cull): ” (the column default — never written) composes
+	// 'default' DIRECTLY; a CULLED slug ('kalam', the legacy family) and
+	// junk answer 'default' — a dead face never resolves.
+	for _, dead := range []string{"kalam", "handwriting", "gloria", "pen-script", "digi-ein-ghaf", "junk-slug"} {
+		p = notebookPrefsOf(prefs(settingsPrefs{NbFontLatin: dead, NbFontFa: dead}))
+		if p.NbFontLatin != "default" || p.NbFontFa != "default" {
+			t.Fatalf("the culled slug %q must answer 'default' at render: %+v", dead, p)
+		}
 	}
-	// an explicit 'default' overrides the legacy slug.
-	p = notebookPrefsOf(prefs(settingsPrefs{NbFont: "kalam", NbFontLatin: "default"}))
-	if p.NbFontLatin != "default" {
-		t.Fatalf("an explicit 'default' must override the legacy slug: %+v", p)
+	// a surviving pack slug rides its face.
+	p = notebookPrefsOf(prefs(settingsPrefs{NbFontLatin: "adabelle", NbFontFa: "paeez"}))
+	if p.NbFontLatin != "adabelle" || p.NbFontFa != "paeez" {
+		t.Fatalf("a pack slug must ride its face: %+v", p)
 	}
-	// a legacy slug rides the latin column; a pack slug rides it too.
-	p = notebookPrefsOf(prefs(settingsPrefs{NbFont: "gloria", NbFontLatin: "stanly-bread"}))
-	if p.NbFontLatin != "stanly-bread" || p.NbFont != "gloria" {
-		t.Fatalf("a pack slug must ride the latin face: %+v", p)
+	// WEB-13 (the re-scale): the four-rung ladder — the retired 's' and
+	// junk render 'm'; the rungs pass through.
+	p = notebookPrefsOf(prefs(settingsPrefs{StickyFontSize: "s", SpFontSize: "junk"}))
+	if p.StickyFontSize != "m" || p.SpFontSize != "m" {
+		t.Fatalf("'s' (retired) and junk must render 'm': %+v", p)
 	}
-	// junk answers 'default' (the soft render-side death).
-	p = notebookPrefsOf(prefs(settingsPrefs{NbFontLatin: "junk-slug", NbFontFa: "junk-slug"}))
-	if p.NbFontLatin != "default" || p.NbFontFa != "default" {
-		t.Fatalf("junk must answer 'default' at render: %+v", p)
+	p = notebookPrefsOf(prefs(settingsPrefs{StickyFontSize: "xxl", SpFontSize: "xl"}))
+	if p.StickyFontSize != "xxl" || p.SpFontSize != "xl" {
+		t.Fatalf("the rungs must pass through: %+v", p)
 	}
-	// the FA side: no legacy face — junk and the empty column answer default.
-	p = notebookPrefsOf(prefs(settingsPrefs{NbFontFa: "paeez"}))
-	if p.NbFontFa != "paeez" {
-		t.Fatalf("a pack slug must ride the fa face: %+v", p)
+	// WEB-13 (the owner's #12): the nb_order CSV parse — the allowlist +
+	// the dedupe + the missing appended in the canonical order; ” answers
+	// the default order.
+	p = notebookPrefsOf(prefs(settingsPrefs{NbOrder: "ld,scratch,notes"}))
+	if p.NbOrder[0] != "ld" || p.NbOrder[1] != "scratch" || p.NbOrder[2] != "notes" {
+		t.Fatalf("the chosen order must pass through: %v", p.NbOrder)
+	}
+	p = notebookPrefsOf(prefs(settingsPrefs{NbOrder: "notes,notes,vault,todo"}))
+	if p.NbOrder[0] != "notes" || p.NbOrder[1] != "scratch" || p.NbOrder[2] != "ld" {
+		t.Fatalf("dupes must dedupe + the missing must append: %v", p.NbOrder)
 	}
 	// the visibility zero + the color junk.
-	p = notebookPrefsOf(prefs(settingsPrefs{ScratchVisible: 0, NotesVisible: 0, StickyColor: "junk", StickyFontSize: "l", SpToolbar: "always", NbWeight: "bold", SpHeight: "s"}))
-	if p.ScratchVisible != 0 || p.NotesVisible != 0 || p.StickyColor != "junk" || p.StickyFontSize != "l" || p.SpToolbar != "always" || p.NbWeight != "bold" || p.SpHeight != "s" {
+	p = notebookPrefsOf(prefs(settingsPrefs{ScratchVisible: 0, NotesVisible: 0, StickyColor: "junk", StickyFontSize: "l", SpFontSize: "l", SpToolbar: "always", NbWeight: "bold", SpHeight: "s"}))
+	if p.ScratchVisible != 0 || p.NotesVisible != 0 || p.StickyColor != "junk" || p.StickyFontSize != "l" || p.SpFontSize != "l" || p.SpToolbar != "always" || p.NbWeight != "bold" || p.SpHeight != "s" {
 		t.Fatalf("the stored values must pass through: %+v", p)
 	}
 	// nbFontAttrs: presence only when a face is chosen.
 	if got := nbFontAttrs(notebookPrefsOf(prefs(settingsPrefs{}))); got != "" {
 		t.Fatalf("the born state renders NO font attr: %q", got)
-	}
-	if got := nbFontAttrs(notebookPrefsOf(prefs(settingsPrefs{NbFont: "kalam"}))); got != ` data-nb-font-latin="kalam"` {
-		t.Fatalf("the legacy fallback must ride the latin attr: %q", got)
 	}
 	if got := nbFontAttrs(notebookPrefsOf(prefs(settingsPrefs{NbFontLatin: "adabelle", NbFontFa: "paeez"}))); got != ` data-nb-font-latin="adabelle" data-nb-font-fa="paeez"` {
 		t.Fatalf("the pair must ride both attrs: %q", got)
@@ -251,7 +291,7 @@ func TestLinkDumpRouteWalls(t *testing.T) {
 			t.Errorf("normalize(%q) = %q, want %q", in, got, want)
 		}
 	}
-	// domainOf: lowercased, '' on failure.
+	// domainOf: lowercased, ” on failure.
 	if got := ldDomainOf("https://EXAMPLE.IR/Path"); got != "example.ir" {
 		t.Errorf("domainOf: %q", got)
 	}

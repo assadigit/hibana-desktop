@@ -362,6 +362,52 @@ func TestM25bDifferentialSettings(t *testing.T) {
 			t.Fatalf("the wire's value must have MOVED with the landed PATCH (still %s)", wireBefore)
 		}
 
+		// THE WEB-13 SEATED FLIP (the unified round's own vocabulary): the
+		// four-rung ladder + the paper's rung + the child order + the
+		// banner row — the seat lands the local truth, the retired
+		// vocabulary dies at the wall, the drain replays, the refresh
+		// converges (the same law, the new keys).
+		rec = do("PATCH", "/api/settings", `{"sticky_font_size":"xxl","sp_font_size":"l","nb_order":"ld,notes,scratch","dash_show_vault":0}`)
+		if rec.Code != 200 || recBody(rec) != `{"ok":true}` {
+			t.Fatalf("the WEB-13 seated PATCH: %d %s", rec.Code, recBody(rec))
+		}
+		rec = do("GET", "/api/settings", "")
+		var seated13 struct {
+			Prefs struct {
+				StickyFontSize string `json:"sticky_font_size"`
+				SpFontSize     string `json:"sp_font_size"`
+				NbOrder        string `json:"nb_order"`
+				DashShowVault  int64  `json:"dash_show_vault"`
+			} `json:"prefs"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &seated13); err != nil {
+			t.Fatalf("the WEB-13 seated decode: %v", err)
+		}
+		if seated13.Prefs.StickyFontSize != "xxl" || seated13.Prefs.SpFontSize != "l" || seated13.Prefs.NbOrder != "ld,notes,scratch" || seated13.Prefs.DashShowVault != 0 {
+			t.Fatalf("the WEB-13 seated truth must answer: %+v", seated13.Prefs)
+		}
+		// the retired vocabulary + the new walls: nb_font (the empty
+		// parse), the retired 's' rung on both ladders, the junk order.
+		for _, bad := range []string{`{"nb_font":"kalam"}`, `{"sticky_font_size":"s"}`, `{"sp_font_size":"s"}`, `{"nb_order":"scratch,projects"}`} {
+			rec = do("PATCH", "/api/settings", bad)
+			if rec.Code != 400 {
+				t.Fatalf("the WEB-13 junk PATCH %s must 400: %d %s", bad, rec.Code, recBody(rec))
+			}
+		}
+		if g, gerr := engine.Drain(ctx); gerr != nil {
+			t.Fatalf("the WEB-13 drain: %v", gerr)
+		} else if g.Done != 1 {
+			t.Fatalf("the WEB-13 drain must land one op: %+v", g)
+		}
+		if err := engine.RefreshChrome(ctx); err != nil {
+			t.Fatalf("RefreshChrome (WEB-13): %v", err)
+		}
+		_, wire13 := live("GET", "/api/settings", "")
+		rec = do("GET", "/api/settings", "")
+		if rec.Body.String() != wire13 {
+			t.Fatalf("the WEB-13 converged prefs must byte-equal the wire:\n local: %s\n  wire: %s", rec.Body.String(), wire13)
+		}
+
 		// THE S05 SEAM ON THE WIRE — the pre-pull watermark, then the local purge
 		var watermark struct {
 			ServerTime string `json:"server_time"`

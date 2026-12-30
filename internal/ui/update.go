@@ -85,6 +85,40 @@ func (a *API) SetUpdateOpenURL(fn func(url string)) {
 	a.updateMu.Unlock()
 }
 
+// UpdatePopMetaKey is the mirror meta-table row carrying the last version
+// the update modal AUTO-OPENED for (WEB-13 item 10 — the once-per-version
+// law). The Go mirror owns the memory; the island controller stays
+// storage-free and pops on the event payload's own flag.
+const UpdatePopMetaKey = "ui.update-pop"
+
+// SetUpdatePopState wires the once-per-version gate's mirror row (main.go:
+// mirror.GetMeta/SetMeta). Nil hooks never pop — the pill path is unaffected.
+func (a *API) SetUpdatePopState(read func() (string, bool, error), write func(string) error) {
+	a.updateMu.Lock()
+	a.updatePopRead, a.updatePopWrite = read, write
+	a.updateMu.Unlock()
+}
+
+// updatePopDue answers whether the modal should AUTO-OPEN for this version:
+// true exactly ONCE per version — the mirror row records the last popped
+// one. A read error degrades to pop-once-per-process (the write still
+// attempts, so a healthy mirror self-heals on the next event); unwired
+// hooks never pop.
+func (a *API) updatePopDue(latest string) bool {
+	a.updateMu.Lock()
+	read, write := a.updatePopRead, a.updatePopWrite
+	a.updateMu.Unlock()
+	if read == nil || write == nil || latest == "" {
+		return false
+	}
+	v, ok, err := read()
+	if err == nil && ok && v == latest {
+		return false // this version was already offered — the pill alone carries it
+	}
+	_ = write(latest) // a write failure still pops: once per process at worst
+	return true
+}
+
 // NotifyUpdateAvailable caches a fresh check verdict and relays it to the
 // island (the toolbar pill is born). Exported so the shell's periodic loop
 // can run its check through the updater and still emit through the bridge's
@@ -105,6 +139,10 @@ func (a *API) NotifyUpdateAvailable(res update.CheckResult) {
 			"size":      res.Size,
 			"notes":     res.Notes,
 			"url":       res.URL,
+			// WEB-13 item 10: the proactive pop's flag — true exactly once
+			// per version (the mirror row's gate; the controller opens the
+			// modal on it and stays storage-free).
+			"pop": a.updatePopDue(res.Latest),
 		})
 	}
 }

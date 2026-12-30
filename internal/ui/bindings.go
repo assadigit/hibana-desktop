@@ -184,6 +184,15 @@ type API struct {
 	updateLast    update.CheckResult
 	updateHasLast bool
 
+	// THE UPDATE POP (WEB-13 item 10 — the proactive modal): the mirror's
+	// once-per-version row. main.go wires GetMeta/SetMeta over the
+	// ui.update-pop key (the SetThemePersist precedent — the island never
+	// touches storage; the Go mirror owns persistence, the sync's own
+	// storage gate enforces the law). nil hooks never pop (the tests'
+	// shape).
+	updatePopRead  func() (string, bool, error)
+	updatePopWrite func(string) error
+
 	// THE SETTINGS ROUND (the language binding — the settings page's one new
 	// capability): the emit hook relay (main.go wires it to EventsEmit
 	// "hibana:lang" so the live surfaces follow a language change without a

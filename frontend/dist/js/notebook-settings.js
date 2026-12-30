@@ -144,6 +144,7 @@
     const modal = $('[data-nb-modal]')
     if (!modal) return
     const size = modal.getAttribute('data-nb-state-sticky-size') || 'm'
+    const paperSize = modal.getAttribute('data-nb-state-paper-size') || 'm'
     const toolbar = modal.getAttribute('data-nb-state-toolbar') || 'auto'
     const weight = modal.getAttribute('data-nb-state-weight') || 'regular'
     const height = modal.getAttribute('data-nb-state-sp-height') || 'm'
@@ -158,6 +159,10 @@
     if (faSel && faSel.value !== fa) faSel.value = fa
     modal.querySelectorAll('[data-nb-sticky-size]').forEach((b) => {
       b.setAttribute('aria-pressed', b.getAttribute('data-nb-sticky-size') === size ? 'true' : 'false')
+    })
+    // WEB-13 (the owner's #1): the paper's OWN size rung (m | l | xl | xxl).
+    modal.querySelectorAll('[data-nb-paper-size]').forEach((b) => {
+      b.setAttribute('aria-pressed', b.getAttribute('data-nb-paper-size') === paperSize ? 'true' : 'false')
     })
     modal.querySelectorAll('[data-nb-toolbar]').forEach((b) => {
       b.setAttribute('aria-pressed', b.getAttribute('data-nb-toolbar') === toolbar ? 'true' : 'false')
@@ -177,12 +182,33 @@
     })
   }
 
+  /** WEB-13 (the font heartattack, item 4 — the fetch-ahead kick): the pack
+   *  faces are LAZY (@font-face + unicode-range — nothing downloads until the
+   *  glyphs are needed). The canvas menu has kicked its load since WEB-12; the
+   *  modal's own flip never did — the woff2 fetch started only at paint. The
+   *  kick starts it the moment the face is chosen, BEFORE the attr flip: the
+   *  family rides the option's own inline style (the pack's truth — never a
+   *  third dict), and the sample text spans BOTH scripts ('Ag' covers the
+   *  Latin faces' range, 'ی' the Persian faces' Arabic range — the default
+   *  'BESbswy' sample would load nothing for an FA-gated face). The .catch
+   *  keeps a failed load from ever throwing; a late load swaps in
+   *  (font-display: swap rides every face). */
+  function kickFontLoad(which, slug) {
+    if (!slug || slug === 'default' || !document.fonts) return
+    const sel = document.querySelector(which === 'latin' ? '[data-nb-font-latin-select]' : '[data-nb-font-fa-select]')
+    const opt = sel && sel.selectedOptions && sel.selectedOptions[0]
+    const fam = opt && opt.style.fontFamily ? opt.style.fontFamily.split(',')[0].trim() : ''
+    if (!fam) return
+    document.fonts.load('400 16px ' + fam, 'Ag ی').catch(() => {})
+  }
+
   /** WEB-12: the writing-font PAIR applies LIVE — the chosen face rides its own
    *  #notebook attr (the CSS composes the two-slot stack); a 'default' pick
    *  REMOVES the attr (presence = chosen — the pre-WEB-8 page stack returns).
    *  The PATCH rides /api/settings (users.nb_font_latin / nb_font_fa, 0088; an
    *  explicit 'default' also overrides the legacy nb_font fallback server-side). */
   function applyFontPref(which, slug) {
+    kickFontLoad(which, slug)
     const attr = which === 'latin' ? 'data-nb-font-latin' : 'data-nb-font-fa'
     const stateKey = which === 'latin' ? 'data-nb-state-font-latin' : 'data-nb-state-font-fa'
     const modal = $('[data-nb-modal]')
@@ -215,6 +241,20 @@
     const notebook = document.getElementById('notebook')
     if (notebook) notebook.setAttribute('data-nb-sticky-size', size)
     void patchPrefs({ sticky_font_size: size })
+  }
+
+  /** WEB-13 (the owner's #1 — "scratch paper needs font sizing, only sticky
+   *  has it"): the paper's OWN text size — the same live-attr law as the whole
+   *  family: the click IS the apply (#notebook[data-nb-paper-size] is the CSS
+   *  hook — scratchpaper.css scales the whole geometric system, font + pitch
+   *  + calibration together, so the text stays ON the rules at every rung),
+   *  the PATCH rides /api/settings (users.sp_font_size, migration 0089). */
+  function applyPaperSize(size) {
+    const modal = $('[data-nb-modal]')
+    if (modal) modal.setAttribute('data-nb-state-paper-size', size)
+    const notebook = document.getElementById('notebook')
+    if (notebook) notebook.setAttribute('data-nb-paper-size', size)
+    void patchPrefs({ sp_font_size: size })
   }
 
   /** WEB-10 #5: the writing weight (Regular | Bold) — the SAME live-attr law as
@@ -331,6 +371,13 @@
         paintSegments()
         return
       }
+      // WEB-13 (the owner's #1): the paper's own text size (m | l | xl | xxl).
+      const ps = e.target.closest('button[data-nb-paper-size]')
+      if (ps) {
+        applyPaperSize(ps.getAttribute('data-nb-paper-size'))
+        paintSegments()
+        return
+      }
       // WEB-9: the scratch paper toolbar (On selection | Always show) — the dock is
       // the apply (button-scoped: #notebook carries data-nb-toolbar as its mirror).
       const tb = e.target.closest('button[data-nb-toolbar]')
@@ -429,6 +476,7 @@
       if (fa === 'default') notebook.removeAttribute('data-nb-font-fa')
       else notebook.setAttribute('data-nb-font-fa', fa)
       notebook.setAttribute('data-nb-sticky-size', modal.getAttribute('data-nb-state-sticky-size') || 'm')
+      notebook.setAttribute('data-nb-paper-size', modal.getAttribute('data-nb-state-paper-size') || 'm')
       notebook.setAttribute('data-nb-toolbar', modal.getAttribute('data-nb-state-toolbar') || 'auto')
       notebook.setAttribute('data-nb-weight', modal.getAttribute('data-nb-state-weight') || 'regular')
       notebook.setAttribute('data-nb-sp-height', modal.getAttribute('data-nb-state-sp-height') || 'm')

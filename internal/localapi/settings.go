@@ -131,17 +131,20 @@ type settingsPrefs struct {
 	DashShowNotebk  int64  `json:"dash_show_notebook"`
 	DashShowActivty int64  `json:"dash_show_activity"`
 	DashShowCheckin int64  `json:"dash_show_checkin"`    // S08/F5: the check-in strip's toggle (migration 0080's users column, default 1 = ON)
+	DashShowVault   int64  `json:"dash_show_vault"`      // WEB-13/0089 (the owner's #12): the vault banner's row (default 1) — the wire's own slot, right after the check-in toggle
 	LinkDumpVisible int64  `json:"link_dump_visible"`    // WEB-3/0082: the Read later module's visibility
 	ScratchVisible  int64  `json:"scratch_visible"`      // WEB-6/0083: the Scratch paper module's visibility
 	NotesVisible    int64  `json:"notes_visible"`        // WEB-6/0083: the Sticky notes module's visibility
 	StickyColor     string `json:"sticky_default_color"` // WEB-6/0083: the palette name for NEW notes
-	NbFont          string `json:"nb_font"`              // WEB-8/0084: the legacy latin slug ('handwriting' → 'kalam' at render)
+	NbFont          string `json:"nb_font"`              // WEB-8/0084: the legacy latin slug (READ-ONLY since WEB-13 — the raw echo column)
 	NbFontLatin     string `json:"nb_font_latin"`        // WEB-12/0088: the RAW column ('' = never written)
 	NbFontFa        string `json:"nb_font_fa"`           // WEB-12/0088: the RAW column ('' = never written)
-	StickyFontSize  string `json:"sticky_font_size"`     // WEB-8/0084: s|m|l
+	StickyFontSize  string `json:"sticky_font_size"`     // WEB-13/0089: m|l|xl|xxl ('s' retired — a stored 's' renders 'm')
+	SpFontSize      string `json:"sp_font_size"`         // WEB-13/0089 (the owner's #1): the paper's OWN rung — m|l|xl|xxl
 	SpToolbar       string `json:"sp_toolbar"`           // WEB-9/0085: auto|always
 	NbWeight        string `json:"nb_weight"`            // WEB-10/0086: regular|bold
 	SpHeight        string `json:"sp_height"`            // WEB-11/0087: s|m|l
+	NbOrder         string `json:"nb_order"`             // WEB-13/0089 (the owner's #12): the notebook children's CSV order ('' = scratch,notes,ld) — the wire's own slot, right before dash_order
 	DashOrder       string `json:"dash_order"`
 }
 
@@ -257,20 +260,30 @@ func (s seatsSnapshot) applyPrefsSeats(p *settingsPrefs) {
 			_ = json.Unmarshal(raw, &p.NotesVisible)
 		case "sticky_default_color":
 			_ = json.Unmarshal(raw, &p.StickyColor)
-		case "nb_font":
-			_ = json.Unmarshal(raw, &p.NbFont)
+		// WEB-13: nb_font RETIRES from the PATCH vocabulary — a seat can
+		// never carry it (the wall 400s before the seat lands); the raw
+		// column stays the cache's own read-only echo.
 		case "nb_font_latin":
 			_ = json.Unmarshal(raw, &p.NbFontLatin)
 		case "nb_font_fa":
 			_ = json.Unmarshal(raw, &p.NbFontFa)
 		case "sticky_font_size":
 			_ = json.Unmarshal(raw, &p.StickyFontSize)
+		case "sp_font_size":
+			// WEB-13 (the owner's #1): the paper's own size rung.
+			_ = json.Unmarshal(raw, &p.SpFontSize)
 		case "sp_toolbar":
 			_ = json.Unmarshal(raw, &p.SpToolbar)
 		case "nb_weight":
 			_ = json.Unmarshal(raw, &p.NbWeight)
 		case "sp_height":
 			_ = json.Unmarshal(raw, &p.SpHeight)
+		case "dash_show_vault":
+			// WEB-13 (the owner's #12): the vault banner's row.
+			_ = json.Unmarshal(raw, &p.DashShowVault)
+		case "nb_order":
+			// WEB-13 (the owner's #12): the notebook children's order.
+			_ = json.Unmarshal(raw, &p.NbOrder)
 		}
 	}
 }
@@ -582,14 +595,10 @@ func (reg *Registry) serveSettingsPatch(w http.ResponseWriter, r *http.Request) 
 			}
 			fields[k] = v
 			known++
-		case "nb_font":
-			var s string
-			if err := json.Unmarshal(v, &s); err != nil || !nbFontOK(s) {
-				errJSON(w, http.StatusBadRequest, "invalid_input")
-				return
-			}
-			fields[k] = v
-			known++
+		// WEB-13: nb_font RETIRES from the PATCH vocabulary (its whole slug
+		// family left the menus at the cull; the column stays a raw echo —
+		// zod strips the key, and an nb_font-only body is the empty update's
+		// own 400 below, exactly as the wire answers).
 		case "nb_font_latin":
 			var s string
 			if err := json.Unmarshal(v, &s); err != nil || !nbFontLatinOK(s) {
@@ -606,7 +615,18 @@ func (reg *Registry) serveSettingsPatch(w http.ResponseWriter, r *http.Request) 
 			}
 			fields[k] = v
 			known++
-		case "sticky_font_size", "sp_height":
+		// WEB-13 (the re-scale + the owner's #1): sticky_font_size +
+		// sp_font_size share the FOUR-rung ladder (m | l | xl | xxl — 's'
+		// retired; junk dies exactly as the wire's zod enum does).
+		case "sticky_font_size", "sp_font_size":
+			var s string
+			if err := json.Unmarshal(v, &s); err != nil || !nbSizeRungOK(s) {
+				errJSON(w, http.StatusBadRequest, "invalid_input")
+				return
+			}
+			fields[k] = v
+			known++
+		case "sp_height":
 			var s string
 			if err := json.Unmarshal(v, &s); err != nil || (s != "s" && s != "m" && s != "l") {
 				errJSON(w, http.StatusBadRequest, "invalid_input")
@@ -625,6 +645,25 @@ func (reg *Registry) serveSettingsPatch(w http.ResponseWriter, r *http.Request) 
 		case "nb_weight":
 			var s string
 			if err := json.Unmarshal(v, &s); err != nil || (s != "regular" && s != "bold") {
+				errJSON(w, http.StatusBadRequest, "invalid_input")
+				return
+			}
+			fields[k] = v
+			known++
+		// WEB-13 (the owner's #12): the vault banner's row (the 0022 family
+		// shape) + the notebook children's order (the dash_order grammar,
+		// scoped to scratch|notes|ld).
+		case "dash_show_vault":
+			var n int64
+			if err := json.Unmarshal(v, &n); err != nil || (n != 0 && n != 1) {
+				errJSON(w, http.StatusBadRequest, "invalid_input")
+				return
+			}
+			fields[k] = v
+			known++
+		case "nb_order":
+			var s string
+			if err := json.Unmarshal(v, &s); err != nil || len(s) > 20 || !nbOrderRe.MatchString(s) {
 				errJSON(w, http.StatusBadRequest, "invalid_input")
 				return
 			}

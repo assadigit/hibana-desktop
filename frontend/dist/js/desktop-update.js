@@ -296,6 +296,13 @@
         }
         showPill()
         if (dlg.open) paintIntro()
+        // WEB-13 item 10 — THE PROACTIVE POP: the modal opens itself when
+        // the Go shell says this version has not been offered yet (the
+        // payload's pop flag — the once-per-version memory lives in the Go
+        // mirror's meta row, never in island storage: the sync's own gate
+        // enforces the law). A Later/✕ close is final for the version; the
+        // pill stays for the manual path.
+        else if (payload.pop) openModal()
       })
       window.runtime.EventsOn('hibana:update-progress', function (payload) {
         if (!payload || typeof payload !== 'object' || !dlg.open) return

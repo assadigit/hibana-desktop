@@ -26,12 +26,19 @@ import (
 // assetHandler{Assets, Handler: router}; in the loopback replica the same
 // shape over an fs.FS.
 func LaneA(bridge *ui.API, next http.Handler) http.Handler {
+	// THE FONT HEARTATTACK BELT (WEB-13 item 4): the innermost wrap — the
+	// font/vendor bytes get the web's own cache policy stamped before the
+	// asset handler answers (the wails lane never sets one: embed's zero
+	// ModTime means no validators, so the WebView re-fetched every woff2 on
+	// every navigation — the burst that feeds the documented WebView2 hang).
+	// See internal/ui/fontcache.go for the full diagnosis.
+	cached := bridge.FontCacheMiddleware(next)
 	// THE MEDIA PROXY (the upload round's thumbnail half): the island loads
 	// shot tiles as /api/media/… <img> srcs — on the web those go to the
 	// Worker; in the desktop they land HERE on the embedded asset server.
 	// Route them through the Go cookie jar first (the media routes are
 	// authed), then the document lanes.
-	media := bridge.MediaMiddleware(next)
+	media := bridge.MediaMiddleware(cached)
 	root := bridge.IndexMiddleware(media)
 	kanban := bridge.KanbanIndexMiddleware(media)
 	// (The M31/S3 home flip: "/" is the DASHBOARD lane's own now — the
