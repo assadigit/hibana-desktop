@@ -1,10 +1,7 @@
-Desktop 0.1.121 — auto-release: every update to main ships a release.
+Desktop 0.1.122 — auto-release: every update to main ships a release.
 
-Changes since v0.1.120-desktop:
+Changes since v0.1.121-desktop:
 
-- Hibana 0.1.121 (island @ cd8bfb00 / web v0.4.1.102) — WEB-13 THE UNIFIED ROUND's desktop twin: the thirteen-item round applied in lockstep with the web (the owner's standing law). This merge carries the round's three commits [44d394d THE ISLAND RE-PIN (154→146 files @ c9fdcc14/v0.4.1.102 — the culled 8 woff2; the pin rode the web's head through the join fix d89c4293 to the heartattack half cd8bfb00) + 0602b58 M3 THE GO TWINS (the prefs carriage at the wire's own field order — the differential's catch; the cull law '' composes 'default' directly; the four-rung ladder; nbOrderOf; the PATCH walls + the seats; the modal's eleven groups + the flat font lists; the wrapper's data-nb-paper-size + the children composed via users.nb_order; the paper-full hint; the dashboard's composed order/visibility — the D-172=A default-only degrade RETIRES, the 0022 stale-default guard, dash_show_vault owns the banner, dash_show_header gates the h1 again; the m11 arms re-shaped + the six new pref arms — all byte-exact against the live web) + c7eb174 M4 THE DESKTOP-ONLY ITEMS (the font heartattack's belt — the wails embed lane's missing cache stamp was the burst pressure feeding the documented WebView2 hang; the web's own 1d+SWR policy stamped on the font/vendor families through Lane A + the island's fetch-ahead kick from cd8bfb00; the update modal's proactive pop — once per version, the memory in the Go mirror's ui.update-pop row, the island stays storage-free by the sync's own gate)]. The battery: vet + gofmt + the full unit suite + the m11/settings/notes differentials at cd8bfb00 ×green; the island --check OK (146 files).
-- feat(web13): M4 THE DESKTOP-ONLY ITEMS — the font heartattack's belt + the update modal's proactive pop, island re-pinned at cd8bfb00
-- feat(web13): M3 THE GO TWINS — the unified round's server half, byte-exact against the web at d89c4293
-- chore(web13): THE ISLAND RE-PIN — c9fdcc14 (v0.4.1.102), the owner's unified round
+- docs(web13): the round's records — RECON §96 (the unified round's twin: the chain, the battery, the honest limits — the Windows-only layers diagnosed from source, the D1 gate's blind spot + the offline column-level proof) + the worklog rotation
 
 Embedded web island: hibana-source cd8bfb00 (v0.4.1.102). Sign in with your hibana.ir account; once you sign in, the kanban loads, and a live session boots straight to the board. See checksums.txt.
