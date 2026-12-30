@@ -191,6 +191,13 @@ window.__hibanaDictFA = {
       'settings.pageWidth': 'عرض صفحه',
       'settings.widthStandard': 'استاندارد (۱۳۶۶ پیکسل)', 'settings.widthFull': 'تمام‌عرض',
       'settings.pageWidthHint': 'همهٔ صفحه‌ها را با یک عرض یکسان نمایش می‌دهد.',
+      // WEB-14 (صدای تایپ): کلید کیبورد مکانیکی — برای هر دستگاه جداگانه، پیش‌فرض خاموش
+      'settings.typingSound': 'صدای تایپ',
+      'settings.typingSoundHint': 'حس کیبورد مکانیکی هنگام تایپ. پیش‌فرض خاموش است؛ انتخاب برای هر دستگاه جداگانه ذخیره می‌شود.',
+      'settings.typingSoundOff': 'خاموش',
+      'settings.typingSoundNotes': 'فقط در یادداشت‌ها',
+      'settings.typingSoundEverywhere': 'همه‌جا که تایپ می‌کنم',
+      'settings.typingSoundTest': 'پخش نمونه',
       // S140: رؤیت بخش «کارهای همهٔ پروژه‌ها» (پیشخوان + پروژه‌ها؛ قفسهٔ ایده‌ها همان رندرکننده را دارد)
       'settings.ovTasks': 'بخش «کارهای همهٔ پروژه‌ها»',
       'settings.ovTasksShown': 'نمایش', 'settings.ovTasksHidden': 'مخفی',

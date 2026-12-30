@@ -547,15 +547,21 @@ func TestFontLaneStampsTheWebPolicy(t *testing.T) {
 	h := serveIsland(t, a)
 
 	const webPolicy = "public, max-age=86400, stale-while-revalidate=604800"
-	// The stamped families: the pack's woff2, any other woff2, and the
+	// The stamped families: the pack's woff2, any other woff2, the
 	// vendor stack's own files (Vazir + General Sans — the web's rule
-	// scopes the whole vendor/ prefix).
+	// scopes the whole vendor/ prefix), and — WEB-14 — the /audio/* MP3s
+	// (the web's own _headers rule for the typing-sounds round: the SAME
+	// value; the engine's 14 preload="auto" pools re-fetch on every page
+	// load once a device opts in, the exact burst class this belt exists
+	// for).
 	for _, path := range []string{
 		"/fonts/DigiPaeez-Regular.woff2",
 		"/fonts/AdabelleHandwriting-Regular.woff2",
 		"/vendor/vazir/Vazir-Regular.woff2",
 		"/vendor/vazir/font-face.css",
 		"/vendor/general-sans/GeneralSans-400.woff2",
+		"/audio/click.mp3",
+		"/audio/enter.mp3",
 	} {
 		rec := get(t, h, path)
 		if rec.Code != http.StatusOK {
@@ -574,6 +580,15 @@ func TestFontLaneStampsTheWebPolicy(t *testing.T) {
 	rec := get(t, h, "/fonts/DigiPaeez-Regular.woff2")
 	if ct := rec.Header().Get("Content-Type"); !strings.Contains(ct, "font/") {
 		t.Fatalf("the woff2 must answer a font MIME (got %q)", ct)
+	}
+	// WEB-14 — the MP3 MIME law (the wails sniff's own answer for these
+	// exact bytes: mimetype.Detect knows MPEG audio; the web's server.ts
+	// declares .mp3 audio/mpeg the same way. A wrong MIME would give
+	// Chromium's media stack a reason to refuse the pool's file URLs —
+	// and every sound would silently fall to the synth).
+	rec = get(t, h, "/audio/click.mp3")
+	if ct := rec.Header().Get("Content-Type"); ct != "audio/mpeg" {
+		t.Fatalf("the MP3 must answer audio/mpeg (got %q)", ct)
 	}
 	// The scoping arms: the belt never leaks outside the font/vendor
 	// families — the documents keep their no-store, the app's css/js

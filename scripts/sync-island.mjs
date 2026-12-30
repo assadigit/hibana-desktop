@@ -596,8 +596,39 @@ import { fileURLToPath } from 'node:url'
 // order/visibility + the m11 differential arms). The desktop.yml DT-1 twins
 // (WEB_REF + WEB_VERSION + SYNC_REF) move together with the pin (the S19
 // law).
-const PIN_REF = 'cd8bfb00'
-const PIN_PACKAGE_VERSION = '0.4.1.102'
+// WEB-14 (the typing-sounds round's desktop twin): the pin moves cd8bfb00 →
+// 6200fa63 (web v0.4.1.102 → v0.4.1.103 — the mechanical-keyboard round,
+// the web half live-verified 20/20 on both workers). A PURE CLIENT round:
+// zero schema, zero server-pref, zero API bytes — the island delta is the
+// app.js lazy loader (v240 → v242 — the ONLY anchor moves; window.
+// hibanaTypingSoundEnsure at the file's very END, clear of every seam — all
+// SEVEN app.js seam find-strings re-verified byte-identical @ the new pin)
+// + the six settings.typingSound* keys in BOTH dictionaries (i18n-en v139 →
+// v140 + i18n-fa v130 → v131 + i18n.js v191 → v192 with its lazy
+// i18n-fa.js?v=131 injector literal) + the settings-page.js wiring (v27 →
+// v28) + the NEW js/typing-sound.js + the FOUR Scribo MP3s under /audio/
+// (SHA-256-pinned, byte-identical to the web's). The island's carriage
+// decision (the desktop twin of D-W14-4's "ships dark"): typing-sound.js +
+// the four MP3s RIDE the island (the i18n-fa.js/emoji-data.js lazy
+// doctrine — the runtime-injected module's path must resolve on the
+// embedded asset server or the loader 404s and the sound silently dies)
+// but NOTHING fetches them until the pref is on: no <script> tag on any
+// page, the loader injects at runtime only, ZERO bytes for a device that
+// never opts in — and the /audio/* family gets the web's own 1d+SWR cache
+// stamp through the font-lane belt (ui/fontcache.go — the burst class the
+// heartattack diagnosed; the MP3 pool re-fetches on every page load once
+// the pref is on). The desktop-owned half of the round: the settings
+// panel's Appearance section grows the TWIN row (the S237 focus-row
+// precedent — Off / In notes only / Everywhere I type as a three-state
+// segment + the Play-a-sample ghost button, riding the PIN'S OWN
+// settings.typingSound* dictionary keys — the S267 invite-row law) writing
+// the SAME localStorage key 'hibana-typing-sound' the web settings page
+// writes, calling app.js's own hibanaTypingSoundEnsure on a turn-on (no
+// reload). The web's own settings.html row + wiring ride the pin VERBATIM
+// (the island page needs zero ops). The desktop.yml DT-1 twins (WEB_REF +
+// WEB_VERSION + SYNC_REF) move together with the pin (the S19 law).
+const PIN_REF = '6200fa63'
+const PIN_PACKAGE_VERSION = '0.4.1.103'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -753,7 +784,8 @@ const JS_FILES = [
   // addition of the round). mobile-nav.js + install-prompt.js + boot.js +
   // alpine + idiomorph stay STRIPPED (N/A by platform / PWA chrome / the
   // desktop owns the pre-paint / zero x-data / zero morph on the island).
-  'js/app.js',              // v222 — the web shell (the FAB handlers, the quick-add/project/task modals, the queue wiring, the 401 guard, the toast/confirm/focusTrap ports, the md-copy + share-target arms) — PATCHED (4 seams, above)
+  'js/app.js',              // v242 (the WEB-14 re-pin — the typing-sound lazy loader joins the file's END) — the web shell (the FAB handlers, the quick-add/project/task modals, the queue wiring, the 401 guard, the toast/confirm/focusTrap ports, the md-copy + share-target arms) — PATCHED (4 seams, above). The loader (window.hibanaTypingSoundEnsure @ the file's very END) reads localStorage['hibana-typing-sound'] and injects the module below ONLY when it is not 'off' — default OFF, zero audio bytes for every device that never opts in (D-W14-4's desktop twin: the island carries the file but nothing fetches it until the pref is on)
+  'js/typing-sound.js',     // v2 (WEB-14, NEW manifest entry — the i18n-fa.js/emoji-data.js LAZY doctrine: runtime-injected by app.js's loader, NO <script> tag on any page) — the mechanical-keyboard engine: ONE document keydown listener in the CAPTURE phase reading the pref on EVERY keydown, Enter→enter / Backspace+Delete→delete / Space→space / other key.length===1→click, Ctrl/Meta/Alt chords + IME composition silent, auto-repeat throttled to one sound per 50ms, the 4/4/2/4 round-robin Audio pools over the FILE urls below (preload=auto, playbackRate 1±0.035), Scribo's verbatim synth as the fallback when play() rejects. The scopes: 'notes' → #notebook/[data-sp-paper]/[data-vault-editor]/#quicknote-text/#ne-title/#ne-content; 'everywhere' → any editable target, NEVER input[type=password]; [data-typing-sound="off"] silences both. ZERO seam patches: pure client audio, no fetch — the only network it ever makes is the four same-origin MP3 GETs the pools issue once the module loads.
   'js/queue.js',            // v3 — the web offline queue (IndexedDB; canvas + project creates) — its flush POSTs ride the router to the owned Lane B families; the badge paints [data-syncbadge]
   'js/nav.js',              // v45 — the soft navigation + the rail panel (the /api/rail consumer; the eight mirrored lists render, the Coming-up client-tasks list degrades until the Tier-3 clients round — decision 135's other half)
   'js/command-palette.js',  // v20 (the S290 re-pin @ dae2fc6 — the Alt guard: the Ctrl+K arm never fires on Alt-held combos; the S28 probe's find, fixed web-first) — the Ctrl+K palette (the search arm rides Lane D online; the honest failure offline)
@@ -962,7 +994,28 @@ const WEB8_NOTEBOOK_FILES = [
   'fonts/DigiPaeez-Regular.woff2',
 ]
 
-const COPY_MANIFEST = [...CSS_SHEETS, ...FONT_CSS, ...FONT_FILES, ...JS_FILES, ...LOGIN_ASSETS, ...RAIL_LOGOS, ...EMPTY_STATE_ICONS, ...SADHANA_OWN_CSS, ...NOTES_OWN_CSS, ...M11_OWN_CSS, ...M25C_OWN_CSS, ...M41_GALLERY_PLACEHOLDER, ...WEB8_NOTEBOOK_FILES]
+// WEB-14 (the typing-sounds round): the mechanical keyboard's FOUR Scribo
+// MP3s — the island's FIRST binary-media family (every other sound on the
+// desktop is desktop-audio.js's synthesized cues; these are the web's own
+// FILE bytes). Carriage = the lazy doctrine's binary arm: the files ride
+// dist so the runtime-injected module's pools resolve same-origin on the
+// embedded asset server (a 404 here would silently kill every sound and
+// the engine would fall back to the synth with no signal), but NO page
+// references them and nothing fetches them until a device turns the pref
+// on — D-W14-4's "never precached, never a page tag" translated to the
+// island's one transport. Byte-identical to the web's public/audio/ @ the
+// pin; SHA-256-pinned in verifyDist (the web's own test's digests); served
+// audio/mpeg by wails' content-sniffing asset lane (the mimetype library
+// detects all four — proven) and stamped with the web's own /audio/*
+// 1d+SWR policy through the font-lane belt (ui/fontcache.go).
+const AUDIO_FILES = [
+  'audio/click.mp3',   // 6,785 B — the per-key click (the round-robin pool's workhorse)
+  'audio/delete.mp3',  // 7,621 B — Backspace/Delete
+  'audio/enter.mp3',   // 45,231 B — Enter (the return bell)
+  'audio/space.mp3',   // 4,785 B — Space
+]
+
+const COPY_MANIFEST = [...CSS_SHEETS, ...FONT_CSS, ...FONT_FILES, ...JS_FILES, ...LOGIN_ASSETS, ...RAIL_LOGOS, ...EMPTY_STATE_ICONS, ...SADHANA_OWN_CSS, ...NOTES_OWN_CSS, ...M11_OWN_CSS, ...M25C_OWN_CSS, ...M41_GALLERY_PLACEHOLDER, ...WEB8_NOTEBOOK_FILES, ...AUDIO_FILES]
 
 // ---------------------------------------------------------------------------
 // KNOWN-REMAINS (documented, deliberate). S256/DT-5 PRUNE: items 1, 3 and 4 of the
@@ -1881,7 +1934,7 @@ const HTML_SETTINGS_OPS = [
     name: 'insert /css/desktop-settings.css after the update sheet (rtl.css stays the last ISLAND /css/ sheet)',
     cite: 'v0.1.17 (the settings round); the gear button + the four-section sheet — desktop-owned styles',
     anchor: `  <link rel="stylesheet" href="/css/desktop-update.css?v=1">`,
-    insert: `  <link rel="stylesheet" href="/css/desktop-settings.css?v=1">`,
+    insert: `  <link rel="stylesheet" href="/css/desktop-settings.css?v=2">`,
   },
   {
     name: 'insert /js/desktop-settings.js after desktop-update.js',
@@ -2091,6 +2144,31 @@ const HTML_SETTINGS_OPS = [
           </div>
         </div>
         <p class="small muted" id="db-settings-focus-hint">Adds focus and enlarge controls to each board column.</p>
+        <!-- WEB-14 (the typing-sounds round's twin): the mechanical-keyboard
+             pref — the SAME localStorage key the web settings row writes
+             ('hibana-typing-sound' = 'off'|'notes'|'everywhere', default off —
+             two codebases, one switch). PURE client pref, no Go binding: the
+             segment writes the key and calls app.js's own lazy loader
+             (window.hibanaTypingSoundEnsure) so the module loads WITHOUT a
+             reload; the engine re-reads the key on every keydown, so Off
+             silences a loaded module on the very next keystroke. The sample
+             button (hidden while Off) plays click → space → enter — the web
+             row's own script. Every label rides the PIN'S OWN dictionary keys
+             (the S267 invite-row law — the six settings.typingSound* keys
+             shipped with the web dictionaries @ 6200fa63), so EN + FA + RTL
+             localize for free. -->
+        <div class="db-settings-row">
+          <span class="db-settings-row-label" id="db-settings-typing-label" data-i18n="settings.typingSound">Typing sounds</span>
+          <div class="db-settings-typing">
+            <div class="db-settings-seg" id="db-settings-typing-seg" role="group" aria-labelledby="db-settings-typing-label">
+              <button type="button" class="db-settings-seg-btn" id="db-settings-typing-off" data-seg-typing="off" aria-pressed="true" data-i18n="settings.typingSoundOff">Off</button>
+              <button type="button" class="db-settings-seg-btn" id="db-settings-typing-notes" data-seg-typing="notes" aria-pressed="false" data-i18n="settings.typingSoundNotes">In notes only</button>
+              <button type="button" class="db-settings-seg-btn" id="db-settings-typing-everywhere" data-seg-typing="everywhere" aria-pressed="false" data-i18n="settings.typingSoundEverywhere">Everywhere I type</button>
+            </div>
+            <button type="button" class="btn ghost small" id="db-settings-typing-test" data-i18n="settings.typingSoundTest" hidden>Play a sample</button>
+          </div>
+        </div>
+        <p class="small muted" id="db-settings-typing-hint" data-i18n="settings.typingSoundHint">Mechanical-keyboard feedback while you type. Off by default; the choice is remembered per device.</p>
       </section>
 
       <!-- 5. HOTKEYS (S28 — spec §10.1's settings paragraph: "both combos
@@ -2219,7 +2297,7 @@ const HTML_BOARD_OPS = [
   {
     name: 'insert /css/desktop-board.css after the settings sheet (the M28 polish round item-5d offset — the last desktop sheet on the board document)',
     cite: 'M32/S4 (the M28 polish round, item 5d); the switch popover clears the revealed edge-auto rail — desktop-owned board chrome',
-    anchor: `  <link rel="stylesheet" href="/css/desktop-settings.css?v=1">`,
+    anchor: `  <link rel="stylesheet" href="/css/desktop-settings.css?v=2">`,
     insert: `  <link rel="stylesheet" href="/css/desktop-board.css?v=1">`,
   },
 ]
@@ -4224,7 +4302,7 @@ const GALLERY_INSERTS = [
     // The zero-kept-vendor anchor law: the head's first KEPT script is
     // app.js itself; the desktop chain anchors BEFORE it.
     name: 'insert the desktop-owned script block (theme + shim + audio + wake + login + nav) before app.js (gallery page)',
-    anchor: '<script src="/js/app.js?v=240" defer></script>',
+    anchor: '<script src="/js/app.js?v=242" defer></script>',
     insert: '<script src="/js/desktop-theme.js"></script>\n<script src="/js/desktop-shim.js"></script>\n<script src="/js/desktop-audio.js"></script>\n<script src="/js/desktop-wake.js"></script>\n<script src="/js/desktop-login.js"></script>\n<script src="/js/desktop-nav.js"></script>',
     position: 'before',
   },
@@ -4513,7 +4591,7 @@ const SETTINGS_INSERTS = [
     // component — the LAST registration before Alpine's tree walk wins.
     name: 'insert the desktop theme-settings bridge after the settings controller (M42/G03, D-206)',
     cite: 'settings.html — the island theme row bridges to the Go SetTheme binding (the generated js/desktop-theme-settings.js)',
-    anchor: '<script src="/js/settings-page.js?v=27" defer></script>',
+    anchor: '<script src="/js/settings-page.js?v=28" defer></script>',
     insert: '  <script src="/js/desktop-theme-settings.js?v=1" defer></script>',
     position: 'after',
   },
@@ -8880,6 +8958,12 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
       themeSystem: document.getElementById('db-settings-theme-system'),
       focusOn: document.getElementById('db-settings-focus-on'),
       focusOff: document.getElementById('db-settings-focus-off'),
+      // WEB-14 — the typing-sound twin row (the Appearance section, under
+      // Focus mode — the web settings page's own placement).
+      typingOff: document.getElementById('db-settings-typing-off'),
+      typingNotes: document.getElementById('db-settings-typing-notes'),
+      typingEverywhere: document.getElementById('db-settings-typing-everywhere'),
+      typingTest: document.getElementById('db-settings-typing-test'),
       // S28 — the Hotkeys section's elements (one row per combo; the chips
       // carry the action on data-hotkey-action).
       hotOffline: document.getElementById('db-settings-hotkeys-offline'),
@@ -9602,6 +9686,57 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
     if (els.focusOn) els.focusOn.addEventListener('click', onFocusPick)
     if (els.focusOff) els.focusOff.addEventListener('click', onFocusPick)
 
+    // WEB-14 (the typing-sounds round's twin) — the mechanical-keyboard pref.
+    // PURE client pref (the SAME 'hibana-typing-sound' localStorage key the
+    // web settings page writes — off|notes|everywhere, default off): a pick
+    // writes the key and calls app.js's OWN lazy loader
+    // (window.hibanaTypingSoundEnsure) so the module + its four MP3s load
+    // WITHOUT a reload; the engine re-reads the key on every keydown, so Off
+    // silences a loaded module on the very next keystroke. The sample button
+    // (hidden while Off — the web row's own law) plays click → space → enter
+    // at the web row's own 0/140/300ms spacing through the loaded engine's
+    // unthrottled play(). The ensure call is guarded: on a surface that
+    // carries no app.js the row silently stays visual (never throws).
+    function currentTypingSound() {
+      try {
+        var v = localStorage.getItem('hibana-typing-sound')
+        return v === 'notes' || v === 'everywhere' ? v : 'off'
+      } catch (e) { return 'off' }
+    }
+    function paintTypingSeg() {
+      var cur = currentTypingSound()
+      setSeg(els.typingOff, cur === 'off')
+      setSeg(els.typingNotes, cur === 'notes')
+      setSeg(els.typingEverywhere, cur === 'everywhere')
+      if (els.typingTest) els.typingTest.hidden = cur === 'off'
+    }
+    function onTypingPick(ev) {
+      var btn = ev.currentTarget
+      var next = btn.getAttribute('data-seg-typing')
+      if (next !== 'off' && next !== 'notes' && next !== 'everywhere') return
+      if (next === currentTypingSound()) return
+      try { localStorage.setItem('hibana-typing-sound', next) } catch (e) { /* private mode */ }
+      paintTypingSeg()
+      if (next !== 'off' && typeof window.hibanaTypingSoundEnsure === 'function') {
+        try { window.hibanaTypingSoundEnsure() } catch (e) { /* the loader guards itself */ }
+      }
+    }
+    if (els.typingOff) els.typingOff.addEventListener('click', onTypingPick)
+    if (els.typingNotes) els.typingNotes.addEventListener('click', onTypingPick)
+    if (els.typingEverywhere) els.typingEverywhere.addEventListener('click', onTypingPick)
+    if (els.typingTest) els.typingTest.addEventListener('click', function () {
+      var p = typeof window.hibanaTypingSoundEnsure === 'function' ? window.hibanaTypingSoundEnsure() : null
+      Promise.resolve(p).then(function () {
+        var mod = window.hibanaTypingSound
+        if (!mod) return
+        try {
+          mod.play('click')
+          setTimeout(function () { mod.play('space') }, 140)
+          setTimeout(function () { mod.play('enter') }, 300)
+        } catch (e) { /* a locked context stays silent, never broken */ }
+      }, function () { /* a failed load is silent */ })
+    })
+
     // ---- SECTION 5's HOTKEYS (S28 — spec §10.1's settings paragraph): the
     //      two global-shortcut rows. The chip IS the editor: click →
     //      "Press the keys…" → the next modifier+key press builds the
@@ -9865,7 +10000,7 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
     // "one throw kills the click" class either way. The probe's new arm
     // sabotages gear.setAttribute to prove the wrap BITES.
     function openSheet() {
-      var steps = [localize, paintUpdateStatus, paintLangSeg, paintLangPendingState, paintThemeSeg, paintFocusSeg, paintHotkeys, resolveLive]
+      var steps = [localize, paintUpdateStatus, paintLangSeg, paintLangPendingState, paintThemeSeg, paintFocusSeg, paintTypingSeg, paintHotkeys, resolveLive]
       for (var i = 0; i < steps.length; i++) {
         // M41/F12: the failure is LOGGED (never fatal — the sheet still opens;
         // a silent catch hid the real-WebView2 clue the dig needs).
@@ -10173,6 +10308,21 @@ const DESKTOP_SETTINGS_CSS = `/* desktop-settings.css — the settings page (v0.
 #db-settings-hotkeys-error[hidden] { display: none; }
 #db-settings-hotkeys-offline[hidden] { display: none; }
 #db-settings-hotkeys-error { margin: 0; }
+
+/* WEB-14 (the typing-sounds round's twin): the typing row's control cluster —
+   the hotkey row's own wrap recipe holding the THREE-state segment (Off /
+   In notes only / Everywhere I type) + the Play-a-sample ghost button (the
+   web row's own law: hidden while Off, so the button never offers a sound
+   the pref would silence). The .btn display beats the hidden attribute, so
+   the row carries its own explicit rule — the update pill's own law. */
+.db-settings-typing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+#db-settings-typing-test[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .db-settings-seg-btn { transition: none; }
@@ -11467,7 +11617,7 @@ function verifyDist(outDir, fileMap, src) {
   }
   // The KEPT chrome tags (the exact ?v= numbers @ the pin — the drift tripwire):
   for (const kept of [
-    '<script src="/js/app.js?v=240" defer></script>',
+    '<script src="/js/app.js?v=242" defer></script>',
     '<script src="/js/touch-drag.js?v=2" defer></script>',
     '<script src="/js/nav.js?v=50" defer></script>',
     '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -11543,7 +11693,7 @@ function verifyDist(outDir, fileMap, src) {
       if (sprintHtml.includes(banned)) problems.push('sprint.html still references stripped chrome: "' + banned + '"')
     }
     for (const kept of [
-      '<script src="/js/app.js?v=240" defer></script>',
+      '<script src="/js/app.js?v=242" defer></script>',
       '<script src="/js/nav.js?v=50" defer></script>',
       '<script src="/js/command-palette.js?v=22" defer></script>',
       '<script src="/js/zen-mode.js?v=1" defer></script>',
@@ -11614,8 +11764,8 @@ function verifyDist(outDir, fileMap, src) {
       // honest drift tripwire).
       const kept = [
         '<script src="/js/emoji-picker.js?v=6" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<script src="/js/jalali.js?v=2" defer></script>',
         '<script src="/js/sadhana-data.js?v=1" defer></script>',
         '<script src="/js/sadhana-page.js?v=18" defer></script>',
@@ -11631,7 +11781,7 @@ function verifyDist(outDir, fileMap, src) {
         'class="theme-floater"',
         // M9: the restored chrome tags + the FAB stack + the rail mount
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -11655,7 +11805,7 @@ function verifyDist(outDir, fileMap, src) {
       const sdLoginIdx = sadhanaHtml.indexOf('/js/desktop-login.js')
       const sdNavIdx = sadhanaHtml.indexOf('/js/desktop-nav.js')
       const sdFirstKeptIdx = sadhanaHtml.indexOf('/js/queue.js?v=5')
-      const sdAppIdx = sadhanaHtml.indexOf('/js/app.js?v=240')
+      const sdAppIdx = sadhanaHtml.indexOf('/js/app.js?v=242')
       if (!(sdThemeIdx !== -1 && sdShimIdx !== -1 && sdAudioIdx !== -1 && sdLoginIdx !== -1 && sdNavIdx !== -1 && sdFirstKeptIdx !== -1 && sdAppIdx !== -1 &&
           sdThemeIdx < sdShimIdx && sdShimIdx < sdAudioIdx && sdAudioIdx < sdLoginIdx && sdLoginIdx < sdNavIdx && sdNavIdx < sdFirstKeptIdx && sdFirstKeptIdx < sdAppIdx)) {
         problems.push('sadhana.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-login.js → desktop-nav.js → queue.js → app.js order broken (got indices ' + sdThemeIdx + '/' + sdShimIdx + '/' + sdAudioIdx + '/' + sdLoginIdx + '/' + sdNavIdx + '/' + sdFirstKeptIdx + '/' + sdAppIdx + ')')
@@ -11759,8 +11909,8 @@ function verifyDist(outDir, fileMap, src) {
         'id="hibana-page-loader"',
         'data-i18n="a11y.skipToMain"',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<script src="/js/emoji-picker.js?v=6" defer></script>',
         '<script src="/js/notes-page.js?v=26" defer></script>',
         '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
@@ -11775,7 +11925,7 @@ function verifyDist(outDir, fileMap, src) {
         'class="theme-floater"',
         // M9: the restored chrome tags + the FAB stack + the rail mount
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -11799,7 +11949,7 @@ function verifyDist(outDir, fileMap, src) {
       const ntLoginIdx = notesHtml.indexOf('/js/desktop-login.js')
       const ntNavIdx = notesHtml.indexOf('/js/desktop-nav.js')
       const ntFirstKeptIdx = notesHtml.indexOf('/js/queue.js?v=5')
-      const ntAppIdx = notesHtml.indexOf('/js/app.js?v=240')
+      const ntAppIdx = notesHtml.indexOf('/js/app.js?v=242')
       const ntWandIdx = notesHtml.indexOf('/js/magic-wand.js?v=17')
       if (!(ntThemeIdx !== -1 && ntShimIdx !== -1 && ntAudioIdx !== -1 && ntLoginIdx !== -1 && ntNavIdx !== -1 && ntFirstKeptIdx !== -1 && ntAppIdx !== -1 && ntWandIdx !== -1 &&
           ntThemeIdx < ntShimIdx && ntShimIdx < ntAudioIdx && ntAudioIdx < ntLoginIdx && ntLoginIdx < ntNavIdx && ntNavIdx < ntFirstKeptIdx && ntFirstKeptIdx < ntAppIdx && ntAppIdx < ntWandIdx)) {
@@ -11901,8 +12051,8 @@ function verifyDist(outDir, fileMap, src) {
         'data-i18n="a11y.skipToMain"',
         '<script src="/vendor/htmx.min.js" defer></script>',
         '<script src="/js/emoji-picker.js?v=6" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
         '<script src="/js/sparks-page.js?v=14" defer></script>',
         '<script src="/js/image-crop.js?v=3" defer></script>',
@@ -11919,7 +12069,7 @@ function verifyDist(outDir, fileMap, src) {
         'class="theme-floater"',
         // M9: the restored chrome tags + the FAB stack + the rail mount
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -11944,7 +12094,7 @@ function verifyDist(outDir, fileMap, src) {
       const spNavIdx = sparksHtml.indexOf('/js/desktop-nav.js')
       const spFirstKeptIdx = sparksHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
       const spQueueIdx = sparksHtml.indexOf('/js/queue.js?v=5')
-      const spAppIdx = sparksHtml.indexOf('/js/app.js?v=240')
+      const spAppIdx = sparksHtml.indexOf('/js/app.js?v=242')
       if (!(spThemeIdx !== -1 && spShimIdx !== -1 && spAudioIdx !== -1 && spLoginIdx !== -1 && spNavIdx !== -1 && spFirstKeptIdx !== -1 && spQueueIdx !== -1 && spAppIdx !== -1 &&
           spThemeIdx < spShimIdx && spShimIdx < spAudioIdx && spAudioIdx < spLoginIdx && spLoginIdx < spNavIdx && spNavIdx < spFirstKeptIdx && spFirstKeptIdx < spQueueIdx && spQueueIdx < spAppIdx)) {
         problems.push('sparks.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-login.js → desktop-nav.js → htmx → queue.js → app.js order broken (got indices ' + spThemeIdx + '/' + spShimIdx + '/' + spAudioIdx + '/' + spLoginIdx + '/' + spNavIdx + '/' + spFirstKeptIdx + '/' + spQueueIdx + '/' + spAppIdx + ')')
@@ -12022,8 +12172,8 @@ function verifyDist(outDir, fileMap, src) {
         'id="hibana-page-loader"',
         'data-i18n="a11y.skipToMain"',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<script src="/js/image-resize.js?v=1" defer></script>',
         '<script src="/js/image-crop.js?v=3" defer></script>',
         '<script src="/js/spark-page.js?v=7" defer></script>',
@@ -12040,7 +12190,7 @@ function verifyDist(outDir, fileMap, src) {
         'class="theme-floater"',
         // M9: the restored chrome tags + the rail mount
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -12059,7 +12209,7 @@ function verifyDist(outDir, fileMap, src) {
       const skLoginIdx = sparkHtml.indexOf('/js/desktop-login.js')
       const skNavIdx = sparkHtml.indexOf('/js/desktop-nav.js')
       const skFirstKeptIdx = sparkHtml.indexOf('/js/queue.js?v=5')
-      const skAppIdx = sparkHtml.indexOf('/js/app.js?v=240')
+      const skAppIdx = sparkHtml.indexOf('/js/app.js?v=242')
       const skWandIdx = sparkHtml.indexOf('/js/magic-wand.js?v=17')
       if (!(skThemeIdx !== -1 && skShimIdx !== -1 && skAudioIdx !== -1 && skLoginIdx !== -1 && skNavIdx !== -1 && skFirstKeptIdx !== -1 && skAppIdx !== -1 && skWandIdx !== -1 &&
           skThemeIdx < skShimIdx && skShimIdx < skAudioIdx && skAudioIdx < skLoginIdx && skLoginIdx < skNavIdx && skNavIdx < skFirstKeptIdx && skFirstKeptIdx < skAppIdx && skAppIdx < skWandIdx)) {
@@ -12119,8 +12269,8 @@ function verifyDist(outDir, fileMap, src) {
         '<html lang="en">',
         'data-i18n="a11y.skipToMain"',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
@@ -12132,7 +12282,7 @@ function verifyDist(outDir, fileMap, src) {
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
         'class="theme-floater"',
               // M9: the restored chrome tags + the rail mount
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -12153,7 +12303,7 @@ function verifyDist(outDir, fileMap, src) {
       const tLoginIdx = tasksHtml.indexOf('/js/desktop-login.js')
       const tNavIdx = tasksHtml.indexOf('/js/desktop-nav.js')
       const tFirstKeptIdx = tasksHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const tAppIdx = tasksHtml.indexOf('/js/app.js?v=240')
+      const tAppIdx = tasksHtml.indexOf('/js/app.js?v=242')
       if (!(tThemeIdx !== -1 && tShimIdx !== -1 && tAudioIdx !== -1 && tWakeIdx !== -1 && tLoginIdx !== -1 && tNavIdx !== -1 && tFirstKeptIdx !== -1 && tAppIdx !== -1 &&
           tThemeIdx < tShimIdx && tShimIdx < tAudioIdx && tAudioIdx < tWakeIdx && tWakeIdx < tLoginIdx && tLoginIdx < tNavIdx && tNavIdx < tFirstKeptIdx && tFirstKeptIdx < tAppIdx)) {
         problems.push('tasks.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → desktop-nav.js → htmx → app.js order broken (got indices ' + tThemeIdx + '/' + tShimIdx + '/' + tAudioIdx + '/' + tWakeIdx + '/' + tLoginIdx + '/' + tNavIdx + '/' + tFirstKeptIdx + '/' + tAppIdx + ')')
@@ -12217,8 +12367,8 @@ function verifyDist(outDir, fileMap, src) {
         'id="hibana-page-loader"',
         'data-i18n="a11y.skipToMain"',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
         '<link rel="stylesheet" href="/css/desktop-login.css?v=3">',
@@ -12229,7 +12379,7 @@ function verifyDist(outDir, fileMap, src) {
         'id="login-gate"', 'id="login-gate-form"', 'class="auth-split"',
         'class="theme-floater"',
               // M9: the restored chrome tags + the rail mount
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -12249,7 +12399,7 @@ function verifyDist(outDir, fileMap, src) {
       const aLoginIdx = archiveHtml.indexOf('/js/desktop-login.js')
       const aNavIdx = archiveHtml.indexOf('/js/desktop-nav.js')
       const aFirstKeptIdx = archiveHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const aAppIdx = archiveHtml.indexOf('/js/app.js?v=240')
+      const aAppIdx = archiveHtml.indexOf('/js/app.js?v=242')
       if (!(aThemeIdx !== -1 && aShimIdx !== -1 && aAudioIdx !== -1 && aWakeIdx !== -1 && aLoginIdx !== -1 && aNavIdx !== -1 && aFirstKeptIdx !== -1 && aAppIdx !== -1 &&
           aThemeIdx < aShimIdx && aShimIdx < aAudioIdx && aAudioIdx < aWakeIdx && aWakeIdx < aLoginIdx && aLoginIdx < aNavIdx && aNavIdx < aFirstKeptIdx && aFirstKeptIdx < aAppIdx)) {
         problems.push('archive.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → desktop-nav.js → htmx → app.js order broken (got indices ' + aThemeIdx + '/' + aShimIdx + '/' + aAudioIdx + '/' + aWakeIdx + '/' + aLoginIdx + '/' + aNavIdx + '/' + aFirstKeptIdx + '/' + aAppIdx + ')')
@@ -12306,8 +12456,8 @@ function verifyDist(outDir, fileMap, src) {
         'data-i18n="a11y.skipToMain"',
         '<script src="/vendor/jalaali.min.js" defer></script>',
         '<script src="/js/jalali-holidays.js?v=1" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<script src="/js/calendar-page.js?v=12" defer></script>',
         '<link rel="stylesheet" href="/css/board-bundle.css?v=15">',
         '<link rel="stylesheet" href="/vendor/manrope/font-face.css">',
@@ -12322,7 +12472,7 @@ function verifyDist(outDir, fileMap, src) {
         'class="theme-floater"',
         // M9: the restored chrome tags + the veil + the rail mount
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
@@ -12347,7 +12497,7 @@ function verifyDist(outDir, fileMap, src) {
       const cLoginIdx = calHtml.indexOf('/js/desktop-login.js')
       const cNavIdx = calHtml.indexOf('/js/desktop-nav.js')
       const cFirstKeptIdx = calHtml.indexOf('/js/queue.js?v=5')
-      const cAppIdx = calHtml.indexOf('/js/app.js?v=240')
+      const cAppIdx = calHtml.indexOf('/js/app.js?v=242')
       const cJalIdx = calHtml.indexOf('<script src="/vendor/jalaali.min.js" defer></script>')
       if (!(cThemeIdx !== -1 && cShimIdx !== -1 && cAudioIdx !== -1 && cWakeIdx !== -1 && cLoginIdx !== -1 && cNavIdx !== -1 && cFirstKeptIdx !== -1 && cAppIdx !== -1 && cJalIdx !== -1 &&
           cThemeIdx < cShimIdx && cShimIdx < cAudioIdx && cAudioIdx < cWakeIdx && cWakeIdx < cLoginIdx && cLoginIdx < cNavIdx && cNavIdx < cFirstKeptIdx && cFirstKeptIdx < cAppIdx && cAppIdx < cJalIdx)) {
@@ -12428,10 +12578,10 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/vendor/htmx.min.js" defer></script>',
         '<script src="/js/queue.js?v=5" defer></script>',
         '<script src="/js/emoji-picker.js?v=6" defer></script>',
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<script src="/js/resume.js?v=15" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
         '<script src="/js/ai-autopolish.js?v=1" defer></script>',
@@ -12469,7 +12619,7 @@ function verifyDist(outDir, fileMap, src) {
       const dNavIdx = dshHtml.indexOf('/js/desktop-nav.js')
       const dFirstKeptIdx = dshHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
       const dQueueIdx = dshHtml.indexOf('/js/queue.js?v=5')
-      const dAppIdx = dshHtml.indexOf('/js/app.js?v=240')
+      const dAppIdx = dshHtml.indexOf('/js/app.js?v=242')
       if (!(dThemeIdx !== -1 && dShimIdx !== -1 && dAudioIdx !== -1 && dWakeIdx !== -1 && dLoginIdx !== -1 && dNavIdx !== -1 && dFirstKeptIdx !== -1 && dQueueIdx !== -1 && dAppIdx !== -1 &&
           dThemeIdx < dShimIdx && dShimIdx < dAudioIdx && dAudioIdx < dWakeIdx && dWakeIdx < dLoginIdx && dLoginIdx < dNavIdx && dNavIdx < dFirstKeptIdx && dFirstKeptIdx < dQueueIdx && dQueueIdx < dAppIdx)) {
         problems.push('dashboard.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → desktop-nav.js → htmx → queue.js → app.js order broken (got indices ' + dThemeIdx + '/' + dShimIdx + '/' + dAudioIdx + '/' + dWakeIdx + '/' + dLoginIdx + '/' + dNavIdx + '/' + dFirstKeptIdx + '/' + dQueueIdx + '/' + dAppIdx + ')')
@@ -12560,11 +12710,11 @@ function verifyDist(outDir, fileMap, src) {
         '<script src="/vendor/htmx.min.js" defer></script>',
         '<script src="/vendor/alpine.min.js" defer></script>',
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
@@ -12599,7 +12749,7 @@ function verifyDist(outDir, fileMap, src) {
       const pNavIdx = prjHtml.indexOf('/js/desktop-nav.js')
       const pFirstKeptIdx = prjHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
       const pQueueIdx = prjHtml.indexOf('/js/queue.js?v=5')
-      const pAppIdx = prjHtml.indexOf('/js/app.js?v=240')
+      const pAppIdx = prjHtml.indexOf('/js/app.js?v=242')
       if (!(pThemeIdx !== -1 && pShimIdx !== -1 && pAudioIdx !== -1 && pWakeIdx !== -1 && pLoginIdx !== -1 && pNavIdx !== -1 && pFirstKeptIdx !== -1 && pQueueIdx !== -1 && pAppIdx !== -1 &&
           pThemeIdx < pShimIdx && pShimIdx < pAudioIdx && pAudioIdx < pWakeIdx && pWakeIdx < pLoginIdx && pLoginIdx < pNavIdx && pNavIdx < pFirstKeptIdx && pFirstKeptIdx < pQueueIdx && pQueueIdx < pAppIdx)) {
         problems.push('projects.html: desktop-theme.js → desktop-shim.js → desktop-audio.js → desktop-wake.js → desktop-login.js → desktop-nav.js → htmx → queue.js → app.js order broken (got indices ' + pThemeIdx + '/' + pShimIdx + '/' + pAudioIdx + '/' + pWakeIdx + '/' + pLoginIdx + '/' + pNavIdx + '/' + pFirstKeptIdx + '/' + pQueueIdx + '/' + pAppIdx + ')')
@@ -12895,15 +13045,15 @@ function verifyDist(outDir, fileMap, src) {
         'id="hibana-page-loader"',
         '<script src="/vendor/htmx.min.js" defer></script>',
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<script src="/js/clients-page.js?v=4" defer></script>',
         'id="client-body"', 'hx-get="/api/clients"', 'hx-trigger="load"', 'hx-swap="innerHTML"',
         'class="shell"', 'id="main"', 'data-clientquickadd',
@@ -12928,7 +13078,7 @@ function verifyDist(outDir, fileMap, src) {
       const cNavIdx = cliHtml.indexOf('/js/desktop-nav.js')
       const cFirstKeptIdx = cliHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
       const cQueueIdx = cliHtml.indexOf('/js/queue.js?v=5')
-      const cAppIdx = cliHtml.indexOf('/js/app.js?v=240')
+      const cAppIdx = cliHtml.indexOf('/js/app.js?v=242')
       if (!(cThemeIdx !== -1 && cShimIdx !== -1 && cAudioIdx !== -1 && cWakeIdx !== -1 && cLoginIdx !== -1 && cNavIdx !== -1 && cFirstKeptIdx !== -1 && cQueueIdx !== -1 && cAppIdx !== -1 &&
           cThemeIdx < cShimIdx && cShimIdx < cAudioIdx && cAudioIdx < cWakeIdx && cWakeIdx < cLoginIdx && cLoginIdx < cNavIdx && cNavIdx < cFirstKeptIdx && cFirstKeptIdx < cQueueIdx && cQueueIdx < cAppIdx)) {
         problems.push('clients.html: the desktop chain order broken (got indices ' + cThemeIdx + '/' + cShimIdx + '/' + cAudioIdx + '/' + cWakeIdx + '/' + cLoginIdx + '/' + cNavIdx + '/' + cFirstKeptIdx + '/' + cQueueIdx + '/' + cAppIdx + ')')
@@ -13002,14 +13152,14 @@ function verifyDist(outDir, fileMap, src) {
         'id="hibana-page-loader"',
         '<script src="/vendor/fabric.min.js?v=2" defer></script>',
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<script src="/js/history.js?v=1" defer></script>',
         '<script src="/js/sticky.js?v=1" defer></script>',
         '<script src="/js/canvas.js?v=38" defer></script>',
@@ -13037,7 +13187,7 @@ function verifyDist(outDir, fileMap, src) {
       const cvNavIdx = cvHtml.indexOf('/js/desktop-nav.js')
       const cvFabricIdx = cvHtml.indexOf('<script src="/vendor/fabric.min.js?v=2" defer></script>')
       const cvQueueIdx = cvHtml.indexOf('/js/queue.js?v=5')
-      const cvAppIdx = cvHtml.indexOf('/js/app.js?v=240')
+      const cvAppIdx = cvHtml.indexOf('/js/app.js?v=242')
       const cvControllerIdx = cvHtml.indexOf('/js/canvas.js?v=38')
       if (!(cvThemeIdx !== -1 && cvShimIdx !== -1 && cvAudioIdx !== -1 && cvWakeIdx !== -1 && cvLoginIdx !== -1 && cvNavIdx !== -1 && cvFabricIdx !== -1 && cvQueueIdx !== -1 && cvAppIdx !== -1 && cvControllerIdx !== -1 &&
           cvThemeIdx < cvShimIdx && cvShimIdx < cvAudioIdx && cvAudioIdx < cvWakeIdx && cvWakeIdx < cvLoginIdx && cvLoginIdx < cvNavIdx && cvNavIdx < cvFabricIdx && cvFabricIdx < cvQueueIdx && cvQueueIdx < cvAppIdx && cvAppIdx < cvControllerIdx)) {
@@ -13105,15 +13255,15 @@ function verifyDist(outDir, fileMap, src) {
       const galKept = [
         '<html lang="en">',
         'id="hibana-page-loader"',
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
         '<script src="/js/gallery-page.js?v=16" defer></script>',
         'id="gallery-grid"', 'id="gallery-stats"', 'class="row gallery-tools"',
@@ -13136,7 +13286,7 @@ function verifyDist(outDir, fileMap, src) {
       const gWakeIdx = galHtml.indexOf('/js/desktop-wake.js')
       const gLoginIdx = galHtml.indexOf('/js/desktop-login.js')
       const gNavIdx = galHtml.indexOf('/js/desktop-nav.js')
-      const gAppIdx = galHtml.indexOf('<script src="/js/app.js?v=240" defer></script>')
+      const gAppIdx = galHtml.indexOf('<script src="/js/app.js?v=242" defer></script>')
       const gControllerIdx = galHtml.indexOf('/js/gallery-page.js?v=16')
       if (!(gThemeIdx !== -1 && gShimIdx !== -1 && gAudioIdx !== -1 && gWakeIdx !== -1 && gLoginIdx !== -1 && gNavIdx !== -1 && gAppIdx !== -1 && gControllerIdx !== -1 &&
           gThemeIdx < gShimIdx && gShimIdx < gAudioIdx && gAudioIdx < gWakeIdx && gWakeIdx < gLoginIdx && gLoginIdx < gNavIdx && gNavIdx < gAppIdx && gAppIdx < gControllerIdx)) {
@@ -13205,15 +13355,15 @@ function verifyDist(outDir, fileMap, src) {
         '<html lang="en">',
         'id="hibana-page-loader"',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<script src="/js/resume.js?v=15" defer></script>',
         '<script src="/js/magic-wand.js?v=17" defer></script>',
         '<script src="/js/image-resize.js?v=1" defer></script>',
@@ -13245,7 +13395,7 @@ function verifyDist(outDir, fileMap, src) {
       const pLoginIdx = prjHtml.indexOf('/js/desktop-login.js')
       const pNavIdx = prjHtml.indexOf('/js/desktop-nav.js')
       const pHtmxIdx = prjHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const pAppIdx = prjHtml.indexOf('<script src="/js/app.js?v=240" defer></script>')
+      const pAppIdx = prjHtml.indexOf('<script src="/js/app.js?v=242" defer></script>')
       const pControllerIdx = prjHtml.indexOf('/js/project-page.js?v=94')
       if (!(pThemeIdx !== -1 && pShimIdx !== -1 && pAudioIdx !== -1 && pWakeIdx !== -1 && pLoginIdx !== -1 && pNavIdx !== -1 && pHtmxIdx !== -1 && pAppIdx !== -1 && pControllerIdx !== -1 &&
           pThemeIdx < pShimIdx && pShimIdx < pAudioIdx && pAudioIdx < pWakeIdx && pWakeIdx < pLoginIdx && pLoginIdx < pNavIdx && pNavIdx < pHtmxIdx && pHtmxIdx < pAppIdx && pAppIdx < pControllerIdx)) {
@@ -13335,21 +13485,21 @@ function verifyDist(outDir, fileMap, src) {
       const stKept = [
         '<html lang="en">',
         '<script src="/vendor/htmx.min.js" defer></script>',
-        '<script src="/js/settings-page.js?v=27" defer></script>',
+        '<script src="/js/settings-page.js?v=28" defer></script>',
         // M42/G03 (D-206): the theme bridge's tag — after the controller, before alpine
         '<script src="/js/desktop-theme-settings.js?v=1" defer></script>',
         '<script src="/js/mcp-settings.js?v=13" defer></script>',
         '<script src="/vendor/alpine.min.js" defer></script>',
         '<script src="/vendor/jalaali.min.js" defer></script>',
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
         '<script src="/js/micro-interactions.js?v=1" defer></script>',
         '<script src="/js/go-to.js?v=4" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<script src="/js/image-resize.js?v=1" defer></script>',
         '<div data-nav></div>',
         'id="settings-prefs"', 'id="settings-dashboard"', 'id="settings-account"', 'id="settings-appearance"', // WEB-13: the views section is the DASHBOARD tab now
@@ -13379,7 +13529,7 @@ function verifyDist(outDir, fileMap, src) {
       const sLoginIdx = stHtml.indexOf('/js/desktop-login.js')
       const sNavIdx = stHtml.indexOf('/js/desktop-nav.js')
       const sHtmxIdx = stHtml.indexOf('<script src="/vendor/htmx.min.js" defer></script>')
-      const sControllerIdx = stHtml.indexOf('/js/settings-page.js?v=27')
+      const sControllerIdx = stHtml.indexOf('/js/settings-page.js?v=28')
       // M42/G03 (D-206): the bridge's tag — strictly between the controller and mcp-settings
       const sBridgeIdx = stHtml.indexOf('/js/desktop-theme-settings.js?v=1')
       const sMcpIdx = stHtml.indexOf('/js/mcp-settings.js?v=13')
@@ -13501,10 +13651,10 @@ function verifyDist(outDir, fileMap, src) {
         '<html lang="en">',
         '<script src="/vendor/htmx.min.js" defer></script>',
         '<script src="/js/queue.js?v=5" defer></script>',
-        '<script src="/js/app.js?v=240" defer></script>',
+        '<script src="/js/app.js?v=242" defer></script>',
         '<script src="/js/touch-drag.js?v=2" defer></script>',
-        '<script src="/js/i18n-en.js?v=139" defer></script>',
-        '<script src="/js/i18n.js?v=191" defer></script>',
+        '<script src="/js/i18n-en.js?v=140" defer></script>',
+        '<script src="/js/i18n.js?v=192" defer></script>',
         '<script src="/js/nav.js?v=50" defer></script>',
         '<script src="/js/command-palette.js?v=22" defer></script>',
         '<script src="/js/zen-mode.js?v=1" defer></script>',
@@ -13775,7 +13925,7 @@ function verifyDist(outDir, fileMap, src) {
   if (!settingsJs.includes('GitHub rejected the token — nothing was saved.')) problems.push('js/desktop-settings.js: the EN token-rejected honesty line is missing')
   if (!settingsJs.includes('گیت‌هاب این توکن را نپذیرفت')) problems.push('js/desktop-settings.js: the FA token-rejected honesty line is missing')
   const settingsCss = fileMap['css/desktop-settings.css'] || ''
-  for (const kept of ['#db-settings-button', '#db-settings-dialog', '.db-settings-section', '.db-settings-row', '.db-settings-seg', "[aria-pressed='true']", 'prefers-reduced-motion: reduce', '#db-settings-token-input', '.db-settings-token']) {
+  for (const kept of ['#db-settings-button', '#db-settings-dialog', '.db-settings-section', '.db-settings-row', '.db-settings-seg', "[aria-pressed='true']", 'prefers-reduced-motion: reduce', '#db-settings-token-input', '.db-settings-token', '.db-settings-typing', '#db-settings-typing-test[hidden]']) {
     if (!settingsCss.includes(kept)) problems.push('css/desktop-settings.css: the settings style layer is missing "' + kept + '"')
   }
   if (!fs.existsSync(path.join(outDir, 'css/desktop-settings.css'))) problems.push('css/desktop-settings.css: missing from dist')
@@ -13870,6 +14020,54 @@ function verifyDist(outDir, fileMap, src) {
   if (!settingsJs.includes('focusLabel') || !settingsJs.includes('حالت تمرکز')) problems.push('js/desktop-settings.js: the focus row STR pair is missing (EN + FA labels)')
   if (!fs.existsSync(path.join(outDir, 'js/desktop-settings.js'))) problems.push('js/desktop-settings.js: missing from dist')
 
+  // (1w14) THE WEB-14 TYPING-SOUNDS ROUND (the mechanical keyboard's desktop
+  // twin): a pure client feature — the drift gates pin the island's carriage
+  // + the engine's markers + the byte-identity of the four MP3s (the web's
+  // own test pins the same digests; a drifted or re-encoded file fails here
+  // before it can ship as a silent sound change). The loader + module ride
+  // DARK by design (no <script> tag on any page — the loader injects at
+  // runtime only), so the gates read the FILES, not the pages.
+  {
+    const appJsW14 = fileMap['js/app.js'] || ''
+    if (!appJsW14.includes('window.hibanaTypingSoundEnsure')) problems.push('js/app.js: the WEB-14 lazy loader (window.hibanaTypingSoundEnsure) is missing from the pin')
+    if (!appJsW14.includes("'/js/typing-sound.js?v=2'")) problems.push("js/app.js: the loader's injector literal must read '/js/typing-sound.js?v=2' (a plain quoted string — the pin's own cache-busted carrier)")
+    if (!appJsW14.includes("localStorage.getItem('hibana-typing-sound')")) problems.push("js/app.js: the loader must read the 'hibana-typing-sound' key (default OFF — zero audio bytes until a device opts in)")
+    const typingSound = readDistText(outDir, 'js/typing-sound.js')
+    if (!typingSound) problems.push('js/typing-sound.js: missing from dist (the lazy loader would 404 and every sound silently dies)')
+    for (const marker of ['window.hibanaTypingSound', 'resolveKey', 'inScope', 'isComposing', 'data-typing-sound="off"', 'hibana-typing-sound']) {
+      if (!typingSound.includes(marker)) problems.push('js/typing-sound.js: the engine marker missing: "' + marker + '"')
+    }
+    // The four MP3s — byte-pinned (name, size, SHA-256; the web test's own values).
+    const AUDIO_PINS = [
+      ['click.mp3', 6785, '99f1a8cf3ba6408d0cbb25d4d8347ae2b527002e940fa4cdae0771d657157acf'],
+      ['delete.mp3', 7621, '400a7a772ae741fc3677b7dd25fc3f4bc1ce8f58cad4a0b00d895741ef8e7081'],
+      ['enter.mp3', 45231, '59f07c2b5076b615b3e4376aa58af45f79eccd7b40b15cd89f419d58cb1b9849'],
+      ['space.mp3', 4785, '7ee0bb077ca6a203e67bcfda2b77b2bb8f3e453c345c4460360667808610c094'],
+    ]
+    for (const [name, size, sha] of AUDIO_PINS) {
+      const buf = (() => { try { return fs.readFileSync(path.join(outDir, 'audio', name)) } catch { return null } })()
+      if (!buf) { problems.push('audio/' + name + ': missing from dist (the engine\u2019s pools would 404 and fall to the synth with no signal)'); continue }
+      if (buf.length !== size) problems.push('audio/' + name + ': expected ' + size + ' bytes, found ' + buf.length + ' (byte-identity with the web pin is the contract)')
+      const digest = createHash('sha256').update(buf).digest('hex')
+      if (digest !== sha) problems.push('audio/' + name + ': SHA-256 mismatch (expected the web pin\u2019s digest ' + sha + ', found ' + digest + ')')
+    }
+    // The pin's own settings.html row rides verbatim — assert it so a future
+    // strip/insert op can never silently lose it.
+    const settingsHtmlW14 = readDistText(outDir, 'settings.html')
+    if (!settingsHtmlW14.includes('id="typing-sound-sel"')) problems.push('settings.html: the web\u2019s own typing-sound row (typing-sound-sel) is missing from the island page')
+    if (!settingsHtmlW14.includes('id="typing-sound-test"')) problems.push('settings.html: the web\u2019s own typing-sound sample button (typing-sound-test) is missing from the island page')
+    // The DESKTOP-OWNED twin row on the settings panel (the S237 focus-row
+    // precedent): the three-state segment + the sample button on index.html,
+    // riding the pin's own dictionary keys, writing the SAME localStorage
+    // key the web writes, loading the module through app.js's own ensure().
+    for (const kept of ['id="db-settings-typing-seg"', 'id="db-settings-typing-off"', 'data-seg-typing="notes"', 'data-seg-typing="everywhere"', 'id="db-settings-typing-test"', 'data-i18n="settings.typingSound"', 'data-i18n="settings.typingSoundOff"', 'data-i18n="settings.typingSoundNotes"', 'data-i18n="settings.typingSoundEverywhere"', 'data-i18n="settings.typingSoundTest"', 'data-i18n="settings.typingSoundHint"']) {
+      if (!indexHtml.includes(kept)) problems.push('index.html: the WEB-14 typing-sound settings-panel twin row is missing "' + kept + '"')
+    }
+    if (!settingsJs.includes("localStorage.setItem('hibana-typing-sound'")) problems.push("js/desktop-settings.js: the typing twin row must write the SAME hibana-typing-sound key the web settings page writes")
+    if (!settingsJs.includes('window.hibanaTypingSoundEnsure')) problems.push('js/desktop-settings.js: the typing twin row must load the engine through app.js\u2019s own hibanaTypingSoundEnsure (no reload)')
+    if (!settingsJs.includes("mod.play('click')")) problems.push("js/desktop-settings.js: the sample button must play the engine's click → space → enter script (the web row's own law)")
+  }
+
   // (1s8) THE S238 TASK-VIEW ROUND (the owner's five asks): the copied
   // board-page.js carries the view layer (openTaskView + the escPeel layer +
   // the sheet's one-tap copy rows + the data-ok strip that re-arms the cloned
@@ -13920,8 +14118,8 @@ function verifyDist(outDir, fileMap, src) {
     if (!indexHtml.includes('/js/devboard.js?v=43')) problems.push('index.html: the devboard.js tag must read ?v=42 (the M30/S2 sweep bump — the smFoot .small exclusion rides; before that the S260 tag-merge fix)')
     if (!indexHtml.includes('/js/due-control.js?v=3')) problems.push('index.html: the due-control.js tag must read ?v=3 (the S256/FE-13 esc-twin bump)')
     if (!indexHtml.includes('/js/emoji-picker.js?v=6')) problems.push('index.html: the emoji-picker.js tag must read ?v=4 (the S243 emoji identity — S248 manifest entry)')
-    if (!indexHtml.includes('/js/i18n-en.js?v=139')) problems.push('index.html: the i18n-en.js tag must read ?v=120 (the M29/S1 re-pin @ 49e8a366 — the db.addTaskHead + db.foldLane keys ride the re-bumped carrier)')
-    if (!indexHtml.includes('/js/i18n.js?v=191')) problems.push('index.html: the i18n.js tag must read ?v=173 (the i18n-fa v114 injector carrier, the M29/S1 re-pin)')
+    if (!indexHtml.includes('/js/i18n-en.js?v=140')) problems.push('index.html: the i18n-en.js tag must read ?v=140 (the WEB-14 re-pin — the six settings.typingSound* keys ride the re-bumped carrier)')
+    if (!indexHtml.includes('/js/i18n.js?v=192')) problems.push('index.html: the i18n.js tag must read ?v=192 (the WEB-14 re-pin — the lazy i18n-fa.js?v=131 injector carrier)')
     // S256: claude-dark-theme.css?v=32 rides INSIDE board-bundle (part 18 of 19); the tag is gone — the S247b contrast block is pinned from the bundle's bytes below
     const dueCtl = readDistText(outDir, 'js/due-control.js')
     if (!dueCtl.includes('window.HibanaDueControl')) problems.push('js/due-control.js: the HibanaDueControl API is missing (the S244 shared date control)')
@@ -13965,18 +14163,22 @@ function verifyDist(outDir, fileMap, src) {
   // persisted mirror-meta pref is Go-side; the island never forks it). The bare WORD
   // may appear in comments (desktop-theme.js's header says "NO localStorage:"), so
   // the gate greps for USAGE — a member/index access on the store.
-  // ONE documented exception (S237, the spec's explicit call): the settings panel's
-  // Focus-mode row writes the pure-client 'hibana-focus-mode' key — the SAME key
-  // the web settings page writes and the COPIED board-page.js reads (two
-  // codebases, one switch, no Go binding). It is a UI preference, not mirror-meta
-  // state — a Go round-trip would ADD a divergence surface, not remove one. The
-  // exception is LINE-PRECISE: every other localStorage usage still fails.
+  // TWO documented exceptions, both the SAME class (S237 set it; WEB-14 joins it):
+  // a settings-panel row that writes a PURE-CLIENT key — the SAME key the web
+  // settings page writes and the COPIED island files read. S237: the Focus-mode
+  // row writes 'hibana-focus-mode' (board-page.js reads it live). WEB-14: the
+  // typing-sound twin row writes 'hibana-typing-sound' (the COPIED app.js loader
+  // + the COPIED typing-sound.js engine read it on EVERY keydown — D-W14-1's
+  // per-device law; a Go round-trip would ADD a divergence surface, not remove
+  // one, and would break the web's own cross-surface contract). Both are UI
+  // preferences, not mirror-meta state. The exception is LINE-PRECISE: every
+  // other localStorage usage still fails.
   for (const rel of ['js/desktop-shim.js', 'js/desktop-audio.js', 'js/desktop-login.js', 'js/desktop-theme.js', 'js/desktop-sync.js', 'js/desktop-logout.js', 'js/desktop-newproject.js', 'js/desktop-refresh.js', 'js/desktop-update.js', 'js/desktop-settings.js', 'css/desktop-login.css', 'css/desktop-sync.css', 'css/desktop-logout.css', 'css/desktop-newproject.css', 'css/desktop-refresh.css', 'css/desktop-update.css', 'css/desktop-settings.css', 'index.html']) {
     let gated = fileMap[rel] || ''
     if (rel === 'js/desktop-settings.js' && gated) {
-      gated = gated.split('\n').filter((l) => l.indexOf("'hibana-focus-mode'") === -1).join('\n')
+      gated = gated.split('\n').filter((l) => l.indexOf("'hibana-focus-mode'") === -1 && l.indexOf("'hibana-typing-sound'") === -1).join('\n')
     }
-    if (/\blocalStorage\s*[.[]/.test(gated)) problems.push(rel + ': localStorage usage — the island must never touch storage (the Go mirror owns persistence; the ONLY line-precise exception is the S237 focus-mode row\'s hibana-focus-mode writes)')
+    if (/\blocalStorage\s*[.[]/.test(gated)) problems.push(rel + ': localStorage usage — the island must never touch storage (the Go mirror owns persistence; the ONLY line-precise exceptions are the S237 focus-mode row\'s hibana-focus-mode writes and the WEB-14 typing row\'s hibana-typing-sound writes — pure-client keys the web itself stores)')
   }
 
   // CSS url()/@import refs that are DEFINED in kept sheets but NEVER APPLIED on the

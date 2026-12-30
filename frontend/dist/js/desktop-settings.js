@@ -27,7 +27,7 @@
   // The sealed pin's package version (the sync script interpolates it at emit
   // time — the AppInfo binding carries version + webRef, and the island's own
   // package version rides the web-ref.json the script already knows).
-  var PIN_PACKAGE_VERSION = '0.4.1.102'
+  var PIN_PACKAGE_VERSION = '0.4.1.103'
 
   // The desktop-owned strings. The title rides the pin's own nav.settings key
   // and Sign out rides nav.signout (both in the markup via data-i18n); every
@@ -296,6 +296,12 @@
       themeSystem: document.getElementById('db-settings-theme-system'),
       focusOn: document.getElementById('db-settings-focus-on'),
       focusOff: document.getElementById('db-settings-focus-off'),
+      // WEB-14 — the typing-sound twin row (the Appearance section, under
+      // Focus mode — the web settings page's own placement).
+      typingOff: document.getElementById('db-settings-typing-off'),
+      typingNotes: document.getElementById('db-settings-typing-notes'),
+      typingEverywhere: document.getElementById('db-settings-typing-everywhere'),
+      typingTest: document.getElementById('db-settings-typing-test'),
       // S28 — the Hotkeys section's elements (one row per combo; the chips
       // carry the action on data-hotkey-action).
       hotOffline: document.getElementById('db-settings-hotkeys-offline'),
@@ -1018,6 +1024,57 @@
     if (els.focusOn) els.focusOn.addEventListener('click', onFocusPick)
     if (els.focusOff) els.focusOff.addEventListener('click', onFocusPick)
 
+    // WEB-14 (the typing-sounds round's twin) — the mechanical-keyboard pref.
+    // PURE client pref (the SAME 'hibana-typing-sound' localStorage key the
+    // web settings page writes — off|notes|everywhere, default off): a pick
+    // writes the key and calls app.js's OWN lazy loader
+    // (window.hibanaTypingSoundEnsure) so the module + its four MP3s load
+    // WITHOUT a reload; the engine re-reads the key on every keydown, so Off
+    // silences a loaded module on the very next keystroke. The sample button
+    // (hidden while Off — the web row's own law) plays click → space → enter
+    // at the web row's own 0/140/300ms spacing through the loaded engine's
+    // unthrottled play(). The ensure call is guarded: on a surface that
+    // carries no app.js the row silently stays visual (never throws).
+    function currentTypingSound() {
+      try {
+        var v = localStorage.getItem('hibana-typing-sound')
+        return v === 'notes' || v === 'everywhere' ? v : 'off'
+      } catch (e) { return 'off' }
+    }
+    function paintTypingSeg() {
+      var cur = currentTypingSound()
+      setSeg(els.typingOff, cur === 'off')
+      setSeg(els.typingNotes, cur === 'notes')
+      setSeg(els.typingEverywhere, cur === 'everywhere')
+      if (els.typingTest) els.typingTest.hidden = cur === 'off'
+    }
+    function onTypingPick(ev) {
+      var btn = ev.currentTarget
+      var next = btn.getAttribute('data-seg-typing')
+      if (next !== 'off' && next !== 'notes' && next !== 'everywhere') return
+      if (next === currentTypingSound()) return
+      try { localStorage.setItem('hibana-typing-sound', next) } catch (e) { /* private mode */ }
+      paintTypingSeg()
+      if (next !== 'off' && typeof window.hibanaTypingSoundEnsure === 'function') {
+        try { window.hibanaTypingSoundEnsure() } catch (e) { /* the loader guards itself */ }
+      }
+    }
+    if (els.typingOff) els.typingOff.addEventListener('click', onTypingPick)
+    if (els.typingNotes) els.typingNotes.addEventListener('click', onTypingPick)
+    if (els.typingEverywhere) els.typingEverywhere.addEventListener('click', onTypingPick)
+    if (els.typingTest) els.typingTest.addEventListener('click', function () {
+      var p = typeof window.hibanaTypingSoundEnsure === 'function' ? window.hibanaTypingSoundEnsure() : null
+      Promise.resolve(p).then(function () {
+        var mod = window.hibanaTypingSound
+        if (!mod) return
+        try {
+          mod.play('click')
+          setTimeout(function () { mod.play('space') }, 140)
+          setTimeout(function () { mod.play('enter') }, 300)
+        } catch (e) { /* a locked context stays silent, never broken */ }
+      }, function () { /* a failed load is silent */ })
+    })
+
     // ---- SECTION 5's HOTKEYS (S28 — spec §10.1's settings paragraph): the
     //      two global-shortcut rows. The chip IS the editor: click →
     //      "Press the keys…" → the next modifier+key press builds the
@@ -1281,7 +1338,7 @@
     // "one throw kills the click" class either way. The probe's new arm
     // sabotages gear.setAttribute to prove the wrap BITES.
     function openSheet() {
-      var steps = [localize, paintUpdateStatus, paintLangSeg, paintLangPendingState, paintThemeSeg, paintFocusSeg, paintHotkeys, resolveLive]
+      var steps = [localize, paintUpdateStatus, paintLangSeg, paintLangPendingState, paintThemeSeg, paintFocusSeg, paintTypingSeg, paintHotkeys, resolveLive]
       for (var i = 0; i < steps.length; i++) {
         // M41/F12: the failure is LOGGED (never fatal — the sheet still opens;
         // a silent catch hid the real-WebView2 clue the dig needs).

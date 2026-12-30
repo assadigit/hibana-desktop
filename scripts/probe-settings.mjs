@@ -60,6 +60,17 @@
 //   9. THE FA/RTL DARK MIRROR: the FA boot paints the sheet in Persian
 //      (تنظیمات title via the pin's own key, the FA STR pairs), RTL-mirrored,
 //      in the dark look; the FA test-connection verdict paints its FA twin.
+//   9t. WEB-14 — THE TYPING-SOUND TWIN ROW: the three-state segment + the
+//      Play-a-sample button, proven end to end on the real island bytes — the
+//      default darkness (no key, no module), the In-notes turn-on writing the
+//      SAME 'hibana-typing-sound' key the web writes + loading the module
+//      through app.js's lazy ensure() WITHOUT a reload, the four distinct
+//      /audio/ MP3 wire hits (the D-W14-2 distinct-file contract), the sample
+//      script (click → space → enter), the engine's pure key/scope laws (incl.
+//      the password NEVER), a real keypress sounding under Everywhere, and
+//      the Off pick SILENCING the loaded module on the very next keystroke
+//      (the per-keydown pref read). The FA mirror asserts the pin's own
+//      صدای تایپ family.
 //   10. REDUCED MOTION: the segment tween stills.
 //
 // The mock bridge sits at the SAME boundary the Wails runtime occupies in
@@ -441,7 +452,7 @@ const server = http.createServer((req, res) => {
   if (p === '/' || p === '/kanban' || p === '/kanban.html' || p === '/board.html') return serveDocument(send)
   const file = path.join(args.dist, path.normalize(p).replace(/^([/\\])+/, ''))
   if (fs.existsSync(file) && fs.statSync(file).isFile()) {
-    const types = { '.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' }
+    const types = { '.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.mp3': 'audio/mpeg' }
     return send(200, types[path.extname(file)] || 'application/octet-stream', fs.readFileSync(file))
   }
   send(404, 'text/plain', 'not found')
@@ -830,6 +841,131 @@ async function main() {
     await emit('hibana:update-available', AVAILABLE)
     await page.waitForFunction(() => /0\.1\.17/.test((document.getElementById('db-settings-update-status') || {}).textContent || ''), null, { timeout: 5000 })
     check('the hibana:update-available relay repaints the open sheet\'s status line', true)
+
+    // ---- 5t. WEB-14 — THE TYPING-SOUND TWIN ROW (the mechanical keyboard's
+    //           desktop half): the three-state segment + the Play-a-sample
+    //           ghost button, the SAME 'hibana-typing-sound' localStorage key
+    //           the web settings page writes, the module loading through
+    //           app.js's OWN lazy ensure() — the whole round's wire in one
+    //           row, proven on the real island bytes. ----
+    {
+      // The default state: OFF, the sample hidden, the key unstored, the
+      // module NOT loaded (the darkness contract — zero bytes until a
+      // device opts in; app.js's loader self-called at boot and declined).
+      const baseline = await page.evaluate(() => ({
+        stored: (() => { try { return localStorage.getItem('hibana-typing-sound') } catch (e) { return 'ERR' } })(),
+        module: !!window.hibanaTypingSound,
+        ensure: typeof window.hibanaTypingSoundEnsure,
+        off: document.getElementById('db-settings-typing-off')?.getAttribute('aria-pressed'),
+        notes: document.getElementById('db-settings-typing-notes')?.getAttribute('aria-pressed'),
+        everywhere: document.getElementById('db-settings-typing-everywhere')?.getAttribute('aria-pressed'),
+        label: (document.getElementById('db-settings-typing-label') || {}).textContent,
+        sampleHidden: (document.getElementById('db-settings-typing-test') || {}).hidden,
+        hint: (document.getElementById('db-settings-typing-hint') || {}).textContent,
+      }))
+      check('the typing row renders OFF by default (the darkness contract: no stored key, no loaded module)', baseline.stored === null && !baseline.module && baseline.off === 'true' && baseline.notes === 'false', JSON.stringify({ stored: baseline.stored, module: baseline.module }))
+      check('the loader is present but dormant (app.js\u2019s own hibanaTypingSoundEnsure)', baseline.ensure === 'function')
+      check('the sample button is HIDDEN while Off (the web row\u2019s own law)', baseline.sampleHidden === true)
+      check('the row labels ride the pin\u2019s own dictionary (Typing sounds)', baseline.label === 'Typing sounds' && /Mechanical-keyboard feedback/.test(baseline.hint || ''), JSON.stringify({ label: baseline.label }))
+
+      // The wire check: baseline the /audio/ + typing-sound requests BEFORE
+      // the turn-on (the accumulator trap — the count is asserted as the
+      // DISTINCT file set, per D-W14-2).
+      let audioFiles = []
+      const audioReq = (r) => { const u = new URL(r.url()); if (u.pathname.startsWith('/audio/')) audioFiles.push(u.pathname) }
+      page.on('request', audioReq)
+
+      // Turn ON "In notes only": the key is written, the segment moves, the
+      // sample unhides, and the module LOADS through the lazy ensure() — no
+      // reload (the loader injects /js/typing-sound.js?v=2, the mock serves
+      // the real dist bytes, the pools preload the four MP3s).
+      await page.click('#db-settings-typing-notes')
+      await page.waitForFunction(() => !!window.hibanaTypingSound && window.hibanaTypingSound.stats && window.hibanaTypingSound.stats.attached === true, null, { timeout: 8000 })
+      const notesOn = await page.evaluate(() => ({
+        stored: localStorage.getItem('hibana-typing-sound'),
+        notes: document.getElementById('db-settings-typing-notes').getAttribute('aria-pressed'),
+        off: document.getElementById('db-settings-typing-off').getAttribute('aria-pressed'),
+        sampleHidden: document.getElementById('db-settings-typing-test').hidden,
+        scope: window.hibanaTypingSound.stats ? null : null,
+      }))
+      check('the In-notes pick writes the SAME key the web writes (\u2019notes\u2019)', notesOn.stored === 'notes', JSON.stringify(notesOn.stored))
+      check('the segment moves to In-notes-only + the sample button unhides', notesOn.notes === 'true' && notesOn.off === 'false' && notesOn.sampleHidden === false)
+      check('the module LOADS through the lazy ensure() without a reload (window.hibanaTypingSound attached)', true)
+
+      // The four MP3s hit the wire — exactly the FOUR distinct files (the
+      // pools share the HTTP cache; a browser may issue many request events
+      // but the DISTINCT set is the contract).
+      await page.waitForFunction(() => window.hibanaTypingSound && window.hibanaTypingSound.stats && window.hibanaTypingSound.stats.loadedFiles === 4, null, { timeout: 8000 })
+      const distinct = [...new Set(audioFiles)].sort()
+      check('the pools fetch exactly the FOUR distinct MP3s from the island', distinct.join(',') === '/audio/click.mp3,/audio/delete.mp3,/audio/enter.mp3,/audio/space.mp3', distinct.join(','))
+      check('all four sounds load their files (no broken fallback)', await page.evaluate(() => window.hibanaTypingSound.stats.broken.length === 0), JSON.stringify(await page.evaluate(() => window.hibanaTypingSound.stats.broken)))
+      page.removeListener('request', audioReq)
+
+      // The sample button: click → space → enter at the web row's own
+      // spacing (the play() path is never throttled — D-W14-3).
+      const playsBefore = await page.evaluate(() => JSON.parse(JSON.stringify(window.hibanaTypingSound.stats.plays)))
+      await page.click('#db-settings-typing-test')
+      await page.waitForTimeout(450)
+      const playsAfter = await page.evaluate(() => JSON.parse(JSON.stringify(window.hibanaTypingSound.stats.plays)))
+      check('Play-a-sample plays click \u2192 space \u2192 enter', playsAfter.click > playsBefore.click && playsAfter.space > playsBefore.space && playsAfter.enter > playsBefore.enter, JSON.stringify({ before: playsBefore, after: playsAfter }))
+
+      // The engine's pure laws through the live module (the web engine,
+      // byte-identical): the key map + the scope gates.
+      const laws = await page.evaluate(() => {
+        const M = window.hibanaTypingSound
+        const mk = (o) => Object.assign({ ctrlKey: false, metaKey: false, altKey: false, isComposing: false }, o)
+        const probe = document.createElement('input')
+        probe.type = 'text'
+        const pw = document.createElement('input')
+        pw.type = 'password'
+        const notesBox = document.createElement('div')
+        notesBox.id = 'notebook'
+        const notesEdit = document.createElement('div')
+        notesEdit.setAttribute('data-vault-editor', '')
+        notesBox.appendChild(notesEdit)
+        const t = document.createElement('textarea')
+        notesBox.appendChild(t)
+        return {
+          enter: M.resolveKey(mk({ key: 'Enter' })),
+          del: M.resolveKey(mk({ key: 'Backspace' })),
+          space: M.resolveKey(mk({ key: ' ' })),
+          click: M.resolveKey(mk({ key: 'a' })),
+          chord: M.resolveKey(mk({ key: 'a', ctrlKey: true })),
+          ime: M.resolveKey(mk({ key: 'a', isComposing: true })),
+          arrow: M.resolveKey(mk({ key: 'ArrowDown' })),
+          notesTextarea: M.inScope(t, 'notes'),
+          notesChild: M.inScope(notesEdit, 'notes'),
+          boardInput: M.inScope(probe, 'notes'),
+          everywhereText: M.inScope(probe, 'everywhere'),
+          everywherePw: M.inScope(pw, 'everywhere'),
+        }
+      })
+      check('the key rules hold (Enter/Backspace/Space/click map; chords + IME + arrows silent)',
+        laws.enter === 'enter' && laws.del === 'delete' && laws.space === 'space' && laws.click === 'click' && laws.chord === null && laws.ime === null && laws.arrow === null,
+        JSON.stringify(laws))
+      check('the notes scope gates (a textarea inside #notebook yes, a plain board input no)',
+        laws.notesTextarea === true && laws.notesChild === true && laws.boardInput === false, JSON.stringify({ notesTextarea: laws.notesTextarea, notesChild: laws.notesChild, boardInput: laws.boardInput }))
+      check('the everywhere scope gates (a text input yes, a password NEVER)', laws.everywhereText === true && laws.everywherePw === false)
+
+      // The live keydown wire: with scope Everywhere I type, a real keypress
+      // in the sheet\u2019s email field sounds; the Off pick then SILENCES the
+      // loaded module on the very next keystroke (the per-keydown key read).
+      await page.click('#db-settings-typing-everywhere')
+      await page.click('#db-settings-invite-email')
+      const s0 = await page.evaluate(() => JSON.parse(JSON.stringify(window.hibanaTypingSound.stats)))
+      await page.keyboard.press('a')
+      await page.waitForTimeout(120)
+      const s1 = await page.evaluate(() => JSON.parse(JSON.stringify(window.hibanaTypingSound.stats)))
+      check('a real keypress in an email field sounds under Everywhere I type', s1.plays.click > s0.plays.click, JSON.stringify({ before: s0.plays.click, after: s1.plays.click }))
+      await page.click('#db-settings-typing-off')
+      await page.keyboard.press('b')
+      await page.waitForTimeout(120)
+      const s2 = await page.evaluate(() => JSON.parse(JSON.stringify(window.hibanaTypingSound.stats)))
+      check('the Off pick silences the LOADED module on the very next keystroke (the per-keydown key read)', s2.silenced > s1.silenced && s2.plays.click === s1.plays.click, JSON.stringify({ silenced: s2.silenced, plays: s2.plays.click }))
+      check('the Off pick re-hides the sample button', await page.evaluate(() => document.getElementById('db-settings-typing-test').hidden === true))
+      // Leave the row OFF (the probe\u2019s world stays as it found it).
+      await page.evaluate(() => { try { localStorage.removeItem('hibana-typing-sound') } catch (e) {} })
+    }
 
     // ---- 5½. THE GITHUB-ACCESS ROW (v0.1.18 — the owner ask: "hibana desktop
     //      might be a private repo so in setting, add a github credentials so
@@ -1295,6 +1431,11 @@ async function main() {
         langLabel: (g('db-settings-lang-label') || {}).textContent || '',
         themeLabel: (g('db-settings-theme-label') || {}).textContent || '',
         themeDark: (g('db-settings-theme-claude-dark') || {}).textContent || '',
+        typingLabel: (g('db-settings-typing-label') || {}).textContent || '',
+        typingOff: (g('db-settings-typing-off') || {}).textContent || '',
+        typingNotes: (g('db-settings-typing-notes') || {}).textContent || '',
+        typingEverywhere: (g('db-settings-typing-everywhere') || {}).textContent || '',
+        typingSample: (g('db-settings-typing-test') || {}).textContent || '',
         done: (g('db-settings-done-label') || {}).textContent || '',
         tokenLabel: (g('db-settings-token-label') || {}).textContent || '',
         tokenTest: (g('db-settings-token-test-label') || {}).textContent || '',
@@ -1333,6 +1474,9 @@ async function main() {
     check('the FA Sync-now + Check labels', faSheet.syncNow === 'همگام‌سازی کن' && faSheet.check === 'بررسی بروزرسانی', JSON.stringify({ syncNow: faSheet.syncNow, check: faSheet.check }))
     check('the FA Sign out rides the pin\'s own nav.signout key (خروج)', faSheet.signout === 'خروج', JSON.stringify(faSheet.signout))
     check('the FA labels: Language/Theme + the Dark option', faSheet.langLabel === 'زبان' && faSheet.themeLabel === 'پوسته' && faSheet.themeDark === 'تیره', JSON.stringify({ langLabel: faSheet.langLabel, themeLabel: faSheet.themeLabel, themeDark: faSheet.themeDark }))
+    // WEB-14 — the typing row rides the pin's own dictionary keys, so the FA
+    // pass localizes the whole family for free (the S267 data-i18n law).
+    check('the FA typing row reads the pin\'s own keys (صدای تایپ + the three scopes + the sample)', faSheet.typingLabel === 'صدای تایپ' && faSheet.typingOff === 'خاموش' && faSheet.typingNotes === 'فقط در یادداشت‌ها' && faSheet.typingEverywhere === 'همه‌جا که تایپ می‌کنم' && faSheet.typingSample === 'پخش نمونه', JSON.stringify({ label: faSheet.typingLabel, off: faSheet.typingOff, notes: faSheet.typingNotes, everywhere: faSheet.typingEverywhere, sample: faSheet.typingSample }))
     check('the FA Done label', faSheet.done === 'انجام شد', JSON.stringify(faSheet.done))
     check('the FA GitHub-access row: label + Test/Save/Remove + the placeholder',
       faSheet.tokenLabel === 'دسترسی گیت‌هاب' && faSheet.tokenTest === 'تست' && faSheet.tokenSave === 'ذخیره' && faSheet.tokenRemove === 'حذف' && faSheet.tokenPlaceholder === 'ghp_… (اختیاری)',

@@ -319,6 +319,50 @@
         initFocusModeToggle()
         setTimeout(initFocusModeToggle, 800)
 
+        // WEB-14 (typing sounds) — the mechanical keyboard pref. localStorage
+        // 'hibana-typing-sound' = 'off'|'notes'|'everywhere', default off — a PURE
+        // per-device preference (the page-width pattern, no server round-trip).
+        // app.js's lazy hibanaTypingSoundEnsure loads js/typing-sound.js the moment
+        // this goes non-off (no reload needed); the module re-reads the key on EVERY
+        // keydown, so the write applies instantly in every open tab and Off silences
+        // a loaded module. The sample button (shown only while a scope is on) plays
+        // click → space → enter so the choice can be heard before it is lived with.
+        const TYPING_SOUND_KEY = 'hibana-typing-sound'
+        function initTypingSoundRow() {
+          const sel = document.getElementById('typing-sound-sel')
+          if (!sel) return
+          const read = () => {
+            try {
+              const v = localStorage.getItem(TYPING_SOUND_KEY)
+              return v === 'notes' || v === 'everywhere' ? v : 'off'
+            } catch { return 'off' }
+          }
+          const btn = document.getElementById('typing-sound-test')
+          const paintButton = () => { if (btn) btn.hidden = sel.value === 'off' }
+          if (sel.dataset.wired !== '1') {
+            sel.dataset.wired = '1' // the 800ms re-run must not double-bind the same node
+            sel.addEventListener('change', () => {
+              const v = sel.value === 'notes' || sel.value === 'everywhere' ? sel.value : 'off'
+              try { localStorage.setItem(TYPING_SOUND_KEY, v) } catch { /* private mode */ }
+              paintButton()
+              window.hibanaTypingSoundEnsure?.() // turn-on loads the module without a reload
+              window.hibana?.toast(window.hibanaI18n?.t('settings.prefsSaved') || 'Preferences saved', 'ok')
+            })
+            btn?.addEventListener('click', async () => {
+              await window.hibanaTypingSoundEnsure?.()
+              const mod = window.hibanaTypingSound
+              if (!mod) return
+              mod.play('click')
+              setTimeout(() => mod.play('space'), 140)
+              setTimeout(() => mod.play('enter'), 300)
+            })
+          }
+          sel.value = read()
+          paintButton()
+        }
+        initTypingSoundRow()
+        setTimeout(initTypingSoundRow, 800)
+
         // Custom AI system prompt — localStorage 'hibana-ai-custom-prompt'. Empty → defaults.
         // Debounced save on input (no save button needed — same UX as the page-width select).
         const PROMPT_KEY = 'hibana-ai-custom-prompt'

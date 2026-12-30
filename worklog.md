@@ -1,3 +1,39 @@
+# Worklog — WEB-14 THE TYPING-SOUNDS ROUND's desktop twin (0.1.124 — island @ 6200fa63 / web v0.4.1.103)
+
+Session (2026-12-30) — the mechanical keyboard (ported from Scribo on the
+web, live-verified 20/20 on both workers) reaches the desktop: a PURE
+CLIENT round, zero schema + zero server-pref + zero API bytes. The chain
+(branch `web14-typing-sounds`): `78f800f` THE ISLAND RE-PIN (cd8bfb00 →
+6200fa63 — the `?v=` drift was exactly FOUR carrier tokens across all 18
+island pages + all SEVEN app.js seam find-strings byte-identical, both
+verified exhaustively before editing; the manifest grows typing-sound.js +
+the four SHA-256-pinned Scribo MP3s, 146 → 151 files; the DT-1 twins moved
+together per the S19 law) → `58168ed` THE SETTINGS PANEL TWIN ROW (the
+Appearance section's Off / In notes only / Everywhere I type segment +
+Play-a-sample, every label riding the pin's own settings.typingSound*
+keys — the S267 data-i18n law; the SAME 'hibana-typing-sound' localStorage
+key the web writes — the no-storage gate's SECOND line-precise exception,
+recorded beside the S237 one — loaded through app.js's own lazy
+hibanaTypingSoundEnsure() with no reload) + THE /audio CACHE LANE (the
+web's own 1d+SWR stamp through the font-lane belt, the burst class the
+heartattack diagnosed; TestFontLaneStampsTheWebPolicy grows the /audio/
+arms incl. the audio/mpeg MIME, the stdlib-sniff-proven answer) →
+`029db71` THE S28 PROBE'S TYPING ARM (the whole wire proven in a real
+Chromium on the real island bytes: the darkness default, the live module
+load, the FOUR distinct MP3 wire hits, the sample script, the pure
+key/scope laws, the Off silencing on the next keystroke, the FA mirror's
+صدای تایپ family — ALL GREEN ×3, 189 checks).
+
+The battery: vet + gofmt + the windows/linux builds + the 16-package
+suite + the island --check OK ×2 (151 files) + the 24 localapi
+differentials vs the real localnode @ 6200fa63 ×2 (byte-exact — the
+zero-server-bytes claim proven) + the sync-scenarios lane ×2 + the S28
+probe ×3 + the secrets scan per commit. The full record: RECON §97. The
+web repo stayed READ-ONLY (the standing law) — no drift found, nothing
+owed.
+
+---
+
 # Worklog — WEB-13 THE UNIFIED ROUND's desktop twin (0.1.121 — island @ cd8bfb00 / web v0.4.1.102)
 
 Session (2026-12-30, the continuation) — the owner's thirteen-item unified

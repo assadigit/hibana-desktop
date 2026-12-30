@@ -9400,3 +9400,86 @@ prod applied with the same ritual + proof (bookmark 00003cfd…, the
 pre/post dumps, the nine rows proven).
 
 credentials used, not stored
+
+## §97. THE WEB-14 TYPING-SOUNDS RECORD (the mechanical keyboard's desktop twin — island @ 6200fa63 / web v0.4.1.103, desktop 0.1.124)
+
+The owner's standing law executed for the typing-sounds round: the web
+half shipped first (WEB-14 → v0.4.1.103, live-verified 20/20 on both
+workers), then this twin. A PURE CLIENT round — zero schema, zero
+server-pref, zero API bytes — so the desktop half is the island
+carriage + one settings-panel row + one cache lane.
+
+**The chain (branch `web14-typing-sounds`):**
+- `78f800f` THE ISLAND RE-PIN — cd8bfb00 → 6200fa63. The drift was the
+  round's own documented map, verified exhaustively before editing: the
+  `?v=` carrier delta across ALL 18 island pages is exactly FOUR tokens
+  (app.js v240→v242, i18n-en v139→v140, i18n.js v191→v192,
+  settings-page.js v27→v28 on settings alone — every other sheet/script
+  tag byte-identical), and all SEVEN app.js seam find-strings re-verified
+  byte-identical @ the new pin (the loader sits at the file's very END,
+  clear of every seam — the WEB-14 audit's own find-strings map held).
+  The manifest grows typing-sound.js + the four Scribo MP3s
+  (146 → 151 files), SHA-256-pinned in verifyDist (the web test's own
+  digests). The desktop.yml DT-1 twins (WEB_REF + WEB_VERSION +
+  SYNC_REF) moved together per the S19 law.
+- `58168ed` THE SETTINGS PANEL TWIN ROW + THE /audio CACHE LANE. The
+  Appearance section grows the row under Focus mode (the web settings
+  page's own placement): Off / In notes only / Everywhere I type as a
+  three-state segment + the Play-a-sample ghost button (hidden while
+  Off), every label riding the PIN'S OWN settings.typingSound*
+  dictionary keys (the S267 invite-row law — EN + FA + RTL localize for
+  free, proven in the probe's FA mirror). The wiring is the S237
+  focus-row shape: the segment writes the SAME
+  'hibana-typing-sound' localStorage key the web settings page writes
+  — the no-storage gate's SECOND line-precise exception, recorded beside
+  the S237 one (a pure-client key the COPIED app.js loader +
+  typing-sound.js engine read on every keydown, D-W14-1's per-device
+  law; a Go round-trip would FORK the web's own contract, not honor it)
+  — and calls app.js's own lazy hibanaTypingSoundEnsure() on a turn-on
+  (no reload). The sample plays click → space → enter at the web row's
+  own 0/140/300ms. The /audio/* family gets the web's own 1d+SWR cache
+  stamp through the font-lane belt (ui/fontcache.go — the pools
+  re-fetch 14 preloading elements on every page load once the pref is
+  on, the exact burst class the font heartattack diagnosed), pinned by
+  TestFontLaneStampsTheWebPolicy's new /audio/ arms incl. the
+  audio/mpeg MIME (the stdlib content-sniff answer, proven on the exact
+  bytes — the Windows lane never depends on the registry).
+- `029db71` THE S28 SETTINGS PROBE GROWS THE TYPING ARM — the round's
+  regression check on the real island bytes in a real Chromium: the
+  default darkness (no stored key, the module never loaded), the
+  In-notes turn-on writing the same key + loading the module through
+  the lazy ensure() WITHOUT a reload, the pools fetching exactly the
+  FOUR distinct MP3s from the island (the D-W14-2 distinct-file
+  contract; zero broken fallbacks), Play-a-sample's script, the
+  engine's pure key/scope laws (the password NEVER under everywhere),
+  a real keypress sounding under Everywhere, and the Off pick SILENCING
+  the loaded module on the very next keystroke + re-hiding the sample.
+
+**The carriage decision (D-W14-4's desktop twin):** the module + the
+four MP3s RIDE the island — the i18n-fa.js/emoji-data.js lazy
+doctrine's binary arm: the runtime-injected module's path must resolve
+on the embedded asset server (a 404 would silently kill every sound and
+the engine would fall to the synth with no signal), but NOTHING fetches
+them until the pref is on: no script tag on any page, zero bytes for a
+device that never opts in. "Never precached, never a page tag"
+translates to the island's one transport as "carried but dark".
+
+**The battery at the branch head:** go vet · gofmt (my files; the 33
+legacy files untouched) · the windows + linux builds · go test
+./internal/... 16 packages · the island sync + `--check` OK ×2 (151
+files @ 6200fa63) · the 24 localapi differential batteries against the
+real localnode @ 6200fa63 ×2 (byte-exact — WEB-14's zero-server-bytes
+claim proven on the desktop's own contract tests) · the sync-scenarios
+lane (45 sub-tests) + S25 media + S29 scale ×2 · the S28 settings probe
+ALL GREEN ×3 (189 checks, +17 over the round) · the secrets scan on
+every staged diff.
+
+**The honest limits:** the Windows WebView2 layer itself cannot run in
+this sandbox — the twin row + the engine are proven in the S28 probe's
+real Chromium through the exact Wails boundary (the mock bridge at the
+same window.go/window.runtime positions), and the /audio MIME + cache
+answers are proven through the replica contract + the stdlib sniff on
+the exact bytes; the owner's real-machine pass remains the final
+witness, as with every round. The live QA credential stays unburned.
+
+credentials used, not stored
