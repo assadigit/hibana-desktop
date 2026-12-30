@@ -143,7 +143,10 @@ const main = async () => {
     gate: !!document.getElementById('login-gate'),
     backLink: !document.getElementById('settings-back-board'),  // M41/F20: the back row is RETIRED
     prefs: !!document.getElementById('settings-prefs'),
-    views: !!document.getElementById('settings-views'),
+    // WEB-13 (the owner's #12): the views section IS the Dashboard tab now
+    // (#settings-views → #settings-dashboard — every module + submodule row
+    // under one drag-order surface).
+    views: !!document.getElementById('settings-dashboard'),
     account: !!document.getElementById('settings-account'),
     appearance: !!document.getElementById('settings-appearance'),
     categories: !!document.getElementById('settings-categories'),
