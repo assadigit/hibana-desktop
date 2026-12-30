@@ -19,11 +19,11 @@ package localapi
 //     bubble; the sigBl/sigH rows are fetched-then-unrendered, the
 //     §38.1 shape — never "unmirrored": both tables ARE in the
 //     mirror since v10);
-//   - the section order/visibility reads the DEFAULT (todo, projects,
-//     notebook, activity — the users-row dash_show_*/dash_order prefs do
-//     not travel through the sync scopes; the web's own Settings page is
-//     the online surface that owns them) — the ONE honest degrade,
-//     kept by the owner's D-172=A answer.
+//   - WEB-13 (the owner's #12): the section order/visibility reads the
+//     COMPOSED prefs (the cached settings_overview + the seats — the same
+//     truth serveSettingsGet serves) — the D-172=A default-only degrade
+//     RETIRES with the Settings → Dashboard tab's honest drag list; the
+//     0022 stale column default renders the canonical order (the guard).
 //
 // The JSON arm + the resume seed stay dashboard.go's (M7).
 
@@ -130,40 +130,105 @@ func (reg *Registry) serveDashboardFragment(w http.ResponseWriter, r *http.Reque
 	projectsSection := dashProjectsSectionHTML(d, sig, lang, now)
 	notebookSection := reg.dashNotebookSectionHTML(ctx, user, lang)
 	activitySection := dashActivitySectionHTML(d, lang, now)
+	sections := map[string]string{
+		"todo": todoSection, "projects": projectsSection,
+		"notebook": notebookSection, "activity": activitySection,
+	}
 
-	// The render order (dashboard.ts:662-674): the DEFAULT set — the
-	// users-row dash_order/dash_show_* prefs do not travel (the recorded
-	// degradation); the todo-before-projects correction is a no-op on the
-	// default order.
-	sections := []string{todoSection, projectsSection, notebookSection, activitySection}
+	// WEB-13 (the owner's #12): the section order/visibility reads the
+	// COMPOSED prefs now — the cached overview + the seats (the same truth
+	// serveSettingsGet serves); the D-172=A default-only degrade retires
+	// with the Settings → Dashboard tab's honest drag list. The forced
+	// todo-before-projects splice RETIRES; ONE guard keeps the DEFAULT look
+	// stable: the 0022 column DEFAULT ('header,projects,notebook,activity')
+	// predates the To-Do section — it carries no 'todo', so honoring it
+	// verbatim would append To-Do LAST for every fresh account. The stale
+	// default is treated as UNSET (the canonical order renders); any OTHER
+	// stored order is the owner's own truth.
+	prefs, prefsOK := reg.cachedPrefs(ctx)
+	if !prefsOK {
+		// the born defaults (the migrations' own DEFAULTs — every section
+		// visible, the canonical order, the header + the banner allowed).
+		prefs = settingsPrefs{
+			DashShowHeader: 1, DashShowProject: 1, DashShowTodo: 1,
+			DashShowNotebk: 1, DashShowActivty: 1, DashShowCheckin: 1,
+			DashShowVault: 1,
+		}
+	}
+	all := []string{"todo", "projects", "notebook", "activity"}
+	showFor := map[string]int64{
+		"todo": prefs.DashShowTodo, "projects": prefs.DashShowProject,
+		"notebook": prefs.DashShowNotebk, "activity": prefs.DashShowActivty,
+	}
+	visible := map[string]bool{}
+	for _, id := range all {
+		visible[id] = showFor[id] != 0
+	}
+	const staleDefaultOrder = "header,projects,notebook,activity"
+	orderedSource := strings.Join(all, ",")
+	if stored := strings.TrimSpace(prefs.DashOrder); stored != "" && stored != staleDefaultOrder {
+		orderedSource = stored
+	}
+	ordered := map[string]bool{}
+	var orderedList []string
+	for _, part := range strings.Split(orderedSource, ",") {
+		s := strings.TrimSpace(part)
+		if _, known := sections[s]; !known || ordered[s] {
+			continue // the allowlist + the dedupe (dashboard.ts's own filter)
+		}
+		ordered[s] = true
+		orderedList = append(orderedList, s)
+	}
+	// renderOrder = ordered∩visible, then the visible members the order
+	// never named (ALL's own order) — dashboard.ts's renderOrder law.
+	var renderOrder []string
+	for _, id := range orderedList {
+		if visible[id] {
+			renderOrder = append(renderOrder, id)
+		}
+	}
+	for _, id := range all {
+		if visible[id] && !ordered[id] {
+			renderOrder = append(renderOrder, id)
+		}
+	}
 
-	out := strings.Join(sections, "")
-	if out == "" {
-		// the S181 zero page — the same quiet register (unreachable on the
-		// default set; kept for the shape parity).
+	out := ""
+	for _, id := range renderOrder {
+		out += sections[id]
+	}
+	if len(renderOrder) == 0 {
+		// the S181 zero page — the same quiet register.
 		out = `<section class="dash-empty" role="status">
             <p class="dash-empty-text">` + t(lang, "Nothing on your dashboard — enable a section in Settings → View options.", "پیشخوان خالی است — یک بخش را در تنظیمات ← گزینه‌های نمایش روشن کن.") + `</p>
             <a class="dash-empty-action" href="/settings.html">` + t(lang, "Open settings", "باز کردن تنظیمات") + ` ` + iconCls("arrow-right", "icon arrow") + `</a>
           </section>`
 	}
 
-	// The vault banner rides FIRST (S59): renders ONLY while the user has
-	// zero active vault notes.
+	// The vault banner rides FIRST (S59 → WEB-13 the owner's #12): the
+	// banner keys off the account-level row (dash_show_vault, migration
+	// 0089) INSTEAD of vaultCount-only — the Settings → Dashboard tab owns
+	// the truth now; the per-browser localStorage "not now" dismissal stays
+	// browser-local (the inline script).
 	vaultBanner := ""
-	if d.vaultZero {
+	if d.vaultZero && prefs.DashShowVault != 0 {
 		vaultBanner = dashVaultBannerHTML(lang)
 	}
 
-	// The page h1 (S181): first node of every htmx response so the swap
-	// can never orphan it.
+	// The page h1 (S181 → WEB-13 the drift fix): dash_show_header gates the
+	// h1 again — the toggle was dead since S181 made the h1 unconditional
+	// (nothing consumed the column; the Settings row PATCHed a no-op). The
+	// Dashboard tab's "Dashboard header" row is honest once more: off = the
+	// h1 hidden. The h1 keeps its own law (the first node of every swap).
 	// M31/S3 (item 2, D-173=A named-only): the DESKTOP-OWNED Kanban back link
 	// is REMOVED from the fragment too — the home flip (item 1, the same
 	// session) made the dashboard the app's own home, so the "← Kanban"
 	// affordance atop it is redundant (the rail carries the Kanban entry;
-	// /kanban keeps its own path). The h1 keeps its own law (the first node
-	// of every swap); the fragment is byte-equal to the web's own shape plus
-	// the h1 — the m11 battery's prefix strip retires with the link.
-	pageH1 := `<h1>` + t(lang, "Dashboard", "پیشخوان") + `</h1>`
+	// /kanban keeps its own path).
+	pageH1 := ""
+	if prefs.DashShowHeader != 0 {
+		pageH1 = `<h1>` + t(lang, "Dashboard", "پیشخوان") + `</h1>`
+	}
 	serveHTML(w, pageHost1(pageH1)+vaultBanner+out)
 }
 

@@ -741,20 +741,61 @@ func TestM11DifferentialDashboardFragment(t *testing.T) {
 		prefArm("sticky default color", `{"sticky_default_color":"blue"}`)
 		prefArm("sticky size l + toolbar always", `{"sticky_font_size":"l","sp_toolbar":"always"}`)
 		prefArm("weight bold + height l", `{"nb_weight":"bold","sp_height":"l"}`)
-		// THE ATTR-PRESENCE LAW (WEB-12 find #2): '' (never written) falls
-		// to the LEGACY nb_font slug; an explicit 'default' overrides it; a
-		// slug rides its own attr. The FA pair's own slug rides the fa attr.
-		prefArm("legacy font kalam (latin '' → kalam)", `{"nb_font":"kalam"}`)
-		_, localKalam := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
-		if !strings.Contains(localKalam, `data-nb-font-latin="kalam"`) {
-			t.Error("the '' latin column must fall to the legacy slug (data-nb-font-latin=\"kalam\" — the attr-presence law)")
-		}
+		// WEB-13 (the cull): the legacy nb_font arm RETIRES — the key left
+		// the PATCH vocabulary (an nb_font-only body parses empty and dies
+		// at the empty-update refine; the '' → legacy-slug fallback died
+		// with the culled family). The attr-presence law survives on the
+		// pack columns alone.
 		prefArm("latin explicit default (NO attr)", `{"nb_font_latin":"default"}`)
 		_, localNoAttr := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
 		if strings.Contains(localNoAttr, `data-nb-font-latin=`) {
 			t.Error("an explicit nb_font_latin 'default' must render NO attr (the attr-presence law)")
 		}
 		prefArm("the font pair (latin pack slug + fa pack slug)", `{"nb_font_latin":"adabelle","nb_font_fa":"paeez"}`)
+		// THE WEB-13 ARMS (the unified round's own pref surface): the
+		// paper's OWN size rung + the four-rung ladder's top (the
+		// re-scale), the notebook's child order (the owner's #12), and the
+		// Dashboard tab's three rows — the section order, the header, the
+		// vault banner. Each flip compares BOTH fragments byte-exact (the
+		// prefArm law) + asserts the round's own markers on the local side.
+		prefArm("paper size xxl + sticky xxl (the re-scale)", `{"sp_font_size":"xxl","sticky_font_size":"xxl"}`)
+		_, localXXL := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
+		if !strings.Contains(localXXL, `data-nb-paper-size="xxl"`) || !strings.Contains(localXXL, `data-nb-sticky-size="xxl"`) {
+			t.Error("the re-scale arm must ride BOTH size attrs (data-nb-paper-size=\"xxl\" + data-nb-sticky-size=\"xxl\")")
+		}
+		if !strings.Contains(localXXL, `data-sp-full`) || !strings.Contains(localXXL, `class="sp-full-hint small muted"`) {
+			t.Error("the bounded paper's quiet full hint must ride the widget (p.sp-full-hint[data-sp-full hidden])")
+		}
+		prefArm("notebook children ld-first (the owner's #12)", `{"nb_order":"ld,notes,scratch"}`)
+		_, localLD := m11LocalFragment(t, rt, http.MethodGet, "/api/notes?dashboard=1")
+		{
+			posLD := strings.Index(localLD, `id="linkdump"`)
+			posNotes := strings.Index(localLD, `class="dash-note-headrow"`)
+			posScratch := strings.Index(localLD, `id="scratchpaper"`)
+			if posLD < 0 || posNotes < 0 || posScratch < 0 || !(posLD < posNotes && posNotes < posScratch) {
+				t.Errorf("the ld-first order must render linkdump → sticky notes → scratch (ld=%d notes=%d scratch=%d)", posLD, posNotes, posScratch)
+			}
+		}
+		prefArm("dashboard order notebook-first + header off (the owner's #12)", `{"dash_order":"notebook,projects,activity,todo","dash_show_header":0}`)
+		_, localDashOrder := m11LocalFragment(t, rt, http.MethodGet, "/api/dashboard")
+		{
+			if strings.Contains(localDashOrder, "<h1>") {
+				t.Error("dash_show_header=0 must hide the page h1 (WEB-13's drift fix — the toggle was dead since S181)")
+			}
+			posNB := strings.Index(localDashOrder, `id="notebook"`)
+			posProj := strings.Index(localDashOrder, `class="dash-projects-section"`)
+			posAct := strings.Index(localDashOrder, `id="dashboard-activity"`)
+			posTodo := strings.Index(localDashOrder, `id="dashboard-todo"`)
+			if posNB < 0 || posProj < 0 || posAct < 0 || posTodo < 0 || !(posNB < posProj && posProj < posAct && posAct < posTodo) {
+				t.Errorf("the notebook-first order must render notebook → projects → activity → todo (nb=%d proj=%d act=%d todo=%d)", posNB, posProj, posAct, posTodo)
+			}
+		}
+		prefArm("vault banner row off (the owner's #12)", `{"dash_show_vault":0}`)
+		_, localVaultOff := m11LocalFragment(t, rt, http.MethodGet, "/api/dashboard")
+		if strings.Contains(localVaultOff, `data-vault-banner`) {
+			t.Error("dash_show_vault=0 must retire the vault banner (the row owns the truth now — vaultCount-only is gone)")
+		}
+		prefArm("vault banner row back on (the restore)", `{"dash_show_vault":1}`)
 		// THE FA ARM of the whole family state (the RTL + the Farsi pairs
 		// ride the same pref stack).
 		if _, err := client.RequestFresh(ctx, http.MethodPatch, "/api/settings", []byte(`{"language_pref":"fa"}`)); err != nil {

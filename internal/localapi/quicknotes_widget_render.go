@@ -1,19 +1,22 @@
 package localapi
 
-// quicknotes_widget_render.go — THE TWIN PORT (WEB-8..WEB-12): the
+// quicknotes_widget_render.go — THE TWIN PORT (WEB-8..WEB-13): the
 // #notebook widget's DASHBOARD variant REWRITTEN to the web's CURRENT
-// notebookHtml dashboard branch (quicknotes-helpers.ts:656-756 at the pin
-// 00729f56 / v0.4.1.101) — the whole Quick Notebook Expansion family rides
+// notebookHtml dashboard branch (quicknotes-helpers.ts:674-778 at the pin
+// d89c4293 / v0.4.1.102) — the whole Quick Notebook Expansion family rides
 // the fragment now: the ⋯ settings head (alone — "Go to notebook" stays
 // retired, WEB-11), #notebook's attr family (data-nb-font-latin/-fa ONLY
 // when a face is chosen — the attr-presence law; data-nb-sticky-size,
+// data-nb-paper-size — WEB-13's the paper's OWN size ladder —,
 // data-nb-toolbar, data-nb-weight, data-nb-sp-height), the scratch paper
-// section (FIRST child), the .dash-note-headrow ("Sticky notes" h3 + View
-// all on ONE line — WEB-7), the composer (NO label — WEB-6; the hidden
-// sticky_default_color input — WEB-6's account-level palette), the cards
-// row, the read-later section (LAST — WEB-3), and the unified settings
-// modal (WEB-6 → WEB-12's ten groups). Parity source: the repo's own file
-// @ the pin; the m11 differential is the proof.
+// section (the owner's #12: a CHILD like any other now), the
+// .dash-note-headrow ("Sticky notes" h3 + View all on ONE line — WEB-7),
+// the composer (NO label — WEB-6; the hidden sticky_default_color input —
+// WEB-6's account-level palette), the cards row, the read-later section,
+// and the unified settings modal (WEB-6 → WEB-13's eleven groups) — the
+// three child modules compose in the owner's chosen order (users.nb_order,
+// the owner's #12). Parity source: the repo's own file @ the pin; the m11
+// differential is the proof.
 
 import (
 	"strings"
@@ -86,6 +89,7 @@ func notebookDashHTML(notes []qnRow, lang string, composerMode string, titles ma
 		Undo:      t(lang, "Undo", "بازگردانی"),
 		Cleared:   t(lang, "Scratch paper cleared", "کاغذ یادداشت پاک شد"),
 		Tools:     t(lang, "Text tools", "ابزارهای متن"),
+		PageFull:  t(lang, "The page is full", "صفحه پر شد"),
 	}, prefs.ScratchVisible == 0)
 	// WEB-3/WEB-5: the Read later strings bundle ("Link dump" → "Read
 	// later" — the owner's rename; the subtitle keeps the purpose clear).
@@ -108,20 +112,10 @@ func notebookDashHTML(notes []qnRow, lang string, composerMode string, titles ma
 	}
 	dump := linkDumpHTML(links, lang, ld, ldVisible)
 	settings := notebookSettingsHTML(lang, prefs, ldVisible)
-	return `<section class="notebook-dash-wrap" id="notebook" aria-labelledby="notebook-dash-h"` + nbFontAttrs(prefs) + ` data-nb-sticky-size="` + prefs.StickyFontSize + `" data-nb-toolbar="` + prefs.SpToolbar + `" data-nb-weight="` + prefs.NbWeight + `" data-nb-sp-height="` + prefs.SpHeight + `">
-      <section class="card notebook notebook-dashboard">
-      <div class="dash-notebook-head dash-sec-head">
-        <h2 class="dash-sec-title" id="notebook-dash-h">` + t(lang, "Quick Notebook", "یادداشت سریع") + `</h2>
-        <!-- WEB-6 (the owner's unified round): ONE ⋯ on the section head opens the
-             UNIFIED settings modal — every module's visibility + the paper's color +
-             pattern + the sticky default color. It lives on the HEAD (never inside a
-             module) so it stays reachable even when every module is hidden. -->
-        <span class="dash-sec-actions">
-          <button type="button" class="ghost icon-btn nb-settings" data-nb-settings aria-haspopup="dialog" aria-label="` + t(lang, "Quick Notebook settings", "تنظیمات یادداشت سریع") + `" title="` + t(lang, "Quick Notebook settings", "تنظیمات یادداشت سریع") + `">⋯</button>
-        </span>
-      </div>
-        ` + scratch + `
-        <!-- WEB-7 (the owner's ask): the sticky h3's line IS the module head — the
+	// WEB-13 (the owner's #12): the notes child is ONE string now (the head
+	// row + the composer + the cards row) — the children map below composes
+	// the three modules in the owner's chosen order.
+	notesChild := `<!-- WEB-7 (the owner's ask): the sticky h3's line IS the module head — the
              "View all" archive affordance rides the SAME row, inline-end, with the
              title inline-start (the dead foot rung below the cards is gone; one
              less row also tightens the sticky→read-later beat, the owner's #8). -->
@@ -147,8 +141,31 @@ func notebookDashHTML(notes []qnRow, lang string, composerMode string, titles ma
         </form>
         <div ` + notesHidden + `class="note-list dash-note-row">
           ` + cards + `
-        </div>
-        ` + dump + `
+        </div>`
+	children := map[string]string{"scratch": scratch, "notes": notesChild, "ld": dump}
+	parts := make([]string, 0, len(prefs.NbOrder))
+	for _, m := range prefs.NbOrder {
+		parts = append(parts, children[m])
+	}
+	// WEB-13 (the owner's #12): the three child modules compose in the
+	// owner's chosen order (users.nb_order, migration 0089 — the Settings →
+	// Dashboard tab's nested drag list); the join separator is the
+	// template's own eight-space gutter. The whiteboard face keeps its
+	// fixed shape (the scratch paper + read later are dashboard-only).
+	body := strings.Join(parts, "\n        ")
+	return `<section class="notebook-dash-wrap" id="notebook" aria-labelledby="notebook-dash-h"` + nbFontAttrs(prefs) + ` data-nb-sticky-size="` + prefs.StickyFontSize + `" data-nb-paper-size="` + prefs.SpFontSize + `" data-nb-toolbar="` + prefs.SpToolbar + `" data-nb-weight="` + prefs.NbWeight + `" data-nb-sp-height="` + prefs.SpHeight + `">
+      <section class="card notebook notebook-dashboard">
+      <div class="dash-notebook-head dash-sec-head">
+        <h2 class="dash-sec-title" id="notebook-dash-h">` + t(lang, "Quick Notebook", "یادداشت سریع") + `</h2>
+        <!-- WEB-6 (the owner's unified round): ONE ⋯ on the section head opens the
+             UNIFIED settings modal — every module's visibility + the paper's color +
+             pattern + the sticky default color. It lives on the HEAD (never inside a
+             module) so it stays reachable even when every module is hidden. -->
+        <span class="dash-sec-actions">
+          <button type="button" class="ghost icon-btn nb-settings" data-nb-settings aria-haspopup="dialog" aria-label="` + t(lang, "Quick Notebook settings", "تنظیمات یادداشت سریع") + `" title="` + t(lang, "Quick Notebook settings", "تنظیمات یادداشت سریع") + `">⋯</button>
+        </span>
+      </div>
+        ` + body + `
         ` + settings + `
       </section>
     </section>`

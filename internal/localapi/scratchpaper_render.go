@@ -22,6 +22,7 @@ type scratchStrings struct {
 	Undo      string
 	Cleared   string
 	Tools     string
+	PageFull  string // WEB-13 (the owner's #6): the bounded paper's quiet "full" hint
 }
 
 // scratchPaperHTML is scratchPaperHtml (scratchpaper-helpers.ts:81): the
@@ -44,5 +45,10 @@ func scratchPaperHTML(s scratchStrings, hidden bool) string {
     </span>
   </div>
   <div class="scratch-paper" data-sp-paper contenteditable="true" role="textbox" aria-multiline="true" aria-label="` + esc(s.Title) + `" spellcheck="false" dir="auto" data-sp-pattern="lines"></div>
+  <!-- WEB-13 (the owner's #6 — the bounded paper): the quiet "full" line. The
+       paper's area gate (scratchpaper.js) reveals it exactly when the sheet is
+       full — typing STOPS at the paper's edge (no scroll ever appears);
+       deletion always works. -->
+  <p class="sp-full-hint small muted" data-sp-full hidden>` + esc(s.PageFull) + `</p>
 </section>`
 }

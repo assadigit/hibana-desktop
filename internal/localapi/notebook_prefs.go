@@ -3,39 +3,39 @@ package localapi
 import (
 	"context"
 	"database/sql"
+	"regexp"
+	"strings"
 )
 
-// notebook_prefs.go — THE TWIN PORT (WEB-8..WEB-12) — the Quick Notebook's
-// pref layer (the web's quicknotes-helpers.ts at the pin 00729f56): the
-// font dictionaries (the legacy five + the owner's WEB-12 pack — 9 Latin
-// + 6 Persian faces), the PATCH walls' enum validators (the zod tuples
-// settings.ts consumes), and notebookPrefsOf — the eleven raw users
+// notebook_prefs.go — THE TWIN PORT (WEB-8..WEB-13) — the Quick Notebook's
+// pref layer (the web's quicknotes-helpers.ts at the pin c9fdcc14): the
+// font dictionaries (the owner's WEB-12 pack CULLED by WEB-13 — 8 Latin
+// + 5 Persian faces; the legacy five + 'pen-script' + 'digi-ein-ghaf'
+// left every menu and the tree), the PATCH walls' enum validators (the
+// zod tuples settings.ts consumes), and notebookPrefsOf — the raw users
 // columns' composed truth (the SAME composed-truth family serveSettingsGet
 // serves: the cached overview's prefs slice + the pending seat), with the
 // web's own normalization laws:
 //
-//   · nb_font 'handwriting' → 'kalam' (the WEB-10 slug vocabulary);
-//   · the attr-presence law (WEB-12 find #2): nb_font_latin '' (the column
-//     default — never written) is NOT 'default' — '' falls to the LEGACY
-//     nb_font slug so every existing user keeps their face, while an
-//     explicit 'default' (the dropdown's Default option) OVERRIDES it;
-//     the Persian side has no legacy face, so '' renders as 'default';
+//   · WEB-13 (the cull): the legacy nb_font vocabulary is GONE — ”
+//     (never written) composes 'default' DIRECTLY (the attr-presence
+//     fallback law died with NB_FONT_SLUGS; nb_font stays a raw echo
+//     column, never a PATCH key);
+//   · WEB-13 (the re-scale): the text sizes ride the FOUR-rung ladder
+//     m | l | xl | xxl ('s' retired — a stored 's' renders 'm');
+//   · WEB-13 (the owner's #12): the notebook's three children carry
+//     their own order (users.nb_order — CSV, the dash_order grammar);
 //   · junk dies softly at RENDER (the stored junk column renders the
 //     default) but NEVER at the write (the PATCH's zod wall answers 400 —
 //     the two are different truths, both byte-matched to the web).
 
-// nbFontSlugs is NB_FONT_SLUGS (the legacy five Latin faces).
-var nbFontSlugs = []string{"kalam", "patrick-hand", "indie-flower", "gloria", "shadows"}
-
-// nbFontPackLatin is NB_FONT_PACK_LATIN (the owner's WEB-12 pack — the
-// nine English faces; 'pen-script' is the pack's Handwriting-Regular.otf,
-// its slug deliberately avoiding the legacy 'handwriting' value).
+// nbFontPackLatin is NB_FONT_PACK_LATIN (the owner's WEB-12 pack culled by
+// WEB-13 — the EIGHT surviving English faces).
 var nbFontPackLatin = map[string]struct{ Family, Label string }{
 	"adabelle":       {"Adabelle Handwriting", "Adabelle Handwriting"},
 	"april":          {"April", "April"},
 	"baby-doll":      {"Baby Doll", "Baby Doll"},
 	"daily-diary":    {"Daily Diary", "Daily Diary"},
-	"pen-script":     {"Handwriting", "Handwriting"},
 	"more-sugar":     {"More Sugar", "More Sugar Thin"},
 	"orange-squishy": {"Orange Squishy", "Orange Squishy"},
 	"stanly-bread":   {"Stanly Bread", "Stanly Bread"},
@@ -43,30 +43,26 @@ var nbFontPackLatin = map[string]struct{ Family, Label string }{
 }
 
 // nbFontPackLatinOrder is the pack's own key order (the web dictionary's
-// insertion order — the dropdown's optgroup order).
-var nbFontPackLatinOrder = []string{"adabelle", "april", "baby-doll", "daily-diary", "pen-script",
+// insertion order — the dropdown's flat list order).
+var nbFontPackLatinOrder = []string{"adabelle", "april", "baby-doll", "daily-diary",
 	"more-sugar", "orange-squishy", "stanly-bread", "tnanti"}
 
-// nbFontPackFA is NB_FONT_PACK_FA (the pack's six Persian faces).
+// nbFontPackFA is NB_FONT_PACK_FA (the pack's FIVE surviving Persian faces).
 var nbFontPackFA = map[string]struct{ Family, Label string }{
 	"digi-anil":     {"Digi Anil", "Digi Anil"},
 	"digi-asra":     {"Digi Asra", "Digi Asra"},
-	"digi-ein-ghaf": {"Digi Ein-Ghaf", "Digi Ein-Ghaf"},
 	"digi-ghasedak": {"Digi Ghasedak", "Digi Ghasedak"},
 	"digi-ravi":     {"Digi Ravi", "Digi Ravi"},
 	"paeez":         {"Digi Paeez", "Paeez"},
 }
 
 // nbFontPackFAOrder is the Persian pack's own key order.
-var nbFontPackFAOrder = []string{"digi-anil", "digi-asra", "digi-ein-ghaf", "digi-ghasedak", "digi-ravi", "paeez"}
+var nbFontPackFAOrder = []string{"digi-anil", "digi-asra", "digi-ghasedak", "digi-ravi", "paeez"}
 
-// nbFontLatinSlugs is NB_FONT_LATIN_SLUGS (the legacy five + the pack's
-// nine) and nbFontFASlugs is NB_FONT_FA_SLUGS (the pack's six).
+// nbFontLatinSlugs is NB_FONT_LATIN_SLUGS (the pack's eight) and
+// nbFontFASlugs is NB_FONT_FA_SLUGS (the pack's five).
 var nbFontLatinSlugs = func() map[string]bool {
 	m := map[string]bool{}
-	for _, s := range nbFontSlugs {
-		m[s] = true
-	}
 	for s := range nbFontPackLatin {
 		m[s] = true
 	}
@@ -88,15 +84,19 @@ func nbStickyColorOK(s string) bool {
 	return s == "yellow" || s == "green" || s == "pink" || s == "blue"
 }
 
-// nbFontOK is nb_font's enum ('handwriting' stays legal — the WEB-8/9
-// stored value; notebookPrefsOf normalizes it to 'kalam' at render).
-func nbFontOK(s string) bool {
-	switch s {
-	case "default", "handwriting", "kalam", "patrick-hand", "indie-flower", "gloria", "shadows":
-		return true
-	}
-	return false
+// nbSizeRungOK is the WEB-13 four-rung ladder's enum (NB_SIZE_RUNGS —
+// sticky_font_size + sp_font_size share the vocabulary; 's' retired).
+func nbSizeRungOK(s string) bool {
+	return s == "m" || s == "l" || s == "xl" || s == "xxl"
 }
+
+// nbModules is NB_MODULES (the owner's #12): the notebook's three child
+// modules — nb_order's CSV vocabulary.
+var nbModules = []string{"scratch", "notes", "ld"}
+
+// nbOrderRe is the nb_order wall's shape (the dash_order grammar, scoped
+// to the three members).
+var nbOrderRe = regexp.MustCompile(`^(scratch|notes|ld)(,(scratch|notes|ld)){0,2}$`)
 
 // nbFontLatinOK is NB_FONT_LATIN_CHOICES (nb_font_latin's PATCH vocabulary).
 func nbFontLatinOK(s string) bool {
@@ -116,20 +116,21 @@ func nbFontFaOK(s string) bool {
 
 // ---- the composed truth (notebookPrefsOf — the render family's input) ----
 
-// notebookPrefs is NotebookPrefs (quicknotes-helpers.ts:62): the eleven
+// notebookPrefs is NotebookPrefs (quicknotes-helpers.ts at c9fdcc14): the
 // columns' EFFECTIVE values (every soft-junk column normalized to its
 // default — the render never sees junk).
 type notebookPrefs struct {
 	ScratchVisible int
 	NotesVisible   int
 	StickyColor    string
-	NbFont         string // the legacy slug vocabulary ('handwriting' → 'kalam')
-	NbFontLatin    string // the effective LATIN face ('default' | a slug; '' column → the legacy slug)
+	NbFontLatin    string // the effective LATIN face ('default' | a pack slug; ” column → 'default' directly — the WEB-13 law)
 	NbFontFa       string // the effective PERSIAN face ('default' | a pack slug)
-	StickyFontSize string
+	StickyFontSize string // WEB-13: the four-rung ladder (m | l | xl | xxl)
+	SpFontSize     string // WEB-13 (the owner's #1): the paper's OWN rung
 	SpToolbar      string
 	NbWeight       string
 	SpHeight       string
+	NbOrder        []string // WEB-13 (the owner's #12): the three children's order
 }
 
 // notebookPrefsOf is notebookPrefsOf (quicknotes-helpers.ts:74) over the
@@ -138,27 +139,14 @@ type notebookPrefs struct {
 // the born defaults (the migrations' own DEFAULTs: visible modules,
 // 'yellow', 'default'/”, 'm', 'auto', 'regular').
 func notebookPrefsOf(p settingsPrefs) notebookPrefs {
-	// nb_font: 'handwriting' normalizes to 'kalam'; a legacy slug passes;
-	// everything else (incl. a stale '' decode) answers 'default'.
-	font := "default"
-	if p.NbFont == "handwriting" {
-		font = "kalam"
-	} else if p.NbFont != "" && nbFontLatinSlugs[p.NbFont] {
-		font = p.NbFont
-	}
-	// WEB-12's attr-presence law: '' (never written) falls to the LEGACY
-	// slug so every existing user keeps their face; an explicit 'default'
-	// overrides it. Junk answers 'default'.
-	latin := font
-	switch {
-	case p.NbFontLatin == "":
-		latin = font
-	case p.NbFontLatin == "default" || nbFontLatinSlugs[p.NbFontLatin]:
+	// WEB-13 (the cull): ” (the column default — never written) composes
+	// 'default' DIRECTLY (the legacy nb_font fallback died with the culled
+	// slug family); a culled slug and any junk answer 'default' — a dead
+	// face never resolves.
+	latin := "default"
+	if p.NbFontLatin == "default" || nbFontLatinSlugs[p.NbFontLatin] {
 		latin = p.NbFontLatin
-	default:
-		latin = "default"
 	}
-	// The Persian side: no legacy face — '' and junk both render 'default'.
 	fa := "default"
 	if p.NbFontFa != "" && nbFontFASlugs[p.NbFontFa] {
 		fa = p.NbFontFa
@@ -174,9 +162,16 @@ func notebookPrefsOf(p settingsPrefs) notebookPrefs {
 	if stickyColor == "" {
 		stickyColor = "yellow"
 	}
+	// WEB-13 (the re-scale): the four-rung ladder — a stored 's' (pre-0089
+	// row on a stale replica) and any junk render 'm'.
 	size := "m"
-	if p.StickyFontSize == "s" || p.StickyFontSize == "l" {
+	if nbSizeRungOK(p.StickyFontSize) {
 		size = p.StickyFontSize
+	}
+	// WEB-13 (the owner's #1): the paper's own rung — the same ladder.
+	paperSize := "m"
+	if nbSizeRungOK(p.SpFontSize) {
+		paperSize = p.SpFontSize
 	}
 	toolbar := "auto"
 	if p.SpToolbar == "always" {
@@ -192,9 +187,37 @@ func notebookPrefsOf(p settingsPrefs) notebookPrefs {
 	}
 	return notebookPrefs{
 		ScratchVisible: scratchVis, NotesVisible: notesVis, StickyColor: stickyColor,
-		NbFont: font, NbFontLatin: latin, NbFontFa: fa,
-		StickyFontSize: size, SpToolbar: toolbar, NbWeight: weight, SpHeight: height,
+		NbFontLatin: latin, NbFontFa: fa,
+		StickyFontSize: size, SpFontSize: paperSize, SpToolbar: toolbar, NbWeight: weight,
+		SpHeight: height, NbOrder: nbOrderOf(p.NbOrder),
 	}
+}
+
+// nbOrderOf is nbOrderOf (quicknotes-helpers.ts at c9fdcc14): the CSV
+// parse (allowlist + dedupe) with the missing members appended in the
+// canonical order — ” (never written) answers the default order.
+func nbOrderOf(raw string) []string {
+	seen := map[string]bool{}
+	ordered := []string{}
+	for _, part := range strings.Split(raw, ",") {
+		m := strings.TrimSpace(part)
+		if m == "" || seen[m] {
+			continue
+		}
+		for _, want := range nbModules {
+			if m == want {
+				seen[m] = true
+				ordered = append(ordered, m)
+				break
+			}
+		}
+	}
+	for _, m := range nbModules {
+		if !seen[m] {
+			ordered = append(ordered, m)
+		}
+	}
+	return ordered
 }
 
 // nbFontAttrs is nbFontAttrs (quicknotes-helpers.ts:99): the section's
@@ -232,8 +255,9 @@ func (reg *Registry) notebookPrefsForReg(ctx context.Context) notebookPrefs {
 	if !ok {
 		return notebookPrefs{
 			ScratchVisible: 1, NotesVisible: 1, StickyColor: "yellow",
-			NbFont: "default", NbFontLatin: "default", NbFontFa: "default",
-			StickyFontSize: "m", SpToolbar: "auto", NbWeight: "regular", SpHeight: "m",
+			NbFontLatin: "default", NbFontFa: "default",
+			StickyFontSize: "m", SpFontSize: "m", SpToolbar: "auto", NbWeight: "regular",
+			SpHeight: "m", NbOrder: []string{"scratch", "notes", "ld"},
 		}
 	}
 	return notebookPrefsOf(prefs)

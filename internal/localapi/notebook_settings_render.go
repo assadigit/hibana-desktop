@@ -2,24 +2,28 @@ package localapi
 
 import "strings"
 
-// notebook_settings_render.go — THE TWIN PORT (WEB-8..WEB-12) — the
+// notebook_settings_render.go — THE TWIN PORT (WEB-8..WEB-13) — the
 // unified Quick Notebook settings modal's render twin (the web's
-// notebookSettingsHtml, quicknotes-helpers.ts:576 at the pin 00729f56,
-// byte-exact): the modal ships HIDDEN as the LAST child of the dashboard
-// fragment (inside #notebook, so every htmx morph swap keeps it), with
-// the TEN .nb-set-grp groups in the two-column body —
+// notebookSettingsHtml at the pin c9fdcc14, byte-exact): the modal ships
+// HIDDEN as the LAST child of the dashboard fragment (inside #notebook,
+// so every htmx morph swap keeps it), with the ELEVEN .nb-set-grp groups
+// in the two-column body —
 //
 //   1. Show modules (Scratch paper / Sticky notes / Read later toggles);
 //   2. Writing font — TWO dropdowns (a Latin face + a Persian face, chosen
-//      independently; every option previews in its own face);
+//      independently; every option previews in its own face; WEB-13: the
+//      lists render FLAT — the optgroup headings retired with the cull);
 //   3. Writing weight (Regular | Bold);
-//   4. Sticky note text size (S | M | L);
-//   5. Paper color (the FIVE names incl. 'paper');
-//   6. Default sticky color (the four pastels);
-//   7. Line pattern (lines | grid | dots);
-//   8. Scratch paper toolbar (On selection | Always show);
-//   9. Scratch paper height (Small | Normal | Tall);
-//  10. Read later view (List | Grid | Carousel — WEB-12's move: the
+//   4. Sticky note text size (WEB-13's four rungs: Small m | Regular l |
+//      Large xl | XX-Large xxl);
+//   5. Scratch paper text size (WEB-13, the owner's #1 — the same four
+//      rungs on the paper's own attr);
+//   6. Paper color (the FIVE names incl. 'paper');
+//   7. Default sticky color (the four pastels);
+//   8. Line pattern (lines | grid | dots);
+//   9. Scratch paper toolbar (On selection | Always show);
+//  10. Scratch paper height (Small | Normal | Tall);
+//  11. Read later view (List | Grid | Carousel — WEB-12's move: the
 //      segment lives HERE, not on the section head; the server paints
 //      the default, notebook-settings.js re-presses from localStorage).
 //
@@ -45,7 +49,7 @@ func nbGroupHTML(label, inner string) string {
 }
 
 // nbFontFamily is the writing-font picker's CSS family lookup
-// (nbFontFamily — the legacy five + the pack's faces share one
+// (nbFontFamily — WEB-13: the pack's surviving faces are the whole
 // vocabulary; ” when the slug has no family).
 func nbFontFamily(slug string) string {
 	if s, ok := nbFontPackLatin[slug]; ok {
@@ -53,18 +57,6 @@ func nbFontFamily(slug string) string {
 	}
 	if s, ok := nbFontPackFA[slug]; ok {
 		return s.Family
-	}
-	switch slug {
-	case "kalam":
-		return "Kalam"
-	case "patrick-hand":
-		return "Patrick Hand"
-	case "indie-flower":
-		return "Indie Flower"
-	case "gloria":
-		return "Gloria Hallelujah"
-	case "shadows":
-		return "Shadows Into Light"
 	}
 	return ""
 }
@@ -105,11 +97,11 @@ func nbFontOptionHTML(slug, current, lang string) string {
 	return `<option value="` + slug + `"` + selected + style + `>` + esc(label) + `</option>`
 }
 
-// nbFontSelectHTML is fontSelect (quicknotes-helpers.ts:600): one dropdown
-// row — the Latin list (Default + the Handwriting (web) optgroup [the
-// legacy five] + the Handwriting (pack) optgroup [the nine pack faces])
-// or the Persian list (Default + the Persian handwriting optgroup [the
-// pack's six]).
+// nbFontSelectHTML is nbFontSelectHTML (the pin's module-level builder):
+// one dropdown row — WEB-13 (the owner's #7): the lists render FLAT (the
+// "Handwriting (web)"/"Handwriting (pack)"/"Persian handwriting" optgroup
+// headings retired with the culled legacy five) — Default + the pack's
+// eight Latin or five Persian faces, bare names only.
 func nbFontSelectHTML(which string, prefs notebookPrefs, lang string) string {
 	current := prefs.NbFontLatin
 	attr := "data-nb-font-latin-select"
@@ -124,22 +116,13 @@ func nbFontSelectHTML(which string, prefs notebookPrefs, lang string) string {
 	}
 	options.WriteString(`>` + t(lang, "Default", "معمولی") + `</option>`)
 	if which == "latin" {
-		options.WriteString(`<optgroup label="` + t(lang, "Handwriting (web)", "دست‌خط (وب)") + `">`)
-		for _, s := range nbFontSlugs {
-			options.WriteString(nbFontOptionHTML(s, current, lang))
-		}
-		options.WriteString(`</optgroup>`)
-		options.WriteString(`<optgroup label="` + t(lang, "Handwriting (pack)", "دست‌خط (بسته)") + `">`)
 		for _, s := range nbFontPackLatinOrder {
 			options.WriteString(nbFontOptionHTML(s, current, lang))
 		}
-		options.WriteString(`</optgroup>`)
 	} else {
-		options.WriteString(`<optgroup label="` + t(lang, "Persian handwriting", "دست‌خط فارسی") + `">`)
 		for _, s := range nbFontPackFAOrder {
 			options.WriteString(nbFontOptionHTML(s, current, lang))
 		}
-		options.WriteString(`</optgroup>`)
 	}
 	label := t(lang, "Latin font", "قلم لاتین")
 	if which == "fa" {
@@ -204,11 +187,21 @@ func notebookSettingsHTML(lang string, prefs notebookPrefs, ldVisible int) strin
 	body += nbGroupHTML(writingWeight, `<div class="nb-seg" role="group" aria-label="`+writingWeight+`">`+
 		nbSegHTML("data-nb-weight", "regular", "Regular", "معمولی", prefs.NbWeight == "regular", lang)+
 		nbSegHTML("data-nb-weight", "bold", "Bold", "درشت", prefs.NbWeight == "bold", lang)+`</div>`)
+	// WEB-13 (the owner's #2 — the re-scale): the FOUR-rung ladder ('s'
+	// retired) with the owner's label mapping, then the PAPER's OWN group
+	// (the owner's #1) on the same rungs — the modal's two newest groups.
 	stickySize := t(lang, "Sticky note text size", "اندازه متن یادداشت")
 	body += nbGroupHTML(stickySize, `<div class="nb-seg" role="group" aria-label="`+stickySize+`">`+
-		nbSegHTML("data-nb-sticky-size", "s", "Small", "کوچک", prefs.StickyFontSize == "s", lang)+
-		nbSegHTML("data-nb-sticky-size", "m", "Medium", "متوسط", prefs.StickyFontSize == "m", lang)+
-		nbSegHTML("data-nb-sticky-size", "l", "Large", "بزرگ", prefs.StickyFontSize == "l", lang)+`</div>`)
+		nbSegHTML("data-nb-sticky-size", "m", "Small", "کوچک", prefs.StickyFontSize == "m", lang)+
+		nbSegHTML("data-nb-sticky-size", "l", "Regular", "معمولی", prefs.StickyFontSize == "l", lang)+
+		nbSegHTML("data-nb-sticky-size", "xl", "Large", "بزرگ", prefs.StickyFontSize == "xl", lang)+
+		nbSegHTML("data-nb-sticky-size", "xxl", "XX-Large", "خیلی بزرگ", prefs.StickyFontSize == "xxl", lang)+`</div>`)
+	paperSize := t(lang, "Scratch paper text size", "اندازه متن کاغذ")
+	body += nbGroupHTML(paperSize, `<div class="nb-seg" role="group" aria-label="`+paperSize+`">`+
+		nbSegHTML("data-nb-paper-size", "m", "Small", "کوچک", prefs.SpFontSize == "m", lang)+
+		nbSegHTML("data-nb-paper-size", "l", "Regular", "معمولی", prefs.SpFontSize == "l", lang)+
+		nbSegHTML("data-nb-paper-size", "xl", "Large", "بزرگ", prefs.SpFontSize == "xl", lang)+
+		nbSegHTML("data-nb-paper-size", "xxl", "XX-Large", "خیلی بزرگ", prefs.SpFontSize == "xxl", lang)+`</div>`)
 	paperColor := t(lang, "Paper color", "رنگ کاغذ")
 	body += nbGroupHTML(paperColor, `<div class="scratch-swatches" role="group" aria-label="`+paperColor+`" data-nb-paper-swatches>`+paperSwatches+`</div>`)
 	stickyColor := t(lang, "Default sticky color", "رنگ پیش‌فرض یادداشت")
@@ -239,7 +232,7 @@ func notebookSettingsHTML(lang string, prefs notebookPrefs, ldVisible int) strin
 	return `<div class="nb-settings-modal" data-nb-modal hidden role="dialog" aria-modal="true" aria-labelledby="nb-settings-h"
   data-nb-state-scratch="` + itoa(prefs.ScratchVisible) + `" data-nb-state-notes="` + itoa(prefs.NotesVisible) + `" data-nb-state-ld="` + itoa(ldVisible) + `"
   data-nb-state-sticky-color="` + esc(prefs.StickyColor) + `"
-  data-nb-state-font-latin="` + prefs.NbFontLatin + `" data-nb-state-font-fa="` + prefs.NbFontFa + `" data-nb-state-sticky-size="` + prefs.StickyFontSize + `" data-nb-state-toolbar="` + prefs.SpToolbar + `" data-nb-state-weight="` + prefs.NbWeight + `" data-nb-state-sp-height="` + prefs.SpHeight + `">
+  data-nb-state-font-latin="` + prefs.NbFontLatin + `" data-nb-state-font-fa="` + prefs.NbFontFa + `" data-nb-state-sticky-size="` + prefs.StickyFontSize + `" data-nb-state-paper-size="` + prefs.SpFontSize + `" data-nb-state-toolbar="` + prefs.SpToolbar + `" data-nb-state-weight="` + prefs.NbWeight + `" data-nb-state-sp-height="` + prefs.SpHeight + `">
   <div class="nb-settings-card card">
     <div class="nb-settings-head">
       <h4 id="nb-settings-h">` + t(lang, "Quick Notebook settings", "تنظیمات یادداشت سریع") + `</h4>

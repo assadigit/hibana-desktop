@@ -596,7 +596,7 @@ import { fileURLToPath } from 'node:url'
 // order/visibility + the m11 differential arms). The desktop.yml DT-1 twins
 // (WEB_REF + WEB_VERSION + SYNC_REF) move together with the pin (the S19
 // law).
-const PIN_REF = 'c9fdcc14'
+const PIN_REF = 'd89c4293'
 const PIN_PACKAGE_VERSION = '0.4.1.102'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
