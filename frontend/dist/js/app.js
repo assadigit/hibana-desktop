@@ -4797,3 +4797,30 @@ const __hibanaWebShell = (() => { /* M9 island seam: assigned to window.hibana b
   if (shim.focusTrap) __hibanaWebShell.focusTrap = shim.focusTrap
   window.hibana = __hibanaWebShell
 })()
+
+// WEB-14 (typing sounds — the owner-approved mechanical keyboard, 2026-12-30): the
+// LAZY LOADER, at the file's end (clear of the four desktop seam patches above).
+// Default OFF: the module (js/typing-sound.js) and its four MP3s are fetched ONLY
+// when the per-device pref 'hibana-typing-sound' is 'notes' | 'everywhere'
+// (missing/unknown = off — no audio bytes, no listener, nothing injected). One
+// <script> tag per document, ever (the queue.js law); the Settings row and its
+// sample button call this too, so turning the pref on needs no reload. The module
+// itself re-reads the key on every keydown, so turning it off (in any tab)
+// silences a loaded module instantly.
+let __hibanaTypingSoundLoader = null
+window.hibanaTypingSoundEnsure = function () {
+  if (window.hibanaTypingSound) return Promise.resolve(window.hibanaTypingSound)
+  if (__hibanaTypingSoundLoader) return __hibanaTypingSoundLoader
+  let pref = null
+  try { pref = localStorage.getItem('hibana-typing-sound') } catch { pref = null }
+  if (pref !== 'notes' && pref !== 'everywhere') return Promise.resolve(null) // off — load nothing
+  __hibanaTypingSoundLoader = new Promise((resolve) => {
+    const s = document.createElement('script')
+    s.src = '/js/typing-sound.js?v=2' // versioned like the HTML refs — cache-bust discipline
+    s.onload = () => resolve(window.hibanaTypingSound || null)
+    s.onerror = () => { __hibanaTypingSoundLoader = null; resolve(null) } // a later call may retry
+    document.head.appendChild(s)
+  })
+  return __hibanaTypingSoundLoader
+}
+window.hibanaTypingSoundEnsure()

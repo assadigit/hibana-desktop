@@ -31,7 +31,7 @@
        with "prefs is not defined" etc. (~80 expression errors) and ALL settings interactivity
        was dead on a hard load (silent since the inline-script extraction, 317724e). The
        alpine:init backup inside the file only worked in the old pre-extraction timing too. -->
-  <script src="/js/settings-page.js?v=27" defer></script>
+  <script src="/js/settings-page.js?v=28" defer></script>
   <script src="/js/desktop-theme-settings.js?v=1" defer></script>
   <script src="/js/mcp-settings.js?v=13" defer></script>
   <script src="/vendor/alpine.min.js" defer></script>
@@ -40,15 +40,15 @@
        the Holidays country row's init seeds against the module's own COUNTRIES
        registry (a stored pick is only honored when the registry knows it). -->
   <script src="/js/gregorian-holidays.js?v=1" defer></script>
-  <script src="/js/app.js?v=240" defer></script>
+  <script src="/js/app.js?v=242" defer></script>
   <script src="/js/touch-drag.js?v=2" defer></script>
   <script src="/js/nav.js?v=50" defer></script>
   <script src="/js/command-palette.js?v=22" defer></script>
   <script src="/js/zen-mode.js?v=1" defer></script>
   <script src="/js/micro-interactions.js?v=1" defer></script>
   <script src="/js/go-to.js?v=4" defer></script>
-  <script src="/js/i18n-en.js?v=139" defer></script>
-  <script src="/js/i18n.js?v=191" defer></script>
+  <script src="/js/i18n-en.js?v=140" defer></script>
+  <script src="/js/i18n.js?v=192" defer></script>
 </head>
 <body>
   <div data-nav></div>
@@ -263,6 +263,23 @@
         <span data-i18n="db.focus.mode">Focus mode</span>
         <input type="checkbox" id="db-focus-mode-toggle">
         <span class="muted small" data-i18n="db.focus.hint">Adds focus and enlarge controls to each board column. Off by default.</span>
+      </label>
+      <!-- WEB-14 (typing sounds, the owner-approved plan of 2026-12-30): the
+           mechanical keyboard — a PURE per-device client pref (localStorage
+           'hibana-typing-sound' = off|notes|everywhere, default off — the
+           page-width pattern, no server pref, no migration). Off means NOTHING
+           loads: app.js's lazy window.hibanaTypingSoundEnsure injects
+           js/typing-sound.js (and its four /audio/ MP3s) only when this key is
+           not 'off'. The module re-reads the key on every keydown, so flipping
+           this select applies instantly in every open tab. -->
+      <label><span data-i18n="settings.typingSound">Typing sounds</span>
+        <select id="typing-sound-sel">
+          <option value="off" data-i18n="settings.typingSoundOff">Off</option>
+          <option value="notes" data-i18n="settings.typingSoundNotes">In notes only</option>
+          <option value="everywhere" data-i18n="settings.typingSoundEverywhere">Everywhere I type</option>
+        </select>
+        <span class="muted small" data-i18n="settings.typingSoundHint">Mechanical-keyboard feedback while you type. Off by default; the choice is remembered per device.</span>
+        <button type="button" id="typing-sound-test" class="ghost small" data-i18n="settings.typingSoundTest" hidden>Play a sample</button>
       </label>
       <!-- S89 (owner request): the offline-sync status + retry moved HERE from the
            navbar — the pending chip left the rail and the mobile brand bar entirely;

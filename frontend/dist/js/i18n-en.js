@@ -191,6 +191,13 @@ window.__hibanaDictEN = {
       'settings.pageWidth': 'Page width',
       'settings.widthStandard': 'Standard (1366 px)', 'settings.widthFull': 'Full-width',
       'settings.pageWidthHint': 'Applies the same content width to every page.',
+      // WEB-14 (typing sounds): the mechanical-keyboard pref — per device, off by default
+      'settings.typingSound': 'Typing sounds',
+      'settings.typingSoundHint': 'Mechanical-keyboard feedback while you type. Off by default; the choice is remembered per device.',
+      'settings.typingSoundOff': 'Off',
+      'settings.typingSoundNotes': 'In notes only',
+      'settings.typingSoundEverywhere': 'Everywhere I type',
+      'settings.typingSoundTest': 'Play a sample',
       // S140: the "Overall project tasks" section visibility (dashboard + projects; the sparks shelf shares the renderer)
       'settings.ovTasks': '"Overall project tasks" section',
       'settings.ovTasksShown': 'Visible', 'settings.ovTasksHidden': 'Hidden',
