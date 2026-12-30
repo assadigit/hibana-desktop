@@ -9332,3 +9332,71 @@ credential stays unburned; the web repo was read (its checkout fed the
 localnode batteries) but NOT edited — ZERO web bytes.
 
 credentials used, not stored
+
+## §96. THE WEB-13 UNIFIED ROUND RECORD (the thirteen-item round's desktop twin — island @ cd8bfb00 / web v0.4.1.102, desktop 0.1.121)
+
+The owner's standing law ("every change we do in hibana web, must be
+applied to hibana desktop for a consistent experience") executed end to
+end for THE UNIFIED ROUND: the web half shipped first (WEB-13 →
+v0.4.1.102, the thirteen items), then this twin.
+
+**The chain (merge `a756c44`):**
+- `44d394d` THE ISLAND RE-PIN — c9fdcc14 → the pin rode the web's head
+  through the join fix (`d89c4293`) to the heartattack half (`cd8bfb00`);
+  the island shrank 154→146 files (the culled 8 woff2); the sync's canvas
+  tripwires re-anchored v37→v38 with the web's carriers.
+- `0602b58` M3 THE GO TWINS — the whole server half byte-exact against
+  the live web (the m11 differential boots the real hibana-source
+  server): the prefs carriage at the WIRE'S OWN FIELD ORDER (the first
+  differential run caught the field-order divergence — dash_show_vault
+  belongs right after the check-in toggle, nb_order right before
+  dash_order), the cull law ('' composes 'default' directly — the legacy
+  nb_font fallback died), the four-rung ladder ('s' renders 'm'), the
+  PATCH walls + the seats (nb_font RETIRES — an nb_font-only body parses
+  empty and dies at the empty-update refine), the modal's eleven groups
+  with the flat font lists, the wrapper's data-nb-paper-size + the three
+  children composed via users.nb_order, the paper-full hint, and the
+  dashboard's COMPOSED order/visibility (the D-172=A default-only degrade
+  RETIRES; the 0022 stale-default guard; dash_show_vault owns the vault
+  banner; dash_show_header gates the h1 again — the drift fix).
+- `c7eb174` M4 THE DESKTOP-ONLY ITEMS — (1) THE FONT HEARTATTACK: the
+  diagnosed chain (the wails v2.17.0 embed lane serves fonts with NO
+  cache validators → the WebView re-fetches every woff2 on every
+  navigation → the burst feeds the WebView2 WebResourceRequested hang the
+  wails authors themselves documented twice → every later fetch hangs →
+  the stacks land on Tahoma/Arial; only a restart cures — the owner's
+  report verbatim). The belt: the web's own 1d+SWR policy stamped on the
+  font/vendor families through Lane A (ui/fontcache.go, pinned by
+  TestFontLaneStampsTheWebPolicy through the replica contract) + the
+  island's fetch-ahead kick from the web's cd8bfb00 (the both-scripts
+  sample 'Ag ی' — the FA faces' Arabic unicode-range never loaded on the
+  default BESbswy sample; the canvas menu's kick had the same silent
+  no-op, fixed in lockstep). (2) THE UPDATE MODAL'S PROACTIVE POP: the
+  modal opens itself when the loop's check finds a newer release — ONCE
+  PER VERSION, the memory in the Go mirror's ui.update-pop row (the
+  island stays storage-free: the sync's own storage gate REJECTED the
+  first localStorage draft — the law held and shaped the design). The
+  row survives account resets (a declined update stays declined across
+  sign-outs). Pinned by TestUpdatePopOncePerVersion.
+
+**The battery at the merge head:** go vet + gofmt (my files) + the full
+unit suite + the m11 dashboard/settings/notes differentials at cd8bfb00
+(byte-exact, including the six new WEB-13 pref arms: the re-scale's both
+attrs, the paper-full hint, the ld-first child order, the notebook-first
+dashboard order + header off, the vault row) + the island --check OK
+(146 files).
+
+**The honest limits:** the Windows WebView2 layer cannot run in this
+sandbox — the heartattack's root is diagnosed from the wails source's
+own documented hang class + the proven missing cache stamp, and the fix
+lands on the layers we own (the stamp + the kick); the live old→new
+update-modal path verifies at the release (the running 0.1.120 apps see
+the 0.1.121 release → the pop fires once). The dev D1 migration's
+workflow FAIL was the gate's own blind spot (a SELECT *-digest cannot
+express an additive ALTER) — the migration itself was proven
+byte-safe by the offline column-level proof (the pre-existing users
+bytes identical, the new columns exactly the migration's defaults);
+prod applied with the same ritual + proof (bookmark 00003cfd…, the
+pre/post dumps, the nine rows proven).
+
+credentials used, not stored

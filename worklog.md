@@ -1,3 +1,20 @@
+# Worklog — WEB-13 THE UNIFIED ROUND's desktop twin (0.1.121 — island @ cd8bfb00 / web v0.4.1.102)
+
+Session (2026-12-30, the continuation) — the owner's thirteen-item unified
+round applied to the desktop in lockstep with the web (the standing law).
+The chain (merge a756c44): the island re-pin (154→146 files, the pin rode
+the web's head c9fdcc14 → d89c4293 → cd8bfb00) → M3 the Go twins
+byte-exact against the live web (the prefs carriage at the wire's own
+field order — the differential's catch; the cull law; the four-rung
+ladder; nb_order; the dashboard's composed order/visibility with the
+D-172=A degrade RETIRED) → M4 the desktop-only items (the font
+heartattack's belt — the wails lane's missing font cache stamp was the
+burst pressure feeding the documented WebView2 hang; the update modal's
+proactive pop — once per version, the memory Go-side) → M5 the release
+ladder. The full record: docs/desktop/RECON.md §96.
+
+---
+
 # Worklog — THE TWIN PORT (WEB-8..WEB-12) — the desktop reaches the web's v0.4.1.101
 
 Session (2026-12-30) — the owner's pivot executed: "we reach hibana desktop to
