@@ -1,7 +1,11 @@
-Desktop 0.1.123 — auto-release: every update to main ships a release.
+Desktop 0.1.124 — auto-release: every update to main ships a release.
 
-Changes since v0.1.122-desktop:
+Changes since v0.1.123-desktop:
 
-- fix(web13): the M25c settings-page probe rides the Dashboard tab rename — #settings-views → #settings-dashboard (the owner's #12; the same catch as the web's S08-4 e2e)
+- Hibana 0.1.124 (island @ 6200fa63 / web v0.4.1.103) — WEB-14 THE TYPING-SOUNDS ROUND's desktop twin: the mechanical keyboard (ported from Scribo on the web, live-verified 20/20 on both workers) reaches the desktop (the owner's standing law). This merge carries the round's four commits [78f800f THE ISLAND RE-PIN (146→151 files @ 6200fa63/v0.4.1.103 — the ?v= drift was exactly FOUR carrier tokens across all 18 island pages: app v240→242 + i18n-en v139→140 + i18n v191→192 + settings-page v27→28; all SEVEN app.js seam find-strings byte-identical; the manifest grows typing-sound.js + the four SHA-256-pinned Scribo MP3s) + 58168ed THE SETTINGS PANEL TWIN ROW + THE /audio CACHE LANE (the Appearance section's Off / In notes only / Everywhere I type segment + Play-a-sample, riding the pin's own settings.typingSound* keys — the S267 data-i18n law; the SAME 'hibana-typing-sound' localStorage key the web writes — the no-storage gate's SECOND line-precise exception beside S237's — loaded through app.js's own lazy hibanaTypingSoundEnsure() with no reload; the web's own 1d+SWR cache stamp on /audio/* through the font-lane belt, the burst class the heartattack diagnosed) + 029db71 THE S28 PROBE'S TYPING ARM (the whole wire proven in a real Chromium on the real island bytes: the darkness default, the live module load, the FOUR distinct MP3 wire hits, the sample script, the pure key/scope laws incl. the password NEVER, the Off silencing on the very next keystroke, the FA mirror's صدای تایپ family — ALL GREEN ×3, 189 checks) + 497f8d8 THE RECORDS (RECON §97 + the worklog chapter)]. The battery: vet + gofmt + the windows/linux builds + the 16-package suite + the island --check OK ×2 (151 files) + the 24 localapi differentials vs the real localnode @ 6200fa63 ×2 (byte-exact — the zero-server-bytes claim proven) + the sync-scenarios lane ×2 + the secrets scan per commit.
+- docs(web14): THE ROUND'S RECORDS — RECON §97 + the worklog chapter
+- test(web14): THE S28 SETTINGS PROBE GROWS THE TYPING ARM — the twin row proven end to end on the real island bytes
+- feat(web14): THE SETTINGS PANEL TWIN ROW + THE /audio CACHE LANE — the typing-sound pref reaches the desktop's own sheet
+- chore(web14): THE ISLAND RE-PIN — 6200fa63 (v0.4.1.103), the typing-sounds round's twin
 
-Embedded web island: hibana-source cd8bfb00 (v0.4.1.102). Sign in with your hibana.ir account; once you sign in, the kanban loads, and a live session boots straight to the board. See checksums.txt.
+Embedded web island: hibana-source 6200fa63 (v0.4.1.103). Sign in with your hibana.ir account; once you sign in, the kanban loads, and a live session boots straight to the board. See checksums.txt.
